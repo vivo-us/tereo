@@ -1,6 +1,6 @@
 # @tereo-io/sdk
 
-The SDK app services use to reach [tereo](https://github.com/tereo-io/tereo): auth, files, webhooks and
+The SDK app services use to reach [tereo](https://github.com/vivo-us/tereo): auth, files, webhooks and
 audit over one set of credentials — the `client_id` and `client_secret` an admin got from
 `POST /v1/admin/services`.
 
@@ -87,12 +87,12 @@ One per process — a second call throws until the first client is stopped.
 | `requestHandlerKey` | `REQUEST_HANDLER_KEY` | Encrypts what the request handler stores; 32+ characters |
 | `redis` | — (required) | An ioredis client with `maxRetriesPerRequest: null`. Owned by the caller |
 | `production` | `NODE_ENV === "production"` | Production handlers take priority over others sharing the Redis |
-| `auth` | `{}` | `publicRoutes`, `allowedClients`, `introspectionCacheTtlSeconds` and `defaultTestPermissions` for `auth.requireAuth` — see [auth](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/auth.md) |
+| `auth` | `{}` | `publicRoutes`, `allowedClients`, `introspectionCacheTtlSeconds` and `defaultTestPermissions` for `auth.requireAuth` — see [auth](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/auth.md) |
 | `eventTypes` | any type | Event types `webhooks.emit` and `outbox.emit` accept |
-| `outbox` | none | The transactional outbox — see [outbox](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/outbox.md). Without it, reading `core.outbox` throws |
+| `outbox` | none | The transactional outbox — see [outbox](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/outbox.md). Without it, reading `core.outbox` throws |
 | `channelPrefix` | none | Core's `REDIS_KEY_PREFIX`, when it sets one: the file cache hears core's invalidations on channels under it |
-| `files` | 64 MiB / 16 MiB / 4 | `{ multipartThresholdBytes, partSizeBytes, partConcurrency }`: `uploadObject` goes multipart above the threshold — see [files](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/files.md#automatic-multipart-in-uploadobject) |
-| `testMode` | `false` | For an app's tests: accept `test-token-…` tokens and stub `auth` lookups and `files` — see [testing](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/testing.md). Throws unless `NODE_ENV` is `test` or `development`, and with `production: true` |
+| `files` | 64 MiB / 16 MiB / 4 | `{ multipartThresholdBytes, partSizeBytes, partConcurrency }`: `uploadObject` goes multipart above the threshold — see [files](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/files.md#automatic-multipart-in-uploadobject) |
+| `testMode` | `false` | For an app's tests: accept `test-token-…` tokens and stub `auth` lookups and `files` — see [testing](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/testing.md). Throws unless `NODE_ENV` is `test` or `development`, and with `production: true` |
 
 A missing `url`, `clientId`, `clientSecret` or `requestHandlerKey` (option and env both) throws at
 once, naming the option and its env variable.
@@ -102,17 +102,17 @@ The returned `CoreClient`:
 | Member | |
 |--------|---|
 | `url` | Core's base URL as the client reaches it (`url`, else `CORE_URL`), without a trailing slash |
-| `auth` | `AuthServiceClient` — token introspection, `requireAuth`/`requirePermission`/`requireScope`, user, organization and group lookups. [docs/auth.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/auth.md) |
-| `files` | `FileServiceClient` — objects, buckets, permissions, versions, presigned URLs, archives, shares, lifecycle, multipart. [docs/files.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/files.md) |
-| `webhooks` | `WebhookServiceClient` — best-effort event emission; `createWebhookVerifier` for receivers. [docs/webhooks.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/webhooks.md) |
-| `audit` | `AuditLogServiceClient` — best-effort writes and reads of this service's entries. [docs/audit.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/audit.md) |
+| `auth` | `AuthServiceClient` — token introspection, `requireAuth`/`requirePermission`/`requireScope`, user, organization and group lookups. [docs/auth.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/auth.md) |
+| `files` | `FileServiceClient` — objects, buckets, permissions, versions, presigned URLs, archives, shares, lifecycle, multipart. [docs/files.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/files.md) |
+| `webhooks` | `WebhookServiceClient` — best-effort event emission; `createWebhookVerifier` for receivers. [docs/webhooks.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/webhooks.md) |
+| `audit` | `AuditLogServiceClient` — best-effort writes and reads of this service's entries. [docs/audit.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/audit.md) |
 | `notifications` | `NotificationsClient` — `send` an email through core, `get` one back with its deliveries. See [Sending notifications](#sending-notifications) |
-| `outbox` | `OutboxClient` — audit entries, events and notifications written in the app's own transaction. [docs/outbox.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/outbox.md) |
+| `outbox` | `OutboxClient` — audit entries, events and notifications written in the app's own transaction. [docs/outbox.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/outbox.md) |
 | `start()` | Starts the request handler, the file cache's invalidation subscriber and the outbox reaper. Call once at boot |
 | `stop()` | Stops the reaper, the cache subscriber and the handler; another client may then be created |
 
 Testing — `testMode`'s test tokens and stubs, and the no-op clients — is in
-[docs/testing.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/testing.md).
+[docs/testing.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/testing.md).
 
 ## How it connects
 
@@ -138,8 +138,8 @@ rotated — the SDK drops the token and retries the call once with a new one. A 
 stream (`uploadObject`) is not retried.
 
 What a call may do is what the service's provisioning document grants — see
-[docs/provisioning.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/provisioning.md) and core's
-[provisioning](https://github.com/tereo-io/tereo/blob/master/packages/tereo/docs/provisioning.md) notes. The read caches (introspection, users,
+[docs/provisioning.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/provisioning.md) and core's
+[provisioning](https://github.com/vivo-us/tereo/blob/master/packages/tereo/docs/provisioning.md) notes. The read caches (introspection, users,
 organizations, buckets, object metadata) live in the same Redis, under the same
 `@tereo-io/sdk:<clientId>` prefix, so no service reads another's; a Redis failure, or a cache
 command Redis has not answered within a second, falls through to core. They are served until they expire: a revoked token stays accepted for up to
@@ -147,7 +147,7 @@ command Redis has not answered within a second, falls through to core. They are 
 user's or organization's state lags core by up to 5 minutes, and bucket and object metadata, which
 core invalidates over Redis pub/sub, by up to 1 hour if a message is lost.
 `core.auth.invalidateToken(token)`, `invalidateUser(id)` and `invalidateOrganization(id)` drop an
-entry at once — see [docs/auth.md](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/auth.md#how-stale-a-cached-answer-can-be). Mount `requestIdMiddleware()` to give each
+entry at once — see [docs/auth.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/auth.md#how-stale-a-cached-answer-can-be). Mount `requestIdMiddleware()` to give each
 request an `X-Request-ID` and forward it on the calls made to core while handling it.
 
 During a Redis outage ioredis queues commands while it reconnects, and with

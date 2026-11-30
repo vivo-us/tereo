@@ -158,7 +158,7 @@ Before 1.0, a plan's bump is one step smaller than its name: `major` for a break
 change as `major`.
 
 Merging that PR runs `publish.yml`, which releases each group whose version has no tag yet: the SDK
-and `@tereo-io/mcp` to npm, and core's image to `ghcr.io/tereo-io/tereo` as `<version>`, `<major>.<minor>` and `latest`
+and `@tereo-io/mcp` to npm, and core's image to `ghcr.io/vivo-us/tereo` as `<version>`, `<major>.<minor>` and `latest`
 (amd64 and arm64), with the Helm chart in `charts/tereo` at the same version to
-`oci://ghcr.io/tereo-io/charts/tereo`. It then pushes the tag. Run it by hand (`workflow_dispatch`) for the first release
+`oci://ghcr.io/vivo-us/charts/tereo`. It then pushes the tag. Run it by hand (`workflow_dispatch`) for the first release
 or to retry one that failed.
