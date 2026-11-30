@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately, through GitHub's
-[private vulnerability reporting](https://github.com/tereo-io/tereo/security/advisories/new),
+[private vulnerability reporting](https://github.com/vivo-us/tereo/security/advisories/new),
 not in a public issue, pull request or discussion.
 
 Include what you can of:
@@ -23,7 +23,7 @@ Tereo is before 1.0, so only the latest release gets security fixes:
 
 | Package | Supported |
 |---------|-----------|
-| `tereo` (`ghcr.io/tereo-io/tereo`) | The latest `0.x` release |
+| `tereo` (`ghcr.io/vivo-us/tereo`) | The latest `0.x` release |
 | `@tereo-io/sdk` | The latest `0.x` release |
 
 ## Not vulnerabilities

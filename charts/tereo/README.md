@@ -1,13 +1,13 @@
 # Tereo Helm chart
 
-Deploys [Tereo](https://github.com/tereo-io/tereo) core: its API, admin UI and background workers,
-from `ghcr.io/tereo-io/tereo`. Each install is one app's core. Postgres and Redis are yours: the
+Deploys [Tereo](https://github.com/vivo-us/tereo) core: its API, admin UI and background workers,
+from `ghcr.io/vivo-us/tereo`. Each install is one app's core. Postgres and Redis are yours: the
 chart reads their URLs from a Secret and deploys neither.
 
 The chart is released with the image, at the same version:
 
 ```sh
-helm install core oci://ghcr.io/tereo-io/charts/tereo --version 0.1.1 -f values.yaml
+helm install core oci://ghcr.io/vivo-us/charts/tereo --version 0.8.4 -f values.yaml
 ```
 
 ## Before installing
@@ -53,8 +53,8 @@ ingress:
       hosts: [core.example.com]
 ```
 
-[values.yaml](https://github.com/tereo-io/tereo/blob/master/charts/tereo/values.yaml) describes the rest; [`ci/`](https://github.com/tereo-io/tereo/tree/master/charts/tereo/ci) has complete examples. Core's own
-settings go under `env` (see [configuration](https://github.com/tereo-io/tereo/blob/master/packages/tereo/docs/configuration.md)).
+[values.yaml](https://github.com/vivo-us/tereo/blob/master/charts/tereo/values.yaml) describes the rest; [`ci/`](https://github.com/vivo-us/tereo/tree/master/charts/tereo/ci) has complete examples. Core's own
+settings go under `env` (see [configuration](https://github.com/vivo-us/tereo/blob/master/packages/tereo/docs/configuration.md)).
 
 Rendering fails, rather than core failing at start, on a missing `publicUrl` or `trustProxy`, a
 non-https `publicUrl`, `trustProxy: "true"`, or no secret.
@@ -90,7 +90,7 @@ The policy is off by default and takes effect only where the cluster's network p
 NetworkPolicy. Rendering fails when it is enabled with no peer listed. A listed app service is
 still a direct peer and, with a hop count, is believed about `X-Forwarded-For`; the CIDR form
 closes that too. The policy covers the API pods' HTTP port and leaves egress alone.
-[`ci/networkpolicy-values.yaml`](https://github.com/tereo-io/tereo/blob/master/charts/tereo/ci/networkpolicy-values.yaml)
+[`ci/networkpolicy-values.yaml`](https://github.com/vivo-us/tereo/blob/master/charts/tereo/ci/networkpolicy-values.yaml)
 is a complete example.
 
 ## How it runs
@@ -142,13 +142,13 @@ in Redis, and each scheduled job runs once however many pods there are. Two thin
 
   With ingress-nginx, on the Ingress: `ingress.annotations` with
   `nginx.ingress.kubernetes.io/affinity: cookie`.
-  [`ci/replicas-values.yaml`](https://github.com/tereo-io/tereo/blob/master/charts/tereo/ci/replicas-values.yaml)
+  [`ci/replicas-values.yaml`](https://github.com/vivo-us/tereo/blob/master/charts/tereo/ci/replicas-values.yaml)
   is a complete example, with the pods spread across nodes.
 
 ## Provisioning
 
 Declare services, login clients and roles as provisioning documents under `provisioning.documents`,
-a map of name to document ([reference](https://github.com/tereo-io/tereo/blob/master/packages/tereo/docs/provisioning.md)).
+a map of name to document ([reference](https://github.com/vivo-us/tereo/blob/master/packages/tereo/docs/provisioning.md)).
 The chart renders each as `<name>.json` in a ConfigMap, mounts it at `/etc/tereo/provisioning` and
 sets `PROVISIONING_PATH`; with none, none of that is rendered. Or set `provisioning.existingConfigMap`
 to mount a ConfigMap you manage. Core applies the documents at start, and a `post-install,post-upgrade`
@@ -160,7 +160,7 @@ ConfigMap and `PROVISIONING_PATH` stay, and core still applies the documents whe
 so a changed document then takes effect only once the pods restart (a document change alone
 does not roll them). Never write a secret there: `secretFrom` names an environment variable, which
 must be a key of the Secret in `secrets.existingSecret` (or come from `extraEnvFrom`). See
-[`ci/provisioning-values.yaml`](https://github.com/tereo-io/tereo/blob/master/charts/tereo/ci/provisioning-values.yaml).
+[`ci/provisioning-values.yaml`](https://github.com/vivo-us/tereo/blob/master/charts/tereo/ci/provisioning-values.yaml).
 
 ## First start
 

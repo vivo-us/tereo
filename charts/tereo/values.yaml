@@ -3,7 +3,7 @@
 # chart; point it at yours through the secret below.
 
 image:
-  repository: ghcr.io/tereo-io/tereo
+  repository: ghcr.io/vivo-us/tereo
   # Defaults to the chart's appVersion.
   tag: ""
   pullPolicy: IfNotPresent

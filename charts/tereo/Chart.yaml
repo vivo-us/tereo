@@ -6,10 +6,10 @@ type: application
 # chart, so the chart and the image it runs are released together.
 version: 0.1.0
 appVersion: "0.1.0"
-home: https://github.com/tereo-io/tereo
+home: https://github.com/vivo-us/tereo
 sources:
-  - https://github.com/tereo-io/tereo
-icon: https://raw.githubusercontent.com/tereo-io/tereo/master/assets/tereo-mark.svg
+  - https://github.com/vivo-us/tereo
+icon: https://raw.githubusercontent.com/vivo-us/tereo/master/assets/tereo-mark.svg
 keywords:
   - auth
   - oauth

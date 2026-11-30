@@ -171,11 +171,12 @@ full, and [registry.md](packages/tereo/docs/registry.md) what a declaration hold
 ### 5. Deploy to production
 
 On Kubernetes, install the Helm chart, released with the image at the same version:
-`oci://ghcr.io/tereo-io/charts/tereo`. [charts/tereo](charts/tereo/README.md) covers the Secret
+`oci://ghcr.io/vivo-us/charts/tereo`. [charts/tereo](charts/tereo/README.md) covers the Secret
 it reads and its values; it runs migrations as a hook and refuses a configuration core would.
 
-Elsewhere, run the published image, `ghcr.io/tereo-io/tereo` (amd64 and arm64), pinned to a release such as
-`0.1.0`, with `NODE_ENV=production`, the image's default. Core refuses to start without:
+Elsewhere, run the published image, `ghcr.io/vivo-us/tereo` (amd64 and arm64), pinned to a release such as
+`0.8.4`, with `NODE_ENV=production`, the image's default. Releases up to 0.8.3, from before the repository
+moved to `vivo-us`, stay at `ghcr.io/tereo-io/tereo`. Core refuses to start without:
 
 | Variable | Notes |
 |----------|-------|
@@ -193,7 +194,7 @@ Run migrations before core starts, with the same environment: the image's
 idempotent seed:
 
 ```sh
-docker run --rm --env-file core.env ghcr.io/tereo-io/tereo:0.1.0 ./migrate-and-seed.sh
+docker run --rm --env-file core.env ghcr.io/vivo-us/tereo:0.8.4 ./migrate-and-seed.sh
 ```
 
 Run it again with each new release's image before starting that release.
@@ -277,7 +278,7 @@ connection and token. The manual run against real Okta and Entra tenants is stil
 CI checks formatting, import order, lint and types, runs the suite in Docker with real users and
 tokens, and starts the release image against a fresh database.
 
-**Releases.** Core's image is published as `ghcr.io/tereo-io/tereo` and the SDK as `@tereo-io/sdk`,
+**Releases.** Core's image is published as `ghcr.io/vivo-us/tereo` and the SDK as `@tereo-io/sdk`,
 each with its own version (see [Releases](docs/code-style.md#releases)). Before 1.0, a minor
 release (0.1 → 0.2) may change the API, the SDK or the configuration; each package's
 `CHANGELOG.md` says what changed.

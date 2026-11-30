@@ -1,7 +1,7 @@
 # @tereo-io/mcp
 
 Serve an app service's tools over the [Model Context Protocol](https://modelcontextprotocol.io),
-signed in through [tereo](https://github.com/tereo-io/tereo). You define tools and name the Tereo
+signed in through [tereo](https://github.com/vivo-us/tereo). You define tools and name the Tereo
 permission each needs; the package handles the OAuth resource-server side, permission gating, error
 handling, logging, rate limiting and the HTTP server, and runs your handler as a known user.
 
@@ -61,7 +61,7 @@ await server.close();
 ```
 
 Clients sign in through Tereo, so each one needs a login client created there first; see
-[connecting](https://github.com/tereo-io/tereo/blob/master/packages/tereo-mcp/docs/connecting.md).
+[connecting](https://github.com/vivo-us/tereo/blob/master/packages/tereo-mcp/docs/connecting.md).
 
 ## `createTereoMcp(options)`
 
@@ -506,7 +506,7 @@ answer over the limit, the outcome and the Redis failure behaviour are the same 
 
 `@tereo-io/mcp/testing` gives an app's own tests an in-process MCP client and a stub core. It needs
 `@modelcontextprotocol/client` installed and a core client in the SDK's
-[`testMode`](https://github.com/tereo-io/tereo/blob/master/packages/tereo-sdk/docs/testing.md), so
+[`testMode`](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/testing.md), so
 test tokens are accepted without a core:
 
 ```ts

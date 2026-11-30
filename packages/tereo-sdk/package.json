@@ -14,12 +14,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tereo-io/tereo.git",
+    "url": "git+https://github.com/vivo-us/tereo.git",
     "directory": "packages/tereo-sdk"
   },
-  "homepage": "https://github.com/tereo-io/tereo/tree/master/packages/tereo-sdk#readme",
+  "homepage": "https://github.com/vivo-us/tereo/tree/master/packages/tereo-sdk#readme",
   "bugs": {
-    "url": "https://github.com/tereo-io/tereo/issues"
+    "url": "https://github.com/vivo-us/tereo/issues"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

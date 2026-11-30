@@ -112,7 +112,7 @@ exposing it directly.
 
 ## The Docker image
 
-Releases are published as `ghcr.io/tereo-io/tereo:<version>`, for amd64 and arm64; `<major>.<minor>`
+Releases are published as `ghcr.io/vivo-us/tereo:<version>`, for amd64 and arm64; `<major>.<minor>`
 and `latest` follow the newest release. The image sets `NODE_ENV=production`, so a container run from it gets the production checks above,
 JSON logs, secure cookies and an exit on an uncaught error. `docker-compose.yml` sets
 `NODE_ENV=development` on `core` and `migrate`: its stack runs on localhost, which the production

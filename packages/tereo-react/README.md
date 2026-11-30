@@ -1,6 +1,6 @@
 # @tereo-io/react
 
-Sign a React app in through [Tereo](https://github.com/tereo-io/tereo): OAuth with PKCE, a session
+Sign a React app in through [Tereo](https://github.com/vivo-us/tereo): OAuth with PKCE, a session
 shared by tabs, API clients that renew their token, permission checks and live updates from core's
 socket.
 
