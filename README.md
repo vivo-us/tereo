@@ -175,8 +175,8 @@ On Kubernetes, install the Helm chart, released with the image at the same versi
 it reads and its values; it runs migrations as a hook and refuses a configuration core would.
 
 Elsewhere, run the published image, `ghcr.io/vivo-us/tereo` (amd64 and arm64), pinned to a release such as
-`0.8.4`, with `NODE_ENV=production`, the image's default. Releases up to 0.8.3, from before the repository
-moved to `vivo-us`, stay at `ghcr.io/tereo-io/tereo`. Core refuses to start without:
+`0.8.4`, with `NODE_ENV=production`, the image's default. Every release is there, including those from before the
+repository moved to `vivo-us`, which also stay at `ghcr.io/tereo-io/tereo`. Core refuses to start without:
 
 | Variable | Notes |
 |----------|-------|
