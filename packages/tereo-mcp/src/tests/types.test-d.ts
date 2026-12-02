@@ -1,7 +1,7 @@
 import { createTestClient, startStubCore } from "../testing.js";
 import { describe, expectTypeOf, it } from "vitest";
-import type { z } from "zod";
 import type { ToolError } from "../index.js";
+import type { z } from "zod";
 import {
   createTereoMcp,
   type StaticTool,
