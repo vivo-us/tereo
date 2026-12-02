@@ -18,6 +18,7 @@ interface SearchListResponse {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  prevCursor?: string | null;
 }
 
 interface UseInfiniteSearchObjectsOptions {

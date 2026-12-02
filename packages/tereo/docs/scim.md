@@ -315,8 +315,9 @@ skipped and what was left out.
 ### Skipped members
 
 A recorded skip is shown to admins (`skippedMemberCount` on every admin group response, and
-`GET /v1/admin/groups/{id}/scim/skipped-members`, `{ data, limit, hasMore, nextCursor }`, each entry
-`{ userId, email, name, reason, skippedAt }`; `nextCursor` is opaque, pass it back as `cursor`). A
+`GET /v1/admin/groups/{id}/scim/skipped-members`, `{ data, limit, hasMore, nextCursor, prevCursor }`,
+each entry `{ userId, email, name, reason, skippedAt }`, sorted by `skippedAt`; the cursors are
+opaque, pass one back as `cursor`). A
 user the directory pushed who is later removed from the target organization is recorded the same way,
 so the difference from the directory stays visible.
 

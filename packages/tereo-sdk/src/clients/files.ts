@@ -150,7 +150,13 @@ export class FileServiceClient {
     options?: ListObjectsOptions
   ): Promise<ListObjectsResponse> {
     if (this.testMode) {
-      return { data: [], hasMore: false, limit: 50, nextCursor: null };
+      return {
+        data: [],
+        hasMore: false,
+        limit: 50,
+        nextCursor: null,
+        prevCursor: null,
+      };
     }
     return requests.files.listObjects(
       bucket,
@@ -297,7 +303,13 @@ export class FileServiceClient {
     options?: ListBucketsOptions
   ): Promise<ListBucketsResponse> {
     if (this.testMode) {
-      return { data: [], hasMore: false, limit: 50, nextCursor: null };
+      return {
+        data: [],
+        hasMore: false,
+        limit: 50,
+        nextCursor: null,
+        prevCursor: null,
+      };
     }
     return requests.files.listBuckets(
       options as Parameters<typeof requests.files.listBuckets>[0]
@@ -391,7 +403,13 @@ export class FileServiceClient {
     options?: ListBucketPermissionsOptions
   ): Promise<ListBucketPermissionsResponse> {
     if (this.testMode) {
-      return { data: [], hasMore: false, limit: 50, nextCursor: null };
+      return {
+        data: [],
+        hasMore: false,
+        limit: 50,
+        nextCursor: null,
+        prevCursor: null,
+      };
     }
     return requests.files.listBucketPermissions(
       bucket,
@@ -445,6 +463,7 @@ export class FileServiceClient {
         hasMore: false,
         limit: options?.limit ?? 100,
         nextCursor: null,
+        prevCursor: null,
       };
     }
     return await requests.files.listObjectPrefixes(bucket, options);
@@ -465,7 +484,13 @@ export class FileServiceClient {
     options?: ListObjectVersionsOptions
   ): Promise<ListObjectVersionsResponse> {
     if (this.testMode) {
-      return { data: [], hasMore: false, limit: 50, nextCursor: null };
+      return {
+        data: [],
+        hasMore: false,
+        limit: 50,
+        nextCursor: null,
+        prevCursor: null,
+      };
     }
     return await requests.files.listObjectVersions(bucket, id, options);
   }
@@ -617,6 +642,7 @@ export class FileServiceClient {
         hasMore: false,
         limit: options?.limit ?? 50,
         nextCursor: null,
+        prevCursor: null,
       };
     }
     return await requests.files.listShares(bucket, options);

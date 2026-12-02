@@ -33,6 +33,8 @@ export interface ListObjectVersionsResponse {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
 }
 
 export interface RestoreObjectVersionResponse {

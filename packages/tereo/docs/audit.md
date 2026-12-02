@@ -204,10 +204,13 @@ claim then expires on its own.
 ## Pagination
 
 Both list endpoints use cursor-based keyset pagination. Response shape:
-`{ data, hasMore, limit, nextCursor }`. Cursors are HMAC-signed opaque strings (the shared
-`CURSOR_SIGNING_KEY_V{n}`) bound to the list that minted them (its request path) and the
-requested `sort` + `sortDir`; tampering, or replay on another list or sort, returns
-`400 invalid_cursor`. There is no `total` — `COUNT(*)` is not cheap on a partitioned table.
+`{ data, hasMore, limit, nextCursor, prevCursor }` (`limit` default 50, at most 200). Pass
+`nextCursor` as `cursor` for the next page, `prevCursor` for the previous one (`null` on the first
+page). Cursors are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`) bound to the
+list that minted them (its request path), the requested `sort` + `sortDir` and the request's
+filters (every query parameter but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`);
+tampering, or replay on another list, sort or set of filters, returns `400 invalid_cursor`. There
+is no `total` — `COUNT(*)` is not cheap on a partitioned table.
 
 ## Environment Variables
 

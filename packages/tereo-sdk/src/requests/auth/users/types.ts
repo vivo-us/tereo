@@ -114,6 +114,7 @@ export interface UserReport {
 export interface UserReportsResult {
   data: UserReport[];
   nextCursor: null;
+  prevCursor: null;
 }
 
 export interface ReportsToUser {

@@ -1,7 +1,13 @@
 import { AuditLogServiceClient } from "../clients/audit.js";
 import { describe, expect, it, vi } from "vitest";
 
-const page = { data: [], hasMore: false, limit: 50, nextCursor: null };
+const page = {
+  data: [],
+  hasMore: false,
+  limit: 50,
+  nextCursor: null,
+  prevCursor: null,
+};
 const listEntries = vi.fn().mockResolvedValue(page);
 const getEntriesByEntity = vi.fn().mockResolvedValue(page);
 const createEntry = vi.fn();
@@ -32,6 +38,18 @@ describe("AuditLogServiceClient reads", () => {
         "filter[organizationId]": "org",
       })
     );
+  });
+
+  it("passes core's prevCursor through", async () => {
+    listEntries.mockResolvedValueOnce({
+      ...page,
+      nextCursor: "n",
+      prevCursor: "p",
+    });
+    expect(await client.query()).toMatchObject({
+      nextCursor: "n",
+      prevCursor: "p",
+    });
   });
 });
 

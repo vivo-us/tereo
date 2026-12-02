@@ -84,6 +84,7 @@ const EMPTY_PAGE: AuditLogQueryResult = {
   hasMore: false,
   limit: 0,
   nextCursor: null,
+  prevCursor: null,
 };
 
 export class AuditLogServiceClient {
@@ -127,18 +128,21 @@ export class AuditLogServiceClient {
       hasMore: false,
       limit: 0,
       nextCursor: null,
+      prevCursor: null,
     });
     client.getByEntity = async () => ({
       data: [],
       hasMore: false,
       limit: 0,
       nextCursor: null,
+      prevCursor: null,
     });
     client.queryByEntityOrMetadata = async () => ({
       data: [],
       hasMore: false,
       limit: 0,
       nextCursor: null,
+      prevCursor: null,
     });
     client.getById = async () => {
       const actor = { id: "", email: "", name: null };
@@ -461,6 +465,8 @@ export class AuditLogServiceClient {
       hasMore,
       limit,
       nextCursor: hasMore ? encodeCompositeCursor(next) : null,
+      // Two merged lists under one composite cursor page forward only.
+      prevCursor: null,
     };
   }
 

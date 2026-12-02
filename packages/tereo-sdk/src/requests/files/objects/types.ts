@@ -72,6 +72,8 @@ export interface ListObjectsResponse {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
 }
 
 /** Body shape for `PATCH /buckets/:name/objects/by-id/:id`. */
