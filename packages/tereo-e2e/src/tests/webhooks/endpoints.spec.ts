@@ -106,7 +106,7 @@ test("deliveries: a test event and a real one are recorded", async ({
   await expect(page).toHaveURL(/tab=deliveries/);
   const deliveries = page.getByRole("region", { name: "Deliveries" });
   await expect(
-    deliveries.getByRole("row", { name: /webhook\.test/ })
+    deliveries.getByRole("row", { name: /tereo\.webhooks\.test/ })
   ).toBeVisible();
 
   // A subscribed event in the endpoint's organization, emitted through
@@ -115,7 +115,7 @@ test("deliveries: a test event and a real one are recorded", async ({
   await expect(async () => {
     await page.getByRole("button", { name: "Refresh" }).click();
     await expect(
-      deliveries.getByRole("row", { name: /file-service\.bucket\.created/ })
+      deliveries.getByRole("row", { name: /tereo\.files\.bucket\.created/ })
     ).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 20_000 });
 });
@@ -125,7 +125,7 @@ test("the event types list core's declared events", async ({ page }) => {
   await page
     .getByRole("textbox", { name: "Event Type" })
     .fill("tereo.auth.user.created");
-  const row = page.getByRole("row", { name: /^auth\.user\.created\b/ });
+  const row = page.getByRole("row", { name: /^tereo\.auth\.user\.created\b/ });
   await expect(row).toContainText("tereo");
   await expect(row).toContainText("Active");
 });
