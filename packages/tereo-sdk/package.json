@@ -73,9 +73,14 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
+    "express": "^5.0.0",
+    "ioredis": "^6.0.0",
     "ioredis-mock": "^9.0.0"
   },
   "peerDependenciesMeta": {
+    "express": {
+      "optional": true
+    },
     "ioredis-mock": {
       "optional": true
     }

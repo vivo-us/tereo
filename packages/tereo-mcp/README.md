@@ -9,9 +9,9 @@ handling, logging, rate limiting and the HTTP server, and runs your handler as a
 npm install @tereo-io/mcp
 ```
 
-It is ESM only and runs on Node.js 22 or later (tested on 26). Peer dependencies: `@tereo-io/sdk` and `express` 5;
-`@modelcontextprotocol/client` is an optional peer, needed only for `@tereo-io/mcp/testing`. Tool
-inputs are `zod` 4.2 or later schemas, and it takes your `ioredis` client.
+It is ESM only and runs on Node.js 22 or later (tested on 26). Peer dependencies: `@tereo-io/sdk`, `express` 5 and `zod`
+4.2 or later (tool inputs are its schemas). `ioredis` is an optional peer, for the client you pass
+as `redis`, and `@modelcontextprotocol/client` one needed only for `@tereo-io/mcp/testing`.
 
 Tools and resources are supported; prompts are not.
 
