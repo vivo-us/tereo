@@ -53,7 +53,7 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
       An `auth.role.archived` webhook event is emitted.
     operationId: archiveAdminRole
     security:
-      - BearerAuth: [roles.archive]
+      - BearerAuth: [tereo.roles.archive]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -70,7 +70,7 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.archive permission, or the role is a system role
+        description: Forbidden - missing tereo.roles.archive permission, or the role is a system role
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role not found
@@ -93,7 +93,7 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
       `POST /v1/webhooks/webhooks/{id}/restore`.
 
       **Required permissions:**
-      - `webhooks.archive`
+      - `tereo.webhooks.archive`
 
       An audit log entry is created for this action.
     operationId: archiveWebhookEndpoint
@@ -134,7 +134,7 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
       Returns a paginated list of audit log entries for a specific entity, ordered by most recent first.
       Useful for viewing the complete change history of an entity.
 
-      **Required permission:** `audit-logs.read`
+      **Required permission:** `tereo.audit.read`
 
       **Supported sort fields:** `createdAt`
     operationId: getEntityHistory
@@ -174,10 +174,10 @@ apply on top of the system permission:
       Revokes all permissions for a user on a bucket (soft delete).
 
       **Required permissions:**
-      - System: `file-service.permissions.delete` AND bucket owner
+      - System: `tereo.files.permissions.delete` AND bucket owner
     operationId: revokeBucketPermission
     security:
-      - BearerAuth: [file-service.permissions.delete]
+      - BearerAuth: [tereo.files.permissions.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/FilesUserIdParam"
@@ -188,7 +188,7 @@ apply on top of the system permission:
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.permissions.delete permission or no bucket access
+        description: Forbidden - missing tereo.files.permissions.delete permission or no bucket access
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Bucket, user, or permission not found
@@ -370,7 +370,7 @@ WebhookSignatureHeader:
     summary: Download a specific version's bytes by id
     operationId: downloadObjectVersionById
     security:
-      - BearerAuth: [file-service.objects.read]
+      - BearerAuth: [tereo.files.objects.read]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"

@@ -172,7 +172,9 @@ describe("creating", () => {
       a.accountId,
       a.organizationId ?? undefined
     );
-    expect(permissions.filter((p) => p.startsWith("tereo.webhooks."))).toEqual([]);
+    expect(permissions.filter((p) => p.startsWith("tereo.webhooks."))).toEqual(
+      []
+    );
   });
 
   it("refuses an event type the integration may not read", async () => {

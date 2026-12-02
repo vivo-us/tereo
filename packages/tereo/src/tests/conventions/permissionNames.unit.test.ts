@@ -67,6 +67,8 @@ describe("permission names", () => {
     // cores from before the rename, and their tests say so.
     const allowed = new Set([
       "packages/tereo/openapi/bundled-openapi.yaml",
+      // Its "Renamed permissions" section lists every old name.
+      "packages/tereo/docs/registry.md",
       "packages/tereo-sdk/src/tests/permissions.test.ts",
       "packages/tereo-react/src/tests/permissions.test.ts",
     ]);

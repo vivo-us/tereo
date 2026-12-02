@@ -68,7 +68,7 @@ const organizationsRouter = Router();
 // Specific lookup routes must be registered before the catch-all /:id mount.
 organizationsRouter.get(
   "/default",
-  requirePermission("organizations.read"),
+  requirePermission("tereo.organizations.read"),
   getDefaultOrganization
 );
 
@@ -76,12 +76,12 @@ organizationsRouter.use("/:id", organizationRouter);
 
 organizationsRouter.get(
   "/",
-  requirePermission("organizations.read"),
+  requirePermission("tereo.organizations.read"),
   listOrganizations
 );
 organizationsRouter.post(
   "/",
-  requirePermission("organizations.write"),
+  requirePermission("tereo.organizations.write"),
   createOrganization
 );
 
@@ -145,12 +145,12 @@ router.use("/members", membersRouter);
 // There is no delete: audit entries, buckets and webhooks reference organizations.
 router.post(
   "/archive",
-  requirePermission("organizations.archive"),
+  requirePermission("tereo.organizations.archive"),
   archiveOrganization
 );
 router.post(
   "/restore",
-  requirePermission("organizations.archive"),
+  requirePermission("tereo.organizations.archive"),
   restoreOrganization
 );
 
@@ -533,7 +533,7 @@ Registered by `registerCore()` on every start; never seeded, never created throu
 ```typescript
 // permissions.ts — the catalog entry (name, displayName, description)...
 export const WEBHOOK_PERMISSIONS: PermissionDefinition[] = [
-  adminPermission("webhooks.admin", "Webhooks Administrator", "Full webhook access"),
+  adminPermission("tereo.webhooks.admin", "Webhooks Administrator", "Full webhook access"),
   ...domainPermissions("webhooks", "Webhooks", "webhooks", [
     "read",
     "write",
@@ -546,11 +546,11 @@ export const WEBHOOK_PERMISSIONS: PermissionDefinition[] = [
 // ...and the constant call sites use with requirePermission()
 export const PERMISSIONS = {
   WEBHOOKS: {
-    ADMIN: "webhooks.admin",
-    READ: "webhooks.read",
-    WRITE: "webhooks.write",
-    ARCHIVE: "webhooks.archive",
-    DELETE: "webhooks.delete",
+    ADMIN: "tereo.webhooks.admin",
+    READ: "tereo.webhooks.read",
+    WRITE: "tereo.webhooks.write",
+    ARCHIVE: "tereo.webhooks.archive",
+    DELETE: "tereo.webhooks.delete",
   },
 } as const;
 
@@ -559,7 +559,7 @@ export const PERMISSIONS = {
   name: "webhook_admin",
   displayName: "Webhook Administrator",
   description: "Full access to webhooks",
-  permissions: ["webhooks.admin"],
+  permissions: ["tereo.webhooks.admin"],
 },
 
 // eventTypes.ts — emitTx rejects anything not listed

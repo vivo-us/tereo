@@ -28,7 +28,7 @@ Postgres database with a schema per area: `auth`, `files`, `webhooks`, `notifica
 plus setup and the service registry/provisioning. Tereo **owns** the outbox: it writes audit entries
 with `logAuditTx(tx, …)` and events with `emitTx(tx, …)` (`utils/outbox.ts`), not the SDK, and opens
 transactions with `db.$transaction` until `withTransaction` lands (#80). Core's permissions are
-unprefixed today (`users.read`, `file-service.admin`); they move to `tereo.<area>.<level>` with #80.
+`tereo.<area>.<level>` (`tereo.users.read`, `tereo.files.admin`); `definitions/renamedPermissions.ts` maps their old names.
 Core's permissions, system roles, buckets and event types are declared in `src/definitions/`
 (`CORE_DECLARATION`) and registered by `registerCore()` on every start; app services declare theirs
 in provisioning documents. Longer examples: [examples.md](examples.md). -->
@@ -151,7 +151,7 @@ session, then permissions from roles and groups); there is no test-mode shortcut
 on each area router (`routes/v1/admin/index.ts`, `webhooks/`, `audit/`, …), followed by
 `rateLimitGeneral`; files builds its own with `createRequireAuth({ publicRoutes })`
 (`routes/v1/files/index.ts`) because some reads are anonymous, and the controller still gates. The
-bare `admin` permission covers everything. Finer checks are in code: `requireOrgRole(…)`
+superuser `tereo.admin` covers everything. Finer checks are in code: `requireOrgRole(…)`
 (`utils/orgRoleAuth.ts`) for organization routes, `validateBucketAccess` /
 `validateBucketManagement` (`utils/bucketAccess.ts`) for per-bucket grants. The tenant comes from
 the token (`req.auth.organizationId`); org-owned rows are loaded by id and compared to the caller's
