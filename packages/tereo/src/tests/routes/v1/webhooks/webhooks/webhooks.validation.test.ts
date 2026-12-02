@@ -98,6 +98,26 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
         expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
+      it("names the replacement of a renamed core event type on create", async () => {
+        const response = await axios.post(
+          `${BASE_URL}/webhooks`,
+          {
+            url: `https://example.com/webhook/${generateUniqueId()}`,
+            eventTypes: ["file-service.object.created"],
+          },
+          {
+            headers: { Authorization: `Bearer ${testToken}` },
+            validateStatus: () => true,
+          }
+        );
+
+        expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        expect(response.data.error).toBe("invalid_event_type");
+        expect(response.data.error_description).toContain(
+          'file-service.object.created (renamed to "tereo.files.object.created")'
+        );
+      });
+
       it("returns 400 reserved_event_type on create subscribing to tereo.webhooks.test", async () => {
         const et = await createTestEventType(testToken);
         const response = await axios.post(

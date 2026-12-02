@@ -490,6 +490,56 @@ describe("validateSet", () => {
     ]);
   });
 
+  it("names the replacement of a core event type that was renamed", () => {
+    expect(
+      validate(
+        doc("a.json", {
+          service: alpha({
+            access: { roles: ["tenant_resolver"], audiences: [] },
+            webhooks: [{ key: "k", events: ["file-service.object.created"] }],
+          }),
+        })
+      )
+    ).toEqual([
+      'a.json: services[alpha-service]: webhooks[k]: event "file-service.object.created" was renamed to "tereo.files.object.created" in tereo 0.9.0',
+    ]);
+  });
+
+  it("accepts a service's own event type under one of core's old prefixes", () => {
+    expect(
+      validate(
+        doc("f.json", {
+          service: alpha({
+            slug: "files-service",
+            namespace: "file-service",
+            permissions: [perm("file-service.items.read")],
+            systemRoles: [],
+            eventTypes: [
+              {
+                eventType: "file-service.object.created",
+                description: "",
+                readPermission: "file-service.items.read",
+              },
+            ],
+            buckets: [
+              {
+                bucketName: "file-service-uploads",
+                description: "",
+                policy: "private",
+              },
+            ],
+            access: { roles: [], audiences: [] },
+          }),
+        }),
+        doc("a.json", {
+          service: beta({
+            access: { roles: [], audiences: [] },
+          }),
+        })
+      )
+    ).toEqual([]);
+  });
+
   it("refuses a webhook its owner could not read", () => {
     const withAccess = (roles: string[]) =>
       validate(

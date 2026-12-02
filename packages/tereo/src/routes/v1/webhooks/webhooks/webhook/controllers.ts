@@ -1,4 +1,5 @@
 import { assertSafeWebhookUrlForRegistration } from "../../../../../utils/ssrfGuard.js";
+import { describeEventTypes } from "../../../../../definitions/renamedEventTypes.js";
 import { rethrowRestrictedAsConflict } from "../../../../../utils/prismaErrors.js";
 import { assertNoReservedEventTypes } from "../../../../../utils/processEvent.js";
 import { enqueueCommittedDelivery } from "../../../../../jobs/webhookQueues.js";
@@ -109,7 +110,7 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
     if (invalid.length > 0) {
       throw new BadRequestError(
         "invalid_event_type",
-        `The following event types are not registered or are retired: ${invalid.join(", ")}`
+        `The following event types are not registered or are retired: ${describeEventTypes(invalid)}`
       );
     }
   }

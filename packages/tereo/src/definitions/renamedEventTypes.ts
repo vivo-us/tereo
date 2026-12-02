@@ -144,3 +144,18 @@ export const RENAMED_BUCKETS: Readonly<Record<string, string>> = {
   "auth-service-user-photos": "tereo-user-photos",
   "auth-service-branding": "tereo-branding",
 };
+
+/** The name a core event type has now, if `name` is one of its old ones. */
+export const renamedEventType = (name: string): string | undefined =>
+  Object.hasOwn(RENAMED_EVENT_TYPES, name)
+    ? RENAMED_EVENT_TYPES[name]
+    : undefined;
+
+/** Event type names for an error, each old core name with its replacement. */
+export const describeEventTypes = (names: string[]): string =>
+  names
+    .map((name) => {
+      const now = renamedEventType(name);
+      return now ? `${name} (renamed to "${now}")` : name;
+    })
+    .join(", ");
