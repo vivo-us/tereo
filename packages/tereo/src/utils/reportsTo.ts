@@ -113,7 +113,7 @@ const auditChangeTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.reports-to-changed",
+    eventType: "tereo.auth.user.reports-to-changed",
     entityType: "User",
     entityId: user.id,
     data: {

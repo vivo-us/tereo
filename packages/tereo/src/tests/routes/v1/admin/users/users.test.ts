@@ -328,10 +328,10 @@ describe("POST /v1/admin/users", () => {
 });
 
 describe("POST /v1/admin/users events", () => {
-  it("audits the new user and emits auth.user.created", async () => {
+  it("audits the new user and emits tereo.auth.user.created", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.created"] }
+      { eventTypes: ["tereo.auth.user.created"] }
     );
     const email = `created-${generateUniqueId()}@example.com`;
     const response = await fetch(`${BASE_URL}/v1/admin/users`, {
@@ -351,7 +351,7 @@ describe("POST /v1/admin/users events", () => {
 
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.user.created",
+      eventType: "tereo.auth.user.created",
       payload: { path: ["entityId"], equals: created.id },
     };
     await waitFor(

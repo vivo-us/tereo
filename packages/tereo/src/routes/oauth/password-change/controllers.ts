@@ -110,7 +110,7 @@ export const passwordChangeHandler = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.password-changed",
+        eventType: "tereo.auth.user.password-changed",
         entityType: "User",
         entityId: user.id,
         data: { userId: user.id, email: user.email },

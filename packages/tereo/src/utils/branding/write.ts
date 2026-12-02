@@ -248,7 +248,7 @@ export const saveProfileTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.branding.updated",
+    eventType: "tereo.auth.branding.updated",
     entityType: "BrandingProfile",
     entityId: row.id,
     data: {
@@ -288,7 +288,7 @@ export const deleteProfileTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.branding.deleted",
+    eventType: "tereo.auth.branding.deleted",
     entityType: "BrandingProfile",
     entityId: existing.id,
     data: { clientId: targetName(target) },
@@ -331,7 +331,7 @@ export const deleteClientBrandingTx = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.branding.deleted",
+      eventType: "tereo.auth.branding.deleted",
       entityType: "BrandingProfile",
       entityId: existing.id,
       data: { clientId: client.clientId },
@@ -360,7 +360,7 @@ export const deleteClientBrandingTx = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.branding.grant-revoked",
+      eventType: "tereo.auth.branding.grant-revoked",
       entityType: "BrandingGrant",
       entityId: grant.id,
       data: {

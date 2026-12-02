@@ -112,9 +112,9 @@ describe("GET /v1/setup/status and POST /v1/setup", () => {
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
         {
           eventTypes: [
-            "auth.user.created",
-            "auth.user.roles-changed",
-            "auth.organization.member-added",
+            "tereo.auth.user.created",
+            "tereo.auth.user.roles-changed",
+            "tereo.auth.organization.member-added",
           ],
         }
       );
@@ -193,23 +193,25 @@ describe("GET /v1/setup/status and POST /v1/setup", () => {
       const byType = Object.fromEntries(
         (await deliveries()).map((d) => [d.eventType, d.payload])
       );
-      expect(byType["auth.user.created"]).toMatchObject({
+      expect(byType["tereo.auth.user.created"]).toMatchObject({
         entityType: "User",
         entityId: user.id,
         data: { id: user.id, email: user.email, userType: "human" },
       });
-      expect(byType["auth.user.roles-changed"]).toMatchObject({
+      expect(byType["tereo.auth.user.roles-changed"]).toMatchObject({
         entityId: user.id,
         data: { userId: user.id, email: user.email },
       });
       expect(
         [
           ...(
-            byType["auth.user.roles-changed"] as { data: { roleIds: string[] } }
+            byType["tereo.auth.user.roles-changed"] as {
+              data: { roleIds: string[] };
+            }
           ).data.roleIds,
         ].sort()
       ).toEqual(roleIds);
-      expect(byType["auth.organization.member-added"]).toMatchObject({
+      expect(byType["tereo.auth.organization.member-added"]).toMatchObject({
         entityType: "OrganizationMember",
         entityId: member.id,
         data: {

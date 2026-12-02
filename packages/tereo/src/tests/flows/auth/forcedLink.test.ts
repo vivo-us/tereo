@@ -389,10 +389,10 @@ describe("the forced link", () => {
     expect(await grantCount(user.id)).toBe(1);
   });
 
-  it("emits auth.user.identity-linked", async () => {
+  it("emits tereo.auth.user.identity-linked", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.identity-linked"] }
+      { eventTypes: ["tereo.auth.user.identity-linked"] }
     );
     const user = await ssoUser();
     const { jar, grant, ip } = await toLinkRequired(user);
@@ -412,7 +412,7 @@ describe("the forced link", () => {
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.user.identity-linked",
+            eventType: "tereo.auth.user.identity-linked",
             payload: { path: ["entityId"], equals: identity.id },
           },
         })) > 0,
@@ -420,10 +420,10 @@ describe("the forced link", () => {
     );
   });
 
-  it("emits auth.user.password-changed with reason sso_only", async () => {
+  it("emits tereo.auth.user.password-changed with reason sso_only", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.password-changed"] }
+      { eventTypes: ["tereo.auth.user.password-changed"] }
     );
     const user = await ssoUser();
     const { jar, grant, ip } = await toLinkRequired(user);
@@ -438,7 +438,7 @@ describe("the forced link", () => {
       const delivery = await prisma.webhookDelivery.findFirst({
         where: {
           webhookEndpointId: endpoint.id,
-          eventType: "auth.user.password-changed",
+          eventType: "tereo.auth.user.password-changed",
           payload: { path: ["entityId"], equals: user.id },
         },
       });

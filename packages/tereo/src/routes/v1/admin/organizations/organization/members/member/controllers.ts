@@ -100,7 +100,7 @@ export const removeMember = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.organization.member-removed",
+        eventType: "tereo.auth.organization.member-removed",
         entityType: "OrganizationMember",
         entityId: removed.id,
         data: {
@@ -199,7 +199,7 @@ export const updateMemberRole = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.organization.member-updated",
+        eventType: "tereo.auth.organization.member-updated",
         entityType: "OrganizationMember",
         entityId: updated.id,
         data: {

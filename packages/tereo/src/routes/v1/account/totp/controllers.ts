@@ -167,7 +167,7 @@ export const verifySetup = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.totp-enabled",
+        eventType: "tereo.auth.user.totp-enabled",
         entityType: "User",
         entityId: user.id,
         data: { userId: user.id, email: user.email },
@@ -240,7 +240,7 @@ export const disableTotp = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.totp-disabled",
+        eventType: "tereo.auth.user.totp-disabled",
         entityType: "User",
         entityId: user.id,
         data: { userId: user.id, email: user.email },
@@ -298,7 +298,7 @@ export const regenerateRecoveryCodes = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.user.recovery-codes-regenerated",
+      eventType: "tereo.auth.user.recovery-codes-regenerated",
       entityType: "User",
       entityId: user.id,
       data: { userId: user.id, email: user.email },

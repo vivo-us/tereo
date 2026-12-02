@@ -34,8 +34,8 @@ describe("/v1/admin/branding/clients/:id/grants side effects", () => {
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
         {
           eventTypes: [
-            "auth.branding.grant-added",
-            "auth.branding.grant-revoked",
+            "tereo.auth.branding.grant-added",
+            "tereo.auth.branding.grant-revoked",
           ],
         }
       )
@@ -64,8 +64,8 @@ describe("/v1/admin/branding/clients/:id/grants side effects", () => {
     expect(entries.every((e) => e.userId === owner.userId)).toBe(true);
 
     for (const eventType of [
-      "auth.branding.grant-added",
-      "auth.branding.grant-revoked",
+      "tereo.auth.branding.grant-added",
+      "tereo.auth.branding.grant-revoked",
     ]) {
       const where = {
         webhookEndpointId: endpointId,

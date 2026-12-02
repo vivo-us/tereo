@@ -52,7 +52,7 @@ export const emitEndpointEventTx = async (
   extra: Record<string, unknown> = {}
 ) => {
   await emitTx(tx, {
-    eventType: `webhook.endpoint.${action}`,
+    eventType: `tereo.webhooks.endpoint.${action}`,
     organizationId: endpoint.organizationId,
     serviceId: endpoint.organizationId ? null : endpoint.ownerServiceId,
     entityType: "WebhookEndpoint",

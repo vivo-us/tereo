@@ -510,18 +510,18 @@ describe("POST /v1/files/buckets/:name/objects/by-id/:id/versions/:versionId/res
     const ORG_ID = FIXTURE_ORGANIZATION_IDS[0];
 
     const EVENT_TYPES = [
-      "file-service.bucket.created",
-      "file-service.bucket.updated",
-      "file-service.bucket.owner-changed",
-      "file-service.object.created",
-      "file-service.object.updated",
-      "file-service.object.version.created",
-      "file-service.permission.granted",
-      "file-service.permission.revoked",
-      "file-service.multipart.completed",
-      "file-service.multipart.aborted",
-      "file-service.lifecycle.policy.updated",
-      "file-service.lifecycle.policy.deleted",
+      "tereo.files.bucket.created",
+      "tereo.files.bucket.updated",
+      "tereo.files.bucket.owner-changed",
+      "tereo.files.object.created",
+      "tereo.files.object.updated",
+      "tereo.files.object.version.created",
+      "tereo.files.permission.granted",
+      "tereo.files.permission.revoked",
+      "tereo.files.multipart.completed",
+      "tereo.files.multipart.aborted",
+      "tereo.files.lifecycle.policy.updated",
+      "tereo.files.lifecycle.policy.deleted",
     ];
     let token: string;
     let endpointId: string;
@@ -581,7 +581,7 @@ describe("POST /v1/files/buckets/:name/objects/by-id/:id/versions/:versionId/res
       );
       expect(restore.status).toBe(HTTP_STATUS.CREATED);
 
-      const [payload] = await delivered("file-service.object.updated", obj.id);
+      const [payload] = await delivered("tereo.files.object.updated", obj.id);
       expect(payload).toMatchObject({
         entityType: "object",
         data: {
@@ -622,12 +622,12 @@ describe("POST /v1/files/buckets/:name/objects/by-id/:id/versions/:versionId/res
 
       await waitFor(
         async () =>
-          (await delivered("file-service.object.updated", obj.id)).some(
+          (await delivered("tereo.files.object.updated", obj.id)).some(
             (p) => (p.data as { via: string }).via === "restore"
           ),
         10_000
       );
-      const restored = (await delivered("file-service.object.updated", obj.id))
+      const restored = (await delivered("tereo.files.object.updated", obj.id))
         .map((p) => p.data as Record<string, unknown>)
         .find((d) => d.via === "restore");
       expect(restored).toMatchObject({

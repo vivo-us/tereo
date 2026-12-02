@@ -4,13 +4,13 @@ import { EVENT_TYPES, TEST_EVENT_TYPE } from "../../definitions/eventTypes.js";
 import { BUCKETS } from "../../definitions/buckets.js";
 import { describe, expect, it } from "vitest";
 import {
-  CORE_RESERVED_NAMESPACES,
-  CORE_SERVICE,
-} from "../../definitions/coreService.js";
-import {
   RENAMED_BUCKETS,
   RENAMED_EVENT_TYPES,
 } from "../../definitions/renamedEventTypes.js";
+import {
+  CORE_RESERVED_NAMESPACES,
+  CORE_SERVICE,
+} from "../../definitions/coreService.js";
 
 const eventTypes = EVENT_TYPES.map((e) => e.eventType);
 const buckets = BUCKETS.map((b) => b.bucketName);

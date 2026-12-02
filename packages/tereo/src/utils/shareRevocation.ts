@@ -48,7 +48,7 @@ export const revokeShareTx = async (
   });
 
   await emitTx(tx, {
-    eventType: "file-service.share.revoked",
+    eventType: "tereo.files.share.revoked",
     ...bucketEventScope(bucket),
     entityType: "share",
     entityId: share.id,

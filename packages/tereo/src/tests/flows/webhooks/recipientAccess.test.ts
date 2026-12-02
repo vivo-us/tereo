@@ -93,7 +93,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       const { token } = await orgScopedUser(DEFAULT_ORGANIZATION_ID, [
         "tereo.webhooks.write",
       ]);
-      const res = await subscribe(token, ["auth.user.created"]);
+      const res = await subscribe(token, ["tereo.auth.user.created"]);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.data.error_description).toContain("tereo.users.read");
     });
@@ -105,11 +105,11 @@ describe("webhook recipients act as the endpoint's creator", () => {
         organizationId: DEFAULT_ORGANIZATION_ID,
         permissions: ["tereo.webhooks.write", "tereo.users.read"],
       });
-      const created = await subscribe(token, ["auth.user.created"]);
+      const created = await subscribe(token, ["tereo.auth.user.created"]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
       const event = {
         organizationId: DEFAULT_ORGANIZATION_ID,
-        eventType: "auth.user.created",
+        eventType: "tereo.auth.user.created",
       };
       expect(await fanOut(created.data.id, event)).toBe(1);
 
@@ -128,7 +128,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
         organizationId: DEFAULT_ORGANIZATION_ID,
         permissions: ["tereo.webhooks.write", "tereo.users.read"],
       });
-      const created = await subscribe(owner, ["auth.user.created"]);
+      const created = await subscribe(owner, ["tereo.auth.user.created"]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
 
       const { token: other } = await orgScopedUser(DEFAULT_ORGANIZATION_ID, [
@@ -203,11 +203,11 @@ describe("webhook recipients act as the endpoint's creator", () => {
         "tereo.webhooks.write",
         "tereo.files.objects.read",
       ]);
-      const created = await subscribe(token, ["file-service.object.created"]);
+      const created = await subscribe(token, ["tereo.files.object.created"]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
       const event = {
         organizationId: orgId,
-        eventType: "file-service.object.created",
+        eventType: "tereo.files.object.created",
         data: { bucketName, objectKey: "secret.txt" },
       };
       expect(await fanOut(created.data.id, event)).toBe(0);
@@ -220,14 +220,14 @@ describe("webhook recipients act as the endpoint's creator", () => {
 
     it("refuse a subscription without the object read permission", async () => {
       const { token } = await orgScopedUser(orgLabel, ["tereo.webhooks.write"]);
-      const res = await subscribe(token, ["file-service.object.created"]);
+      const res = await subscribe(token, ["tereo.files.object.created"]);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
     });
   });
 
   describe("group events", () => {
     const WEBHOOKS = ["tereo.webhooks.read", "tereo.webhooks.write"];
-    const EVENT = "auth.group.members-added";
+    const EVENT = "tereo.auth.group.members-added";
 
     /** An org-scoped webhooks user holding `memberRole` in a fresh org. */
     const orgAdmin = async (memberRole: "member" | "admin" | "owner") => {

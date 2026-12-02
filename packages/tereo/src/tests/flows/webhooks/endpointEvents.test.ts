@@ -22,13 +22,13 @@ const auth = (token: string) => ({
 });
 
 const ENDPOINT_EVENTS = [
-  "webhook.endpoint.created",
-  "webhook.endpoint.updated",
-  "webhook.endpoint.archived",
-  "webhook.endpoint.restored",
-  "webhook.endpoint.deleted",
-  "webhook.endpoint.secret-rotated",
-  "webhook.endpoint.previous-secret-revoked",
+  "tereo.webhooks.endpoint.created",
+  "tereo.webhooks.endpoint.updated",
+  "tereo.webhooks.endpoint.archived",
+  "tereo.webhooks.endpoint.restored",
+  "tereo.webhooks.endpoint.deleted",
+  "tereo.webhooks.endpoint.secret-rotated",
+  "tereo.webhooks.endpoint.previous-secret-revoked",
 ];
 
 describe("webhook endpoint events and audit URLs", () => {
@@ -137,7 +137,10 @@ describe("webhook endpoint events and audit URLs", () => {
         if (action === "secret-rotated") {
           secrets.push(response.data.signingSecret!);
         }
-        const payload = await delivered(id, `webhook.endpoint.${action}`);
+        const payload = await delivered(
+          id,
+          `tereo.webhooks.endpoint.${action}`
+        );
         expect(payload.data.url).toBe("https://example.com");
         expect(payload.data.customHeaderNames).toHaveLength(1);
         for (const secret of secrets) {
@@ -151,7 +154,7 @@ describe("webhook endpoint events and audit URLs", () => {
     const endpoint = await createTestWebhookEndpoint(admin, {
       description: "unchanged",
     });
-    await delivered(endpoint.id, "webhook.endpoint.created");
+    await delivered(endpoint.id, "tereo.webhooks.endpoint.created");
     const response = await api.patch(
       `${BASE_URL}/webhooks/${endpoint.id}`,
       { description: "unchanged" },
@@ -163,7 +166,7 @@ describe("webhook endpoint events and audit URLs", () => {
       await prisma.webhookDelivery.count({
         where: {
           webhookEndpointId: subscriberId,
-          eventType: "webhook.endpoint.updated",
+          eventType: "tereo.webhooks.endpoint.updated",
           payload: { path: ["entityId"], equals: endpoint.id },
         },
       })
@@ -264,7 +267,7 @@ describe("who may redirect an endpoint's file events", () => {
     });
     endpointId = (
       await createTestWebhookEndpoint(creator, {
-        eventTypes: ["file-service.object.created"],
+        eventTypes: ["tereo.files.object.created"],
       })
     ).id;
   });
@@ -316,14 +319,14 @@ describe("who may redirect an endpoint's file events", () => {
     expect(
       (
         await otherPatch(editor, {
-          eventTypes: [et.eventType, "file-service.object.created"],
+          eventTypes: [et.eventType, "tereo.files.object.created"],
         })
       ).status
     ).toBe(HTTP_STATUS.FORBIDDEN);
   });
 
   it("refuses anyone else a retry of a file-service delivery", async () => {
-    const deliveryId = await failedDelivery("file-service.object.created");
+    const deliveryId = await failedDelivery("tereo.files.object.created");
     const retry = (token: string) =>
       api.post(
         `${BASE_URL}/webhooks/${endpointId}/deliveries/${deliveryId}/retry`,
@@ -336,7 +339,7 @@ describe("who may redirect an endpoint's file events", () => {
 
   it("leaves file-service deliveries out of anyone else's bulk retry", async () => {
     const et = await createTestEventType(await getTestAccessToken());
-    const fileDelivery = await failedDelivery("file-service.object.created");
+    const fileDelivery = await failedDelivery("tereo.files.object.created");
     const otherDelivery = await failedDelivery(et.eventType);
     const bulk = (token: string, body: Record<string, unknown> = {}) =>
       api.post(
@@ -346,7 +349,7 @@ describe("who may redirect an endpoint's file events", () => {
       );
 
     expect(
-      (await bulk(editor, { eventType: "file-service.object.created" })).status
+      (await bulk(editor, { eventType: "tereo.files.object.created" })).status
     ).toBe(HTTP_STATUS.FORBIDDEN);
     const response = await bulk(editor);
     expect(response.status).toBe(HTTP_STATUS.ACCEPTED);

@@ -122,15 +122,15 @@ describe("POST /v1/admin/guests", () => {
     await setDefaultRoles([role.id]);
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),
-      { eventTypes: ["auth.guest.invited"] }
+      { eventTypes: ["tereo.auth.guest.invited"] }
     );
     const platform = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
       {
         eventTypes: [
-          "auth.user.created",
-          "auth.organization.member-added",
-          "auth.organization.member-roles-changed",
+          "tereo.auth.user.created",
+          "tereo.auth.organization.member-added",
+          "tereo.auth.organization.member-roles-changed",
         ],
       }
     );
@@ -168,17 +168,17 @@ describe("POST /v1/admin/guests", () => {
         },
       })
     ).toBe(1);
-    await expectDelivery(endpoint.id, "auth.guest.invited", id);
+    await expectDelivery(endpoint.id, "tereo.auth.guest.invited", id);
     // The user, membership and roles are recorded as their own endpoints
     // record them.
     expect(
-      await expectDelivery(platform.id, "auth.user.created", id)
+      await expectDelivery(platform.id, "tereo.auth.user.created", id)
     ).toMatchObject({ id, email, userType: "guest" });
     const member = membership[0];
     expect(
       await expectDelivery(
         platform.id,
-        "auth.organization.member-added",
+        "tereo.auth.organization.member-added",
         member.id
       )
     ).toMatchObject({
@@ -189,7 +189,7 @@ describe("POST /v1/admin/guests", () => {
     expect(
       await expectDelivery(
         platform.id,
-        "auth.organization.member-roles-changed",
+        "tereo.auth.organization.member-roles-changed",
         member.id
       )
     ).toMatchObject({ organizationId: orgId, userId: id, roleIds: [role.id] });
@@ -214,17 +214,21 @@ describe("POST /v1/admin/guests", () => {
   it("sends guest events to the guest's organization, not the default one", async () => {
     const theirs = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),
-      { eventTypes: ["auth.guest.invited"] }
+      { eventTypes: ["tereo.auth.guest.invited"] }
     );
     const platform = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.guest.invited"] }
+      { eventTypes: ["tereo.auth.guest.invited"] }
     );
 
     const res = await invite({ email: uniqueEmail() });
 
     expect(res.status).toBe(201);
-    await expectDelivery(theirs.id, "auth.guest.invited", res.body.user.id);
+    await expectDelivery(
+      theirs.id,
+      "tereo.auth.guest.invited",
+      res.body.user.id
+    );
     // Deliveries of one event are written together.
     expect(
       await prisma.webhookDelivery.count({
@@ -285,7 +289,7 @@ describe("POST /v1/admin/guests", () => {
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),
-      { eventTypes: ["auth.guest.extended"] }
+      { eventTypes: ["tereo.auth.guest.extended"] }
     );
     const later = new Date(Date.now() + 10 * DAY_MS);
 
@@ -308,7 +312,7 @@ describe("POST /v1/admin/guests", () => {
     });
     expect(await verifyPassword(after.passwordHash!, PASSWORD)).toBe(true);
     expect(
-      await expectDelivery(endpoint.id, "auth.guest.extended", user.id)
+      await expectDelivery(endpoint.id, "tereo.auth.guest.extended", user.id)
     ).toMatchObject({
       id: user.id,
       organizationId: orgId,

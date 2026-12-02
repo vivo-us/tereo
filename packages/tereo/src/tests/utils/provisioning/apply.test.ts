@@ -416,7 +416,7 @@ describe("applyProvisioning", () => {
   it("marks an entry missing from the set as unprovisioned, and clears it when it returns", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["core.service.updated", "auth.client.updated"] }
+      { eventTypes: ["tereo.service.updated", "tereo.auth.client.updated"] }
     );
     const d = serviceDoc();
     const client = clientSpec();
@@ -437,8 +437,8 @@ describe("applyProvisioning", () => {
 
     // emitTx → core.outbox → reaper → fan-out creates the delivery.
     for (const [eventType, entityId] of [
-      ["core.service.updated", s.id],
-      ["auth.client.updated", c.id],
+      ["tereo.service.updated", s.id],
+      ["tereo.auth.client.updated", c.id],
     ]) {
       await waitForDelivered(endpoint.id, eventType, entityId, {
         unprovisionedAt: now.toISOString(),
@@ -456,8 +456,8 @@ describe("applyProvisioning", () => {
     expect((await serviceRow(d.service.slug)).unprovisionedAt).toBeNull();
     expect((await clientRow(client.clientId)).unprovisionedAt).toBeNull();
     for (const [eventType, entityId] of [
-      ["core.service.updated", s.id],
-      ["auth.client.updated", c.id],
+      ["tereo.service.updated", s.id],
+      ["tereo.auth.client.updated", c.id],
     ]) {
       await waitForDelivered(endpoint.id, eventType, entityId, {
         unprovisionedAt: null,
@@ -1004,9 +1004,9 @@ describe("applyProvisioning", () => {
   });
 
   describe("webhooks", () => {
-    const ORG_CREATED = "auth.organization.created";
+    const ORG_CREATED = "tereo.auth.organization.created";
 
-    const ORG_UPDATED = "auth.organization.updated";
+    const ORG_UPDATED = "tereo.auth.organization.updated";
 
     const webhook = (
       extra: Partial<ResolvedWebhook> = {}

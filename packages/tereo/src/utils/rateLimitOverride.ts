@@ -4,7 +4,7 @@ import type { Prisma } from "./db/prisma.js";
 
 /**
  * Stores a user's rate limit override (null clears it) and, only when the
- * value changes, audits it and emits `auth.user.rate-limit-changed` in `tx`.
+ * value changes, audits it and emits `tereo.auth.user.rate-limit-changed` in `tx`.
  * Returns whether it changed.
  */
 export const setRateLimitTx = async (
@@ -35,7 +35,7 @@ export const setRateLimitTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.rate-limit-changed",
+    eventType: "tereo.auth.user.rate-limit-changed",
     entityType: "User",
     entityId: userId,
     data: { userId, rateLimitPerSecond: value },

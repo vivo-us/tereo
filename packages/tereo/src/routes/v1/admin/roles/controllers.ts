@@ -45,7 +45,7 @@ export const createRole = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.created",
+      eventType: "tereo.auth.role.created",
       entityType: "Role",
       entityId: withPerms.id,
       data: formatRole(withPerms) as Record<string, unknown>,

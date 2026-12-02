@@ -91,7 +91,7 @@ export const updateSettings = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.settings.updated",
+      eventType: "tereo.auth.settings.updated",
       entityType: "SystemSettings",
       entityId: "totp",
       data: {

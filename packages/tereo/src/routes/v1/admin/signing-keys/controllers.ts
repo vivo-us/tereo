@@ -20,7 +20,7 @@ export const listSigningKeys = async (_req: Request, res: Response) => {
  * JWKS, until tokens it signed have expired. With `immediate` the new key
  * signs at once and every older one is deleted; that needs a global `admin`
  * on top of the route's tereo.settings.write. Audited, and
- * `core.signing-key.rotated` is emitted.
+ * `tereo.signing-key.rotated` is emitted.
  */
 export const rotateSigningKeys = async (req: Request, res: Response) => {
   const auth = validateUser(req);
@@ -52,7 +52,7 @@ export const rotateSigningKeys = async (req: Request, res: Response) => {
       // App services that cache the JWKS can refetch it.
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "core.signing-key.rotated",
+        eventType: "tereo.signing-key.rotated",
         entityType: "SigningKey",
         entityId: kid,
         data,

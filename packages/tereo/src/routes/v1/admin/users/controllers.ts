@@ -35,7 +35,7 @@ export const createUser = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.user.created",
+      eventType: "tereo.auth.user.created",
       entityType: "User",
       entityId: created.id,
       data: formatUser(created) as unknown as Record<string, unknown>,

@@ -25,10 +25,10 @@ const body = (email: string) => ({
 });
 
 describe("POST /scim/v2/Users audit", () => {
-  it("audits a created user as the system user and emits auth.user.created", async () => {
+  it("audits a created user as the system user and emits tereo.auth.user.created", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.created"] }
+      { eventTypes: ["tereo.auth.user.created"] }
     );
     const role = await createTestRole();
     const c = await createScimConnection({ roleIds: [role.id] });
@@ -70,7 +70,7 @@ describe("POST /scim/v2/Users audit", () => {
 
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.user.created",
+      eventType: "tereo.auth.user.created",
       payload: { path: ["entityId"], equals: created.id },
     };
     await waitFor(

@@ -71,7 +71,7 @@ describe("Single service", () => {
   it("fans an auth event out to subscribed webhook endpoints", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.role.updated"] }
+      { eventTypes: ["tereo.auth.role.updated"] }
     );
 
     const token = await adminToken(["tereo.roles.write", "tereo.roles.read"]);
@@ -92,7 +92,7 @@ describe("Single service", () => {
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.role.updated",
+            eventType: "tereo.auth.role.updated",
           },
         })) > 0,
       10_000

@@ -53,7 +53,7 @@ const auditUserUpdatedTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.updated",
+    eventType: "tereo.auth.user.updated",
     entityType: "User",
     entityId: updated.id,
     data: formatUser(updated) as unknown as Record<string, unknown>,
@@ -70,7 +70,7 @@ export interface UserProfile {
 
 /**
  * One update of the user's row, with the profile and any change of
- * `isActive` audited together as one entry and one `auth.user.updated`.
+ * `isActive` audited together as one entry and one `tereo.auth.user.updated`.
  */
 const changeUserTx = async (
   tx: Tx,
@@ -247,7 +247,7 @@ export const createUserInOrganizationTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.created",
+    eventType: "tereo.auth.user.created",
     entityType: "User",
     entityId: user.id,
     data: formatUser(user) as unknown as Record<string, unknown>,
@@ -269,7 +269,7 @@ export const createUserInOrganizationTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.organization.member-added",
+    eventType: "tereo.auth.organization.member-added",
     entityType: "OrganizationMember",
     entityId: member.id,
     data: {
@@ -298,7 +298,7 @@ export const createUserInOrganizationTx = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.member-roles-changed",
+      eventType: "tereo.auth.organization.member-roles-changed",
       entityType: "OrganizationMember",
       entityId: member.id,
       data: {

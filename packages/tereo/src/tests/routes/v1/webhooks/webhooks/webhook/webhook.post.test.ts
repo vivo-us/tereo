@@ -178,12 +178,12 @@ describe("POST /v1/webhooks/webhooks/:id/archive, /restore, /rotate-secret, /rev
         expect(response.status).toBe(HTTP_STATUS.ACCEPTED);
         expect(response.data.deliveryId).toBeDefined();
 
-        // Verify the delivery was created with webhook.test event type
+        // Verify the delivery was created with tereo.webhooks.test event type
         const delivery = await prisma.webhookDelivery.findUnique({
           where: { id: response.data.deliveryId },
         });
         expect(delivery).not.toBeNull();
-        expect(delivery!.eventType).toBe("webhook.test");
+        expect(delivery!.eventType).toBe("tereo.webhooks.test");
         expect(delivery!.webhookEndpointId).toBe(ep.id);
       });
     });

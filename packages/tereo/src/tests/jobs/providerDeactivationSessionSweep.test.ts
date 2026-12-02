@@ -55,7 +55,7 @@ beforeAll(async () => {
   client = await createTestClient();
   const endpoint = await createTestWebhookEndpoint(
     await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-    { eventTypes: ["auth.user.sessions-revoked"] }
+    { eventTypes: ["tereo.auth.user.sessions-revoked"] }
   );
   eventsEndpointId = endpoint.id;
   // Called here, outside the server: what the sweep emits needs the cache.
@@ -234,7 +234,7 @@ describe("processProviderDeactivationSessionSweep", () => {
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: eventsEndpointId,
-            eventType: "auth.user.sessions-revoked",
+            eventType: "tereo.auth.user.sessions-revoked",
             payload: { path: ["entityId"], equals: user.id },
           },
         })) === 1,

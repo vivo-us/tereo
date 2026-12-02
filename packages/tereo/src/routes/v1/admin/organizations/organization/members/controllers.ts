@@ -94,7 +94,7 @@ export const addMember = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.organization.member-added",
+        eventType: "tereo.auth.organization.member-added",
         entityType: "OrganizationMember",
         entityId: created.id,
         data: {

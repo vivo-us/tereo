@@ -25,13 +25,13 @@ import {
  */
 
 /** File events carry their bucket in `data.bucketName`. */
-const BUCKET_EVENT_PREFIX = "file-service.";
+const BUCKET_EVENT_PREFIX = "tereo.files.";
 
 /**
  * Group events, which an organization's admins and owners read for its own
  * groups. A global group's event names no organization in its data.
  */
-const GROUP_EVENT_PREFIX = "auth.group.";
+const GROUP_EVENT_PREFIX = "tereo.auth.group.";
 
 export interface EventReadRule {
   eventType: string;

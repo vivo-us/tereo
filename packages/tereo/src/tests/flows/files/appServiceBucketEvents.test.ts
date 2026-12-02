@@ -28,8 +28,8 @@ describe("events of an org-less bucket", () => {
   // are emitted without one and go only to endpoints of all organizations and
   // to the service's own endpoints.
 
-  const EVENT = "file-service.object.created";
-  const SHARE_EVENT = "file-service.share.created";
+  const EVENT = "tereo.files.object.created";
+  const SHARE_EVENT = "tereo.files.share.created";
   const bucketName = `test-bucket-app-${randomUUID().slice(0, 8)}`;
   let bucketId: number;
   const endpointIds: Record<string, string> = {};

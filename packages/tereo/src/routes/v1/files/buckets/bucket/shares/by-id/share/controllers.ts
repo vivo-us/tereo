@@ -190,7 +190,7 @@ export const updateShare = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.share.updated",
+      eventType: "tereo.files.share.updated",
       ...bucketEventScope(bucket),
       entityType: "share",
       entityId: next.id,

@@ -85,8 +85,8 @@ export const assertMayAutoAcceptInto = (
   );
 
 type DomainEvent =
-  | "auth.identity-provider.domain-created"
-  | "auth.identity-provider.domain-updated";
+  | "tereo.auth.identity-provider.domain-created"
+  | "tereo.auth.identity-provider.domain-updated";
 
 export const emitDomainTx = (
   tx: Prisma.TransactionClient,

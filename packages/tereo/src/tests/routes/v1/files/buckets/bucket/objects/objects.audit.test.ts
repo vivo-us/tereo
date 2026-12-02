@@ -90,7 +90,7 @@ describe("POST /v1/files/buckets/:name/objects/bulk-delete", () => {
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),
-      { eventTypes: ["file-service.objects.bulk-deleted"] }
+      { eventTypes: ["tereo.files.objects.bulk-deleted"] }
     );
     try {
       const bucket = await createTestBucket(orgToken);
@@ -122,7 +122,7 @@ describe("POST /v1/files/buckets/:name/objects/bulk-delete", () => {
 
       const where = {
         webhookEndpointId: endpoint.id,
-        eventType: "file-service.objects.bulk-deleted",
+        eventType: "tereo.files.objects.bulk-deleted",
         payload: { path: ["entityId"], equals: String(bucket.id) },
       };
       await waitFor(

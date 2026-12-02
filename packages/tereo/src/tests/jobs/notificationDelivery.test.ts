@@ -174,7 +174,7 @@ beforeAll(async () => {
       ownerServiceId: TEST_SERVICE_ID,
       createdBy: SYSTEM_USER_ID,
       url: "https://example.com/notification-events",
-      eventTypes: ["notification.sent", "notification.failed"],
+      eventTypes: ["tereo.notifications.sent", "tereo.notifications.failed"],
     })
   ).endpoint.id;
 
@@ -261,7 +261,7 @@ describe("processNotificationDelivery", () => {
       expect(smtp.messages[0].parsed.messageId).toBe(
         `<${delivery.id}@acme.com>`
       );
-      await waitForEvent("notification.sent", id);
+      await waitForEvent("tereo.notifications.sent", id);
     });
 
     it("attaches the stored version's bytes", async () => {
@@ -345,7 +345,7 @@ describe("processNotificationDelivery", () => {
       const notification = await notificationOf(id);
       expect(notification.status).toBe("failed");
       expect(notification.content).not.toBeNull();
-      await waitForEvent("notification.failed", id);
+      await waitForEvent("tereo.notifications.failed", id);
     });
 
     it("waits for a connection, then sends once one exists", async () => {

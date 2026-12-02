@@ -92,7 +92,7 @@ export const record = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: `notification.connection.${action.toLowerCase()}d`,
+    eventType: `tereo.notifications.connection.${action.toLowerCase()}d`,
     entityType: ENTITY_TYPE,
     entityId: connection.id,
     data: eventData(connection),

@@ -370,7 +370,7 @@ export const describeSigningKeys = (): SigningKeySummary[] => {
 /**
  * How long a new signing key is published before it signs: two periodic
  * refreshes plus a margin, so every process, and every relying party that
- * refetches the JWKS on `core.signing-key.rotated`, knows the key before a
+ * refetches the JWKS on `tereo.signing-key.rotated`, knows the key before a
  * token carries its kid.
  */
 export const ACTIVATION_DELAY_MS = 150_000;

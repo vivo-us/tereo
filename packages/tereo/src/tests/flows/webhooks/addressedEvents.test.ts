@@ -205,7 +205,7 @@ describe("addressed events over HTTP", () => {
 
 describe("addressed events through the outbox", () => {
   it("keeps emitTx's recipients through dispatch", async () => {
-    const eventType = "core.integration.updated";
+    const eventType = "tereo.integration.updated";
     const reader = await createIntegration(adminToken);
     const other = await createIntegration(adminToken);
     const endpoints: string[] = [];

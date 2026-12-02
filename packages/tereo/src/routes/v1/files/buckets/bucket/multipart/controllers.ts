@@ -83,7 +83,7 @@ export const initiateMultipart = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.multipart.initiated",
+      eventType: "tereo.files.multipart.initiated",
       ...bucketEventScope(bucket),
       entityType: "multipartUpload",
       entityId: u.id,

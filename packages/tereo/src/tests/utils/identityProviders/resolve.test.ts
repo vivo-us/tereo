@@ -202,7 +202,7 @@ describe("resolveLoginIdentity", () => {
       })
     ).toBe(0);
     const events = vi.mocked(emitTx).mock.calls.map(([, e]) => e.eventType);
-    expect(events).toEqual(["auth.user.identity-linked"]);
+    expect(events).toEqual(["tereo.auth.user.identity-linked"]);
   });
 
   it("claiming an invite verifies the address only for a usable account", async () => {
@@ -301,11 +301,11 @@ describe("resolveLoginIdentity", () => {
 
     const events = vi.mocked(emitTx).mock.calls.map(([, e]) => e);
     expect(events.map((e) => e.eventType)).toEqual([
-      "auth.user.created",
-      "auth.organization.member-added",
-      "auth.organization.member-roles-changed",
-      "auth.user.identity-linked",
-      "auth.user.email-verified",
+      "tereo.auth.user.created",
+      "tereo.auth.organization.member-added",
+      "tereo.auth.organization.member-roles-changed",
+      "tereo.auth.user.identity-linked",
+      "tereo.auth.user.email-verified",
     ]);
     expect(events[1].data).toMatchObject({
       organizationId: domain.organizationId,
@@ -346,10 +346,10 @@ describe("resolveLoginIdentity", () => {
     expect(result).toHaveProperty("userId");
     const events = vi.mocked(emitTx).mock.calls.map(([, e]) => e.eventType);
     expect(events).toEqual([
-      "auth.user.created",
-      "auth.organization.member-added",
-      "auth.user.identity-linked",
-      "auth.user.email-verified",
+      "tereo.auth.user.created",
+      "tereo.auth.organization.member-added",
+      "tereo.auth.user.identity-linked",
+      "tereo.auth.user.email-verified",
     ]);
   });
 
@@ -599,7 +599,7 @@ describe("linkIdentity", () => {
     expect(audit?.userId).toBe(user.id);
     const [[, event]] = vi.mocked(emitTx).mock.calls;
     expect(event).toMatchObject({
-      eventType: "auth.user.identity-linked",
+      eventType: "tereo.auth.user.identity-linked",
       entityType: "UserIdentity",
       entityId: row.id,
       data: {

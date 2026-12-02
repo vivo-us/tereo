@@ -27,18 +27,18 @@ describe("PATCH /v1/files/buckets/:name/objects/by-id/:id", () => {
   const ORG_ID = FIXTURE_ORGANIZATION_IDS[0];
 
   const EVENT_TYPES = [
-    "file-service.bucket.created",
-    "file-service.bucket.updated",
-    "file-service.bucket.owner-changed",
-    "file-service.object.created",
-    "file-service.object.updated",
-    "file-service.object.version.created",
-    "file-service.permission.granted",
-    "file-service.permission.revoked",
-    "file-service.multipart.completed",
-    "file-service.multipart.aborted",
-    "file-service.lifecycle.policy.updated",
-    "file-service.lifecycle.policy.deleted",
+    "tereo.files.bucket.created",
+    "tereo.files.bucket.updated",
+    "tereo.files.bucket.owner-changed",
+    "tereo.files.object.created",
+    "tereo.files.object.updated",
+    "tereo.files.object.version.created",
+    "tereo.files.permission.granted",
+    "tereo.files.permission.revoked",
+    "tereo.files.multipart.completed",
+    "tereo.files.multipart.aborted",
+    "tereo.files.lifecycle.policy.updated",
+    "tereo.files.lifecycle.policy.deleted",
   ];
   let token: string;
   let endpointId: string;
@@ -95,7 +95,7 @@ describe("PATCH /v1/files/buckets/:name/objects/by-id/:id", () => {
       where: { objectId: uploaded.id, isCurrent: true },
     });
     const [payload] = await delivered(
-      "file-service.object.version.created",
+      "tereo.files.object.version.created",
       current.id
     );
     expect(payload).toMatchObject({
@@ -134,7 +134,7 @@ describe("PATCH /v1/files/buckets/:name/objects/by-id/:id", () => {
 
     expect((await patch({ tags: ["changed"] })).status).toBe(HTTP_STATUS.OK);
     expect(await audits()).toBe(1);
-    const updates = await delivered("file-service.object.updated", obj.id);
+    const updates = await delivered("tereo.files.object.updated", obj.id);
     expect(updates).toHaveLength(1);
   });
 });

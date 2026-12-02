@@ -72,7 +72,7 @@ export const addGrant = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.branding.grant-added",
+        eventType: "tereo.auth.branding.grant-added",
         entityType: "BrandingGrant",
         entityId: grant.id,
         data: { clientId: client.clientId, userId, grantedBy: user.userId },

@@ -69,7 +69,7 @@ describe("DELETE /scim/v2/Groups/:id", () => {
       providerId: c.providerId,
     });
     expect(
-      (await emittedEvents(id, "auth.group.updated")).length
+      (await emittedEvents(id, "tereo.auth.group.updated")).length
     ).toBeGreaterThan(0);
   });
 

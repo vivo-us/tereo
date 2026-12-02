@@ -661,10 +661,10 @@ describe("unlinking", () => {
     );
   });
 
-  it("lets an admin unlink, auditing it and emitting auth.user.identity-unlinked", async () => {
+  it("lets an admin unlink, auditing it and emitting tereo.auth.user.identity-unlinked", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.identity-unlinked"] }
+      { eventTypes: ["tereo.auth.user.identity-unlinked"] }
     );
     const user = await createTestUser();
     const identity = await prisma.userIdentity.create({
@@ -690,7 +690,7 @@ describe("unlinking", () => {
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.user.identity-unlinked",
+            eventType: "tereo.auth.user.identity-unlinked",
             payload: { path: ["entityId"], equals: identity.id },
           },
         })) > 0,

@@ -492,7 +492,7 @@ export const totpSetupVerifyHandler = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.totp-enabled",
+        eventType: "tereo.auth.user.totp-enabled",
         entityType: "User",
         entityId: user.id,
         data: { userId: user.id, email: user.email },

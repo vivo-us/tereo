@@ -318,8 +318,8 @@ describe("Provider-only users, identities and invites", () => {
 
   it("emits an event when an invite is created and when it is withdrawn", async () => {
     const eventTypes = [
-      "auth.user.identity-invite-created",
-      "auth.user.identity-invite-withdrawn",
+      "tereo.auth.user.identity-invite-created",
+      "tereo.auth.user.identity-invite-withdrawn",
     ];
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),

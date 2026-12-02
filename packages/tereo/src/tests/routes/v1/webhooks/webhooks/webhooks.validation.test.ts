@@ -98,13 +98,13 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
         expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
-      it("returns 400 reserved_event_type on create subscribing to webhook.test", async () => {
+      it("returns 400 reserved_event_type on create subscribing to tereo.webhooks.test", async () => {
         const et = await createTestEventType(testToken);
         const response = await axios.post(
           `${BASE_URL}/webhooks`,
           {
             url: `https://example.com/webhook/${generateUniqueId()}`,
-            eventTypes: [et.eventType, "webhook.test"],
+            eventTypes: [et.eventType, "tereo.webhooks.test"],
           },
           {
             headers: { Authorization: `Bearer ${testToken}` },

@@ -93,7 +93,7 @@ describe("provisioned branding", () => {
     endpointId = (
       await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.branding.updated"] }
+        { eventTypes: ["tereo.auth.branding.updated"] }
       )
     ).id;
   });
@@ -213,7 +213,7 @@ describe("provisioned branding", () => {
     });
     const where = {
       webhookEndpointId: endpointId,
-      eventType: "auth.branding.updated",
+      eventType: "tereo.auth.branding.updated",
       payload: { path: ["entityId"], equals: row.id },
     };
     await waitFor(

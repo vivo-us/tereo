@@ -239,7 +239,7 @@ export const applyBranding = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.branding.updated",
+      eventType: "tereo.auth.branding.updated",
       entityType: "BrandingProfile",
       entityId: row.id,
       data: { clientId: name ?? "default", changedSlots: [], released: true },

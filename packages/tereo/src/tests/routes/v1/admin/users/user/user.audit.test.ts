@@ -29,7 +29,7 @@ describe("PATCH /v1/admin/users/:id", () => {
     endpointId = (
       await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.user.updated"] }
+        { eventTypes: ["tereo.auth.user.updated"] }
       )
     ).id;
   });
@@ -41,7 +41,7 @@ describe("PATCH /v1/admin/users/:id", () => {
     prisma.webhookDelivery.findMany({
       where: {
         webhookEndpointId: endpointId,
-        eventType: "auth.user.updated",
+        eventType: "tereo.auth.user.updated",
         payload: { path: ["entityId"], equals: userId },
       },
     });
@@ -50,7 +50,7 @@ describe("PATCH /v1/admin/users/:id", () => {
     ["deactivating", true, false],
     ["reactivating", false, true],
   ])(
-    "%s with a rename writes one audit entry and one auth.user.updated",
+    "%s with a rename writes one audit entry and one tereo.auth.user.updated",
     async (_label, from, to) => {
       const user = await createTestUser({ isActive: from });
       const name = `Renamed ${user.id}`;
@@ -67,7 +67,9 @@ describe("PATCH /v1/admin/users/:id", () => {
         name: { old: user.name, new: name },
       });
 
-      expect(await emittedEvents(user.id, "auth.user.updated")).toHaveLength(1);
+      expect(
+        await emittedEvents(user.id, "tereo.auth.user.updated")
+      ).toHaveLength(1);
       await waitFor(
         async () => (await deliveries(user.id)).length >= 1,
         10_000

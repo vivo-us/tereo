@@ -286,7 +286,7 @@ describe("applyGroups", () => {
   it("marks a dropped group unprovisioned, and clears it when it returns", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.group.updated"] }
+      { eventTypes: ["tereo.auth.group.updated"] }
     );
     const group = groupSpec();
     await applyProvisioning(setOf([], [group]));
@@ -296,7 +296,7 @@ describe("applyGroups", () => {
         const deliveries = await prisma.webhookDelivery.findMany({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.group.updated",
+            eventType: "tereo.auth.group.updated",
             payload: { path: ["entityId"], equals: id },
           },
         });
@@ -419,7 +419,9 @@ describe("applyGroups", () => {
         (r) => r.payload as { eventType: string; data: Record<string, unknown> }
       );
     });
-    const updates = events.filter((e) => e.eventType === "auth.group.updated");
+    const updates = events.filter(
+      (e) => e.eventType === "tereo.auth.group.updated"
+    );
     expect(updates).toHaveLength(1);
     expect(updates[0].data).toMatchObject({
       name: "Back renamed",

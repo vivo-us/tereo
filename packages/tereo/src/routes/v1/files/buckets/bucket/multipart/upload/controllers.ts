@@ -133,7 +133,7 @@ export const abortMultipart = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.multipart.aborted",
+      eventType: "tereo.files.multipart.aborted",
       ...bucketEventScope(bucket),
       entityType: "multipartUpload",
       entityId: upload.id,
@@ -443,7 +443,7 @@ const runComplete = async (
       });
 
       await emitTx(tx, {
-        eventType: "file-service.multipart.completed",
+        eventType: "tereo.files.multipart.completed",
         ...bucketEventScope(bucket),
         entityType: "multipartUpload",
         entityId: activeUpload.id,

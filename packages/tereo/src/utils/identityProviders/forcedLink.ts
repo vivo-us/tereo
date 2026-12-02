@@ -82,7 +82,7 @@ export const commitForcedLink = async ({
         });
         await emitTx(tx, {
           organizationId: getDefaultOrganizationId(),
-          eventType: "auth.user.password-changed",
+          eventType: "tereo.auth.user.password-changed",
           entityType: "User",
           entityId: user.id,
           data: { userId: user.id, email: user.email, reason: "sso_only" },

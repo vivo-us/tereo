@@ -346,7 +346,7 @@ export const linkIdentity = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.identity-linked",
+    eventType: "tereo.auth.user.identity-linked",
     entityType: "UserIdentity",
     entityId: created.id,
     data: {

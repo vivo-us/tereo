@@ -32,7 +32,7 @@ export const revokeGrant = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.branding.grant-revoked",
+      eventType: "tereo.auth.branding.grant-revoked",
       entityType: "BrandingGrant",
       entityId: grant.id,
       data: { clientId: client.clientId, userId, revokedBy: user.userId },

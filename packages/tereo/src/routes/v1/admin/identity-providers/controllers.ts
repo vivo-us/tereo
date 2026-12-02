@@ -86,7 +86,7 @@ export const createIdentityProvider = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.identity-provider.created",
+      eventType: "tereo.auth.identity-provider.created",
       entityType: "IdentityProvider",
       entityId: created.id,
       data: {

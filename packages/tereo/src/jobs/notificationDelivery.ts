@@ -265,7 +265,7 @@ export async function processNotificationDelivery(
       await emitTx(tx, {
         organizationId:
           notification.organizationId ?? getDefaultOrganizationId(),
-        eventType: `notification.${status}`,
+        eventType: `tereo.notifications.${status}`,
         entityType: "Notification",
         entityId: notification.id,
         data: {

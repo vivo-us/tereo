@@ -69,7 +69,7 @@ export const createClient = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.client.created",
+      eventType: "tereo.auth.client.created",
       entityType: "OAuthClient",
       entityId: fullClient.id,
       data: formatClient(fullClient) as Record<string, unknown>,

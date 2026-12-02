@@ -86,7 +86,7 @@ export const createBucket = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.bucket.created",
+      eventType: "tereo.files.bucket.created",
       ...bucketEventScope(created),
       entityType: "bucket",
       entityId: String(created.id),
@@ -129,7 +129,7 @@ export const createBucket = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.permission.granted",
+      eventType: "tereo.files.permission.granted",
       ...bucketEventScope(created),
       entityType: "bucketPermission",
       entityId: String(grant.id),

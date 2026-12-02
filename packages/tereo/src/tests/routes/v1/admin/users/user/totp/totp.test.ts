@@ -156,7 +156,7 @@ describe("POST /v1/admin/users/:id/totp/reset", () => {
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.totp-reset"] }
+      { eventTypes: ["tereo.auth.user.totp-reset"] }
     );
     const totpUser = await enrolledUser();
 
@@ -195,7 +195,7 @@ describe("POST /v1/admin/users/:id/totp/reset", () => {
 
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.user.totp-reset",
+      eventType: "tereo.auth.user.totp-reset",
       payload: { path: ["entityId"], equals: totpUser.id },
     };
     await waitFor(

@@ -26,7 +26,12 @@ describe("/v1/admin/branding/clients/:id side effects", () => {
     owner = await brandingPrincipal(["tereo.branding.write"]);
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.branding.updated", "auth.branding.deleted"] }
+      {
+        eventTypes: [
+          "tereo.auth.branding.updated",
+          "tereo.auth.branding.deleted",
+        ],
+      }
     );
     endpointId = endpoint.id;
   });
@@ -61,7 +66,7 @@ describe("/v1/admin/branding/clients/:id side effects", () => {
       orderBy: { createdAt: "asc" },
     });
 
-  it("PUT writes one audit entry with before and after, and auth.branding.updated", async () => {
+  it("PUT writes one audit entry with before and after, and tereo.auth.branding.updated", async () => {
     const client = await createBrandingClient(owner.userId);
     clientIds.push(client.id);
     const url = `${BRANDING_URL}/clients/${client.id}`;
@@ -97,7 +102,11 @@ describe("/v1/admin/branding/clients/:id side effects", () => {
       },
     });
 
-    const events = await deliveries("auth.branding.updated", profile.id, 2);
+    const events = await deliveries(
+      "tereo.auth.branding.updated",
+      profile.id,
+      2
+    );
     expect(events.map((e) => (e.payload as { data: unknown }).data)).toEqual(
       expect.arrayContaining([
         { clientId: client.clientId, changedSlots: ["appName"] },
@@ -106,7 +115,7 @@ describe("/v1/admin/branding/clients/:id side effects", () => {
     );
   });
 
-  it("DELETE writes an audit entry and auth.branding.deleted", async () => {
+  it("DELETE writes an audit entry and tereo.auth.branding.deleted", async () => {
     const client = await createBrandingClient(owner.userId);
     clientIds.push(client.id);
     const url = `${BRANDING_URL}/clients/${client.id}`;
@@ -122,7 +131,7 @@ describe("/v1/admin/branding/clients/:id side effects", () => {
       action: "DELETE",
       metadata: { before: { appName: "Bye" }, after: null },
     });
-    const [event] = await deliveries("auth.branding.deleted", profile.id);
+    const [event] = await deliveries("tereo.auth.branding.deleted", profile.id);
     expect(event.payload).toMatchObject({
       entityType: "BrandingProfile",
       data: { clientId: client.clientId },

@@ -226,7 +226,7 @@ export const updateClient = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.client.updated",
+      eventType: "tereo.auth.client.updated",
       entityType: "OAuthClient",
       entityId: updated.id,
       data: formatClient(updated) as Record<string, unknown>,
@@ -323,7 +323,7 @@ export const regenerateClientSecret = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.client.secret-regenerated",
+      eventType: "tereo.auth.client.secret-regenerated",
       entityType: "OAuthClient",
       entityId: result.id,
       data: { id: result.id, clientId: result.clientId, name: result.name },

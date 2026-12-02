@@ -75,7 +75,7 @@ export const upsertLifecyclePolicy = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.lifecycle.policy.updated",
+      eventType: "tereo.files.lifecycle.policy.updated",
       ...bucketEventScope(bucket),
       entityType: "bucket",
       entityId: String(bucket.id),
@@ -128,7 +128,7 @@ export const deleteLifecyclePolicy = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.lifecycle.policy.deleted",
+      eventType: "tereo.files.lifecycle.policy.deleted",
       ...bucketEventScope(bucket),
       entityType: "bucket",
       entityId: String(bucket.id),

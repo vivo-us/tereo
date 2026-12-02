@@ -171,14 +171,14 @@ describe("userLinks", () => {
     const dataOf = (eventType: string) =>
       payloads.filter((p) => p.eventType === eventType).map((p) => p.data);
 
-    expect(dataOf("auth.user.password-reset-requested")).toEqual([
+    expect(dataOf("tereo.auth.user.password-reset-requested")).toEqual([
       {
         userId: user.id,
         email: user.email,
         expiresAt: reset.expiresAt.toISOString(),
       },
     ]);
-    expect(dataOf("auth.user.email-verification-sent")).toEqual([
+    expect(dataOf("tereo.auth.user.email-verification-sent")).toEqual([
       {
         userId: user.id,
         email: user.email,
@@ -265,7 +265,8 @@ describe("userLinks", () => {
         )
         .filter(
           (p) =>
-            p.eventType === "auth.user.email-verified" && p.entityId === user.id
+            p.eventType === "tereo.auth.user.email-verified" &&
+            p.entityId === user.id
         );
 
     const first = await prisma.$transaction((tx) =>

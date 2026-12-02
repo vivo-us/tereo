@@ -47,7 +47,7 @@ describe("POST /v1/admin/roles", () => {
   beforeAll(async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.role.created"] }
+      { eventTypes: ["tereo.auth.role.created"] }
     );
     endpointId = endpoint.id;
   });
@@ -56,7 +56,7 @@ describe("POST /v1/admin/roles", () => {
   const findCreatedEvent = async (roleId: string) => {
     const where = {
       webhookEndpointId: endpointId,
-      eventType: "auth.role.created",
+      eventType: "tereo.auth.role.created",
       payload: { path: ["entityId"], equals: roleId },
     };
     await waitFor(

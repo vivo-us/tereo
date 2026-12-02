@@ -129,7 +129,7 @@ export const restoreObjectVersionById = async (req: Request, res: Response) => {
       });
 
       await emitTx(tx, {
-        eventType: "file-service.object.version.restored",
+        eventType: "tereo.files.object.version.restored",
         ...bucketEventScope(bucket),
         entityType: "objectVersion",
         entityId: result.restored.id,
@@ -144,7 +144,7 @@ export const restoreObjectVersionById = async (req: Request, res: Response) => {
       // A restore always replaces the current version, as an upload would;
       // a deleted object reappears.
       await emitTx(tx, {
-        eventType: "file-service.object.updated",
+        eventType: "tereo.files.object.updated",
         ...bucketEventScope(bucket),
         entityType: "object",
         entityId: params.id,
@@ -230,7 +230,7 @@ export const deleteObjectVersionById = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.object.version.deleted",
+      eventType: "tereo.files.object.version.deleted",
       ...bucketEventScope(bucket),
       entityType: "objectVersion",
       entityId: v.id,

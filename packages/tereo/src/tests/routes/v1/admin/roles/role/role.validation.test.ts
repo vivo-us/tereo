@@ -38,7 +38,7 @@ beforeAll(async () => {
   );
   const endpoint = await createTestWebhookEndpoint(
     await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-    { eventTypes: ["auth.role.guest-assignable-changed"] }
+    { eventTypes: ["tereo.auth.role.guest-assignable-changed"] }
   );
   endpointId = endpoint.id;
 });
@@ -89,7 +89,7 @@ describe("guestAssignable on a custom role", () => {
 
     const where = {
       webhookEndpointId: endpointId,
-      eventType: "auth.role.guest-assignable-changed",
+      eventType: "tereo.auth.role.guest-assignable-changed",
       payload: { path: ["entityId"], equals: role.id },
     };
     await waitFor(

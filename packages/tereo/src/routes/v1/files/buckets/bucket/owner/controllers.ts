@@ -95,7 +95,7 @@ export const transferBucketOwnership = async (req: Request, res: Response) => {
         });
 
         await emitTx(tx, {
-          eventType: "file-service.bucket.owner-changed",
+          eventType: "tereo.files.bucket.owner-changed",
           ...bucketEventScope(next),
           entityType: "bucket",
           entityId: String(next.id),

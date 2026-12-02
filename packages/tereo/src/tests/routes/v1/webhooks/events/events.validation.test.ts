@@ -80,10 +80,10 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
         expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
-      it("returns 400 reserved_event_type for webhook.test", async () => {
+      it("returns 400 reserved_event_type for tereo.webhooks.test", async () => {
         const response = await axios.post(
           `${BASE_URL}/events`,
-          event("webhook.test"),
+          event("tereo.webhooks.test"),
           auth()
         );
 
@@ -93,7 +93,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
     });
 
     describe("POST /events/batch is all-or-nothing", () => {
-      it("returns 400 reserved_event_type for webhook.test and queues nothing", async () => {
+      it("returns 400 reserved_event_type for tereo.webhooks.test and queues nothing", async () => {
         const et = await createTestEventType(testToken);
         await createTestWebhookEndpoint(testToken, {
           eventTypes: [et.eventType],
@@ -101,7 +101,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
 
         const response = await axios.post(
           `${BASE_URL}/events/batch`,
-          { events: [event(et.eventType), event("webhook.test")] },
+          { events: [event(et.eventType), event("tereo.webhooks.test")] },
           auth()
         );
 

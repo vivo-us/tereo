@@ -71,7 +71,7 @@ describe("POST /v1/admin/signing-keys/rotate", () => {
       await startCacheSubscriber();
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["core.signing-key.rotated"] }
+        { eventTypes: ["tereo.signing-key.rotated"] }
       );
       endpointId = endpoint.id;
       // An immediate rotation needs a global admin.
@@ -131,7 +131,7 @@ describe("POST /v1/admin/signing-keys/rotate", () => {
 
       const where = {
         webhookEndpointId: endpointId,
-        eventType: "core.signing-key.rotated",
+        eventType: "tereo.signing-key.rotated",
         payload: { path: ["entityId"], equals: immediateKid },
       };
       await waitFor(

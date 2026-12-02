@@ -52,7 +52,7 @@ export const createOrganization = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.created",
+      eventType: "tereo.auth.organization.created",
       entityType: "Organization",
       entityId: created.id,
       data: formatOrganization(created) as Record<string, unknown>,

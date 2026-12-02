@@ -472,7 +472,7 @@ describe("applyProvisioning", () => {
   });
 
   describe("webhooks", () => {
-    const ORG_CREATED = "auth.organization.created";
+    const ORG_CREATED = "tereo.auth.organization.created";
 
     const webhook = (
       extra: Partial<ResolvedWebhook> = {}

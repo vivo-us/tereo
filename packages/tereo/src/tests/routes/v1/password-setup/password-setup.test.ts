@@ -437,7 +437,7 @@ describe("password setup", () => {
       const audits = await emailVerifiedAudits(user.id);
       expect(audits).toHaveLength(1);
       expect(audits[0].via).toBe("password_link");
-      const events = await eventsOf(user.id, "auth.user.email-verified");
+      const events = await eventsOf(user.id, "tereo.auth.user.email-verified");
       expect(events).toHaveLength(1);
       expect(events[0].data.via).toBe("password_link");
     });
@@ -472,7 +472,7 @@ describe("password setup", () => {
         [user.id, "reset"],
         [guest.id, "setup"],
       ] as const) {
-        const events = await eventsOf(id, "auth.user.password-set");
+        const events = await eventsOf(id, "tereo.auth.user.password-set");
         expect(events).toHaveLength(1);
         expect(events[0].data.via).toBe(via);
       }

@@ -172,10 +172,10 @@ describe("POST /v1/account/totp/setup/verify", () => {
     );
   });
 
-  it("enables TOTP and emits auth.user.totp-enabled", async () => {
+  it("enables TOTP and emits tereo.auth.user.totp-enabled", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.totp-enabled"] }
+      { eventTypes: ["tereo.auth.user.totp-enabled"] }
     );
     const totpUser = await createTestUser();
     const totpToken = await getUiAccessTokenForUser(totpUser);
@@ -212,7 +212,7 @@ describe("POST /v1/account/totp/setup/verify", () => {
 
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.user.totp-enabled",
+      eventType: "tereo.auth.user.totp-enabled",
       payload: { path: ["entityId"], equals: totpUser.id },
     };
     await waitFor(
@@ -305,10 +305,10 @@ describe("DELETE /v1/account/totp", () => {
     expect(data.error).toBeDefined();
   });
 
-  it("disables TOTP, audits it and emits auth.user.totp-disabled", async () => {
+  it("disables TOTP, audits it and emits tereo.auth.user.totp-disabled", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.totp-disabled"] }
+      { eventTypes: ["tereo.auth.user.totp-disabled"] }
     );
     const totpUser = await createTestUser();
     const totpToken = await getUiAccessTokenForUser(totpUser);
@@ -362,7 +362,7 @@ describe("DELETE /v1/account/totp", () => {
 
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.user.totp-disabled",
+      eventType: "tereo.auth.user.totp-disabled",
       payload: { path: ["entityId"], equals: totpUser.id },
     };
     await waitFor(

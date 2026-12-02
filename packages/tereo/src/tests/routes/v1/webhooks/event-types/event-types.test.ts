@@ -45,7 +45,7 @@ describe("GET /v1/webhooks/event-types", () => {
       it.each([
         ["post", "/event-types"],
         ["put", "/event-types"],
-        ["delete", "/event-types/auth.user.updated"],
+        ["delete", "/event-types/tereo.auth.user.updated"],
       ] as const)("%s %s is 404", async (method, path) => {
         const response = await axios.request({
           method,
@@ -156,7 +156,7 @@ describe("GET /v1/webhooks/event-types", () => {
 
       it("should filter by source", async () => {
         const response = await axios.get<PaginatedResponse<EventTypeResponse>>(
-          `${BASE_URL}/event-types?filter[source]=core&filter[eventType]=auth.user.updated&filter[eventType_op]=contains`,
+          `${BASE_URL}/event-types?filter[source]=core&filter[eventType]=tereo.auth.user.updated&filter[eventType_op]=contains`,
           {
             headers: { Authorization: `Bearer ${testToken}` },
             validateStatus: () => true,
@@ -165,7 +165,7 @@ describe("GET /v1/webhooks/event-types", () => {
 
         expect(response.status).toBe(HTTP_STATUS.OK);
         expect(response.data.data.map((e) => e.eventType)).toEqual([
-          "auth.user.updated",
+          "tereo.auth.user.updated",
         ]);
         expect(response.data.data[0].source).toBe("core");
       });

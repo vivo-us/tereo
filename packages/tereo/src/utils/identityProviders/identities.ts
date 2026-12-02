@@ -91,7 +91,7 @@ export const unlinkIdentity = async (
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.identity-unlinked",
+        eventType: "tereo.auth.user.identity-unlinked",
         entityType: "UserIdentity",
         entityId: identity.id,
         data: {

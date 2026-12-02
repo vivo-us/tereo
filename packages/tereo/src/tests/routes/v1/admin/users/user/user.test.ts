@@ -415,17 +415,17 @@ describe("PATCH /v1/admin/users/:id", () => {
       );
     });
 
-    it("sends no auth.user.updated for a limit alone, and none carry the limit", async () => {
+    it("sends no tereo.auth.user.updated for a limit alone, and none carry the limit", async () => {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.user.updated"] }
+        { eventTypes: ["tereo.auth.user.updated"] }
       );
       const target = await createTestUser();
       const deliveries = () =>
         prisma.webhookDelivery.findMany({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.user.updated",
+            eventType: "tereo.auth.user.updated",
             payload: { path: ["entityId"], equals: target.id },
           },
         });
@@ -443,14 +443,14 @@ describe("PATCH /v1/admin/users/:id", () => {
     it("is audited and emitted on a change, and neither when unchanged", async () => {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.user.rate-limit-changed"] }
+        { eventTypes: ["tereo.auth.user.rate-limit-changed"] }
       );
       const target = await createTestUser();
       const deliveries = () =>
         prisma.webhookDelivery.findMany({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.user.rate-limit-changed",
+            eventType: "tereo.auth.user.rate-limit-changed",
             payload: { path: ["entityId"], equals: target.id },
           },
         });
@@ -637,7 +637,7 @@ describe("PATCH /v1/admin/users/:id with a password", () => {
   it("ends every session and token family, audited and emitted as a revoke", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.sessions-revoked"] }
+      { eventTypes: ["tereo.auth.user.sessions-revoked"] }
     );
     const { user, token } = await signedInUser();
     const before = await passwordHash(user.id);
@@ -666,7 +666,7 @@ describe("PATCH /v1/admin/users/:id with a password", () => {
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.user.sessions-revoked",
+            eventType: "tereo.auth.user.sessions-revoked",
             payload: { path: ["entityId"], equals: user.id },
           },
         })) > 0,

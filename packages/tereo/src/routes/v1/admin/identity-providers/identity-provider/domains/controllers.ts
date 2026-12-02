@@ -89,7 +89,7 @@ export const createDomain = async (req: Request, res: Response) => {
     });
     await emitDomainTx(
       tx,
-      "auth.identity-provider.domain-created",
+      "tereo.auth.identity-provider.domain-created",
       providerId,
       await db.identityProviders.getDomain(providerId, domain.id, tx)
     );

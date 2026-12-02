@@ -37,7 +37,10 @@ describe("DELETE /v1/admin/clients/:id branding side effects", () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
       {
-        eventTypes: ["auth.branding.deleted", "auth.branding.grant-revoked"],
+        eventTypes: [
+          "tereo.auth.branding.deleted",
+          "tereo.auth.branding.grant-revoked",
+        ],
       }
     );
     endpointId = endpoint.id;
@@ -121,11 +124,17 @@ describe("DELETE /v1/admin/clients/:id branding side effects", () => {
         },
       },
     ]);
-    const [deleted] = await deliveries("auth.branding.deleted", profile.id);
+    const [deleted] = await deliveries(
+      "tereo.auth.branding.deleted",
+      profile.id
+    );
     expect(deleted.payload).toMatchObject({
       data: { clientId: client.clientId },
     });
-    const [revoked] = await deliveries("auth.branding.grant-revoked", grant.id);
+    const [revoked] = await deliveries(
+      "tereo.auth.branding.grant-revoked",
+      grant.id
+    );
     expect(revoked.payload).toMatchObject({
       data: {
         clientId: client.clientId,

@@ -232,21 +232,21 @@ export const completeSetup = async (input: CompleteSetupInput) => {
 
     await emitTx(tx, {
       organizationId: org.id,
-      eventType: "auth.user.created",
+      eventType: "tereo.auth.user.created",
       entityType: "User",
       entityId: user.id,
       data: formatUser(user) as unknown as Record<string, unknown>,
     });
     await emitTx(tx, {
       organizationId: org.id,
-      eventType: "auth.user.roles-changed",
+      eventType: "tereo.auth.user.roles-changed",
       entityType: "User",
       entityId: user.id,
       data: { userId: user.id, email: user.email, roleIds },
     });
     await emitTx(tx, {
       organizationId: org.id,
-      eventType: "auth.organization.member-added",
+      eventType: "tereo.auth.organization.member-added",
       entityType: "OrganizationMember",
       entityId: member.id,
       data: {

@@ -339,18 +339,18 @@ describe("GET and POST /v1/files/buckets", () => {
     const ORG_ID = FIXTURE_ORGANIZATION_IDS[0];
 
     const EVENT_TYPES = [
-      "file-service.bucket.created",
-      "file-service.bucket.updated",
-      "file-service.bucket.owner-changed",
-      "file-service.object.created",
-      "file-service.object.updated",
-      "file-service.object.version.created",
-      "file-service.permission.granted",
-      "file-service.permission.revoked",
-      "file-service.multipart.completed",
-      "file-service.multipart.aborted",
-      "file-service.lifecycle.policy.updated",
-      "file-service.lifecycle.policy.deleted",
+      "tereo.files.bucket.created",
+      "tereo.files.bucket.updated",
+      "tereo.files.bucket.owner-changed",
+      "tereo.files.object.created",
+      "tereo.files.object.updated",
+      "tereo.files.object.version.created",
+      "tereo.files.permission.granted",
+      "tereo.files.permission.revoked",
+      "tereo.files.multipart.completed",
+      "tereo.files.multipart.aborted",
+      "tereo.files.lifecycle.policy.updated",
+      "tereo.files.lifecycle.policy.deleted",
     ];
     let token: string;
     let endpointId: string;
@@ -381,7 +381,7 @@ describe("GET and POST /v1/files/buckets", () => {
       const bucket = await createTestBucket(token);
 
       const [payload] = await delivered(
-        "file-service.bucket.created",
+        "tereo.files.bucket.created",
         String(bucket.id)
       );
       expect(payload).toMatchObject({
@@ -402,7 +402,7 @@ describe("GET and POST /v1/files/buckets", () => {
       });
 
       const [payload] = await delivered(
-        "file-service.permission.granted",
+        "tereo.files.permission.granted",
         String(grant.id)
       );
       expect(payload).toMatchObject({

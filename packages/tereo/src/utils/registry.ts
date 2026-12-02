@@ -540,7 +540,7 @@ export interface ApplySummaryByKind {
 
 /**
  * Write a declaration's permissions, system roles, buckets and event types,
- * record its hash and version, audit it and emit `core.service.declared`.
+ * record its hash and version, audit it and emit `tereo.service.declared`.
  * Skipped when the stored hash and version are already these. An older
  * version is applied too, with a warning: callers that must refuse one check
  * first. Call with the service's registry locked.
@@ -620,7 +620,7 @@ export const applyDeclarationTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "core.service.declared",
+    eventType: "tereo.service.declared",
     entityType: "Service",
     entityId: service.id,
     data: { slug: service.slug, version, hash, ...summary },
@@ -933,7 +933,7 @@ export const retireMissing = async (now = new Date()) => {
     }
     for (const bucket of buckets) {
       await emitTx(tx, {
-        eventType: "file-service.bucket.updated",
+        eventType: "tereo.files.bucket.updated",
         ...bucketEventScope(bucket),
         entityType: "bucket",
         entityId: String(bucket.id),

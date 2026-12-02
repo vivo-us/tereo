@@ -364,7 +364,12 @@ describe("/v1/admin/services/:id", () => {
     it("is audited and emitted against the service account, with other fields in the same request", async () => {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.user.rate-limit-changed", "core.service.updated"] }
+        {
+          eventTypes: [
+            "tereo.auth.user.rate-limit-changed",
+            "tereo.service.updated",
+          ],
+        }
       );
       const service = await addService(adminToken);
       const account = await accountOf(service.id);
@@ -386,19 +391,19 @@ describe("/v1/admin/services/:id", () => {
 
       await waitFor(
         async () =>
-          (await deliveries("auth.user.rate-limit-changed", account.id))
+          (await deliveries("tereo.auth.user.rate-limit-changed", account.id))
             .length === 1 &&
-          (await deliveries("core.service.updated", service.id)).length === 1,
+          (await deliveries("tereo.service.updated", service.id)).length === 1,
         10_000
       );
       const [limit] = await deliveries(
-        "auth.user.rate-limit-changed",
+        "tereo.auth.user.rate-limit-changed",
         account.id
       );
       expect(limit.payload).toMatchObject({
         data: { userId: account.id, rateLimitPerSecond: 40 },
       });
-      const [updated] = await deliveries("core.service.updated", service.id);
+      const [updated] = await deliveries("tereo.service.updated", service.id);
       expect(JSON.stringify(updated.payload)).not.toContain(
         "rateLimitPerSecond"
       );

@@ -133,7 +133,7 @@ describe("renamed core permissions in custom roles", () => {
     ).toEqual([]);
   });
 
-  it("still refuses a namespace core reserves", () => {
+  it("frees core's old prefixes and still refuses tereo and admin", () => {
     expect(
       validate(
         doc("files.json", {
@@ -142,18 +142,18 @@ describe("renamed core permissions in custom roles", () => {
           ]),
         })
       )
-    ).toEqual([
-      expect.stringContaining(
-        `namespace "file-service" overlaps core's "file-service"`
-      ),
-    ]);
-    expect(
-      validate(
-        doc("t.json", {
-          service: service("t-service", "tereo", ["tereo.items.read"]),
-        })
-      )
-    ).toEqual([expect.stringContaining(`overlaps core's "tereo"`)]);
+    ).toEqual([]);
+    for (const namespace of ["tereo", "tereo-x", "admin"]) {
+      expect(
+        validate(
+          doc("t.json", {
+            service: service("t-service", namespace, [
+              `${namespace}.items.read`,
+            ]),
+          })
+        )
+      ).toEqual([expect.stringContaining(`overlaps core's`)]);
+    }
   });
 });
 

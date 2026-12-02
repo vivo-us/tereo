@@ -94,7 +94,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
     });
 
     it("refuses core's own event types over HTTP, even for tereo.webhooks.admin", async () => {
-      const coreType = "auth.organization.created";
+      const coreType = "tereo.auth.organization.created";
       const ep = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(),
         {
