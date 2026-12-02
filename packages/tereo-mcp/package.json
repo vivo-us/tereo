@@ -43,7 +43,8 @@
     "check": "tsc --noEmit",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:types": "vitest run --typecheck.only"
   },
   "author": "VIVO",
   "license": "Apache-2.0",

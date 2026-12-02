@@ -67,6 +67,7 @@
     "check": "nx run-many -t check && tsc -p tsconfig.scripts.json",
     "license:check": "node scripts/check-licenses.ts",
     "pack:check": "node scripts/check-pack.ts",
+    "test:types": "nx run-many -t test:types",
     "e2e": "npm run e2e -w tereo-e2e --",
     "e2e:all": "npm run e2e:all -w tereo-e2e --",
     "e2e:ui": "npm run e2e:ui -w tereo-e2e --",

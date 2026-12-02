@@ -102,6 +102,9 @@ jobs:
       - name: Unit tests
         run: npx nx $NX_SCOPE -t test:unit --parallel=4
 
+      - name: Type tests
+        run: npm run test:types
+
       # tereo's suite runs in TEST_SHARDS isolated stacks at once
       # (docker/test/run.sh), one per core of the runner.
       - name: Test

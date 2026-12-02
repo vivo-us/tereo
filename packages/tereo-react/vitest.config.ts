@@ -6,6 +6,10 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    typecheck: {
+      include: ["src/tests/**/*.test-d.ts"],
+      tsconfig: "./tsconfig.json",
+    },
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
   },
