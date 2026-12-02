@@ -82,7 +82,7 @@ COPY packages/tereo/package.json ./packages/tereo/
 COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
 
 RUN --mount=type=cache,target=/root/.npm,sharing=shared \
-    npm ci --workspace=tereo --omit=optional && \
+    npm ci --workspace=tereo && \
     cd packages/tereo && npx --no-install prisma --version
 
 COPY packages/tereo/prisma.config.ts ./packages/tereo/
@@ -121,7 +121,7 @@ COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
 # No Prisma CLI here (it is a dev dependency): migrations run from the
 # migrate image. The client was generated in the build stage.
 RUN --mount=type=cache,target=/root/.npm,sharing=shared \
-    npm ci --workspace=tereo --omit=dev --omit=optional
+    npm ci --workspace=tereo --omit=dev
 
 COPY --from=build /app/packages/tereo/prisma/generated ./packages/tereo/prisma/generated
 COPY --from=build /app/packages/tereo-sdk/dist ./packages/tereo-sdk/dist
