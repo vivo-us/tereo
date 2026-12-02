@@ -5,21 +5,26 @@ import {
   decodeCursor,
   buildCursorWhere,
   mergeCursorWhere,
+  type CursorDirection,
   type CursorKeyResolver,
   type DecodedCursor,
 } from "./parseQueryString.js";
+
+export interface ListCursorPayload {
+  sort: string;
+  sortDir: "asc" | "desc";
+  sortValue: unknown;
+  id: string | number;
+  /** Default `next`. */
+  direction?: CursorDirection;
+}
 
 export interface CursorSigner {
   decodeListCursor(
     raw: string,
     expected: { sort: string; sortDir: "asc" | "desc" }
   ): DecodedCursor;
-  encodeListCursor(payload: {
-    sort: string;
-    sortDir: "asc" | "desc";
-    sortValue: unknown;
-    id: string | number;
-  }): string;
+  encodeListCursor(payload: ListCursorPayload): string;
   applyCursorToWhere(
     parsed: {
       cursor: string | null;
@@ -59,12 +64,14 @@ export interface CursorSigner {
  *
  * `listScope` names the list being paged — the request path — when a cursor
  * is minted and when it is read back; a cursor is refused on any other list,
- * even one with the same sort.
+ * even one with the same sort. `listFilters` does the same for the request's
+ * filters (`filterHash`).
  */
 export const createCursorSigner = (config: {
   env: Record<string, unknown>;
   prefix: string;
   listScope?: () => string | undefined;
+  listFilters?: () => string | undefined;
 }): CursorSigner => {
   const { env, prefix } = config;
 
@@ -105,16 +112,20 @@ export const createCursorSigner = (config: {
     raw: string,
     expected: { sort: string; sortDir: "asc" | "desc" }
   ): DecodedCursor =>
-    decodeCursor(raw, { ...expected, list: currentList() }, keyResolver);
+    decodeCursor(
+      raw,
+      { ...expected, list: currentList(), filters: config.listFilters?.() },
+      keyResolver
+    );
 
-  const encodeListCursor = (payload: {
-    sort: string;
-    sortDir: "asc" | "desc";
-    sortValue: unknown;
-    id: string | number;
-  }): string =>
+  const encodeListCursor = (payload: ListCursorPayload): string =>
     encodeCursor(
-      { ...payload, keyVersion: getActiveKeyVersion(), list: currentList() },
+      {
+        ...payload,
+        keyVersion: getActiveKeyVersion(),
+        list: currentList(),
+        filters: config.listFilters?.(),
+      },
       getActiveSecret()
     );
 

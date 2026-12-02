@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { BadRequestError } from "./errors.js";
 import { escapeLike } from "./db/like.js";
 import { z } from "zod";
@@ -230,9 +230,45 @@ const buildFilterClauses = (
   return clauses;
 };
 
-// 2 added `l`, the list the cursor was minted for. A version-1 cursor, which
-// a client could replay on another list with the same sort, is refused.
-const CURSOR_VERSION = 2;
+// 2 added `l`, the list the cursor was minted for; 3 added `f`, the filters it
+// was minted under, and `p`, the way it pages. Older cursors are refused: a
+// version-1 one could be replayed on another list, a version-2 one under
+// other filters.
+const CURSOR_VERSION = 3;
+
+/** Query parameters that page a list rather than filter it. */
+export const PAGING_PARAMS = [
+  "limit",
+  "cursor",
+  "sort",
+  "sortDir",
+  "includeTotal",
+] as const;
+
+const PAGING = new Set<string>(PAGING_PARAMS);
+
+/**
+ * A short hash of a request's filters: every query parameter but the paging
+ * ones and empty values, in key order. The raw query is hashed, not the
+ * parsed `where`, because some lists read flags (`includeArchived`,
+ * `deleted`) with a second schema.
+ */
+export const filterHash = (query: Record<string, unknown>): string => {
+  const filters = Object.keys(query)
+    .filter((key) => !PAGING.has(key))
+    .sort()
+    .flatMap((key) => {
+      const raw = query[key];
+      if (raw === undefined || raw === "") return [];
+      return [[key, Array.isArray(raw) ? raw.map(String) : String(raw)]];
+    });
+  return createHash("sha256")
+    .update(JSON.stringify(filters))
+    .digest("base64url")
+    .slice(0, 16);
+};
+
+export type CursorDirection = "next" | "prev";
 
 export interface DecodedCursor {
   v: number;
@@ -240,6 +276,11 @@ export interface DecodedCursor {
   // page through another list that sorts the same way. Absent when the cursor
   // was minted outside a request.
   l?: string;
+  // The filters it was minted under (`filterHash`), so it cannot page a list
+  // filtered differently. Absent when minted outside a request.
+  f?: string;
+  // `next` reads the rows after the cursor's row, `prev` the rows before.
+  p: CursorDirection;
   // Signing key version used to produce the HMAC. Embedded so cursors minted
   // under an older key stay verifiable after a key rotation — callers pass a
   // resolver to `decodeCursor` that maps version → secret.
@@ -282,12 +323,16 @@ export const encodeCursor = (
     id: string | number;
     keyVersion: number;
     list?: string;
+    filters?: string;
+    direction?: CursorDirection;
   },
   hmacSecret: string
 ): string => {
   const body: DecodedCursor = {
     v: CURSOR_VERSION,
     ...(payload.list !== undefined && { l: payload.list }),
+    ...(payload.filters !== undefined && { f: payload.filters }),
+    p: payload.direction ?? "next",
     kv: payload.keyVersion,
     s: payload.sort,
     d: payload.sortDir,
@@ -303,7 +348,12 @@ export const encodeCursor = (
 
 export const decodeCursor = (
   raw: string,
-  expected: { sort: string; sortDir: "asc" | "desc"; list?: string },
+  expected: {
+    sort: string;
+    sortDir: "asc" | "desc";
+    list?: string;
+    filters?: string;
+  },
   keyResolver: CursorKeyResolver
 ): DecodedCursor => {
   const parts = raw.split(".");
@@ -341,6 +391,15 @@ export const decodeCursor = (
       "invalid_cursor",
       "Cursor belongs to another list"
     );
+  }
+  if (decoded.f !== expected.filters) {
+    throw new BadRequestError(
+      "invalid_cursor",
+      "Cursor does not match the request's filters"
+    );
+  }
+  if (decoded.p !== "next" && decoded.p !== "prev") {
+    throw new BadRequestError("invalid_cursor", "Cursor direction invalid");
   }
   if (decoded.s !== expected.sort || decoded.d !== expected.sortDir) {
     throw new BadRequestError(

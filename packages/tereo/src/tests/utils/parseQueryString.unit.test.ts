@@ -1,8 +1,11 @@
 // @module-tag unit
 // @module-tag platform
-import { createCursorQuerySchema } from "../../utils/parseQueryString.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import {
+  createCursorQuerySchema,
+  filterHash,
+} from "../../utils/parseQueryString.js";
 
 const schema = createCursorQuerySchema({
   filters: {
@@ -170,5 +173,35 @@ describe("parseQueryString caps", () => {
     });
     expect(ok(repeated(20))).toBe(true);
     expect(ok(repeated(21))).toBe(false);
+  });
+});
+
+describe("filterHash", () => {
+  it("ignores paging parameters, empty values and key order", () => {
+    expect(
+      filterHash({
+        a: "1",
+        b: "2",
+        limit: "5",
+        cursor: "x",
+        sort: "name",
+        sortDir: "asc",
+        includeTotal: "true",
+        c: "",
+        d: undefined,
+      })
+    ).toBe(filterHash({ b: "2", a: "1" }));
+  });
+
+  it("changes with a filter's value", () => {
+    expect(filterHash({ a: "1" })).not.toBe(filterHash({ a: "2" }));
+  });
+
+  it("tells a repeated value from a single one", () => {
+    expect(filterHash({ a: ["1", "2"] })).not.toBe(filterHash({ a: "1" }));
+  });
+
+  it("tells a filter from no filter", () => {
+    expect(filterHash({ a: "1" })).not.toBe(filterHash({}));
   });
 });

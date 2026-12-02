@@ -12,9 +12,17 @@ const env = {
   CURSOR_ACTIVE_SIGNING_KEY_VERSION: 1,
 };
 
-/** A signer whose current list is whatever `list.path` holds. */
-const signerOn = (list: { path: string | undefined }) =>
-  createCursorSigner({ env, prefix: "CURSOR", listScope: () => list.path });
+/**
+ * A signer whose current list is whatever `list.path` holds, and whose
+ * current filters are `list.filters`.
+ */
+const signerOn = (list: { path: string | undefined; filters?: string }) =>
+  createCursorSigner({
+    env,
+    prefix: "CURSOR",
+    listScope: () => list.path,
+    listFilters: () => list.filters,
+  });
 
 const page = { sort: "createdAt", sortDir: "desc" as const };
 
@@ -39,6 +47,53 @@ describe("createCursorSigner", () => {
 
     list.path = "/webhooks/v1/webhooks/b/deliveries";
     expect(() => signer.decodeListCursor(cursor, page)).toThrow(/another list/);
+  });
+
+  it("reads back the direction a cursor pages in", () => {
+    const signer = signerOn({ path: "/admin/users" });
+    const cursor = signer.encodeListCursor({
+      ...page,
+      sortValue: "2026-10-01T00:00:00.000Z",
+      id: "row-1",
+      direction: "prev",
+    });
+    expect(signer.decodeListCursor(cursor, page).p).toBe("prev");
+    expect(signer.decodeListCursor(mint(signer), page).p).toBe("next");
+  });
+
+  it("refuses a cursor read with other filters", () => {
+    const list = { path: "/admin/users", filters: "A" };
+    const signer = signerOn(list);
+    const cursor = mint(signer);
+
+    list.filters = "B";
+    expect(() => signer.decodeListCursor(cursor, page)).toThrow(
+      /does not match the request's filters/
+    );
+  });
+
+  it("refuses a version-2 cursor, which carries no filters", () => {
+    const signer = signerOn({ path: "/admin/users" });
+    const b64 = Buffer.from(
+      JSON.stringify({
+        v: 2,
+        l: "x",
+        kv: 1,
+        s: page.sort,
+        d: page.sortDir,
+        k: "2026-10-01T00:00:00.000Z",
+        id: "row-1",
+      })
+    ).toString("base64url");
+    const tag = createHmac("sha256", KEY)
+      .update(b64)
+      .digest()
+      .subarray(0, 16)
+      .toString("base64url");
+
+    expect(() => signer.decodeListCursor(`${b64}.${tag}`, page)).toThrow(
+      /version unsupported/
+    );
   });
 
   it("refuses a version-1 cursor, which names no list", () => {
