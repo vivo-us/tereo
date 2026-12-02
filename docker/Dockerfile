@@ -26,9 +26,9 @@ RUN --mount=type=cache,target=/root/.npm,sharing=shared \
     npm ci --workspace=tereo-ui
 
 # @tereo-io/react imports the SDK's realtime module: built first.
-COPY packages/tereo-sdk/tsconfig.json ./packages/tereo-sdk/
-COPY packages/tereo-sdk/src ./packages/tereo-sdk/src
-RUN npx tsc -b packages/tereo-sdk
+COPY packages/tereo-sdk/tsconfig.json packages/tereo-sdk/tsconfig.realtime.json ./packages/tereo-sdk/
+COPY packages/tereo-sdk/src/realtime.ts ./packages/tereo-sdk/src/
+RUN npx tsc -p packages/tereo-sdk/tsconfig.realtime.json
 
 COPY packages/tereo-ui ./packages/tereo-ui
 # The UI builds @tereo-io/react from its source.
@@ -58,9 +58,9 @@ RUN --mount=type=cache,target=/root/.npm,sharing=shared \
 RUN cd packages/tereo && npx prisma generate
 
 # Core imports the SDK's realtime module (`@tereo-io/sdk/realtime`): built first.
-COPY packages/tereo-sdk/tsconfig.json ./packages/tereo-sdk/
-COPY packages/tereo-sdk/src ./packages/tereo-sdk/src
-RUN npx tsc -b packages/tereo-sdk
+COPY packages/tereo-sdk/tsconfig.json packages/tereo-sdk/tsconfig.realtime.json ./packages/tereo-sdk/
+COPY packages/tereo-sdk/src/realtime.ts ./packages/tereo-sdk/src/
+RUN npx tsc -p packages/tereo-sdk/tsconfig.realtime.json
 
 COPY packages/tereo/tsconfig.json ./packages/tereo/
 COPY packages/tereo/src ./packages/tereo/src
