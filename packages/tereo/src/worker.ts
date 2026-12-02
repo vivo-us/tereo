@@ -49,6 +49,7 @@ import {
 } from "./jobs/entryRetention.js";
 import {
   dispatchSocketCause,
+  redriveUndispatchedSocketRows,
   SOCKET_DESTINATION,
 } from "./utils/realtime.js";
 
@@ -94,6 +95,13 @@ export async function startWorker(): Promise<void> {
   // Websocket messages the pod that made a change could not send: their own
   // lane, so a webhook backlog never delays a revocation, and a short retry
   // (5 attempts within minutes), since a stale hint is worth nothing.
+  const redriven = await redriveUndispatchedSocketRows();
+  if (redriven.length > 0) {
+    logger.info(
+      { count: redriven.length },
+      "Re-queued websocket messages an older release dead-lettered"
+    );
+  }
   socketReaper = createOutboxReaper({
     dispatchers: { [SOCKET_DESTINATION]: dispatchSocketCause },
     destinations: { only: [SOCKET_DESTINATION] },

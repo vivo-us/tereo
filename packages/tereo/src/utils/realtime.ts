@@ -165,3 +165,23 @@ export const notifyOrgMembershipChanged = publisher(
 );
 export const notifyOrgRolesChanged = publisher("notifyOrgRolesChanged");
 export const notifyOrgDeactivated = publisher("notifyOrgDeactivated");
+
+/**
+ * During a rolling upgrade, workers of the release before this one claim
+ * `socket` rows they have no dispatcher for and dead-letter them. A worker
+ * starting re-queues those from the last hour (older ones' messages are
+ * stale). Only that dead-letter reason is touched, so it is safe to run on
+ * every start. Returns the ids re-queued.
+ */
+export const redriveUndispatchedSocketRows = async (): Promise<string[]> => {
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    UPDATE "core"."outbox"
+    SET dead_lettered_at = NULL, last_error = NULL, attempts = 0,
+        next_attempt_at = NOW(), claimed_at = NULL, claimed_by = NULL
+    WHERE destination = ${SOCKET_DESTINATION}
+      AND dead_lettered_at >= NOW() - INTERVAL '1 hour'
+      AND last_error LIKE 'No dispatcher registered%'
+    RETURNING id::text;
+  `;
+  return rows.map((r) => r.id);
+};

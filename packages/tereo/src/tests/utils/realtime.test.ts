@@ -17,6 +17,7 @@ import {
   dispatchSocketCause,
   flushRealtime,
   notifyUserRolesChanged,
+  redriveUndispatchedSocketRows,
 } from "../../utils/realtime.js";
 
 /** A socket of a new user, connected with a token for core's login client. */
@@ -113,5 +114,46 @@ describe("websocket messages", () => {
     } finally {
       await closeRedisEmitter();
     }
+  });
+});
+
+describe("redriveUndispatchedSocketRows", () => {
+  it("re-queues only socket rows an older release dead-lettered for want of a dispatcher, in the last hour", async () => {
+    const noDispatcher = 'No dispatcher registered for destination "socket"';
+    const deadLettered = (
+      destination: string,
+      lastError: string,
+      minutesAgo: number
+    ) =>
+      prisma.outbox.create({
+        data: {
+          destination,
+          payload: { steps: [] },
+          attempts: 1,
+          lastError,
+          deadLetteredAt: new Date(Date.now() - minutesAgo * 60_000),
+        },
+        select: { id: true },
+      });
+    const recent = await deadLettered("socket", noDispatcher, 10);
+    const otherReason = await deadLettered("socket", "boom", 10);
+    const old = await deadLettered("socket", noDispatcher, 120);
+    const webhook = await deadLettered(
+      "webhook",
+      'No dispatcher registered for destination "webhook"',
+      10
+    );
+
+    const ids = await redriveUndispatchedSocketRows();
+
+    expect(ids).toContain(recent.id);
+    for (const row of [otherReason, old, webhook]) {
+      expect(ids).not.toContain(row.id);
+    }
+    // Running it again changes nothing: the row is no longer dead-lettered.
+    expect(await redriveUndispatchedSocketRows()).not.toContain(recent.id);
+    await prisma.outbox.deleteMany({
+      where: { id: { in: [otherReason.id, old.id, webhook.id] } },
+    });
   });
 });
