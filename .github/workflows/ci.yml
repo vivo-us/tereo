@@ -208,6 +208,12 @@ jobs:
         if: steps.affected.outputs.run == 'true'
         run: npx nx run-many -t generate --parallel=4
 
+      # The UI imports @tereo-io/sdk/realtime through @tereo-io/react, which
+      # resolves to the SDK's built output.
+      - name: Build SDK
+        if: steps.affected.outputs.run == 'true'
+        run: npx nx run @tereo-io/sdk:build
+
       - name: Read Playwright version
         if: steps.affected.outputs.run == 'true'
         id: playwright
