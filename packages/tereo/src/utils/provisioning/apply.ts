@@ -11,7 +11,7 @@ import { invalidateAfterWrite } from "../branding/write.js";
 import { setRateLimitTx } from "../rateLimitOverride.js";
 import { openSigningSecret } from "../webhookSecrets.js";
 import { AppError, ConflictError } from "../errors.js";
-import { prisma, type Prisma } from "../db/prisma.js";
+import { prisma, setStatementTimeout, type Prisma } from "../db/prisma.js";
 import { assertAdminRemains } from "../adminGuard.js";
 import { resolveProvisionedRole } from "./roles.js";
 import type { CustomRoleEntry } from "./schema.js";
@@ -1671,6 +1671,9 @@ export const applyProvisioning = async (
   try {
     applied = await prisma.$transaction(
       async (tx) => {
+        // Waiting for another pod's apply to finish may take longer than one
+        // statement normally may.
+        await setStatementTimeout(tx, 120_000);
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${PROVISIONING_LOCK}, 0))`;
         const state = await loadState(tx, p);
         // Before any row is written: admin decisions take these first, then

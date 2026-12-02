@@ -5,6 +5,7 @@ import { logger } from "./logger.js";
 import { ZodError } from "zod";
 import {
   isForeignKeyConstraintError,
+  isQueryTimeoutError,
   isUniqueConstraintError,
 } from "./prismaErrors.js";
 
@@ -198,6 +199,19 @@ export class TooManyRequestsError extends AppError {
   }
 }
 
+/** A statement Postgres cancelled at `statement_timeout` (SQLSTATE 57014). */
+export class QueryTimeoutError extends AppError {
+  constructor() {
+    super(
+      503,
+      "query_timeout",
+      "The request took too long in the database; retry it shortly",
+      { headers: { "Retry-After": 5 } }
+    );
+    this.name = "QueryTimeoutError";
+  }
+}
+
 export class ServiceUnavailableError extends AppError {
   constructor(message: string, retryAfter?: number) {
     super(503, "temporarily_unavailable", message, {
@@ -368,13 +382,14 @@ const errorResponse = (err: Error): ErrorResponse => {
     };
   }
 
-  if (err instanceof AppError) {
+  const appError = isQueryTimeoutError(err) ? new QueryTimeoutError() : err;
+  if (appError instanceof AppError) {
     return {
-      status: err.statusCode,
-      code: err.code,
-      message: err.message,
-      details: err.details,
-      headers: err.headers,
+      status: appError.statusCode,
+      code: appError.code,
+      message: appError.message,
+      details: appError.details,
+      headers: appError.headers,
     };
   }
 

@@ -316,6 +316,9 @@ const EnvFields = z
     DB_POOL_MIN: int(0, 1000, 5),
     // How long a query waits for a free connection before it fails.
     DB_POOL_CONNECTION_TIMEOUT_MS: int(100, 600_000, 10_000),
+    // The longest one statement may run (Postgres `statement_timeout`) on
+    // every connection; known-long work raises it with withStatementTimeout.
+    DB_STATEMENT_TIMEOUT_MS: int(1000, 3_600_000, 30_000),
     ...redisEnvFields(),
     // Express `trust proxy` setting. Controls how `req.ip` is resolved from
     // X-Forwarded-For. Without this, the credential/TOTP failure limiters and
