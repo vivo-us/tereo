@@ -1,13 +1,16 @@
 import { AddMembersSchema, ListMembersQuerySchema } from "./schemas.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "../middleware.js";
-import { cursorId, nextCursor } from "../../utils.js";
 import db from "../../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {
   validateBody,
   validateQuery,
 } from "../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../utils/cursor.js";
 import {
   afterGroupChange,
   addMembers as addMembersChange,
@@ -17,11 +20,15 @@ export const listMembers = async (req: Request, res: Response) => {
   const { group } = await loadAuthorizedGroup(req, "read");
   const query = validateQuery(ListMembersQuerySchema, req);
 
-  const page = await db.groups.listMembers(group.id, {
-    cursor: cursorId(query.cursor),
-    limit: query.limit,
+  const { where, orderBy, direction } = pageWindow(query);
+  const result = await db.groups.listMembers(group.id, {
+    take: query.limit,
+    orderBy,
+    where,
   });
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({
+    ...page,
     data: page.data.map((m) => ({
       userId: m.user.id,
       email: m.user.email,
@@ -29,9 +36,6 @@ export const listMembers = async (req: Request, res: Response) => {
       isActive: m.user.isActive,
       addedAt: m.createdAt,
     })),
-    hasMore: page.hasMore,
-    limit: query.limit,
-    nextCursor: nextCursor(page),
   });
 };
 

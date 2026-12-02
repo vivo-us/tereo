@@ -2,6 +2,7 @@ import type { ScimGroup } from "../../../prisma/generated/client/index.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import type { Group } from "../../../prisma/generated/client/index.js";
 import type { ScimGroupFilter } from "../scim/filter.js";
+import type { PageOptions } from "./groups.js";
 import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
@@ -260,37 +261,14 @@ export const clearSkippedForUser = async (
 
 export const listSkipped = async (
   scimGroupId: string,
-  opts: { cursor?: string; limit: number }
-): Promise<{
-  data: Array<{
-    userId: string;
-    email: string;
-    name: string | null;
-    reason: string;
-    skippedAt: Date;
-  }>;
-  hasMore: boolean;
-  nextCursor: string | null;
-}> => {
+  opts: PageOptions<Prisma.ScimGroupSkippedMemberWhereInput>
+) => {
   const rows = await prisma.scimGroupSkippedMember.findMany({
-    // `id > cursor`, not Prisma's cursor: a row deleted since the previous
-    // page would otherwise end the list.
-    where: { scimGroupId, ...(opts.cursor ? { id: { gt: opts.cursor } } : {}) },
+    where: { ...opts.where, scimGroupId },
     include: { user: { select: { email: true, name: true } } },
-    orderBy: { id: "asc" },
-    take: opts.limit + 1,
+    orderBy: opts.orderBy,
+    take: opts.take + 1,
   });
-  const hasMore = rows.length > opts.limit;
-  const page = hasMore ? rows.slice(0, opts.limit) : rows;
-  return {
-    data: page.map((r) => ({
-      userId: r.userId,
-      email: r.user.email,
-      name: r.user.name,
-      reason: r.reason,
-      skippedAt: r.createdAt,
-    })),
-    hasMore,
-    nextCursor: hasMore ? page[page.length - 1].id : null,
-  };
+  const hasMore = rows.length > opts.take;
+  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };

@@ -31,9 +31,14 @@ export interface ListGroupsOptions {
   includeArchived?: boolean;
   /** Case-insensitive match on slug or name. */
   q?: string;
-  /** The last group id of the previous page. */
-  cursor?: string;
-  limit: number;
+}
+
+/** One page of a keyset-paged list (`pageWindow`). */
+export interface PageOptions<Where> {
+  take: number;
+  orderBy: Array<Record<string, "asc" | "desc">>;
+  /** The list's filters and the cursor's keyset clause. */
+  where?: Where;
 }
 
 const SLUG_TAKEN = "A group with this slug already exists here";
@@ -72,36 +77,37 @@ export const getAny = async (id: string, tx?: Prisma.TransactionClient) => {
 };
 
 export const list = async (
-  opts: ListGroupsOptions,
+  opts: ListGroupsOptions & PageOptions<Prisma.GroupWhereInput>,
   tx?: Prisma.TransactionClient
 ) => {
   const db = tx ?? prisma;
+  const filters: Prisma.GroupWhereInput = {
+    ...(opts.organizationId === "global"
+      ? { organizationId: null }
+      : opts.organizationId
+        ? { organizationId: opts.organizationId }
+        : {}),
+    ...(opts.definitionSource
+      ? { definitionSource: opts.definitionSource }
+      : {}),
+    ...(opts.includeArchived ? {} : { archivedAt: null }),
+    ...(opts.q
+      ? {
+          OR: [
+            { slug: { contains: opts.q, mode: "insensitive" } },
+            { name: { contains: opts.q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
   const rows = await db.group.findMany({
-    where: {
-      ...(opts.organizationId === "global"
-        ? { organizationId: null }
-        : opts.organizationId
-          ? { organizationId: opts.organizationId }
-          : {}),
-      ...(opts.definitionSource
-        ? { definitionSource: opts.definitionSource }
-        : {}),
-      ...(opts.includeArchived ? {} : { archivedAt: null }),
-      ...(opts.q
-        ? {
-            OR: [
-              { slug: { contains: opts.q, mode: "insensitive" } },
-              { name: { contains: opts.q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: { id: "asc" },
-    take: opts.limit + 1,
-    ...(opts.cursor ? { cursor: { id: opts.cursor }, skip: 1 } : {}),
+    // Both may hold an `OR`, so they are ANDed rather than spread together.
+    where: opts.where ? { AND: [filters, opts.where] } : filters,
+    orderBy: opts.orderBy,
+    take: opts.take + 1,
   });
-  const hasMore = rows.length > opts.limit;
-  return { data: hasMore ? rows.slice(0, opts.limit) : rows, hasMore };
+  const hasMore = rows.length > opts.take;
+  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };
 
 export const create = (
@@ -188,21 +194,19 @@ export const getMemberIdsAmong = async (
 
 export const listMembers = async (
   groupId: string,
-  opts: { cursor?: string; limit: number },
+  opts: PageOptions<Prisma.GroupMemberWhereInput>,
   tx?: Prisma.TransactionClient
 ) => {
   const rows = await (tx ?? prisma).groupMember.findMany({
-    // `id > cursor`, not Prisma's cursor: a member removed since the
-    // previous page would otherwise end the list.
-    where: { groupId, ...(opts.cursor ? { id: { gt: opts.cursor } } : {}) },
-    orderBy: { id: "asc" },
-    take: opts.limit + 1,
+    where: { ...opts.where, groupId },
+    orderBy: opts.orderBy,
+    take: opts.take + 1,
     include: {
       user: { select: { id: true, email: true, name: true, isActive: true } },
     },
   });
-  const hasMore = rows.length > opts.limit;
-  return { data: hasMore ? rows.slice(0, opts.limit) : rows, hasMore };
+  const hasMore = rows.length > opts.take;
+  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };
 
 /** Adds those not yet members; returns the ids actually added. */

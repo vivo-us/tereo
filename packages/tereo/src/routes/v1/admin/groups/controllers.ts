@@ -4,9 +4,12 @@ import { authorizeGroup, requireGroupOrgAdmin } from "./group/middleware.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { ForbiddenError } from "../../../../utils/errors.js";
-import { cursorId, nextCursor } from "./utils.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../utils/cursor.js";
 import {
   afterGroupChange,
   createGroup as createGroupChange,
@@ -14,6 +17,7 @@ import {
 import {
   CreateGroupSchema,
   CreateGroupScopeSchema,
+  ListGroupsFiltersSchema,
   ListGroupsQuerySchema,
 } from "./schemas.js";
 
@@ -24,29 +28,28 @@ import {
 export const listGroups = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const query = validateQuery(ListGroupsQuerySchema, req);
+  const filters = validateQuery(ListGroupsFiltersSchema, req);
   if (!hasPermission(auth.permissions, "groups.read")) {
-    if (!query.organizationId || query.organizationId === "global") {
+    if (!filters.organizationId || filters.organizationId === "global") {
       throw new ForbiddenError(
         "The following permission is required: groups.read"
       );
     }
-    await requireGroupOrgAdmin(req, query.organizationId, "read");
+    await requireGroupOrgAdmin(req, filters.organizationId, "read");
   }
 
-  const page = await db.groups.list({
-    organizationId: query.organizationId,
-    definitionSource: query.definitionSource,
-    includeArchived: query.includeArchived,
-    q: query.q,
-    cursor: cursorId(query.cursor),
-    limit: query.limit,
+  const { where, orderBy, direction } = pageWindow(query);
+  const result = await db.groups.list({
+    organizationId: filters.organizationId,
+    definitionSource: filters.definitionSource,
+    includeArchived: filters.includeArchived,
+    q: filters.q,
+    take: query.limit,
+    orderBy,
+    where,
   });
-  res.json({
-    data: await formatGroups(page.data),
-    hasMore: page.hasMore,
-    limit: query.limit,
-    nextCursor: nextCursor(page),
-  });
+  const page = buildCursorPageResponse(result, query, { direction });
+  res.json({ ...page, data: await formatGroups(page.data) });
 };
 
 export const createGroup = async (req: Request, res: Response) => {

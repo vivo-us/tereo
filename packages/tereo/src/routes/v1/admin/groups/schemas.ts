@@ -1,3 +1,4 @@
+import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
 export const GroupSlugSchema = z
@@ -9,25 +10,22 @@ export const GroupSlugSchema = z
 export const GroupNameSchema = z.string().min(1).max(255);
 export const GroupDescriptionSchema = z.string().max(500).nullable();
 
-export const ListLimitSchema = z.coerce
-  .number()
-  .int()
-  .min(1)
-  .max(100)
-  .default(50);
-
 // Strict parse: z.coerce.boolean() would treat "false" as true.
 export const BooleanFlagSchema = z
   .enum(["true", "false"])
   .transform((v) => v === "true");
 
-export const ListGroupsQuerySchema = z.object({
+export const ListGroupsQuerySchema = createCursorQuerySchema({
+  sortFields: { createdAt: "createdAt", name: "name" },
+  defaultSort: "createdAt",
+});
+
+/** The group list's own filters, read beside the paging parameters. */
+export const ListGroupsFiltersSchema = z.object({
   organizationId: z.union([z.literal("global"), z.guid()]).optional(),
   definitionSource: z.enum(["local", "provisioned", "scim"]).optional(),
   includeArchived: BooleanFlagSchema.default(false),
   q: z.string().min(1).max(255).optional(),
-  cursor: z.string().min(1).optional(),
-  limit: ListLimitSchema,
 });
 
 /** Read before the rest of the body: who may create depends on it. */

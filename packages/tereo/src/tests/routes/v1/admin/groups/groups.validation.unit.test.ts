@@ -9,6 +9,7 @@ import {
 } from "../../../../../routes/v1/admin/groups/group/members/schemas.js";
 import {
   CreateGroupSchema,
+  ListGroupsFiltersSchema,
   ListGroupsQuerySchema,
 } from "../../../../../routes/v1/admin/groups/schemas.js";
 
@@ -84,24 +85,44 @@ describe("group schemas", () => {
   });
 
   describe("ListGroupsQuerySchema", () => {
-    it("defaults limit to 50", () => {
-      expect(ListGroupsQuerySchema.parse({}).limit).toBe(50);
+    it("defaults limit to 50 and sorts by createdAt, newest first", () => {
+      expect(ListGroupsQuerySchema.parse({})).toMatchObject({
+        limit: 50,
+        sort: "createdAt",
+        sortDir: "desc",
+      });
     });
 
     it.each([
-      ["organizationId global", { organizationId: "global" }],
-      ["an organization id", { organizationId: ID }],
-      ["definitionSource provisioned", { definitionSource: "provisioned" }],
-      ["includeArchived true", { includeArchived: "true" }],
       ["limit 1", { limit: "1" }],
-      ["limit 100", { limit: "100" }],
+      ["limit 200", { limit: "200" }],
+      ["sort by name", { sort: "name", sortDir: "asc" }],
     ])("accepts %s", (_label, query) => {
       expect(ListGroupsQuerySchema.safeParse(query).success).toBe(true);
     });
 
     it.each([
       ["limit 0", { limit: "0" }, ["limit"]],
-      ["limit 101", { limit: "101" }, ["limit"]],
+      ["limit 201", { limit: "201" }, ["limit"]],
+      ["sort by slug", { sort: "slug" }, ["sort"]],
+    ])("rejects %s", (_label, query, path) => {
+      const result = ListGroupsQuerySchema.safeParse(query);
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0].path).toEqual(path);
+    });
+  });
+
+  describe("ListGroupsFiltersSchema", () => {
+    it.each([
+      ["organizationId global", { organizationId: "global" }],
+      ["an organization id", { organizationId: ID }],
+      ["definitionSource provisioned", { definitionSource: "provisioned" }],
+      ["includeArchived true", { includeArchived: "true" }],
+    ])("accepts %s", (_label, query) => {
+      expect(ListGroupsFiltersSchema.safeParse(query).success).toBe(true);
+    });
+
+    it.each([
       ["includeArchived yes", { includeArchived: "yes" }, ["includeArchived"]],
       [
         "an unknown definitionSource",
@@ -114,15 +135,16 @@ describe("group schemas", () => {
         ["organizationId"],
       ],
     ])("rejects %s", (_label, query, path) => {
-      const result = ListGroupsQuerySchema.safeParse(query);
+      const result = ListGroupsFiltersSchema.safeParse(query);
       expect(result.success).toBe(false);
       expect(result.error?.issues[0].path).toEqual(path);
     });
 
     it("defaults includeArchived to false and parses includeArchived=true", () => {
-      expect(ListGroupsQuerySchema.parse({}).includeArchived).toBe(false);
+      expect(ListGroupsFiltersSchema.parse({}).includeArchived).toBe(false);
       expect(
-        ListGroupsQuerySchema.parse({ includeArchived: "true" }).includeArchived
+        ListGroupsFiltersSchema.parse({ includeArchived: "true" })
+          .includeArchived
       ).toBe(true);
     });
   });
@@ -130,7 +152,8 @@ describe("group schemas", () => {
   describe("ListMembersQuerySchema", () => {
     it.each([
       ["limit 0", { limit: "0" }],
-      ["limit 101", { limit: "101" }],
+      ["limit 201", { limit: "201" }],
+      ["sort by email", { sort: "email" }],
     ])("rejects %s", (_label, query) => {
       expect(ListMembersQuerySchema.safeParse(query).success).toBe(false);
     });

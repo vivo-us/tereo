@@ -5,6 +5,7 @@ import { getTestPrincipalToken } from "../../../../../../../support/principals.j
 import { NON_EXISTENT_UUID } from "../../../../../../../support/auth/constants.js";
 import { createTestUser } from "../../../../../../../support/auth/users.js";
 import { prisma } from "../../../../../../../../utils/db/prisma.js";
+import { walkPages } from "../../../../../../../support/paging.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import {
   globalConnection,
@@ -81,11 +82,51 @@ describe("GET /v1/admin/groups/:id/scim/skipped-members", () => {
     expect(seen.sort()).toEqual(users.map((u) => u.id).sort());
   });
 
-  it("returns 400 for a cursor that is not an id", async () => {
+  it("refuses a cursor it did not sign, a raw id included", async () => {
     const c = await orgConnection();
     const { id } = await pushedGroup(c, []);
-    const res = await adminApi("GET", listPath(id, "?cursor=abc"), admin);
-    expect(res.status).toBe(400);
+    for (const cursor of ["abc", NON_EXISTENT_UUID]) {
+      const res = await adminApi(
+        "GET",
+        listPath(id, `?cursor=${cursor}`),
+        admin
+      );
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe("invalid_cursor");
+    }
+  });
+
+  it("sorts by skippedAt and reads pages backward by prevCursor", async () => {
+    const c = await orgConnection();
+    const users = await Promise.all(
+      Array.from({ length: 5 }, () => createTestUser())
+    );
+    const { id } = await pushedGroup(
+      c,
+      [],
+      users.map((u) => u.id)
+    );
+    const get = async (query: Record<string, string>) => {
+      const res = await adminApi(
+        "GET",
+        listPath(id, `?${new URLSearchParams(query)}`),
+        admin
+      );
+      expect(res.status).toBe(200);
+      return {
+        ...res.body,
+        data: res.body.data.map((m: { userId: string }) => ({ id: m.userId })),
+      };
+    };
+    const { forward, backward, first } = await walkPages(get, {
+      sort: "skippedAt",
+      sortDir: "asc",
+      limit: "2",
+    });
+    expect(first.prevCursor).toBeNull();
+    expect(forward.map((p) => p.length)).toEqual([2, 2, 1]);
+    expect(forward.flat().sort()).toEqual(users.map((u) => u.id).sort());
+    expect(backward).toEqual([...forward].reverse());
   });
 
   it("returns 404 for a local group", async () => {
@@ -121,13 +162,16 @@ describe("GET /v1/admin/groups/:id/scim/skipped-members", () => {
     );
     const first = await adminApi("GET", listPath(id, "?limit=1"), admin);
     expect(first.body.hasMore).toBe(true);
-    await prisma.scimGroupSkippedMember.delete({
-      where: { id: first.body.nextCursor },
+    await prisma.scimGroupSkippedMember.deleteMany({
+      where: { userId: first.body.data[0].userId },
     });
 
     const second = await adminApi(
       "GET",
-      listPath(id, `?limit=5&cursor=${first.body.nextCursor}`),
+      listPath(
+        id,
+        `?limit=5&cursor=${encodeURIComponent(first.body.nextCursor)}`
+      ),
       admin
     );
     expect(second.status).toBe(200);
