@@ -23,8 +23,8 @@ import {
   ConflictError,
 } from "../../../../../../utils/errors.js";
 import {
-  applyCursorToWhere,
-  encodeListCursor,
+  buildCursorPageResponse,
+  pageWindow,
 } from "../../../../../../utils/cursor.js";
 import {
   canActInOrganization,
@@ -71,33 +71,19 @@ export const listPermissions = async (req: Request, res: Response) => {
   const bucket = await getManagedBucket(auth, name, "read");
   setAccessLog(res, { bucketId: bucket.id, operation: "LIST_PERMISSIONS" });
 
-  const where = applyCursorToWhere(query);
+  const { where, orderBy, direction } = pageWindow(query);
 
   const result = await db.bucketPermissions.getPaginated({
     bucketId: bucket.id,
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
-  const lastRow = result.data[result.data.length - 1];
-  const nextCursor =
-    result.hasMore && lastRow
-      ? encodeListCursor({
-          sort: query.sort,
-          sortDir: query.sortDir,
-          sortValue: (lastRow as unknown as Record<string, unknown>)[
-            query.sortPrismaField
-          ],
-          id: lastRow.id,
-        })
-      : null;
-
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({
-    data: await serializePermissions(result.data),
-    hasMore: result.hasMore,
-    limit: query.limit,
-    nextCursor,
+    ...page,
+    data: await serializePermissions(page.data),
   });
 };
 

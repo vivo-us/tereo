@@ -4,8 +4,8 @@ import { resolveObjectById, serializeVersions } from "./utils.js";
 import db from "../../../../../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {
-  applyCursorToWhere,
-  encodeListCursor,
+  buildCursorPageResponse,
+  pageWindow,
 } from "../../../../../../../../../utils/cursor.js";
 import {
   byIdListVersionsParamsSchema,
@@ -26,7 +26,7 @@ export const listObjectVersionsById = async (req: Request, res: Response) => {
     operation: "LIST_VERSIONS",
   });
 
-  const where = applyCursorToWhere(
+  const { where, orderBy, direction } = pageWindow(
     query,
     history ? undefined : { isCurrent: true }
   );
@@ -34,27 +34,13 @@ export const listObjectVersionsById = async (req: Request, res: Response) => {
   const result = await db.objectVersions.listPaginated({
     objectId: object.id,
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
-  const lastRow = result.data[result.data.length - 1];
-  const nextCursor =
-    result.hasMore && lastRow
-      ? encodeListCursor({
-          sort: query.sort,
-          sortDir: query.sortDir,
-          sortValue: (lastRow as unknown as Record<string, unknown>)[
-            query.sortPrismaField
-          ],
-          id: lastRow.id,
-        })
-      : null;
-
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({
-    data: await serializeVersions(req, bucket.name, result.data),
-    hasMore: result.hasMore,
-    limit: query.limit,
-    nextCursor,
+    ...page,
+    data: await serializeVersions(req, bucket.name, page.data),
   });
 };

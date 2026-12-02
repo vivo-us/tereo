@@ -1,6 +1,7 @@
 // @module-tag int
 // @module-tag files
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { pageGetter, walkPages } from "../../../../support/paging.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import { randomUUID } from "crypto";
 import axios from "axios";
@@ -59,6 +60,39 @@ describe("GET and POST /v1/files/buckets", () => {
 
     afterAll(async () => {
       await cleanupTestEntities();
+    });
+
+    describe("GET /buckets paging", () => {
+      const prefix = `test-bucket-paged-${generateUniqueId()}`;
+
+      beforeAll(async () => {
+        for (let i = 0; i < 5; i++) {
+          await createTestBucket(testToken, { name: `${prefix}-${i}` });
+        }
+      });
+
+      // Every bucket is empty, so a usage sort is one long tie.
+      it.each([
+        ["currentUsageBytes", "asc"],
+        ["name", "desc"],
+      ])(
+        "reads pages backward by prevCursor as forward, sorted by %s %s",
+        async (sort, sortDir) => {
+          const { forward, backward, first } = await walkPages(
+            pageGetter(`${BASE_URL}/buckets`, testToken),
+            {
+              "filter[name]": prefix,
+              "filter[name_op]": "contains",
+              sort,
+              sortDir,
+              limit: "2",
+            }
+          );
+          expect(first.prevCursor).toBeNull();
+          expect(forward.map((p) => p.length)).toEqual([2, 2, 1]);
+          expect(backward).toEqual([...forward].reverse());
+        }
+      );
     });
 
     describe("POST /buckets", () => {

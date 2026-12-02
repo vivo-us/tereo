@@ -18,7 +18,6 @@ const requestFilters = (): string | undefined => {
 export const {
   decodeListCursor,
   encodeListCursor,
-  applyCursorToWhere,
   pageWindow,
   buildCursorPageResponse,
 } = createCursorSigner({

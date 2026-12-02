@@ -5,7 +5,6 @@ import { assertBucketNameUnreserved } from "../../../../utils/registry.js";
 import { createBucketSchema, listBucketsQuerySchema } from "./schemas.js";
 import { setAccessLog } from "../../../../middleware/accessLog.js";
 import { hasPermission } from "../../../../utils/permissions.js";
-import { BadRequestError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { serializeBucket } from "./bucket/controllers.js";
 import type { Request, Response } from "express";
@@ -16,76 +15,40 @@ import {
   logAuditTx,
 } from "../../../../utils/outbox.js";
 import {
-  applyCursorToWhere,
-  buildCursorWhere,
-  decodeListCursor,
-  encodeListCursor,
-  mergeCursorWhere,
+  buildCursorPageResponse,
+  pageWindow,
 } from "../../../../utils/cursor.js";
-
-type ListBucketsQuery = ReturnType<typeof listBucketsQuerySchema.parse>;
-
-/**
- * `currentUsageBytes` is a BigInt, which the cursor carries as a string; it
- * is turned back into one before the shared keyset clause is built.
- */
-const bucketCursorWhere = (query: ListBucketsQuery) => {
-  if (!query.cursor || query.sort !== "currentUsageBytes") {
-    return applyCursorToWhere(query);
-  }
-  const decoded = decodeListCursor(query.cursor, {
-    sort: query.sort,
-    sortDir: query.sortDir,
-  });
-  let k: bigint;
-  try {
-    k = BigInt(decoded.k as string);
-  } catch {
-    throw new BadRequestError("invalid_cursor", "Cursor payload is malformed");
-  }
-  return mergeCursorWhere(
-    query.where,
-    buildCursorWhere({ ...decoded, k }, query.sortPrismaField, query.tiebreaker)
-  );
-};
 
 export const listBuckets = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const query = validateQuery(listBucketsQuerySchema, req);
 
-  const where = bucketCursorWhere(query);
+  // `currentUsageBytes` is a BigInt, which the cursor carries as a string.
+  const byUsage = query.sort === "currentUsageBytes";
+  const { where, orderBy, direction } = pageWindow(query, undefined, {
+    decodeSortValue: byUsage ? (k) => BigInt(k as string) : undefined,
+  });
 
   const result = await db.buckets.getPaginated({
     userId: auth.userId,
     organizationId: auth.organizationId ?? undefined,
     isAdmin: hasPermission(auth.permissions, "file-service.admin"),
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
-  const lastRow = result.data[result.data.length - 1];
-  const nextCursor =
-    result.hasMore && lastRow
-      ? encodeListCursor({
-          sort: query.sort,
-          sortDir: query.sortDir,
-          sortValue:
-            query.sort === "currentUsageBytes"
-              ? lastRow.currentUsageBytes.toString()
-              : (lastRow as unknown as Record<string, unknown>)[
-                  query.sortPrismaField
-                ],
-          id: lastRow.id,
-        })
-      : null;
-
-  res.json({
-    data: result.data.map((b) => serializeBucket(b)),
-    hasMore: result.hasMore,
-    limit: query.limit,
-    nextCursor,
-  });
+  const page = buildCursorPageResponse(
+    result,
+    query,
+    { direction },
+    {
+      sortValue: byUsage
+        ? (b) => b.currentUsageBytes.toString()
+        : (b) => b[query.sortPrismaField as keyof typeof b],
+    }
+  );
+  res.json({ ...page, data: page.data.map((b) => serializeBucket(b)) });
 };
 
 export const createBucket = async (req: Request, res: Response) => {
