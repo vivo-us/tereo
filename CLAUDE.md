@@ -2,7 +2,7 @@
 
 Guidance for Claude Code when working in this repository.
 
-## Project Overview
+## Project overview
 
 **Tereo** (`tereo`) is a reusable application core — auth, file storage, webhooks, notifications,
 audit logging. It is deployed **once per app**, never as a shared instance: each app gets its own
@@ -12,16 +12,19 @@ It is **one service** — `packages/tereo`, port 4001 — with one Postgres data
 per area: `auth`, `files`, `webhooks`, `notifications`, `audit`, plus `core` for the outbox). The
 other packages are `@tereo-io/sdk`, which app services use to reach core, and the admin UI,
 `packages/tereo-ui` (Vite + React, port 4000 in development), which calls core directly and is
-built on [`@kosmeo-ui/react`](https://github.com/kosmeo-ui/kosmeo-ui) from npm. Its production build ships in
+built on [`@kosmeo-ui/react`](https://github.com/vivo-us/kosmeo-ui) from npm. Its production build ships in
 core's image and core serves it at `/`, around core's API under `/v1`.
 The Helm chart is `charts/tereo` (external Postgres and Redis; migrations as a hook), released with
 the image at the same version.
 `@tereo-io/mcp` (`packages/tereo-mcp`) lets an app service serve MCP tools to clients that sign in through core, each tool gated by a Tereo permission, with instructions that may depend on the caller, resources, and `ui` links from tools to `ui://` resources (MCP Apps).
-Outbound HTTP goes through the request handler [`@dianemo/core`](https://github.com/dianemo/dianemo).
+`@tereo-io/react` (`packages/tereo-react`) signs an app's React UI in through core (OAuth with PKCE, token renewal, permission checks, live updates from core's socket).
+Calls to third-party APIs go through the request handler [`@dianemo/core`](https://github.com/vivo-us/dianemo)
+(in `@tereo-io/sdk`). Core's own outbound HTTP — webhook delivery, OIDC discovery and token calls,
+SMTP — does not use it.
 
 Read [README.md](README.md) first; its *Current state* section lists what is done and what is not.
 
-## How app services fit in
+**How app services fit in:**
 
 - App services do not register. A deploy declares them in **provisioning documents**: a folder of JSON
   (`PROVISIONING_PATH`, `utils/provisioning/`, [docs/provisioning.md](packages/tereo/docs/provisioning.md)),
@@ -38,9 +41,9 @@ Read [README.md](README.md) first; its *Current state* section lists what is don
   own transactions.
 
 
-## Layout of `packages/tereo`
+## Layout
 
-One ordinary package, shared by every area:
+`packages/tereo` is one ordinary package, shared by every area:
 
 | Path | Holds |
 |------|-------|
@@ -58,6 +61,15 @@ One ordinary package, shared by every area:
 
 ## Key conventions
 
+- **The [VIVO coding standards](https://github.com/vivo-us/vivo-coding-standards) apply in full**;
+  the skills in `.claude/skills/` carry them. What follows is how they land in tereo, plus its own
+  rules.
+- **Protocol endpoints keep their RFCs.** OAuth 2.0/OpenID Connect (`/oauth/**`, `/.well-known/**`)
+  and SCIM 2.0 (`/scim/**`) follow their specifications wherever the standards differ: request and
+  response shapes, error bodies, status codes, pagination, headers. Never change one to meet a
+  standard; propose an exception in the standards repo instead (vivo-us/vivo-coding-standards#8,
+  open, adds it to section 5.15). Convention tests list these routes as exceptions, with the RFC as
+  the reason.
 - **Style is enforced by CI** ([docs/code-style.md](docs/code-style.md)): Prettier, import order
   (single-line imports longest first, then multi-line — `npm run sort-imports`), ESLint, `tsc`. Run
   `npm run format && npm run sort-imports && npm run lint` before committing. A change to `@tereo-io/sdk`, `@tereo-io/mcp`, or
@@ -145,5 +157,5 @@ depends on it.
 ## What not to do
 
 - Do not add external API integrations here. They belong in
-  [dianemo-plugins](https://github.com/dianemo/dianemo-plugins).
+  [dianemo-plugins](https://github.com/vivo-us/dianemo-plugins).
 - Do not reintroduce a vendored copy of the request handler. Depend on `@dianemo/core`.
