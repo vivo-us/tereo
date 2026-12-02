@@ -82,7 +82,12 @@ export const PUBLIC: Allowlist = [
   [
     "get",
     "/health",
-    "Liveness probe; load balancers and orchestrators send no token",
+    "Dependency health; monitors send no token",
+  ],
+  [
+    "get",
+    "/health/live",
+    "Liveness probe; orchestrators send no token",
   ],
   [
     "get",
