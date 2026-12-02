@@ -97,7 +97,7 @@ describe("GET and POST /v1/files/buckets", () => {
 
     describe("POST /buckets", () => {
       it("refuses a name in a declared namespace", async () => {
-        for (const ns of ["core", "auth-service"]) {
+        for (const ns of ["tereo", "admin"]) {
           const response = await axios.post(
             `${BASE_URL}/buckets`,
             { name: `${ns}-${generateUniqueId()}`, policy: "private" },
