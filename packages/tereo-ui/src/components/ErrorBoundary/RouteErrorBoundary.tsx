@@ -1,9 +1,5 @@
 import { ErrorPage } from "./ErrorPage";
-import {
-  isRouteErrorResponse,
-  useNavigate,
-  useRouteError,
-} from "react-router-dom";
+import { isRouteErrorResponse, useNavigate, useRouteError } from "react-router";
 
 export const RouteErrorBoundary = () => {
   const routeError = useRouteError();

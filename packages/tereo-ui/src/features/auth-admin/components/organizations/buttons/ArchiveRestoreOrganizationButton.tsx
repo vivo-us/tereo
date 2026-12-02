@@ -3,7 +3,7 @@ import useArchiveOrganization from "@/features/auth-admin/api/organizations/useA
 import type { Organization } from "@/features/auth-admin/api/organizations/types";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 

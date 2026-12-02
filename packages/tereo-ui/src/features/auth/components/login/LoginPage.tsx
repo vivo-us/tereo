@@ -1,9 +1,9 @@
 import usePasswordResetStatus from "@/features/auth/api/password/usePasswordResetStatus";
 import useUpstreamProviders from "@/features/auth/api/upstream/useUpstreamProviders";
 import { upstreamErrorMessage } from "@/features/auth/api/upstream/upstreamErrors";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { upstreamStartUrl } from "@/features/auth/api/upstream/upstreamUrls";
 import { oauthErrorMessage } from "@/features/auth/api/oauthErrorMessage";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { BrandedAuthPage, useBranding } from "@/features/auth/branding";
 import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
 import { pickOAuthParams } from "@/features/auth/api/oauthParams";

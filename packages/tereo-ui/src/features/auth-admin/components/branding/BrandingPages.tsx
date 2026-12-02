@@ -1,5 +1,5 @@
 import { BrandingEditor } from "./BrandingEditor";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 
 export const DefaultBrandingPage = () => (
   <BrandingEditor target={{ kind: "default" }} />

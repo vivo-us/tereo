@@ -1,6 +1,6 @@
 import { faFolder } from "@fortawesome/free-solid-svg-icons";
 import { Sidebar, SidebarNavLink } from "@kosmeo-ui/react";
-import { NavLink } from "react-router-dom";
+import { NavLink } from "react-router";
 import { useAuth } from "@/lib/auth";
 
 export const FileStorageSidebar = () => {

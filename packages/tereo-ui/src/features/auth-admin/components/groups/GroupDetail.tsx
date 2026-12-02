@@ -16,7 +16,7 @@ import GroupRolesModal from "./modals/GroupRolesModal";
 import AddMembersModal from "./modals/AddMembersModal";
 import EditGroupModal from "./modals/EditGroupModal";
 import { PageHeader } from "@/components/PageHeader";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";

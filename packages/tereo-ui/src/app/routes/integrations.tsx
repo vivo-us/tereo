@@ -1,6 +1,6 @@
 import { IntegrationsSidebar } from "@/app/layouts/IntegrationsSidebar";
-import { Navigate, type RouteObject } from "react-router-dom";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
+import { Navigate, type RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
 import { namedLazy } from "./lazy";
 

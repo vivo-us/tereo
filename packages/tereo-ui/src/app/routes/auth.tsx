@@ -1,5 +1,5 @@
 import { BrandingProvider } from "@/features/auth/branding";
-import { Outlet, type RouteObject } from "react-router-dom";
+import { Outlet, type RouteObject } from "react-router";
 import { namedLazy, lazyPage } from "./lazy";
 
 /**

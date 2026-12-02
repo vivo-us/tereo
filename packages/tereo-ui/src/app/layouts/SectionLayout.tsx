@@ -1,6 +1,6 @@
 import { SectionLayout as KosmeoSectionLayout } from "@kosmeo-ui/react";
-import { Outlet } from "react-router-dom";
 import type { ReactNode } from "react";
+import { Outlet } from "react-router";
 
 interface SectionLayoutProps {
   title: string;

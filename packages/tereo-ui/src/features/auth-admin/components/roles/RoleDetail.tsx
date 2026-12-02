@@ -13,7 +13,7 @@ import DeleteRoleButton from "./buttons/DeleteRoleButton";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import EditRoleButton from "./buttons/EditRoleButton";
 import { PageHeader } from "@/components/PageHeader";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
 import "./styles.css";

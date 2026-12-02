@@ -3,9 +3,9 @@ import type { ServiceListItem } from "@/features/services/api/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { CORE_SERVICE_ID } from "@/features/services/constants";
 import CreateServiceModal from "./modals/CreateServiceModal";
-import { Link, useNavigate } from "react-router-dom";
 import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
+import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {

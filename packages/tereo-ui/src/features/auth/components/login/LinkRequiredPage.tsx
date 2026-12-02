@@ -5,7 +5,7 @@ import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
 import { Alert, Button, Col, Spinner } from "@kosmeo-ui/react";
 import { redirectTo } from "@/features/auth/api/redirectTo";
 import { BrandedAuthPage } from "@/features/auth/branding";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 
 /**
  * Reached after a correct password for an SSO-only account that has no link to

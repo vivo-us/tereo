@@ -1,8 +1,8 @@
 import { LoginButton, useConsoleBranding } from "@/features/auth";
 import { setDocumentAppName } from "@/hooks/useDocumentTitle";
 import { Centered, Col } from "@kosmeo-ui/react";
-import { Outlet } from "react-router-dom";
 import { RouteTitle } from "./RouteTitle";
+import { Outlet } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { TopBar } from "./TopBar";
 import "./RootLayout.css";

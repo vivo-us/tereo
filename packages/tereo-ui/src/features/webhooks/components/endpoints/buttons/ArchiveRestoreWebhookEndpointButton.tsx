@@ -4,7 +4,7 @@ import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrgani
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 

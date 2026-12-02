@@ -5,7 +5,7 @@ import type { StepperStep, StepperStatus } from "@kosmeo-ui/react";
 import { pickOAuthParams } from "@/features/auth/api/oauthParams";
 import { BrandedAuthPage } from "@/features/auth/branding";
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "react-toastify";
 import env from "@/lib/env";

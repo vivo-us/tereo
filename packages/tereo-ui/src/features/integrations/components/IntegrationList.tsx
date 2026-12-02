@@ -3,7 +3,7 @@ import CreateIntegrationModal from "./modals/CreateIntegrationModal";
 import type { Integration } from "@/features/integrations/api/types";
 import { IntegrationStatusBadge, ScopeBadge } from "./StatusBadges";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {

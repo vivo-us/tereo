@@ -1,5 +1,5 @@
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import type { EffectiveBranding } from "@/features/auth/branding";
 import { makeBranding } from "@/features/auth/branding/fixtures";
 import { render, screen, waitFor } from "@testing-library/react";

@@ -1,6 +1,6 @@
 import useSetupStatus from "@/features/setup/api/useSetupStatus";
-import { Navigate, Outlet } from "react-router-dom";
 import { LoadingOverlay } from "@kosmeo-ui/react";
+import { Navigate, Outlet } from "react-router";
 
 /**
  * Sends every route under it to `/setup` while core has no admin, so a fresh

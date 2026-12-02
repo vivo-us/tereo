@@ -5,7 +5,7 @@ import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import { ProviderDomains } from "./ProviderDomains";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { ScimPanel } from "./ScimPanel";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";

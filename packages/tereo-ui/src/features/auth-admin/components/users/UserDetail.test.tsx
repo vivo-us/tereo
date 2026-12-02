@@ -1,8 +1,8 @@
 import type { UserDetail as UserDetailData } from "@/features/auth-admin/api/users/types";
 import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSettings";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { authMock } from "@/test/authMock";
 import { UserDetail } from "./UserDetail";
 import {

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { LoadingOverlay } from "@kosmeo-ui/react";
 import { useAuth, useLogout } from "@/lib/auth";
 import { OrgSwitcher } from "@/features/auth";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import "./UserMenu.css";
 
 export const UserMenu = () => {

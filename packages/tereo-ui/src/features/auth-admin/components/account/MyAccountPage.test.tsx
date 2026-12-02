@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { MyAccountPage } from "./MyAccountPage";
+import { MemoryRouter } from "react-router";
 import { authMock } from "@/test/authMock";
 
 vi.mock("@/lib/auth", async () => ({

@@ -1,6 +1,8 @@
 import { RouteErrorBoundary } from "@/components/ErrorBoundary";
+import { createBrowserRouter, Navigate } from "react-router";
 import { LoadingOverlay } from "@kosmeo-ui/react";
 import { RootLayout } from "./layouts/RootLayout";
+import { RouterProvider } from "react-router/dom";
 import { accountRoute } from "./routes/account";
 import { SetupGate } from "@/features/setup";
 import { setupRoute } from "./routes/setup";
@@ -9,11 +11,6 @@ import { docsRoute } from "./routes/docs";
 import { SECTIONS } from "./sections";
 import { useAuth } from "@/lib/auth";
 import env from "@/lib/env";
-import {
-  createBrowserRouter,
-  Navigate,
-  RouterProvider,
-} from "react-router-dom";
 
 /**
  * The landing page is the first section the user can see. Sections whose

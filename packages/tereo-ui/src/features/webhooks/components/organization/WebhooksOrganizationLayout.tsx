@@ -1,5 +1,5 @@
 import useOrganizationChoices from "@/features/webhooks/api/organizations/useOrganizationChoices";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router";
 import "@/features/webhooks/components/styles.css";
 import { Alert, Select } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";

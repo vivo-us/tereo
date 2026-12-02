@@ -1,6 +1,6 @@
 import type { AuditLogEntry } from "@/features/audit-log/types";
 import { formatTimestamp } from "@/utils/formatDate";
-import { Link, type To } from "react-router-dom";
+import { Link, type To } from "react-router";
 import type { ReactNode } from "react";
 import {
   actionVariant,

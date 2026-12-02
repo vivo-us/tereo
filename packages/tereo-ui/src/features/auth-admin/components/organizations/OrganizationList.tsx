@@ -2,7 +2,7 @@ import useInfiniteOrganizations from "@/features/auth-admin/api/organizations/us
 import ArchiveRestoreOrganizationListButton from "./buttons/ArchiveRestoreOrganizationListButton";
 import type { Organization } from "@/features/auth-admin/api/organizations/types";
 import CreateOrganizationModal from "./modals/CreateOrganizationModal";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";

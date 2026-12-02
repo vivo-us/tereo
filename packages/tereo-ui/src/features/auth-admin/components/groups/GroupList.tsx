@@ -4,7 +4,7 @@ import ArchiveRestoreGroupButton from "./buttons/ArchiveRestoreGroupButton";
 import type { Group } from "@/features/auth-admin/api/groups/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import CreateGroupModal from "./modals/CreateGroupModal";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";

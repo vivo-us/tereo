@@ -5,7 +5,7 @@ import { faLock, faUnlock } from "@fortawesome/free-solid-svg-icons";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import CreateClientModal from "./modals/CreateClientModal";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";

@@ -4,7 +4,7 @@ import { oauthErrorMessage } from "@/features/auth/api/oauthErrorMessage";
 import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
 import { isNavigableUrl } from "@/features/auth/api/redirectTo";
 import { BrandedAuthPage } from "@/features/auth/branding";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { useState } from "react";
 import {
   Alert,

@@ -3,7 +3,7 @@ import type { Integration } from "@/features/integrations/api/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { IntegrationList } from "./IntegrationList";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { authMock } from "@/test/authMock";
 
 vi.mock("@/lib/auth", async () => ({

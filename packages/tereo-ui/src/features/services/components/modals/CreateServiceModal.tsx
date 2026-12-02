@@ -2,7 +2,7 @@ import { ServiceCredentialsDisplay } from "@/features/services/components/Servic
 import useCreateService from "@/features/services/api/useCreateService";
 import type { CreatedService } from "@/features/services/api/types";
 import { Button, Col, Form, Input, Modal } from "@kosmeo-ui/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useState } from "react";
 

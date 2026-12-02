@@ -4,7 +4,7 @@ import type { Bucket } from "@/features/file-storage/api/buckets/types";
 import DeleteBucketButton from "./buttons/DeleteBucketButton";
 import CreateBucketModal from "./modals/CreateBucketModal";
 import BucketOriginBadges from "./BucketOriginBadges";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import formatBytes from "@/utils/formatBytes";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";

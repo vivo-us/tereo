@@ -1,7 +1,7 @@
 import useIdentityProviders from "@/features/auth-admin/api/identity-providers/useIdentityProviders";
 import type { IdentityProvider } from "@/features/auth-admin/api/identity-providers/types";
 import CreateIdentityProviderModal from "./modals/CreateIdentityProviderModal";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import {

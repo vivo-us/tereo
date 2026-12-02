@@ -1,7 +1,7 @@
 import useAuditLogEntry from "@/features/audit-log/api/useAuditLogEntry";
 import type { AuditLogEntry } from "@/features/audit-log/types";
 import { formatTimestamp } from "@/utils/formatDate";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import type { ReactNode } from "react";
 import "./AuditLogDetailModal.css";
 import {

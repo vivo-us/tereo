@@ -1,5 +1,5 @@
 import { formatDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useMatches } from "react-router-dom";
+import { useMatches } from "react-router";
 import { useEffect } from "react";
 
 interface RouteHandle {
