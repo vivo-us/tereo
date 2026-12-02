@@ -1,5 +1,5 @@
 // @module-tag int
-// @module-tag webhooks
+// @module-tag platform
 // @module-tag slow
 import { runScript, scratchDatabaseBefore } from "../../support/migrations.js";
 import { CORE_SERVICE_ID } from "../../../definitions/coreService.js";

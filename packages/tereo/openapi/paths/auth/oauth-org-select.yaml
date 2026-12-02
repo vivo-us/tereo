@@ -61,7 +61,7 @@
       Validates the org-selection session (including the HTTP-only session cookie), verifies
       the user is a member of the chosen active organization (or holds
       `tereo.organizations.support.write` through a global role, which audits and emits
-      `auth.organization.support-access` when the code is issued), then creates a consent session
+      `tereo.auth.organization.support-access` when the code is issued), then creates a consent session
       scoped to that organization and returns a redirect URL pointing at `/consent` in the UI,
       which invokes `GET /oauth/consent` next.
 

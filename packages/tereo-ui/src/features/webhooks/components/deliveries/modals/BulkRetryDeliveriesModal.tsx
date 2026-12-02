@@ -40,7 +40,7 @@ const BulkRetryDeliveriesModal = ({
 
   const eventTypeOptions = [
     { value: ALL, label: "All event types" },
-    ...[...endpoint.eventTypes, "webhook.test"].map((et) => ({
+    ...[...endpoint.eventTypes, "tereo.webhooks.test"].map((et) => ({
       value: et,
       label: et,
     })),

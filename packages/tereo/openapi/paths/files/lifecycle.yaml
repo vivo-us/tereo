@@ -69,7 +69,7 @@
       **Required permissions:**
       - System: `tereo.files.buckets.write` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
-      An audit log entry is written, and a `file-service.lifecycle.policy.updated`
+      An audit log entry is written, and a `tereo.files.lifecycle.policy.updated`
       webhook event is emitted for a bucket that belongs to an organization.
     operationId: upsertLifecyclePolicy
     security:
@@ -127,7 +127,7 @@
       - System: `tereo.files.buckets.delete` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
       When a policy was removed, an audit log entry is written and a
-      `file-service.lifecycle.policy.deleted` webhook event is emitted for a
+      `tereo.files.lifecycle.policy.deleted` webhook event is emitted for a
       bucket that belongs to an organization; deleting a missing policy
       records neither.
     operationId: deleteLifecyclePolicy

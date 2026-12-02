@@ -505,41 +505,6 @@ describe("validateSet", () => {
     ]);
   });
 
-  it("accepts a service's own event type under one of core's old prefixes", () => {
-    expect(
-      validate(
-        doc("f.json", {
-          service: alpha({
-            slug: "files-service",
-            namespace: "file-service",
-            permissions: [perm("file-service.items.read")],
-            systemRoles: [],
-            eventTypes: [
-              {
-                eventType: "file-service.object.created",
-                description: "",
-                readPermission: "file-service.items.read",
-              },
-            ],
-            buckets: [
-              {
-                bucketName: "file-service-uploads",
-                description: "",
-                policy: "private",
-              },
-            ],
-            access: { roles: [], audiences: [] },
-          }),
-        }),
-        doc("a.json", {
-          service: beta({
-            access: { roles: [], audiences: [] },
-          }),
-        })
-      )
-    ).toEqual([]);
-  });
-
   it("refuses a webhook its owner could not read", () => {
     const withAccess = (roles: string[]) =>
       validate(

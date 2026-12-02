@@ -220,8 +220,8 @@ Bucket:
       format: date-time
     coreManaged:
       description: |
-        Whether core declares the bucket for itself (`auth-service-user-photos`,
-        `auth-service-branding`). Through this API it is read-only for everyone:
+        Whether core declares the bucket for itself (`tereo-user-photos`,
+        `tereo-branding`). Through this API it is read-only for everyone:
         writes, shares, grants and settings changes get
         `409 bucket_managed_by_core`; reads and revoking grants and shares go
         on, and a `tereo.files.admin` holder may purge non-current versions.

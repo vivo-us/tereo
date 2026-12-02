@@ -74,7 +74,7 @@
         already used.
 
       Linking checks no email: the user is signed in and chose the account.
-      An audit log entry is created and an `auth.user.identity-linked` webhook
+      An audit log entry is created and a `tereo.auth.user.identity-linked` webhook
       event is emitted when the link completes.
     operationId: postAccountIdentities
     security:
@@ -163,9 +163,9 @@
       password change: every refresh token and SSO session but the caller's
       own. A session obtained through the identity must not outlive it.
 
-      An audit log entry is created and an `auth.user.identity-unlinked`
+      An audit log entry is created and a `tereo.auth.user.identity-unlinked`
       webhook event is emitted; when any session ended, so are a
-      `sessions_revoked` entry and an `auth.user.sessions-revoked` event.
+      `sessions_revoked` entry and a `tereo.auth.user.sessions-revoked` event.
     operationId: deleteAccountIdentity
     security:
       - BearerAuth: []

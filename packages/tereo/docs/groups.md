@@ -209,17 +209,17 @@ organization's admins and owners (and `tereo.organizations.write` holders) may s
 in that organization and are sent its own groups' events, never a global group's or another
 organization's ([webhooks](webhooks.md)).
 
-| Event                                                   | `data`                                                                                                                                                              |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth.group.created`, `updated`, `archived`, `restored` | `id`, `slug`, `name`, `organizationId`, `definitionSource`, `membershipSource` (`local` or `scim`; `definitionSource` can also be `provisioned`), `unprovisionedAt` |
-| `auth.group.members-added`, `members-removed`           | `groupId`, `organizationId`, `userIds`; one event per operation, in chunks of 1,000 ids                                                                             |
-| `auth.group.roles-changed`                              | `groupId`, `organizationId`, `roleIds`, `added`, `removed`                                                                                                          |
+| Event                                                         | `data`                                                                                                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tereo.auth.group.created`, `updated`, `archived`, `restored` | `id`, `slug`, `name`, `organizationId`, `definitionSource`, `membershipSource` (`local` or `scim`; `definitionSource` can also be `provisioned`), `unprovisionedAt` |
+| `tereo.auth.group.members-added`, `members-removed`           | `groupId`, `organizationId`, `userIds`; one event per operation, in chunks of 1,000 ids                                                                             |
+| `tereo.auth.group.roles-changed`                              | `groupId`, `organizationId`, `roleIds`, `added`, `removed`                                                                                                          |
 
 Deleting a role (`DELETE /v1/admin/roles/:id`) takes it from every group holding it, archived ones
 included: each gets the `roles_changed` audit entry (with `reason: "role_deleted"`) and the
-`auth.group.roles-changed` event a role change would, with `removed` naming the role.
+`tereo.auth.group.roles-changed` event a role change would, with `removed` naming the role.
 
-A change to a group's roles emits no per-member `auth.user.roles-changed`. Every change that alters
+A change to a group's roles emits no per-member `tereo.auth.user.roles-changed`. Every change that alters
 effective roles does push a permission change to each affected member's open sessions
 ([WebSocket](auth.md)).
 

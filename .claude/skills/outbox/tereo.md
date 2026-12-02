@@ -162,8 +162,8 @@ reaper dispatches under it, so the delivery chains off the request that caused i
 ## Adding a new event type
 
 1. Add `{ eventType, description }` to the right group in `definitions/eventTypes.ts` (`authEvents`,
-   `fileEvents`, `webhookEvents`, `serviceEvents`). Existing prefixes: `auth.`, `file-service.`,
-   `webhook.`, `core.service.`.
+   `fileEvents`, `webhookEvents`, `serviceEvents`). Existing prefixes: `tereo.auth.`, `tereo.files.`,
+   `tereo.webhooks.`, `tereo.service.`.
 2. Use it in `emitTx({ eventType: "…" })`.
 3. That is all: `EVENT_TYPES` is part of `CORE_DECLARATION`, registered by `registerCore()` on every
    start, which is what makes it subscribable and lets `processEvent` accept it. Removing one there
@@ -342,7 +342,7 @@ Same claim query, backoff, dead-lettering and replay as core's, with these diffe
 
 - **`utils/audit.ts` is not the audit log.** Its `authLog` writes security events (`auth_failure`,
   `token_issued`, …) to the Pino logger. Audit entries come from `logAuditTx`.
-- **`webhook.test` is registered but never emitted through the outbox** — only
+- **`tereo.webhooks.test` is registered but never emitted through the outbox** — only
   `POST /v1/webhooks/webhooks/:id/test` uses it.
 - **`processEvent` audits only HTTP emits** (`WebhookEvent`, one per event, under the caller). Core's
   own events write no such entry; one that reaches no endpoint is only logged at debug level.

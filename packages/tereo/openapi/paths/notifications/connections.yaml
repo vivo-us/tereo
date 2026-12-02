@@ -85,7 +85,7 @@
       within a channel is `409 slug_taken`.
 
       An audit log entry is created for this action.
-      A `notification.connection.created` webhook event is emitted.
+      A `tereo.notifications.connection.created` webhook event is emitted.
 
       **Required permission:** `tereo.notifications.admin`
     operationId: createNotificationConnection
@@ -180,7 +180,7 @@
       (`defaultFrom`, `allowedSenders`, …) change without it.
 
       An audit log entry is created for this action.
-      A `notification.connection.updated` webhook event is emitted.
+      A `tereo.notifications.connection.updated` webhook event is emitted.
 
       **Required permission:** `tereo.notifications.admin`
     operationId: updateNotificationConnection
@@ -232,7 +232,7 @@
       another one the default first.
 
       An audit log entry is created for this action.
-      A `notification.connection.deleted` webhook event is emitted.
+      A `tereo.notifications.connection.deleted` webhook event is emitted.
 
       **Required permission:** `tereo.notifications.admin`
     operationId: deleteNotificationConnection
@@ -269,7 +269,7 @@
       nothing when it already is.
 
       An audit log entry is created for each connection that changes.
-      A `notification.connection.updated` webhook event is emitted for each.
+      A `tereo.notifications.connection.updated` webhook event is emitted for each.
 
       **Required permission:** `tereo.notifications.admin`
     operationId: setDefaultNotificationConnection
@@ -358,7 +358,7 @@
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
-notification.connection.created:
+tereo.notifications.connection.created:
   post:
     tags:
       - Admin - Notifications
@@ -381,7 +381,7 @@ notification.connection.created:
               - type: object
                 properties:
                   eventType:
-                    const: notification.connection.created
+                    const: tereo.notifications.connection.created
                   entityType:
                     const: NotificationConnection
                   data:
@@ -390,7 +390,7 @@ notification.connection.created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-notification.connection.updated:
+tereo.notifications.connection.updated:
   post:
     tags:
       - Admin - Notifications
@@ -413,7 +413,7 @@ notification.connection.updated:
               - type: object
                 properties:
                   eventType:
-                    const: notification.connection.updated
+                    const: tereo.notifications.connection.updated
                   entityType:
                     const: NotificationConnection
                   data:
@@ -422,7 +422,7 @@ notification.connection.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-notification.connection.deleted:
+tereo.notifications.connection.deleted:
   post:
     tags:
       - Admin - Notifications
@@ -445,7 +445,7 @@ notification.connection.deleted:
               - type: object
                 properties:
                   eventType:
-                    const: notification.connection.deleted
+                    const: tereo.notifications.connection.deleted
                   entityType:
                     const: NotificationConnection
                   data:

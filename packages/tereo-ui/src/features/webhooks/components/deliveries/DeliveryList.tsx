@@ -122,11 +122,13 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
           type: "SELECT",
           title: "Event Type",
           dataKey: "eventType",
-          options: [...endpoint.eventTypes, "webhook.test"].map((et) => ({
-            id: et,
-            name: et,
-            selected: false,
-          })),
+          options: [...endpoint.eventTypes, "tereo.webhooks.test"].map(
+            (et) => ({
+              id: et,
+              name: et,
+              selected: false,
+            })
+          ),
         },
         {
           type: "RANGE",

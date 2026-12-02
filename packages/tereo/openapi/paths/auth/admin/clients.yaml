@@ -68,7 +68,7 @@
         a public client has none
 
       An audit log entry is created for this action.
-      An `auth.client.created` webhook event is emitted.
+      A `tereo.auth.client.created` webhook event is emitted.
     operationId: postAdminClients
     security:
       - BearerAuth: [tereo.clients.write]
@@ -183,7 +183,7 @@
       `BearerAuth`).
 
       An audit log entry is created for this action.
-      An `auth.client.updated` webhook event is emitted.
+      A `tereo.auth.client.updated` webhook event is emitted.
     operationId: patchAdminClient
     security:
       - BearerAuth: [tereo.clients.write]
@@ -244,10 +244,10 @@
       revoked, and its service-account user, if any, is deactivated (never
       deleted). Its branding profile is deleted and its branding grants
       revoked, each audited and emitted as through the branding API
-      (`auth.branding.deleted`, `auth.branding.grant-revoked`).
+      (`tereo.auth.branding.deleted`, `tereo.auth.branding.grant-revoked`).
 
       An audit log entry is created for this action.
-      An `auth.client.deleted` webhook event is emitted.
+      A `tereo.auth.client.deleted` webhook event is emitted.
     operationId: deleteAdminClient
     security:
       - BearerAuth: [tereo.clients.delete]
@@ -296,7 +296,7 @@
       (`400 invalid_request`).
 
       An audit log entry is created for this action.
-      An `auth.client.secret-regenerated` webhook event is emitted.
+      A `tereo.auth.client.secret-regenerated` webhook event is emitted.
     operationId: postAdminClientRegenerateSecret
     security:
       - BearerAuth: [tereo.clients.write]
@@ -338,7 +338,7 @@
 # WEBHOOK EVENTS
 # ============================================
 
-auth.client.created:
+tereo.auth.client.created:
   post:
     tags:
       - Admin - Clients
@@ -363,7 +363,7 @@ auth.client.created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.client.created
+                    const: tereo.auth.client.created
                   entityType:
                     const: OAuthClient
                   data:
@@ -372,7 +372,7 @@ auth.client.created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.client.updated:
+tereo.auth.client.updated:
   post:
     tags:
       - Admin - Clients
@@ -399,7 +399,7 @@ auth.client.updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.client.updated
+                    const: tereo.auth.client.updated
                   entityType:
                     const: OAuthClient
                   data:
@@ -408,7 +408,7 @@ auth.client.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.client.deleted:
+tereo.auth.client.deleted:
   post:
     tags:
       - Admin - Clients
@@ -431,7 +431,7 @@ auth.client.deleted:
               - type: object
                 properties:
                   eventType:
-                    const: auth.client.deleted
+                    const: tereo.auth.client.deleted
                   entityType:
                     const: OAuthClient
                   data:
@@ -451,7 +451,7 @@ auth.client.deleted:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.client.secret-regenerated:
+tereo.auth.client.secret-regenerated:
   post:
     tags:
       - Admin - Clients
@@ -474,7 +474,7 @@ auth.client.secret-regenerated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.client.secret-regenerated
+                    const: tereo.auth.client.secret-regenerated
                   entityType:
                     const: OAuthClient
                   data:

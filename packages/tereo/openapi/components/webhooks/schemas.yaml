@@ -237,7 +237,7 @@ CreateWebhookEndpointRequest:
       description: |
         Event types to subscribe to (at least one, at most 100). Each must be registered and
         not retired, or the request fails with `400 invalid_event_type`.
-        `webhook.test` is reserved for the test action (`400 reserved_event_type`).
+        `tereo.webhooks.test` is reserved for the test action (`400 reserved_event_type`).
       examples:
         - ["order.created", "order.shipped"]
     customHeaders:
@@ -296,7 +296,7 @@ UpdateWebhookEndpointRequest:
       maxItems: 100
       description: |
         Replaces the subscriptions (at most 100). Each must be registered and not retired
-        (`400 invalid_event_type`), and none may be `webhook.test`
+        (`400 invalid_event_type`), and none may be `tereo.webhooks.test`
         (`400 reserved_event_type`).
       examples:
         - ["order.created", "order.shipped", "order.cancelled"]
@@ -968,13 +968,13 @@ WebhookEndpointEventData:
       type: array
       items:
         type: string
-      description: On `webhook.endpoint.updated`, the fields the update changed.
+      description: On `tereo.webhooks.endpoint.updated`, the fields the update changed.
     previousSecretExpiresAt:
       type:
         - string
         - "null"
       format: date-time
-      description: On `webhook.endpoint.secret-rotated`, when the replaced secret stops signing (null without an overlap).
+      description: On `tereo.webhooks.endpoint.secret-rotated`, when the replaced secret stops signing (null without an overlap).
   required:
     - id
     - organizationId

@@ -184,7 +184,7 @@ A service's own document usually holds only `version` and `service`.
 | `clientId`                                            | The service's OAuth client ID; defaults to the slug. Unique across services and login clients                                                                                                                                                                                                                                                                                               |
 | `internalHost`                                        | Optional, max 253: the one host its own webhooks may reach at a private address ([below](#internal-webhook-targets))                                                                                                                                                                                                                                                                        |
 | `secretFrom`                                          | Required: an environment variable's name ([Secrets](#secrets))                                                                                                                                                                                                                                                                                                                              |
-| `rateLimitPerSecond`                                  | Optional integer 1 to 100000: the service account's requests per second, in place of its tier's default. Omitted means no override, so dropping it from the document clears it at the next apply. Audited, with `auth.user.rate-limit-changed`, only when it changes                                                                                                                        |
+| `rateLimitPerSecond`                                  | Optional integer 1 to 100000: the service account's requests per second, in place of its tier's default. Omitted means no override, so dropping it from the document clears it at the next apply. Audited, with `tereo.auth.user.rate-limit-changed`, only when it changes                                                                                                                  |
 | `access.roles`                                        | Requestable core roles, bare (`file_user`, `webhook_publisher`, `audit_writer`, `audit_reader`, `notification_sender`, `tenant_resolver`, `user_resolver`, `group_resolver`, `guest_inviter`; what each grants, including the resolver roles' reach across every organization, is in [registry](registry.md#access)), or `<slug>/<name>`, a system role another service of the set declares |
 | `access.audiences`                                    | Services of the set whose APIs this one may call (it can be introspected by them). Not core, not itself                                                                                                                                                                                                                                                                                     |
 | `permissions`, `systemRoles`, `buckets`, `eventTypes` | The service's declaration, with the namespacing, validation and update rules of [registry](registry.md#what-a-declaration-holds)                                                                                                                                                                                                                                                            |
@@ -208,7 +208,7 @@ private IP, or a name that resolves to one) declares it:
       {
         "key": "files",
         "url": "http://10.20.0.15:8080/hooks/core",
-        "events": ["file-service.object.created"],
+        "events": ["tereo.files.object.created"],
         "secretFrom": "PRODUCT_WEBHOOK_SECRET"
       }
     ]
@@ -226,7 +226,7 @@ private IP, or a name that resolves to one) declares it:
   equals `internalHost`; it applies at load and again at every delivery, which also checks the
   addresses a name resolves to and does not follow redirects. Endpoints made through the API or by
   another service or an integration never get it.
-- It is unique across the set. A change is audited and emits `core.service.updated`. It is not shown
+- It is unique across the set. A change is audited and emits `tereo.service.updated`. It is not shown
   or settable through `/v1/admin/services`.
 
 The document's `version` is stored as the service's declared version; the service reads it back,
@@ -423,7 +423,7 @@ Each declared profile is written whole (an omitted slot is `null`, inherit), wit
 as it was writes nothing. Its profile is read-only through the admin API (`409
 managed_by_provisioning`). **Removing a profile from the documents does not retire it**, unlike the
 other entries: it keeps its values, `provisioned` is cleared, and it is the admin UI's to edit from
-then on. The release is audited and emits `auth.branding.updated` with `changedSlots: []` and
+then on. The release is audited and emits `tereo.auth.branding.updated` with `changedSlots: []` and
 `released: true`.
 
 ## Validation
@@ -451,7 +451,7 @@ the CLI the exit code is non-zero.
   org-assignable and hold no core permission outside the two guest ones; `guests` may appear in one
   document; each `defaultRoles` entry must be a guest-assignable custom role of the set.
 - **Webhooks**:
-  - `events` (1–100) name event types declared in the set or by core, not reserved (`webhook.test`);
+  - `events` (1–100) name event types declared in the set or by core, not reserved (`tereo.webhooks.test`);
   - the owning service must be able to read each one. A service's account does **not** hold its own
     permissions, so a webhook on the service's own events needs `access.roles` to list a role
     that grants the event's `readPermission`: another service's role, or a requestable core role.
@@ -503,7 +503,7 @@ apply it once. A set that has not changed writes nothing and audits nothing.
 8. **Removals** ([below](#removing-an-entry)).
 
 Every write is audited as the system user, with the document's `file` and `version` in the entry's
-metadata. `core.service.declared` is emitted for each changed service. A service made in the admin
+metadata. `tereo.service.declared` is emitted for each changed service. A service made in the admin
 UI declares nothing; provisioning is how a service gets a declaration.
 
 ## Webhooks
@@ -521,7 +521,7 @@ created from its `key` (`<service slug>:<key>`, so reapplying is idempotent).
 | `description`   | Optional                                                                                                                                                               |
 
 - The endpoint is created by the service's account. Delivery needs not `tereo.webhooks.read` but the
-  event's `readPermission` (and bucket access for `file-service.*` events) of that account, which
+  event's `readPermission` (and bucket access for `tereo.files.*` events) of that account, which
   `access` provides: see the rule under Validation.
 - Delivery history of an all-organization endpoint is shown per event's organization; payloads are
   redacted unless the viewer can read the event in that organization.
@@ -617,13 +617,13 @@ Marking an entry removed, and clearing the mark when it returns, sets the row's 
 (shown by the admin API) and emits the entry's update event, whose `data` carries
 `unprovisionedAt` — the time it went missing, then `null`:
 
-| Entry        | Event                                                                 |
-| ------------ | --------------------------------------------------------------------- |
-| Service      | `core.service.updated`                                                |
-| Integration  | `core.integration.updated`                                            |
-| Login client | `auth.client.updated`                                                 |
-| Custom role  | `auth.role.updated` (`auth.role.restored` when it returns archived)   |
-| Group        | `auth.group.updated` (`auth.group.restored` when it returns archived) |
+| Entry        | Event                                                                             |
+| ------------ | --------------------------------------------------------------------------------- |
+| Service      | `tereo.service.updated`                                                           |
+| Integration  | `tereo.integration.updated`                                                       |
+| Login client | `tereo.auth.client.updated`                                                       |
+| Custom role  | `tereo.auth.role.updated` (`tereo.auth.role.restored` when it returns archived)   |
+| Group        | `tereo.auth.group.updated` (`tereo.auth.group.restored` when it returns archived) |
 
 ## Managed rows
 

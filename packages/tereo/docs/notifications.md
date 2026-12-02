@@ -110,7 +110,7 @@ Paths are under `/v1/admin/notifications/connections`.
 - `maxPerMinute` (null: no limit) is a fixed one-minute window in Redis, per connection. A delivery
   over the limit is delayed to the next window without using an attempt.
 - Creates, updates, deletes and tests are audited. Create, update and delete emit
-  `notification.connection.created`, `.updated` and `.deleted` (data never includes secrets). An
+  `tereo.notifications.connection.created`, `.updated` and `.deleted` (data never includes secrets). An
   update that replaces or clears the secrets records `metadata: { secretsChanged: true }` or
   `{ secretsCleared: true }`, never the values. A test is audited before its message is sent
   (`metadata: { operation: "test", to }`), so none goes out unrecorded; its outcome is the response.
@@ -189,7 +189,7 @@ Accept-time checks that need a connection (the `from` sender check) run against 
 connection, else the channel's current default, even when that default is disabled. With no named
 connection and no default yet, the send is accepted and waits for one (see Delivery).
 
-`organizationId` scopes the notification in the audit log and on its `notification.sent` and
+`organizationId` scopes the notification in the audit log and on its `tereo.notifications.sent` and
 `.failed` events. Left out (or null) it is the token's organization, or the default organization
 when the token has none (and for `notifyTx`). Naming one is limited the way audit writes are
 (`assertNotificationWriteScope` in `middleware/organizationId.ts`); a refusal is `403 forbidden`,
@@ -283,14 +283,14 @@ or `partial` (settled, mixed). A delivery is `pending`, `sending`, `sent` or `fa
 Outcomes:
 
 - **Sent.** The delivery is marked sent with the provider's message id and reply, the notification
-  status is rolled up, and one `notification.sent` event is emitted for that delivery. The
+  status is rolled up, and one `tereo.notifications.sent` event is emitted for that delivery. The
   notification's `content` is dropped once every delivery is sent. Recipients the server refused
   at `RCPT` while it accepted others don't fail the delivery; `providerResponse` ends with
   `; rejected: <addresses>`. If recording the send fails, it is retried in-process (3 tries); if it
   still fails, the error is logged with `deliveryId` and `providerMessageId` and the delivery stays
   `sending` for the stale sweep, which sends it again.
 - **Permanent failure** (`PermanentSendError`, or a `BadRequestError` such as `sender_not_allowed`
-  after a default changed): marked `failed` at once, with `notification.failed`. `lastError` is the
+  after a default changed): marked `failed` at once, with `tereo.notifications.failed`. `lastError` is the
   SMTP reply for `smtp_rejected`, else the error code (`attachment_missing`, `host_not_allowed`, ...).
 - **Other errors:** back to `pending` with `lastError` set, retried by BullMQ with exponential
   backoff from 60 s. `lastError` is the server's SMTP reply when it gave one (`451 …`), else the
@@ -304,10 +304,10 @@ Outcomes:
   and the job waits 60 s and tries again, without using an attempt.
 
 Events go to webhook subscribers like any other ([webhooks.md](webhooks.md)). Types:
-`notification.sent`, `notification.failed`, `notification.connection.created`,
-`notification.connection.updated` and `notification.connection.deleted`.
+`tereo.notifications.sent`, `tereo.notifications.failed`, `tereo.notifications.connection.created`,
+`tereo.notifications.connection.updated` and `tereo.notifications.connection.deleted`.
 
-`notification.sent` and `.failed` are one per delivery, not per notification: `data` is
+`tereo.notifications.sent` and `.failed` are one per delivery, not per notification: `data` is
 `{ id, channel, deliveryId, status, connection }`, where `id` is the notification, `status` is its
 rolled-up status at that moment and `connection` the slug used (null only for a delivery failed
 for running out of attempts before any connection was used). They carry the notification's

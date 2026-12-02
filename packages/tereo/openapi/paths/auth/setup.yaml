@@ -46,8 +46,8 @@
 
       Audit log entries are created for the new admin, their role grants
       (`metadata.action` `roles_changed`), their owner membership of the
-      default organization and its renaming; `auth.user.created`,
-      `auth.user.roles-changed` and `auth.organization.member-added` webhook
+      default organization and its renaming; `tereo.auth.user.created`,
+      `tereo.auth.user.roles-changed` and `tereo.auth.organization.member-added` webhook
       events are emitted.
     operationId: completeSetup
     security: []

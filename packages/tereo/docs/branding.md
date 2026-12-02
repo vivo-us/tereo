@@ -83,7 +83,7 @@ clients and each costs at most one client lookup.
 
 ## Assets
 
-Images live in the core bucket `auth-service-branding` (private), keyed `<sha256>.<ext>`; the same
+Images live in the core bucket `tereo-branding` (private), keyed `<sha256>.<ext>`; the same
 bytes uploaded twice, or provisioned on every start, are one object. Like every core bucket it is
 read-only through the files API (`409 bucket_managed_by_core`), so only the branding routes and
 provisioning write to it. The type comes from the bytes,
@@ -136,10 +136,10 @@ A provisioned profile refuses `PUT` and `DELETE` with `409 managed_by_provisioni
 document's file name as `provisionedFrom`, for everyone, `tereo.branding.admin` included; so does
 deleting its client (`DELETE /v1/admin/clients/:id`), which would leave the documents branding a
 client that no longer exists. Writes are
-last-write-wins. Each mutation writes an audit entry and emits `auth.branding.updated` (with the
-slots changed) or `auth.branding.deleted`; a profile released from provisioning emits
-`auth.branding.updated` with `changedSlots: []` and `released: true`. Grants emit `auth.branding.grant-added` and
-`auth.branding.grant-revoked`. Reading the grant events needs `tereo.branding.admin`
+last-write-wins. Each mutation writes an audit entry and emits `tereo.auth.branding.updated` (with the
+slots changed) or `tereo.auth.branding.deleted`; a profile released from provisioning emits
+`tereo.auth.branding.updated` with `changedSlots: []` and `released: true`. Grants emit `tereo.auth.branding.grant-added` and
+`tereo.auth.branding.grant-revoked`. Reading the grant events needs `tereo.branding.admin`
 (they name who may edit which client); `updated` and `deleted` need `tereo.branding.read`.
 
 ## Grants

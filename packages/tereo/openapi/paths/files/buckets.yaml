@@ -90,8 +90,8 @@
       grants it again.
 
       Audit log entries are created for the bucket and for the grant and, for
-      a bucket in an organization, `file-service.bucket.created` and
-      `file-service.permission.granted` webhook events are emitted.
+      a bucket in an organization, `tereo.files.bucket.created` and
+      `tereo.files.permission.granted` webhook events are emitted.
     operationId: createBucket
     security:
       - BearerAuth: [tereo.files.buckets.write]
@@ -199,7 +199,7 @@
       `400 versioning_disable_blocked`.
 
       When something changed, an audit log entry is created and, for a
-      bucket in an organization, a `file-service.bucket.updated` webhook event
+      bucket in an organization, a `tereo.files.bucket.updated` webhook event
       is emitted; a call that changes nothing writes neither.
     operationId: updateBucket
     security:
@@ -260,7 +260,7 @@
       **Warning:** This operation will delete all objects in the bucket. This action cannot be undone.
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.bucket.deleted` webhook event is emitted.
+      `tereo.files.bucket.deleted` webhook event is emitted.
     operationId: deleteBucket
     security:
       - BearerAuth: [tereo.files.buckets.delete]
@@ -312,7 +312,7 @@
       - A declared bucket's owner is its service's account: `409 bucket_declared`
 
       When the owner changes, an audit log entry is created (`changes.ownerId`)
-      and, for a bucket in an organization, a `file-service.bucket.owner-changed`
+      and, for a bucket in an organization, a `tereo.files.bucket.owner-changed`
       webhook event is emitted.
     operationId: transferBucketOwnership
     security:
@@ -374,8 +374,8 @@
       public bucket. Every field is a boolean. Being the bucket's creator or owner adds nothing: their access is
       their grant, and is gone once revoked. `canWrite` is
       `false` for everyone, admins included, on a retired bucket, which is
-      read-only. On a bucket core declares for itself (`auth-service-user-photos`,
-      `auth-service-branding`) `canWrite` and `canDelete` are both `false` for
+      read-only. On a bucket core declares for itself (`tereo-user-photos`,
+      `tereo-branding`) `canWrite` and `canDelete` are both `false` for
       everyone: core alone writes it. `coreManaged` says so,
       `canRevokeShares` keeps the delete access revoking another's share takes,
       and `canPurgeVersions` stays `true` for an admin, who may purge its

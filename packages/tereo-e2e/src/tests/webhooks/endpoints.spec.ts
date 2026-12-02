@@ -18,12 +18,12 @@ test("an admin creates a webhook endpoint for an event type", async ({
   await dialog.getByRole("combobox", { name: "Event Types" }).click();
   await dialog
     .getByRole("textbox", { name: "Search options" })
-    .fill("auth.user.created");
-  await dialog.getByRole("option", { name: "auth.user.created" }).click();
+    .fill("tereo.auth.user.created");
+  await dialog.getByRole("option", { name: "tereo.auth.user.created" }).click();
   await dialog.getByRole("button", { name: "Hide options" }).click();
   await expect(
     dialog.getByRole("combobox", { name: "Event Types" })
-  ).toContainText("auth.user.created");
+  ).toContainText("tereo.auth.user.created");
   await dialog.getByRole("button", { name: "Create Endpoint" }).click();
 
   // The signing secret is shown once, before the endpoint is listed.
@@ -45,7 +45,7 @@ test("an admin creates a webhook endpoint for an event type", async ({
   ).toBeVisible();
   await expect(page.getByRole("main").getByText(url).first()).toBeVisible();
   await expect(
-    page.getByRole("listitem").filter({ hasText: "auth.user.created" })
+    page.getByRole("listitem").filter({ hasText: "tereo.auth.user.created" })
   ).toBeVisible();
 });
 
@@ -66,13 +66,13 @@ test("an admin picks event types with the keyboard and keeps the form", async ({
   await eventTypes.click();
   const search = dialog.getByRole("textbox", { name: "Search options" });
   await expect(search).toBeFocused();
-  await search.fill("auth.user.created");
+  await search.fill("tereo.auth.user.created");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   // Escape dismisses the open list; the dialog and what was typed stay.
   await page.keyboard.press("Escape");
   await expect(search).toBeHidden();
-  await expect(eventTypes).toContainText("auth.user.created");
+  await expect(eventTypes).toContainText("tereo.auth.user.created");
   await expect(dialog.getByLabel("URL")).toHaveValue(url);
   await expect(dialog.getByLabel("Description")).toHaveValue(description);
 
@@ -87,7 +87,7 @@ test("an admin picks event types with the keyboard and keeps the form", async ({
   await expect(row).toContainText(description);
   await row.click();
   await expect(
-    page.getByRole("listitem").filter({ hasText: "auth.user.created" })
+    page.getByRole("listitem").filter({ hasText: "tereo.auth.user.created" })
   ).toBeVisible();
 });
 
@@ -98,7 +98,7 @@ test("deliveries: a test event and a real one are recorded", async ({
 }) => {
   const endpoint = await api.createWebhookEndpoint({
     url: hookUrl(uid("deliveries")),
-    eventTypes: ["file-service.bucket.created"],
+    eventTypes: ["tereo.files.bucket.created"],
   });
 
   await page.goto(`/webhooks/endpoints/${endpoint.id}`);
@@ -124,7 +124,7 @@ test("the event types list core's declared events", async ({ page }) => {
   await page.goto("/webhooks/event-types");
   await page
     .getByRole("textbox", { name: "Event Type" })
-    .fill("auth.user.created");
+    .fill("tereo.auth.user.created");
   const row = page.getByRole("row", { name: /^auth\.user\.created\b/ });
   await expect(row).toContainText("tereo");
   await expect(row).toContainText("Active");

@@ -138,7 +138,7 @@
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
-notification.sent:
+tereo.notifications.sent:
   post:
     tags:
       - Notifications
@@ -164,7 +164,7 @@ notification.sent:
               - type: object
                 properties:
                   eventType:
-                    const: notification.sent
+                    const: tereo.notifications.sent
                   entityType:
                     const: Notification
                   data:
@@ -173,7 +173,7 @@ notification.sent:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-notification.failed:
+tereo.notifications.failed:
   post:
     tags:
       - Notifications
@@ -199,7 +199,7 @@ notification.failed:
               - type: object
                 properties:
                   eventType:
-                    const: notification.failed
+                    const: tereo.notifications.failed
                   entityType:
                     const: Notification
                   data:

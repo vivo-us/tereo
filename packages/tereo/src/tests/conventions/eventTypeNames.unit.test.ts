@@ -56,6 +56,53 @@ describe("event type and bucket names", () => {
     expect(hits).toEqual([]);
   });
 
+  it("no doc, spec, ui or client file names one by its old name", () => {
+    const repo = path.resolve(SRC, "../../..");
+    const roots = [
+      "README.md",
+      "CLAUDE.md",
+      ".claude/skills",
+      "packages/tereo/docs",
+      "packages/tereo/openapi",
+      "packages/tereo-ui/src",
+      "packages/tereo-sdk/README.md",
+      "packages/tereo-sdk/docs",
+      "packages/tereo-sdk/src",
+      "packages/tereo-react/src",
+      "packages/tereo-mcp/src",
+      "packages/tereo-e2e/src",
+    ];
+    // Each lists every old name on purpose.
+    const allowed = new Set([
+      "packages/tereo/openapi/bundled-openapi.yaml",
+      "packages/tereo/docs/registry.md",
+      "packages/tereo/docs/renamed-event-types.md",
+    ]);
+    const token = new RegExp(
+      `(?<![\\w.$-])(${OLD.map(escape).join("|")})(?![\\w-]|\\.\\w)`
+    );
+    const files = (rel: string): string[] => {
+      const full = path.join(repo, rel);
+      try {
+        return readdirSync(full, { withFileTypes: true }).flatMap((entry) =>
+          entry.name === "node_modules" ? [] : files(path.join(rel, entry.name))
+        );
+      } catch {
+        return /\.(md|ya?ml|ts|tsx|json)$/.test(rel) ? [rel] : [];
+      }
+    };
+    const hits: string[] = [];
+    for (const rel of roots.flatMap(files)) {
+      if (allowed.has(rel)) continue;
+      readFileSync(path.join(repo, rel), "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          if (token.test(line)) hits.push(`${rel}:${i + 1}: ${line.trim()}`);
+        });
+    }
+    expect(hits).toEqual([]);
+  });
+
   it("has the migrations rename exactly the tables, for core's rows only", () => {
     const sql = (name: string) =>
       readFileSync(

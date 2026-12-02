@@ -75,7 +75,7 @@
       `400 unknown_organization` when the organization does not exist.
 
       An audit log entry is created for this action.
-      A `core.integration.created` webhook event is emitted.
+      A `tereo.integration.created` webhook event is emitted.
     operationId: createAdminIntegration
     security:
       - BearerAuth: [tereo.integrations.write]
@@ -167,12 +167,12 @@
 
       `rateLimitPerSecond` sets the rate limit of the integration's
       service-account user (`null` clears it); a change is audited against
-      that user and emits `auth.user.rate-limit-changed`, and sent alone it
-      emits no `core.integration.updated`.
+      that user and emits `tereo.auth.user.rate-limit-changed`, and sent alone it
+      emits no `tereo.integration.updated`.
 
       An audit log entry is created for this action. A
-      `core.integration.deactivated` webhook event is emitted on deactivation,
-      `core.integration.updated` otherwise.
+      `tereo.integration.deactivated` webhook event is emitted on deactivation,
+      `tereo.integration.updated` otherwise.
     operationId: updateAdminIntegration
     security:
       - BearerAuth: [tereo.integrations.write]
@@ -231,7 +231,7 @@
       acts as the account.
 
       An audit log entry is created for this action.
-      A `core.integration.secret-regenerated` webhook event is emitted.
+      A `tereo.integration.secret-regenerated` webhook event is emitted.
     operationId: regenerateAdminIntegrationSecret
     security:
       - BearerAuth: [tereo.integrations.write]
@@ -283,7 +283,7 @@
       acts as the account.
 
       An audit log entry is created for this action.
-      A `core.integration.previous-secret-revoked` webhook event is emitted.
+      A `tereo.integration.previous-secret-revoked` webhook event is emitted.
     operationId: revokeAdminIntegrationPreviousSecret
     security:
       - BearerAuth: [tereo.integrations.write]
@@ -335,7 +335,7 @@
       revoked when the roles change, so its next token carries the new
       permissions.
 
-      An audit log entry is created and a `core.integration.updated` webhook
+      An audit log entry is created and a `tereo.integration.updated` webhook
       event is emitted when the roles change.
     operationId: setAdminIntegrationRoles
     security:
@@ -394,7 +394,7 @@
       needs `tereo.services.access.write` too (`403` otherwise), as for a client's
       audience.
 
-      An audit log entry is created and a `core.integration.updated` webhook
+      An audit log entry is created and a `tereo.integration.updated` webhook
       event is emitted when the audience changes.
     operationId: setAdminIntegrationAudiences
     security:
@@ -442,7 +442,7 @@
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
-core.integration.created:
+tereo.integration.created:
   post:
     tags:
       - Admin - Integrations
@@ -465,7 +465,7 @@ core.integration.created:
               - type: object
                 properties:
                   eventType:
-                    const: core.integration.created
+                    const: tereo.integration.created
                   entityType:
                     const: Integration
                   data:
@@ -486,7 +486,7 @@ core.integration.created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.integration.updated:
+tereo.integration.updated:
   post:
     tags:
       - Admin - Integrations
@@ -513,7 +513,7 @@ core.integration.updated:
               - type: object
                 properties:
                   eventType:
-                    const: core.integration.updated
+                    const: tereo.integration.updated
                   entityType:
                     const: Integration
                   data:
@@ -549,7 +549,7 @@ core.integration.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.integration.deactivated:
+tereo.integration.deactivated:
   post:
     tags:
       - Admin - Integrations
@@ -572,7 +572,7 @@ core.integration.deactivated:
               - type: object
                 properties:
                   eventType:
-                    const: core.integration.deactivated
+                    const: tereo.integration.deactivated
                   entityType:
                     const: Integration
                   data:
@@ -595,7 +595,7 @@ core.integration.deactivated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.integration.secret-regenerated:
+tereo.integration.secret-regenerated:
   post:
     tags:
       - Admin - Integrations
@@ -618,7 +618,7 @@ core.integration.secret-regenerated:
               - type: object
                 properties:
                   eventType:
-                    const: core.integration.secret-regenerated
+                    const: tereo.integration.secret-regenerated
                   entityType:
                     const: Integration
                   data:
@@ -637,7 +637,7 @@ core.integration.secret-regenerated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.integration.previous-secret-revoked:
+tereo.integration.previous-secret-revoked:
   post:
     tags:
       - Admin - Integrations
@@ -660,7 +660,7 @@ core.integration.previous-secret-revoked:
               - type: object
                 properties:
                   eventType:
-                    const: core.integration.previous-secret-revoked
+                    const: tereo.integration.previous-secret-revoked
                   entityType:
                     const: Integration
                   data:

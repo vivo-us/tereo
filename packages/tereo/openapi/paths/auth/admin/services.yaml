@@ -65,7 +65,7 @@
       name has no letters to derive one from.
 
       An audit log entry is created for this action.
-      A `core.service.created` webhook event is emitted.
+      A `tereo.service.created` webhook event is emitted.
     operationId: createAdminService
     security:
       - BearerAuth: [tereo.services.write]
@@ -221,11 +221,11 @@
 
       `rateLimitPerSecond` sets the rate limit of the service's service
       account (`null` clears it); a change is audited against that user and
-      emits `auth.user.rate-limit-changed`, and sent alone it emits no
-      `core.service.updated`.
+      emits `tereo.auth.user.rate-limit-changed`, and sent alone it emits no
+      `tereo.service.updated`.
 
       An audit log entry is created for this action.
-      A `core.service.updated` webhook event is emitted.
+      A `tereo.service.updated` webhook event is emitted.
     operationId: updateAdminService
     security:
       - BearerAuth: [tereo.services.write]
@@ -287,7 +287,7 @@
       as the account.
 
       An audit log entry is created for this action.
-      A `core.service.secret-regenerated` webhook event is emitted.
+      A `tereo.service.secret-regenerated` webhook event is emitted.
     operationId: regenerateAdminServiceSecret
     security:
       - BearerAuth: [tereo.services.write]
@@ -339,7 +339,7 @@
       as the account.
 
       An audit log entry is created for this action.
-      A `core.service.previous-secret-revoked` webhook event is emitted.
+      A `tereo.service.previous-secret-revoked` webhook event is emitted.
     operationId: revokeAdminServicePreviousSecret
     security:
       - BearerAuth: [tereo.services.write]
@@ -398,7 +398,7 @@
       not recorded: they change only with core.
 
       When anything changed, an audit log entry is created and a
-      `core.service.access-approved` webhook event is emitted.
+      `tereo.service.access-approved` webhook event is emitted.
     operationId: approveAdminServiceAccess
     security:
       - BearerAuth: [tereo.services.access.write]
@@ -458,7 +458,7 @@
       cannot be changed (`403`).
 
       When anything changed, an audit log entry is created and a
-      `core.service.access-revoked` webhook event is emitted.
+      `tereo.service.access-revoked` webhook event is emitted.
     operationId: revokeAdminServiceAccess
     security:
       - BearerAuth: [tereo.services.access.write]
@@ -503,7 +503,7 @@
 # WEBHOOK EVENTS
 # ============================================
 
-core.service.created:
+tereo.service.created:
   post:
     tags:
       - Admin - Services
@@ -526,7 +526,7 @@ core.service.created:
               - type: object
                 properties:
                   eventType:
-                    const: core.service.created
+                    const: tereo.service.created
                   entityType:
                     const: Service
                   data:
@@ -546,7 +546,7 @@ core.service.created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.service.updated:
+tereo.service.updated:
   post:
     tags:
       - Admin - Services
@@ -572,7 +572,7 @@ core.service.updated:
               - type: object
                 properties:
                   eventType:
-                    const: core.service.updated
+                    const: tereo.service.updated
                   entityType:
                     const: Service
                   data:
@@ -596,7 +596,7 @@ core.service.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.service.secret-regenerated:
+tereo.service.secret-regenerated:
   post:
     tags:
       - Admin - Services
@@ -619,7 +619,7 @@ core.service.secret-regenerated:
               - type: object
                 properties:
                   eventType:
-                    const: core.service.secret-regenerated
+                    const: tereo.service.secret-regenerated
                   entityType:
                     const: Service
                   data:
@@ -639,7 +639,7 @@ core.service.secret-regenerated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.service.declared:
+tereo.service.declared:
   post:
     tags:
       - Admin - Services
@@ -662,7 +662,7 @@ core.service.declared:
               - type: object
                 properties:
                   eventType:
-                    const: core.service.declared
+                    const: tereo.service.declared
                   entityType:
                     const: Service
                   data:
@@ -730,7 +730,7 @@ core.service.declared:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.service.access-approved:
+tereo.service.access-approved:
   post:
     tags:
       - Admin - Services
@@ -753,7 +753,7 @@ core.service.access-approved:
               - type: object
                 properties:
                   eventType:
-                    const: core.service.access-approved
+                    const: tereo.service.access-approved
                   entityType:
                     const: Service
                   data:
@@ -785,7 +785,7 @@ core.service.access-approved:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.service.access-revoked:
+tereo.service.access-revoked:
   post:
     tags:
       - Admin - Services
@@ -808,7 +808,7 @@ core.service.access-revoked:
               - type: object
                 properties:
                   eventType:
-                    const: core.service.access-revoked
+                    const: tereo.service.access-revoked
                   entityType:
                     const: Service
                   data:
@@ -835,7 +835,7 @@ core.service.access-revoked:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-core.service.previous-secret-revoked:
+tereo.service.previous-secret-revoked:
   post:
     tags:
       - Admin - Services
@@ -858,7 +858,7 @@ core.service.previous-secret-revoked:
               - type: object
                 properties:
                   eventType:
-                    const: core.service.previous-secret-revoked
+                    const: tereo.service.previous-secret-revoked
                   entityType:
                     const: Service
                   data:

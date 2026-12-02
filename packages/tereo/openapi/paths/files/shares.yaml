@@ -35,7 +35,7 @@
         bucket too (neither needed for `tereo.files.admin`)
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.share.created` webhook event is emitted.
+      `tereo.files.share.created` webhook event is emitted.
     operationId: createShare
     security:
       - BearerAuth: [tereo.files.shares.write]
@@ -219,7 +219,7 @@
         gets `403`
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.share.updated` webhook event is emitted.
+      `tereo.files.share.updated` webhook event is emitted.
     operationId: updateShare
     security:
       - BearerAuth: [tereo.files.shares.write]
@@ -279,7 +279,7 @@
         needs `tereo.files.objects.delete` AND bucket-level `canDelete`
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.share.revoked` webhook event is emitted.
+      `tereo.files.share.revoked` webhook event is emitted.
     operationId: revokeShare
     security:
       - BearerAuth: [tereo.files.shares.delete]
@@ -408,7 +408,7 @@
 
       A `302` to the download URL counts one download against `maxDownloads`
       and writes a `shareAccess` audit entry (plus a
-      `file-service.share.accessed` webhook event when
+      `tereo.files.share.accessed` webhook event when
       `FILE_SERVICE_EMIT_SHARE_ACCESS_EVENTS` is on). Every request here
       counts, a `Range` one included; an object share's presigned URL serves
       byte ranges itself (`GET /v1/files/signed/objects/{bucket}/by-id/{id}`), so

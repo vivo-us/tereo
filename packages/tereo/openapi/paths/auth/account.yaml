@@ -79,7 +79,7 @@
       entry is created
       (`metadata.action: "sessions_revoked"`, `method: "account"`,
       `sessionIds` and `ssoSessionIds` the refresh tokens revoked and SSO
-      sessions ended) and an `auth.user.sessions-revoked` webhook event is
+      sessions ended) and a `tereo.auth.user.sessions-revoked` webhook event is
       emitted.
     operationId: deleteAccountSessions
     security:
@@ -147,7 +147,7 @@
       "sessions_revoked"`, `method: "account"`, `sessionIds` this session
       then every sibling family revoked with its browser, `ssoSessionIds`
       the SSO session ended).
-      An `auth.user.sessions-revoked` webhook event is emitted, listing the
+      A `tereo.auth.user.sessions-revoked` webhook event is emitted, listing the
       same.
     operationId: deleteAccountSession
     security:
@@ -249,10 +249,10 @@
       attempt is counted. An admin sets one with `PATCH /v1/admin/users/{id}`.
 
       The password changes in the transaction that ends the other sessions.
-      An audit log entry is created for this action, and an
-      `auth.user.password-changed` webhook event is emitted; when any session
-      ended, so are a `sessions_revoked` entry and an
-      `auth.user.sessions-revoked` event.
+      An audit log entry is created for this action, and a
+      `tereo.auth.user.password-changed` webhook event is emitted; when any session
+      ended, so are a `sessions_revoked` entry and a
+      `tereo.auth.user.sessions-revoked` event.
     operationId: postAccountPassword
     security:
       - BearerAuth: []
@@ -351,7 +351,7 @@
       most `PROFILE_PHOTO_MAX_SIZE_MB` (default 5 MB).
 
       An audit log entry is created for the stored object (and for the
-      deletion of a replaced one), and an `auth.user.updated` webhook event
+      deletion of a replaced one), and a `tereo.auth.user.updated` webhook event
       is emitted.
     operationId: postAccountPhoto
     security:
@@ -466,8 +466,8 @@
     description: |
       Deletes the user's profile photo. `404` when the user has none.
 
-      An audit log entry is created for the deleted object, and an
-      `auth.user.updated` webhook event is emitted.
+      An audit log entry is created for the deleted object, and a
+      `tereo.auth.user.updated` webhook event is emitted.
     operationId: deleteAccountPhoto
     security:
       - BearerAuth: []
@@ -541,10 +541,10 @@
       the request's token belongs to, and the SSO session in its browser, are
       kept.
 
-      An audit log entry is created, and an `auth.user.totp-disabled` webhook
+      An audit log entry is created, and a `tereo.auth.user.totp-disabled` webhook
       event is emitted. When sessions were ended, a second entry
-      (`metadata.action` `sessions_revoked`) and an
-      `auth.user.sessions-revoked` event record them.
+      (`metadata.action` `sessions_revoked`) and a
+      `tereo.auth.user.sessions-revoked` event record them.
     operationId: deleteAccountTotp
     security:
       - BearerAuth: []
@@ -742,14 +742,14 @@
       codes (`totpRecoveryCodeCount` of them), shown only this once.
 
       Every other session of the user is revoked, in the transaction that
-      enables TOTP (recorded by a `sessions_revoked` audit entry and an
-      `auth.user.sessions-revoked` event), and the user's SSO sessions
+      enables TOTP (recorded by a `sessions_revoked` audit entry and a
+      `tereo.auth.user.sessions-revoked` event), and the user's SSO sessions
       end in every other browser, so silent login (`prompt=none`) and org
       switching stop working there until the user signs in again. The session
       the request's token belongs to, and the SSO session in its browser, are
       kept.
 
-      An audit log entry is created, and an `auth.user.totp-enabled` webhook
+      An audit log entry is created, and a `tereo.auth.user.totp-enabled` webhook
       event is emitted. Refused with 403 `totp_disabled` while the system 2FA
       policy is `disabled`, including for a setup started before the change,
       and with 403 `forbidden` for a token not issued to core's own UI.
@@ -867,7 +867,7 @@
       in again with `max_age=0` before retrying.
 
       An audit log entry is created for this action.
-      An `auth.user.recovery-codes-regenerated` webhook event is emitted.
+      A `tereo.auth.user.recovery-codes-regenerated` webhook event is emitted.
     operationId: postAccountTotpRecoveryCodes
     security:
       - BearerAuth: []
@@ -953,12 +953,12 @@
 # WEBHOOK EVENTS
 # ============================================
 
-auth.user.totp-disabled:
+tereo.auth.user.totp-disabled:
   post:
     tags:
       - Account - TOTP
     summary: User TOTP disabled
-    description: Fired when TOTP is disabled on a user's account, by the user from `DELETE /v1/account/totp`. (An admin resets it with `POST /v1/admin/users/{id}/totp/reset`, which emits `auth.user.totp-reset`.)
+    description: Fired when TOTP is disabled on a user's account, by the user from `DELETE /v1/account/totp`. (An admin resets it with `POST /v1/admin/users/{id}/totp/reset`, which emits `tereo.auth.user.totp-reset`.)
     operationId: webhookUserTotpDisabled
     security: []
     parameters:
@@ -976,7 +976,7 @@ auth.user.totp-disabled:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.totp-disabled
+                    const: tereo.auth.user.totp-disabled
                   entityType:
                     const: User
                   data:
@@ -992,12 +992,12 @@ auth.user.totp-disabled:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.password-changed:
+tereo.auth.user.password-changed:
   post:
     tags:
       - Account - Profile
     summary: User password changed
-    description: Fired when a user changes their own password with `POST /v1/account/password`, and when an SSO-only user's forced link removes their password (`reason` is then `sso_only`). (An admin setting a password through `PATCH /v1/admin/users/{id}` emits `auth.user.updated`.)
+    description: Fired when a user changes their own password with `POST /v1/account/password`, and when an SSO-only user's forced link removes their password (`reason` is then `sso_only`). (An admin setting a password through `PATCH /v1/admin/users/{id}` emits `tereo.auth.user.updated`.)
     operationId: webhookUserPasswordChanged
     security: []
     parameters:
@@ -1015,7 +1015,7 @@ auth.user.password-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.password-changed
+                    const: tereo.auth.user.password-changed
                   entityType:
                     const: User
                   data:
@@ -1035,7 +1035,7 @@ auth.user.password-changed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.sessions-revoked:
+tereo.auth.user.sessions-revoked:
   post:
     tags:
       - Account - Sessions
@@ -1058,7 +1058,7 @@ auth.user.sessions-revoked:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.sessions-revoked
+                    const: tereo.auth.user.sessions-revoked
                   entityType:
                     const: User
                   data:
@@ -1086,12 +1086,12 @@ auth.user.sessions-revoked:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.recovery-codes-regenerated:
+tereo.auth.user.recovery-codes-regenerated:
   post:
     tags:
       - Account - TOTP
     summary: User recovery codes regenerated
-    description: Fired when a user's TOTP recovery codes are replaced, by the user from `POST /v1/account/totp/recovery-codes`. (An admin cannot regenerate a user's codes; `POST /v1/admin/users/{id}/totp/reset` deletes them and emits `auth.user.totp-reset`.)
+    description: Fired when a user's TOTP recovery codes are replaced, by the user from `POST /v1/account/totp/recovery-codes`. (An admin cannot regenerate a user's codes; `POST /v1/admin/users/{id}/totp/reset` deletes them and emits `tereo.auth.user.totp-reset`.)
     operationId: webhookUserRecoveryCodesRegenerated
     security: []
     parameters:
@@ -1109,7 +1109,7 @@ auth.user.recovery-codes-regenerated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.recovery-codes-regenerated
+                    const: tereo.auth.user.recovery-codes-regenerated
                   entityType:
                     const: User
                   data:

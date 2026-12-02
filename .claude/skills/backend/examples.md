@@ -285,7 +285,7 @@ export const createOrganization = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.created",
+      eventType: "tereo.auth.organization.created",
       entityType: "Organization",
       entityId: created.id,
       data: formatOrganization(created) as Record<string, unknown>,
@@ -363,7 +363,7 @@ export const updateOrganization = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.updated",
+      eventType: "tereo.auth.organization.updated",
       entityType: "Organization",
       entityId: updated.id,
       data: formatOrganization(updated) as Record<string, unknown>,
@@ -563,7 +563,7 @@ export const PERMISSIONS = {
 },
 
 // eventTypes.ts — emitTx rejects anything not listed
-{ eventType: "auth.organization.created", description: "Organization created" },
+{ eventType: "tereo.auth.organization.created", description: "Organization created" },
 ```
 
 ## Prisma Model — `prisma/schema.prisma`

@@ -668,7 +668,7 @@ info:
     Webhooks adds:
     - `invalid_cursor` - Cursor malformed, tampered with, or minted for another list or sort
     - `invalid_event_type` / `event_type_retired` - Event type unregistered or retired
-    - `reserved_event_type` - `webhook.test` named in an emit or a subscription; only the test action sends it
+    - `reserved_event_type` - `tereo.webhooks.test` named in an emit or a subscription; only the test action sends it
     - `duplicate_idempotency_key` - Two events in one batch share an idempotency key, organization and event type
     - `invalid_url` / `private_url_not_allowed` - Unusable webhook URL (not a URL, not http(s) or credentials in it / localhost or a private IP)
     - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `ACTIVE`; only a `FAILED` delivery is retried)
@@ -709,7 +709,7 @@ info:
       the permission check
     - Creating a bucket also grants its creator full object access
       (`canRead`, `canWrite`, `canDelete`) — an ordinary grant, listed under
-      `/permissions`, audited, emitted as `file-service.permission.granted`
+      `/permissions`, audited, emitted as `tereo.files.permission.granted`
       and revocable
     - Managing a bucket (settings, grants, deletion) takes `tereo.files.admin`
       or being its owner (`ownerId`, at first the creator) with an active
@@ -725,8 +725,8 @@ info:
     - `tereo.files.admin` may manage any bucket; a bucket a service declared cannot be deleted
     - A retired bucket (its service no longer declares it) is read-only: writes
       return `409 bucket_retired`
-    - A bucket core declares for itself (`auth-service-user-photos`,
-      `auth-service-branding`) is written only by core: through this API every
+    - A bucket core declares for itself (`tereo-user-photos`,
+      `tereo-branding`) is written only by core: through this API every
       write, delete, share creation or edit, grant, owner transfer, lifecycle
       change and bucket update or delete returns `409 bucket_managed_by_core`,
       `tereo.files.admin` included. Reads, and revoking grants and shares,
@@ -757,7 +757,7 @@ info:
     |---|---|
     | `Content-Type` | `application/json` |
     | `X-Webhook-Id` | The **delivery** id (`WebhookDelivery.id`). Stable across retries of the same delivery — use it to deduplicate. It is not the body's `id`. |
-    | `X-Webhook-Event` | The event type, e.g. `webhook.test` (same as the body's `eventType`) |
+    | `X-Webhook-Event` | The event type, e.g. `tereo.webhooks.test` (same as the body's `eventType`) |
     | `X-Webhook-Timestamp` | Unix time in **seconds** when this attempt was signed, e.g. `1736937000` |
     | `X-Webhook-Signature` | `sha256=` followed by the lowercase hex HMAC-SHA256 of `{X-Webhook-Timestamp}.{raw body}`, keyed with the endpoint's signing secret. During a rotation overlap, one value per secret, comma-separated, current first: `sha256=<new>,sha256=<old>` |
 
@@ -787,7 +787,7 @@ info:
     `FAILED` without being sent.
 
     The body is the envelope `{ id, organizationId, eventType, entityType, entityId, occurredAt,
-    data }` (`organizationId` is absent on `webhook.test`). It is stored with the delivery, so
+    data }` (`organizationId` is absent on `tereo.webhooks.test`). It is stored with the delivery, so
     every retry sends the same bytes.
 
     ## Audit
@@ -1074,8 +1074,8 @@ paths:
 
         Audit log entries are created for the new admin, their role grants
         (`metadata.action` `roles_changed`), their owner membership of the
-        default organization and its renaming; `auth.user.created`,
-        `auth.user.roles-changed` and `auth.organization.member-added` webhook
+        default organization and its renaming; `tereo.auth.user.created`,
+        `tereo.auth.user.roles-changed` and `tereo.auth.organization.member-added` webhook
         events are emitted.
       operationId: completeSetup
       security: []
@@ -1508,7 +1508,7 @@ paths:
             maxLength: 128
         - name: org_id
           in: query
-          description: Organization hint. With a live user session that is a member of this active organization, or that holds `tereo.organizations.support.write` globally, login is skipped and consent is requested for it. A support-access selection acts with the user's global roles only, writes an audit entry (`metadata.action` `support_access`) and emits `auth.organization.support-access` under the organization.
+          description: Organization hint. With a live user session that is a member of this active organization, or that holds `tereo.organizations.support.write` globally, login is skipped and consent is requested for it. A support-access selection acts with the user's global roles only, writes an audit entry (`metadata.action` `support_access`) and emits `tereo.auth.organization.support-access` under the organization.
           schema:
             type: string
             format: uuid
@@ -2192,7 +2192,7 @@ paths:
         Validates the org-selection session (including the HTTP-only session cookie), verifies
         the user is a member of the chosen active organization (or holds
         `tereo.organizations.support.write` through a global role, which audits and emits
-        `auth.organization.support-access` when the code is issued), then creates a consent session
+        `tereo.auth.organization.support-access` when the code is issued), then creates a consent session
         scoped to that organization and returns a redirect URL pointing at `/consent` in the UI,
         which invokes `GET /oauth/consent` next.
 
@@ -2316,7 +2316,7 @@ paths:
         is plain `invalid_grant`. A replayed authorization code revokes its
         family too. Either reuse writes an audit entry as core (`User`,
         `UPDATE`, `metadata.action` `token_reuse_detected`) and, when anything
-        was revoked, an `auth.user.sessions-revoked` webhook event.
+        was revoked, a `tereo.auth.user.sessions-revoked` webhook event.
 
         Refresh tokens rotate on every use, but a token family has an absolute
         lifetime: `JWT_REFRESH_TOKEN_TTL` from the authorization-code exchange. A
@@ -2474,7 +2474,7 @@ paths:
 
         A revoke that ends something is the user's logout, recorded in its
         transaction: a `LOGOUT` audit entry (entity `User`; `metadata.method`
-        `revoke`) and, for a refresh token, an `auth.user.sessions-revoked`
+        `revoke`) and, for a refresh token, a `tereo.auth.user.sessions-revoked`
         webhook event. A token already revoked records nothing.
 
         Confidential clients authenticate with HTTP Basic; a public client sends
@@ -2670,7 +2670,7 @@ paths:
         `metadata` `{ client_id, sids, sessionIds, method: "id_token_hint" }` —
         `sids` the SSO sessions ended, `sessionIds` every refresh token revoked
         with them (the cookie's token family and every sibling family obtained
-        through those SSO sessions) — and an `auth.user.sessions-revoked`
+        through those SSO sessions) — and a `tereo.auth.user.sessions-revoked`
         webhook event. A user of whom nothing was still live (a stale cookie,
         a repeated logout) gets neither.
 
@@ -3229,7 +3229,7 @@ paths:
         limited per IP (10 in five minutes, then 429); no code is issued until
         the password is changed.
 
-        An audit log entry is created and `auth.user.password-changed` is emitted.
+        An audit log entry is created and `tereo.auth.user.password-changed` is emitted.
       operationId: postOAuthPasswordChange
       security: []
       requestBody:
@@ -3327,8 +3327,8 @@ paths:
         completes setup is spent: it
         is refused at the 2FA step that follows, which needs the next one.
 
-        An audit log entry is created for this action. An
-        `auth.user.totp-enabled` webhook event is emitted.
+        An audit log entry is created for this action. A
+        `tereo.auth.user.totp-enabled` webhook event is emitted.
       operationId: postTotpSetupVerify
       security: []
       requestBody:
@@ -3517,7 +3517,7 @@ paths:
         entry is created
         (`metadata.action: "sessions_revoked"`, `method: "account"`,
         `sessionIds` and `ssoSessionIds` the refresh tokens revoked and SSO
-        sessions ended) and an `auth.user.sessions-revoked` webhook event is
+        sessions ended) and a `tereo.auth.user.sessions-revoked` webhook event is
         emitted.
       operationId: deleteAccountSessions
       security:
@@ -3585,7 +3585,7 @@ paths:
         "sessions_revoked"`, `method: "account"`, `sessionIds` this session
         then every sibling family revoked with its browser, `ssoSessionIds`
         the SSO session ended).
-        An `auth.user.sessions-revoked` webhook event is emitted, listing the
+        A `tereo.auth.user.sessions-revoked` webhook event is emitted, listing the
         same.
       operationId: deleteAccountSession
       security:
@@ -3649,10 +3649,10 @@ paths:
         attempt is counted. An admin sets one with `PATCH /v1/admin/users/{id}`.
 
         The password changes in the transaction that ends the other sessions.
-        An audit log entry is created for this action, and an
-        `auth.user.password-changed` webhook event is emitted; when any session
-        ended, so are a `sessions_revoked` entry and an
-        `auth.user.sessions-revoked` event.
+        An audit log entry is created for this action, and a
+        `tereo.auth.user.password-changed` webhook event is emitted; when any session
+        ended, so are a `sessions_revoked` entry and a
+        `tereo.auth.user.sessions-revoked` event.
       operationId: postAccountPassword
       security:
         - BearerAuth: []
@@ -3787,7 +3787,7 @@ paths:
         most `PROFILE_PHOTO_MAX_SIZE_MB` (default 5 MB).
 
         An audit log entry is created for the stored object (and for the
-        deletion of a replaced one), and an `auth.user.updated` webhook event
+        deletion of a replaced one), and a `tereo.auth.user.updated` webhook event
         is emitted.
       operationId: postAccountPhoto
       security:
@@ -3905,8 +3905,8 @@ paths:
       description: |
         Deletes the user's profile photo. `404` when the user has none.
 
-        An audit log entry is created for the deleted object, and an
-        `auth.user.updated` webhook event is emitted.
+        An audit log entry is created for the deleted object, and a
+        `tereo.auth.user.updated` webhook event is emitted.
       operationId: deleteAccountPhoto
       security:
         - BearerAuth: []
@@ -4006,7 +4006,7 @@ paths:
           already used.
 
         Linking checks no email: the user is signed in and chose the account.
-        An audit log entry is created and an `auth.user.identity-linked` webhook
+        An audit log entry is created and a `tereo.auth.user.identity-linked` webhook
         event is emitted when the link completes.
       operationId: postAccountIdentities
       security:
@@ -4096,9 +4096,9 @@ paths:
         password change: every refresh token and SSO session but the caller's
         own. A session obtained through the identity must not outlive it.
 
-        An audit log entry is created and an `auth.user.identity-unlinked`
+        An audit log entry is created and a `tereo.auth.user.identity-unlinked`
         webhook event is emitted; when any session ended, so are a
-        `sessions_revoked` entry and an `auth.user.sessions-revoked` event.
+        `sessions_revoked` entry and a `tereo.auth.user.sessions-revoked` event.
       operationId: deleteAccountIdentity
       security:
         - BearerAuth: []
@@ -4184,10 +4184,10 @@ paths:
         the request's token belongs to, and the SSO session in its browser, are
         kept.
 
-        An audit log entry is created, and an `auth.user.totp-disabled` webhook
+        An audit log entry is created, and a `tereo.auth.user.totp-disabled` webhook
         event is emitted. When sessions were ended, a second entry
-        (`metadata.action` `sessions_revoked`) and an
-        `auth.user.sessions-revoked` event record them.
+        (`metadata.action` `sessions_revoked`) and a
+        `tereo.auth.user.sessions-revoked` event record them.
       operationId: deleteAccountTotp
       security:
         - BearerAuth: []
@@ -4385,14 +4385,14 @@ paths:
         codes (`totpRecoveryCodeCount` of them), shown only this once.
 
         Every other session of the user is revoked, in the transaction that
-        enables TOTP (recorded by a `sessions_revoked` audit entry and an
-        `auth.user.sessions-revoked` event), and the user's SSO sessions
+        enables TOTP (recorded by a `sessions_revoked` audit entry and a
+        `tereo.auth.user.sessions-revoked` event), and the user's SSO sessions
         end in every other browser, so silent login (`prompt=none`) and org
         switching stop working there until the user signs in again. The session
         the request's token belongs to, and the SSO session in its browser, are
         kept.
 
-        An audit log entry is created, and an `auth.user.totp-enabled` webhook
+        An audit log entry is created, and a `tereo.auth.user.totp-enabled` webhook
         event is emitted. Refused with 403 `totp_disabled` while the system 2FA
         policy is `disabled`, including for a setup started before the change,
         and with 403 `forbidden` for a token not issued to core's own UI.
@@ -4511,7 +4511,7 @@ paths:
         in again with `max_age=0` before retrying.
 
         An audit log entry is created for this action.
-        An `auth.user.recovery-codes-regenerated` webhook event is emitted.
+        A `tereo.auth.user.recovery-codes-regenerated` webhook event is emitted.
       operationId: postAccountTotpRecoveryCodes
       security:
         - BearerAuth: []
@@ -4688,7 +4688,7 @@ paths:
         - Contains special character
 
         An audit log entry is created for this action.
-        An `auth.user.created` webhook event is emitted.
+        A `tereo.auth.user.created` webhook event is emitted.
       operationId: postAdminUsers
       security:
         - BearerAuth:
@@ -4814,15 +4814,15 @@ paths:
 
         Setting `rateLimitPerSecond` alone is a valid update. When it changes, a
         separate audit entry (`metadata.rateLimitPerSecond` with `from` and `to`)
-        and an `auth.user.rate-limit-changed` event are recorded, and no
-        `auth.user.updated` event is sent for a body that holds only that field.
+        and a `tereo.auth.user.rate-limit-changed` event are recorded, and no
+        `tereo.auth.user.updated` event is sent for a body that holds only that field.
 
         An audit log entry is created for this action; it records the changed
         profile fields, and `passwordReset: true` in its metadata when a
         password was set — never the password or its hash.
-        An `auth.user.updated` webhook event is emitted. When sessions were
-        ended, a second entry (`metadata.action` `sessions_revoked`) and an
-        `auth.user.sessions-revoked` event record them.
+        A `tereo.auth.user.updated` webhook event is emitted. When sessions were
+        ended, a second entry (`metadata.action` `sessions_revoked`) and a
+        `tereo.auth.user.sessions-revoked` event record them.
       operationId: patchAdminUser
       security:
         - BearerAuth:
@@ -4999,7 +4999,7 @@ paths:
         `422 reports_limit_exceeded`; the check is never skipped.
 
         Setting the value it already has changes nothing: no audit entry and no event. A change records an
-        audit entry and emits an `auth.user.reports-to-changed` webhook event.
+        audit entry and emits a `tereo.auth.user.reports-to-changed` webhook event.
       operationId: setAdminUserReportsTo
       security:
         - BearerAuth:
@@ -5059,7 +5059,7 @@ paths:
       summary: Clear who a user reports to
       description: |
         Removes the user's reporting line; `204` also when none was set. Not subject to the authority guard
-        on `PUT`. A change records an audit entry and emits an `auth.user.reports-to-changed` event.
+        on `PUT`. A change records an audit entry and emits a `tereo.auth.user.reports-to-changed` event.
       operationId: clearAdminUserReportsTo
       security:
         - BearerAuth:
@@ -5170,7 +5170,7 @@ paths:
         meets the 2FA step-up.
 
         An audit log entry is created for this action.
-        An `auth.user.roles-changed` webhook event is emitted.
+        A `tereo.auth.user.roles-changed` webhook event is emitted.
       operationId: putAdminUserRoles
       security:
         - BearerAuth:
@@ -5316,7 +5316,7 @@ paths:
         otherwise).
 
         An audit log entry is created for this action.
-        An `auth.user.sessions-revoked` webhook event is emitted.
+        A `tereo.auth.user.sessions-revoked` webhook event is emitted.
       operationId: deleteAdminUserSession
       security:
         - BearerAuth:
@@ -5374,8 +5374,8 @@ paths:
         otherwise).
 
         When any session was revoked or SSO session ended, an audit log entry
-        is created and an
-        `auth.user.sessions-revoked` webhook event is emitted.
+        is created and a
+        `tereo.auth.user.sessions-revoked` webhook event is emitted.
       operationId: deleteAdminUserSessionsAll
       security:
         - BearerAuth:
@@ -5539,10 +5539,10 @@ paths:
         own identity keeps the session they act from): a session obtained
         through the identity must not outlive it.
 
-        An audit log entry is created (the admin as actor) and an
-        `auth.user.identity-unlinked` webhook event is emitted; when any
-        session ended, so are a `sessions_revoked` entry and an
-        `auth.user.sessions-revoked` event.
+        An audit log entry is created (the admin as actor) and a
+        `tereo.auth.user.identity-unlinked` webhook event is emitted; when any
+        session ended, so are a `sessions_revoked` entry and a
+        `tereo.auth.user.sessions-revoked` event.
       operationId: deleteAdminUserIdentity
       security:
         - BearerAuth:
@@ -5609,8 +5609,8 @@ paths:
         409 `sso_required` (the user's email domain is SSO-only for another
         provider, whose sign-in is then the only way in).
 
-        An audit log entry is created (`entityType` `IdentityInvite`) and an
-        `auth.user.identity-invite-created` webhook event is emitted.
+        An audit log entry is created (`entityType` `IdentityInvite`) and a
+        `tereo.auth.user.identity-invite-created` webhook event is emitted.
       operationId: postAdminUserIdentityInvites
       security:
         - BearerAuth:
@@ -5662,8 +5662,8 @@ paths:
       summary: Withdraw an invite
       description: |
         Removes the user's unclaimed invite for the provider. `404` when there is
-        none. An audit log entry is created and an
-        `auth.user.identity-invite-withdrawn` webhook event is emitted.
+        none. An audit log entry is created and a
+        `tereo.auth.user.identity-invite-withdrawn` webhook event is emitted.
       operationId: deleteAdminUserIdentityInvite
       security:
         - BearerAuth:
@@ -5727,7 +5727,7 @@ paths:
         account to the person alone, reset their credentials before granting
         more.
 
-        An audit log entry is created and `auth.guest.promoted` is emitted.
+        An audit log entry is created and `tereo.auth.guest.promoted` is emitted.
       operationId: promoteAdminUser
       security:
         - BearerAuth:
@@ -5811,13 +5811,13 @@ paths:
         whose client belongs to it) unless they hold `tereo.organizations.write`:
         `403 organization_not_permitted`. The organization must be active
         (`400 organization_inactive`). An audit log
-        entry is created. `auth.guest.invited` (new) or
-        `auth.guest.extended` (old and new `expiresAt`, roles added) is emitted
+        entry is created. `tereo.auth.guest.invited` (new) or
+        `tereo.auth.guest.extended` (old and new `expiresAt`, roles added) is emitted
         under the guest's organization, and
-        `auth.user.password-setup-link-issued` when a link is issued. The user,
+        `tereo.auth.user.password-setup-link-issued` when a link is issued. The user,
         membership and roles are also audited and emitted as their own endpoints
-        do: `auth.user.created` for a new guest, `auth.organization.member-added`
-        when a membership is added, and `auth.organization.member-roles-changed`
+        do: `tereo.auth.user.created` for a new guest, `tereo.auth.organization.member-added`
+        when a membership is added, and `tereo.auth.organization.member-roles-changed`
         when roles are added.
       operationId: inviteGuest
       security:
@@ -6023,7 +6023,7 @@ paths:
 
         An audit log entry is created, with `metadata.action`
         `guest_extended`, `guest_shortened` or `guest_access_ended`, and
-        `auth.guest.extended` is emitted under the guest's organization with
+        `tereo.auth.guest.extended` is emitted under the guest's organization with
         `change` saying which.
       operationId: patchAdminGuest
       security:
@@ -6088,7 +6088,7 @@ paths:
         without `tereo.users.write`, `403 forbidden` naming those lacking). A guest
         with no password keeps needing only `tereo.users.guests.write`.
 
-        An audit log entry is created and `auth.user.password-setup-link-issued`
+        An audit log entry is created and `tereo.auth.user.password-setup-link-issued`
         is emitted.
       operationId: issueGuestPasswordSetupLink
       security:
@@ -6163,7 +6163,7 @@ paths:
         Redeeming the link (`POST /v1/password-setup`) sets the password, marks
         the address verified, clears pending forced-password-change grants and
         ends the user's other sessions. An audit entry is written and
-        `auth.user.password-reset-requested` is emitted when a link is issued.
+        `tereo.auth.user.password-reset-requested` is emitted when a link is issued.
       operationId: requestPasswordReset
       security: []
       requestBody:
@@ -6276,7 +6276,7 @@ paths:
         Marks the address verified and consumes the token (of two concurrent
         requests with one token, one succeeds). Ends no session. Public, with
         the same uniform `404` and per-IP limit as inspect. An audit entry is
-        written and `auth.user.email-verified` is emitted (`via: link`).
+        written and `tereo.auth.user.email-verified` is emitted (`via: link`).
       operationId: verifyEmail
       security: []
       requestBody:
@@ -6460,7 +6460,7 @@ paths:
         The same route redeems a reset link (`POST /v1/password-reset`), which
         also reaches human users, not only guests. Both link kinds are refused
         (the uniform `404`) once the user's email domain is SSO-only. An audit
-        log entry is created and `auth.user.password-set` is emitted, with
+        log entry is created and `tereo.auth.user.password-set` is emitted, with
         `via` set to `setup` or `reset` (never carrying the password). The UI then offers a sign-in at `/`.
       operationId: setPasswordFromLink
       security: []
@@ -6515,9 +6515,9 @@ paths:
         (`403`) are refused, as on `PATCH /v1/admin/users/{id}`.
 
         An audit log entry is created (the admin as actor, `metadata.action`
-        `totp_reset`), and an `auth.user.totp-reset` webhook event is emitted.
+        `totp_reset`), and a `tereo.auth.user.totp-reset` webhook event is emitted.
         When sessions were ended, a second entry (`metadata.action`
-        `sessions_revoked`) and an `auth.user.sessions-revoked` event record
+        `sessions_revoked`) and a `tereo.auth.user.sessions-revoked` event record
         them.
       operationId: postAdminUserTotpReset
       security:
@@ -6632,7 +6632,7 @@ paths:
           a public client has none
 
         An audit log entry is created for this action.
-        An `auth.client.created` webhook event is emitted.
+        A `tereo.auth.client.created` webhook event is emitted.
       operationId: postAdminClients
       security:
         - BearerAuth:
@@ -6749,7 +6749,7 @@ paths:
         `BearerAuth`).
 
         An audit log entry is created for this action.
-        An `auth.client.updated` webhook event is emitted.
+        A `tereo.auth.client.updated` webhook event is emitted.
       operationId: patchAdminClient
       security:
         - BearerAuth:
@@ -6811,10 +6811,10 @@ paths:
         revoked, and its service-account user, if any, is deactivated (never
         deleted). Its branding profile is deleted and its branding grants
         revoked, each audited and emitted as through the branding API
-        (`auth.branding.deleted`, `auth.branding.grant-revoked`).
+        (`tereo.auth.branding.deleted`, `tereo.auth.branding.grant-revoked`).
 
         An audit log entry is created for this action.
-        An `auth.client.deleted` webhook event is emitted.
+        A `tereo.auth.client.deleted` webhook event is emitted.
       operationId: deleteAdminClient
       security:
         - BearerAuth:
@@ -6864,7 +6864,7 @@ paths:
         (`400 invalid_request`).
 
         An audit log entry is created for this action.
-        An `auth.client.secret-regenerated` webhook event is emitted.
+        A `tereo.auth.client.secret-regenerated` webhook event is emitted.
       operationId: postAdminClientRegenerateSecret
       security:
         - BearerAuth:
@@ -7024,7 +7024,7 @@ paths:
         refusal of a caller without `tereo.groups.write` is the same `403`, naming `tereo.groups.write`.
 
         An audit log entry is created for this action.
-        An `auth.group.created` webhook event is emitted, and with `roleIds` an `auth.group.roles-changed`.
+        A `tereo.auth.group.created` webhook event is emitted, and with `roleIds` a `tereo.auth.group.roles-changed`.
       operationId: postAdminGroups
       security:
         - BearerAuth:
@@ -7130,7 +7130,7 @@ paths:
         gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
         An audit log entry is created for this action (none when nothing changes).
-        An `auth.group.updated` webhook event is emitted.
+        A `tereo.auth.group.updated` webhook event is emitted.
       operationId: patchAdminGroup
       security:
         - BearerAuth:
@@ -7196,7 +7196,7 @@ paths:
         gets `403`, and only `tereo.groups.archive` or `tereo.organizations.write` passes.
 
         An audit log entry is created for this action.
-        An `auth.group.archived` webhook event is emitted.
+        A `tereo.auth.group.archived` webhook event is emitted.
       operationId: postAdminGroupArchive
       security:
         - BearerAuth:
@@ -7257,7 +7257,7 @@ paths:
         gets `403`, and only `tereo.groups.archive` or `tereo.organizations.write` passes.
 
         An audit log entry is created for this action.
-        An `auth.group.restored` webhook event is emitted.
+        A `tereo.auth.group.restored` webhook event is emitted.
       operationId: postAdminGroupRestore
       security:
         - BearerAuth:
@@ -7388,7 +7388,7 @@ paths:
         gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
         An audit log entry is created for this action when anyone is added.
-        `auth.group.members-added` webhook events are emitted, up to 1,000 user ids each.
+        `tereo.auth.group.members-added` webhook events are emitted, up to 1,000 user ids each.
       operationId: postAdminGroupMembers
       security:
         - BearerAuth:
@@ -7453,7 +7453,7 @@ paths:
         gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
         An audit log entry is created for this action.
-        An `auth.group.members-removed` webhook event is emitted.
+        A `tereo.auth.group.members-removed` webhook event is emitted.
       operationId: deleteAdminGroupMember
       security:
         - BearerAuth:
@@ -7497,7 +7497,7 @@ paths:
         routes). A global group needs `tereo.groups.write`.
 
         An audit log entry is created for this action (`metadata.action` `scim_unlinked`).
-        An `auth.group.updated` webhook event is emitted.
+        A `tereo.auth.group.updated` webhook event is emitted.
       operationId: deleteAdminGroupScim
       security:
         - BearerAuth:
@@ -7654,7 +7654,7 @@ paths:
         gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
         An audit log entry is created for this action when the roles change.
-        An `auth.group.roles-changed` webhook event is emitted.
+        A `tereo.auth.group.roles-changed` webhook event is emitted.
       operationId: putAdminGroupRoles
       security:
         - BearerAuth:
@@ -7774,7 +7774,7 @@ paths:
         included (`409 name_taken`). System roles have their own names and never collide.
 
         An audit log entry is created for this action.
-        An `auth.role.created` webhook event is emitted.
+        A `tereo.auth.role.created` webhook event is emitted.
       operationId: postAdminRoles
       security:
         - BearerAuth:
@@ -7890,8 +7890,8 @@ paths:
         guests holding it. A provisioned role is `409 managed_by_provisioning`.
 
         An audit log entry is created for this action.
-        An `auth.role.updated` webhook event is emitted, and
-        `auth.role.guest-assignable-changed` when `guestAssignable` changes.
+        A `tereo.auth.role.updated` webhook event is emitted, and
+        `tereo.auth.role.guest-assignable-changed` when `guestAssignable` changes.
       operationId: patchAdminRole
       security:
         - BearerAuth:
@@ -7970,9 +7970,9 @@ paths:
         it would leave no active administrator (`409 conflict`).
 
         An audit log entry is created for this action.
-        An `auth.role.deleted` webhook event is emitted. Each group that held
+        A `tereo.auth.role.deleted` webhook event is emitted. Each group that held
         the role, archived or not, gets a `roles_changed` audit entry
-        (`reason: role_deleted`) and an `auth.group.roles-changed` event, as
+        (`reason: role_deleted`) and a `tereo.auth.group.roles-changed` event, as
         if the role had been taken from it.
       operationId: deleteAdminRole
       security:
@@ -8020,8 +8020,8 @@ paths:
         (`409 name_taken`). The caller must hold every permission copied
         through a global role (`admin` holds all), otherwise `403` naming the ones they lack.
 
-        An audit log entry is created for this action, and an
-        `auth.role.created` webhook event is emitted with `duplicatedFrom`
+        An audit log entry is created for this action, and a
+        `tereo.auth.role.created` webhook event is emitted with `duplicatedFrom`
         set to the source role's id.
       operationId: duplicateAdminRole
       security:
@@ -8101,7 +8101,7 @@ paths:
         already be deactivated, and deactivation is what revoked them.
 
         An audit log entry is created for this action.
-        An `auth.role.archived` webhook event is emitted.
+        A `tereo.auth.role.archived` webhook event is emitted.
       operationId: archiveAdminRole
       security:
         - BearerAuth:
@@ -8165,7 +8165,7 @@ paths:
         `PATCH /v1/admin/roles/{id}`.
 
         An audit log entry is created for this action.
-        An `auth.role.restored` webhook event is emitted.
+        A `tereo.auth.role.restored` webhook event is emitted.
       operationId: restoreAdminRole
       security:
         - BearerAuth:
@@ -8234,7 +8234,7 @@ paths:
         request.
 
         An audit log entry is created for this action.
-        An `auth.role.permissions-changed` webhook event is emitted.
+        A `tereo.auth.role.permissions-changed` webhook event is emitted.
       operationId: putAdminRolePermissions
       security:
         - BearerAuth:
@@ -8374,7 +8374,7 @@ paths:
         sessions lose what the assignment granted at once; none is revoked.
 
         An audit log entry is created for this action.
-        An `auth.role.user-removed` webhook event is emitted.
+        A `tereo.auth.role.user-removed` webhook event is emitted.
       operationId: deleteAdminRoleUser
       security:
         - BearerAuth:
@@ -8506,7 +8506,7 @@ paths:
         `409 code_taken`.
 
         An audit log entry is created for this action.
-        An `auth.organization.created` webhook event is emitted.
+        A `tereo.auth.organization.created` webhook event is emitted.
       operationId: postAdminOrganizations
       security:
         - BearerAuth:
@@ -8652,7 +8652,7 @@ paths:
         **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `owner` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
         An audit log entry is created for this action.
-        An `auth.organization.updated` webhook event is emitted.
+        A `tereo.auth.organization.updated` webhook event is emitted.
       operationId: patchAdminOrganization
       security:
         - BearerAuth:
@@ -8735,7 +8735,7 @@ paths:
         **Authorization:** Requires the platform-level permission `tereo.organizations.archive`. Org membership roles do not grant access to this operation.
 
         An audit log entry is created for this action.
-        An `auth.organization.archived` webhook event is emitted.
+        A `tereo.auth.organization.archived` webhook event is emitted.
       operationId: archiveAdminOrganization
       security:
         - BearerAuth:
@@ -8803,12 +8803,12 @@ paths:
         archived belongs to none, so may join another meanwhile. Restoring
         removes such guests from this organization, with their roles and bucket
         grants in it, each audited and emitted as
-        `auth.organization.member-removed`.
+        `tereo.auth.organization.member-removed`.
 
         **Authorization:** Requires the platform-level permission `tereo.organizations.archive`. Org membership roles do not grant access to this operation.
 
         An audit log entry is created for this action.
-        An `auth.organization.restored` webhook event is emitted.
+        A `tereo.auth.organization.restored` webhook event is emitted.
       operationId: restoreAdminOrganization
       security:
         - BearerAuth:
@@ -8910,7 +8910,7 @@ paths:
         `409` rather than `403`. A caller who is neither gets `403`.
 
         An audit log entry is created for this action.
-        An `auth.organization.member-added` webhook event is emitted.
+        A `tereo.auth.organization.member-added` webhook event is emitted.
 
         **Authorization:** The platform-level permission `tereo.organizations.write`. No organization member role is enough: the organization's owners and admins get `403`, though they keep managing member tiers and roles and removing members.
       operationId: postAdminOrganizationMember
@@ -8993,7 +8993,7 @@ paths:
         than `403`. A caller who is neither gets `403`.
 
         An audit log entry is created for this action.
-        An `auth.organization.member-updated` webhook event is emitted.
+        A `tereo.auth.organization.member-updated` webhook event is emitted.
 
         **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
       operationId: patchAdminOrganizationMember
@@ -9079,7 +9079,7 @@ paths:
         created there keep serving unless `revokeShares=true`, which revokes
         those still live in the same transaction, each audited
         (`reason: "organization_member_removed"`) and emitted as
-        `file-service.share.revoked`.
+        `tereo.files.share.revoked`.
 
         On an archived organization every mutation answers
         `409 resource_archived` once the caller passes the member-tier check
@@ -9088,7 +9088,7 @@ paths:
         than `403`. A caller who is neither gets `403`.
 
         An audit log entry is created for this action.
-        An `auth.organization.member-removed` webhook event is emitted.
+        A `tereo.auth.organization.member-removed` webhook event is emitted.
 
         **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
       operationId: deleteAdminOrganizationMember
@@ -9251,7 +9251,7 @@ paths:
         2FA step-up.
 
         An audit log entry is created for this action.
-        An `auth.organization.member-roles-changed` webhook event is emitted.
+        A `tereo.auth.organization.member-roles-changed` webhook event is emitted.
 
         **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
       operationId: putAdminOrganizationMemberRoles
@@ -9456,7 +9456,7 @@ paths:
         a global role may set it (403 otherwise).
 
         An audit log entry is created for this action.
-        An `auth.identity-provider.created` webhook event is emitted.
+        A `tereo.auth.identity-provider.created` webhook event is emitted.
       operationId: createAdminIdentityProvider
       security:
         - BearerAuth:
@@ -9556,7 +9556,7 @@ paths:
         client would. Other errors are those of create.
 
         An audit log entry is created for this action.
-        An `auth.identity-provider.updated` webhook event is emitted.
+        A `tereo.auth.identity-provider.updated` webhook event is emitted.
       operationId: updateAdminIdentityProvider
       security:
         - BearerAuth:
@@ -9603,7 +9603,7 @@ paths:
         needs `admin` through a global role (403 otherwise), as enabling SCIM does.
 
         An audit log entry is created for this action.
-        An `auth.identity-provider.activated` webhook event is emitted.
+        A `tereo.auth.identity-provider.activated` webhook event is emitted.
       operationId: activateAdminIdentityProvider
       security:
         - BearerAuth:
@@ -9639,7 +9639,7 @@ paths:
         way. Identities already linked stay. Shortly after, in the background,
         it ends the federated sessions (those signed in to through an identity
         provider) of every user holding an identity at this provider, audited
-        and emitted as `auth.user.sessions-revoked`; their password sessions are
+        and emitted as `tereo.auth.user.sessions-revoked`; their password sessions are
         kept. A session does not record which provider it came from, so a user
         with identities at two providers loses the federated sessions from both.
         Refused with 409 `sso_only_domain` while
@@ -9650,7 +9650,7 @@ paths:
         provider. Other users whose only way in is this provider are not counted.
 
         An audit log entry is created for this action.
-        An `auth.identity-provider.deactivated` webhook event is emitted.
+        A `tereo.auth.identity-provider.deactivated` webhook event is emitted.
       operationId: deactivateAdminIdentityProvider
       security:
         - BearerAuth:
@@ -9785,7 +9785,7 @@ paths:
         manages any user, a deleted SCIM resource included: unlink them first with
         `DELETE /v1/admin/users/{id}/scim`. The exclusions of users unlinked from it are
         deleted with it. Its pushed groups become local groups (members, roles and archive
-        state kept), each with an `auth.group.updated` event.
+        state kept), each with a `tereo.auth.group.updated` event.
 
         An audit log entry is created for this action.
       operationId: deleteAdminScimConnection
@@ -9902,7 +9902,7 @@ paths:
         until an admin calls `PUT /v1/admin/users/{id}/scim/release`. The admin user
         response then shows `scimExcluded`. 404 when the user is not managed by SCIM or
         is already unlinked. The user also leaves every group the connection pushed, archived
-        ones included, with the usual `members_removed` audit entry and `auth.group.members-removed`
+        ones included, with the usual `members_removed` audit entry and `tereo.auth.group.members-removed`
         event for each.
 
         An audit log entry is created for this action (`metadata.action` `scim_unlinked`).
@@ -10016,7 +10016,7 @@ paths:
         sign-in at an SSO-only domain is force-linked to the provider. Creating
         a domain SSO-only ends, shortly after and in the background, every
         session of its users who hold an identity at another provider (audited
-        and emitted as `auth.user.sessions-revoked`). On a provider with a SCIM
+        and emitted as `tereo.auth.user.sessions-revoked`). On a provider with a SCIM
         connection (active or not), adding a domain needs `admin` through a global
         role (403 otherwise): the connection adopts and signs in users of the
         provider's domains.
@@ -10028,8 +10028,8 @@ paths:
         caller lacks (as when assigning roles to a user). 404 when the organization
         does not exist or is archived.
 
-        An audit log entry is created for this action. An
-        `auth.identity-provider.domain-created` webhook event is emitted.
+        An audit log entry is created for this action. A
+        `tereo.auth.identity-provider.domain-created` webhook event is emitted.
       operationId: createAdminIdentityProviderDomain
       security:
         - BearerAuth:
@@ -10119,8 +10119,8 @@ paths:
         ends the sessions of its users who hold an identity at another
         provider, as on create.
 
-        An audit log entry is created for this action. An
-        `auth.identity-provider.domain-updated` webhook event is emitted.
+        An audit log entry is created for this action. A
+        `tereo.auth.identity-provider.domain-updated` webhook event is emitted.
       operationId: updateAdminIdentityProviderDomain
       security:
         - BearerAuth:
@@ -10163,8 +10163,8 @@ paths:
         Releases the domain and its default roles. Users already created through it
         keep their accounts and identities. Deleting an SSO-only domain reopens its
         users to passwords, so it needs `admin` through a global role (403
-        otherwise). An audit log entry is created for this action. An
-        `auth.identity-provider.domain-deleted` webhook event is emitted.
+        otherwise). An audit log entry is created for this action. A
+        `tereo.auth.identity-provider.domain-deleted` webhook event is emitted.
       operationId: deleteAdminIdentityProviderDomain
       security:
         - BearerAuth:
@@ -10266,7 +10266,7 @@ paths:
         `400 unknown_organization` when the organization does not exist.
 
         An audit log entry is created for this action.
-        A `core.integration.created` webhook event is emitted.
+        A `tereo.integration.created` webhook event is emitted.
       operationId: createAdminIntegration
       security:
         - BearerAuth:
@@ -10359,12 +10359,12 @@ paths:
 
         `rateLimitPerSecond` sets the rate limit of the integration's
         service-account user (`null` clears it); a change is audited against
-        that user and emits `auth.user.rate-limit-changed`, and sent alone it
-        emits no `core.integration.updated`.
+        that user and emits `tereo.auth.user.rate-limit-changed`, and sent alone it
+        emits no `tereo.integration.updated`.
 
         An audit log entry is created for this action. A
-        `core.integration.deactivated` webhook event is emitted on deactivation,
-        `core.integration.updated` otherwise.
+        `tereo.integration.deactivated` webhook event is emitted on deactivation,
+        `tereo.integration.updated` otherwise.
       operationId: updateAdminIntegration
       security:
         - BearerAuth:
@@ -10423,7 +10423,7 @@ paths:
         acts as the account.
 
         An audit log entry is created for this action.
-        A `core.integration.secret-regenerated` webhook event is emitted.
+        A `tereo.integration.secret-regenerated` webhook event is emitted.
       operationId: regenerateAdminIntegrationSecret
       security:
         - BearerAuth:
@@ -10475,7 +10475,7 @@ paths:
         acts as the account.
 
         An audit log entry is created for this action.
-        A `core.integration.previous-secret-revoked` webhook event is emitted.
+        A `tereo.integration.previous-secret-revoked` webhook event is emitted.
       operationId: revokeAdminIntegrationPreviousSecret
       security:
         - BearerAuth:
@@ -10527,7 +10527,7 @@ paths:
         revoked when the roles change, so its next token carries the new
         permissions.
 
-        An audit log entry is created and a `core.integration.updated` webhook
+        An audit log entry is created and a `tereo.integration.updated` webhook
         event is emitted when the roles change.
       operationId: setAdminIntegrationRoles
       security:
@@ -10586,7 +10586,7 @@ paths:
         needs `tereo.services.access.write` too (`403` otherwise), as for a client's
         audience.
 
-        An audit log entry is created and a `core.integration.updated` webhook
+        An audit log entry is created and a `tereo.integration.updated` webhook
         event is emitted when the audience changes.
       operationId: setAdminIntegrationAudiences
       security:
@@ -10711,7 +10711,7 @@ paths:
         `POST /v1/admin/branding/assets`, or `null`. Answers the profile as `GET` does. A provisioned profile is read-only here: `409 managed_by_provisioning`, with `provisionedFrom`, for everyone (`tereo.branding.admin` included).
 
         Stored images the profile no longer references expire after 24 hours unless another profile references
-        them. An audit log entry (with the slots changed) is created and `auth.branding.updated` is emitted.
+        them. An audit log entry (with the slots changed) is created and `tereo.auth.branding.updated` is emitted.
 
         Needs `tereo.branding.admin`.
       operationId: putDefaultBranding
@@ -10755,7 +10755,7 @@ paths:
       description: |
         Needs `tereo.branding.admin`. Removes the default, so clients without their own values show stock Tereo.
         `404` when there is none. A provisioned profile is `409 managed_by_provisioning`. An audit log entry is
-        created and `auth.branding.deleted` is emitted.
+        created and `tereo.auth.branding.deleted` is emitted.
       operationId: deleteDefaultBranding
       security:
         - BearerAuth:
@@ -10834,7 +10834,7 @@ paths:
         `POST /v1/admin/branding/assets`, or `null`. Answers the profile as `GET` does. A provisioned profile is read-only here: `409 managed_by_provisioning`, with `provisionedFrom`, for everyone (`tereo.branding.admin` included).
 
         Stored images the profile no longer references expire after 24 hours unless another profile references
-        them. An audit log entry (with the slots changed) is created and `auth.branding.updated` is emitted.
+        them. An audit log entry (with the slots changed) is created and `tereo.auth.branding.updated` is emitted.
 
 
         Needs `tereo.branding.write` and, on the client, ownership, an active grant or `tereo.branding.admin`; `tereo-ui`'s
@@ -10883,7 +10883,7 @@ paths:
       description: |
         Needs `tereo.branding.write` and the same standing on the client as `PUT`. The client then inherits the
         default. `404` when the client or its profile does not exist. A provisioned profile is
-        `409 managed_by_provisioning`. An audit log entry is created and `auth.branding.deleted` is emitted.
+        `409 managed_by_provisioning`. An audit log entry is created and `tereo.auth.branding.deleted` is emitted.
       operationId: deleteClientBranding
       security:
         - BearerAuth:
@@ -10953,7 +10953,7 @@ paths:
         Needs `tereo.branding.write`, and the caller must own the client or hold `tereo.branding.admin`. `tereo-ui` takes no
         grants (`403`). The grantee needs `tereo.branding.write` themselves to use it. A deactivated user is
         `400 user_inactive`; an unknown user `404`; a user who already holds an active grant `409 conflict`.
-        An audit log entry is created and `auth.branding.grant-added` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
+        An audit log entry is created and `tereo.auth.branding.grant-added` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
       operationId: addBrandingGrant
       security:
         - BearerAuth:
@@ -11001,7 +11001,7 @@ paths:
       description: |
         Needs `tereo.branding.write`, and the caller must own the client or hold `tereo.branding.admin`. Ends the grant
         (recording who and when). `404` when the user holds no active grant. An audit log entry is created and
-        `auth.branding.grant-revoked` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
+        `tereo.auth.branding.grant-revoked` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
       operationId: revokeBrandingGrant
       security:
         - BearerAuth:
@@ -11164,7 +11164,7 @@ paths:
         name has no letters to derive one from.
 
         An audit log entry is created for this action.
-        A `core.service.created` webhook event is emitted.
+        A `tereo.service.created` webhook event is emitted.
       operationId: createAdminService
       security:
         - BearerAuth:
@@ -11321,11 +11321,11 @@ paths:
 
         `rateLimitPerSecond` sets the rate limit of the service's service
         account (`null` clears it); a change is audited against that user and
-        emits `auth.user.rate-limit-changed`, and sent alone it emits no
-        `core.service.updated`.
+        emits `tereo.auth.user.rate-limit-changed`, and sent alone it emits no
+        `tereo.service.updated`.
 
         An audit log entry is created for this action.
-        A `core.service.updated` webhook event is emitted.
+        A `tereo.service.updated` webhook event is emitted.
       operationId: updateAdminService
       security:
         - BearerAuth:
@@ -11387,7 +11387,7 @@ paths:
         as the account.
 
         An audit log entry is created for this action.
-        A `core.service.secret-regenerated` webhook event is emitted.
+        A `tereo.service.secret-regenerated` webhook event is emitted.
       operationId: regenerateAdminServiceSecret
       security:
         - BearerAuth:
@@ -11439,7 +11439,7 @@ paths:
         as the account.
 
         An audit log entry is created for this action.
-        A `core.service.previous-secret-revoked` webhook event is emitted.
+        A `tereo.service.previous-secret-revoked` webhook event is emitted.
       operationId: revokeAdminServicePreviousSecret
       security:
         - BearerAuth:
@@ -11498,7 +11498,7 @@ paths:
         not recorded: they change only with core.
 
         When anything changed, an audit log entry is created and a
-        `core.service.access-approved` webhook event is emitted.
+        `tereo.service.access-approved` webhook event is emitted.
       operationId: approveAdminServiceAccess
       security:
         - BearerAuth:
@@ -11558,7 +11558,7 @@ paths:
         cannot be changed (`403`).
 
         When anything changed, an audit log entry is created and a
-        `core.service.access-revoked` webhook event is emitted.
+        `tereo.service.access-revoked` webhook event is emitted.
       operationId: revokeAdminServiceAccess
       security:
         - BearerAuth:
@@ -11650,7 +11650,7 @@ paths:
         2FA step-up.
 
         An audit log entry is created for this action.
-        An `auth.settings.updated` webhook event is emitted.
+        A `tereo.auth.settings.updated` webhook event is emitted.
       operationId: patchAdminSettings
       security:
         - BearerAuth:
@@ -11747,7 +11747,7 @@ paths:
 
         An audit log entry is created for this action (entity type
         `SigningKey`, the new `kid`).
-        A `core.signing-key.rotated` webhook event is emitted.
+        A `tereo.signing-key.rotated` webhook event is emitted.
       operationId: rotateAdminSigningKey
       security:
         - BearerAuth:
@@ -11870,8 +11870,8 @@ paths:
         grants it again.
 
         Audit log entries are created for the bucket and for the grant and, for
-        a bucket in an organization, `file-service.bucket.created` and
-        `file-service.permission.granted` webhook events are emitted.
+        a bucket in an organization, `tereo.files.bucket.created` and
+        `tereo.files.permission.granted` webhook events are emitted.
       operationId: createBucket
       security:
         - BearerAuth:
@@ -11980,7 +11980,7 @@ paths:
         `400 versioning_disable_blocked`.
 
         When something changed, an audit log entry is created and, for a
-        bucket in an organization, a `file-service.bucket.updated` webhook event
+        bucket in an organization, a `tereo.files.bucket.updated` webhook event
         is emitted; a call that changes nothing writes neither.
       operationId: updateBucket
       security:
@@ -12042,7 +12042,7 @@ paths:
         **Warning:** This operation will delete all objects in the bucket. This action cannot be undone.
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.bucket.deleted` webhook event is emitted.
+        `tereo.files.bucket.deleted` webhook event is emitted.
       operationId: deleteBucket
       security:
         - BearerAuth:
@@ -12086,8 +12086,8 @@ paths:
         public bucket. Every field is a boolean. Being the bucket's creator or owner adds nothing: their access is
         their grant, and is gone once revoked. `canWrite` is
         `false` for everyone, admins included, on a retired bucket, which is
-        read-only. On a bucket core declares for itself (`auth-service-user-photos`,
-        `auth-service-branding`) `canWrite` and `canDelete` are both `false` for
+        read-only. On a bucket core declares for itself (`tereo-user-photos`,
+        `tereo-branding`) `canWrite` and `canDelete` are both `false` for
         everyone: core alone writes it. `coreManaged` says so,
         `canRevokeShares` keeps the delete access revoking another's share takes,
         and `canPurgeVersions` stays `true` for an admin, who may purge its
@@ -12206,7 +12206,7 @@ paths:
         **Required permissions:**
         - System: `tereo.files.buckets.write` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
-        An audit log entry is written, and a `file-service.lifecycle.policy.updated`
+        An audit log entry is written, and a `tereo.files.lifecycle.policy.updated`
         webhook event is emitted for a bucket that belongs to an organization.
       operationId: upsertLifecyclePolicy
       security:
@@ -12265,7 +12265,7 @@ paths:
         - System: `tereo.files.buckets.delete` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
         When a policy was removed, an audit log entry is written and a
-        `file-service.lifecycle.policy.deleted` webhook event is emitted for a
+        `tereo.files.lifecycle.policy.deleted` webhook event is emitted for a
         bucket that belongs to an organization; deleting a missing policy
         records neither.
       operationId: deleteLifecyclePolicy
@@ -12319,7 +12319,7 @@ paths:
         - A declared bucket's owner is its service's account: `409 bucket_declared`
 
         When the owner changes, an audit log entry is created (`changes.ownerId`)
-        and, for a bucket in an organization, a `file-service.bucket.owner-changed`
+        and, for a bucket in an organization, a `tereo.files.bucket.owner-changed`
         webhook event is emitted.
       operationId: transferBucketOwnership
       security:
@@ -12544,7 +12544,7 @@ paths:
 
         Objects are deleted in batches of up to 100, each in its own
         transaction with its audit entry (`objects_bulk`, listing the batch's
-        objects) and its `file-service.objects.bulk-deleted` webhook event, so
+        objects) and its `tereo.files.objects.bulk-deleted` webhook event, so
         every delete that commits is audited and reported even if the request
         stops part-way. Per-object webhooks are deliberately **not** emitted —
         they would flood subscribers on large folder deletes.
@@ -12638,7 +12638,7 @@ paths:
 
         Versions are purged in batches of up to 100, each in its own
         transaction with its audit entry (`object_versions_purge`, listing the
-        batch's version ids) and its `file-service.objects.versions.purged`
+        batch's version ids) and its `tereo.files.objects.versions.purged`
         webhook event — per-version webhooks would flood subscribers on
         buckets with deep history.
 
@@ -12830,8 +12830,8 @@ paths:
         - **200 OK** — returned when an existing object is replaced
 
         An audit log entry is created. For a bucket in an organization a
-        `file-service.object.created` / `file-service.object.updated` webhook
-        event is emitted (`via: direct`), plus `file-service.object.version.created`
+        `tereo.files.object.created` / `tereo.files.object.updated` webhook
+        event is emitted (`via: direct`), plus `tereo.files.object.version.created`
         in a versioning-enabled bucket.
       operationId: uploadObject
       security:
@@ -13326,8 +13326,8 @@ paths:
         A metadata change on an object whose current version is a delete
         marker returns 400 (`no_current_version` / `cannot_branch_delete_marker`).
         An audit log entry is written and, for a bucket in an organization, a
-        `file-service.object.updated` webhook is emitted (plus
-        `file-service.object.version.created` with `via: metadata` when a
+        `tereo.files.object.updated` webhook is emitted (plus
+        `tereo.files.object.version.created` with `via: metadata` when a
         version was branched).
       operationId: patchObject
       security:
@@ -13387,7 +13387,7 @@ paths:
         - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
         An audit log entry is written and, for a bucket in an organization, a
-        `file-service.object.deleted` webhook is emitted.
+        `tereo.files.object.deleted` webhook is emitted.
       operationId: deleteObjectById
       security:
         - BearerAuth:
@@ -13625,7 +13625,7 @@ paths:
         - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.object.version.deleted` webhook event is emitted.
+        `tereo.files.object.version.deleted` webhook event is emitted.
       operationId: deleteObjectVersionById
       security:
         - BearerAuth:
@@ -13792,7 +13792,7 @@ paths:
         - System: `tereo.files.objects.write` AND bucket-level `canWrite`
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.object.version.restored` webhook event is emitted.
+        `tereo.files.object.version.restored` webhook event is emitted.
       operationId: restoreObjectVersionById
       security:
         - BearerAuth:
@@ -13878,7 +13878,7 @@ paths:
         same headers on complete, which decides.
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.multipart.initiated` webhook event is emitted.
+        `tereo.files.multipart.initiated` webhook event is emitted.
       operationId: initiateMultipart
       security:
         - BearerAuth:
@@ -14016,7 +14016,7 @@ paths:
         bucket core declares for itself it is `409 bucket_managed_by_core`.
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.multipart.aborted` webhook event is emitted with
+        `tereo.files.multipart.aborted` webhook event is emitted with
         `reason: aborted`.
       operationId: abortMultipart
       security:
@@ -14173,10 +14173,10 @@ paths:
         preconditions.
 
         An audit log entry is created. For a bucket in an organization a
-        `file-service.multipart.completed` webhook event is emitted, plus
-        `file-service.object.created` / `file-service.object.updated`
+        `tereo.files.multipart.completed` webhook event is emitted, plus
+        `tereo.files.object.created` / `tereo.files.object.updated`
         (`via: multipart`) and, in a versioning-enabled bucket,
-        `file-service.object.version.created`.
+        `tereo.files.object.version.created`.
       operationId: completeMultipart
       security:
         - BearerAuth:
@@ -14472,7 +14472,7 @@ paths:
         - The response is the grant as the list returns it, with the grantee and the granter named (`user`, `granter`, and their emails and names flat).
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.permission.granted` webhook event is emitted.
+        `tereo.files.permission.granted` webhook event is emitted.
       operationId: grantBucketPermission
       security:
         - BearerAuth:
@@ -14537,9 +14537,9 @@ paths:
           which revokes those still live in the same transaction
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.permission.revoked` webhook event is emitted. Each share
+        `tereo.files.permission.revoked` webhook event is emitted. Each share
         `revokeShares` revokes gets its own audit entry
-        (`reason: "permission_revoked"`) and `file-service.share.revoked` event.
+        (`reason: "permission_revoked"`) and `tereo.files.share.revoked` event.
       operationId: revokeBucketPermission
       security:
         - BearerAuth:
@@ -14606,7 +14606,7 @@ paths:
           bucket too (neither needed for `tereo.files.admin`)
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.share.created` webhook event is emitted.
+        `tereo.files.share.created` webhook event is emitted.
       operationId: createShare
       security:
         - BearerAuth:
@@ -14792,7 +14792,7 @@ paths:
           gets `403`
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.share.updated` webhook event is emitted.
+        `tereo.files.share.updated` webhook event is emitted.
       operationId: updateShare
       security:
         - BearerAuth:
@@ -14853,7 +14853,7 @@ paths:
           needs `tereo.files.objects.delete` AND bucket-level `canDelete`
 
         An audit log entry is created and, for a bucket in an organization, a
-        `file-service.share.revoked` webhook event is emitted.
+        `tereo.files.share.revoked` webhook event is emitted.
       operationId: revokeShare
       security:
         - BearerAuth:
@@ -14984,7 +14984,7 @@ paths:
 
         A `302` to the download URL counts one download against `maxDownloads`
         and writes a `shareAccess` audit entry (plus a
-        `file-service.share.accessed` webhook event when
+        `tereo.files.share.accessed` webhook event when
         `FILE_SERVICE_EMIT_SHARE_ACCESS_EVENTS` is on). Every request here
         counts, a `Range` one included; an object share's presigned URL serves
         byte ranges itself (`GET /v1/files/signed/objects/{bucket}/by-id/{id}`), so
@@ -15436,8 +15436,8 @@ paths:
 
         An audit log entry and an access-log entry (`PRESIGNED_UPLOAD`) are
         created for this action, and — when the bucket
-        belongs to an organization — a `file-service.object.updated` (or
-        `file-service.object.created`) webhook event is emitted with
+        belongs to an organization — a `tereo.files.object.updated` (or
+        `tereo.files.object.created`) webhook event is emitted with
         `via: "presigned"`.
       operationId: uploadViaSignedUrl
       security: []
@@ -15689,7 +15689,7 @@ paths:
         - `?filter[status]=ACTIVE,PAUSED&filter[status_op]=in`
         - `?filter[url]=example.com&filter[url_op]=contains`
         - `?filter[description]=billing&filter[description_op]=contains`
-        - `?filter[eventType]=auth.user.created`
+        - `?filter[eventType]=tereo.auth.user.created`
         - `?filter[eventType]=auth.user&filter[eventType_op]=contains`
         - `?filter[archived]=true`
         - `?sort=createdAt&sortDir=asc`
@@ -15741,7 +15741,7 @@ paths:
         `********` in this and every other response.
 
         Fails with `400 invalid_event_type` when an event type is unregistered
-        or retired, `400 reserved_event_type` when it is `webhook.test` (sent
+        or retired, `400 reserved_event_type` when it is `tereo.webhooks.test` (sent
         only by the test action), and `400 invalid_url` /
         `private_url_not_allowed` when the URL is unusable.
 
@@ -15751,7 +15751,7 @@ paths:
         refuses (`403`) an event type the caller could not read. An
         `auth.group.*` type is also allowed, without `tereo.groups.read`, to an
         `admin` or `owner` of the endpoint's organization (a delegated token
-        only if its scopes allow `tereo.organizations.write`) and to an
+        only if its scopes allow `tereo.organizations.write`) and to a
         `tereo.organizations.write` holder; such an endpoint is sent only the events
         of that organization's own groups, never a global group's.
 
@@ -15788,7 +15788,7 @@ paths:
           $ref: '#/components/responses/WebhooksUnauthorizedResponse'
         '403':
           $ref: '#/components/responses/ForbiddenResponse'
-          description: An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint's organization, or an `tereo.organizations.write` holder, who receive only that organization's own group events)
+          description: An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint's organization, or a `tereo.organizations.write` holder, who receive only that organization's own group events)
         '404':
           $ref: '#/components/responses/NotFoundResponse'
         '429':
@@ -15878,7 +15878,7 @@ paths:
 
         An audit log entry is created for this action, with custom header
         values masked and the URL as its origin only. A change
-        emits `webhook.endpoint.updated`.
+        emits `tereo.webhooks.endpoint.updated`.
       operationId: updateWebhookEndpoint
       security:
         - BearerAuth: []
@@ -16179,8 +16179,8 @@ paths:
         - Webhook Endpoints
       summary: Send a test webhook delivery
       description: |
-        Generates a synthetic `webhook.test` event and enqueues a delivery to the
-        webhook endpoint. This is the only way `webhook.test` is sent: it cannot
+        Generates a synthetic `tereo.webhooks.test` event and enqueues a delivery to the
+        webhook endpoint. This is the only way `tereo.webhooks.test` is sent: it cannot
         be emitted or subscribed to (`400 reserved_event_type`). Only
         endpoints with `ACTIVE` status can be tested
         (`400 invalid_endpoint_status`), and archived endpoints cannot be tested
@@ -16650,7 +16650,7 @@ paths:
 
         The event type must be registered (declared by a service in its
         provisioning document) and not retired, or the request fails with
-        `400 invalid_event_type` / `400 event_type_retired`. `webhook.test` is
+        `400 invalid_event_type` / `400 event_type_retired`. `tereo.webhooks.test` is
         reserved for `POST /v1/webhooks/webhooks/{id}/test` and cannot be
         emitted (`400 reserved_event_type`, checked first).
 
@@ -16800,7 +16800,7 @@ paths:
         none is. Delivery jobs are queued after that transaction commits; once
         it has, the request succeeds and its idempotency keys stay claimed.
         Any of these fails the whole batch:
-        - `400` — a malformed event, `reserved_event_type` (`webhook.test`,
+        - `400` — a malformed event, `reserved_event_type` (`tereo.webhooks.test`,
           sent only by `POST /v1/webhooks/webhooks/{id}/test`),
           `invalid_event_type` / `event_type_retired` (every event type must be
           declared by a service and not retired), or
@@ -17806,7 +17806,7 @@ paths:
         within a channel is `409 slug_taken`.
 
         An audit log entry is created for this action.
-        A `notification.connection.created` webhook event is emitted.
+        A `tereo.notifications.connection.created` webhook event is emitted.
 
         **Required permission:** `tereo.notifications.admin`
       operationId: createNotificationConnection
@@ -17902,7 +17902,7 @@ paths:
         (`defaultFrom`, `allowedSenders`, …) change without it.
 
         An audit log entry is created for this action.
-        A `notification.connection.updated` webhook event is emitted.
+        A `tereo.notifications.connection.updated` webhook event is emitted.
 
         **Required permission:** `tereo.notifications.admin`
       operationId: updateNotificationConnection
@@ -17955,7 +17955,7 @@ paths:
         another one the default first.
 
         An audit log entry is created for this action.
-        A `notification.connection.deleted` webhook event is emitted.
+        A `tereo.notifications.connection.deleted` webhook event is emitted.
 
         **Required permission:** `tereo.notifications.admin`
       operationId: deleteNotificationConnection
@@ -17992,7 +17992,7 @@ paths:
         nothing when it already is.
 
         An audit log entry is created for each connection that changes.
-        A `notification.connection.updated` webhook event is emitted for each.
+        A `tereo.notifications.connection.updated` webhook event is emitted for each.
 
         **Required permission:** `tereo.notifications.admin`
       operationId: setDefaultNotificationConnection
@@ -18082,7 +18082,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
 webhooks:
-  auth.organization.created:
+  tereo.auth.organization.created:
     post:
       tags:
         - Admin - Organizations
@@ -18105,7 +18105,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.created
+                      const: tereo.auth.organization.created
                     entityType:
                       const: Organization
                     data:
@@ -18113,7 +18113,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.updated:
+  tereo.auth.organization.updated:
     post:
       tags:
         - Admin - Organizations
@@ -18136,7 +18136,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.updated
+                      const: tereo.auth.organization.updated
                     entityType:
                       const: Organization
                     data:
@@ -18144,7 +18144,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.archived:
+  tereo.auth.organization.archived:
     post:
       tags:
         - Admin - Organizations
@@ -18167,7 +18167,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.archived
+                      const: tereo.auth.organization.archived
                     entityType:
                       const: Organization
                     data:
@@ -18175,7 +18175,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.restored:
+  tereo.auth.organization.restored:
     post:
       tags:
         - Admin - Organizations
@@ -18198,7 +18198,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.restored
+                      const: tereo.auth.organization.restored
                     entityType:
                       const: Organization
                     data:
@@ -18206,7 +18206,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.updated:
+  tereo.auth.user.updated:
     post:
       tags:
         - Admin - Users
@@ -18229,7 +18229,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.updated
+                      const: tereo.auth.user.updated
                     entityType:
                       const: User
                     data:
@@ -18237,7 +18237,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.roles-changed:
+  tereo.auth.user.roles-changed:
     post:
       tags:
         - Admin - Users
@@ -18260,7 +18260,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.roles-changed
+                      const: tereo.auth.user.roles-changed
                     entityType:
                       const: User
                     data:
@@ -18284,7 +18284,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.reports-to-changed:
+  tereo.auth.user.reports-to-changed:
     post:
       tags:
         - Admin - Users
@@ -18307,7 +18307,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.reports-to-changed
+                      const: tereo.auth.user.reports-to-changed
                     entityType:
                       const: User
                     data:
@@ -18338,7 +18338,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.rate-limit-changed:
+  tereo.auth.user.rate-limit-changed:
     post:
       tags:
         - Admin - Users
@@ -18361,7 +18361,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.rate-limit-changed
+                      const: tereo.auth.user.rate-limit-changed
                     entityType:
                       const: User
                     data:
@@ -18381,7 +18381,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.totp-enabled:
+  tereo.auth.user.totp-enabled:
     post:
       tags:
         - OAuth2/OIDC - TOTP
@@ -18404,7 +18404,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.totp-enabled
+                      const: tereo.auth.user.totp-enabled
                     entityType:
                       const: User
                     data:
@@ -18421,12 +18421,12 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.totp-disabled:
+  tereo.auth.user.totp-disabled:
     post:
       tags:
         - Account - TOTP
       summary: User TOTP disabled
-      description: Fired when TOTP is disabled on a user's account, by the user from `DELETE /v1/account/totp`. (An admin resets it with `POST /v1/admin/users/{id}/totp/reset`, which emits `auth.user.totp-reset`.)
+      description: Fired when TOTP is disabled on a user's account, by the user from `DELETE /v1/account/totp`. (An admin resets it with `POST /v1/admin/users/{id}/totp/reset`, which emits `tereo.auth.user.totp-reset`.)
       operationId: webhookUserTotpDisabled
       security: []
       parameters:
@@ -18444,7 +18444,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.totp-disabled
+                      const: tereo.auth.user.totp-disabled
                     entityType:
                       const: User
                     data:
@@ -18461,7 +18461,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.identity-provider.created:
+  tereo.auth.identity-provider.created:
     post:
       tags:
         - Admin - Identity Providers
@@ -18484,7 +18484,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.identity-provider.created
+                      const: tereo.auth.identity-provider.created
                     entityType:
                       const: IdentityProvider
                     data:
@@ -18509,7 +18509,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.identity-provider.updated:
+  tereo.auth.identity-provider.updated:
     post:
       tags:
         - Admin - Identity Providers
@@ -18532,7 +18532,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.identity-provider.updated
+                      const: tereo.auth.identity-provider.updated
                     entityType:
                       const: IdentityProvider
                     data:
@@ -18557,7 +18557,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.identity-provider.deactivated:
+  tereo.auth.identity-provider.deactivated:
     post:
       tags:
         - Admin - Identity Providers
@@ -18580,7 +18580,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.identity-provider.deactivated
+                      const: tereo.auth.identity-provider.deactivated
                     entityType:
                       const: IdentityProvider
                     data:
@@ -18600,7 +18600,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.identity-provider.activated:
+  tereo.auth.identity-provider.activated:
     post:
       tags:
         - Admin - Identity Providers
@@ -18623,7 +18623,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.identity-provider.activated
+                      const: tereo.auth.identity-provider.activated
                     entityType:
                       const: IdentityProvider
                     data:
@@ -18643,7 +18643,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.identity-provider.domain-created:
+  tereo.auth.identity-provider.domain-created:
     post:
       tags:
         - Admin - Identity Provider Domains
@@ -18666,7 +18666,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.identity-provider.domain-created
+                      const: tereo.auth.identity-provider.domain-created
                     entityType:
                       const: IdentityProviderDomain
                     data:
@@ -18683,7 +18683,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.identity-provider.domain-updated:
+  tereo.auth.identity-provider.domain-updated:
     post:
       tags:
         - Admin - Identity Provider Domains
@@ -18706,7 +18706,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.identity-provider.domain-updated
+                      const: tereo.auth.identity-provider.domain-updated
                     entityType:
                       const: IdentityProviderDomain
                     data:
@@ -18723,7 +18723,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.identity-provider.domain-deleted:
+  tereo.auth.identity-provider.domain-deleted:
     post:
       tags:
         - Admin - Identity Provider Domains
@@ -18746,7 +18746,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.identity-provider.domain-deleted
+                      const: tereo.auth.identity-provider.domain-deleted
                     entityType:
                       const: IdentityProviderDomain
                     data:
@@ -18774,7 +18774,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.created:
+  tereo.auth.role.created:
     post:
       tags:
         - Admin - Roles
@@ -18800,7 +18800,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.created
+                      const: tereo.auth.role.created
                     entityType:
                       const: Role
                     data:
@@ -18815,7 +18815,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.updated:
+  tereo.auth.role.updated:
     post:
       tags:
         - Admin - Roles
@@ -18841,7 +18841,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.updated
+                      const: tereo.auth.role.updated
                     entityType:
                       const: Role
                     data:
@@ -18849,7 +18849,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.archived:
+  tereo.auth.role.archived:
     post:
       tags:
         - Admin - Roles
@@ -18872,7 +18872,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.archived
+                      const: tereo.auth.role.archived
                     entityType:
                       const: Role
                     data:
@@ -18889,7 +18889,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.restored:
+  tereo.auth.role.restored:
     post:
       tags:
         - Admin - Roles
@@ -18912,7 +18912,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.restored
+                      const: tereo.auth.role.restored
                     entityType:
                       const: Role
                     data:
@@ -18929,7 +18929,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.deleted:
+  tereo.auth.role.deleted:
     post:
       tags:
         - Admin - Roles
@@ -18952,7 +18952,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.deleted
+                      const: tereo.auth.role.deleted
                     entityType:
                       const: Role
                     data:
@@ -18969,7 +18969,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.permissions-changed:
+  tereo.auth.role.permissions-changed:
     post:
       tags:
         - Admin - Role Permissions
@@ -18992,7 +18992,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.permissions-changed
+                      const: tereo.auth.role.permissions-changed
                     entityType:
                       const: Role
                     data:
@@ -19016,7 +19016,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.user-removed:
+  tereo.auth.role.user-removed:
     post:
       tags:
         - Admin - Role Users
@@ -19039,7 +19039,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.user-removed
+                      const: tereo.auth.role.user-removed
                     entityType:
                       const: RoleAssignment
                     data:
@@ -19067,7 +19067,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.group.created:
+  tereo.auth.group.created:
     post:
       tags:
         - Admin - Groups
@@ -19090,7 +19090,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.group.created
+                      const: tereo.auth.group.created
                     entityType:
                       const: Group
                     data:
@@ -19098,7 +19098,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.group.updated:
+  tereo.auth.group.updated:
     post:
       tags:
         - Admin - Groups
@@ -19121,7 +19121,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.group.updated
+                      const: tereo.auth.group.updated
                     entityType:
                       const: Group
                     data:
@@ -19129,7 +19129,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.group.archived:
+  tereo.auth.group.archived:
     post:
       tags:
         - Admin - Groups
@@ -19152,7 +19152,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.group.archived
+                      const: tereo.auth.group.archived
                     entityType:
                       const: Group
                     data:
@@ -19160,7 +19160,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.group.restored:
+  tereo.auth.group.restored:
     post:
       tags:
         - Admin - Groups
@@ -19183,7 +19183,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.group.restored
+                      const: tereo.auth.group.restored
                     entityType:
                       const: Group
                     data:
@@ -19191,7 +19191,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.group.members-added:
+  tereo.auth.group.members-added:
     post:
       tags:
         - Admin - Groups
@@ -19214,7 +19214,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.group.members-added
+                      const: tereo.auth.group.members-added
                     entityType:
                       const: Group
                     data:
@@ -19222,7 +19222,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.group.members-removed:
+  tereo.auth.group.members-removed:
     post:
       tags:
         - Admin - Groups
@@ -19245,7 +19245,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.group.members-removed
+                      const: tereo.auth.group.members-removed
                     entityType:
                       const: Group
                     data:
@@ -19253,7 +19253,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.group.roles-changed:
+  tereo.auth.group.roles-changed:
     post:
       tags:
         - Admin - Groups
@@ -19276,7 +19276,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.group.roles-changed
+                      const: tereo.auth.group.roles-changed
                     entityType:
                       const: Group
                     data:
@@ -19284,7 +19284,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.client.updated:
+  tereo.auth.client.updated:
     post:
       tags:
         - Admin - Clients
@@ -19311,7 +19311,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.client.updated
+                      const: tereo.auth.client.updated
                     entityType:
                       const: OAuthClient
                     data:
@@ -19319,7 +19319,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.client.deleted:
+  tereo.auth.client.deleted:
     post:
       tags:
         - Admin - Clients
@@ -19342,7 +19342,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.client.deleted
+                      const: tereo.auth.client.deleted
                     entityType:
                       const: OAuthClient
                     data:
@@ -19364,7 +19364,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.client.secret-regenerated:
+  tereo.auth.client.secret-regenerated:
     post:
       tags:
         - Admin - Clients
@@ -19387,7 +19387,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.client.secret-regenerated
+                      const: tereo.auth.client.secret-regenerated
                     entityType:
                       const: OAuthClient
                     data:
@@ -19409,7 +19409,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.member-added:
+  tereo.auth.organization.member-added:
     post:
       tags:
         - Admin - Organization Members
@@ -19432,7 +19432,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.member-added
+                      const: tereo.auth.organization.member-added
                     entityType:
                       const: OrganizationMember
                     data:
@@ -19460,7 +19460,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.member-updated:
+  tereo.auth.organization.member-updated:
     post:
       tags:
         - Admin - Organization Members
@@ -19483,7 +19483,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.member-updated
+                      const: tereo.auth.organization.member-updated
                     entityType:
                       const: OrganizationMember
                     data:
@@ -19518,7 +19518,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.member-removed:
+  tereo.auth.organization.member-removed:
     post:
       tags:
         - Admin - Organization Members
@@ -19541,7 +19541,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.member-removed
+                      const: tereo.auth.organization.member-removed
                     entityType:
                       const: OrganizationMember
                     data:
@@ -19570,7 +19570,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.member-roles-changed:
+  tereo.auth.organization.member-roles-changed:
     post:
       tags:
         - Admin - Organization Member Roles
@@ -19593,7 +19593,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.member-roles-changed
+                      const: tereo.auth.organization.member-roles-changed
                     entityType:
                       const: OrganizationMember
                     data:
@@ -19621,7 +19621,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.organization.support-access:
+  tereo.auth.organization.support-access:
     post:
       tags:
         - Admin - Organizations
@@ -19644,7 +19644,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.organization.support-access
+                      const: tereo.auth.organization.support-access
                     entityType:
                       const: Organization
                     data:
@@ -19666,7 +19666,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.created:
+  tereo.auth.user.created:
     post:
       tags:
         - Admin - Users
@@ -19689,7 +19689,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.created
+                      const: tereo.auth.user.created
                     entityType:
                       const: User
                     data:
@@ -19731,7 +19731,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.guest.invited:
+  tereo.auth.guest.invited:
     post:
       tags:
         - Admin - Guests
@@ -19754,7 +19754,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.guest.invited
+                      const: tereo.auth.guest.invited
                     entityType:
                       const: User
                     data:
@@ -19777,7 +19777,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.guest.extended:
+  tereo.auth.guest.extended:
     post:
       tags:
         - Admin - Guests
@@ -19800,7 +19800,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.guest.extended
+                      const: tereo.auth.guest.extended
                     entityType:
                       const: User
                     data:
@@ -19834,7 +19834,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.guest.promoted:
+  tereo.auth.guest.promoted:
     post:
       tags:
         - Admin - Guests
@@ -19857,7 +19857,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.guest.promoted
+                      const: tereo.auth.guest.promoted
                     entityType:
                       const: User
                     data:
@@ -19875,7 +19875,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.role.guest-assignable-changed:
+  tereo.auth.role.guest-assignable-changed:
     post:
       tags:
         - Admin - Roles
@@ -19898,7 +19898,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.role.guest-assignable-changed
+                      const: tereo.auth.role.guest-assignable-changed
                     entityType:
                       const: Role
                     data:
@@ -19918,7 +19918,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.password-setup-link-issued:
+  tereo.auth.user.password-setup-link-issued:
     post:
       tags:
         - Password Setup
@@ -19941,7 +19941,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.password-setup-link-issued
+                      const: tereo.auth.user.password-setup-link-issued
                     entityType:
                       const: User
                     data:
@@ -19963,7 +19963,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.password-set:
+  tereo.auth.user.password-set:
     post:
       tags:
         - Password Setup
@@ -19986,7 +19986,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.password-set
+                      const: tereo.auth.user.password-set
                     entityType:
                       const: User
                     data:
@@ -20008,7 +20008,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.password-reset-requested:
+  tereo.auth.user.password-reset-requested:
     post:
       tags:
         - Password Reset
@@ -20031,7 +20031,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.password-reset-requested
+                      const: tereo.auth.user.password-reset-requested
                     entityType:
                       const: User
                     data:
@@ -20051,7 +20051,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.email-verification-sent:
+  tereo.auth.user.email-verification-sent:
     post:
       tags:
         - Email Verification
@@ -20074,7 +20074,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.email-verification-sent
+                      const: tereo.auth.user.email-verification-sent
                     entityType:
                       const: User
                     data:
@@ -20094,7 +20094,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.email-verified:
+  tereo.auth.user.email-verified:
     post:
       tags:
         - Email Verification
@@ -20117,7 +20117,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.email-verified
+                      const: tereo.auth.user.email-verified
                     entityType:
                       const: User
                     data:
@@ -20142,12 +20142,12 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.password-changed:
+  tereo.auth.user.password-changed:
     post:
       tags:
         - Account - Profile
       summary: User password changed
-      description: Fired when a user changes their own password with `POST /v1/account/password`, and when an SSO-only user's forced link removes their password (`reason` is then `sso_only`). (An admin setting a password through `PATCH /v1/admin/users/{id}` emits `auth.user.updated`.)
+      description: Fired when a user changes their own password with `POST /v1/account/password`, and when an SSO-only user's forced link removes their password (`reason` is then `sso_only`). (An admin setting a password through `PATCH /v1/admin/users/{id}` emits `tereo.auth.user.updated`.)
       operationId: webhookUserPasswordChanged
       security: []
       parameters:
@@ -20165,7 +20165,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.password-changed
+                      const: tereo.auth.user.password-changed
                     entityType:
                       const: User
                     data:
@@ -20187,7 +20187,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.sessions-revoked:
+  tereo.auth.user.sessions-revoked:
     post:
       tags:
         - Account - Sessions
@@ -20210,7 +20210,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.sessions-revoked
+                      const: tereo.auth.user.sessions-revoked
                     entityType:
                       const: User
                     data:
@@ -20241,12 +20241,12 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.recovery-codes-regenerated:
+  tereo.auth.user.recovery-codes-regenerated:
     post:
       tags:
         - Account - TOTP
       summary: User recovery codes regenerated
-      description: Fired when a user's TOTP recovery codes are replaced, by the user from `POST /v1/account/totp/recovery-codes`. (An admin cannot regenerate a user's codes; `POST /v1/admin/users/{id}/totp/reset` deletes them and emits `auth.user.totp-reset`.)
+      description: Fired when a user's TOTP recovery codes are replaced, by the user from `POST /v1/account/totp/recovery-codes`. (An admin cannot regenerate a user's codes; `POST /v1/admin/users/{id}/totp/reset` deletes them and emits `tereo.auth.user.totp-reset`.)
       operationId: webhookUserRecoveryCodesRegenerated
       security: []
       parameters:
@@ -20264,7 +20264,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.recovery-codes-regenerated
+                      const: tereo.auth.user.recovery-codes-regenerated
                     entityType:
                       const: User
                     data:
@@ -20281,7 +20281,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.identity-linked:
+  tereo.auth.user.identity-linked:
     post:
       tags:
         - Admin - User Identities
@@ -20304,7 +20304,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.identity-linked
+                      const: tereo.auth.user.identity-linked
                     entityType:
                       const: UserIdentity
                     data:
@@ -20339,7 +20339,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.identity-unlinked:
+  tereo.auth.user.identity-unlinked:
     post:
       tags:
         - Admin - User Identities
@@ -20362,7 +20362,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.identity-unlinked
+                      const: tereo.auth.user.identity-unlinked
                     entityType:
                       const: UserIdentity
                     data:
@@ -20393,7 +20393,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.identity-invite-created:
+  tereo.auth.user.identity-invite-created:
     post:
       tags:
         - Admin - User Identities
@@ -20416,7 +20416,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.identity-invite-created
+                      const: tereo.auth.user.identity-invite-created
                     entityType:
                       const: IdentityInvite
                     data:
@@ -20445,7 +20445,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.identity-invite-withdrawn:
+  tereo.auth.user.identity-invite-withdrawn:
     post:
       tags:
         - Admin - User Identities
@@ -20468,7 +20468,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.identity-invite-withdrawn
+                      const: tereo.auth.user.identity-invite-withdrawn
                     entityType:
                       const: IdentityInvite
                     data:
@@ -20489,7 +20489,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.user.totp-reset:
+  tereo.auth.user.totp-reset:
     post:
       tags:
         - Admin - User TOTP
@@ -20512,7 +20512,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.user.totp-reset
+                      const: tereo.auth.user.totp-reset
                     entityType:
                       const: User
                     data:
@@ -20529,7 +20529,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.client.created:
+  tereo.auth.client.created:
     post:
       tags:
         - Admin - Clients
@@ -20554,7 +20554,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.client.created
+                      const: tereo.auth.client.created
                     entityType:
                       const: OAuthClient
                     data:
@@ -20562,7 +20562,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  auth.settings.updated:
+  tereo.auth.settings.updated:
     post:
       tags:
         - Admin - Settings
@@ -20585,7 +20585,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: auth.settings.updated
+                      const: tereo.auth.settings.updated
                     entityType:
                       const: SystemSettings
                     entityId:
@@ -20607,7 +20607,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.service.previous-secret-revoked:
+  tereo.service.previous-secret-revoked:
     post:
       tags:
         - Admin - Services
@@ -20630,7 +20630,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.service.previous-secret-revoked
+                      const: tereo.service.previous-secret-revoked
                     entityType:
                       const: Service
                     data:
@@ -20647,7 +20647,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.service.created:
+  tereo.service.created:
     post:
       tags:
         - Admin - Services
@@ -20670,7 +20670,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.service.created
+                      const: tereo.service.created
                     entityType:
                       const: Service
                     data:
@@ -20693,7 +20693,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.service.updated:
+  tereo.service.updated:
     post:
       tags:
         - Admin - Services
@@ -20719,7 +20719,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.service.updated
+                      const: tereo.service.updated
                     entityType:
                       const: Service
                     data:
@@ -20749,7 +20749,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.service.secret-regenerated:
+  tereo.service.secret-regenerated:
     post:
       tags:
         - Admin - Services
@@ -20772,7 +20772,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.service.secret-regenerated
+                      const: tereo.service.secret-regenerated
                     entityType:
                       const: Service
                     data:
@@ -20796,7 +20796,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.signing-key.rotated:
+  tereo.signing-key.rotated:
     post:
       tags:
         - Admin - Settings
@@ -20826,7 +20826,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.signing-key.rotated
+                      const: tereo.signing-key.rotated
                     entityType:
                       const: SigningKey
                     entityId:
@@ -20861,7 +20861,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.service.declared:
+  tereo.service.declared:
     post:
       tags:
         - Admin - Services
@@ -20884,7 +20884,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.service.declared
+                      const: tereo.service.declared
                     entityType:
                       const: Service
                     data:
@@ -20957,7 +20957,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.service.access-approved:
+  tereo.service.access-approved:
     post:
       tags:
         - Admin - Services
@@ -20980,7 +20980,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.service.access-approved
+                      const: tereo.service.access-approved
                     entityType:
                       const: Service
                     data:
@@ -21018,7 +21018,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.service.access-revoked:
+  tereo.service.access-revoked:
     post:
       tags:
         - Admin - Services
@@ -21041,7 +21041,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.service.access-revoked
+                      const: tereo.service.access-revoked
                     entityType:
                       const: Service
                     data:
@@ -21074,7 +21074,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.integration.created:
+  tereo.integration.created:
     post:
       tags:
         - Admin - Integrations
@@ -21097,7 +21097,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.integration.created
+                      const: tereo.integration.created
                     entityType:
                       const: Integration
                     data:
@@ -21123,7 +21123,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.integration.updated:
+  tereo.integration.updated:
     post:
       tags:
         - Admin - Integrations
@@ -21150,7 +21150,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.integration.updated
+                      const: tereo.integration.updated
                     entityType:
                       const: Integration
                     data:
@@ -21192,7 +21192,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.integration.deactivated:
+  tereo.integration.deactivated:
     post:
       tags:
         - Admin - Integrations
@@ -21215,7 +21215,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.integration.deactivated
+                      const: tereo.integration.deactivated
                     entityType:
                       const: Integration
                     data:
@@ -21244,7 +21244,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.integration.secret-regenerated:
+  tereo.integration.secret-regenerated:
     post:
       tags:
         - Admin - Integrations
@@ -21267,7 +21267,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.integration.secret-regenerated
+                      const: tereo.integration.secret-regenerated
                     entityType:
                       const: Integration
                     data:
@@ -21290,7 +21290,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  core.integration.previous-secret-revoked:
+  tereo.integration.previous-secret-revoked:
     post:
       tags:
         - Admin - Integrations
@@ -21313,7 +21313,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: core.integration.previous-secret-revoked
+                      const: tereo.integration.previous-secret-revoked
                     entityType:
                       const: Integration
                     data:
@@ -21330,7 +21330,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  file-service.bucket.created:
+  tereo.files.bucket.created:
     post:
       tags:
         - Files - Buckets
@@ -21359,7 +21359,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.bucket.created
+                        - tereo.files.bucket.created
                     entityType:
                       type: string
                       enum:
@@ -21383,7 +21383,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.bucket.updated:
+  tereo.files.bucket.updated:
     post:
       tags:
         - Files - Buckets
@@ -21412,7 +21412,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.bucket.updated
+                        - tereo.files.bucket.updated
                     entityType:
                       type: string
                       enum:
@@ -21430,7 +21430,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.bucket.owner-changed:
+  tereo.files.bucket.owner-changed:
     post:
       tags:
         - Files - Buckets
@@ -21438,7 +21438,7 @@ webhooks:
       description: |-
         Fired by `PUT /v1/files/buckets/{name}/owner` when the owner changes. `entityId` is the bucket's integer id.
 
-        A new owner who held no active grant also gets one, emitted as `file-service.permission.granted`.
+        A new owner who held no active grant also gets one, emitted as `tereo.files.permission.granted`.
 
         For a bucket outside any organization (one an app service declares), `organizationId` is null
         and the event goes only to endpoints of all organizations and to endpoints the bucket's service owns.
@@ -21461,7 +21461,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.bucket.owner-changed
+                        - tereo.files.bucket.owner-changed
                     entityType:
                       type: string
                       enum:
@@ -21484,7 +21484,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.bucket.deleted:
+  tereo.files.bucket.deleted:
     post:
       tags:
         - Files - Buckets
@@ -21513,7 +21513,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.bucket.deleted
+                        - tereo.files.bucket.deleted
                     entityType:
                       type: string
                       enum:
@@ -21528,7 +21528,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.object.created:
+  tereo.files.object.created:
     post:
       tags:
         - Files - Objects
@@ -21559,7 +21559,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.object.created
+                        - tereo.files.object.created
                     entityType:
                       type: string
                       enum:
@@ -21602,13 +21602,13 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.object.updated:
+  tereo.files.object.updated:
     post:
       tags:
         - Files - Objects
       summary: Object updated
       description: |-
-        Fired when an upload (authenticated, presigned or multipart) overwrites an existing object, on a `PATCH /v1/files/buckets/{name}/objects/by-id/{id}` that changes something (rename, metadata, tags, content type or `deleteAfter`; one that changes nothing emits no event), and on every version restore, which replaces the current version and undeletes a deleted object (alongside `file-service.object.version.restored`). `entityId` is the object id.
+        Fired when an upload (authenticated, presigned or multipart) overwrites an existing object, on a `PATCH /v1/files/buckets/{name}/objects/by-id/{id}` that changes something (rename, metadata, tags, content type or `deleteAfter`; one that changes nothing emits no event), and on every version restore, which replaces the current version and undeletes a deleted object (alongside `tereo.files.object.version.restored`). `entityId` is the object id.
 
         The `data` shape depends on the path that fired it.
 
@@ -21633,7 +21633,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.object.updated
+                        - tereo.files.object.updated
                     entityType:
                       type: string
                       enum:
@@ -21754,7 +21754,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.object.deleted:
+  tereo.files.object.deleted:
     post:
       tags:
         - Files - Objects
@@ -21783,7 +21783,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.object.deleted
+                        - tereo.files.object.deleted
                     entityType:
                       type: string
                       enum:
@@ -21809,7 +21809,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.objects.bulk-deleted:
+  tereo.files.objects.bulk-deleted:
     post:
       tags:
         - Files - Objects
@@ -21838,7 +21838,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.objects.bulk-deleted
+                        - tereo.files.objects.bulk-deleted
                     entityType:
                       type: string
                       enum:
@@ -21910,13 +21910,13 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.object.version.created:
+  tereo.files.object.version.created:
     post:
       tags:
         - Files - Objects
       summary: Object version created
       description: |-
-        Fired in a versioning-enabled bucket for every new version a write creates: each upload (authenticated, presigned or multipart, alongside `file-service.object.created` / `.updated`) and `PATCH /v1/files/buckets/{name}/objects/by-id/{id}` with `createNewVersion`. `entityId` is the new version's id. Restores fire `file-service.object.version.restored` instead; delete markers fire `file-service.object.deleted`.
+        Fired in a versioning-enabled bucket for every new version a write creates: each upload (authenticated, presigned or multipart, alongside `tereo.files.object.created` / `.updated`) and `PATCH /v1/files/buckets/{name}/objects/by-id/{id}` with `createNewVersion`. `entityId` is the new version's id. Restores fire `tereo.files.object.version.restored` instead; delete markers fire `tereo.files.object.deleted`.
 
         For a bucket outside any organization (one an app service declares), `organizationId` is null
         and the event goes only to endpoints of all organizations and to endpoints the bucket's service owns.
@@ -21939,7 +21939,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.object.version.created
+                        - tereo.files.object.version.created
                     entityType:
                       type: string
                       enum:
@@ -21991,7 +21991,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.object.version.restored:
+  tereo.files.object.version.restored:
     post:
       tags:
         - Files - Objects
@@ -22020,7 +22020,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.object.version.restored
+                        - tereo.files.object.version.restored
                     entityType:
                       type: string
                       enum:
@@ -22051,7 +22051,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.object.version.deleted:
+  tereo.files.object.version.deleted:
     post:
       tags:
         - Files - Objects
@@ -22080,7 +22080,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.object.version.deleted
+                        - tereo.files.object.version.deleted
                     entityType:
                       type: string
                       enum:
@@ -22102,13 +22102,13 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.objects.versions.purged:
+  tereo.files.objects.versions.purged:
     post:
       tags:
         - Files - Objects
       summary: Non-current versions purged
       description: |-
-        Fired once per committed batch of up to 100 versions of a `POST /v1/files/buckets/{name}/objects/purge-non-current-versions`, in the batch's transaction, as `file-service.objects.bulk-deleted`. `batchIndex` counts a request's batches from 0; whether the request stopped at its cap is in its response (`truncated`). `entityId` is the bucket's integer id.
+        Fired once per committed batch of up to 100 versions of a `POST /v1/files/buckets/{name}/objects/purge-non-current-versions`, in the batch's transaction, as `tereo.files.objects.bulk-deleted`. `batchIndex` counts a request's batches from 0; whether the request stopped at its cap is in its response (`truncated`). `entityId` is the bucket's integer id.
 
         For a bucket outside any organization (one an app service declares), `organizationId` is null
         and the event goes only to endpoints of all organizations and to endpoints the bucket's service owns.
@@ -22131,7 +22131,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.objects.versions.purged
+                        - tereo.files.objects.versions.purged
                     entityType:
                       type: string
                       enum:
@@ -22168,7 +22168,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.permission.granted:
+  tereo.files.permission.granted:
     post:
       tags:
         - Files - Permissions
@@ -22197,7 +22197,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.permission.granted
+                        - tereo.files.permission.granted
                     entityType:
                       type: string
                       enum:
@@ -22230,7 +22230,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.permission.revoked:
+  tereo.files.permission.revoked:
     post:
       tags:
         - Files - Permissions
@@ -22259,7 +22259,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.permission.revoked
+                        - tereo.files.permission.revoked
                     entityType:
                       type: string
                       enum:
@@ -22283,7 +22283,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.multipart.initiated:
+  tereo.files.multipart.initiated:
     post:
       tags:
         - Files - Multipart
@@ -22312,7 +22312,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.multipart.initiated
+                        - tereo.files.multipart.initiated
                     entityType:
                       type: string
                       enum:
@@ -22338,13 +22338,13 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.multipart.completed:
+  tereo.files.multipart.completed:
     post:
       tags:
         - Files - Multipart
       summary: Multipart upload completed
       description: |-
-        Fired by `POST /v1/files/buckets/{name}/multipart/{uploadId}/complete`. `entityId` is the upload id. The resulting object also fires `file-service.object.created` / `.updated` (with `via: multipart`), and `file-service.object.version.created` in a versioned bucket.
+        Fired by `POST /v1/files/buckets/{name}/multipart/{uploadId}/complete`. `entityId` is the upload id. The resulting object also fires `tereo.files.object.created` / `.updated` (with `via: multipart`), and `tereo.files.object.version.created` in a versioned bucket.
 
         For a bucket outside any organization (one an app service declares), `organizationId` is null
         and the event goes only to endpoints of all organizations and to endpoints the bucket's service owns.
@@ -22367,7 +22367,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.multipart.completed
+                        - tereo.files.multipart.completed
                     entityType:
                       type: string
                       enum:
@@ -22401,7 +22401,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.multipart.aborted:
+  tereo.files.multipart.aborted:
     post:
       tags:
         - Files - Multipart
@@ -22430,7 +22430,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.multipart.aborted
+                        - tereo.files.multipart.aborted
                     entityType:
                       type: string
                       enum:
@@ -22455,7 +22455,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.lifecycle.policy.updated:
+  tereo.files.lifecycle.policy.updated:
     post:
       tags:
         - Files - Buckets
@@ -22484,7 +22484,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.lifecycle.policy.updated
+                        - tereo.files.lifecycle.policy.updated
                     entityType:
                       type: string
                       enum:
@@ -22521,7 +22521,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.lifecycle.policy.deleted:
+  tereo.files.lifecycle.policy.deleted:
     post:
       tags:
         - Files - Buckets
@@ -22550,7 +22550,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.lifecycle.policy.deleted
+                        - tereo.files.lifecycle.policy.deleted
                     entityType:
                       type: string
                       enum:
@@ -22569,7 +22569,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.lifecycle.policy.applied:
+  tereo.files.lifecycle.policy.applied:
     post:
       tags:
         - Files - Buckets
@@ -22598,7 +22598,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.lifecycle.policy.applied
+                        - tereo.files.lifecycle.policy.applied
                     entityType:
                       type: string
                       enum:
@@ -22646,7 +22646,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.share.created:
+  tereo.files.share.created:
     post:
       tags:
         - Files - Shares
@@ -22675,7 +22675,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.share.created
+                        - tereo.files.share.created
                     entityType:
                       type: string
                       enum:
@@ -22710,7 +22710,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.share.updated:
+  tereo.files.share.updated:
     post:
       tags:
         - Files - Shares
@@ -22739,7 +22739,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.share.updated
+                        - tereo.files.share.updated
                     entityType:
                       type: string
                       enum:
@@ -22760,7 +22760,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.share.revoked:
+  tereo.files.share.revoked:
     post:
       tags:
         - Files - Shares
@@ -22789,7 +22789,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.share.revoked
+                        - tereo.files.share.revoked
                     entityType:
                       type: string
                       enum:
@@ -22810,7 +22810,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  file-service.share.accessed:
+  tereo.files.share.accessed:
     post:
       tags:
         - Files - Shares
@@ -22839,7 +22839,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - file-service.share.accessed
+                        - tereo.files.share.accessed
                     entityType:
                       type: string
                       enum:
@@ -22864,7 +22864,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  webhook.test:
+  tereo.webhooks.test:
     post:
       tags:
         - Webhook Events
@@ -22892,7 +22892,7 @@ webhooks:
           schema:
             type: string
             enum:
-              - webhook.test
+              - tereo.webhooks.test
         - name: X-Webhook-Timestamp
           in: header
           required: true
@@ -22928,7 +22928,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.test
+                        - tereo.webhooks.test
                     entityType:
                       type: string
                       enum:
@@ -22955,7 +22955,7 @@ webhooks:
               test:
                 value:
                   id: 0b6f3f8e-2a5c-4d1e-9f3b-7c2d8e4a1b90
-                  eventType: webhook.test
+                  eventType: tereo.webhooks.test
                   entityType: WebhookEndpoint
                   entityId: 550e8400-e29b-41d4-a716-446655440000
                   occurredAt: '2025-01-15T10:30:00.000Z'
@@ -22967,7 +22967,7 @@ webhooks:
           description: |
             Webhook received. Any 2xx within 30 seconds marks the delivery
             successful; anything else (including a redirect) is retried.
-  webhook.endpoint.created:
+  tereo.webhooks.endpoint.created:
     post:
       tags:
         - Webhook Events
@@ -22998,7 +22998,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.endpoint.created
+                        - tereo.webhooks.endpoint.created
                     entityType:
                       type: string
                       enum:
@@ -23008,7 +23008,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  webhook.endpoint.updated:
+  tereo.webhooks.endpoint.updated:
     post:
       tags:
         - Webhook Events
@@ -23039,7 +23039,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.endpoint.updated
+                        - tereo.webhooks.endpoint.updated
                     entityType:
                       type: string
                       enum:
@@ -23049,7 +23049,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  webhook.endpoint.archived:
+  tereo.webhooks.endpoint.archived:
     post:
       tags:
         - Webhook Events
@@ -23080,7 +23080,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.endpoint.archived
+                        - tereo.webhooks.endpoint.archived
                     entityType:
                       type: string
                       enum:
@@ -23090,7 +23090,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  webhook.endpoint.restored:
+  tereo.webhooks.endpoint.restored:
     post:
       tags:
         - Webhook Events
@@ -23121,7 +23121,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.endpoint.restored
+                        - tereo.webhooks.endpoint.restored
                     entityType:
                       type: string
                       enum:
@@ -23131,7 +23131,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  webhook.endpoint.deleted:
+  tereo.webhooks.endpoint.deleted:
     post:
       tags:
         - Webhook Events
@@ -23162,7 +23162,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.endpoint.deleted
+                        - tereo.webhooks.endpoint.deleted
                     entityType:
                       type: string
                       enum:
@@ -23172,7 +23172,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  webhook.endpoint.secret-rotated:
+  tereo.webhooks.endpoint.secret-rotated:
     post:
       tags:
         - Webhook Events
@@ -23203,7 +23203,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.endpoint.secret-rotated
+                        - tereo.webhooks.endpoint.secret-rotated
                     entityType:
                       type: string
                       enum:
@@ -23213,7 +23213,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  webhook.endpoint.previous-secret-revoked:
+  tereo.webhooks.endpoint.previous-secret-revoked:
     post:
       tags:
         - Webhook Events
@@ -23244,7 +23244,7 @@ webhooks:
                     eventType:
                       type: string
                       enum:
-                        - webhook.endpoint.previous-secret-revoked
+                        - tereo.webhooks.endpoint.previous-secret-revoked
                     entityType:
                       type: string
                       enum:
@@ -23254,7 +23254,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-  notification.connection.created:
+  tereo.notifications.connection.created:
     post:
       tags:
         - Admin - Notifications
@@ -23277,7 +23277,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: notification.connection.created
+                      const: tereo.notifications.connection.created
                     entityType:
                       const: NotificationConnection
                     data:
@@ -23285,7 +23285,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  notification.connection.updated:
+  tereo.notifications.connection.updated:
     post:
       tags:
         - Admin - Notifications
@@ -23308,7 +23308,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: notification.connection.updated
+                      const: tereo.notifications.connection.updated
                     entityType:
                       const: NotificationConnection
                     data:
@@ -23316,7 +23316,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  notification.connection.deleted:
+  tereo.notifications.connection.deleted:
     post:
       tags:
         - Admin - Notifications
@@ -23339,7 +23339,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: notification.connection.deleted
+                      const: tereo.notifications.connection.deleted
                     entityType:
                       const: NotificationConnection
                     data:
@@ -23347,7 +23347,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  notification.sent:
+  tereo.notifications.sent:
     post:
       tags:
         - Notifications
@@ -23373,7 +23373,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: notification.sent
+                      const: tereo.notifications.sent
                     entityType:
                       const: Notification
                     data:
@@ -23381,7 +23381,7 @@ webhooks:
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
-  notification.failed:
+  tereo.notifications.failed:
     post:
       tags:
         - Notifications
@@ -23407,7 +23407,7 @@ webhooks:
                 - type: object
                   properties:
                     eventType:
-                      const: notification.failed
+                      const: tereo.notifications.failed
                     entityType:
                       const: Notification
                     data:
@@ -28293,7 +28293,7 @@ components:
             permission a guest may not: one that is not org-assignable, or a core
             permission other than `tereo.files.objects.read`/`write`; the error
             names them). Turning it off makes guests' assignments of the role inert.
-            Emits `auth.role.guest-assignable-changed`.
+            Emits `tereo.auth.role.guest-assignable-changed`.
     DuplicateRoleRequest:
       type: object
       required:
@@ -29461,7 +29461,7 @@ components:
         subscribed endpoint. One is built per subscribed endpoint when an event
         is fanned out — by the outbox reaper for core's own events, during the
         request for `POST /v1/webhooks/events`, and by the test action for
-        `webhook.test` — so each endpoint's copy has its own `id` and
+        `tereo.webhooks.test` — so each endpoint's copy has its own `id` and
         `occurredAt`. The body is stored with the delivery, so retries send it
         unchanged.
       properties:
@@ -29486,17 +29486,17 @@ components:
             event outside any organization — a bucket an app service declares,
             or a webhook endpoint of all organizations — which goes only to
             endpoints of all organizations and to the owning service's endpoints.
-            Absent on `webhook.test` deliveries.
+            Absent on `tereo.webhooks.test` deliveries.
           examples:
             - 019dd4c2-e0b3-778e-b8db-a52e61927416
         eventType:
           type: string
           description: |
-            The event type (e.g. `auth.organization.archived`,
-            `file-service.object.created`, `webhook.test`); equals the
+            The event type (e.g. `tereo.auth.organization.archived`,
+            `tereo.files.object.created`, `tereo.webhooks.test`); equals the
             `X-Webhook-Event` header.
           examples:
-            - webhook.test
+            - tereo.webhooks.test
         entityType:
           type: string
           description: |
@@ -29551,7 +29551,7 @@ components:
           type: string
           description: The event type string (matches body `eventType`)
           examples:
-            - webhook.test
+            - tereo.webhooks.test
         X-Webhook-Timestamp:
           type: string
           pattern: ^[0-9]+$
@@ -29829,8 +29829,8 @@ components:
           format: date-time
         coreManaged:
           description: |
-            Whether core declares the bucket for itself (`auth-service-user-photos`,
-            `auth-service-branding`). Through this API it is read-only for everyone:
+            Whether core declares the bucket for itself (`tereo-user-photos`,
+            `tereo-branding`). Through this API it is read-only for everyone:
             writes, shares, grants and settings changes get
             `409 bucket_managed_by_core`; reads and revoking grants and shares go
             on, and a `tereo.files.admin` holder may purge non-current versions.
@@ -31903,7 +31903,7 @@ components:
           description: |
             Event types to subscribe to (at least one, at most 100). Each must be registered and
             not retired, or the request fails with `400 invalid_event_type`.
-            `webhook.test` is reserved for the test action (`400 reserved_event_type`).
+            `tereo.webhooks.test` is reserved for the test action (`400 reserved_event_type`).
           examples:
             - - order.created
               - order.shipped
@@ -31965,7 +31965,7 @@ components:
           maxItems: 100
           description: |
             Replaces the subscriptions (at most 100). Each must be registered and not retired
-            (`400 invalid_event_type`), and none may be `webhook.test`
+            (`400 invalid_event_type`), and none may be `tereo.webhooks.test`
             (`400 reserved_event_type`).
           examples:
             - - order.created
@@ -32916,7 +32916,7 @@ components:
     OrganizationWebhookEvent:
       description: |
         The `WebhookEvent` envelope of an emitted event, which always carries
-        `organizationId`. Every event but `webhook.test` uses it.
+        `organizationId`. Every event but `tereo.webhooks.test` uses it.
       allOf:
         - $ref: '#/components/schemas/WebhookEvent'
         - type: object
@@ -35925,13 +35925,13 @@ components:
           type: array
           items:
             type: string
-          description: On `webhook.endpoint.updated`, the fields the update changed.
+          description: On `tereo.webhooks.endpoint.updated`, the fields the update changed.
         previousSecretExpiresAt:
           type:
             - string
             - 'null'
           format: date-time
-          description: On `webhook.endpoint.secret-rotated`, when the replaced secret stops signing (null without an overlap).
+          description: On `tereo.webhooks.endpoint.secret-rotated`, when the replaced secret stops signing (null without an overlap).
       required:
         - id
         - organizationId
@@ -35947,7 +35947,7 @@ components:
     NotificationDeliveryEventData:
       type: object
       description: |
-        `data` of `notification.sent` and `notification.failed`, one event per delivery.
+        `data` of `tereo.notifications.sent` and `tereo.notifications.failed`, one event per delivery.
       required:
         - id
         - channel
