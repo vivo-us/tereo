@@ -4901,7 +4901,7 @@ paths:
       operationId: getAdminUsers
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -4966,7 +4966,7 @@ paths:
       operationId: postAdminUsers
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       requestBody:
         required: true
         content:
@@ -5017,7 +5017,7 @@ paths:
       operationId: getAdminUser
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -5113,7 +5113,7 @@ paths:
       operationId: patchAdminUser
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -5173,7 +5173,7 @@ paths:
       operationId: getAdminUserGroups
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IncludeArchivedParam'
@@ -5224,7 +5224,7 @@ paths:
       operationId: listAdminUserReports
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - name: transitive
@@ -5307,7 +5307,7 @@ paths:
       operationId: setAdminUserReportsTo
       security:
         - BearerAuth:
-            - users.reports.write
+            - tereo.users.reports.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -5376,7 +5376,7 @@ paths:
       operationId: clearAdminUserReportsTo
       security:
         - BearerAuth:
-            - users.reports.write
+            - tereo.users.reports.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -5428,7 +5428,7 @@ paths:
       operationId: getAdminUserRoles
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -5500,7 +5500,7 @@ paths:
       operationId: putAdminUserRoles
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -5560,7 +5560,7 @@ paths:
       operationId: getAdminUserPermissions
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -5606,7 +5606,7 @@ paths:
       operationId: getAdminUserSessions
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -5664,7 +5664,7 @@ paths:
       operationId: deleteAdminUserSession
       security:
         - BearerAuth:
-            - users.delete
+            - tereo.users.delete
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       requestBody:
@@ -5727,7 +5727,7 @@ paths:
       operationId: deleteAdminUserSessionsAll
       security:
         - BearerAuth:
-            - users.delete
+            - tereo.users.delete
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       requestBody:
@@ -5790,7 +5790,7 @@ paths:
       operationId: getAdminUserTotp
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -5837,7 +5837,7 @@ paths:
       operationId: getAdminUserIdentities
       security:
         - BearerAuth:
-            - users.read
+            - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -5907,7 +5907,7 @@ paths:
       operationId: deleteAdminUserIdentity
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - name: identityId
@@ -5979,7 +5979,7 @@ paths:
       operationId: postAdminUserIdentityInvites
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -6037,7 +6037,7 @@ paths:
       operationId: deleteAdminUserIdentityInvite
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - name: providerId
@@ -6105,7 +6105,7 @@ paths:
       operationId: promoteAdminUser
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -6205,7 +6205,7 @@ paths:
       operationId: inviteGuest
       security:
         - BearerAuth:
-            - users.guests.write
+            - tereo.users.guests.write
       requestBody:
         required: true
         content:
@@ -6281,7 +6281,7 @@ paths:
       operationId: getAdminGuests
       security:
         - BearerAuth:
-            - users.guests.read
+            - tereo.users.guests.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -6331,7 +6331,7 @@ paths:
       operationId: getGuestOptions
       security:
         - BearerAuth:
-            - users.guests.write
+            - tereo.users.guests.write
       responses:
         '200':
           description: The options
@@ -6373,7 +6373,7 @@ paths:
       operationId: getAdminGuest
       security:
         - BearerAuth:
-            - users.guests.read
+            - tereo.users.guests.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -6431,7 +6431,7 @@ paths:
       operationId: patchAdminGuest
       security:
         - BearerAuth:
-            - users.guests.write
+            - tereo.users.guests.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -6509,7 +6509,7 @@ paths:
       operationId: issueGuestPasswordSetupLink
       security:
         - BearerAuth:
-            - users.guests.write
+            - tereo.users.guests.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -6808,7 +6808,7 @@ paths:
       operationId: sendAdminUserEmailVerification
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -6978,7 +6978,7 @@ paths:
       operationId: postAdminUserTotpReset
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -7046,7 +7046,7 @@ paths:
       operationId: getAdminClients
       security:
         - BearerAuth:
-            - clients.read
+            - tereo.clients.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -7107,7 +7107,7 @@ paths:
       operationId: postAdminClients
       security:
         - BearerAuth:
-            - clients.write
+            - tereo.clients.write
       requestBody:
         required: true
         content:
@@ -7162,7 +7162,7 @@ paths:
       operationId: getAdminClient
       security:
         - BearerAuth:
-            - clients.read
+            - tereo.clients.read
       parameters:
         - $ref: '#/components/parameters/ClientIdParam'
       responses:
@@ -7238,7 +7238,7 @@ paths:
       operationId: patchAdminClient
       security:
         - BearerAuth:
-            - clients.write
+            - tereo.clients.write
       parameters:
         - $ref: '#/components/parameters/ClientIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -7312,7 +7312,7 @@ paths:
       operationId: deleteAdminClient
       security:
         - BearerAuth:
-            - clients.delete
+            - tereo.clients.delete
       parameters:
         - $ref: '#/components/parameters/ClientIdParam'
       responses:
@@ -7370,7 +7370,7 @@ paths:
       operationId: postAdminClientRegenerateSecret
       security:
         - BearerAuth:
-            - clients.write
+            - tereo.clients.write
       parameters:
         - $ref: '#/components/parameters/ClientIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -8290,7 +8290,7 @@ paths:
       operationId: getAdminRoles
       security:
         - BearerAuth:
-            - roles.read
+            - tereo.roles.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -8349,7 +8349,7 @@ paths:
       operationId: postAdminRoles
       security:
         - BearerAuth:
-            - roles.write
+            - tereo.roles.write
       requestBody:
         required: true
         content:
@@ -8401,7 +8401,7 @@ paths:
       operationId: getAdminRole
       security:
         - BearerAuth:
-            - roles.read
+            - tereo.roles.read
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
       responses:
@@ -8478,7 +8478,7 @@ paths:
       operationId: patchAdminRole
       security:
         - BearerAuth:
-            - roles.write
+            - tereo.roles.write
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -8569,7 +8569,7 @@ paths:
       operationId: deleteAdminRole
       security:
         - BearerAuth:
-            - roles.delete
+            - tereo.roles.delete
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
       responses:
@@ -8622,7 +8622,7 @@ paths:
       operationId: duplicateAdminRole
       security:
         - BearerAuth:
-            - roles.write
+            - tereo.roles.write
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -8706,7 +8706,7 @@ paths:
       operationId: archiveAdminRole
       security:
         - BearerAuth:
-            - roles.archive
+            - tereo.roles.archive
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -8775,7 +8775,7 @@ paths:
       operationId: restoreAdminRole
       security:
         - BearerAuth:
-            - roles.archive
+            - tereo.roles.archive
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -8849,7 +8849,7 @@ paths:
       operationId: putAdminRolePermissions
       security:
         - BearerAuth:
-            - roles.write
+            - tereo.roles.write
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -8932,7 +8932,7 @@ paths:
       operationId: getAdminRoleUsers
       security:
         - BearerAuth:
-            - roles.read
+            - tereo.roles.read
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
       responses:
@@ -9002,7 +9002,7 @@ paths:
       operationId: deleteAdminRoleUser
       security:
         - BearerAuth:
-            - roles.delete
+            - tereo.roles.delete
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
         - name: userId
@@ -9090,7 +9090,7 @@ paths:
       operationId: getAdminOrganizations
       security:
         - BearerAuth:
-            - organizations.read
+            - tereo.organizations.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -9142,7 +9142,7 @@ paths:
       operationId: postAdminOrganizations
       security:
         - BearerAuth:
-            - organizations.write
+            - tereo.organizations.write
       requestBody:
         required: true
         content:
@@ -9197,7 +9197,7 @@ paths:
       operationId: getAdminOrganizationsDefault
       security:
         - BearerAuth:
-            - organizations.read
+            - tereo.organizations.read
       responses:
         '200':
           description: Default organization
@@ -9394,7 +9394,7 @@ paths:
       operationId: archiveAdminOrganization
       security:
         - BearerAuth:
-            - organizations.archive
+            - tereo.organizations.archive
       parameters:
         - $ref: '#/components/parameters/OrganizationIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -9472,7 +9472,7 @@ paths:
       operationId: restoreAdminOrganization
       security:
         - BearerAuth:
-            - organizations.archive
+            - tereo.organizations.archive
       parameters:
         - $ref: '#/components/parameters/OrganizationIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -9584,7 +9584,7 @@ paths:
       operationId: postAdminOrganizationMember
       security:
         - BearerAuth:
-            - organizations.write
+            - tereo.organizations.write
       parameters:
         - $ref: '#/components/parameters/OrganizationIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -10013,7 +10013,7 @@ paths:
       operationId: getAdminPermissions
       security:
         - BearerAuth:
-            - permissions.read
+            - tereo.permissions.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -10062,7 +10062,7 @@ paths:
       operationId: getAdminPermission
       security:
         - BearerAuth:
-            - permissions.read
+            - tereo.permissions.read
       parameters:
         - $ref: '#/components/parameters/PermissionIdParam'
       responses:
@@ -10109,7 +10109,7 @@ paths:
       operationId: listAdminIdentityProviders
       security:
         - BearerAuth:
-            - identity-providers.read
+            - tereo.identity-providers.read
       responses:
         '200':
           description: The identity providers
@@ -10159,7 +10159,7 @@ paths:
       operationId: createAdminIdentityProvider
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       requestBody:
         required: true
         content:
@@ -10271,7 +10271,7 @@ paths:
       operationId: updateAdminIdentityProvider
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -10327,7 +10327,7 @@ paths:
       operationId: activateAdminIdentityProvider
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -10381,7 +10381,7 @@ paths:
       operationId: deactivateAdminIdentityProvider
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -10478,7 +10478,7 @@ paths:
       operationId: putAdminScimConnection
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IfMatchOrCreateHeader'
@@ -10539,7 +10539,7 @@ paths:
       operationId: deleteAdminScimConnection
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
       responses:
@@ -10584,7 +10584,7 @@ paths:
       operationId: createAdminScimToken
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -10626,7 +10626,7 @@ paths:
       operationId: revokeAdminScimToken
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - name: tokenId
@@ -10674,7 +10674,7 @@ paths:
       operationId: unlinkAdminUserScim
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
       responses:
@@ -10712,7 +10712,7 @@ paths:
       operationId: releaseAdminUserScim
       security:
         - BearerAuth:
-            - users.write
+            - tereo.users.write
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -10749,7 +10749,7 @@ paths:
       operationId: listAdminIdentityProviderDomains
       security:
         - BearerAuth:
-            - identity-providers.read
+            - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
       responses:
@@ -10815,7 +10815,7 @@ paths:
       operationId: createAdminIdentityProviderDomain
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -10860,7 +10860,7 @@ paths:
       operationId: getAdminIdentityProviderDomain
       security:
         - BearerAuth:
-            - identity-providers.read
+            - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IdentityProviderDomainIdParam'
@@ -10918,7 +10918,7 @@ paths:
       operationId: updateAdminIdentityProviderDomain
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IdentityProviderDomainIdParam'
@@ -10971,7 +10971,7 @@ paths:
       operationId: deleteAdminIdentityProviderDomain
       security:
         - BearerAuth:
-            - identity-providers.write
+            - tereo.identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
         - $ref: '#/components/parameters/IdentityProviderDomainIdParam'
@@ -11015,7 +11015,7 @@ paths:
       operationId: listAdminIntegrations
       security:
         - BearerAuth:
-            - integrations.read
+            - tereo.integrations.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -11085,7 +11085,7 @@ paths:
       operationId: createAdminIntegration
       security:
         - BearerAuth:
-            - integrations.write
+            - tereo.integrations.write
       requestBody:
         required: true
         content:
@@ -11137,7 +11137,7 @@ paths:
       operationId: getAdminIntegration
       security:
         - BearerAuth:
-            - integrations.read
+            - tereo.integrations.read
       parameters:
         - $ref: '#/components/parameters/IntegrationIdParam'
       responses:
@@ -11195,7 +11195,7 @@ paths:
       operationId: updateAdminIntegration
       security:
         - BearerAuth:
-            - integrations.write
+            - tereo.integrations.write
       parameters:
         - $ref: '#/components/parameters/IntegrationIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -11267,7 +11267,7 @@ paths:
       operationId: regenerateAdminIntegrationSecret
       security:
         - BearerAuth:
-            - integrations.write
+            - tereo.integrations.write
       parameters:
         - $ref: '#/components/parameters/IntegrationIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -11324,7 +11324,7 @@ paths:
       operationId: revokeAdminIntegrationPreviousSecret
       security:
         - BearerAuth:
-            - integrations.write
+            - tereo.integrations.write
       parameters:
         - $ref: '#/components/parameters/IntegrationIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -11384,7 +11384,7 @@ paths:
       operationId: setAdminIntegrationRoles
       security:
         - BearerAuth:
-            - integrations.write
+            - tereo.integrations.write
       parameters:
         - $ref: '#/components/parameters/IntegrationIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -11452,7 +11452,7 @@ paths:
       operationId: setAdminIntegrationAudiences
       security:
         - BearerAuth:
-            - integrations.write
+            - tereo.integrations.write
       parameters:
         - $ref: '#/components/parameters/IntegrationIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -11517,7 +11517,7 @@ paths:
       operationId: listBranding
       security:
         - BearerAuth:
-            - branding.read
+            - tereo.branding.read
       responses:
         '200':
           description: The profiles the caller may read
@@ -11554,7 +11554,7 @@ paths:
       operationId: getDefaultBranding
       security:
         - BearerAuth:
-            - branding.admin
+            - tereo.branding.admin
       responses:
         '200':
           description: The default profile
@@ -11597,7 +11597,7 @@ paths:
       operationId: putDefaultBranding
       security:
         - BearerAuth:
-            - branding.admin
+            - tereo.branding.admin
       requestBody:
         required: true
         content:
@@ -11649,7 +11649,7 @@ paths:
       operationId: deleteDefaultBranding
       security:
         - BearerAuth:
-            - branding.admin
+            - tereo.branding.admin
       responses:
         '204':
           description: Deleted
@@ -11695,7 +11695,7 @@ paths:
       operationId: getClientBranding
       security:
         - BearerAuth:
-            - branding.read
+            - tereo.branding.read
       responses:
         '200':
           description: The profile
@@ -11743,7 +11743,7 @@ paths:
       operationId: putClientBranding
       security:
         - BearerAuth:
-            - branding.write
+            - tereo.branding.write
       requestBody:
         required: true
         content:
@@ -11797,7 +11797,7 @@ paths:
       operationId: deleteClientBranding
       security:
         - BearerAuth:
-            - branding.write
+            - tereo.branding.write
       responses:
         '204':
           description: Deleted
@@ -11836,7 +11836,7 @@ paths:
       operationId: listBrandingGrants
       security:
         - BearerAuth:
-            - branding.read
+            - tereo.branding.read
       responses:
         '200':
           description: Active grants
@@ -11875,7 +11875,7 @@ paths:
       operationId: addBrandingGrant
       security:
         - BearerAuth:
-            - branding.write
+            - tereo.branding.write
       requestBody:
         required: true
         content:
@@ -11929,7 +11929,7 @@ paths:
       operationId: revokeBrandingGrant
       security:
         - BearerAuth:
-            - branding.write
+            - tereo.branding.write
       responses:
         '204':
           description: Revoked
@@ -11978,7 +11978,7 @@ paths:
       operationId: uploadBrandingAsset
       security:
         - BearerAuth:
-            - branding.write
+            - tereo.branding.write
       requestBody:
         required: true
         content:
@@ -12048,7 +12048,7 @@ paths:
       operationId: listAdminServices
       security:
         - BearerAuth:
-            - services.read
+            - tereo.services.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -12112,7 +12112,7 @@ paths:
       operationId: createAdminService
       security:
         - BearerAuth:
-            - services.write
+            - tereo.services.write
       requestBody:
         required: true
         content:
@@ -12177,7 +12177,7 @@ paths:
       operationId: listAdminServiceAccess
       security:
         - BearerAuth:
-            - services.read
+            - tereo.services.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -12230,7 +12230,7 @@ paths:
       operationId: getAdminService
       security:
         - BearerAuth:
-            - services.read
+            - tereo.services.read
       parameters:
         - $ref: '#/components/parameters/ServiceIdParam'
       responses:
@@ -12289,7 +12289,7 @@ paths:
       operationId: updateAdminService
       security:
         - BearerAuth:
-            - services.write
+            - tereo.services.write
       parameters:
         - $ref: '#/components/parameters/ServiceIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -12364,7 +12364,7 @@ paths:
       operationId: regenerateAdminServiceSecret
       security:
         - BearerAuth:
-            - services.write
+            - tereo.services.write
       parameters:
         - $ref: '#/components/parameters/ServiceIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -12421,7 +12421,7 @@ paths:
       operationId: revokeAdminServicePreviousSecret
       security:
         - BearerAuth:
-            - services.write
+            - tereo.services.write
       parameters:
         - $ref: '#/components/parameters/ServiceIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -12487,7 +12487,7 @@ paths:
       operationId: approveAdminServiceAccess
       security:
         - BearerAuth:
-            - services.approve
+            - tereo.services.access.write
       parameters:
         - $ref: '#/components/parameters/ServiceIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -12554,7 +12554,7 @@ paths:
       operationId: revokeAdminServiceAccess
       security:
         - BearerAuth:
-            - services.approve
+            - tereo.services.access.write
       parameters:
         - $ref: '#/components/parameters/ServiceIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -12608,7 +12608,7 @@ paths:
       operationId: getAdminSettings
       security:
         - BearerAuth:
-            - settings.read
+            - tereo.settings.read
       responses:
         '200':
           description: System settings
@@ -12660,7 +12660,7 @@ paths:
       operationId: patchAdminSettings
       security:
         - BearerAuth:
-            - settings.write
+            - tereo.settings.write
       requestBody:
         required: true
         content:
@@ -12715,7 +12715,7 @@ paths:
       operationId: listAdminSigningKeys
       security:
         - BearerAuth:
-            - settings.read
+            - tereo.settings.read
       responses:
         '200':
           description: Signing keys
@@ -12771,7 +12771,7 @@ paths:
       operationId: rotateAdminSigningKey
       security:
         - BearerAuth:
-            - settings.write
+            - tereo.settings.write
       requestBody:
         required: false
         content:
@@ -12831,7 +12831,7 @@ paths:
       operationId: listBuckets
       security:
         - BearerAuth:
-            - file-service.buckets.read
+            - tereo.files.buckets.read
       parameters:
         - $ref: '#/components/parameters/FilesLimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -12897,7 +12897,7 @@ paths:
       operationId: createBucket
       security:
         - BearerAuth:
-            - file-service.buckets.write
+            - tereo.files.buckets.write
       requestBody:
         required: true
         content:
@@ -12948,7 +12948,7 @@ paths:
       operationId: getBucket
       security:
         - BearerAuth:
-            - file-service.buckets.read
+            - tereo.files.buckets.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
       responses:
@@ -13011,7 +13011,7 @@ paths:
       operationId: updateBucket
       security:
         - BearerAuth:
-            - file-service.buckets.write
+            - tereo.files.buckets.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -13077,7 +13077,7 @@ paths:
       operationId: deleteBucket
       security:
         - BearerAuth:
-            - file-service.buckets.delete
+            - tereo.files.buckets.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
       responses:
@@ -13191,7 +13191,7 @@ paths:
       operationId: getLifecyclePolicy
       security:
         - BearerAuth:
-            - file-service.buckets.read
+            - tereo.files.buckets.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
       responses:
@@ -13244,7 +13244,7 @@ paths:
       operationId: upsertLifecyclePolicy
       security:
         - BearerAuth:
-            - file-service.buckets.write
+            - tereo.files.buckets.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IfMatchOrCreateHeader'
@@ -13310,7 +13310,7 @@ paths:
       operationId: deleteLifecyclePolicy
       security:
         - BearerAuth:
-            - file-service.buckets.delete
+            - tereo.files.buckets.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
       responses:
@@ -13363,7 +13363,7 @@ paths:
       operationId: transferBucketOwnership
       security:
         - BearerAuth:
-            - file-service.admin
+            - tereo.files.admin
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -13598,7 +13598,7 @@ paths:
       operationId: bulkDeleteObjects
       security:
         - BearerAuth:
-            - file-service.objects.delete
+            - tereo.files.objects.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -13697,7 +13697,7 @@ paths:
       operationId: purgeNonCurrentVersions
       security:
         - BearerAuth:
-            - file-service.objects.delete
+            - tereo.files.objects.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -13879,7 +13879,7 @@ paths:
       operationId: uploadObject
       security:
         - BearerAuth:
-            - file-service.objects.write
+            - tereo.files.objects.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ObjectKeyParam'
@@ -14373,7 +14373,7 @@ paths:
       operationId: patchObject
       security:
         - BearerAuth:
-            - file-service.objects.write
+            - tereo.files.objects.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ObjectIdParam'
@@ -14437,7 +14437,7 @@ paths:
       operationId: deleteObjectById
       security:
         - BearerAuth:
-            - file-service.objects.delete
+            - tereo.files.objects.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ObjectIdParam'
@@ -14679,7 +14679,7 @@ paths:
       operationId: deleteObjectVersionById
       security:
         - BearerAuth:
-            - file-service.objects.delete
+            - tereo.files.objects.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ObjectIdParam'
@@ -14845,7 +14845,7 @@ paths:
       operationId: restoreObjectVersionById
       security:
         - BearerAuth:
-            - file-service.objects.write
+            - tereo.files.objects.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ObjectIdParam'
@@ -14932,7 +14932,7 @@ paths:
       operationId: initiateMultipart
       security:
         - BearerAuth:
-            - file-service.objects.write
+            - tereo.files.objects.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - name: If-Match
@@ -15016,7 +15016,7 @@ paths:
       operationId: listMultipartParts
       security:
         - BearerAuth:
-            - file-service.objects.read
+            - tereo.files.objects.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/UploadIdParam'
@@ -15072,7 +15072,7 @@ paths:
       operationId: abortMultipart
       security:
         - BearerAuth:
-            - file-service.objects.delete
+            - tereo.files.objects.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/UploadIdParam'
@@ -15138,7 +15138,7 @@ paths:
       operationId: uploadMultipartPart
       security:
         - BearerAuth:
-            - file-service.objects.write
+            - tereo.files.objects.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/UploadIdParam'
@@ -15231,7 +15231,7 @@ paths:
       operationId: completeMultipart
       security:
         - BearerAuth:
-            - file-service.objects.write
+            - tereo.files.objects.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/UploadIdParam'
@@ -15396,7 +15396,7 @@ paths:
       operationId: createArchive
       security:
         - BearerAuth:
-            - file-service.objects.read
+            - tereo.files.objects.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -15463,7 +15463,7 @@ paths:
       operationId: listBucketPermissions
       security:
         - BearerAuth:
-            - file-service.permissions.read
+            - tereo.files.permissions.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/FilesLimitParam'
@@ -15532,7 +15532,7 @@ paths:
       operationId: grantBucketPermission
       security:
         - BearerAuth:
-            - file-service.permissions.write
+            - tereo.files.permissions.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -15600,7 +15600,7 @@ paths:
       operationId: revokeBucketPermission
       security:
         - BearerAuth:
-            - file-service.permissions.delete
+            - tereo.files.permissions.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/FilesUserIdParam'
@@ -15671,7 +15671,7 @@ paths:
       operationId: createShare
       security:
         - BearerAuth:
-            - file-service.shares.write
+            - tereo.files.shares.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -15740,7 +15740,7 @@ paths:
       operationId: listShares
       security:
         - BearerAuth:
-            - file-service.shares.read
+            - tereo.files.shares.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ShareLimitParam'
@@ -15792,7 +15792,7 @@ paths:
       operationId: getShare
       security:
         - BearerAuth:
-            - file-service.shares.read
+            - tereo.files.shares.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ShareIdParam'
@@ -15860,7 +15860,7 @@ paths:
       operationId: updateShare
       security:
         - BearerAuth:
-            - file-service.shares.write
+            - tereo.files.shares.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ShareIdParam'
@@ -15926,7 +15926,7 @@ paths:
       operationId: revokeShare
       security:
         - BearerAuth:
-            - file-service.shares.delete
+            - tereo.files.shares.delete
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ShareIdParam'
@@ -18593,7 +18593,7 @@ paths:
       operationId: sendNotification
       security:
         - BearerAuth:
-            - notifications.send
+            - tereo.notifications.write
       requestBody:
         required: true
         content:
@@ -18722,7 +18722,7 @@ paths:
       operationId: listNotificationLog
       security:
         - BearerAuth:
-            - notifications.read
+            - tereo.notifications.deliveries.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -18832,7 +18832,7 @@ paths:
       operationId: getNotificationLogEntry
       security:
         - BearerAuth:
-            - notifications.read
+            - tereo.notifications.deliveries.read
       parameters:
         - $ref: '#/components/parameters/NotificationIdParam'
       responses:
@@ -18885,7 +18885,7 @@ paths:
       operationId: retryNotification
       security:
         - BearerAuth:
-            - notifications.admin
+            - tereo.notifications.admin
       parameters:
         - $ref: '#/components/parameters/NotificationIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -18935,7 +18935,7 @@ paths:
       operationId: listNotificationChannels
       security:
         - BearerAuth:
-            - notifications.read
+            - tereo.notifications.deliveries.read
       responses:
         '200':
           description: The channels
@@ -18975,7 +18975,7 @@ paths:
       operationId: listNotificationConnections
       security:
         - BearerAuth:
-            - notifications.read
+            - tereo.notifications.deliveries.read
       parameters:
         - $ref: '#/components/parameters/NotificationChannelFilterParam'
       responses:
@@ -19024,7 +19024,7 @@ paths:
       operationId: createNotificationConnection
       security:
         - BearerAuth:
-            - notifications.admin
+            - tereo.notifications.admin
       requestBody:
         required: true
         content:
@@ -19074,7 +19074,7 @@ paths:
       operationId: getNotificationConnection
       security:
         - BearerAuth:
-            - notifications.read
+            - tereo.notifications.deliveries.read
       parameters:
         - $ref: '#/components/parameters/NotificationConnectionIdParam'
       responses:
@@ -19132,7 +19132,7 @@ paths:
       operationId: updateNotificationConnection
       security:
         - BearerAuth:
-            - notifications.admin
+            - tereo.notifications.admin
       parameters:
         - $ref: '#/components/parameters/NotificationConnectionIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -19194,7 +19194,7 @@ paths:
       operationId: deleteNotificationConnection
       security:
         - BearerAuth:
-            - notifications.admin
+            - tereo.notifications.admin
       parameters:
         - $ref: '#/components/parameters/NotificationConnectionIdParam'
       responses:
@@ -19235,7 +19235,7 @@ paths:
       operationId: setDefaultNotificationConnection
       security:
         - BearerAuth:
-            - notifications.admin
+            - tereo.notifications.admin
       parameters:
         - $ref: '#/components/parameters/NotificationConnectionIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -19289,7 +19289,7 @@ paths:
       operationId: testNotificationConnection
       security:
         - BearerAuth:
-            - notifications.admin
+            - tereo.notifications.admin
       parameters:
         - $ref: '#/components/parameters/NotificationConnectionIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
