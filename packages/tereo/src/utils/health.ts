@@ -9,14 +9,20 @@ import env from "../env.js";
 const HEALTH_PROBE_TIMEOUT_MS = 500;
 
 let draining = false;
+let started = false;
 
 /** Set as shutdown starts, so readiness drops before the drain ends. */
 export const setDraining = (value: boolean) => {
   draining = value;
 };
 
+/** Set once start-up has finished, so readiness fails until then. */
+export const setStarted = (value = true) => {
+  started = value;
+};
+
 export interface ReadinessReport {
-  status: "ok" | "draining";
+  status: "ok" | "starting" | "draining";
   service: string;
   timestamp: string;
 }
@@ -24,7 +30,14 @@ export interface ReadinessReport {
 // Deliberately not the dependency probe: a Postgres slow under load would
 // take every replica out of rotation at once, turning slow into down.
 export const readiness = (): ReadinessReport => ({
-  status: draining ? "draining" : "ok",
+  status: draining ? "draining" : started ? "ok" : "starting",
+  service: env.SERVICE_NAME,
+  timestamp: new Date().toISOString(),
+});
+
+/** The process is up and serving: no dependency is checked. */
+export const liveness = () => ({
+  status: "ok" as const,
   service: env.SERVICE_NAME,
   timestamp: new Date().toISOString(),
 });
@@ -115,16 +128,21 @@ const sendJson = (res: ServerResponse, ok: boolean, body: object) => {
 };
 
 /**
- * A worker process serves no API, so it answers `GET /health` and
- * `/health/ready` on its own port for the container and orchestrator probes
+ * A worker process serves no API, so it answers `GET /health`,
+ * `/health/live` and `/health/ready` on its own port for the container and orchestrator probes
  * (HEAD too: the image's `wget --spider` sends one). Anything else is a 404.
  */
 export async function startWorkerHealthServer(port: number): Promise<Server> {
   const server = createServer((req, res) => {
     const probe = req.method === "GET" || req.method === "HEAD";
     const path = req.url?.split("?")[0];
-    if (!probe || (path !== "/health" && path !== "/health/ready")) {
+    const known = ["/health", "/health/live", "/health/ready"];
+    if (!probe || !known.includes(path ?? "")) {
       res.writeHead(404).end();
+      return;
+    }
+    if (path === "/health/live") {
+      sendJson(res, true, liveness());
       return;
     }
     if (path === "/health/ready") {

@@ -3,7 +3,11 @@ import { ProvisioningError, provision } from "./utils/provisioning/index.js";
 import { closeRedisEmitter } from "./websocket/emitters/redisEmitter.js";
 import { closeRedisConnection, initializeRedis } from "./utils/redis.js";
 import { closeWorkerQueues, startWorker, stopWorker } from "./worker.js";
-import { setDraining, startWorkerHealthServer } from "./utils/health.js";
+import {
+  setDraining,
+  setStarted,
+  startWorkerHealthServer,
+} from "./utils/health.js";
 import { prepareAndRegisterCore } from "./utils/coreRegistration.js";
 import { loadKeys, startSigningKeyRefresh } from "./utils/keys.js";
 import { resealRowSecrets } from "./utils/resealRowSecrets.js";
@@ -76,6 +80,7 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
       if (running) throw new Error("Server is already running");
       running = true;
       setDraining(false);
+      setStarted(false);
       const stale = stalePathWarnings({
         ...env,
         PROVISIONING_FILE: process.env.PROVISIONING_FILE,
@@ -116,6 +121,7 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
       if (runsWorker) await startWorker();
       if (!runsApi) {
         healthServer = await startWorkerHealthServer(env.WORKER_HEALTH_PORT);
+        setStarted();
         logger.info(
           { role: env.ROLE, healthPort: env.WORKER_HEALTH_PORT },
           "Worker started"
@@ -146,6 +152,7 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
         listening.once("error", reject);
         listening.listen(port, () => {
           listening.off("error", reject);
+          setStarted();
           logger.info({ port, role: env.ROLE }, "tereo listening");
           resolve();
         });

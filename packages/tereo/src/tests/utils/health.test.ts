@@ -2,7 +2,7 @@
 // @module-tag platform
 import { TrackedWorker, workerStatus } from "../../jobs/workerRegistry.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startWorkerHealthServer } from "../../utils/health.js";
+import { setStarted, startWorkerHealthServer } from "../../utils/health.js";
 import { getRedisClient } from "../../utils/redis.js";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
@@ -18,6 +18,7 @@ describe("startWorkerHealthServer", () => {
 
   beforeAll(async () => {
     server = await startWorkerHealthServer(0);
+    setStarted();
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
 
@@ -87,7 +88,13 @@ describe("startWorkerHealthServer", () => {
     expect(res.data).toMatchObject({ status: "ok", service: "tereo" });
   });
 
-  it("answers nothing but GET and HEAD /health and /health/ready", async () => {
+  it("is live whatever its workers and dependencies", async () => {
+    const res = await axios.get(`${url}/health/live`);
+    expect(res.status).toBe(200);
+    expect(res.data).toMatchObject({ status: "ok", service: "tereo" });
+  });
+
+  it("answers nothing but GET and HEAD /health, /health/live and /health/ready", async () => {
     const other = await axios.get(`${url}/`, { validateStatus: () => true });
     expect(other.status).toBe(404);
     const post = await axios.post(`${url}/health`, undefined, {

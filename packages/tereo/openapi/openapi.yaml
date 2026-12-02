@@ -1056,6 +1056,8 @@ paths:
   # Auth
   /health:
     $ref: "./paths/auth/health.yaml#/~1health"
+  /health/live:
+    $ref: "./paths/auth/health.yaml#/~1health~1live"
   /health/ready:
     $ref: "./paths/auth/health.yaml#/~1health~1ready"
   /v1/setup/status:

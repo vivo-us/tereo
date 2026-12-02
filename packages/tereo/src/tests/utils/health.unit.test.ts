@@ -58,18 +58,27 @@ describe("readiness", () => {
   });
 
   it.each([
-    [false, "ok"],
-    [true, "draining"],
-  ])("with draining %s reports %s", async (draining, status) => {
-    const { readiness, setDraining } = await import("../../utils/health.js");
-    setDraining(draining);
+    [false, false, "starting"],
+    [true, false, "ok"],
+    [true, true, "draining"],
+  ])(
+    "started %s, draining %s: reports %s",
+    async (started, draining, status) => {
+      const { readiness, setDraining, setStarted } = await import(
+        "../../utils/health.js"
+      );
+      setStarted(started);
+      setDraining(draining);
 
-    expect(readiness().status).toBe(status);
-  });
+      expect(readiness().status).toBe(status);
+    }
+  );
 
   it("ignores a failing dependency", async () => {
     healthCheck.mockRejectedValueOnce(new Error("pool exhausted"));
-    const { probeDependencies, readiness, setDraining } = await loadHealth();
+    const { probeDependencies, readiness, setDraining, setStarted } =
+      await loadHealth();
+    setStarted();
     setDraining(false);
 
     await probeDependencies();
