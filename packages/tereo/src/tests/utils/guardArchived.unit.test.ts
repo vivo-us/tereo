@@ -2,7 +2,7 @@
 // @module-tag auth
 import { guardArchived, guardArchivedById } from "../../utils/guardArchived.js";
 import { describe, expect, it, vi } from "vitest";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   AlreadyArchivedError,
   ArchivedError,

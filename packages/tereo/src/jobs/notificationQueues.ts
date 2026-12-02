@@ -1,7 +1,7 @@
 import type { NotificationChannel } from "../utils/notifications/channels/types.js";
 import { CHANNELS } from "../utils/notifications/channels/index.js";
 import type { DeliveryRef } from "../utils/db/notifications.js";
-import { Queue } from "bullmq";
+import type { Queue } from "bullmq";
 import {
   createQueue,
   REMOVAL_POLICIES,

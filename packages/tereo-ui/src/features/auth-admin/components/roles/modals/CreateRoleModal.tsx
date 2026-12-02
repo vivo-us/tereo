@@ -1,5 +1,5 @@
+import type { CreateRoleInput } from "@/features/auth-admin/api/roles/types";
 import useCreateRole from "@/features/auth-admin/api/roles/useCreateRole";
-import { CreateRoleInput } from "@/features/auth-admin/api/roles/types";
 import { RoleForm, roleFormErrors } from "../forms/RoleForm";
 import { Button, Modal } from "@kosmeo-ui/react";
 

@@ -1,8 +1,8 @@
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
+import type { BucketPermission } from "./types";
 import { useAuth, useAxios } from "@/lib/auth";
-import { BucketPermission } from "./types";
 
 interface PermissionListResponse {
   data: BucketPermission[];

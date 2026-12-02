@@ -1,4 +1,4 @@
-import { FileServiceObjectMetadata } from "../objects/types.js";
+import type { FileServiceObjectMetadata } from "../objects/types.js";
 import type { UserRef } from "../../refs.js";
 
 export interface ObjectVersion {

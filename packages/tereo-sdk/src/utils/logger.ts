@@ -1,4 +1,5 @@
-import pino, { LoggerOptions } from "pino";
+import type { LoggerOptions } from "pino";
+import pino from "pino";
 
 // Both optional: an app that sets neither still imports the SDK. SERVICE_NAME
 // labels the SDK's log lines; it is not the `service` option core knows the

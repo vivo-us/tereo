@@ -1,4 +1,4 @@
-import { CreateArchiveInput, CreateArchiveResponse } from "./types.js";
+import type { CreateArchiveInput, CreateArchiveResponse } from "./types.js";
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_ONCE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";

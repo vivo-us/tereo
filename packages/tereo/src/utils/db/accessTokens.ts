@@ -1,4 +1,4 @@
-import { Prisma } from "../../../prisma/generated/client/index.js";
+import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { usableAccountWhere } from "../users.js";
 import { prisma } from "./prisma.js";
 

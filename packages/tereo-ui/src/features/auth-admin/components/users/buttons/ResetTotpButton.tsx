@@ -1,6 +1,6 @@
 import useResetUserTotp from "@/features/auth-admin/api/users/useResetUserTotp";
+import type { User } from "@/features/auth-admin/api/users/types";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
-import { User } from "@/features/auth-admin/api/users/types";
 import { useState } from "react";
 
 interface ResetTotpButtonProps {

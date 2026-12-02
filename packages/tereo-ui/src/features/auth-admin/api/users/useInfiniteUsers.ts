@@ -1,6 +1,6 @@
 import { useInfiniteCursor } from "@kosmeo-ui/react";
 import { useAxios } from "@/lib/auth";
-import { User } from "./types";
+import type { User } from "./types";
 
 const useInfiniteUsers = () => {
   const axios = useAxios("auth");

@@ -4,7 +4,7 @@ import { ClientSecretDisplay } from "../ClientSecretDisplay";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { ClientForm } from "../forms/ClientForm";
 import { useState } from "react";
-import {
+import type {
   UpdateClientInput,
   OAuthClient,
 } from "@/features/auth-admin/api/oauth-clients/types";

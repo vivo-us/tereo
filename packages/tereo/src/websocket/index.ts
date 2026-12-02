@@ -7,8 +7,8 @@ import { setIO } from "./emitters/permissionEmitters.js";
 import type { Server as HttpServer } from "http";
 import { logger } from "../utils/logger.js";
 import handlers from "./handlers/index.js";
+import type { Redis } from "ioredis";
 import { Server } from "socket.io";
-import { Redis } from "ioredis";
 import env from "../env.js";
 import {
   orgRoom,

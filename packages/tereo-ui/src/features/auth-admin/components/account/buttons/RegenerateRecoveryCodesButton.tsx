@@ -1,8 +1,8 @@
 import useRegenerateAccountRecoveryCodes from "@/features/auth-admin/api/account/useRegenerateAccountRecoveryCodes";
 import useAccountProfile from "@/features/auth-admin/api/account/useAccountProfile";
 import { isReauthRequired, restartLoginFresh } from "@/features/auth";
+import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
-import { AxiosError } from "axios";
 import { useState } from "react";
 import {
   Alert,

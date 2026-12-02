@@ -1,5 +1,6 @@
-import { Prisma, UserType } from "../../prisma/generated/client/index.js";
+import type { Prisma } from "../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
+import { UserType } from "../../prisma/generated/client/index.js";
 import { PASSWORD_LINK_PURPOSES } from "./db/userLinkTokens.js";
 import { emitTx, logAuditTx, notifyTx } from "./outbox.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";

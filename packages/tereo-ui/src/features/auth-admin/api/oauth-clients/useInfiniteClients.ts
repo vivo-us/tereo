@@ -1,5 +1,5 @@
 import { useInfiniteCursor } from "@kosmeo-ui/react";
-import { OAuthClient } from "./types";
+import type { OAuthClient } from "./types";
 import { useAxios } from "@/lib/auth";
 
 const useInfiniteClients = () => {

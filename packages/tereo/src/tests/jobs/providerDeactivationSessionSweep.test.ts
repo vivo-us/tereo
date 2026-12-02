@@ -5,6 +5,8 @@
 import { ensureDefaultOrganization } from "../../utils/defaultOrganization.js";
 import { cookieHeader, type CookieJar } from "../support/browserLogin.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { FakeOidcProvider } from "../support/fakeOidcProvider.js";
+import { startFakeOidcProvider } from "../support/fakeOidcProvider.js";
 import { getTestPrincipalToken } from "../support/principals.js";
 import { getAccessTokenForUser } from "../support/auth/login.js";
 import { createTestClient } from "../support/auth/clients.js";
@@ -21,10 +23,6 @@ import {
   processProviderDeactivationSessionSweep,
   type ProviderDeactivationSessionSweepJobData,
 } from "../../jobs/providerDeactivationSessionSweep.js";
-import {
-  startFakeOidcProvider,
-  FakeOidcProvider,
-} from "../support/fakeOidcProvider.js";
 import {
   DEFAULT_ORGANIZATION_ID,
   SYSTEM_USER_ID,

@@ -6,7 +6,7 @@ import { validateUser } from "../../../../../../middleware/auth.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
 import { assertMultipartFits, assertStagingFits } from "./utils.js";
 import db from "../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import env from "../../../../../../env.js";
 import {
   validateBody,

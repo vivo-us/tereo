@@ -1,6 +1,7 @@
 import type { RequestConfig } from "@dianemo/core/request/types";
-import { RequestError, RequestErrorMetadata } from "./errors.js";
 import { isAxiosError, type AxiosResponse } from "axios";
+import type { RequestErrorMetadata } from "./errors.js";
+import { RequestError } from "./errors.js";
 import { logger } from "./logger.js";
 import {
   CORE_PUBLIC_CLIENT,

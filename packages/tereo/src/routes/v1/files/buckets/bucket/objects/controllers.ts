@@ -5,7 +5,7 @@ import { validateUser } from "../../../../../../middleware/auth.js";
 import { withUserRefs } from "../../../../../../utils/users.js";
 import db from "../../../../../../utils/db/index.js";
 import { bucketNameSchema } from "../../schemas.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   getAccessibleBucket,
   getPurgeableBucket,

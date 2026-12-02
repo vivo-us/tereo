@@ -2,10 +2,10 @@
 // @module-tag auth
 // @module-tag security
 import { expectAuthorizeErrorRedirect } from "../../support/pure/authorizeErrors.js";
+import type { TokenResponse } from "../../support/auth/tokens.js";
 import { hashAuthorizationCode } from "../../../utils/crypto.js";
 import { createTestClient } from "../../support/auth/clients.js";
 import { createTestUser } from "../../support/auth/users.js";
-import { TokenResponse } from "../../support/auth/tokens.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { prisma } from "../../../utils/db/prisma.js";
 import {

@@ -1,6 +1,8 @@
 // @module-tag int
 // @module-tag auth
 
+import type { FakeOidcProvider } from "../support/fakeOidcProvider.js";
+import { startFakeOidcProvider } from "../support/fakeOidcProvider.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mapUniqueViolation } from "../../utils/prismaErrors.js";
 import { getTestPrincipalToken } from "../support/principals.js";
@@ -8,10 +10,6 @@ import { generateUniqueId } from "../support/auth/crypto.js";
 import { prisma } from "../../utils/db/prisma.js";
 import { CORE_URL } from "../support/coreUrl.js";
 import { randomUUID } from "node:crypto";
-import {
-  startFakeOidcProvider,
-  FakeOidcProvider,
-} from "../support/fakeOidcProvider.js";
 
 const BASE = `${CORE_URL}/v1/admin/identity-providers`;
 

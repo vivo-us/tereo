@@ -1,8 +1,8 @@
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { CORE_SERVICE } from "../../../../definitions/index.js";
+import type { validateUser } from "../../../../utils/auth.js";
 import type { Prisma } from "../../../../utils/db/prisma.js";
-import { validateUser } from "../../../../utils/auth.js";
 import db from "../../../../utils/db/index.js";
 import {
   ForbiddenError,

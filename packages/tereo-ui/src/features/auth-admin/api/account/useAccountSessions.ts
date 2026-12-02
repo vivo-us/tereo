@@ -1,4 +1,4 @@
-import { AccountSessionsResponse } from "./types";
+import type { AccountSessionsResponse } from "./types";
 import { useQuery } from "@tanstack/react-query";
 import { useAxios } from "@/lib/auth";
 

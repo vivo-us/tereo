@@ -1,5 +1,5 @@
 import { logger } from "../utils/logger.js";
-import { Job, Queue } from "bullmq";
+import type { Job, Queue } from "bullmq";
 import env from "../env.js";
 
 /**

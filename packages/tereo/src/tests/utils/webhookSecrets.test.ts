@@ -3,6 +3,7 @@
 import { currentSealPrefix, openRowSecret } from "../../utils/sealedSecrets.js";
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { processWebhookDelivery } from "../../jobs/webhookDelivery.js";
+import type { WebhookEndpointResponse } from "../support/webhooks.js";
 import { createPinnedDispatcher } from "../../utils/ssrfGuard.js";
 import { prisma } from "../../utils/db/prisma.js";
 import db from "../../utils/db/index.js";
@@ -16,7 +17,6 @@ import {
 import {
   BASE_URL,
   HTTP_STATUS,
-  WebhookEndpointResponse,
   cleanupTestEntities,
   createTestWebhookEndpoint,
   getTestAccessToken,

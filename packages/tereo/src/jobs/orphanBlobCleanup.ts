@@ -4,7 +4,7 @@ import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
-import { Worker } from "bullmq";
+import type { Worker } from "bullmq";
 import env from "../env.js";
 import {
   getOrphanBlobCleanupQueue,

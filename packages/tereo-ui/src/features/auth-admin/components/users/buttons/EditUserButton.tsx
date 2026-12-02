@@ -3,7 +3,7 @@ import { Button, IconButton, Modal } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { UserForm } from "../forms/UserForm";
 import { useState } from "react";
-import {
+import type {
   UpdateUserInput,
   User,
   UserManager,

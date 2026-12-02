@@ -1,6 +1,6 @@
 import useDuplicateRole from "@/features/auth-admin/api/roles/useDuplicateRole";
 import { Button, Col, Form, IconButton, Input, Modal } from "@kosmeo-ui/react";
-import { Role } from "@/features/auth-admin/api/roles/types";
+import type { Role } from "@/features/auth-admin/api/roles/types";
 import { faCopy } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";

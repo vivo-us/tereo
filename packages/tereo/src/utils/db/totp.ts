@@ -1,4 +1,4 @@
-import { Prisma } from "../../../prisma/generated/client/index.js";
+import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { holdsRequires2faRole, isGuest } from "./roles.js";
 import { getTotpPolicy } from "./settings.js";
 import { hashFlowToken } from "../crypto.js";

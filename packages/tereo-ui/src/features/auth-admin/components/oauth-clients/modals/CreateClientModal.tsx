@@ -4,7 +4,7 @@ import { Button, Modal } from "@kosmeo-ui/react";
 import { ClientForm } from "../forms/ClientForm";
 import { toast } from "react-toastify";
 import { useState } from "react";
-import {
+import type {
   CreateClientInput,
   OAuthClientWithSecret,
 } from "@/features/auth-admin/api/oauth-clients/types";

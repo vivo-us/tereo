@@ -6,8 +6,8 @@ import { TrackedWorker } from "./workerRegistry.js";
 import { getRedisClient } from "../utils/redis.js";
 import { logAuditTx } from "../utils/outbox.js";
 import { logger } from "../utils/logger.js";
+import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
-import { Job, Worker } from "bullmq";
 import env from "../env.js";
 
 // Daily, on the share sweep's grace: an archive is kept as long as a share

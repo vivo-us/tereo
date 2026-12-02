@@ -4,9 +4,11 @@ import { previousSecretExpiry } from "./webhookSigning.js";
 import { maskCustomHeaders } from "./webhookHeaders.js";
 import type { ReportRow } from "./db/reports.js";
 import db from "./db/index.js";
-import {
+import type {
   ClientType,
   UserType,
+} from "../../prisma/generated/client/index.js";
+import {
   type Group,
   type Service,
   type ServiceAccess,

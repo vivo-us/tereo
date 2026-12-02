@@ -1,7 +1,7 @@
 import { ConflictError, NotFoundError } from "../errors.js";
 import { uniqueViolationFields } from "../prismaErrors.js";
 import { prisma } from "./prisma.js";
-import {
+import type {
   GroupDefinitionSource,
   GroupMembershipSource,
   Prisma,

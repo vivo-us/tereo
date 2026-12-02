@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
 import type { Role } from "./types";
-import { AxiosError } from "axios";
 
 const useSetRolePermissions = () => {
   const queryClient = useQueryClient();

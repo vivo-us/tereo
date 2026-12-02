@@ -1,5 +1,5 @@
 import { prisma } from "./prisma.js";
-import {
+import type {
   Prisma,
   UserLinkPurpose,
 } from "../../../prisma/generated/client/index.js";

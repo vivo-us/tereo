@@ -1,5 +1,5 @@
 import { onBucketInvalidate } from "../utils/cacheBroadcast.js";
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { BoundedCache } from "../utils/boundedCache.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";

@@ -12,7 +12,7 @@ import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { isUsableAccount } from "../../../../../utils/users.js";
 import { clientIp } from "../../../../../utils/requestId.js";
 import db from "../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import env from "../../../../../env.js";
 import {
   recordUnlockAttempt,

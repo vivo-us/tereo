@@ -1,6 +1,6 @@
 // @module-tag unit
 // @module-tag platform
-import { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { logger } from "../../utils/logger.js";
 import {

@@ -1,6 +1,6 @@
 import type { DeliveryRef } from "../utils/db/webhookDeliveries.js";
 import { logger } from "../utils/logger.js";
-import { Queue } from "bullmq";
+import type { Queue } from "bullmq";
 import {
   createQueue,
   REMOVAL_POLICIES,

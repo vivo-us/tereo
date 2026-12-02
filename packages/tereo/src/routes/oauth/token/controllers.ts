@@ -1,9 +1,12 @@
+import { TokenRequestSchema, TokenRequestSchemaLoose } from "./schemas.js";
 import { maySetClientCookies } from "../../../middleware/originCheck.js";
 import { acquireLock, releaseLock } from "../../../utils/redis.js";
+import type { ClientRecord } from "../../../utils/db/clients.js";
 import { validateBody } from "../../../utils/validateReq.js";
-import { ClientRecord } from "../../../utils/db/clients.js";
 import { hashFlowToken } from "../../../utils/crypto.js";
+import type { BasicAuth } from "../../../utils/auth.js";
 import type { Request, Response } from "express";
+import type { TokenRequest } from "./schemas.js";
 import db from "../../../utils/db/index.js";
 import env from "../../../env.js";
 import {
@@ -22,7 +25,6 @@ import {
   logClientAuthFailure,
 } from "../../../utils/audit.js";
 import {
-  BasicAuth,
   assertSameClient,
   clientAuthenticationFailed,
   handleAuthorizationCode,
@@ -32,11 +34,6 @@ import {
   parseBasicAuth,
   verifyClientSecretLimited,
 } from "../../../utils/auth.js";
-import {
-  TokenRequest,
-  TokenRequestSchema,
-  TokenRequestSchemaLoose,
-} from "./schemas.js";
 
 export type TokenResponse = OAuthTokenData | OAuthTokenError;
 

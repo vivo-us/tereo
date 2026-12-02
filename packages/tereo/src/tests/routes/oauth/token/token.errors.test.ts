@@ -1,10 +1,10 @@
 // @module-tag int
 // @module-tag auth
 import { getTestPrincipalToken } from "../../../support/principals.js";
+import type { TokenResponse } from "../../../support/auth/tokens.js";
 import { createTestClient } from "../../../support/auth/clients.js";
 import { InvalidGrantError } from "../../../../utils/errors.js";
 import { browserLogin } from "../../../support/browserLogin.js";
-import { TokenResponse } from "../../../support/auth/tokens.js";
 import { handleRefreshToken } from "../../../../utils/auth.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { prisma } from "../../../../utils/db/prisma.js";

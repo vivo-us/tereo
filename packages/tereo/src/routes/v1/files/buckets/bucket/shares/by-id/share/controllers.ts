@@ -7,7 +7,7 @@ import { hashPassword } from "../../../../../../../../utils/password.js";
 import { shareIdParamSchema, updateShareBodySchema } from "./schemas.js";
 import db from "../../../../../../../../utils/db/index.js";
 import type { UpdateShareBody } from "./schemas.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   assertNotCoreBucket,
   canManageBucket,

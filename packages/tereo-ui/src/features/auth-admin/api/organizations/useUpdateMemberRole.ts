@@ -1,8 +1,8 @@
 import type { OrganizationMember, UpdateMemberRoleInput } from "./types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
-import { AxiosError } from "axios";
 
 const useUpdateMemberRole = (orgId: string) => {
   const queryClient = useQueryClient();

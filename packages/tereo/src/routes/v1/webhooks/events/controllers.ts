@@ -7,8 +7,8 @@ import { CORE_SERVICE_ID } from "../../../../definitions/index.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateBody } from "../../../../utils/validateReq.js";
 import { prisma } from "../../../../utils/db/prisma.js";
+import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
-import { Request, Response } from "express";
 import {
   assertNoReservedEventTypes,
   emitBatchWithIdempotency,

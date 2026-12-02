@@ -1,6 +1,6 @@
 import { issuesOf, ValidationError } from "./errors.js";
+import type { ZodSchema, z } from "zod";
 import type { Request } from "express";
-import { ZodSchema, z } from "zod";
 
 type SchemaDef = {
   type: string;

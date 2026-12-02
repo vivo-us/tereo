@@ -3,6 +3,10 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
 import axios from "axios";
+import type {
+  WebhookDeliveryResponse,
+  PaginatedResponse,
+} from "../../../../../../support/webhooks.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -13,8 +17,6 @@ import {
   cleanupTestEntities,
   generateUniqueId,
   emitTestEvent,
-  WebhookDeliveryResponse,
-  PaginatedResponse,
   seedDeliveries,
 } from "../../../../../../support/webhooks.js";
 

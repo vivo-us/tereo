@@ -1,5 +1,5 @@
+import type { CreateUserInput } from "@/features/auth-admin/api/users/types";
 import useCreateUser from "@/features/auth-admin/api/users/useCreateUser";
-import { CreateUserInput } from "@/features/auth-admin/api/users/types";
 import { Button, Modal } from "@kosmeo-ui/react";
 import { UserForm } from "../forms/UserForm";
 

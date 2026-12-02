@@ -1,9 +1,10 @@
 import { publishedSigningKeys } from "../../utils/keys.js";
 import { CORE_SCOPES } from "../../definitions/index.js";
 import { OAuth2Error } from "../../utils/errors.js";
-import { type Request, Response } from "express";
 import { logger } from "../../utils/logger.js";
 import { createPublicKey } from "crypto";
+import type { Response } from "express";
+import { type Request } from "express";
 import env from "../../env.js";
 
 // The issuer is an identifier; the endpoints are where core is reached.

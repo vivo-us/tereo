@@ -22,7 +22,7 @@ import {
   generateCodeChallenge,
   generateUniqueId,
 } from "../../../support/auth/crypto.js";
-import {
+import type {
   UserInfoResponse,
   TokenResponse,
 } from "../../../support/auth/tokens.js";

@@ -4,7 +4,7 @@ import { logAuditTx } from "../../../../../../utils/outbox.js";
 import { logger } from "../../../../../../utils/logger.js";
 import { signedArchiveParamsSchema } from "./schemas.js";
 import db from "../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import env from "../../../../../../env.js";
 import {
   noteAccessLogError,

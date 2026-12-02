@@ -3,7 +3,7 @@ import { TrackedWorker } from "./workerRegistry.js";
 import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
-import { Queue, Worker } from "bullmq";
+import type { Queue, Worker } from "bullmq";
 import db from "../utils/db/index.js";
 import {
   BRANDING_BUCKET,

@@ -6,7 +6,7 @@ import { faLock } from "@fortawesome/free-solid-svg-icons";
 import CreateRoleModal from "./modals/CreateRoleModal";
 import { Link, useNavigate } from "react-router-dom";
 import { useServices } from "@/features/services";
-import { Role } from "../../api/roles/types";
+import type { Role } from "../../api/roles/types";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";

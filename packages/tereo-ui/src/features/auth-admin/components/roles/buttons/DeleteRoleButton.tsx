@@ -1,6 +1,6 @@
 import useDeleteRole from "@/features/auth-admin/api/roles/useDeleteRole";
+import type { Role } from "@/features/auth-admin/api/roles/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
-import { Role } from "@/features/auth-admin/api/roles/types";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";

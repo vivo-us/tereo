@@ -5,8 +5,8 @@ import { TrackedWorker } from "./workerRegistry.js";
 import { getRedisClient } from "../utils/redis.js";
 import { logAuditTx } from "../utils/outbox.js";
 import { logger } from "../utils/logger.js";
+import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
-import { Job, Worker } from "bullmq";
 import env from "../env.js";
 
 // Daily — share rows that go past `FILE_SERVICE_SHARE_RETENTION_DAYS` past

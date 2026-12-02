@@ -1,7 +1,7 @@
 import useSetRolePermissions from "@/features/auth-admin/api/roles/useSetRolePermissions";
 import useAllPermissions from "@/features/auth-admin/api/permissions/useAllPermissions";
-import { Permission } from "@/features/auth-admin/api/permissions/types";
-import { RolePermission } from "@/features/auth-admin/api/roles/types";
+import type { Permission } from "@/features/auth-admin/api/permissions/types";
+import type { RolePermission } from "@/features/auth-admin/api/roles/types";
 import { useState, useImperativeHandle, forwardRef } from "react";
 import { Button, Checkbox, Spinner } from "@kosmeo-ui/react";
 import "./styles.css";

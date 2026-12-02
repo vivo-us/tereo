@@ -1,3 +1,5 @@
+import type { ShareKind } from "../../../../../../../prisma/generated/client/index.js";
+import { Prisma } from "../../../../../../../prisma/generated/client/index.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { hashPassword } from "../../../../../../utils/password.js";
@@ -6,13 +8,9 @@ import { trimTrailing } from "../../../../../../utils/strings.js";
 import { toUserRef } from "../../../../../../utils/refs.js";
 import db from "../../../../../../utils/db/index.js";
 import { bucketNameSchema } from "../../schemas.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import env from "../../../../../../env.js";
 import { randomBytes } from "crypto";
-import {
-  Prisma,
-  ShareKind,
-} from "../../../../../../../prisma/generated/client/index.js";
 import {
   assertNotCoreBucket,
   canWriteBucket,

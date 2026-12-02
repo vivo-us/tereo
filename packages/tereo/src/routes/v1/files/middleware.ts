@@ -1,4 +1,5 @@
-import express, { RequestHandler } from "express";
+import type { RequestHandler } from "express";
+import express from "express";
 
 // A multipart part PUT streams its raw body; a parser that matched its
 // Content-Type would consume it and leave an empty part.

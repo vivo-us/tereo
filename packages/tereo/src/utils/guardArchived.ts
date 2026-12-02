@@ -1,4 +1,4 @@
-import { NextFunction, Request, RequestHandler, Response } from "express";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { AlreadyArchivedError, ArchivedError } from "./errors.js";
 import { validateParams } from "./validateReq.js";
 import { z } from "zod";

@@ -1,5 +1,5 @@
+import type { Prisma } from "../../prisma/generated/client/index.js";
 import { getRedisClient, redisCommand, redisKey } from "./redis.js";
-import { Prisma } from "../../prisma/generated/client/index.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";

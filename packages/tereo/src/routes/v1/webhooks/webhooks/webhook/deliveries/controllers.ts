@@ -3,7 +3,7 @@ import { webhookScope } from "../../../../../../utils/webhookOwnership.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { logAuditTx } from "../../../../../../utils/outbox.js";
 import db from "../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   assertNotManagedByIntegration,
   getVisibleEndpoint,

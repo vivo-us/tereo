@@ -2,7 +2,7 @@ import { ALL_CORE_SCOPES, BASE_URL, HTTP_STATUS } from "./constants.js";
 import { browserLogin, type CookieJar } from "../browserLogin.js";
 import { LOGIN_CLIENT } from "../../../definitions/index.js";
 import { prisma } from "../../../utils/db/prisma.js";
-import { TokenResponse } from "./tokens.js";
+import type { TokenResponse } from "./tokens.js";
 import { createTestUser } from "./users.js";
 import { expect } from "vitest";
 import {

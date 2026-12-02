@@ -4,7 +4,7 @@ import { NotFoundError } from "../../../../../../utils/errors.js";
 import { lifecyclePolicyBodySchema } from "./schemas.js";
 import db from "../../../../../../utils/db/index.js";
 import { bucketNameSchema } from "../../schemas.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   assertNotCoreBucket,
   getManagedBucket,

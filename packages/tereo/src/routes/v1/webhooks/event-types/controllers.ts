@@ -1,7 +1,7 @@
 import { validateQuery } from "../../../../utils/validateReq.js";
 import { getEventTypesQuerySchema } from "./schemas.js";
+import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
-import { Request, Response } from "express";
 import {
   applyCursorToWhere,
   encodeListCursor,

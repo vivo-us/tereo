@@ -1,8 +1,8 @@
 // @module-tag int
 // @module-tag files
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Readable } from "stream";
 import { randomUUID } from "crypto";
-import { Readable } from "stream";
 import axios from "axios";
 import {
   BASE_URL,

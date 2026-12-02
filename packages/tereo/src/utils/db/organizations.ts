@@ -1,9 +1,7 @@
+import { OrgMemberRole } from "../../../prisma/generated/client/index.js";
+import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { replaceAssignments } from "./roles.js";
 import { prisma } from "./prisma.js";
-import {
-  OrgMemberRole,
-  Prisma,
-} from "../../../prisma/generated/client/index.js";
 import {
   AlreadyArchivedError,
   ArchivedError,

@@ -2,7 +2,7 @@ import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { useAuth, useAxios } from "@/lib/auth";
-import { Bucket } from "./types";
+import type { Bucket } from "./types";
 
 interface BucketListResponse {
   data: Bucket[];

@@ -1,5 +1,5 @@
 import { signedObjectParams, verifySignedQuery } from "../../../../utils.js";
-import { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 
 /**
  * Checks an object URL's signature for `operation` before anything else runs

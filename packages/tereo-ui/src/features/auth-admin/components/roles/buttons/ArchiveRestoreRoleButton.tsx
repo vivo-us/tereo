@@ -1,8 +1,8 @@
 import useRestoreRole from "@/features/auth-admin/api/roles/useRestoreRole";
 import useArchiveRole from "@/features/auth-admin/api/roles/useArchiveRole";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
+import type { Role } from "@/features/auth-admin/api/roles/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
-import { Role } from "@/features/auth-admin/api/roles/types";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

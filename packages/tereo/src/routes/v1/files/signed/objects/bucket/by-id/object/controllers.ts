@@ -7,8 +7,8 @@ import { SYSTEM_USER_ID } from "../../../../../../../../definitions/index.js";
 import { logAuditTx } from "../../../../../../../../utils/outbox.js";
 import db from "../../../../../../../../utils/db/index.js";
 import env from "../../../../../../../../env.js";
-import { Request, Response } from "express";
-import { Readable } from "stream";
+import type { Request, Response } from "express";
+import type { Readable } from "stream";
 import {
   assertObjectKeyNotReserved,
   queueObjectWriteFollowUps,

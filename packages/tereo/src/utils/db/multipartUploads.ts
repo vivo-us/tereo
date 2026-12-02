@@ -1,5 +1,5 @@
 import { BadRequestError, ConflictError, NotFoundError } from "../errors.js";
-import { Prisma } from "../../../prisma/generated/client/index.js";
+import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { prisma } from "./prisma.js";
 import { v7 as uuidv7 } from "uuid";
 import {

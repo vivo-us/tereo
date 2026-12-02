@@ -15,8 +15,9 @@ import { disconnectDatabase } from "./utils/db/prisma.js";
 import { blobStore } from "./utils/blobStore/index.js";
 import { shutdownOtel } from "./telemetry/index.js";
 import env, { stalePathWarnings } from "./env.js";
-import { createServer, Server } from "http";
 import { logger } from "./utils/logger.js";
+import { createServer } from "http";
+import type { Server } from "http";
 import {
   closeCacheBroadcast,
   startCacheSubscriber,

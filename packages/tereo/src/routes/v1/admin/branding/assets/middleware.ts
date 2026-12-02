@@ -1,7 +1,7 @@
 import { assertMayEditSomeBranding } from "../../../../../utils/branding/access.js";
 import { imageMaxBytes } from "../../../../../utils/branding/images.js";
+import type { Request, Response, NextFunction } from "express";
 import { validateUser } from "../../../../../utils/auth.js";
-import { Request, Response, NextFunction } from "express";
 import multer from "multer";
 import {
   SINGLE_FILE_FIELD_LIMITS,

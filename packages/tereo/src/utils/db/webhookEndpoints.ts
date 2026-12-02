@@ -1,6 +1,6 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { newEndpointSecret } from "../webhookSecrets.js";
-import { GetPaginatedOptions } from "./types.js";
+import type { GetPaginatedOptions } from "./types.js";
 import { NotFoundError } from "../errors.js";
 import { userRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";

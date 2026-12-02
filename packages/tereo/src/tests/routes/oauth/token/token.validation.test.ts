@@ -1,8 +1,8 @@
 // @module-tag int
 // @module-tag auth
+import type { TokenResponse } from "../../../support/auth/tokens.js";
 import { createTestClient } from "../../../support/auth/clients.js";
 import { createTestUser } from "../../../support/auth/users.js";
-import { TokenResponse } from "../../../support/auth/tokens.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import {
   BASE_URL,

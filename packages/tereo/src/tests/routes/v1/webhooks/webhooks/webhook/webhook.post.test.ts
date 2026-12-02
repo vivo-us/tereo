@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag webhooks
+import type { WebhookEndpointResponse } from "../../../../../support/webhooks.js";
 import { openEndpointSecrets } from "../../../../../../utils/webhookSecrets.js";
 import { signatureHeader } from "../../../../../../utils/webhookSigning.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -15,7 +16,6 @@ import {
   createTestWebhookEndpoint,
   cleanupTestEntities,
   emitTestEvent,
-  WebhookEndpointResponse,
 } from "../../../../../support/webhooks.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

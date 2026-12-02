@@ -1,9 +1,9 @@
-import { UpdateClientInput } from "../../routes/v1/admin/clients/client/schemas.js";
-import { CreateClientInput } from "../../routes/v1/admin/clients/schemas.js";
+import type { UpdateClientInput } from "../../routes/v1/admin/clients/client/schemas.js";
+import type { CreateClientInput } from "../../routes/v1/admin/clients/schemas.js";
 import { NotFoundError } from "../errors.js";
 import { orgRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
-import {
+import type {
   ClientType,
   Prisma,
   UserType,

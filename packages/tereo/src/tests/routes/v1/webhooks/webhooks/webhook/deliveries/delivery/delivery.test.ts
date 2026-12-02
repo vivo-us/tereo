@@ -9,6 +9,10 @@ import {
   enqueueWebhookDelivery,
   getWebhookDeliveryQueue,
 } from "../../../../../../../../jobs/webhookQueues.js";
+import type {
+  WebhookDeliveryResponse,
+  PaginatedResponse,
+} from "../../../../../../../support/webhooks.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -17,8 +21,6 @@ import {
   createTestWebhookEndpoint,
   cleanupTestEntities,
   emitTestEvent,
-  WebhookDeliveryResponse,
-  PaginatedResponse,
   seedDeliveries,
 } from "../../../../../../../support/webhooks.js";
 

@@ -7,8 +7,8 @@ import { TrackedWorker } from "./workerRegistry.js";
 import { getRedisClient } from "../utils/redis.js";
 import { logAuditTx } from "../utils/outbox.js";
 import { logger } from "../utils/logger.js";
+import type { Worker, Job } from "bullmq";
 import db from "../utils/db/index.js";
-import { Worker, Job } from "bullmq";
 import type { Agent } from "undici";
 import {
   BlockedAddressError,
