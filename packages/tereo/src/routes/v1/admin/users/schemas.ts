@@ -63,7 +63,6 @@ export const ListUsersQuerySchema = createCursorQuerySchema({
     email: "email",
     name: "name",
     createdAt: "createdAt",
-    isActive: "isActive",
   },
   nullableSortFields: ["name"],
   defaultSort: "id",
