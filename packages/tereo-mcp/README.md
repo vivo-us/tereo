@@ -17,7 +17,23 @@ Tools and resources are supported; prompts are not.
 
 ```ts
 import { createTereoMcp, ToolError } from "@tereo-io/mcp";
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
 import * as z from "zod/v4";
+
+const fake = await startFakeCore(); // stands in for core and Redis
+const core = createCoreClient({ service: "query-service", ...fake.options });
+await core.start();
+const redis = fake.options.redis;
+const listConnections = async (_userId: string) => [{ id: "sales" }];
+const describeConnection = async (id: string, _o: { signal: AbortSignal }) => ({
+  id,
+  tables: ["orders"],
+});
+const querySchemaFor = async (_userId: string) => z.object({ sql: z.string() });
+const runQuery = async (_auth: unknown, _input: unknown) => {
+  throw new ToolError("Queries are read-only"); // shown to the caller as an error result
+};
 
 const mcp = createTereoMcp({
   name: "query-service", // MCP server name shown to clients
@@ -26,7 +42,7 @@ const mcp = createTereoMcp({
   publicUrl: "https://mcp.example.com", // this server's public origin
   allowedClients: ["claude-connector", "chatgpt-connector"],
   redis, // for the rate limit; omit only with rateLimit: false
-  provisioning: document, // optional: the service's provisioning document
+  // provisioning: document, // optional: the service's provisioning document
 });
 
 mcp.define({
@@ -57,8 +73,10 @@ mcp.define({
   handler: async (input, ctx) => runQuery(ctx.auth, input), // input: unknown
 });
 
-const server = await mcp.listen(4002); // or: app.use(await mcp.router())
+const server = await mcp.listen(0); // a port, or: app.use(await mcp.router())
 await server.close();
+await core.stop();
+await fake.close();
 ```
 
 Clients sign in through Tereo, so each one needs a login client created there first; see
@@ -140,14 +158,32 @@ with the tool in `tools/list` for clients to show people; the model still calls 
 `instructions` can also be a function of the caller, for text that depends on who is asking:
 
 ```ts
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import { createTereoMcp } from "@tereo-io/mcp";
+
+const fake = await startFakeCore();
+const core = createCoreClient({ service: "query-service", ...fake.options });
+const listSourcesFor = async (_userId: string, _signal: AbortSignal) => [
+  "sales",
+  "support",
+];
+
 const mcp = createTereoMcp({
-  // …
+  name: "query-service",
+  version: "1.0.0",
+  core,
+  publicUrl: "https://mcp.example.com",
+  allowedClients: ["claude-connector"],
+  rateLimit: false,
   instructions: async (ctx) => {
     // ctx: auth, core, requestId, logger, signal
     const sources = await listSourcesFor(ctx.auth.userId, ctx.signal);
     return `Query only these sources: ${sources.join(", ")}.`;
   },
 });
+console.assert(typeof mcp.router === "function");
+await fake.close();
 ```
 
 The function runs on every `initialize` (and `server/discover`) and is not rate-limited, so cache
@@ -174,12 +210,29 @@ gets a generic MCP error; a read that is cancelled, times out or is refused is l
 warn.
 
 ```ts
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import { createTereoMcp } from "@tereo-io/mcp";
+
+const fake = await startFakeCore();
+const core = createCoreClient({ service: "query-service", ...fake.options });
+const mcp = createTereoMcp({
+  name: "query-service",
+  version: "1.0.0",
+  core,
+  publicUrl: "https://mcp.example.com",
+  allowedClients: ["claude-connector"],
+  rateLimit: false,
+});
+const chartHtml = "<!doctype html><div id=chart></div>";
+
 mcp.resource({
   uri: "ui://query/chart.html",
   name: "chart",
   mimeType: "text/html;profile=mcp-app",
   read: async () => ({ text: chartHtml }),
 });
+await fake.close();
 ```
 
 A tool's `ui` links it to such a resource for MCP Apps, and is listed as `_meta.ui` (with
@@ -189,6 +242,23 @@ A tool's `ui` links it to such a resource for MCP Apps, and is listed as `_meta.
 still lists it, checks its permission and counts it toward the rate limit.
 
 ```ts
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import { createTereoMcp } from "@tereo-io/mcp";
+import * as z from "zod/v4";
+
+const fake = await startFakeCore();
+const core = createCoreClient({ service: "query-service", ...fake.options });
+const mcp = createTereoMcp({
+  name: "query-service",
+  version: "1.0.0",
+  core,
+  publicUrl: "https://mcp.example.com",
+  allowedClients: ["claude-connector"],
+  rateLimit: false,
+});
+const loadChart = async (id: string) => ({ id, points: [1, 2, 3] });
+
 mcp.define({
   name: "show_chart",
   description: "Show a saved chart",
@@ -198,6 +268,7 @@ mcp.define({
   ui: { resourceUri: "ui://query/chart.html" },
   handler: async ({ id }) => loadChart(id),
 });
+await fake.close();
 ```
 
 ## Serving
@@ -232,20 +303,39 @@ of `publicUrl` and the `allowedOrigins` passed to `createTereoMcp`, they accept 
 `listen` does on a non-loopback bind:
 
 ```ts
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import express from "express";
 import {
   createTereoMcp,
   hostHeaderValidation,
   originValidation,
 } from "@tereo-io/mcp";
 
+const fake = await startFakeCore();
+const core = createCoreClient({ service: "query-service", ...fake.options });
+await core.start();
+const app = express();
+
 const publicUrl = "https://mcp.example.com";
 const allowedOrigins = ["https://app.example.com"];
-const mcp = createTereoMcp({ publicUrl, allowedOrigins /* … */ });
+const mcp = createTereoMcp({
+  name: "query-service",
+  version: "1.0.0",
+  core,
+  allowedClients: ["claude-connector"],
+  rateLimit: false,
+  publicUrl,
+  allowedOrigins,
+});
 
 app.use(hostHeaderValidation([new URL(publicUrl).hostname]));
 app.use(originValidation(allowedOrigins));
 app.use(express.json({ limit: "1mb" }));
 app.use(await mcp.router());
+
+await core.stop();
+await fake.close();
 ```
 
 Without `allowedOrigins`, `listen` on a non-loopback bind checks no Origin; leave
@@ -300,12 +390,31 @@ runs `close()`, then `onShutdown`, and then **exits the process** with code `0`.
 second signal during shutdown exits with `1` at once. Wire it like this:
 
 ```ts
-const server = await mcp.listen(4002, undefined, {
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import { createTereoMcp } from "@tereo-io/mcp";
+
+const fake = await startFakeCore();
+const redis = fake.options.redis;
+const core = createCoreClient({ service: "query-service", ...fake.options });
+await core.start();
+const mcp = createTereoMcp({
+  name: "query-service",
+  version: "1.0.0",
+  core,
+  publicUrl: "https://mcp.example.com",
+  allowedClients: ["claude-connector"],
+  redis,
+});
+
+await mcp.listen(0, undefined, {
   onShutdown: async () => {
     await core.stop();
     redis.disconnect();
+    await fake.close();
   },
 });
+process.kill(process.pid, "SIGTERM"); // as a deploy would: closes, runs onShutdown, exits 0
 ```
 
 The SDK's request handler stops itself on the same signals and leaves the exit to any host that
@@ -422,6 +531,23 @@ value; a plain `z.object` drops unknown keys) and as its JSON in a text block, f
 read only text. `maxResultBytes` applies to that JSON.
 
 ```ts
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import { createTereoMcp } from "@tereo-io/mcp";
+import * as z from "zod/v4";
+
+const fake = await startFakeCore();
+const core = createCoreClient({ service: "query-service", ...fake.options });
+const mcp = createTereoMcp({
+  name: "query-service",
+  version: "1.0.0",
+  core,
+  publicUrl: "https://mcp.example.com",
+  allowedClients: ["claude-connector"],
+  rateLimit: false,
+});
+const countRows = async (_table: string, _signal: AbortSignal) => 42;
+
 mcp.define({
   name: "count_rows",
   description: "Count the rows in a table",
@@ -434,6 +560,7 @@ mcp.define({
     rows: await countRows(table, ctx.signal),
   }),
 });
+await fake.close();
 ```
 
 A return value that does not match is an internal error: the model sees
@@ -478,18 +605,47 @@ through `RESTORE`), so a call has nothing to record. Every call is a log line, a
 that changes data writes its own entry:
 
 ```ts
-handler: async (input, ctx) => {
-  await prisma.$transaction(async (tx) => {
-    const item = await tx.item.create({ data: input });
-    await ctx.core.outbox.audit(tx, {
-      userId: ctx.auth.userId,
-      action: "CREATE",
-      entityType: "Item",
-      entityId: item.id,
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import { createTereoMcp } from "@tereo-io/mcp";
+import * as z from "zod/v4";
+
+const fake = await startFakeCore();
+const prisma = fake.db; // your Prisma client
+const core = createCoreClient({
+  service: "items-service",
+  ...fake.options,
+  outbox: { db: prisma },
+});
+const mcp = createTereoMcp({
+  name: "items-service",
+  version: "1.0.0",
+  core,
+  publicUrl: "https://mcp.example.com",
+  allowedClients: ["claude-connector"],
+  rateLimit: false,
+});
+
+mcp.define({
+  name: "create_item",
+  description: "Create an item",
+  permission: "items.items.write",
+  readOnly: false,
+  input: z.object({ name: z.string() }),
+  handler: async (input, ctx) => {
+    await prisma.$transaction(async (tx) => {
+      const item = { id: "0193a000-0000-7000-8000-000000000003", ...input };
+      await ctx.core.outbox.audit(tx, {
+        userId: ctx.auth.userId,
+        action: "CREATE",
+        entityType: "Item",
+        entityId: item.id,
+      });
     });
-  });
-  return "created";
-},
+    return "created";
+  },
+});
+await fake.close();
 ```
 
 ## Rate limit
@@ -522,18 +678,36 @@ test tokens are accepted without a core:
 
 ```ts
 import { createTestClient, startStubCore } from "@tereo-io/mcp/testing";
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import { createCoreClient } from "@tereo-io/sdk";
+import { createTereoMcp } from "@tereo-io/mcp";
+
+process.env.NODE_ENV ??= "test"; // testMode runs only under test or development
+const fake = await startFakeCore();
+const core = createCoreClient({
+  service: "query-service",
+  ...fake.options,
+  testMode: true, // accepts test tokens instead of introspecting them
+});
+await core.start();
 
 const stubCore = await startStubCore();
 const mcp = createTereoMcp({
   name: "query-service",
   version: "1.0.0",
-  core, // createCoreClient({ …, testMode: true })
+  core,
   publicUrl: "https://mcp.example.com",
   allowedClients: ["claude-connector"],
   rateLimit: false,
   coreUrl: stubCore.coreUrl,
 });
-mcp.define(/* … */);
+mcp.define({
+  name: "list_connections",
+  description: "List the database connections you can query",
+  permission: "query.connections.read",
+  readOnly: true,
+  handler: async () => [{ id: "sales" }],
+});
 
 const { client, close } = await createTestClient(mcp, {
   token:
@@ -544,8 +718,11 @@ const result = await client.callTool({
   name: "list_connections",
   arguments: {},
 });
+console.assert(tools.length === 1 && !result.isError);
 await close();
 await stubCore.close();
+await core.stop();
+await fake.close();
 ```
 
 `startStubCore()` serves only core's authorization-server metadata, on a loopback port, so the start

@@ -140,10 +140,13 @@ SDK's `requireAuth` caches a token's introspection for up to 60 seconds, so the 
 route drops the entry first, or it would answer with the permissions from before the change.
 
 ```ts
-import express from "express";
+import { startFakeCore } from "@tereo-io/sdk/testing";
 import { createCoreClient } from "@tereo-io/sdk";
+import type { AddressInfo } from "node:net";
+import express from "express";
 
-const core = createCoreClient({/* ... */});
+const fake = await startFakeCore({ permissions: ["shop.orders.read"] });
+const core = createCoreClient({ service: "shop", ...fake.options });
 await core.start();
 
 const app = express();
@@ -167,6 +170,19 @@ app.get(
 );
 
 app.use(core.auth.requireAuth); // everything else
+
+const server = app.listen(0);
+await new Promise((resolve) => server.once("listening", resolve));
+const { port } = server.address() as AddressInfo;
+const me = await fetch(`http://127.0.0.1:${port}/v1/me`, {
+  headers: { authorization: "Bearer a-user-token" },
+});
+const body = (await me.json()) as { permissions: string[] };
+console.assert(body.permissions[0] === "shop.orders.read");
+
+server.close();
+await core.stop();
+await fake.close();
 ```
 
 ## Core's API

@@ -12,15 +12,18 @@ It is ESM only, runs on Node.js 22 or later (tested on 26), and needs an `ioredi
 
 ```ts
 import { createCoreClient, requestIdMiddleware } from "@tereo-io/sdk";
-import { Redis } from "ioredis";
+import { startFakeCore } from "@tereo-io/sdk/testing";
+import express from "express";
 
+// A fake core, so this runs anywhere. Against a real one, leave out `...fake.options`: url,
+// clientId, clientSecret and requestHandlerKey default to CORE_URL, CORE_CLIENT_ID,
+// CORE_CLIENT_SECRET and REQUEST_HANDLER_KEY, and `redis` is your ioredis client
+// (`new Redis(process.env.REDIS_URL!, { maxRetriesPerRequest: null })`).
+const fake = await startFakeCore();
+const prisma = fake.db; // your Prisma client
 const core = createCoreClient({
   service: "product-service", // its slug, as core knows it
-  url: process.env.CORE_URL, // these four default to the env names shown
-  clientId: process.env.CORE_CLIENT_ID,
-  clientSecret: process.env.CORE_CLIENT_SECRET,
-  requestHandlerKey: process.env.REQUEST_HANDLER_KEY,
-  redis: new Redis(process.env.REDIS_URL!, { maxRetriesPerRequest: null }),
+  ...fake.options,
   outbox: { db: prisma }, // optional: the transactional outbox
 });
 await core.start();
@@ -28,17 +31,20 @@ await core.start();
 // What this service owns, and the access it needs, is not sent at boot: the build writes a
 // provisioning document (see docs/provisioning.md) and the deploy pipeline hands it to core.
 
+const app = express();
 app.use(requestIdMiddleware());
 app.use(core.auth.requireAuth);
 
 await core.files.uploadObject("product-images", "a.png", {
-  file,
+  file: Buffer.from("…"),
   contentType: "image/png",
 });
 
 // Audit entries and events that must not be lost: in the same transaction as the change.
+const userId = "0193a000-0000-7000-8000-000000000001";
+const organizationId = "0193a000-0000-7000-8000-000000000002";
 await prisma.$transaction(async (tx) => {
-  const item = await tx.item.create({ data });
+  const item = { id: "0193a000-0000-7000-8000-000000000003" }; // tx.item.create(…)
   await core.outbox.audit(tx, {
     userId,
     action: "CREATE",
@@ -53,8 +59,10 @@ await prisma.$transaction(async (tx) => {
     data: item,
   });
 });
+console.assert(prisma.statements.length === 2);
 
 await core.stop();
+await fake.close();
 ```
 
 ## Sending notifications
@@ -63,7 +71,19 @@ Core sends the message through a connection an admin configured (email first). A
 sender role in the service's provisioning document (`access.roles`); until it is applied, requests are refused with 403:
 
 ```ts
+import { createCoreClient } from "@tereo-io/sdk";
+import { startFakeCore } from "@tereo-io/sdk/testing";
+
 // provisioning document: service.access.roles includes "notification_sender"
+const fake = await startFakeCore();
+const prisma = fake.db;
+const core = createCoreClient({
+  service: "order-service",
+  ...fake.options,
+  outbox: { db: prisma },
+});
+await core.start();
+const userId = "0193a000-0000-7000-8000-000000000001";
 
 // Direct: throws on failure; an idempotencyKey is generated when you give none.
 const { id } = await core.notifications.send({
@@ -72,15 +92,23 @@ const { id } = await core.notifications.send({
   content: { subject: "Order shipped", text: "…", html: "…" },
 });
 const sent = await core.notifications.get(id); // status and deliveries
+console.assert(sent.id === id);
 
 // Not to be lost: in the transaction that makes the change; the reaper sends it after commit.
 await prisma.$transaction(async (tx) => {
-  await tx.order.update({
-    where: { id: orderId },
-    data: { shippedAt: new Date() },
+  await tx.$executeRawUnsafe(
+    `UPDATE "order" SET shipped_at = now() WHERE id = $1`,
+    "0193a000-0000-7000-8000-000000000004"
+  );
+  await core.outbox.notify(tx, {
+    channel: "email",
+    recipients: [{ userId }],
+    content: { subject: "Order shipped", text: "…" },
   });
-  await core.outbox.notify(tx, { channel: "email", recipients, content });
 });
+
+await core.stop();
+await fake.close();
 ```
 
 Set `sensitive: true` on a message that carries a one-time code or a sign-in link: core then keeps
@@ -188,6 +216,15 @@ is sent escaped as one segment.
 The request handler and its transport-level types are published separately as
 `@tereo-io/sdk/handler`, because several of them share names with the SDK-level types.
 
+## Testing
+
+`@tereo-io/sdk/testing` exports `startFakeCore()`: an in-process stand-in for core that answers what
+the client needs to start, token introspection (with the `permissions` you give it), file uploads and
+notifications, and `501` naming the path for anything else. `fake.options` (core's URL, credentials
+and an in-memory Redis from `ioredis-mock`, an optional peer to install) spreads into
+`createCoreClient`; `fake.db` records the outbox's SQL; `fake.requests` lists what was called;
+`fake.close()` stops it all. Every example in this README runs against it.
+
 ## Layout
 
 One package, folders by kind, no per-area modules:
@@ -202,6 +239,7 @@ One package, folders by kind, no per-area modules:
 | `src/requests/`     | Request definitions, mirroring core's URL areas: `auth/`, `files/`, `webhooks/`, `audit/`, `notifications/`    |
 | `src/types/`        | SDK-level types, one file per area                                                                             |
 | `src/utils/`        | Errors, caches, test tokens, webhook verification, audit helpers, outbox table SQL                             |
+| `src/testing/`      | `@tereo-io/sdk/testing`: the fake core                                                                         |
 | `src/tests/`        | Unit tests                                                                                                     |
 
 ## Status

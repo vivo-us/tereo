@@ -98,6 +98,9 @@ jobs:
           npx nx run-many -t build -p @tereo-io/sdk @tereo-io/mcp @tereo-io/react
           npm run pack:check
 
+      - name: Check README examples
+        run: npm run readme:check
+
       # tereo's unit tests need no database, Redis or server.
       - name: Unit tests
         run: npx nx $NX_SCOPE -t test:unit --parallel=4
