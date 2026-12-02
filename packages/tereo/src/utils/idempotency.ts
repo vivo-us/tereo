@@ -27,9 +27,9 @@ function keepClaimAlive(key: string, token: string): () => void {
   const timer = setInterval(() => {
     redis
       .eval(RENEW_IF_OWNED, 1, key, token, PENDING_TTL_SECONDS * 1000)
-      .catch((err: unknown) =>
-        logger.warn({ key, err }, "Claim renewal failed")
-      );
+      // The key holds the deploy's Redis prefix and a client's
+      // Idempotency-Key, so only the error is logged.
+      .catch((err: unknown) => logger.warn({ err }, "Claim renewal failed"));
   }, CLAIM_RENEW_MS);
   timer.unref();
   return () => clearInterval(timer);
