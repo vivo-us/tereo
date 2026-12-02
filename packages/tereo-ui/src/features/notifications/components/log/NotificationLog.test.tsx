@@ -1,12 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderWithProviders } from "@/test/render";
+import { renderWithProviders } from "@/testing/render";
 import { NotificationLog } from "./NotificationLog";
 import userEvent from "@testing-library/user-event";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const entry = (over: Record<string, unknown>) => ({

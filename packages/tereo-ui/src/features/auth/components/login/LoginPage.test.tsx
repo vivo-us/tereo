@@ -6,7 +6,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { BrandingProvider } from "@/features/auth/branding";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import { LoginPage } from "./LoginPage";
 
 vi.mock("@/lib/auth", () => ({ usePublicAxios: () => authMock.axios }));

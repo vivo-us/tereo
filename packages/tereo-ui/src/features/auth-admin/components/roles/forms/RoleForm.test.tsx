@@ -1,6 +1,6 @@
 import type { Role } from "@/features/auth-admin/api/roles/types";
+import { renderWithProviders } from "@/testing/render";
 import { RoleForm, roleFormErrors } from "./RoleForm";
-import { renderWithProviders } from "@/test/render";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";

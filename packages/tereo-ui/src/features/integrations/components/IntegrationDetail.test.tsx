@@ -4,10 +4,10 @@ import type { Integration } from "@/features/integrations/api/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { IntegrationDetail } from "./IntegrationDetail";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/test/authMock")).mockAuthModule(),
+  ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({ hasPermission: () => true }),
 }));
 

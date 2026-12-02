@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { render, screen } from "@testing-library/react";
 import { BucketDetail } from "./BucketDetail";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const user = { id: "sys", email: "core@example.com", name: null };

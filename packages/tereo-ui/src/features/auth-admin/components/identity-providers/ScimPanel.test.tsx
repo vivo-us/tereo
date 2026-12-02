@@ -2,7 +2,7 @@ import type { ScimGroupsTarget } from "@/features/auth-admin/api/identity-provid
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import { ScimPanel } from "./ScimPanel";
 import { toast } from "react-toastify";
 
@@ -11,7 +11,7 @@ vi.mock("react-toastify", () => ({
 }));
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const connection = {

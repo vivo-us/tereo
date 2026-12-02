@@ -25,7 +25,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
+    setupFiles: ["./src/testing/setup.ts"],
     server: {
       deps: { inline: [/@testing-library/, /@kosmeo-ui\//, /@tanstack\//] },
     },

@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrandingList } from "./BrandingList";
+import { authMock } from "@/testing/authMock";
 import { MemoryRouter } from "react-router";
-import { authMock } from "@/test/authMock";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const entry = {

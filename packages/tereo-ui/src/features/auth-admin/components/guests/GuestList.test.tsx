@@ -2,12 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { User } from "@/features/auth-admin/api/users/types";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { authMock } from "@/testing/authMock";
 import { MemoryRouter } from "react-router";
-import { authMock } from "@/test/authMock";
 import { GuestList } from "./GuestList";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const guest = (overrides: Partial<User>): User => ({

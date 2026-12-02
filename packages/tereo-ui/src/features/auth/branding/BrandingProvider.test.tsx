@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { BrandingProvider } from "./BrandingProvider";
 import { BrandedAuthPage } from "./BrandedAuthPage";
+import { authMock } from "@/testing/authMock";
 import { useBranding } from "./useBranding";
-import { authMock } from "@/test/authMock";
 import { makeBranding } from "./fixtures";
 
 vi.mock("@/lib/auth", () => ({ usePublicAxios: () => authMock.axios }));

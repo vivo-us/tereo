@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ForgotPasswordPage } from "./ForgotPasswordPage";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", () => ({ usePublicAxios: () => authMock.axios }));
 

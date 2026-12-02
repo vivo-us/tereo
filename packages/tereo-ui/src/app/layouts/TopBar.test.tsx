@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router";
 import { TopBar } from "./TopBar";
 
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/test/authMock")).mockAuthModule(),
+  ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({ hasPermission: () => true }),
 }));
 vi.mock("@/lib/theme", () => ({
