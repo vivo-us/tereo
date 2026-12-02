@@ -38,7 +38,8 @@ jobs:
           node-version-file: .nvmrc
           check-latest: true
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
       # A PR's base is where it branched from master; a push's is the last
       # commit whose CI passed on master, so a failed or cancelled run's
@@ -81,6 +82,12 @@ jobs:
 
       - name: Type check
         run: npx nx $NX_SCOPE -t check --parallel=4
+
+      - name: Type check scripts
+        run: npx tsc -p tsconfig.scripts.json
+
+      - name: License check
+        run: npm run license:check
 
       - name: Build
         run: npx nx $NX_SCOPE -t build --parallel=4
@@ -162,7 +169,8 @@ jobs:
           node-version-file: .nvmrc
           check-latest: true
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
       - uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
         with:
