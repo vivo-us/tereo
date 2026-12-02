@@ -8,7 +8,7 @@ import db from "../../../../utils/db/index.js";
 import {
   disconnectTokenSockets,
   notifyOrgRolesChanged,
-} from "../../../../websocket/emitters/index.js";
+} from "../../../../utils/realtime.js";
 import {
   inviteGuest as invite,
   visibleGuestsWhere,

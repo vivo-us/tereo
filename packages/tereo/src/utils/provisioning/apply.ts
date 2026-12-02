@@ -20,15 +20,15 @@ import { logger } from "../logger.js";
 import db from "../db/index.js";
 import env from "../../env.js";
 import {
+  emitEndpointEventTx,
+  redactWebhookUrl,
+} from "../webhookEndpointEvents.js";
+import {
   disconnectTokenSockets,
   notifyRoleDeleted,
   notifyRolePermissionsChanged,
   notifyRoleStatusChanged,
-} from "../../websocket/emitters/index.js";
-import {
-  emitEndpointEventTx,
-  redactWebhookUrl,
-} from "../webhookEndpointEvents.js";
+} from "../../utils/realtime.js";
 import {
   applyBranding,
   brandingClientProblems,
@@ -1743,7 +1743,7 @@ export const applyProvisioning = async (
   }
   const { result, bucketNames, roleChanges, groupChanges } = applied;
   // The apply is committed, so a failure here is logged.
-  const after = async (what: string, step: () => Promise<unknown>) => {
+  const after = async (what: string, step: () => unknown) => {
     try {
       await step();
     } catch (err) {

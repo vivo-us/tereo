@@ -7,6 +7,7 @@ import { closeNotificationQueues } from "./jobs/notificationQueues.js";
 import { closeQueues as closeFileQueues } from "./jobs/queues.js";
 import { dispatchOutboxEvent } from "./utils/processEvent.js";
 import { closeWebhookQueues } from "./jobs/webhookQueues.js";
+import { dispatchSocketCause } from "./utils/realtime.js";
 import { closeAuditQueues } from "./jobs/auditQueues.js";
 import { logger } from "./utils/logger.js";
 import env from "./env.js";
@@ -81,6 +82,8 @@ export async function startWorker(): Promise<void> {
       webhook: (payload, row) =>
         dispatchOutboxEvent(payload, row.id, row.created_at),
       notification: (payload) => dispatchNotification(payload),
+      // Websocket messages, sent once the change they report has committed.
+      socket: (payload) => dispatchSocketCause(payload),
     },
   });
   reaper.start();

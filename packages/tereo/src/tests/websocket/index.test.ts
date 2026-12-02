@@ -547,11 +547,14 @@ describe("initializeWebSocket", () => {
           await received(full, name);
         }
         // Membership shapes permissions, so its change is the second one heard.
-        await vi.waitFor(() =>
-          expect(socket.events.map((e) => e.name)).toEqual([
-            "auth:permissions:changed",
-            "auth:permissions:changed",
-          ])
+        // Sent through the outbox, which the worker polls once a second.
+        await vi.waitFor(
+          () =>
+            expect(socket.events.map((e) => e.name)).toEqual([
+              "auth:permissions:changed",
+              "auth:permissions:changed",
+            ]),
+          { timeout: 5000 }
         );
         expect(socket.events[1].payload).toMatchObject({
           reason: "org_membership_changed",

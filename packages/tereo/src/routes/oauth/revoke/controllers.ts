@@ -1,5 +1,5 @@
-import { disconnectTokenSockets } from "../../../websocket/emitters/index.js";
 import { recordSessionsRevoked } from "../../../utils/sessionEvents.js";
+import { disconnectTokenSockets } from "../../../utils/realtime.js";
 import { validateBody } from "../../../utils/validateReq.js";
 import { verifyAccessToken } from "../../../utils/tokens.js";
 import { authenticateClient } from "../../../utils/auth.js";

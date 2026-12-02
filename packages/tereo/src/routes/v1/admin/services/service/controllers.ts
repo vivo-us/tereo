@@ -1,6 +1,6 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
-import { disconnectTokenSockets } from "../../../../../websocket/emitters/index.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
+import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
 import { prisma, type Prisma } from "../../../../../utils/db/prisma.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
 import { CORE_SERVICE_ID } from "../../../../../definitions/index.js";

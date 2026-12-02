@@ -10,15 +10,15 @@ import { validateUser } from "../../../../../utils/auth.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {
+  validateBody,
+  validateParams,
+} from "../../../../../utils/validateReq.js";
+import {
   disconnectTokenSockets,
   notifyRoleDeleted,
   notifyRolePermissionsChanged,
   notifyRoleStatusChanged,
-} from "../../../../../websocket/emitters/index.js";
-import {
-  validateBody,
-  validateParams,
-} from "../../../../../utils/validateReq.js";
+} from "../../../../../utils/realtime.js";
 import {
   lockGroupsHoldingRole,
   recordRoleDeletedFromGroupsTx,

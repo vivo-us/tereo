@@ -14,10 +14,6 @@ import db from "../../../../../../../utils/db/index.js";
 import { OrgIdParamSchema } from "../../../schemas.js";
 import type { Request, Response } from "express";
 import {
-  notifyBucketAccessChanged,
-  notifyOrgMembershipChanged,
-} from "../../../../../../../websocket/emitters/index.js";
-import {
   lockOrgOwners,
   requireOrgRole,
 } from "../../../../../../../utils/orgRoleAuth.js";
@@ -26,6 +22,10 @@ import {
   validateParams,
   validateQuery,
 } from "../../../../../../../utils/validateReq.js";
+import {
+  notifyBucketAccessChanged,
+  notifyOrgMembershipChanged,
+} from "../../../../../../../utils/realtime.js";
 import {
   computeChanges,
   emitTx,

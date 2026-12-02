@@ -1,6 +1,6 @@
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
-import { notifyUserRolesChanged } from "../../../../../../../websocket/emitters/index.js";
 import { callerPermissionsIn } from "../../../../../../../utils/orgRoleAssignment.js";
+import { notifyUserRolesChanged } from "../../../../../../../utils/realtime.js";
 import { assertAdminRemains } from "../../../../../../../utils/adminGuard.js";
 import { RemoveRoleUserQuerySchema, UserIdParamSchema } from "./schemas.js";
 import { logAuditTx, emitTx } from "../../../../../../../utils/outbox.js";

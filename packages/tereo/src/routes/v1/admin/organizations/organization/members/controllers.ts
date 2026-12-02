@@ -1,7 +1,7 @@
-import { notifyOrgMembershipChanged } from "../../../../../../websocket/emitters/index.js";
 import type { OrgMemberRole } from "../../../../../../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganization.js";
 import { formatOrganizationMember } from "../../../../../../utils/transformers.js";
+import { notifyOrgMembershipChanged } from "../../../../../../utils/realtime.js";
 import { UserType } from "../../../../../../../prisma/generated/client/index.js";
 import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";

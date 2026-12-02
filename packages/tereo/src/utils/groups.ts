@@ -14,7 +14,7 @@ import type {
 import {
   disconnectTokenSockets,
   notifyUsersRolesChanged,
-} from "../websocket/emitters/index.js";
+} from "../utils/realtime.js";
 import {
   computeChanges,
   emitTx,
