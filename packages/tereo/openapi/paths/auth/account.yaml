@@ -709,6 +709,10 @@
       **Required permissions:**
 
       - None: any signed-in user
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAccountTotpSetup
     security:
       - BearerAuth: []
@@ -812,6 +816,10 @@
       **Required permissions:**
 
       - None: any signed-in user
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAccountTotpSetupVerify
     security:
       - BearerAuth: []
@@ -935,6 +943,10 @@
       **Required permissions:**
 
       - None: any signed-in user
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAccountTotpRecoveryCodes
     security:
       - BearerAuth: []

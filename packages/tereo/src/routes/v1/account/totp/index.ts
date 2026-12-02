@@ -1,5 +1,5 @@
+import { idempotentNoStore } from "../../../../middleware/idempotency.js";
 import { requireCoreUi, requireRecentLogin } from "../middleware.js";
-import { idempotent } from "../../../../middleware/idempotency.js";
 import { Router } from "express";
 import {
   getTotpStatus,
@@ -15,16 +15,16 @@ totpRouter.post(
   "/recovery-codes",
   requireCoreUi,
   requireRecentLogin,
-  idempotent,
+  idempotentNoStore,
   regenerateRecoveryCodes
 );
 
-totpRouter.post("/setup/verify", requireCoreUi, idempotent, verifySetup);
+totpRouter.post("/setup/verify", requireCoreUi, idempotentNoStore, verifySetup);
 totpRouter.post(
   "/setup",
   requireCoreUi,
   requireRecentLogin,
-  idempotent,
+  idempotentNoStore,
   initiateSetup
 );
 

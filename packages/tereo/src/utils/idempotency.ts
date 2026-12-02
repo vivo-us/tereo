@@ -1,5 +1,5 @@
-import type { Prisma } from "../../prisma/generated/client/index.js";
 import { getRedisClient, redisCommand, redisKey } from "./redis.js";
+import { Prisma } from "../../prisma/generated/client/index.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
@@ -130,6 +130,7 @@ export type PersistIdempotentResult<T> = (
  *
  * - First call for (scope, key): runs handler, persists response to Postgres, returns with replayed=false.
  * - Replay with same requestHash: returns the cached response with replayed=true.
+ *   A handler that returns a null body stores none: its replay has body null.
  * - Replay with different requestHash: throws IdempotencyKeyReusedError (409 `idempotency_key_reused`).
  * - Concurrent call with same key: throws 409 `idempotency_key_in_progress`.
  * - On handler error: releases the Redis claim and propagates.
@@ -216,6 +217,10 @@ async function storeRecord(
 ): Promise<void> {
   const { scope, key, requestHash, userId } = input;
   const expiresAt = new Date(Date.now() + RESULT_TTL_SECONDS * 1000);
+  const body =
+    result.body === null
+      ? Prisma.DbNull
+      : (result.body as Prisma.InputJsonValue);
   // Upsert so a not-yet-swept expired row with the same (scope, key) is
   // refreshed rather than colliding on the unique index.
   await client.idempotencyRecord.upsert({
@@ -225,14 +230,14 @@ async function storeRecord(
       key,
       requestHash,
       responseStatus: result.status,
-      responseBody: result.body as Prisma.InputJsonValue,
+      responseBody: body,
       createdBy: userId,
       expiresAt,
     },
     update: {
       requestHash,
       responseStatus: result.status,
-      responseBody: result.body as Prisma.InputJsonValue,
+      responseBody: body,
       createdBy: userId,
       createdAt: new Date(),
       expiresAt,

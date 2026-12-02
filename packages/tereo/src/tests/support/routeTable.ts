@@ -14,6 +14,7 @@ export type RouteEntry = {
   path: string;
   permission: string | null;
   idempotent: boolean;
+  noStore: boolean;
   handlers: string[];
 };
 
@@ -85,7 +86,8 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
     return original.apply(this, args);
   };
 
-  const { idempotent } = await import("../../middleware/idempotency.js");
+  const { idempotent, idempotentNoStore } =
+    await import("../../middleware/idempotency.js");
 
   let root: unknown;
   try {
@@ -118,7 +120,9 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
           method: method as RouteMethod,
           path: join(prefix, route.path),
           permission: permission ?? null,
-          idempotent: handles.includes(idempotent),
+          idempotent:
+            handles.includes(idempotent) || handles.includes(idempotentNoStore),
+          noStore: handles.includes(idempotentNoStore),
           handlers: handles.map((h) =>
             typeof h === "function" ? h.name : String(h)
           ),

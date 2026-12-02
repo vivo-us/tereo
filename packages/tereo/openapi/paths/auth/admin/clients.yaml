@@ -78,6 +78,10 @@
       **Required permissions:**
 
       - `clients.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAdminClients
     security:
       - BearerAuth:
@@ -337,6 +341,10 @@
       **Required permissions:**
 
       - `clients.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAdminClientRegenerateSecret
     security:
       - BearerAuth:

@@ -1,5 +1,5 @@
+import { idempotentNoStore } from "../../../../../../middleware/idempotency.js";
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
-import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { createArchive } from "./controllers.js";
 import { Router } from "express";
@@ -15,7 +15,7 @@ const archivesRouter = Router({ mergeParams: true });
 archivesRouter.post(
   "/",
   requirePermission(PERMISSIONS.objects.read),
-  idempotent,
+  idempotentNoStore,
   createArchive
 );
 

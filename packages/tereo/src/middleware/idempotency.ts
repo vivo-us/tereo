@@ -1,9 +1,12 @@
 import { canonicalJson, withIdempotency } from "../utils/idempotency.js";
 import type { NextFunction, Request, Response } from "express";
-import { BadRequestError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
 import { validateUser } from "./auth.js";
 import { createHash } from "node:crypto";
+import {
+  BadRequestError,
+  IdempotencyResponseNotStoredError,
+} from "../utils/errors.js";
 
 const KEY_PATTERN = /^[\x21-\x7e]{1,255}$/;
 
@@ -127,23 +130,12 @@ const chunkToBuffer = (chunk: unknown, encoding?: unknown): Buffer =>
       ? Buffer.from(chunk, (encoding as BufferEncoding) ?? "utf8")
       : Buffer.from(chunk as Uint8Array);
 
-/**
- * `Idempotency-Key` on a signed-in `POST`. Without the header the request runs
- * as usual. With it, the first request runs and its response (any status
- * below 500, with its body and its `Content-Type`, `Location`, `ETag` and
- * `Retry-After`) is stored for 24 hours under the caller and key; a repeat
- * with the same method, URL, `X-Organization-ID` and body gets that response
- * again with `Idempotent-Replayed: true`, a repeat with anything else
- * `409 idempotency_key_reused`, and one sent while the first still runs
- * `409 idempotency_key_in_progress`.
- *
- * The claim is held until the handler answers, whether or not its client is
- * still there, and the answer is stored either way: a client that timed out
- * retries into the stored response, never a second run. The response is
- * held back until it is stored, and stored outside the handler's
- * transaction: a crash between the two lets a retry run the request again.
- */
-export function idempotent(req: Request, res: Response, next: NextFunction) {
+function runIdempotent(
+  storeSuccess: boolean,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
   const key = req.header("Idempotency-Key");
   if (key === undefined) return next();
   if (!KEY_PATTERN.test(key)) {
@@ -159,7 +151,7 @@ export function idempotent(req: Request, res: Response, next: NextFunction) {
   const end = res.end.bind(res);
   let flush: (() => void) | undefined;
 
-  withIdempotency<StoredResponse>(
+  withIdempotency<StoredResponse | null>(
     { scope: `http:${userId}`, key, requestHash, userId },
     () =>
       new Promise((resolve, reject) => {
@@ -180,7 +172,9 @@ export function idempotent(req: Request, res: Response, next: NextFunction) {
           flush = () => end(body);
           clearTimeout(abandoned);
           if (res.statusCode >= 500) reject(new NotStored());
-          else resolve({ status: res.statusCode, body: toStored(res, body) });
+          else if (!storeSuccess && res.statusCode < 400) {
+            resolve({ status: res.statusCode, body: null });
+          } else resolve({ status: res.statusCode, body: toStored(res, body) });
           return res;
         }) as Response["end"];
         let abandoned: NodeJS.Timeout | undefined;
@@ -200,8 +194,47 @@ export function idempotent(req: Request, res: Response, next: NextFunction) {
   ).then(
     (result) => {
       if (!result.replayed) return flush?.();
+      if (result.body === null) {
+        return next(new IdempotencyResponseNotStoredError());
+      }
       replay(res, result.status, result.body);
     },
     (err: unknown) => (err instanceof NotStored ? flush?.() : next(err))
   );
+}
+
+/**
+ * `Idempotency-Key` on a signed-in `POST`. Without the header the request runs
+ * as usual. With it, the first request runs and its response (any status
+ * below 500, with its body and its `Content-Type`, `Location`, `ETag` and
+ * `Retry-After`) is stored for 24 hours under the caller and key; a repeat
+ * with the same method, URL, `X-Organization-ID` and body gets that response
+ * again with `Idempotent-Replayed: true`, a repeat with anything else
+ * `409 idempotency_key_reused`, and one sent while the first still runs
+ * `409 idempotency_key_in_progress`.
+ *
+ * The claim is held until the handler answers, whether or not its client is
+ * still there, and the answer is stored either way: a client that timed out
+ * retries into the stored response, never a second run. The response is
+ * held back until it is stored, and stored outside the handler's
+ * transaction: a crash between the two lets a retry run the request again.
+ */
+export function idempotent(req: Request, res: Response, next: NextFunction) {
+  runIdempotent(true, req, res, next);
+}
+
+/**
+ * `idempotent` for a route whose success response holds a secret (a client
+ * secret, a token, recovery codes, a signed URL): that response is sent once
+ * and never stored. Its record keeps only the claim, the request's hash and
+ * the status, so a repeat of the same request after it succeeded is
+ * `409 idempotency_response_not_stored` rather than a second run or a replay;
+ * a 4xx answer, which holds no secret, is stored and replayed as usual.
+ */
+export function idempotentNoStore(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  runIdempotent(false, req, res, next);
 }

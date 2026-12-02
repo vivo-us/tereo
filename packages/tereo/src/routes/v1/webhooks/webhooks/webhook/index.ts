@@ -1,11 +1,14 @@
 import { PERMISSIONS } from "../../../../../definitions/permissions.js";
 import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
-import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requireWebhookPermission } from "../middleware.js";
 import { guardArchivedWebhook } from "./middleware.js";
 import deliveriesRouter from "./deliveries/index.js";
 import * as controllers from "./controllers.js";
 import { Router } from "express";
+import {
+  idempotent,
+  idempotentNoStore,
+} from "../../../../../middleware/idempotency.js";
 
 const webhookRouter = Router({ mergeParams: true });
 
@@ -15,7 +18,7 @@ webhookRouter.post(
   "/rotate-secret",
   requireWebhookPermission(PERMISSIONS.WEBHOOKS.ADMIN),
   guardArchivedWebhook,
-  idempotent,
+  idempotentNoStore,
   controllers.rotateSecret
 );
 webhookRouter.post(

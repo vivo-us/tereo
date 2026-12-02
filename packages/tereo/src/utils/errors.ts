@@ -164,6 +164,19 @@ export class IdempotencyKeyReusedError extends AppError {
 }
 
 /**
+ * An idempotency key sent again with the same request, on a route whose
+ * response holds a secret and so was not stored to replay.
+ */
+export class IdempotencyResponseNotStoredError extends AppError {
+  constructor(
+    message = "The request with this Idempotency-Key succeeded, but its response holds a secret, which is never stored, so it cannot be replayed. Look the result up, or issue a new secret, instead of retrying"
+  ) {
+    super(409, "idempotency_response_not_stored", message);
+    this.name = "IdempotencyResponseNotStoredError";
+  }
+}
+
+/**
  * Mutation rejected because the target row is archived. A 409 like
  * ConflictError, but its own `resource_archived` code so clients can
  * distinguish "restore it first" from other state conflicts. Paired with the

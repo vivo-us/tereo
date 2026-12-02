@@ -1,7 +1,10 @@
 import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
-import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { Router } from "express";
+import {
+  idempotent,
+  idempotentNoStore,
+} from "../../../../../middleware/idempotency.js";
 import {
   approveAccess,
   getService,
@@ -16,7 +19,7 @@ const router = Router({ mergeParams: true });
 router.post(
   "/regenerate-secret",
   requirePermission("tereo.services.write"),
-  idempotent,
+  idempotentNoStore,
   regenerateSecret
 );
 router.post(

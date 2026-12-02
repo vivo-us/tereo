@@ -142,7 +142,11 @@ IdempotencyKeyHeader:
     file's name, type and content) gets it again with
     `Idempotent-Replayed: true`. The same key with a different request is
     `409 idempotency_key_reused`; a retry while the first request still runs is
-    `409 idempotency_key_in_progress`. 1 to 255 visible ASCII characters, else
+    `409 idempotency_key_in_progress`. An operation whose success response
+    holds a secret (a client secret, a token, recovery codes, a signed URL)
+    never stores it: its record keeps only the request's hash, and a retry
+    after it succeeded is `409 idempotency_response_not_stored` (its
+    description says so). 1 to 255 visible ASCII characters, else
     `400 invalid_idempotency_key`.
   schema:
     type: string

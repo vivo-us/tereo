@@ -1153,6 +1153,7 @@ PresignResponse:
         `GET/PUT /v1/files/signed/objects/{bucket}/by-id/{id}`.
       type: string
       format: uri
+      x-secret: true
       examples:
         - "http://localhost:4001/v1/files/signed/objects/my-bucket/by-id/018f5b9c-1234-7890-abcd-0123456789ab?op=read&expires=1710000000&nonce=abc&v=1&sig=..."
     expiresAt:
@@ -1694,6 +1695,7 @@ CreateArchiveResponse:
         retrieve the archive's contents.
       type: string
       format: uri
+      x-secret: true
     expiresAt:
       description: When the presigned URL expires.
       type: string

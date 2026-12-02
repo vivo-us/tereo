@@ -288,6 +288,98 @@ describe("OpenAPI matches the routes", () => {
     expect(touched).toEqual([]);
   });
 
+  // A response field holds a secret when its name says so or the spec marks
+  // it `x-secret: true` (a signed URL, a link carrying a token).
+  const SECRET_NAME = /(secret|token|recoveryCodes)$/i;
+  const NOT_STORED = "idempotency_response_not_stored";
+  const deref = (node: unknown): Record<string, unknown> | undefined => {
+    let value = node as Record<string, unknown> | undefined;
+    for (let hops = 0; typeof value?.$ref === "string" && hops < 10; hops++) {
+      value = (value.$ref as string)
+        .slice(2)
+        .split("/")
+        .reduce<unknown>(
+          (at, part) => (at as Record<string, unknown> | undefined)?.[part],
+          spec
+        ) as Record<string, unknown> | undefined;
+    }
+    return value;
+  };
+  const secretFields = (node: unknown, seen = new Set<unknown>()): string[] => {
+    const schema = deref(node);
+    if (!schema || typeof schema !== "object" || seen.has(schema)) return [];
+    seen.add(schema);
+    const nested = ["allOf", "oneOf", "anyOf"].flatMap((k) =>
+      ((schema[k] as unknown[] | undefined) ?? []).flatMap((s) =>
+        secretFields(s, seen)
+      )
+    );
+    const props = Object.entries(
+      (schema.properties as Record<string, unknown> | undefined) ?? {}
+    ).flatMap(([name, prop]) => [
+      ...(SECRET_NAME.test(name) || deref(prop)?.["x-secret"] === true
+        ? [name]
+        : []),
+      ...secretFields(prop, seen),
+    ]);
+    return [...nested, ...props, ...secretFields(schema.items, seen)];
+  };
+  const successSecrets = (op: Operation) =>
+    Object.entries(op.responses ?? {})
+      .filter(([status]) => status.startsWith("2"))
+      .flatMap(([, response]) => {
+        const content = deref(response)?.content as
+          Record<string, { schema?: unknown }> | undefined;
+        return Object.values(content ?? {}).flatMap((c) =>
+          secretFields(c.schema)
+        );
+      });
+
+  /**
+   * POSTs whose success response has a secret-named field that is masked
+   * there: the secret itself is returned only by another operation.
+   */
+  const MASKED: Allowlist = [
+    ["post", "/v1/webhooks/webhooks/:id/archive", "signingSecret is masked"],
+    ["post", "/v1/webhooks/webhooks/:id/restore", "signingSecret is masked"],
+    [
+      "post",
+      "/v1/webhooks/webhooks/:id/revoke-previous-secret",
+      "signingSecret is masked",
+    ],
+  ];
+
+  it("stores no response that holds a secret", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.idempotent ||
+          r.noStore ||
+          listed(MASKED, r) ||
+          successSecrets(op).length === 0
+      )
+    ).toEqual([]);
+  });
+
+  it("marks no-store only the routes whose response holds a secret", () => {
+    expect(
+      fails((r, op) => !r.noStore || successSecrets(op).length > 0)
+    ).toEqual([]);
+    expect(
+      routes
+        .filter((r) => listed(MASKED, r) && (r.noStore || !documented(r)))
+        .map((r) => `${r.method.toUpperCase()} ${r.path}`)
+    ).toEqual([]);
+  });
+
+  it(`documents ${NOT_STORED} on exactly the no-store routes`, () => {
+    expect(
+      fails(
+        (r, op) => r.noStore === (op.description ?? "").includes(NOT_STORED)
+      )
+    ).toEqual([]);
+  });
+
   it("uses no retired idempotency codes", () => {
     const text = JSON.stringify(spec);
     expect(text).not.toContain("idempotency_key_conflict");

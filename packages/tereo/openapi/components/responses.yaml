@@ -303,8 +303,10 @@ NotArchivedResponse:
 IdempotencyConflictResponse:
   description: |
     The `Idempotency-Key` was already used with a different request
-    (`idempotency_key_reused`), or the first request under it is still running
-    (`idempotency_key_in_progress`; retry shortly).
+    (`idempotency_key_reused`), the first request under it is still running
+    (`idempotency_key_in_progress`; retry shortly), or, on an operation whose
+    response holds a secret, it already succeeded and its response was not
+    stored to replay (`idempotency_response_not_stored`).
   content:
     application/json:
       schema:
@@ -315,6 +317,7 @@ IdempotencyConflictResponse:
             enum:
               - idempotency_key_reused
               - idempotency_key_in_progress
+              - idempotency_response_not_stored
           error_description:
             description: A human-readable explanation of the error
             type: string

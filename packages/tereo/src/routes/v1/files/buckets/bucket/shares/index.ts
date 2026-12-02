@@ -1,5 +1,5 @@
+import { idempotentNoStore } from "../../../../../../middleware/idempotency.js";
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
-import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { createShare, listShares } from "./controllers.js";
 import byIdRouter from "./by-id/index.js";
@@ -16,7 +16,7 @@ sharesRouter.use("/by-id", byIdRouter);
 sharesRouter.post(
   "/",
   requirePermission(PERMISSIONS.shares.write),
-  idempotent,
+  idempotentNoStore,
   createShare
 );
 sharesRouter.get("/", requirePermission(PERMISSIONS.shares.read), listShares);

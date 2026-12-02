@@ -37,7 +37,8 @@ vi.mock("../../middleware/auth.js", () => ({
   validateUser: () => ({ userId: "user-1" }),
 }));
 
-const { idempotent } = await import("../../middleware/idempotency.js");
+const { idempotent, idempotentNoStore } =
+  await import("../../middleware/idempotency.js");
 
 let runs = 0;
 let server: Server;
@@ -69,6 +70,12 @@ beforeAll(async () => {
       res.status(201).json({ run: runs });
     }
   );
+  app.post("/secret", express.json(), idempotentNoStore, (req, res) => {
+    if (req.body.fail) return res.status(422).json({ error: "refused" });
+    runs++;
+    res.setHeader("Location", `/secrets/${runs}`);
+    res.status(201).json({ id: runs, secret: `s3cret-${runs}` });
+  });
   app.post("/raw", idempotent, (_req, res) => {
     res.status(200).json({});
   });
@@ -168,5 +175,47 @@ describe("idempotent replays", () => {
     });
     expect(res.status).toBe(400);
     expect((await res.json()).error).toBe("idempotency_unsupported_body");
+  });
+});
+
+describe("idempotentNoStore", () => {
+  it("sends the secret once and stores no body", async () => {
+    const before = runs;
+    const first = await post("/secret", "k-secret");
+    expect(first.status).toBe(201);
+    expect((await first.json()).secret).toBe(`s3cret-${before + 1}`);
+    const record = store.get("http:user-1:k-secret");
+    expect(record).toMatchObject({ status: 201, body: null });
+    expect(JSON.stringify(record)).not.toContain("s3cret");
+  });
+
+  it("answers a retry of the same request with 409, not a replay or a second run", async () => {
+    await post("/secret", "k-secret-retry");
+    const before = runs;
+    const retry = await post("/secret", "k-secret-retry");
+    expect(retry.status).toBe(409);
+    expect(retry.headers.get("idempotent-replayed")).toBeNull();
+    expect(retry.headers.get("location")).toBeNull();
+    expect((await retry.json()).error).toBe("idempotency_response_not_stored");
+    expect(runs).toBe(before);
+  });
+
+  it("refuses the key with another request as before", async () => {
+    await post("/secret", "k-secret-other");
+    const other = await post("/secret", "k-secret-other", {
+      body: JSON.stringify({ other: true }),
+    });
+    expect(other.status).toBe(409);
+    expect((await other.json()).error).toBe("idempotency_key_reused");
+  });
+
+  it("stores and replays a 4xx, which holds no secret", async () => {
+    const body = JSON.stringify({ fail: true });
+    const first = await post("/secret", "k-secret-4xx", { body });
+    const second = await post("/secret", "k-secret-4xx", { body });
+    expect(first.status).toBe(422);
+    expect(second.status).toBe(422);
+    expect(second.headers.get("idempotent-replayed")).toBe("true");
+    expect(await second.json()).toEqual({ error: "refused" });
   });
 });

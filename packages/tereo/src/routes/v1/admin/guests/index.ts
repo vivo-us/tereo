@@ -1,4 +1,4 @@
-import { idempotent } from "../../../../middleware/idempotency.js";
+import { idempotentNoStore } from "../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import { inviteGuest, listGuests } from "./controllers.js";
 import optionsRouter from "./options/index.js";
@@ -14,7 +14,7 @@ guestsRouter.get("/", requirePermission("tereo.users.guests.read"), listGuests);
 guestsRouter.post(
   "/",
   requirePermission("tereo.users.guests.write"),
-  idempotent,
+  idempotentNoStore,
   inviteGuest
 );
 

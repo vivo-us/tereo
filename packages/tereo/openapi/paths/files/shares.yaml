@@ -36,6 +36,10 @@
 
       An audit log entry is created and, for a bucket in an organization, a
       `tereo.files.share.created` webhook event is emitted.
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: createShare
     security:
       - BearerAuth:

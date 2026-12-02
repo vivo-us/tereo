@@ -186,6 +186,65 @@ describe("Idempotency-Key on POST", () => {
   });
 });
 
+describe("Idempotency-Key on a route whose response holds a secret", () => {
+  const clientBody = () => ({
+    name: `idem-${randomUUID().slice(0, 8)}`,
+    clientType: "confidential",
+    redirectUris: ["https://app.example.com/callback"],
+    grantTypes: ["authorization_code"],
+  });
+  const token = () => getTestPrincipalToken({ permissions: ["clients.write"] });
+
+  it("stores the claim and the request's hash, never the secret", async () => {
+    const auth = await token();
+    const key = randomUUID();
+    const res = await post("/v1/admin/clients", auth, clientBody(), key);
+    expect(res.status).toBe(201);
+    const { clientSecret } = (await res.json()) as { clientSecret: string };
+    expect(clientSecret).toEqual(expect.any(String));
+    const records = await prisma.idempotencyRecord.findMany({ where: { key } });
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({
+      responseStatus: 201,
+      responseBody: null,
+    });
+    expect(records[0].requestHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(
+      JSON.stringify(records, (_k, v: unknown) =>
+        typeof v === "bigint" ? v.toString() : v
+      )
+    ).not.toContain(clientSecret);
+  });
+
+  it("answers a retry of the same request with 409 idempotency_response_not_stored", async () => {
+    const auth = await token();
+    const body = clientBody();
+    const key = randomUUID();
+    await post("/v1/admin/clients", auth, body, key);
+    const retry = await post("/v1/admin/clients", auth, body, key);
+    expect(retry.status).toBe(409);
+    expect(retry.headers.get("idempotent-replayed")).toBeNull();
+    const error = (await retry.json()) as {
+      error: string;
+      error_description: string;
+    };
+    expect(error.error).toBe("idempotency_response_not_stored");
+    expect(error.error_description).toMatch(/succeeded/);
+    expect(await prisma.oAuthClient.count({ where: { name: body.name } })).toBe(
+      1
+    );
+  });
+
+  it("refuses the key with another request as idempotency_key_reused", async () => {
+    const auth = await token();
+    const key = randomUUID();
+    await post("/v1/admin/clients", auth, clientBody(), key);
+    const other = await post("/v1/admin/clients", auth, clientBody(), key);
+    expect(other.status).toBe(409);
+    expect((await other.json()).error).toBe("idempotency_key_reused");
+  });
+});
+
 let routes: RouteEntry[];
 
 beforeAll(async () => {
@@ -242,5 +301,36 @@ describe("Idempotency-Key on every authenticated POST", () => {
       .filter((r) => listed(PROTOCOL, r) && listed(IDEMPOTENCY_EXEMPT, r))
       .map((r) => `${r.method.toUpperCase()} ${r.path}`);
     expect(both).toEqual([]);
+  });
+});
+
+describe("routes whose response holds a secret", () => {
+  it("run idempotentNoStore", () => {
+    const noStore = routes
+      .filter((r) => r.noStore)
+      .map((r) => `${r.method.toUpperCase()} ${r.path}`)
+      .sort();
+    expect(noStore).toEqual(
+      [
+        "POST /v1/account/identities",
+        "POST /v1/account/totp/recovery-codes",
+        "POST /v1/account/totp/setup",
+        "POST /v1/account/totp/setup/verify",
+        "POST /v1/admin/clients",
+        "POST /v1/admin/clients/:id/regenerate-secret",
+        "POST /v1/admin/guests",
+        "POST /v1/admin/guests/:id/password-setup-link",
+        "POST /v1/admin/identity-providers/:id/scim/tokens",
+        "POST /v1/admin/integrations",
+        "POST /v1/admin/integrations/:id/regenerate-secret",
+        "POST /v1/admin/services",
+        "POST /v1/admin/services/:id/regenerate-secret",
+        "POST /v1/files/buckets/:name/archives",
+        "POST /v1/files/buckets/:name/objects/by-id/:id/presign",
+        "POST /v1/files/buckets/:name/shares",
+        "POST /v1/webhooks/webhooks",
+        "POST /v1/webhooks/webhooks/:id/rotate-secret",
+      ].sort()
+    );
   });
 });

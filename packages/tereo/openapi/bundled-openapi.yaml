@@ -653,6 +653,11 @@ info:
     - `idempotency_key_in_progress` - A request with the same idempotency key is still in
       flight; retry shortly (`409`). The same code for files' `Idempotency-Key`, emitted events'
       `idempotencyKey` and audit writes' `idempotencyKey`
+    - `idempotency_key_reused` - An idempotency key sent again with a different request
+      (`409`), on every operation that takes one
+    - `idempotency_response_not_stored` - An `Idempotency-Key` sent again with the same request
+      after it succeeded, on an operation whose response holds a secret and so is never stored
+      (`409`). Read the resource, or issue a new secret, rather than retrying
 
     Files adds:
     - `idempotency_key_required` / `invalid_expiration` - Operation-specific `400` codes
@@ -661,7 +666,6 @@ info:
     - `version_conflict` - Concurrent update; re-read and retry (`409`)
     - `precondition_failed` - `If-Match` / `If-None-Match` not satisfied (`412`)
     - `payload_too_large` - Upload over the size limit (`413`)
-    - `idempotency_key_reused` - `Idempotency-Key` reused with a different request (`422`)
     - `share_revoked` - Editing a revoked share (`409`)
     - `insufficient_storage` - Bucket storage quota exceeded (`507`)
 
@@ -675,11 +679,9 @@ info:
     - `unknown_organization` - An emitted event names no organization (`400`)
     - `conflict` - State conflict (delivery history blocking a delete)
     - `resource_archived` / `already_archived` / `not_archived` - Archive state conflicts, as above
-    - `idempotency_key_reused` - An event's `idempotencyKey` reused with a different event (`422`)
 
     Audit's `400` uses `invalid_request` for validation failures, or a specific code an operation
-    documents. Audit adds:
-    - `idempotency_key_reused` - `idempotencyKey` reused on the same endpoint with a different body (`422`)
+    documents.
 
     ## Files
 
@@ -4217,6 +4219,10 @@ paths:
         **Required permissions:**
 
         - None: any signed-in user
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAccountIdentities
       security:
         - BearerAuth: []
@@ -4530,6 +4536,10 @@ paths:
         **Required permissions:**
 
         - None: any signed-in user
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAccountTotpSetup
       security:
         - BearerAuth: []
@@ -4632,6 +4642,10 @@ paths:
         **Required permissions:**
 
         - None: any signed-in user
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAccountTotpSetupVerify
       security:
         - BearerAuth: []
@@ -4756,6 +4770,10 @@ paths:
         **Required permissions:**
 
         - None: any signed-in user
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAccountTotpRecoveryCodes
       security:
         - BearerAuth: []
@@ -6175,6 +6193,10 @@ paths:
         **Required permissions:**
 
         - `users.guests.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: inviteGuest
       security:
         - BearerAuth:
@@ -6475,6 +6497,10 @@ paths:
         **Required permissions:**
 
         - `users.guests.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: issueGuestPasswordSetupLink
       security:
         - BearerAuth:
@@ -7069,6 +7095,10 @@ paths:
         **Required permissions:**
 
         - `clients.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAdminClients
       security:
         - BearerAuth:
@@ -7328,6 +7358,10 @@ paths:
         **Required permissions:**
 
         - `clients.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAdminClientRegenerateSecret
       security:
         - BearerAuth:
@@ -10534,6 +10568,10 @@ paths:
         **Required permissions:**
 
         - `identity-providers.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: createAdminScimToken
       security:
         - BearerAuth:
@@ -11031,6 +11069,10 @@ paths:
         **Required permissions:**
 
         - `integrations.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: createAdminIntegration
       security:
         - BearerAuth:
@@ -11209,6 +11251,10 @@ paths:
         **Required permissions:**
 
         - `integrations.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: regenerateAdminIntegrationSecret
       security:
         - BearerAuth:
@@ -12050,6 +12096,10 @@ paths:
         **Required permissions:**
 
         - `services.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: createAdminService
       security:
         - BearerAuth:
@@ -12298,6 +12348,10 @@ paths:
         **Required permissions:**
 
         - `services.write`
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: regenerateAdminServiceSecret
       security:
         - BearerAuth:
@@ -14423,6 +14477,10 @@ paths:
         are attributed to the caller (the URL carries a signed `by`).
 
         An audit log entry (`presignedUrl`) is created for this action.
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: presignObjectById
       security:
         - BearerAuth:
@@ -15322,6 +15380,10 @@ paths:
         - AND bucket-level `canRead` (not needed on a public bucket in the caller's organization, nor for `tereo.files.admin`)
 
         No webhook event is emitted.
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: createArchive
       security:
         - BearerAuth:
@@ -15593,6 +15655,10 @@ paths:
 
         An audit log entry is created and, for a bucket in an organization, a
         `tereo.files.share.created` webhook event is emitted.
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: createShare
       security:
         - BearerAuth:
@@ -16778,6 +16844,10 @@ paths:
         - `tereo.webhooks.write`
 
         An audit log entry is created for this action.
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: createWebhookEndpoint
       security:
         - BearerAuth:
@@ -17125,6 +17195,10 @@ paths:
         - `tereo.webhooks.admin`
 
         An audit log entry is created for this action.
+
+        **Idempotency:** the response holds a secret, which is never stored. A
+        retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: rotateWebhookSecret
       security:
         - BearerAuth:
@@ -25306,7 +25380,11 @@ components:
         file's name, type and content) gets it again with
         `Idempotent-Replayed: true`. The same key with a different request is
         `409 idempotency_key_reused`; a retry while the first request still runs is
-        `409 idempotency_key_in_progress`. 1 to 255 visible ASCII characters, else
+        `409 idempotency_key_in_progress`. An operation whose success response
+        holds a secret (a client secret, a token, recovery codes, a signed URL)
+        never stores it: its record keeps only the request's hash, and a retry
+        after it succeeded is `409 idempotency_response_not_stored` (its
+        description says so). 1 to 255 visible ASCII characters, else
         `400 invalid_idempotency_key`.
       schema:
         type: string
@@ -26930,8 +27008,10 @@ components:
     IdempotencyConflictResponse:
       description: |
         The `Idempotency-Key` was already used with a different request
-        (`idempotency_key_reused`), or the first request under it is still running
-        (`idempotency_key_in_progress`; retry shortly).
+        (`idempotency_key_reused`), the first request under it is still running
+        (`idempotency_key_in_progress`; retry shortly), or, on an operation whose
+        response holds a secret, it already succeeded and its response was not
+        stored to replay (`idempotency_response_not_stored`).
       content:
         application/json:
           schema:
@@ -26942,6 +27022,7 @@ components:
                 enum:
                   - idempotency_key_reused
                   - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -31359,6 +31440,7 @@ components:
             retrieve the archive's contents.
           type: string
           format: uri
+          x-secret: true
         expiresAt:
           description: When the presigned URL expires.
           type: string
@@ -32634,6 +32716,7 @@ components:
             `GET/PUT /v1/files/signed/objects/{bucket}/by-id/{id}`.
           type: string
           format: uri
+          x-secret: true
           examples:
             - http://localhost:4001/v1/files/signed/objects/my-bucket/by-id/018f5b9c-1234-7890-abcd-0123456789ab?op=read&expires=1710000000&nonce=abc&v=1&sig=...
         expiresAt:
@@ -35594,7 +35677,8 @@ components:
         redirect_url:
           type: string
           format: uri
-          description: The provider's authorization endpoint. Navigate the browser there.
+          x-secret: true
+          description: The provider's authorization endpoint, with the round trip's `state`. Navigate the browser there.
     ReportsToUser:
       type: object
       required:
@@ -35978,6 +36062,7 @@ components:
         passwordSetupUrl:
           type: string
           format: uri
+          x-secret: true
           description: The one-time link (`/set-password#token=…`), present when a link was issued. Shown once; only its hash is stored.
     GuestOptionsResponse:
       type: object
@@ -36044,6 +36129,7 @@ components:
         url:
           type: string
           format: uri
+          x-secret: true
           description: The one-time link (`/set-password#token=…`).
         expiresAt:
           type: string

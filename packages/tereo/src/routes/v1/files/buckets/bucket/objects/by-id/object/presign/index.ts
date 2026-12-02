@@ -1,5 +1,5 @@
+import { idempotentNoStore } from "../../../../../../../../../middleware/idempotency.js";
 import { PERMISSIONS } from "../../../../../../../../../definitions/permissions.js";
-import { idempotent } from "../../../../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../../../../middleware/auth.js";
 import { presignObjectById } from "./controllers.js";
 import { Router } from "express";
@@ -13,7 +13,7 @@ const presignRouter = Router({ mergeParams: true });
 presignRouter.post(
   "/",
   requirePermission(PERMISSIONS.objects.read),
-  idempotent,
+  idempotentNoStore,
   presignObjectById
 );
 

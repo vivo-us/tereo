@@ -1,4 +1,4 @@
-import { idempotent } from "../../../../middleware/idempotency.js";
+import { idempotentNoStore } from "../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import serviceRouter from "./service/index.js";
 import { Router } from "express";
@@ -22,7 +22,7 @@ servicesRouter.get("/", requirePermission("tereo.services.read"), listServices);
 servicesRouter.post(
   "/",
   requirePermission("tereo.services.write"),
-  idempotent,
+  idempotentNoStore,
   createService
 );
 

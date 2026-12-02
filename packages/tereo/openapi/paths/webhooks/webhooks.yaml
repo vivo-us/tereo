@@ -115,6 +115,10 @@
       - `tereo.webhooks.write`
 
       An audit log entry is created for this action.
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: createWebhookEndpoint
     security:
       - BearerAuth:
@@ -468,6 +472,10 @@
       - `tereo.webhooks.admin`
 
       An audit log entry is created for this action.
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: rotateWebhookSecret
     security:
       - BearerAuth:

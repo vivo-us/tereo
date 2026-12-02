@@ -1,5 +1,5 @@
+import { idempotentNoStore } from "../../../../middleware/idempotency.js";
 import { requireCoreUi, requireRecentLogin } from "../middleware.js";
-import { idempotent } from "../../../../middleware/idempotency.js";
 import { listIdentities, startLink } from "./controllers.js";
 import identityRouter from "./identity/index.js";
 import { Router } from "express";
@@ -13,7 +13,7 @@ identitiesRouter.post(
   "/",
   requireCoreUi,
   requireRecentLogin,
-  idempotent,
+  idempotentNoStore,
   startLink
 );
 

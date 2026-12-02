@@ -653,6 +653,11 @@ info:
     - `idempotency_key_in_progress` - A request with the same idempotency key is still in
       flight; retry shortly (`409`). The same code for files' `Idempotency-Key`, emitted events'
       `idempotencyKey` and audit writes' `idempotencyKey`
+    - `idempotency_key_reused` - An idempotency key sent again with a different request
+      (`409`), on every operation that takes one
+    - `idempotency_response_not_stored` - An `Idempotency-Key` sent again with the same request
+      after it succeeded, on an operation whose response holds a secret and so is never stored
+      (`409`). Read the resource, or issue a new secret, rather than retrying
 
     Files adds:
     - `idempotency_key_required` / `invalid_expiration` - Operation-specific `400` codes
@@ -661,7 +666,6 @@ info:
     - `version_conflict` - Concurrent update; re-read and retry (`409`)
     - `precondition_failed` - `If-Match` / `If-None-Match` not satisfied (`412`)
     - `payload_too_large` - Upload over the size limit (`413`)
-    - `idempotency_key_reused` - `Idempotency-Key` reused with a different request (`422`)
     - `share_revoked` - Editing a revoked share (`409`)
     - `insufficient_storage` - Bucket storage quota exceeded (`507`)
 
@@ -675,11 +679,9 @@ info:
     - `unknown_organization` - An emitted event names no organization (`400`)
     - `conflict` - State conflict (delivery history blocking a delete)
     - `resource_archived` / `already_archived` / `not_archived` - Archive state conflicts, as above
-    - `idempotency_key_reused` - An event's `idempotencyKey` reused with a different event (`422`)
 
     Audit's `400` uses `invalid_request` for validation failures, or a specific code an operation
-    documents. Audit adds:
-    - `idempotency_key_reused` - `idempotencyKey` reused on the same endpoint with a different body (`422`)
+    documents.
 
     ## Files
 

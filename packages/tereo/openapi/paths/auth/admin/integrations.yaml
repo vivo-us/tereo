@@ -85,6 +85,10 @@
       **Required permissions:**
 
       - `integrations.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: createAdminIntegration
     security:
       - BearerAuth:
@@ -265,6 +269,10 @@
       **Required permissions:**
 
       - `integrations.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: regenerateAdminIntegrationSecret
     security:
       - BearerAuth:

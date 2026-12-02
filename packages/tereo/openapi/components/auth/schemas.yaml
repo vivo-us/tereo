@@ -4147,7 +4147,8 @@ StartIdentityLinkResponse:
     redirect_url:
       type: string
       format: uri
-      description: The provider's authorization endpoint. Navigate the browser there.
+      x-secret: true
+      description: The provider's authorization endpoint, with the round trip's `state`. Navigate the browser there.
 
 CreateIdentityInviteRequest:
   type: object
@@ -4260,6 +4261,7 @@ InviteGuestResponse:
     passwordSetupUrl:
       type: string
       format: uri
+      x-secret: true
       description: The one-time link (`/set-password#token=…`), present when a link was issued. Shown once; only its hash is stored.
 
 PaginatedGuestsResponse:
@@ -4335,6 +4337,7 @@ PasswordSetupLinkResponse:
     url:
       type: string
       format: uri
+      x-secret: true
       description: The one-time link (`/set-password#token=…`).
     expiresAt:
       type: string

@@ -1,6 +1,8 @@
 -- Idempotency keys now cover every authenticated POST, not only file uploads,
 -- so their records move to `core`. Keys stored before this migration are not
 -- carried over: a retry of a request sent before the upgrade runs again.
+-- `response_body` is null for a route whose success response holds a secret:
+-- only the claim and the request's hash are kept.
 
 -- DropForeignKey
 ALTER TABLE "files"."idempotency_records" DROP CONSTRAINT "idempotency_records_created_by_fkey";
@@ -15,7 +17,7 @@ CREATE TABLE "core"."idempotency_records" (
     "key" VARCHAR(255) NOT NULL,
     "request_hash" VARCHAR(64) NOT NULL,
     "response_status" INTEGER NOT NULL,
-    "response_body" JSONB NOT NULL,
+    "response_body" JSONB,
     "created_by" UUID NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "expires_at" TIMESTAMP(3) NOT NULL,
