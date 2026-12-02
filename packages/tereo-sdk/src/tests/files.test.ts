@@ -86,7 +86,7 @@ describe("FileServiceClient", () => {
       policy: "public",
     });
     const client = new FileServiceClient();
-    await client.updateBucket("b1", { policy: "public" });
+    await client.updateBucket("b1", { policy: "public" }, { ifMatch: "*" });
     expect(mockRedis.store.has("file-sdk:v1:bucket:b1")).toBe(false);
   });
 
@@ -100,10 +100,13 @@ describe("FileServiceClient", () => {
       ownerId: "u2",
     });
     const client = new FileServiceClient();
-    const bucket = await client.transferBucketOwnership("b1", "u2");
+    const bucket = await client.transferBucketOwnership("b1", "u2", {
+      ifMatch: "*",
+    });
     expect(mockRequests.files.transferBucketOwnership).toHaveBeenCalledWith(
       "b1",
-      "u2"
+      "u2",
+      { ifMatch: "*" }
     );
     expect(bucket.ownerId).toBe("u2");
     expect(mockRedis.store.has("file-sdk:v1:bucket:b1")).toBe(false);
@@ -118,9 +121,14 @@ describe("FileServiceClient", () => {
     });
     const client = new FileServiceClient();
 
-    const result = await client.patchObject("b1", "obj-1", {
-      objectKey: "new.txt",
-    });
+    const result = await client.patchObject(
+      "b1",
+      "obj-1",
+      {
+        objectKey: "new.txt",
+      },
+      { ifMatch: "*" }
+    );
 
     expect(result).toMatchObject({ key: "new.txt" });
     expect(mockRedis.store.has("file-sdk:v1:object:b1/new.txt")).toBe(false);

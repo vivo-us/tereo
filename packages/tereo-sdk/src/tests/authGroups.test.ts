@@ -91,7 +91,10 @@ describe("AuthServiceClient.getGroup", () => {
   it("reads GET /v1/admin/groups/:id over CORE_CLIENT", async () => {
     send.mockResolvedValue({ data: group });
 
-    expect(await new AuthServiceClient().getGroup(GROUP)).toEqual(group);
+    expect(await new AuthServiceClient().getGroup(GROUP)).toEqual({
+      ...group,
+      etag: "",
+    });
     expect(send.mock.calls[0][0]).toMatchObject({
       clientName: CORE_CLIENT,
       method: "GET",

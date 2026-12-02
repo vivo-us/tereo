@@ -2,12 +2,18 @@ import type { LifecyclePolicy, UpsertLifecyclePolicyInput } from "./types.js";
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withEtag,
+  type WithEtag,
+} from "../../../utils/etag.js";
 
 export * from "./types.js";
 
 export const getBucketLifecyclePolicy = async (
   bucket: string
-): Promise<LifecyclePolicy> => {
+): Promise<WithEtag<LifecyclePolicy>> => {
   const res = await tryHandleRequest<LifecyclePolicy>(
     {
       clientName: CORE_CLIENT,
@@ -18,12 +24,13 @@ export const getBucketLifecyclePolicy = async (
     "FS_0090",
     `Failed to get lifecycle policy for bucket ${bucket}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const upsertBucketLifecyclePolicy = async (
   bucket: string,
-  input: UpsertLifecyclePolicyInput
+  input: UpsertLifecyclePolicyInput,
+  options: UpdateOptions
 ): Promise<LifecyclePolicy> => {
   const res = await tryHandleRequest<LifecyclePolicy>(
     {
@@ -31,6 +38,7 @@ export const upsertBucketLifecyclePolicy = async (
       requestName: "core.files.upsertLifecycle",
       method: "PUT",
       url: urlPath`/v1/files/buckets/${bucket}/lifecycle`,
+      headers: ifMatchHeaders(options),
       data: input,
     },
     "FS_0091",

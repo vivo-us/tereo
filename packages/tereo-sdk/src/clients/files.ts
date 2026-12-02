@@ -1,4 +1,5 @@
 import { getOriginalStatus, requests } from "../handler.js";
+import type { UpdateOptions } from "../utils/etag.js";
 import { FileCache } from "../utils/fileCache.js";
 import type { Readable } from "stream";
 import {
@@ -249,7 +250,8 @@ export class FileServiceClient {
   async patchObject(
     bucket: string,
     id: string,
-    input: PatchObjectInput
+    input: PatchObjectInput,
+    options: UpdateOptions
   ): Promise<FileServiceObject> {
     if (this.testMode) {
       return {
@@ -264,7 +266,7 @@ export class FileServiceClient {
         updatedAt: new Date().toISOString(),
       };
     }
-    const result = await requests.files.patchObject(bucket, id, input);
+    const result = await requests.files.patchObject(bucket, id, input, options);
     await this.cache.del(objectCacheKey(bucket, result.key));
     return result;
   }
@@ -342,13 +344,18 @@ export class FileServiceClient {
     return requests.files.createBucket(input) as unknown as Promise<Bucket>;
   }
 
-  async updateBucket(name: string, input: UpdateBucketInput): Promise<Bucket> {
+  async updateBucket(
+    name: string,
+    input: UpdateBucketInput,
+    options: UpdateOptions
+  ): Promise<Bucket> {
     if (this.testMode) {
       return this.makeMockBucket(name);
     }
     const bucket = (await requests.files.updateBucket(
       name,
-      input as Parameters<typeof requests.files.updateBucket>[1]
+      input as Parameters<typeof requests.files.updateBucket>[1],
+      options
     )) as unknown as Bucket;
     await this.cache.del(`bucket:${name}`);
     return bucket;
@@ -361,13 +368,18 @@ export class FileServiceClient {
   }
 
   /** `tereo.files.admin` only. The new owner gets a full grant if they hold none. */
-  async transferBucketOwnership(name: string, userId: string): Promise<Bucket> {
+  async transferBucketOwnership(
+    name: string,
+    userId: string,
+    options: UpdateOptions
+  ): Promise<Bucket> {
     if (this.testMode) {
       return { ...this.makeMockBucket(name), ownerId: userId };
     }
     const bucket = (await requests.files.transferBucketOwnership(
       name,
-      userId
+      userId,
+      options
     )) as unknown as Bucket;
     await this.cache.del(`bucket:${name}`);
     return bucket;
@@ -661,7 +673,8 @@ export class FileServiceClient {
   async updateShare(
     bucket: string,
     id: string,
-    input: UpdateShareInput
+    input: UpdateShareInput,
+    options: UpdateOptions
   ): Promise<Share> {
     if (this.testMode) {
       const base = this.makeTestShare(bucket, {
@@ -670,7 +683,7 @@ export class FileServiceClient {
       });
       return { ...base, id, note: input.note ?? base.note };
     }
-    return await requests.files.updateShare(bucket, id, input);
+    return await requests.files.updateShare(bucket, id, input, options);
   }
 
   async revokeShare(bucket: string, id: string): Promise<void> {
@@ -745,7 +758,8 @@ export class FileServiceClient {
 
   async upsertBucketLifecyclePolicy(
     bucket: string,
-    input: UpsertLifecyclePolicyInput
+    input: UpsertLifecyclePolicyInput,
+    options: UpdateOptions
   ): Promise<LifecyclePolicy> {
     if (this.testMode) {
       return {
@@ -757,7 +771,11 @@ export class FileServiceClient {
         updatedAt: new Date().toISOString(),
       };
     }
-    return await requests.files.upsertBucketLifecyclePolicy(bucket, input);
+    return await requests.files.upsertBucketLifecyclePolicy(
+      bucket,
+      input,
+      options
+    );
   }
 
   async deleteBucketLifecyclePolicy(bucket: string): Promise<void> {

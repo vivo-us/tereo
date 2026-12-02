@@ -43,7 +43,7 @@ describe("reports-to requests", () => {
     ],
     [
       "setUserReportsTo",
-      () => setUserReportsTo(USER, MANAGER),
+      () => setUserReportsTo(USER, MANAGER, { ifMatch: '"t"' }),
       "core.auth.setUserReportsTo",
       "PUT",
       `/v1/admin/users/${USER}/reports-to`,
@@ -78,7 +78,7 @@ describe("reports-to requests", () => {
   });
 
   it("sends the manager as userId in the body", async () => {
-    await setUserReportsTo(USER, MANAGER);
+    await setUserReportsTo(USER, MANAGER, { ifMatch: '"t"' });
 
     expect(send.mock.calls[0][0].data).toEqual({ userId: MANAGER });
   });
@@ -120,7 +120,9 @@ describe("UsersClient reports-to", () => {
     const answer = { userId: USER, reportsTo: null };
     send.mockResolvedValue({ data: answer });
 
-    expect(await new UsersClient().setReportsTo(USER, MANAGER)).toEqual(answer);
+    expect(
+      await new UsersClient().setReportsTo(USER, MANAGER, { ifMatch: "*" })
+    ).toEqual(answer);
     expect(send.mock.calls[0][0]).toMatchObject({
       method: "PUT",
       data: { userId: MANAGER },
@@ -139,7 +141,7 @@ describe("UsersClient reports-to", () => {
   it("makes no request in test mode", async () => {
     const users = new UsersClient(true);
 
-    expect(await users.setReportsTo(USER, MANAGER)).toEqual({
+    expect(await users.setReportsTo(USER, MANAGER, { ifMatch: "*" })).toEqual({
       userId: USER,
       reportsTo: null,
     });

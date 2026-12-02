@@ -1,4 +1,5 @@
 import type { UserReportsTo } from "../requests/auth/users/types.js";
+import type { UpdateOptions } from "../utils/etag.js";
 import { requests } from "../handler.js";
 
 /** Admin actions on users. Needs `tereo.users.write` for the ones that change a user. */
@@ -28,10 +29,11 @@ export class UsersClient {
    */
   async setReportsTo(
     userId: string,
-    reportsToId: string
+    reportsToId: string,
+    options: UpdateOptions
   ): Promise<UserReportsTo> {
     if (this.testMode) return { userId, reportsTo: null };
-    return requests.auth.setUserReportsTo(userId, reportsToId);
+    return requests.auth.setUserReportsTo(userId, reportsToId, options);
   }
 
   /**

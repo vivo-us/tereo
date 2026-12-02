@@ -1,6 +1,12 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withEtag,
+  type WithEtag,
+} from "../../../utils/etag.js";
 import type {
   AddGroupMembersResult,
   CreateGroupBody,
@@ -42,7 +48,7 @@ export const listGroups = async (
   return res.data;
 };
 
-export const getGroup = async (id: string): Promise<Group> => {
+export const getGroup = async (id: string): Promise<WithEtag<Group>> => {
   const res = await tryHandleRequest<Group>(
     {
       clientName: CORE_CLIENT,
@@ -53,7 +59,7 @@ export const getGroup = async (id: string): Promise<Group> => {
     "AS_0108",
     `Failed to fetch group ${id}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const createGroup = async (body: CreateGroupBody): Promise<Group> => {
@@ -73,7 +79,8 @@ export const createGroup = async (body: CreateGroupBody): Promise<Group> => {
 
 export const updateGroup = async (
   id: string,
-  body: UpdateGroupBody
+  body: UpdateGroupBody,
+  options: UpdateOptions
 ): Promise<Group> => {
   const res = await tryHandleRequest<Group>(
     {
@@ -81,6 +88,7 @@ export const updateGroup = async (
       requestName: "core.groups.update",
       method: "PATCH",
       url: urlPath`/v1/admin/groups/${id}`,
+      headers: ifMatchHeaders(options),
       data: body,
     },
     "AS_0110",
@@ -188,7 +196,8 @@ export const listGroupRoles = async (id: string): Promise<GroupRolesResult> => {
 /** Replaces the group's roles with `roleIds` (at most 100). */
 export const setGroupRoles = async (
   id: string,
-  roleIds: string[]
+  roleIds: string[],
+  options: UpdateOptions
 ): Promise<SetGroupRolesResult> => {
   const res = await tryHandleRequest<SetGroupRolesResult>(
     {
@@ -196,6 +205,7 @@ export const setGroupRoles = async (
       requestName: "core.groups.setRoles",
       method: "PUT",
       url: urlPath`/v1/admin/groups/${id}/roles`,
+      headers: ifMatchHeaders(options),
       data: { roleIds },
     },
     "AS_0116",

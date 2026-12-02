@@ -1,6 +1,12 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withEtag,
+  type WithEtag,
+} from "../../../utils/etag.js";
 import type {
   CreateShareInput,
   ListSharesOptions,
@@ -52,7 +58,10 @@ export const listShares = async (
   return res.data;
 };
 
-export const getShare = async (bucket: string, id: string): Promise<Share> => {
+export const getShare = async (
+  bucket: string,
+  id: string
+): Promise<WithEtag<Share>> => {
   const res = await tryHandleRequest<Share>(
     {
       clientName: CORE_CLIENT,
@@ -63,13 +72,14 @@ export const getShare = async (bucket: string, id: string): Promise<Share> => {
     "FS_0122",
     `Failed to fetch share ${id}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const updateShare = async (
   bucket: string,
   id: string,
-  input: UpdateShareInput
+  input: UpdateShareInput,
+  options: UpdateOptions
 ): Promise<Share> => {
   const res = await tryHandleRequest<Share>(
     {
@@ -77,6 +87,7 @@ export const updateShare = async (
       requestName: "core.files.updateShare",
       method: "PATCH",
       url: urlPath`/v1/files/buckets/${bucket}/shares/by-id/${id}`,
+      headers: ifMatchHeaders(options),
       data: input,
     },
     "FS_0123",

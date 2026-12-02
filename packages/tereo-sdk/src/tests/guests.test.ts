@@ -67,23 +67,40 @@ describe("GuestsClient", () => {
 
   it("extends with an ISO string from a Date, and passes a string as is", async () => {
     extendGuest.mockResolvedValue({ id: "u" });
-    await client.extend("u", new Date("2027-02-03T04:05:06Z"));
-    expect(extendGuest).toHaveBeenLastCalledWith("u", {
-      expiresAt: "2027-02-03T04:05:06.000Z",
+    await client.extend("u", new Date("2027-02-03T04:05:06Z"), {
+      ifMatch: "*",
     });
-    await client.extend("u", "2027-03-01T00:00:00Z");
-    expect(extendGuest).toHaveBeenLastCalledWith("u", {
-      expiresAt: "2027-03-01T00:00:00Z",
-    });
+    expect(extendGuest).toHaveBeenLastCalledWith(
+      "u",
+      {
+        expiresAt: "2027-02-03T04:05:06.000Z",
+      },
+      { ifMatch: "*" }
+    );
+    await client.extend("u", "2027-03-01T00:00:00Z", { ifMatch: "*" });
+    expect(extendGuest).toHaveBeenLastCalledWith(
+      "u",
+      {
+        expiresAt: "2027-03-01T00:00:00Z",
+      },
+      { ifMatch: "*" }
+    );
   });
 
   it("extends with a new name", async () => {
     extendGuest.mockResolvedValue({ id: "u" });
-    await client.extend("u", "2027-03-01T00:00:00Z", { name: "New" });
-    expect(extendGuest).toHaveBeenLastCalledWith("u", {
-      expiresAt: "2027-03-01T00:00:00Z",
+    await client.extend("u", "2027-03-01T00:00:00Z", {
+      ifMatch: "*",
       name: "New",
     });
+    expect(extendGuest).toHaveBeenLastCalledWith(
+      "u",
+      {
+        expiresAt: "2027-03-01T00:00:00Z",
+        name: "New",
+      },
+      { ifMatch: "*" }
+    );
   });
 
   it("lists guests with no params by default", async () => {

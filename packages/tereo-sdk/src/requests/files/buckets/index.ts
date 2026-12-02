@@ -1,6 +1,12 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withEtag,
+  type WithEtag,
+} from "../../../utils/etag.js";
 import type {
   Bucket,
   CreateBucketInput,
@@ -29,7 +35,7 @@ export const listBuckets = async (
   return res.data;
 };
 
-export const getBucket = async (name: string): Promise<Bucket> => {
+export const getBucket = async (name: string): Promise<WithEtag<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
@@ -40,7 +46,7 @@ export const getBucket = async (name: string): Promise<Bucket> => {
     "FS_0002",
     `Failed to fetch bucket ${name}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const createBucket = async (
@@ -62,7 +68,8 @@ export const createBucket = async (
 
 export const updateBucket = async (
   name: string,
-  input: UpdateBucketInput
+  input: UpdateBucketInput,
+  options: UpdateOptions
 ): Promise<Bucket> => {
   const res = await tryHandleRequest<Bucket>(
     {
@@ -70,6 +77,7 @@ export const updateBucket = async (
       requestName: "core.files.updateBucket",
       method: "PUT",
       url: urlPath`/v1/files/buckets/${name}`,
+      headers: ifMatchHeaders(options),
       data: input,
     },
     "FS_0004",
@@ -109,7 +117,8 @@ export const getMyBucketPermissions = async (
 
 export const transferBucketOwnership = async (
   name: string,
-  userId: string
+  userId: string,
+  options: UpdateOptions
 ): Promise<Bucket> => {
   const res = await tryHandleRequest<Bucket>(
     {
@@ -117,6 +126,7 @@ export const transferBucketOwnership = async (
       requestName: "core.files.transferBucketOwnership",
       method: "PUT",
       url: urlPath`/v1/files/buckets/${name}/owner`,
+      headers: ifMatchHeaders(options),
       data: { userId },
     },
     "FS_0007",

@@ -1,3 +1,4 @@
+import type { UpdateOptions } from "../utils/etag.js";
 import { requests } from "../handler.js";
 import type {
   Guest,
@@ -71,12 +72,16 @@ export class GuestsClient {
   async extend(
     userId: string,
     expiresAt: Date | string,
-    opts: { name?: string } = {}
+    opts: UpdateOptions & { name?: string }
   ): Promise<Guest> {
-    return await requests.auth.extendGuest(userId, {
-      expiresAt: toIso(expiresAt),
-      ...(opts.name !== undefined && { name: opts.name }),
-    });
+    return await requests.auth.extendGuest(
+      userId,
+      {
+        expiresAt: toIso(expiresAt),
+        ...(opts.name !== undefined && { name: opts.name }),
+      },
+      { ifMatch: opts.ifMatch }
+    );
   }
 
   async issuePasswordSetupLink(

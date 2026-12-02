@@ -1,6 +1,12 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withEtag,
+  type WithEtag,
+} from "../../../utils/etag.js";
 import type {
   AuthServiceUser,
   ListUserReportsQuery,
@@ -17,7 +23,9 @@ const definedParams = (query: object): Params =>
     Object.entries(query).filter(([, value]) => value !== undefined)
   ) as Params;
 
-export const getUser = async (userId: string): Promise<AuthServiceUser> => {
+export const getUser = async (
+  userId: string
+): Promise<WithEtag<AuthServiceUser>> => {
   const res = await tryHandleRequest<AuthServiceUser>(
     {
       clientName: CORE_CLIENT,
@@ -28,7 +36,7 @@ export const getUser = async (userId: string): Promise<AuthServiceUser> => {
     "AS_0001",
     `Failed to fetch user ${userId}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 /** Sends the user a link to confirm their email address. */
@@ -93,7 +101,8 @@ export const listUserReports = async (
 
 export const setUserReportsTo = async (
   userId: string,
-  reportsToId: string
+  reportsToId: string,
+  options: UpdateOptions
 ): Promise<UserReportsTo> => {
   const res = await tryHandleRequest<UserReportsTo>(
     {
@@ -101,6 +110,7 @@ export const setUserReportsTo = async (
       requestName: "core.auth.setUserReportsTo",
       method: "PUT",
       url: urlPath`/v1/admin/users/${userId}/reports-to`,
+      headers: ifMatchHeaders(options),
       data: { userId: reportsToId },
     },
     "AS_0120",
