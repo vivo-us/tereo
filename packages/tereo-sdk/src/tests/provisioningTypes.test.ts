@@ -151,7 +151,7 @@ describe("ProvisioningDocument", () => {
 describe("provisioning schema", () => {
   const schema = JSON.parse(
     readFileSync(
-      new URL("../../provisioning.schema.json", import.meta.url),
+      new URL("../provisioning.schema.json", import.meta.url),
       "utf8"
     )
   );
@@ -252,7 +252,7 @@ describe("BrandingColorVariable", () => {
 describe("shipped schema copy", () => {
   it("is byte-equal to core's schema", () => {
     const sdk = readFileSync(
-      new URL("../../provisioning.schema.json", import.meta.url)
+      new URL("../provisioning.schema.json", import.meta.url)
     );
     const core = readFileSync(
       new URL("../../../tereo/provisioning.schema.json", import.meta.url)

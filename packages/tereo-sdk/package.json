@@ -36,15 +36,15 @@
   },
   "files": [
     "dist",
-    "src",
-    "provisioning.schema.json",
     "!dist/tests",
-    "!src/tests",
-    "!**/*.tsbuildinfo",
+    "provisioning.schema.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
     "NOTICE"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "cp ../tereo/provisioning.schema.json src/ && cp src/provisioning.schema.json . && tsc -p tsconfig.build.json",
     "check": "tsc --noEmit",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "test": "vitest run",
@@ -62,7 +62,6 @@
     "@opentelemetry/semantic-conventions": "^1.43.0",
     "axios": "^1.20.0",
     "form-data": "^4.0.6",
-    "ioredis": "^6.0.0",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
     "uuid": "^14.0.3",
@@ -73,7 +72,11 @@
     "@types/node": "^26.6.6",
     "ajv": "^8.20.0",
     "express": "^5.3.0",
+    "ioredis": "^6.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.0.4"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

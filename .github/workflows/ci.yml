@@ -92,6 +92,12 @@ jobs:
       - name: Build
         run: npx nx $NX_SCOPE -t build --parallel=4
 
+      # Reads every published package's dist, affected or not.
+      - name: Check package contents, exports and dependencies
+        run: |
+          npx nx run-many -t build -p @tereo-io/sdk @tereo-io/mcp @tereo-io/react
+          npm run pack:check
+
       # tereo's unit tests need no database, Redis or server.
       - name: Unit tests
         run: npx nx $NX_SCOPE -t test:unit --parallel=4
