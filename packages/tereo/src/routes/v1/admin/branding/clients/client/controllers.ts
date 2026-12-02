@@ -1,6 +1,7 @@
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
 import { profileView } from "../../../../../../utils/branding/view.js";
 import { hasPermission } from "../../../../../../utils/permissions.js";
+import { assertIfMatch } from "../../../../../../middleware/etag.js";
 import { ForbiddenError } from "../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
@@ -67,9 +68,12 @@ export const putClientBranding = async (req: Request, res: Response) => {
   const values = await resolveImageRefs(
     validateBody(PutBrandingProfileSchema, req)
   );
-  await db.$transaction((tx) =>
-    saveProfileTx(tx, { client }, values, user, null)
-  );
+  await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      db.brandingProfiles.lockForWrite({ clientUuid: client.id }, tx)
+    );
+    return saveProfileTx(tx, { client }, values, user, null);
+  });
   await invalidateAfterWrite();
   res.json(await view(user, client));
 };

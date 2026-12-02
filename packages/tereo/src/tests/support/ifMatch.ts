@@ -3,9 +3,9 @@ import axios, { type AxiosInstance } from "axios";
 /**
  * Updates require `If-Match` with the resource's current ETag. Tests that
  * aren't about it get one added here: a PATCH or PUT on core's own API with no
- * `If-Match` first reads the resource (its own URL, then its parent's for a
- * sub-collection such as a role's permissions) with the same credentials and
- * sends the ETag it returned. `If-Match: omit` sends none, for the `428`
+ * `If-Match` first reads the resource the route checks (its own URL, or its
+ * parent's for a sub-resource such as a role's permissions) with the same
+ * credentials and sends the ETag it returned. `If-Match: omit` sends none, for the `428`
  * tests. SCIM, object and part uploads keep their own rules.
  */
 const covered = (method: string | undefined, url: string): boolean => {
@@ -20,27 +20,38 @@ const covered = (method: string | undefined, url: string): boolean => {
 
 let realFetch: typeof fetch = globalThis.fetch;
 
-/** The current ETag of the resource an update to `url` changes. */
+/**
+ * The resource whose ETag an update to `path` is checked against: the
+ * update's own, or for a sub-resource such as a role's permissions the parent
+ * the route's `ifMatch(read)` reads.
+ */
+const checkedPath = (path: string): string => {
+  const trimmed = path.replace(/\/$/, "");
+  if (/\/scim\/release$/.test(trimmed)) {
+    return trimmed.replace(/\/scim\/release$/, "");
+  }
+  return /\/(roles|permissions|audiences|reports-to|owner)$/.test(trimmed)
+    ? trimmed.replace(/\/[^/]+$/, "")
+    : trimmed;
+};
+
+/** The current ETag of the resource an update to `url` is checked against. */
 const currentEtag = async (
   url: string,
   headers: Headers
 ): Promise<string | undefined> => {
   const target = new URL(url);
   target.search = "";
-  const parent = new URL(target);
-  parent.pathname = target.pathname.replace(/\/[^/]+\/?$/, "");
+  target.pathname = checkedPath(target.pathname);
   const auth = new Headers();
   for (const name of ["authorization", "x-organization-id", "cookie"]) {
     const value = headers.get(name);
     if (value) auth.set(name, value);
   }
-  for (const candidate of [target, parent]) {
-    const res = await realFetch(candidate, { headers: auth });
-    const etag = res.headers.get("etag");
-    await res.body?.cancel();
-    if (res.ok && etag) return etag;
-  }
-  return undefined;
+  const res = await realFetch(target, { headers: auth });
+  const etag = res.headers.get("etag");
+  await res.body?.cancel();
+  return res.ok && etag ? etag : undefined;
 };
 
 const resolve = async (
@@ -50,8 +61,12 @@ const resolve = async (
 ): Promise<void> => {
   if (headers.get("If-Match") === "omit") headers.delete("If-Match");
   else if (!headers.has("If-Match") && covered(method, url)) {
-    const etag = await currentEtag(url, headers);
-    if (etag) headers.set("If-Match", etag);
+    // A resource the caller can't read (404, 403) has no ETag to send; any
+    // tag gets the update's own answer.
+    headers.set(
+      "If-Match",
+      (await currentEtag(url, headers)) ?? '"unreadable"'
+    );
   }
 };
 

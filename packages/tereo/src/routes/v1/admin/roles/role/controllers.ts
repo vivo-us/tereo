@@ -4,6 +4,7 @@ import { assertGuestAssignable } from "../../../../../utils/guestRoles.js";
 import { assertAdminRemains } from "../../../../../utils/adminGuard.js";
 import { DuplicateRoleSchema, RoleIdParamSchema } from "../schemas.js";
 import { SetPermissionsSchema, UpdateRoleSchema } from "./schemas.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { formatRole } from "../../../../../utils/transformers.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../utils/auth.js";
@@ -107,7 +108,9 @@ export const updateRole = async (req: Request, res: Response) => {
       if (body.isActive === false) {
         await assertAdminRemains({ kind: "role", roleId: params.id }, tx);
       }
-      await db.roles.lockRoles([params.id], "update", tx);
+      await assertIfMatch(req, tx, () =>
+        db.roles.lockRoles([params.id], "update", tx)
+      );
       const current = await db.roles.getAny(params.id, tx);
       // Archived while this waited, answered as guardArchived would have.
       if (current.archivedAt) throw new ArchivedError();
@@ -486,7 +489,9 @@ export const setRolePermissions = async (req: Request, res: Response) => {
     }
     // PATCH guestAssignable checks under this same lock, so one of the two
     // sees the other's result; the flag is read after taking it.
-    await db.roles.lockRoles([params.id], "update", tx);
+    await assertIfMatch(req, tx, () =>
+      db.roles.lockRoles([params.id], "update", tx)
+    );
     const current = await db.roles.get(params.id, tx);
     refuseProvisioned(current);
     assertBounds(current, await globalGrantablePermissions(auth, tx));

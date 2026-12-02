@@ -86,6 +86,24 @@ describe("ETags and If-Match", () => {
   });
 });
 
+describe("If-Match and permissions", () => {
+  it("answers 403, not 428, to a caller who may not update", async () => {
+    // A group checks its permission in its controller, after the route's
+    // middleware: the 428 waits for it.
+    const token = await getTestPrincipalToken({ permissions: [] });
+    const res = await fetch(`${BASE_URL}/v1/admin/groups/${randomUUID()}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "If-Match": "omit",
+      },
+      body: JSON.stringify({ displayName: "Nope" }),
+    });
+    expect(res.status).toBe(403);
+  });
+});
+
 describe("If-Match on a role", () => {
   const PERMISSIONS = ["roles.read", "roles.write"];
 

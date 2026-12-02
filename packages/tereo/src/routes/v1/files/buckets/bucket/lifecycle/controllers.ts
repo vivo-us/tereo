@@ -1,3 +1,4 @@
+import { assertIfMatch, lockRow } from "../../../../../../middleware/etag.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { NotFoundError } from "../../../../../../utils/errors.js";
@@ -47,6 +48,14 @@ export const upsertLifecyclePolicy = async (req: Request, res: Response) => {
 
   const body = validateBody(lifecyclePolicyBodySchema, req);
   const policy = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      lockRow(
+        tx,
+        '"files"."bucket_lifecycle_policies"',
+        String(bucket.id),
+        "bucket_id"
+      )
+    );
     const next = await db.lifecyclePolicies.upsert(
       {
         bucketId: bucket.id,

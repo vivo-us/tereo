@@ -1,4 +1,5 @@
 import { validateBody } from "../../../../../../utils/validateReq.js";
+import { assertIfMatch } from "../../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "../middleware.js";
 import db from "../../../../../../utils/db/index.js";
@@ -34,7 +35,13 @@ export const setGroupRoles = async (req: Request, res: Response) => {
   const change = await db.$transaction(
     (tx) =>
       setGroupRolesChange(
-        { mode: "admin", auth, grantable, callerOrgRole },
+        {
+          mode: "admin",
+          auth,
+          grantable,
+          callerOrgRole,
+          locked: () => assertIfMatch(req, tx, async () => {}),
+        },
         group.id,
         roleIds,
         tx

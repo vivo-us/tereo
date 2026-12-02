@@ -129,11 +129,14 @@ export const setReportsTo = async (
   actor: Actor,
   userId: string,
   reportsToId: string,
-  limits: ReportsLimits = REPORTS_LIMITS
+  limits: ReportsLimits = REPORTS_LIMITS,
+  /** Runs with the hierarchy locked, before any read: an update's `If-Match` check. */
+  locked?: (tx: Tx) => Promise<unknown>
 ): Promise<ReportsToView> =>
   await db.$transaction(
     async (tx) => {
       await db.reports.lockHierarchy(tx);
+      await locked?.(tx);
       const user = await db.users.get(userId, tx);
       assertNotSystemUser(userId);
       const manager = await db.users.getFromBody(reportsToId, tx);

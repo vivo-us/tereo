@@ -20,6 +20,10 @@ import {
   validateParams,
 } from "../../../../../../../../utils/validateReq.js";
 import {
+  assertIfMatch,
+  lockRow,
+} from "../../../../../../../../middleware/etag.js";
+import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
@@ -147,6 +151,7 @@ export const updateShare = async (req: Request, res: Response) => {
       : null;
 
   const updated = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () => lockRow(tx, '"files"."shares"', id));
     if (
       archiveExpiresAt &&
       existing.archiveRequest &&

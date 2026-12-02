@@ -666,11 +666,14 @@ export const unlinkScimUser = async (
  */
 export const releaseScimUser = async (
   auth: AuthContext,
-  userId: string
+  userId: string,
+  /** Takes the user's row lock; an update wraps it in its `If-Match` check. */
+  locked: <T>(tx: Tx, lock: () => Promise<T>) => Promise<T> = (_tx, lock) =>
+    lock()
 ): Promise<void> => {
   await db.$transaction(async (tx) => {
     await assertMayGrantScim(auth, tx);
-    await db.users.lockForSignInChange(userId, tx);
+    await locked(tx, () => db.users.lockForSignInChange(userId, tx));
     const user = await db.users.get(userId, tx);
     const link = await db.scim.getLinkByUser(userId, tx);
     if (!link || link.unlinkedAt === null) {

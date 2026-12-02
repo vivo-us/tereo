@@ -155,10 +155,11 @@ describe.each(protectedRoutes)("%s %s", (_method, path, route) => {
 const METHOD_NAMES = new Set(["get", "post", "put", "patch", "delete"]);
 
 describe("OpenAPI matches the routes", () => {
+  type Parameter = { name?: string; in?: string; required?: boolean };
   type Operation = {
     security?: Array<Record<string, string[]>>;
     description?: string;
-    parameters?: Array<{ name?: string; in?: string; required?: boolean }>;
+    parameters?: Array<Parameter | { $ref: string }>;
     responses?: Record<string, { headers?: Record<string, unknown> }>;
   };
   const spec = parse(
@@ -169,7 +170,10 @@ describe("OpenAPI matches the routes", () => {
       "utf8"
     ),
     { maxAliasCount: -1 }
-  ) as { paths: Record<string, Record<string, Operation>> };
+  ) as {
+    paths: Record<string, Record<string, Operation>>;
+    components?: { parameters?: Record<string, Parameter> };
+  };
 
   const norm = (p: string) =>
     p.replace(/\{[^}]+\}|:[A-Za-z_]\w*|\*[A-Za-z_]\w*/g, "{}");
@@ -192,8 +196,15 @@ describe("OpenAPI matches the routes", () => {
     own()
       .filter((r) => !check(r, documented(r)!.op))
       .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+  // The bundle moves a parameter many operations share into components.
+  const resolve = (p: Parameter | { $ref: string }): Parameter =>
+    "$ref" in p
+      ? (spec.components?.parameters?.[p.$ref.split("/").pop()!] ?? {})
+      : p;
   const header = (op: Operation, name: string) =>
-    op.parameters?.find((p) => p.in === "header" && p.name === name);
+    op.parameters
+      ?.map(resolve)
+      .find((p) => p.in === "header" && p.name === name);
 
   it("documents only routes that exist", () => {
     const orphans = operations

@@ -441,16 +441,23 @@ describe("GET, PUT and DELETE /v1/files/buckets/:name", () => {
       ).toBe(1);
     });
 
-    it("diffs a bucket update against the row it locked", async () => {
+    it("lets one of two updates sent with the same ETag through and refuses the other", async () => {
       const bucket = await createTestBucket(token);
+      const { headers } = await axios.get(
+        `${BASE_URL}/buckets/${bucket.name}`,
+        { headers: auth() }
+      );
       const put = (description: string) =>
         axios.put(
           `${BASE_URL}/buckets/${bucket.name}`,
           { description },
-          { headers: auth() }
+          {
+            headers: { ...auth(), "If-Match": headers.etag as string },
+            validateStatus: () => true,
+          }
         );
       const responses = await Promise.all([put("first"), put("second")]);
-      expect(responses.map((r) => r.status)).toEqual([200, 200]);
+      expect(responses.map((r) => r.status).sort()).toEqual([200, 412]);
 
       const entries = await prisma.auditLogEntry.findMany({
         where: {
@@ -458,17 +465,38 @@ describe("GET, PUT and DELETE /v1/files/buckets/:name", () => {
           entityId: String(bucket.id),
           action: "UPDATE",
         },
-        orderBy: { createdAt: "asc" },
       });
-      const diffs = entries.map(
-        (e) =>
-          (e.changes as { description: { old: unknown; new: unknown } })
-            .description
+      expect(entries).toHaveLength(1);
+      const winner = responses.find((r) => r.status === 200)!;
+      expect(
+        (entries[0].changes as { description: { new: unknown } }).description
+          .new
+      ).toBe((winner.data as { description: string }).description);
+    });
+
+    it("refuses an update whose ETag a write made outside the API has made stale", async () => {
+      const bucket = await createTestBucket(token);
+      const { headers } = await axios.get(
+        `${BASE_URL}/buckets/${bucket.name}`,
+        { headers: auth() }
       );
-      expect(diffs).toHaveLength(2);
-      // The update that took the lock second saw the first one's value.
-      const [a, b] = diffs;
-      expect(a.old === b.new || b.old === a.new).toBe(true);
+      await prisma.bucket.update({
+        where: { id: bucket.id },
+        data: { description: "written directly" },
+      });
+      const res = await axios.put(
+        `${BASE_URL}/buckets/${bucket.name}`,
+        { description: "from the client" },
+        {
+          headers: { ...auth(), "If-Match": headers.etag as string },
+          validateStatus: () => true,
+        }
+      );
+      expect(res.status).toBe(412);
+      const row = await prisma.bucket.findUniqueOrThrow({
+        where: { id: bucket.id },
+      });
+      expect(row.description).toBe("written directly");
     });
   });
 });

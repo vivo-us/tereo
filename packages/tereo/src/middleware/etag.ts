@@ -1,10 +1,9 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { withExclusiveClaim } from "../utils/idempotency.js";
+import { type Prisma, withDbClient } from "../utils/db/prisma.js";
+import { PreconditionRequiredError } from "../utils/errors.js";
 import { etagOf, requireIfMatch } from "../utils/etag.js";
-import {
-  PreconditionFailedError,
-  PreconditionRequiredError,
-} from "../utils/errors.js";
+import { logger } from "../utils/logger.js";
+import env from "../env.js";
 
 /** Sends a resource GET's `200` with the ETag of the JSON it returns. */
 export function withEtag(_req: Request, res: Response, next: NextFunction) {
@@ -40,72 +39,40 @@ const representation = (read: RequestHandler, req: Request): Promise<unknown> =>
     );
   });
 
+interface Precondition {
+  header: string | undefined;
+  read: RequestHandler;
+  checked: boolean;
+}
+
+const preconditions = new WeakMap<Request, Precondition>();
+
 /**
  * An update that requires `If-Match` with the current ETag of the resource
  * `read` returns (the update's own resource, or the parent a sub-collection
- * belongs to): missing is `428`, stale `412`. The check and the update run
- * holding a claim on that resource; an update that finds the claim held waits
- * for it, then checks against the version the first one left, so of two
- * updates sent with the same ETag one succeeds and the other gets `412`. The
- * response carries the new ETag.
- *
- * When `read` finds nothing or may not show it (`404`, `403`), there is no
- * version to match: the update runs and decides itself (a `PUT` that creates, or its own `404`/`403`).
+ * belongs to). Both the `428` for a missing or `*` header and the comparison
+ * (`412`) are the update's own, in `assertIfMatch`: after the controller's
+ * own permission checks, so a caller who may not update gets `403` first, and
+ * inside its transaction with the row locked. The response carries the new
+ * ETag.
  */
 export const ifMatch = (read: RequestHandler): RequestHandler =>
-  async function requireCurrentEtag(req, res, next) {
-    const ifMatchHeader = req.header("If-Match");
-    if (ifMatchHeader === undefined || ifMatchHeader.trim() === "*") {
-      throw new PreconditionRequiredError();
-    }
-    const lock = `etag:${read.name}:${JSON.stringify(req.params)}`;
-    const deadline = Date.now() + CLAIM_WAIT_MS;
-    for (;;) {
-      try {
-        return await withExclusiveClaim(
-          lock,
-          () => new ClaimHeld(),
-          () => checkAndRun(read, req, res, next, ifMatchHeader)
-        );
-      } catch (err) {
-        if (!(err instanceof ClaimHeld)) throw err;
-        if (Date.now() > deadline) {
-          throw new PreconditionFailedError(
-            "The resource is being changed by another request; fetch it again and retry"
-          );
-        }
-        await new Promise((r) => setTimeout(r, 25));
-      }
-    }
-  };
-
-const CLAIM_WAIT_MS = 10_000;
-
-class ClaimHeld extends Error {}
-
-const checkAndRun = async (
-  read: RequestHandler,
-  req: Request,
-  res: Response,
-  next: NextFunction,
-  ifMatchHeader: string
-) => {
-  const current = await representation(read, req).catch((err: unknown) => {
-    if (
-      (err as { statusCode?: number }).statusCode === 404 ||
-      (err as { statusCode?: number }).statusCode === 403
-    )
-      return NOT_FOUND;
-    throw err;
-  });
-  if (current !== NOT_FOUND) requireIfMatch(ifMatchHeader, etagOf(current));
-  await new Promise<void>((resolve) => {
+  function requireCurrentEtag(req, res, next) {
+    const header = req.header("If-Match");
+    const precondition: Precondition = { header, read, checked: false };
+    preconditions.set(req, precondition);
     const json = res.json.bind(res);
     res.json = (body: unknown) => {
       res.json = json;
-      if (res.statusCode >= 300) {
-        json(body);
-        return res;
+      if (res.statusCode >= 300) return json(body);
+      if (!precondition.checked) {
+        // An update routed through `ifMatch` that never called
+        // `assertIfMatch` wrote without comparing.
+        logger.error({ route: req.originalUrl }, "If-Match was not checked");
+        if (env.NODE_ENV !== "production") {
+          res.status(500);
+          return json({ error: "if_match_not_checked" });
+        }
       }
       representation(read, req).then(
         (current) => {
@@ -116,9 +83,64 @@ const checkAndRun = async (
       );
       return res;
     };
-    res.once("close", () => resolve());
     next();
+  };
+
+/**
+ * An update's `If-Match` check, inside its transaction, once the caller is
+ * known to be allowed: missing or `*` is `428`, before anything is locked.
+ * Then `lock` takes the
+ * row lock (`SELECT … FOR UPDATE`, e.g. `lockRow`) on the resource the route's
+ * `ifMatch(read)` reads, then the representation `read` returns is compared
+ * with `If-Match` and a stale one is `412` before anything is written. With
+ * the row locked, a writer of that row (another update, SCIM, provisioning, a
+ * direct write) waits for this transaction, so the representation read is the
+ * one the update changes. `read` runs on `tx` (`withDbClient`): the check
+ * takes no second connection while the transaction holds its own.
+ *
+ * When `read` finds nothing or may not show it (`404`, `403`), there is no
+ * version to match: the update decides itself (a `PUT` that creates, or its
+ * own `404`/`403`). Returns what `lock` returned; outside an `ifMatch`
+ * route only `lock` runs.
+ */
+export const assertIfMatch = async <T>(
+  req: Request,
+  tx: Prisma.TransactionClient,
+  lock: () => Promise<T>
+): Promise<T> => {
+  const precondition = preconditions.get(req);
+  if (!precondition) return lock();
+  if (precondition.header === undefined || precondition.header.trim() === "*") {
+    throw new PreconditionRequiredError();
+  }
+  const locked = await lock();
+  const current = await withDbClient(tx, () =>
+    representation(precondition.read, req)
+  ).catch((err: unknown) => {
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status === 404 || status === 403) return NOT_FOUND;
+    throw err;
   });
+  if (current !== NOT_FOUND) {
+    requireIfMatch(precondition.header, etagOf(current));
+  }
+  precondition.checked = true;
+  return locked;
 };
 
 const NOT_FOUND = Symbol("not found");
+
+/**
+ * Locks the rows of `table` (schema-qualified, quoted: `"files"."buckets"`)
+ * whose `column` is `value`, for the rest of `tx`.
+ */
+export const lockRow = (
+  tx: Prisma.TransactionClient,
+  table: `"${string}"."${string}"`,
+  value: string,
+  column = "id"
+): Promise<unknown> =>
+  tx.$queryRawUnsafe(
+    `SELECT 1 FROM ${table} WHERE "${column}" = $1 FOR UPDATE`,
+    value
+  );

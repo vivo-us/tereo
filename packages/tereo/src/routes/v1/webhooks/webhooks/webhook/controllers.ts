@@ -7,6 +7,7 @@ import { formatWebhookEndpoint } from "../../../../../utils/transformers.js";
 import { logAuditTx, computeChanges } from "../../../../../utils/outbox.js";
 import { webhookScope } from "../../../../../utils/webhookOwnership.js";
 import { TEST_EVENT_TYPE } from "../../../../../definitions/index.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../middleware/auth.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
@@ -127,7 +128,9 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
   const updated = await db.$transaction(async (tx) => {
     // Masks resolve against the row as it is now: one read before this
     // transaction could write back a header value changed since.
-    const current = await db.webhookEndpoints.getForUpdate(id, tx);
+    const current = await assertIfMatch(req, tx, () =>
+      db.webhookEndpoints.getForUpdate(id, tx)
+    );
     if (current.archivedAt) {
       throw new ArchivedError("Webhook endpoint is archived");
     }

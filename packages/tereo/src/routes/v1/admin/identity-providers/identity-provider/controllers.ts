@@ -11,6 +11,7 @@ import { mapUniqueViolation } from "../../../../../utils/prismaErrors.js";
 import { sealRowSecret } from "../../../../../utils/sealedSecrets.js";
 import type { AuthContext } from "../../../../../middleware/auth.js";
 import { assertGlobalAdmin } from "../../../../../utils/grants.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import db from "../../../../../utils/db/index.js";
@@ -205,7 +206,9 @@ export const updateIdentityProvider = async (req: Request, res: Response) => {
   const provider = await db.$transaction(async (tx) => {
     // Again on the locked row: a concurrent PATCH could have turned the flag
     // on, or a domain SSO-only, since the checks above.
-    const current = await db.identityProviders.lockForUpdate(id, tx);
+    const current = await assertIfMatch(req, tx, () =>
+      db.identityProviders.lockForUpdate(id, tx)
+    );
     if (movesScim(current, body)) await assertMayMoveScim(auth, id, tx);
     if (
       body.issuer !== undefined &&

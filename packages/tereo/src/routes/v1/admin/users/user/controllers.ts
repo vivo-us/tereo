@@ -4,6 +4,7 @@ import { recordSessionsRevoked } from "../../../../../utils/sessionEvents.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
 import { assertAdminRemains } from "../../../../../utils/adminGuard.js";
 import { logAuditTx, emitTx } from "../../../../../utils/outbox.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import db from "../../../../../utils/db/index.js";
@@ -112,6 +113,9 @@ export const updateUser = async (req: Request, res: Response) => {
   // Again under the user's row lock, which SCIM's writes take, so the link
   // checked is the one the change commits against. `hold` is the admin's
   // hold a deactivation sets and a reactivation clears.
+  // The If-Match check, under the same row lock, before anything is written.
+  const checkIfMatch = (tx: Prisma.TransactionClient) =>
+    assertIfMatch(req, tx, () => db.users.lockForSignInChange(id, tx));
   const scimTx = async (tx: Prisma.TransactionClient, hold?: boolean) => {
     await db.users.lockForSignInChange(id, tx);
     const link = await db.scim.getManagingLink(id, tx);
@@ -181,6 +185,7 @@ export const updateUser = async (req: Request, res: Response) => {
   if (deactivating) {
     const deactivated = await deactivateUser(auth, existing, {
       authorize,
+      beforeChange: checkIfMatch,
       profile,
       alsoInTx: async (tx) => {
         await scimTx(tx, true);
@@ -195,6 +200,7 @@ export const updateUser = async (req: Request, res: Response) => {
       authorize,
       profile,
       keepSession: id === auth.userId ? auth : null,
+      beforeChange: checkIfMatch,
       alsoInTx: async (tx) => {
         await scimTx(tx, false);
         await limitAfter(tx);
@@ -211,6 +217,7 @@ export const updateUser = async (req: Request, res: Response) => {
       id,
       keep,
       async (tx, sessionIds, ssoSessionIds) => {
+        await checkIfMatch(tx);
         await scimTx(tx);
         newUser = await update(tx);
         await recordRevoked(tx, sessionIds, ssoSessionIds);
@@ -221,6 +228,7 @@ export const updateUser = async (req: Request, res: Response) => {
     newUser = await db.$transaction(
       async (tx) => {
         await authorize(tx);
+        await checkIfMatch(tx);
         await scimTx(tx);
         return await update(tx);
       },
@@ -294,7 +302,7 @@ export const setUserRoles = async (req: Request, res: Response) => {
   const { userRoles, revokedJtis } = await db.$transaction(
     async (tx) => {
       // A grant races a credential reset's check of what the user holds.
-      await db.users.lockAuthority(id, tx);
+      await assertIfMatch(req, tx, () => db.users.lockAuthority(id, tx));
       // Read in the transaction, and only the roles new as of this read are
       // created: a held role removed concurrently is not put back unchecked.
       const held = new Set(

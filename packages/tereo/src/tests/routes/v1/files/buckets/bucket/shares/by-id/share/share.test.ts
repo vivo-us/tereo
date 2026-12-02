@@ -575,12 +575,20 @@ describe("GET, PATCH and DELETE /v1/files/buckets/:name/shares/by-id/:id", () =>
           as(reader.token)
         );
         expect(share.status).toBe(HTTP_STATUS.CREATED);
+        const shareUrl = `${BASE_URL}/buckets/${bucket.name}/shares/by-id/${share.data.id}`;
+        const { headers } = await axios.get(shareUrl, as(reader.token));
         await revoke(owner.token, bucket.name, reader.userId);
 
         const res = await axios.patch(
-          `${BASE_URL}/buckets/${bucket.name}/shares/by-id/${share.data.id}`,
+          shareUrl,
           { expiresAt: null },
-          as(reader.token)
+          {
+            ...as(reader.token),
+            headers: {
+              ...as(reader.token).headers,
+              "If-Match": headers.etag as string,
+            },
+          }
         );
         expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
       });

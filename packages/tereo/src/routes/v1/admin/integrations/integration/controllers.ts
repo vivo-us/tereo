@@ -1,4 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
+import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
 import { assertMayTakeOverAccount } from "../../users/user/guards.js";
@@ -60,6 +61,9 @@ export const updateIntegration = async (req: Request, res: Response) => {
   const existing = await getEditable(req);
 
   const updated = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      lockRow(tx, '"core"."services"', existing.id)
+    );
     const { rateLimitPerSecond, ...fields } = body;
     // A limit on its own is not a change to the integration, so no integration event.
     if (fields.name !== undefined || fields.isActive !== undefined) {
@@ -88,6 +92,9 @@ export const setRoles = async (req: Request, res: Response) => {
   const existing = await getEditable(req);
 
   const updated = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      lockRow(tx, '"core"."services"', existing.id)
+    );
     await setIntegrationRolesTx(tx, existing, roleIds, auth);
     return db.services.getIntegration(existing.id, tx);
   });
@@ -105,6 +112,9 @@ export const setAudiences = async (req: Request, res: Response) => {
   const existing = await getEditable(req);
 
   const updated = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      lockRow(tx, '"core"."services"', existing.id)
+    );
     await setIntegrationAudiencesTx(tx, existing, slugs, auth);
     return db.services.getIntegration(existing.id, tx);
   });
