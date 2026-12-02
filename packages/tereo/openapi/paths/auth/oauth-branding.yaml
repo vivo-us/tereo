@@ -15,6 +15,10 @@
       colour variable by colour variable, with images as same-origin asset URLs. `client_id` is the OAuth
       `client_id` string; a missing, malformed or unknown one counts as no client and gets the default's
       branding, so this route never reveals which client ids exist and never answers `404`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getBranding
     security: []
     parameters:
@@ -41,7 +45,7 @@
                 - $ref: "../../components/auth/schemas.yaml#/PublicBranding"
                 - type: "null"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
 
 /oauth/branding/assets/{file}:
   get:
@@ -58,6 +62,10 @@
       `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'`, so one opened
       directly runs nothing. An image a profile replaced stays available for 24 hours, for pages
       already rendered with it.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getBrandingAsset
     security: []
     parameters:
@@ -105,6 +113,6 @@
               type: string
               format: binary
       "404":
-        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        $ref: "../../components/responses.yaml#/ProtocolNotFoundResponse"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"

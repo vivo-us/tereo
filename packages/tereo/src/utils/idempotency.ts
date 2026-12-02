@@ -1,12 +1,12 @@
-import type { Prisma } from "../../prisma/generated/client/index.js";
 import { getRedisClient, redisCommand, redisKey } from "./redis.js";
+import { Prisma } from "../../prisma/generated/client/index.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
 import {
   BadRequestError,
   IdempotencyInProgressError,
-  UnprocessableEntityError,
+  IdempotencyKeyReusedError,
 } from "./errors.js";
 
 const PENDING_PREFIX = "file-service:idempotency:";
@@ -27,9 +27,9 @@ function keepClaimAlive(key: string, token: string): () => void {
   const timer = setInterval(() => {
     redis
       .eval(RENEW_IF_OWNED, 1, key, token, PENDING_TTL_SECONDS * 1000)
-      .catch((err: unknown) =>
-        logger.warn({ key, err }, "Claim renewal failed")
-      );
+      // The key holds the deploy's Redis prefix and a client's
+      // Idempotency-Key, so only the error is logged.
+      .catch((err: unknown) => logger.warn({ err }, "Claim renewal failed"));
   }, CLAIM_RENEW_MS);
   timer.unref();
   return () => clearInterval(timer);
@@ -109,8 +109,7 @@ function replayOrConflict<T>(
   requestHash: string
 ): IdempotencyResult<T> {
   if (existing.requestHash !== requestHash) {
-    throw new UnprocessableEntityError(
-      "idempotency_key_conflict",
+    throw new IdempotencyKeyReusedError(
       `This idempotency key was first used at ${existing.createdAt.toISOString()} with a different request payload`
     );
   }
@@ -131,8 +130,9 @@ export type PersistIdempotentResult<T> = (
  *
  * - First call for (scope, key): runs handler, persists response to Postgres, returns with replayed=false.
  * - Replay with same requestHash: returns the cached response with replayed=true.
- * - Replay with different requestHash: throws UnprocessableEntityError "idempotency_key_conflict" (422).
- * - Concurrent call with same key: throws 409 `idempotency_request_in_progress`.
+ *   A handler that returns a null body stores none: its replay has body null.
+ * - Replay with different requestHash: throws IdempotencyKeyReusedError (409 `idempotency_key_reused`).
+ * - Concurrent call with same key: throws 409 `idempotency_key_in_progress`.
  * - On handler error: releases the Redis claim and propagates.
  *
  * A handler that writes calls `persist` inside its own transaction, so the
@@ -217,6 +217,10 @@ async function storeRecord(
 ): Promise<void> {
   const { scope, key, requestHash, userId } = input;
   const expiresAt = new Date(Date.now() + RESULT_TTL_SECONDS * 1000);
+  const body =
+    result.body === null
+      ? Prisma.DbNull
+      : (result.body as Prisma.InputJsonValue);
   // Upsert so a not-yet-swept expired row with the same (scope, key) is
   // refreshed rather than colliding on the unique index.
   await client.idempotencyRecord.upsert({
@@ -226,14 +230,14 @@ async function storeRecord(
       key,
       requestHash,
       responseStatus: result.status,
-      responseBody: result.body as Prisma.InputJsonValue,
+      responseBody: body,
       createdBy: userId,
       expiresAt,
     },
     update: {
       requestHash,
       responseStatus: result.status,
-      responseBody: result.body as Prisma.InputJsonValue,
+      responseBody: body,
       createdBy: userId,
       createdAt: new Date(),
       expiresAt,

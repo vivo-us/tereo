@@ -1,3 +1,5 @@
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { requireProvider } from "./middleware.js";
 import domainsRouter from "./domains/index.js";
@@ -23,18 +25,21 @@ router.use("/scim", scimRouter);
 router.post(
   "/deactivate",
   requirePermission("tereo.identity-providers.write"),
+  idempotent,
   deactivateIdentityProvider
 );
 router.post(
   "/activate",
   requirePermission("tereo.identity-providers.write"),
+  idempotent,
   activateIdentityProvider
 );
 
-router.get("/", getIdentityProvider);
+router.get("/", withEtag, getIdentityProvider);
 router.patch(
   "/",
   requirePermission("tereo.identity-providers.write"),
+  ifMatch(getIdentityProvider),
   updateIdentityProvider
 );
 

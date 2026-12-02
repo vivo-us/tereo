@@ -2,6 +2,7 @@ import type { RequestConfig } from "@dianemo/core/request/types";
 import { isAxiosError, type AxiosResponse } from "axios";
 import type { RequestErrorMetadata } from "./errors.js";
 import { RequestError } from "./errors.js";
+import { randomUUID } from "node:crypto";
 import { logger } from "./logger.js";
 import {
   CORE_PUBLIC_CLIENT,
@@ -12,6 +13,13 @@ import {
 interface TryHandleRequestOptions {
   context?: string;
   metadata?: Record<string, unknown>;
+  /**
+   * A `POST` that is safe to send again and whose answer core never stores
+   * (a presigned URL, a password-setup link, each replacing nothing a caller
+   * relies on): no automatic `Idempotency-Key`, so a retry after a lost
+   * answer runs again rather than meeting `409 idempotency_response_not_stored`.
+   */
+  repeatable?: boolean;
 }
 
 /**
@@ -32,7 +40,9 @@ export async function tryHandleRequest<T = unknown>(
   options?: TryHandleRequestOptions
 ): Promise<AxiosResponse<T>> {
   try {
-    return (await send(config)) as AxiosResponse<T>;
+    return (await send(
+      options?.repeatable ? config : withIdempotencyKey(config)
+    )) as AxiosResponse<T>;
   } catch (error) {
     if (error instanceof RequestError) throw error;
 
@@ -50,6 +60,24 @@ export async function tryHandleRequest<T = unknown>(
       cause: error instanceof Error ? error : undefined,
     });
   }
+}
+
+/**
+ * A POST gets one `Idempotency-Key` for the call, set before the first
+ * attempt, so every retry of it carries the same key and core runs it once.
+ * A key the caller set is kept.
+ */
+export function withIdempotencyKey(config: RequestConfig): RequestConfig {
+  if (config.method?.toUpperCase() !== "POST") return config;
+  const headers = (config.headers ?? {}) as Record<string, unknown>;
+  const has = Object.keys(headers).some(
+    (name) => name.toLowerCase() === "idempotency-key"
+  );
+  if (has) return config;
+  return {
+    ...config,
+    headers: { ...headers, "Idempotency-Key": randomUUID() },
+  } as RequestConfig;
 }
 
 /**

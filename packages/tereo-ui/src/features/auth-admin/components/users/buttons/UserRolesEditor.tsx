@@ -11,14 +11,17 @@ export interface UserRolesEditorRef {
 
 interface UserRolesEditorProps {
   userId: string;
+  /** The ETag of the user `currentRoles` belong to. */
+  etag: string | undefined;
   currentRoles: UserRole[];
   onSuccess: () => void;
+  onError: (error: unknown) => void;
 }
 
 export const UserRolesEditor = forwardRef<
   UserRolesEditorRef,
   UserRolesEditorProps
->(({ userId, currentRoles, onSuccess }, ref) => {
+>(({ userId, etag, currentRoles, onSuccess, onError }, ref) => {
   const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>(
     currentRoles.map((r) => r.id)
   );
@@ -36,9 +39,10 @@ export const UserRolesEditor = forwardRef<
       mutation.mutate(
         {
           userId,
+          etag,
           roleIds: selectedRoleIds.filter((id) => assignable.has(id)),
         },
-        { onSuccess }
+        { onSuccess, onError }
       );
     },
   }));

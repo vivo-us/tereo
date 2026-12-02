@@ -2,6 +2,7 @@ import useUpdateService from "@/features/services/api/useUpdateService";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
 import type { Service } from "@/features/services/api/types";
 import { toast } from "react-toastify";
+import { etagOf } from "@/lib/etag";
 import { useState } from "react";
 
 /** Deactivating asks first: the service's tokens stop working at once. */
@@ -11,7 +12,7 @@ const ToggleServiceActiveButton = ({ service }: { service: Service }) => {
 
   const setActive = (isActive: boolean) =>
     updateMutation.mutate(
-      { id: service.id, data: { isActive } },
+      { id: service.id, etag: etagOf(service), data: { isActive } },
       {
         onSuccess: () => {
           toast.success(

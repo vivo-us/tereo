@@ -1,6 +1,8 @@
-import useObjectByKey from "@/features/file-storage/api/objects/useObjectByKey";
+import useObject from "@/features/file-storage/api/objects/useObject";
 import "@/features/file-storage/components/objects/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { EditFieldset } from "@/components/EditFieldset";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
 import useUpdateObject, {
   type UpdateObjectInput,
@@ -40,9 +42,10 @@ const EditObjectButton = ({
   onUpdate,
 }: EditObjectButtonProps) => {
   const [show, setShow] = useState(false);
-  const { data: full } = useObjectByKey(bucketName, object.key, {
-    enabled: show,
-  });
+  // The list's row has no ETag: the form edits the object as read when it
+  // opened, until a conflict.
+  const version = useEditVersion(useObject(bucketName, object.id, show), show);
+  const full = version.data;
   const { mutate: updateObject, isPending } = useUpdateObject(bucketName);
 
   const [objectKey, setObjectKey] = useState(object.key);
@@ -56,31 +59,24 @@ const EditObjectButton = ({
   const [tagsValidation, setTagsValidation] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!show) return;
-    setObjectKey(object.key);
+    if (!full) return;
+    setObjectKey(full.key);
     setMetadataError(null);
     setTagsValidation(null);
     setCreateNewVersion(false);
-    if (full) {
-      setContentType(full.contentType);
-      setTagsText((full.tags ?? []).join(", "));
-      setMetadataText(
-        full.metadata ? JSON.stringify(full.metadata, null, 2) : ""
-      );
-      setHasDeleteAfter(!!full.deleteAfter);
-      setDeleteAfter(full.deleteAfter ?? null);
-    } else {
-      setContentType("");
-      setTagsText("");
-      setMetadataText("");
-      setHasDeleteAfter(false);
-      setDeleteAfter(null);
-    }
-  }, [show, object.key, full]);
+    setContentType(full.contentType);
+    setTagsText((full.tags ?? []).join(", "));
+    setMetadataText(
+      full.metadata ? JSON.stringify(full.metadata, null, 2) : ""
+    );
+    setHasDeleteAfter(!!full.deleteAfter);
+    setDeleteAfter(full.deleteAfter ?? null);
+  }, [full]);
 
   const handleSubmit = () => {
+    if (!full) return;
     const data: UpdateObjectInput = {};
-    if (objectKey.trim() && objectKey !== object.key) {
+    if (objectKey.trim() && objectKey !== full.key) {
       data.objectKey = objectKey.trim();
     }
     if (full && contentType !== full.contentType) {
@@ -132,12 +128,13 @@ const EditObjectButton = ({
 
     setMetadataError(null);
     updateObject(
-      { id: object.id, previousKey: object.key, data },
+      { id: object.id, etag: version.etag, previousKey: full.key, data },
       {
         onSuccess: () => {
           setShow(false);
           onUpdate();
         },
+        onError: version.onError,
       }
     );
   };
@@ -164,7 +161,7 @@ const EditObjectButton = ({
             key="save"
             onClick={handleSubmit}
             isLoading={isPending}
-            disabled={isPending || !full}
+            disabled={isPending || !version.ready}
           >
             Save
           </Button>,
@@ -178,55 +175,57 @@ const EditObjectButton = ({
           </Button>,
         ]}
       >
-        <Col>
-          <Input
-            label="Object key"
-            value={objectKey}
-            onChange={(e) => setObjectKey(e.target.value)}
-            placeholder="path/to/file.ext"
-          />
-          <Input
-            label="Content type"
-            value={contentType}
-            onChange={(e) => setContentType(e.target.value)}
-            placeholder="application/octet-stream"
-          />
-          <Input
-            label="Tags (comma-separated)"
-            value={tagsText}
-            onChange={(e) => setTagsText(e.target.value)}
-            placeholder="invoice, q1, customer-acme"
-            error={tagsValidation}
-            helperText={`Up to ${MAX_TAGS} tags of ${MAX_TAG_LENGTH} characters; a tag cannot contain a comma`}
-          />
-          <TextArea
-            label="Metadata (JSON)"
-            value={metadataText}
-            onChange={(e) => setMetadataText(e.target.value)}
-            placeholder='{"author": "alice"}'
-            rows={4}
-          />
-          {metadataError && <Alert variant="danger">{metadataError}</Alert>}
-          <Switch
-            checked={hasDeleteAfter}
-            onChange={(e) => setHasDeleteAfter(e.target.checked)}
-            label="Set per-object expiration (overrides bucket lifecycle policy)"
-          />
-          {hasDeleteAfter && (
-            <DateTimeInput
-              label="Delete after"
-              value={deleteAfter}
-              onChange={(iso) => setDeleteAfter(iso)}
+        <EditFieldset ready={version.ready}>
+          <Col>
+            <Input
+              label="Object key"
+              value={objectKey}
+              onChange={(e) => setObjectKey(e.target.value)}
+              placeholder="path/to/file.ext"
             />
-          )}
-          {versioningEnabled && (
+            <Input
+              label="Content type"
+              value={contentType}
+              onChange={(e) => setContentType(e.target.value)}
+              placeholder="application/octet-stream"
+            />
+            <Input
+              label="Tags (comma-separated)"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder="invoice, q1, customer-acme"
+              error={tagsValidation}
+              helperText={`Up to ${MAX_TAGS} tags of ${MAX_TAG_LENGTH} characters; a tag cannot contain a comma`}
+            />
+            <TextArea
+              label="Metadata (JSON)"
+              value={metadataText}
+              onChange={(e) => setMetadataText(e.target.value)}
+              placeholder='{"author": "alice"}'
+              rows={4}
+            />
+            {metadataError && <Alert variant="danger">{metadataError}</Alert>}
             <Switch
-              checked={createNewVersion}
-              onChange={(e) => setCreateNewVersion(e.target.checked)}
-              label="Branch a new version for this edit"
+              checked={hasDeleteAfter}
+              onChange={(e) => setHasDeleteAfter(e.target.checked)}
+              label="Set per-object expiration (overrides bucket lifecycle policy)"
             />
-          )}
-        </Col>
+            {hasDeleteAfter && (
+              <DateTimeInput
+                label="Delete after"
+                value={deleteAfter}
+                onChange={(iso) => setDeleteAfter(iso)}
+              />
+            )}
+            {versioningEnabled && (
+              <Switch
+                checked={createNewVersion}
+                onChange={(e) => setCreateNewVersion(e.target.checked)}
+                label="Branch a new version for this edit"
+              />
+            )}
+          </Col>
+        </EditFieldset>
       </Modal>
     </>
   );

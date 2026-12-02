@@ -3,10 +3,10 @@ import { prisma } from "./prisma.js";
 /** Deletes up to `limit` expired idempotency records and returns the count. */
 export const sweepExpired = async (limit: number): Promise<number> => {
   const deleted = await prisma.$executeRaw`
-    DELETE FROM "files"."idempotency_records"
+    DELETE FROM "core"."idempotency_records"
     WHERE "id" IN (
       SELECT "id"
-      FROM "files"."idempotency_records"
+      FROM "core"."idempotency_records"
       WHERE "expires_at" < NOW()
       ORDER BY "id" ASC
       LIMIT ${limit}

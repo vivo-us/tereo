@@ -52,7 +52,7 @@ const whileLocked = async (
   );
   await isLocked;
   const pending = request();
-  await waitForLockWait(`%UPDATE%"auth"."${table}"%`);
+  await waitForLockWait(`%"auth"."${table}"%`);
   release();
   await holder;
   return await pending;
@@ -85,7 +85,7 @@ describe("PATCH /v1/admin/organizations/:id and POST /v1/admin/organizations/:id
     return org.id;
   };
 
-  it("a reactivation that waited on an archive does not leave it archived and active", async () => {
+  it("a reactivation that waited on an archive is refused as stale and leaves it archived", async () => {
     const id = await inactiveOrg();
     const res = await whileLocked(
       "organizations",
@@ -103,8 +103,7 @@ describe("PATCH /v1/admin/organizations/:id and POST /v1/admin/organizations/:id
     const row = await prisma.organization.findUniqueOrThrow({ where: { id } });
     expect(row.archivedAt).not.toBeNull();
     expect(row.isActive).toBe(false);
-    expect(res.status).toBe(409);
-    expect((await res.json()).error).toBe("resource_archived");
+    expect(res.status).toBe(412);
   });
 
   it("an archive that waited on a reactivation is refused", async () => {

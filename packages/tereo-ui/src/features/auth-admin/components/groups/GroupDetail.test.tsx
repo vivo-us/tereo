@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Group } from "@/features/auth-admin/api/groups/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { authMock } from "@/testing/authMock";
+import { authMock, sentIfMatch } from "@/testing/authMock";
 import { GroupDetail } from "./GroupDetail";
 import { toast } from "react-toastify";
 
@@ -243,7 +243,8 @@ describe("GroupDetail", () => {
     await waitFor(() =>
       expect(authMock.axios.put).toHaveBeenCalledWith(
         "/v1/admin/groups/g1/roles",
-        { roleIds: ["r-new", "r-old"] }
+        { roleIds: ["r-new", "r-old"] },
+        sentIfMatch()
       )
     );
   });

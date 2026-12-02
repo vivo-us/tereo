@@ -1,6 +1,7 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
 import { UserType } from "../../../../../../prisma/generated/client/index.js";
 import { invalidateAfterWrite } from "../../../../../utils/branding/write.js";
+import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
 import { UpdateClientSchema, type UpdateClientInput } from "./schemas.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
@@ -201,6 +202,9 @@ export const updateClient = async (req: Request, res: Response) => {
   }
 
   const client = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      lockRow(tx, '"auth"."oauth_clients"', params.id)
+    );
     const updated = await db.clients.update(
       {
         id: params.id,

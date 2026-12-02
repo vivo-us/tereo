@@ -23,7 +23,8 @@
       - System: `tereo.files.buckets.read` AND (`tereo.files.admin`, or an active bucket grant, from the bucket's organization)
     operationId: getLifecyclePolicy
     security:
-      - BearerAuth: [tereo.files.buckets.read]
+      - BearerAuth:
+          - tereo.files.buckets.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -36,6 +37,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -73,9 +76,12 @@
       webhook event is emitted for a bucket that belongs to an organization.
     operationId: upsertLifecyclePolicy
     security:
-      - BearerAuth: [tereo.files.buckets.write]
+      - BearerAuth:
+          - tereo.files.buckets.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IfMatchOrCreateHeader
+      - $ref: ../../components/parameters.yaml#/IfNoneMatchCreateHeader
     requestBody:
       required: true
       content:
@@ -113,6 +119,10 @@
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Files - Buckets
@@ -132,7 +142,8 @@
       records neither.
     operationId: deleteLifecyclePolicy
     security:
-      - BearerAuth: [tereo.files.buckets.delete]
+      - BearerAuth:
+          - tereo.files.buckets.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:

@@ -1,6 +1,8 @@
+import { STALE_WRITE_MESSAGE, installConflictHandler } from "@/lib/etag";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type UserInfo, type ServiceKey } from "./config";
-import { useMutation } from "@tanstack/react-query";
 import type { AxiosInstance } from "axios";
+import { toast } from "react-toastify";
 import { useMemo } from "react";
 import {
   signOut,
@@ -34,8 +36,19 @@ export const useAuth = () => {
   );
 };
 
-/** The service's client, sending the user's access token. */
-export const useAxios = (service: ServiceKey): AxiosInstance => useApi(service);
+/**
+ * The service's client, sending the user's access token. A `412` (someone
+ * else changed what an update edits) refreshes what's on screen and says so.
+ */
+export const useAxios = (service: ServiceKey): AxiosInstance => {
+  const api = useApi(service);
+  const queryClient = useQueryClient();
+  installConflictHandler(api, () => {
+    void queryClient.invalidateQueries();
+    toast.warning(STALE_WRITE_MESSAGE);
+  });
+  return api;
+};
 
 /** The service's client with no token, for cookies or open endpoints. */
 export const usePublicAxios = (service: ServiceKey): AxiosInstance =>

@@ -2,6 +2,7 @@ import { AdminProfileBodySchema } from "../../../../../utils/branding/schema.js"
 import { assertBrandingAdmin } from "../../../../../utils/branding/access.js";
 import { profileView } from "../../../../../utils/branding/view.js";
 import { validateBody } from "../../../../../utils/validateReq.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
@@ -25,9 +26,12 @@ export const putDefaultBranding = async (req: Request, res: Response) => {
   const values = await resolveImageRefs(
     validateBody(AdminProfileBodySchema, req)
   );
-  await db.$transaction((tx) =>
-    saveProfileTx(tx, { client: null }, values, user, null)
-  );
+  await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      db.brandingProfiles.lockForWrite({ clientUuid: null }, tx)
+    );
+    return saveProfileTx(tx, { client: null }, values, user, null);
+  });
   await invalidateAfterWrite();
   res.json(await profileView(null, ACCESS));
 };

@@ -1,3 +1,4 @@
+import { idempotentNoStore } from "../../../../middleware/idempotency.js";
 import { createIntegration, listIntegrations } from "./controllers.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import integrationRouter from "./integration/index.js";
@@ -15,6 +16,7 @@ integrationsRouter.get(
 integrationsRouter.post(
   "/",
   requirePermission("tereo.integrations.write"),
+  idempotentNoStore,
   createIntegration
 );
 

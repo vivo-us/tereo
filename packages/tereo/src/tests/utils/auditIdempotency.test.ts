@@ -43,7 +43,7 @@ describe("withAuditIdempotency", () => {
 
       await expect(withAuditIdempotency(scope, write)).rejects.toMatchObject({
         statusCode: 409,
-        code: "idempotency_request_in_progress",
+        code: "idempotency_key_in_progress",
       });
       expect(writes).toBe(1);
     });

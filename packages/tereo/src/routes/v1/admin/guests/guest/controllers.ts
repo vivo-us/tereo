@@ -1,6 +1,7 @@
 import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
 import { formatAdminUser } from "../../../../../utils/transformers.js";
 import { GuestIdParamSchema, UpdateGuestSchema } from "./schemas.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
@@ -29,8 +30,11 @@ export const updateGuest = async (req: Request, res: Response) => {
   const { id } = validateParams(GuestIdParamSchema, req);
   const body = validateBody(UpdateGuestSchema, req);
 
-  const { user, organizationId, revokedJtis } = await db.$transaction((tx) =>
-    update(tx, auth, id, body)
+  const { user, organizationId, revokedJtis } = await db.$transaction(
+    async (tx) => {
+      await assertIfMatch(req, tx, () => db.users.lockForSignInChange(id, tx));
+      return update(tx, auth, id, body);
+    }
   );
   disconnectTokenSockets(revokedJtis);
   res.json({ ...formatAdminUser(user), organizationId });

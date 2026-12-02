@@ -8,6 +8,10 @@
       buttons: a button for each, labelled `displayName`, navigating to
       `GET /oauth/upstream/{slug}/start` with the authorize request's parameters.
       Public; reveals nothing but slug and label. Ordered by display name.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: listUpstreamProviders
     security: []
     responses:
@@ -20,9 +24,9 @@
               items:
                 $ref: "../../components/auth/schemas.yaml#/UpstreamProviderSummary"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 
 /oauth/upstream/{slug}/start:
   get:
@@ -77,6 +81,10 @@
       400 `invalid_request` (validation — a `slug` not matching its pattern
       included — unregistered `redirect_uri`, unknown `client_id`), 400 `unauthorized_client` (the client lacks the
       `authorization_code` grant).
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getUpstreamStart
     security: []
     parameters:
@@ -218,9 +226,9 @@
       "400":
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 
 /oauth/upstream/{slug}/callback:
   get:
@@ -285,6 +293,10 @@
       mismatched `upstream_auth` cookie counts nothing: it carries no
       `client_id`, so the key is the address alone, and any page could
       otherwise lock out provider sign-in for everyone behind an address.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getUpstreamCallback
     security: []
     parameters:
@@ -334,6 +346,6 @@
             schema:
               type: string
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"

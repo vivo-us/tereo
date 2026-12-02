@@ -99,7 +99,8 @@ describe("PATCH /v1/admin/identity-providers/:id/domains/:domainId and a concurr
     await prisma.identityProviderDomainRole.deleteMany({ where: held });
     await release();
 
-    expect((await pending).status).toBe(403);
+    // The role's removal changed the domain under the PATCH's If-Match.
+    expect((await pending).status).toBe(412);
     expect(await prisma.identityProviderDomainRole.count({ where: held })).toBe(
       0
     );

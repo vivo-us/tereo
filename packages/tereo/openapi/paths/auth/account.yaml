@@ -3,7 +3,12 @@
     tags:
       - Account - Profile
     summary: Get current user profile
-    description: Returns the authenticated user's profile information
+    description: |
+      Returns the authenticated user's profile information
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAccountMe
     security:
       - BearerAuth: []
@@ -34,7 +39,12 @@
     tags:
       - Account - Sessions
     summary: List active sessions
-    description: Returns all active sessions for the authenticated user
+    description: |
+      Returns all active sessions for the authenticated user
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAccountSessions
     security:
       - BearerAuth: []
@@ -81,6 +91,10 @@
       `sessionIds` and `ssoSessionIds` the refresh tokens revoked and SSO
       sessions ended) and a `tereo.auth.user.sessions-revoked` webhook event is
       emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAccountSessions
     security:
       - BearerAuth: []
@@ -149,6 +163,10 @@
       the SSO session ended).
       A `tereo.auth.user.sessions-revoked` webhook event is emitted, listing the
       same.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAccountSession
     security:
       - BearerAuth: []
@@ -194,6 +212,10 @@
       provisioning document has been applied. No permission is needed.
 
       Any other caller — a person, an integration — gets `404`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAccountService
     security:
       - BearerAuth: []
@@ -253,6 +275,10 @@
       `tereo.auth.user.password-changed` webhook event is emitted; when any session
       ended, so are a `sessions_revoked` entry and a
       `tereo.auth.user.sessions-revoked` event.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: postAccountPassword
     security:
       - BearerAuth: []
@@ -340,6 +366,10 @@
         $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 /account/photo:
   post:
     tags:
@@ -353,6 +383,10 @@
       An audit log entry is created for the stored object (and for the
       deletion of a replaced one), and a `tereo.auth.user.updated` webhook event
       is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: postAccountPhoto
     security:
       - BearerAuth: []
@@ -468,6 +502,10 @@
 
       An audit log entry is created for the deleted object, and a
       `tereo.auth.user.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAccountPhoto
     security:
       - BearerAuth: []
@@ -496,7 +534,12 @@
     tags:
       - Account - TOTP
     summary: Get TOTP status
-    description: Returns the TOTP configuration status for the user
+    description: |
+      Returns the TOTP configuration status for the user
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAccountTotp
     security:
       - BearerAuth: []
@@ -545,6 +588,10 @@
       event is emitted. When sessions were ended, a second entry
       (`metadata.action` `sessions_revoked`) and a
       `tereo.auth.user.sessions-revoked` event record them.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAccountTotp
     security:
       - BearerAuth: []
@@ -658,6 +705,14 @@
       `max_age=0` before retrying.
 
       An audit log entry is created (`metadata.action` `totp_setup_started`).
+
+      **Required permissions:**
+
+      - None: any signed-in user
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAccountTotpSetup
     security:
       - BearerAuth: []
@@ -731,6 +786,10 @@
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 /account/totp/setup/verify:
   post:
     tags:
@@ -753,6 +812,14 @@
       event is emitted. Refused with 403 `totp_disabled` while the system 2FA
       policy is `disabled`, including for a setup started before the change,
       and with 403 `forbidden` for a token not issued to core's own UI.
+
+      **Required permissions:**
+
+      - None: any signed-in user
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAccountTotpSetupVerify
     security:
       - BearerAuth: []
@@ -851,6 +918,10 @@
         $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 /account/totp/recovery-codes:
   post:
     tags:
@@ -868,6 +939,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.user.recovery-codes-regenerated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAccountTotpRecoveryCodes
     security:
       - BearerAuth: []
@@ -948,6 +1027,10 @@
         $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 # ============================================
 # WEBHOOK EVENTS
@@ -1142,6 +1225,10 @@ tereo.auth.user.recovery-codes-regenerated:
       belong to. The permission comes from the caller's roles cut down to the
       token's ceiling: `core:organizations` carries it, `core:account` does
       not. A non-holder's search returns memberships only.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAccountOrganizations
     security:
       - BearerAuth: []

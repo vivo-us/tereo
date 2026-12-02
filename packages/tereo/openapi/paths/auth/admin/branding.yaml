@@ -10,9 +10,14 @@
       `tereo-ui`'s included. For anyone else: the profiles of clients they own or hold an active grant on
       (never `tereo-ui`), and `default` is `null`. Clients without a profile are not in `clients`; those the
       caller may brand are in `brandable`.
+
+      **Required permissions:**
+
+      - `tereo.branding.read`
     operationId: listBranding
     security:
-      - BearerAuth: [tereo.branding.read]
+      - BearerAuth:
+          - tereo.branding.read
     responses:
       "200":
         description: The profiles the caller may read
@@ -43,9 +48,14 @@
       Needs `tereo.branding.admin`. The default profile: what every client inherits wherever its own profile is
       `null`, and what sign-in pages show for a client with no profile. With no default, `own` is `null` and
       `effective` is stock Tereo. `inherited` is always `null` here.
+
+      **Required permissions:**
+
+      - `tereo.branding.admin`
     operationId: getDefaultBranding
     security:
-      - BearerAuth: [tereo.branding.admin]
+      - BearerAuth:
+          - tereo.branding.admin
     responses:
       "200":
         description: The default profile
@@ -56,6 +66,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -79,9 +91,14 @@
       them. An audit log entry (with the slots changed) is created and `tereo.auth.branding.updated` is emitted.
 
       Needs `tereo.branding.admin`.
+
+      **Required permissions:**
+
+      - `tereo.branding.admin`
     operationId: putDefaultBranding
     security:
-      - BearerAuth: [tereo.branding.admin]
+      - BearerAuth:
+          - tereo.branding.admin
     requestBody:
       required: true
       content:
@@ -112,6 +129,12 @@
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
   delete:
     tags:
       - Admin - Branding
@@ -120,9 +143,14 @@
       Needs `tereo.branding.admin`. Removes the default, so clients without their own values show stock Tereo.
       `404` when there is none. A provisioned profile is `409 managed_by_provisioning`. An audit log entry is
       created and `tereo.auth.branding.deleted` is emitted.
+
+      **Required permissions:**
+
+      - `tereo.branding.admin`
     operationId: deleteDefaultBranding
     security:
-      - BearerAuth: [tereo.branding.admin]
+      - BearerAuth:
+          - tereo.branding.admin
     responses:
       "204":
         description: Deleted
@@ -162,9 +190,14 @@
       `tereo`). `canEdit` is false for a provisioned profile or a caller who may only read; `canManageGrants`
       is true for the owner and `tereo.branding.admin` holding `tereo.branding.write`, and `canViewGrants` (listing only)
       for the owner and `tereo.branding.admin`; neither for `tereo-ui`.
+
+      **Required permissions:**
+
+      - `tereo.branding.read`
     operationId: getClientBranding
     security:
-      - BearerAuth: [tereo.branding.read]
+      - BearerAuth:
+          - tereo.branding.read
     responses:
       "200":
         description: The profile
@@ -175,6 +208,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -203,9 +238,14 @@
       Needs `tereo.branding.write` and, on the client, ownership, an active grant or `tereo.branding.admin`; `tereo-ui`'s
       profile is `tereo.branding.admin`'s alone. `applyToConsole` is honoured only on the profile that applies to
       `tereo-ui`.
+
+      **Required permissions:**
+
+      - `tereo.branding.write`
     operationId: putClientBranding
     security:
-      - BearerAuth: [tereo.branding.write]
+      - BearerAuth:
+          - tereo.branding.write
     requestBody:
       required: true
       content:
@@ -238,6 +278,12 @@
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
   delete:
     tags:
       - Admin - Branding
@@ -246,9 +292,14 @@
       Needs `tereo.branding.write` and the same standing on the client as `PUT`. The client then inherits the
       default. `404` when the client or its profile does not exist. A provisioned profile is
       `409 managed_by_provisioning`. An audit log entry is created and `tereo.auth.branding.deleted` is emitted.
+
+      **Required permissions:**
+
+      - `tereo.branding.write`
     operationId: deleteClientBranding
     security:
-      - BearerAuth: [tereo.branding.write]
+      - BearerAuth:
+          - tereo.branding.write
     responses:
       "204":
         description: Deleted
@@ -281,9 +332,14 @@
       Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Lists the active
       grants: users who may edit this client's branding and nothing else about it. A grantee cannot list or
       change grants. `tereo-ui` takes no grants: `403` for everyone, `tereo.branding.admin` included.
+
+      **Required permissions:**
+
+      - `tereo.branding.read`
     operationId: listBrandingGrants
     security:
-      - BearerAuth: [tereo.branding.read]
+      - BearerAuth:
+          - tereo.branding.read
     responses:
       "200":
         description: Active grants
@@ -315,9 +371,14 @@
       grants (`403`). The grantee needs `tereo.branding.write` themselves to use it. A deactivated user is
       `400 user_inactive`; an unknown user `404`; a user who already holds an active grant `409 conflict`.
       An audit log entry is created and `tereo.auth.branding.grant-added` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
+
+      **Required permissions:**
+
+      - `tereo.branding.write`
     operationId: addBrandingGrant
     security:
-      - BearerAuth: [tereo.branding.write]
+      - BearerAuth:
+          - tereo.branding.write
     requestBody:
       required: true
       content:
@@ -350,6 +411,8 @@
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /v1/admin/branding/clients/{id}/grants/{userId}:
   parameters:
@@ -363,9 +426,14 @@
       Needs `tereo.branding.write`, and the caller must own the client or hold `tereo.branding.admin`. Ends the grant
       (recording who and when). `404` when the user holds no active grant. An audit log entry is created and
       `tereo.auth.branding.grant-revoked` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
+
+      **Required permissions:**
+
+      - `tereo.branding.write`
     operationId: revokeBrandingGrant
     security:
-      - BearerAuth: [tereo.branding.write]
+      - BearerAuth:
+          - tereo.branding.write
     responses:
       "204":
         description: Revoked
@@ -408,9 +476,14 @@
       uploaded: `400 invalid_branding_image`. No file is
       `400 file_upload_required`; more than one file or an unexpected field is `400 invalid_request`; over the
       slot's limit is `413 payload_too_large`.
+
+      **Required permissions:**
+
+      - `tereo.branding.write`
     operationId: uploadBrandingAsset
     security:
-      - BearerAuth: [tereo.branding.write]
+      - BearerAuth:
+          - tereo.branding.write
     requestBody:
       required: true
       content:
@@ -452,3 +525,7 @@
         $ref: "../../../components/auth/responses.yaml#/BrandingPayloadTooLargeResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader

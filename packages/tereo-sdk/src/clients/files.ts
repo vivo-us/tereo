@@ -8,6 +8,11 @@ import {
   uploadMultipart,
   type UploadOptions,
 } from "../utils/multipartUpload.js";
+import {
+  type ChangeFn,
+  type ModifyOptions,
+  readModifyWrite,
+} from "../utils/modify.js";
 import type {
   Bucket,
   BucketPermission,
@@ -25,6 +30,11 @@ import type {
   UploadObjectInput,
   FileServiceObject,
 } from "../types/files.js";
+import type {
+  UpdateOptions,
+  UpsertOptions,
+  WithVersion,
+} from "../utils/etag.js";
 import type {
   BulkDeleteInput,
   BulkDeleteResponse,
@@ -67,6 +77,9 @@ function objectCacheKey(bucket: string, key: string): string {
 
 /** Who test mode says wrote what it makes up. */
 const TEST_USER = { id: "test", email: "test@example.com", name: "Test" };
+
+/** The ETag test mode gives what it makes up. */
+const TEST_ETAG = '"test"';
 
 export class FileServiceClient {
   private readonly cache: FileCache = new FileCache();
@@ -218,7 +231,7 @@ export class FileServiceClient {
   async getObject(
     bucket: string,
     id: string
-  ): Promise<FileServiceObject | null> {
+  ): Promise<WithVersion<FileServiceObject> | null> {
     if (this.testMode) {
       return {
         id,
@@ -226,6 +239,7 @@ export class FileServiceClient {
         contentType: "application/octet-stream",
         sizeBytes: "0",
         etag: "test-etag",
+        version: TEST_ETAG,
         metadata: null,
         tags: [],
         createdAt: new Date().toISOString(),
@@ -249,8 +263,9 @@ export class FileServiceClient {
   async patchObject(
     bucket: string,
     id: string,
-    input: PatchObjectInput
-  ): Promise<FileServiceObject> {
+    input: PatchObjectInput,
+    options: UpdateOptions
+  ): Promise<WithVersion<FileServiceObject>> {
     if (this.testMode) {
       return {
         id,
@@ -258,15 +273,43 @@ export class FileServiceClient {
         contentType: input.contentType ?? "application/octet-stream",
         sizeBytes: "0",
         etag: "test-etag",
+        version: TEST_ETAG,
         metadata: input.metadata ?? null,
         tags: input.tags ?? [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
     }
-    const result = await requests.files.patchObject(bucket, id, input);
+    const result = await requests.files.patchObject(bucket, id, input, options);
     await this.cache.del(objectCacheKey(bucket, result.key));
     return result;
+  }
+
+  /**
+   * Reads the object by id, passes it to `change`, and patches it with what
+   * `change` returns under the version read (its `version` is the ETag
+   * `patchObject` needs; its `etag` stays the content's hash). When someone else changed it in between, reads
+   * again and retries, a few times, then throws the `412`. `change` may run
+   * more than once, so it must have no side effects; `undefined` or `null`
+   * leaves the object as it is.
+   */
+  async modifyObject(
+    bucket: string,
+    id: string,
+    change: ChangeFn<FileServiceObject, PatchObjectInput>,
+    options?: ModifyOptions
+  ): Promise<WithVersion<FileServiceObject>> {
+    return await readModifyWrite(
+      {
+        get: async () =>
+          this.testMode
+            ? (await this.getObject(bucket, id))!
+            : await requests.files.getObject(bucket, id),
+        update: (input, opts) => this.patchObject(bucket, id, input, opts),
+      },
+      change,
+      options
+    );
   }
 
   /**
@@ -342,16 +385,52 @@ export class FileServiceClient {
     return requests.files.createBucket(input) as unknown as Promise<Bucket>;
   }
 
-  async updateBucket(name: string, input: UpdateBucketInput): Promise<Bucket> {
+  /**
+   * `ifMatch` is the bucket's current ETag: `getBucket` is cached, so read it
+   * fresh, or use `modifyBucket`, which does.
+   */
+  async updateBucket(
+    name: string,
+    input: UpdateBucketInput,
+    options: UpdateOptions
+  ): Promise<WithVersion<Bucket>> {
     if (this.testMode) {
-      return this.makeMockBucket(name);
+      return { ...this.makeMockBucket(name), version: TEST_ETAG };
     }
     const bucket = (await requests.files.updateBucket(
       name,
-      input as Parameters<typeof requests.files.updateBucket>[1]
-    )) as unknown as Bucket;
+      input as Parameters<typeof requests.files.updateBucket>[1],
+      options
+    )) as unknown as WithVersion<Bucket>;
     await this.cache.del(`bucket:${name}`);
     return bucket;
+  }
+
+  /**
+   * Reads the bucket from core (not the cache), passes it to `change`, and
+   * updates it with what `change` returns under the version read. When
+   * someone else changed it in between, reads again and retries, a few times,
+   * then throws the `412`. `change` may run more than once, so it must have
+   * no side effects; `undefined` or `null` leaves the bucket as it is.
+   */
+  async modifyBucket(
+    name: string,
+    change: ChangeFn<Bucket, UpdateBucketInput>,
+    options?: ModifyOptions
+  ): Promise<WithVersion<Bucket>> {
+    return await readModifyWrite(
+      {
+        get: async () =>
+          this.testMode
+            ? { ...this.makeMockBucket(name), version: TEST_ETAG }
+            : ((await requests.files.getBucket(
+                name
+              )) as unknown as WithVersion<Bucket>),
+        update: (input, opts) => this.updateBucket(name, input, opts),
+      },
+      change,
+      options
+    );
   }
 
   async deleteBucket(name: string): Promise<void> {
@@ -361,14 +440,23 @@ export class FileServiceClient {
   }
 
   /** `tereo.files.admin` only. The new owner gets a full grant if they hold none. */
-  async transferBucketOwnership(name: string, userId: string): Promise<Bucket> {
+  async transferBucketOwnership(
+    name: string,
+    userId: string,
+    options: UpdateOptions
+  ): Promise<WithVersion<Bucket>> {
     if (this.testMode) {
-      return { ...this.makeMockBucket(name), ownerId: userId };
+      return {
+        ...this.makeMockBucket(name),
+        ownerId: userId,
+        version: TEST_ETAG,
+      };
     }
     const bucket = (await requests.files.transferBucketOwnership(
       name,
-      userId
-    )) as unknown as Bucket;
+      userId,
+      options
+    )) as unknown as WithVersion<Bucket>;
     await this.cache.del(`bucket:${name}`);
     return bucket;
   }
@@ -648,12 +736,15 @@ export class FileServiceClient {
     return await requests.files.listShares(bucket, options);
   }
 
-  async getShare(bucket: string, id: string): Promise<Share> {
+  async getShare(bucket: string, id: string): Promise<WithVersion<Share>> {
     if (this.testMode) {
-      return this.makeTestShare(bucket, {
-        kind: "OBJECT",
-        objectId: "test-object-id",
-      });
+      return {
+        ...this.makeTestShare(bucket, {
+          kind: "OBJECT",
+          objectId: "test-object-id",
+        }),
+        version: TEST_ETAG,
+      };
     }
     return await requests.files.getShare(bucket, id);
   }
@@ -661,16 +752,40 @@ export class FileServiceClient {
   async updateShare(
     bucket: string,
     id: string,
-    input: UpdateShareInput
-  ): Promise<Share> {
+    input: UpdateShareInput,
+    options: UpdateOptions
+  ): Promise<WithVersion<Share>> {
     if (this.testMode) {
       const base = this.makeTestShare(bucket, {
         kind: "OBJECT",
         objectId: "test-object-id",
       });
-      return { ...base, id, note: input.note ?? base.note };
+      return { ...base, id, note: input.note ?? base.note, version: TEST_ETAG };
     }
-    return await requests.files.updateShare(bucket, id, input);
+    return await requests.files.updateShare(bucket, id, input, options);
+  }
+
+  /**
+   * Reads the share, passes it to `change`, and updates it with what
+   * `change` returns under the version read. When someone else changed it in
+   * between, reads again and retries, a few times, then throws the `412`.
+   * `change` may run more than once, so it must have no side effects;
+   * `undefined` or `null` leaves the share as it is.
+   */
+  async modifyShare(
+    bucket: string,
+    id: string,
+    change: ChangeFn<Share, UpdateShareInput>,
+    options?: ModifyOptions
+  ): Promise<WithVersion<Share>> {
+    return await readModifyWrite(
+      {
+        get: () => this.getShare(bucket, id),
+        update: (input, opts) => this.updateShare(bucket, id, input, opts),
+      },
+      change,
+      options
+    );
   }
 
   async revokeShare(bucket: string, id: string): Promise<void> {
@@ -729,7 +844,9 @@ export class FileServiceClient {
   // Lifecycle
   // ---------------------------------------------------------------------------
 
-  async getBucketLifecyclePolicy(bucket: string): Promise<LifecyclePolicy> {
+  async getBucketLifecyclePolicy(
+    bucket: string
+  ): Promise<WithVersion<LifecyclePolicy>> {
     if (this.testMode) {
       return {
         expireObjectsAfterDays: null,
@@ -738,15 +855,21 @@ export class FileServiceClient {
         enabled: true,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        version: TEST_ETAG,
       };
     }
     return await requests.files.getBucketLifecyclePolicy(bucket);
   }
 
+  /**
+   * `{ ifNoneMatch: "*" }` creates the policy only while the bucket has
+   * none; `{ ifMatch }` updates the version read.
+   */
   async upsertBucketLifecyclePolicy(
     bucket: string,
-    input: UpsertLifecyclePolicyInput
-  ): Promise<LifecyclePolicy> {
+    input: UpsertLifecyclePolicyInput,
+    options: UpsertOptions
+  ): Promise<WithVersion<LifecyclePolicy>> {
     if (this.testMode) {
       return {
         expireObjectsAfterDays: input.expireObjectsAfterDays ?? null,
@@ -755,9 +878,41 @@ export class FileServiceClient {
         enabled: input.enabled ?? true,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        version: TEST_ETAG,
       };
     }
-    return await requests.files.upsertBucketLifecyclePolicy(bucket, input);
+    return await requests.files.upsertBucketLifecyclePolicy(
+      bucket,
+      input,
+      options
+    );
+  }
+
+  /**
+   * Reads the bucket's lifecycle policy, passes it to `change`, and updates
+   * it with what `change` returns under the version read. The update
+   * replaces the whole policy, so `change` returns all of it (a rule left out
+   * becomes `null`). Updates only: a
+   * bucket with no policy rejects with core's `404`; create one with
+   * `upsertBucketLifecyclePolicy(bucket, input, { ifNoneMatch: "*" })`. When
+   * someone else changed it in between, reads again and retries, a few
+   * times, then throws the `412`. `change` may run more than once, so it must
+   * have no side effects; `undefined` or `null` leaves the policy as it is.
+   */
+  async modifyBucketLifecyclePolicy(
+    bucket: string,
+    change: ChangeFn<LifecyclePolicy, UpsertLifecyclePolicyInput>,
+    options?: ModifyOptions
+  ): Promise<WithVersion<LifecyclePolicy>> {
+    return await readModifyWrite(
+      {
+        get: () => this.getBucketLifecyclePolicy(bucket),
+        update: (input, opts) =>
+          this.upsertBucketLifecyclePolicy(bucket, input, opts),
+      },
+      change,
+      options
+    );
   }
 
   async deleteBucketLifecyclePolicy(bucket: string): Promise<void> {

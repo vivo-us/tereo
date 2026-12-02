@@ -1,3 +1,4 @@
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { Router } from "express";
 import {
@@ -8,8 +9,18 @@ import {
 
 const router = Router();
 
-router.get("/", requirePermission("tereo.branding.admin"), getDefaultBranding);
-router.put("/", requirePermission("tereo.branding.admin"), putDefaultBranding);
+router.get(
+  "/",
+  requirePermission("tereo.branding.admin"),
+  withEtag,
+  getDefaultBranding
+);
+router.put(
+  "/",
+  requirePermission("tereo.branding.admin"),
+  ifMatch(getDefaultBranding),
+  putDefaultBranding
+);
 router.delete(
   "/",
   requirePermission("tereo.branding.admin"),

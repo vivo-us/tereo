@@ -15,6 +15,7 @@ import { useSettings } from "@/features/auth-admin";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
+import { etagOf } from "@/lib/etag";
 import EditIntegrationRolesButton, {
   GLOBAL_ROLES_WARNING,
 } from "./buttons/EditIntegrationRolesButton";
@@ -208,8 +209,11 @@ export const IntegrationDetail = () => {
                 preAuthLimit={settings?.rateLimits?.preAuthPerSecond}
                 internalCaller
                 onSave={async (rateLimitPerSecond) => {
+                  // The field resets whenever the limit read changes, so
+                  // the version shown is the one it edits.
                   await updateIntegration.mutateAsync({
                     id: integration.id,
+                    etag: etagOf(integration),
                     data: { rateLimitPerSecond },
                   });
                 }}

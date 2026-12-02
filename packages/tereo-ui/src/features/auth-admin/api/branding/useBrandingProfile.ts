@@ -1,4 +1,5 @@
 import { targetPath, type BrandingProfile, type BrandingTarget } from "./types";
+import { VERSIONED, versioned } from "@/lib/etag";
 import { useQuery } from "@tanstack/react-query";
 import { useAxios } from "@/lib/auth";
 
@@ -7,7 +8,7 @@ const useBrandingProfile = (target: BrandingTarget) => {
 
   const queryFn = async (): Promise<BrandingProfile> => {
     const res = await axios.get(targetPath(target));
-    return res.data;
+    return versioned(res);
   };
 
   return useQuery({
@@ -17,6 +18,7 @@ const useBrandingProfile = (target: BrandingTarget) => {
       target.kind === "default" ? "default" : target.id,
     ],
     queryFn,
+    ...VERSIONED,
   });
 };
 

@@ -3,6 +3,7 @@ import { disconnectTokenSockets } from "../../../../utils/realtime.js";
 import type { TotpPolicy } from "../../../../utils/db/settings.js";
 import { assertGlobalAdmin } from "../../../../utils/grants.js";
 import { validateBody } from "../../../../utils/validateReq.js";
+import { assertIfMatch } from "../../../../middleware/etag.js";
 import { BadRequestError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../utils/auth.js";
 import { logger } from "../../../../utils/logger.js";
@@ -36,6 +37,17 @@ const settingsResponse = (settings: {
   },
 });
 
+/**
+ * What the settings' ETag covers: what an update changes. The rate limits
+ * come from each replica's environment, not from an edit.
+ */
+export const settingsVersion = (representation: unknown): unknown => {
+  const { rateLimits: _rateLimits, ...settings } = representation as ReturnType<
+    typeof settingsResponse
+  >;
+  return settings;
+};
+
 export const getSettings = async (_req: Request, res: Response) => {
   res.json(settingsResponse(await db.settings.getTotpSettings()));
 };
@@ -51,7 +63,7 @@ export const updateSettings = async (req: Request, res: Response) => {
   const { updatedSettings, revokedJtis } = await db.$transaction(async (tx) => {
     // A relaxation is judged against the policy it replaces, which no
     // concurrent change may move in between.
-    await db.settings.lockTotpSettings(tx);
+    await assertIfMatch(req, tx, () => db.settings.lockTotpSettings(tx));
     const existing = await db.settings.getTotpSettings(tx);
     const next = body.totpPolicy ?? existing.totpPolicy;
     const change = POLICY_STRENGTH[next] - POLICY_STRENGTH[existing.totpPolicy];

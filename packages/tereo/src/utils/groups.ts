@@ -80,6 +80,8 @@ export type GroupActor =
       grantable: string[];
       /** The caller's membership role in the group's org, when they act as one. */
       callerOrgRole: OrgMemberRole | null;
+      /** Runs once the group's row is locked, before anything is read or written: the update's `If-Match` check. */
+      locked?: () => Promise<unknown>;
     }
   | { mode: "provisioning" }
   | { mode: "scim"; connectionId: string; reason?: "scim_user_left" };
@@ -471,6 +473,7 @@ export const updateGroup = async (
   tx: Tx
 ): Promise<GroupChange> => {
   await db.groups.lockGroup(groupId, tx);
+  if (actor.mode === "admin") await actor.locked?.();
   const existing = await db.groups.getAny(groupId, tx);
   assertNotProvisioned(actor, existing);
   if (actor.mode === "admin" && existing.archivedAt) {
@@ -736,6 +739,7 @@ export const setGroupRoles = async (
   }
   const locked = await lockCurrentMembers(groupId, tx);
   await db.groups.lockGroup(groupId, tx);
+  if (actor.mode === "admin") await actor.locked?.();
   const group = await db.groups.getAny(groupId, tx);
   // Archived while this waited on the locks.
   if (actor.mode === "admin" && group.archivedAt) {

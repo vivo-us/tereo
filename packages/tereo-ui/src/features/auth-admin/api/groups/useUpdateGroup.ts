@@ -3,6 +3,7 @@ import type { Group, UpdateGroupInput } from "./types";
 import { invalidateGroups } from "./invalidate";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
+import { ifMatch } from "@/lib/etag";
 
 const useUpdateGroup = () => {
   const queryClient = useQueryClient();
@@ -10,11 +11,14 @@ const useUpdateGroup = () => {
 
   const mutationFn = async (data: {
     id: string;
+    /** The ETag of the group the change was made to. */
+    etag: string | undefined;
     updateData: UpdateGroupInput;
   }): Promise<Group> => {
     const res = await axios.patch(
       `/v1/admin/groups/${data.id}`,
-      data.updateData
+      data.updateData,
+      ifMatch(data.etag)
     );
     return res.data;
   };

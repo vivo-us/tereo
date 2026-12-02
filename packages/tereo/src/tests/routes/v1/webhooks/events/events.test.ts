@@ -250,7 +250,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
           expect(deliveries.length).toBe(1);
         });
 
-        it("returns 422 idempotency_key_conflict for the same key with a different body", async () => {
+        it("returns 409 idempotency_key_reused for the same key with a different body", async () => {
           const et = await createTestEventType(testToken);
           await createTestWebhookEndpoint(testToken, {
             eventTypes: [et.eventType],
@@ -274,8 +274,8 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
             ...eventPayload,
             data: { key: "other" },
           });
-          expect(changed.status).toBe(422);
-          expect(changed.data.error).toBe("idempotency_key_conflict");
+          expect(changed.status).toBe(409);
+          expect(changed.data.error).toBe("idempotency_key_reused");
 
           // Key order does not make a body different.
           const { data, entityId, ...rest } = eventPayload;
@@ -540,7 +540,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
           );
 
           expect(response.status).toBe(HTTP_STATUS.CONFLICT);
-          expect(response.data.error).toBe("idempotency_request_in_progress");
+          expect(response.data.error).toBe("idempotency_key_in_progress");
           expect(await writesFor(et.eventType)).toBe(0);
           expect(
             await redis.exists(idempotencyCacheKey(et.eventType, ownKey))
@@ -606,8 +606,8 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
           auth()
         );
 
-        expect(response.status).toBe(422);
-        expect(response.data.error).toBe("idempotency_key_conflict");
+        expect(response.status).toBe(409);
+        expect(response.data.error).toBe("idempotency_key_reused");
         // The first emit's delivery and audit entry.
         expect(await writesFor(et.eventType)).toBe(2);
       });
@@ -628,8 +628,8 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
             event(et.eventType, { idempotencyKey: key }),
             auth()
           );
-          expect(response.status).toBe(422);
-          expect(response.data.error).toBe("idempotency_key_conflict");
+          expect(response.status).toBe(409);
+          expect(response.data.error).toBe("idempotency_key_reused");
         } finally {
           await redis.del(idempotencyCacheKey(et.eventType, key));
         }

@@ -1,6 +1,12 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withVersion,
+  type WithVersion,
+} from "../../../utils/etag.js";
 import type {
   Bucket,
   CreateBucketInput,
@@ -29,7 +35,7 @@ export const listBuckets = async (
   return res.data;
 };
 
-export const getBucket = async (name: string): Promise<Bucket> => {
+export const getBucket = async (name: string): Promise<WithVersion<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
@@ -40,7 +46,7 @@ export const getBucket = async (name: string): Promise<Bucket> => {
     "FS_0002",
     `Failed to fetch bucket ${name}`
   );
-  return res.data;
+  return withVersion(res);
 };
 
 export const createBucket = async (
@@ -62,20 +68,22 @@ export const createBucket = async (
 
 export const updateBucket = async (
   name: string,
-  input: UpdateBucketInput
-): Promise<Bucket> => {
+  input: UpdateBucketInput,
+  options: UpdateOptions
+): Promise<WithVersion<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
       requestName: "core.files.updateBucket",
       method: "PUT",
       url: urlPath`/v1/files/buckets/${name}`,
+      headers: ifMatchHeaders(options),
       data: input,
     },
     "FS_0004",
     `Failed to update bucket ${name}`
   );
-  return res.data;
+  return withVersion(res);
 };
 
 export const deleteBucket = async (name: string): Promise<void> => {
@@ -109,18 +117,20 @@ export const getMyBucketPermissions = async (
 
 export const transferBucketOwnership = async (
   name: string,
-  userId: string
-): Promise<Bucket> => {
+  userId: string,
+  options: UpdateOptions
+): Promise<WithVersion<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
       requestName: "core.files.transferBucketOwnership",
       method: "PUT",
       url: urlPath`/v1/files/buckets/${name}/owner`,
+      headers: ifMatchHeaders(options),
       data: { userId },
     },
     "FS_0007",
     `Failed to transfer ownership of bucket ${name}`
   );
-  return res.data;
+  return withVersion(res);
 };

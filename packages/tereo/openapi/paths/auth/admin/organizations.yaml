@@ -18,9 +18,14 @@
       Archived organizations are excluded by default; pass
       `includeArchived=true` to include them (`true` or `false` only — any
       other value is a `400`).
+
+      **Required permissions:**
+
+      - `tereo.organizations.read`
     operationId: getAdminOrganizations
     security:
-      - BearerAuth: [tereo.organizations.read]
+      - BearerAuth:
+          - tereo.organizations.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -65,9 +70,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.organization.created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.organizations.write`
     operationId: postAdminOrganizations
     security:
-      - BearerAuth: [tereo.organizations.write]
+      - BearerAuth:
+          - tereo.organizations.write
     requestBody:
       required: true
       content:
@@ -102,6 +112,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /admin/organizations/default:
   get:
@@ -114,9 +126,14 @@
       **Authorization:** Requires the platform-level permission `tereo.organizations.read`.
 
       Returns a 404 if no default organization is configured.
+
+      **Required permissions:**
+
+      - `tereo.organizations.read`
     operationId: getAdminOrganizationsDefault
     security:
-      - BearerAuth: [tereo.organizations.read]
+      - BearerAuth:
+          - tereo.organizations.read
     responses:
       "200":
         description: Default organization
@@ -154,9 +171,13 @@
       viewable.
 
       **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminOrganization
     security:
-      - BearerAuth: [tereo.organizations.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
@@ -169,6 +190,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -210,11 +233,16 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.organization.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: patchAdminOrganization
     security:
-      - BearerAuth: [tereo.organizations.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -268,6 +296,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
 /admin/organizations/{id}/archive:
   post:
@@ -291,11 +323,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.organization.archived` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.organizations.archive`
     operationId: archiveAdminOrganization
     security:
-      - BearerAuth: [tereo.organizations.archive]
+      - BearerAuth:
+          - tereo.organizations.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "204":
         description: Organization archived
@@ -362,11 +400,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.organization.restored` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.organizations.archive`
     operationId: restoreAdminOrganization
     security:
-      - BearerAuth: [tereo.organizations.archive]
+      - BearerAuth:
+          - tereo.organizations.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Organization restored
@@ -409,9 +453,13 @@
       paginated. Archived organizations' members stay viewable.
 
       **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminOrganizationMembers
     security:
-      - BearerAuth: [tereo.organizations.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
@@ -465,11 +513,17 @@
       A `tereo.auth.organization.member-added` webhook event is emitted.
 
       **Authorization:** The platform-level permission `tereo.organizations.write`. No organization member role is enough: the organization's owners and admins get `403`, though they keep managing member tiers and roles and removing members.
+
+      **Required permissions:**
+
+      - `tereo.organizations.write`
     operationId: postAdminOrganizationMember
     security:
-      - BearerAuth: [tereo.organizations.write]
+      - BearerAuth:
+          - tereo.organizations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -545,10 +599,14 @@
       An audit log entry is created for this action.
       A `tereo.auth.organization.member-updated` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `tereo.admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: patchAdminOrganizationMember
     security:
-      - BearerAuth: [tereo.organizations.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
@@ -637,10 +695,14 @@
       An audit log entry is created for this action.
       A `tereo.auth.organization.member-removed` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `tereo.admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAdminOrganizationMember
     security:
-      - BearerAuth: [tereo.organizations.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
@@ -717,9 +779,13 @@
       still lists the direct ones).
 
       **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminOrganizationMemberRoles
     security:
-      - BearerAuth: [tereo.organizations.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
@@ -797,10 +863,14 @@
       An audit log entry is created for this action.
       A `tereo.auth.organization.member-roles-changed` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: putAdminOrganizationMemberRoles
     security:
-      - BearerAuth: [tereo.organizations.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId

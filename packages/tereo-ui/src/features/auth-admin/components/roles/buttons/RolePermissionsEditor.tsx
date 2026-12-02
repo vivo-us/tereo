@@ -12,14 +12,17 @@ export interface RolePermissionsEditorRef {
 
 interface RolePermissionsEditorProps {
   roleId: string;
+  /** The ETag of the role `currentPermissions` were read with. */
+  etag: string | undefined;
   currentPermissions: RolePermission[];
   onSuccess: () => void;
+  onError: (error: unknown) => void;
 }
 
 export const RolePermissionsEditor = forwardRef<
   RolePermissionsEditorRef,
   RolePermissionsEditorProps
->(({ roleId, currentPermissions, onSuccess }, ref) => {
+>(({ roleId, etag, currentPermissions, onSuccess, onError }, ref) => {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(
     currentPermissions.map((p) => p.id)
   );
@@ -53,8 +56,8 @@ export const RolePermissionsEditor = forwardRef<
   useImperativeHandle(ref, () => ({
     save: () => {
       mutation.mutate(
-        { roleId, permissionIds: selectedPermissionIds },
-        { onSuccess }
+        { roleId, etag, permissionIds: selectedPermissionIds },
+        { onSuccess, onError }
       );
     },
   }));

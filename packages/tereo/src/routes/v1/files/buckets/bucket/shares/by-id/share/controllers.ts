@@ -20,6 +20,10 @@ import {
   validateParams,
 } from "../../../../../../../../utils/validateReq.js";
 import {
+  assertIfMatch,
+  lockRow,
+} from "../../../../../../../../middleware/etag.js";
+import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
@@ -35,6 +39,20 @@ import {
   archiveExpiryFor,
   validateShareTtl,
 } from "../../controllers.js";
+
+/**
+ * What a share's ETag covers: the share as `GET` shows it, less its download
+ * count and the status derived from it and from the clock, which change
+ * without an edit of the share.
+ */
+export const shareVersion = (representation: unknown): unknown => {
+  const {
+    downloadCount: _downloadCount,
+    status: _status,
+    ...share
+  } = representation as ReturnType<typeof serializeShare>;
+  return share;
+};
 
 /**
  * GET /buckets/:name/shares/by-id/:id
@@ -147,6 +165,7 @@ export const updateShare = async (req: Request, res: Response) => {
       : null;
 
   const updated = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () => lockRow(tx, '"files"."shares"', id));
     if (
       archiveExpiresAt &&
       existing.archiveRequest &&

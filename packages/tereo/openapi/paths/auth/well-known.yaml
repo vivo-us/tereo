@@ -3,7 +3,12 @@
     tags:
       - Well-Known
     summary: OAuth 2.0 Authorization Server Metadata
-    description: Returns OAuth 2.0 authorization server metadata (RFC 8414)
+    description: |
+      Returns OAuth 2.0 authorization server metadata (RFC 8414)
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getOAuthMetadata
     security: []
     responses:
@@ -21,15 +26,20 @@
             schema:
               $ref: "../../components/auth/schemas.yaml#/OAuthAuthorizationServerMetadata"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 /.well-known/openid-configuration:
   get:
     tags:
       - Well-Known
     summary: OpenID Connect Discovery
-    description: Returns OpenID Connect discovery metadata (OpenID Connect Discovery 1.0)
+    description: |
+      Returns OpenID Connect discovery metadata (OpenID Connect Discovery 1.0)
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getOIDCConfiguration
     security: []
     responses:
@@ -47,9 +57,9 @@
             schema:
               $ref: "../../components/auth/schemas.yaml#/OpenIDConfiguration"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 /.well-known/jwks.json:
   get:
     tags:
@@ -59,6 +69,10 @@
       Returns the public keys used for verifying JWTs: the active key and,
       after a rotation, the retired ones still within their retention. Select
       the key by the token's `kid`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getJWKS
     security: []
     responses:
@@ -76,6 +90,6 @@
             schema:
               $ref: "../../components/auth/schemas.yaml#/JWKS"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"

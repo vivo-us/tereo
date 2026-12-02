@@ -1,3 +1,4 @@
+import { idempotentNoStore } from "../../../../../../../../../middleware/idempotency.js";
 import { PERMISSIONS } from "../../../../../../../../../definitions/permissions.js";
 import { requirePermission } from "../../../../../../../../../middleware/auth.js";
 import { presignObjectById } from "./controllers.js";
@@ -12,6 +13,7 @@ const presignRouter = Router({ mergeParams: true });
 presignRouter.post(
   "/",
   requirePermission(PERMISSIONS.objects.read),
+  idempotentNoStore,
   presignObjectById
 );
 

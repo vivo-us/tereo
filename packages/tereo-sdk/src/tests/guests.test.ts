@@ -67,23 +67,74 @@ describe("GuestsClient", () => {
 
   it("extends with an ISO string from a Date, and passes a string as is", async () => {
     extendGuest.mockResolvedValue({ id: "u" });
-    await client.extend("u", new Date("2027-02-03T04:05:06Z"));
-    expect(extendGuest).toHaveBeenLastCalledWith("u", {
-      expiresAt: "2027-02-03T04:05:06.000Z",
+    await client.extend("u", new Date("2027-02-03T04:05:06Z"), {
+      ifMatch: "*",
     });
-    await client.extend("u", "2027-03-01T00:00:00Z");
-    expect(extendGuest).toHaveBeenLastCalledWith("u", {
-      expiresAt: "2027-03-01T00:00:00Z",
-    });
+    expect(extendGuest).toHaveBeenLastCalledWith(
+      "u",
+      {
+        expiresAt: "2027-02-03T04:05:06.000Z",
+      },
+      { ifMatch: "*" }
+    );
+    await client.extend("u", "2027-03-01T00:00:00Z", { ifMatch: "*" });
+    expect(extendGuest).toHaveBeenLastCalledWith(
+      "u",
+      {
+        expiresAt: "2027-03-01T00:00:00Z",
+      },
+      { ifMatch: "*" }
+    );
   });
 
   it("extends with a new name", async () => {
     extendGuest.mockResolvedValue({ id: "u" });
-    await client.extend("u", "2027-03-01T00:00:00Z", { name: "New" });
-    expect(extendGuest).toHaveBeenLastCalledWith("u", {
-      expiresAt: "2027-03-01T00:00:00Z",
+    await client.extend("u", "2027-03-01T00:00:00Z", {
+      ifMatch: "*",
       name: "New",
     });
+    expect(extendGuest).toHaveBeenLastCalledWith(
+      "u",
+      {
+        expiresAt: "2027-03-01T00:00:00Z",
+        name: "New",
+      },
+      { ifMatch: "*" }
+    );
+  });
+
+  it("modify extends under the guest's ETag, retrying a 412 on a fresh read", async () => {
+    getGuest
+      .mockResolvedValueOnce({ id: "u", name: "Old", version: '"v1"' })
+      .mockResolvedValueOnce({ id: "u", name: "Newer", version: '"v2"' });
+    extendGuest
+      .mockRejectedValueOnce(
+        Object.assign(new Error("stale"), {
+          httpStatus: 412,
+          coreCode: "precondition_failed",
+        })
+      )
+      .mockResolvedValueOnce({ id: "u", name: "Newer", version: '"v3"' });
+    const result = await client.modify("u", (guest) => ({
+      expiresAt: new Date("2027-02-03T04:05:06Z"),
+      name: guest.name ?? undefined,
+    }));
+    expect(getGuest).toHaveBeenCalledTimes(2);
+    expect(extendGuest).toHaveBeenLastCalledWith(
+      "u",
+      { expiresAt: "2027-02-03T04:05:06.000Z", name: "Newer" },
+      { ifMatch: '"v2"' }
+    );
+    expect(result.version).toBe('"v3"');
+  });
+
+  it("modify leaves the guest alone when the change is undefined", async () => {
+    getGuest.mockResolvedValueOnce({ id: "u", version: '"v1"' });
+    expect(await client.modify("u", () => undefined)).toEqual({
+      id: "u",
+      version: '"v1"',
+    });
+    expect(extendGuest).not.toHaveBeenCalled();
   });
 
   it("lists guests with no params by default", async () => {

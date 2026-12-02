@@ -96,6 +96,34 @@ describe("/v1/admin/identity-providers/:id/scim", () => {
     expect(on.body.isActive).toBe(true);
   });
 
+  it("keeps its ETag while an IdP's sync uses it, so an admin edit isn't stale", async () => {
+    const provider = await newProvider();
+    const url = `${BASE}/${provider.id}/scim`;
+    const auth = { Authorization: `Bearer ${adminToken}` };
+    const created = await fetchJson("PUT", url, adminToken, { isActive: true });
+    const before = (await fetch(url, { headers: auth })).headers.get("etag");
+
+    await prisma.scimConnection.update({
+      where: { id: created.body.id },
+      data: { lastUsedAt: new Date() },
+    });
+    const during = await fetch(url, { headers: auth });
+    expect((await during.json()).lastUsedAt).not.toBeNull();
+    expect(during.headers.get("etag")).toBe(before);
+
+    const edit = await fetch(url, {
+      method: "PUT",
+      headers: {
+        ...auth,
+        "Content-Type": "application/json",
+        "If-Match": before!,
+      },
+      body: JSON.stringify({ isActive: false }),
+    });
+    expect(edit.status).toBe(200);
+    expect(edit.headers.get("etag")).not.toBe(before);
+  });
+
   it("rejects a body without isActive", async () => {
     const provider = await newProvider();
     const res = await fetchJson(

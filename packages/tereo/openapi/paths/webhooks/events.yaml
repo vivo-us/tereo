@@ -50,9 +50,9 @@
       `organizationId` and `eventType` are deduplicated for 24 hours (Redis
       TTL): a duplicate gets the first request's result without creating
       additional deliveries, and one that arrives while the first is still
-      processing gets `409 idempotency_request_in_progress` (retry it shortly). The
+      processing gets `409 idempotency_key_in_progress` (retry it shortly). The
       key also guards the event: the same key with a different event (any
-      field but the key) gets `422 idempotency_key_conflict`, finished or
+      field but the key) gets `409 idempotency_key_reused`, finished or
       not. The
       claim on a key in progress lasts 60 seconds, so a request that died
       mid-way frees its key. Keys are scoped to the authenticated caller, so
@@ -64,7 +64,8 @@
         `tereo.webhooks.admin` does
     operationId: emitEvent
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - tereo.webhooks.events.write
     requestBody:
       required: true
       content:
@@ -122,8 +123,6 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "409":
         $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
-      "422":
-        $ref: "../../components/webhooks/responses.yaml#/WebhooksIdempotencyKeyConflictResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -147,6 +146,8 @@
                     - temporarily_unavailable
                 error_description:
                   type: string
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /webhooks/v1/events/batch:
   post:
@@ -177,7 +178,7 @@
         event's `recipients` names no service or integration);
       - `403` — any event names an organization or event type the caller may
         not emit for (see `POST /v1/webhooks/events`);
-      - `409 idempotency_request_in_progress` / `422 idempotency_key_conflict` — see
+      - `409 idempotency_key_in_progress` / `409 idempotency_key_reused` — see
         below.
 
       **Idempotency:** Each event may include an optional `idempotencyKey`,
@@ -188,10 +189,10 @@
         result in its place and creates nothing; the other events are still
         processed;
       - a key whose earlier request is still processing fails the whole batch
-        with `409 idempotency_request_in_progress`, and the keys this batch claimed are
+        with `409 idempotency_key_in_progress`, and the keys this batch claimed are
         released, so it can be retried as is;
       - a key used before with a different event fails the whole batch with
-        `422 idempotency_key_conflict`, releasing the batch's claims;
+        `409 idempotency_key_reused`, releasing the batch's claims;
       - the same key twice in one batch (for the same organization and event
         type) is `400 duplicate_idempotency_key`.
 
@@ -200,7 +201,8 @@
         `delete`; `tereo.webhooks.admin` includes it)
     operationId: batchEmitEvents
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - tereo.webhooks.events.write
     requestBody:
       required: true
       content:
@@ -260,8 +262,6 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "409":
         $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
-      "422":
-        $ref: "../../components/webhooks/responses.yaml#/WebhooksIdempotencyKeyConflictResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -285,3 +285,5 @@
                     - temporarily_unavailable
                 error_description:
                   type: string
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader

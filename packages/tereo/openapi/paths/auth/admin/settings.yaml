@@ -3,10 +3,16 @@
     tags:
       - Admin - Settings
     summary: Get system settings
-    description: Returns the system-wide 2FA settings and the active default rate limits (read-only).
+    description: |
+      Returns the system-wide 2FA settings and the active default rate limits (read-only).
+
+      **Required permissions:**
+
+      - `tereo.settings.read`
     operationId: getAdminSettings
     security:
-      - BearerAuth: [tereo.settings.read]
+      - BearerAuth:
+          - tereo.settings.read
     responses:
       "200":
         description: System settings
@@ -17,6 +23,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -49,9 +57,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.settings.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.settings.write`
     operationId: patchAdminSettings
     security:
-      - BearerAuth: [tereo.settings.write]
+      - BearerAuth:
+          - tereo.settings.write
     requestBody:
       required: true
       content:
@@ -83,6 +96,12 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
 
 tereo.auth.settings.updated:
   post:

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { UserRolesResponse } from "./types";
+import { ifMatch, isConflict } from "@/lib/etag";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
@@ -10,11 +11,15 @@ const useSetUserRoles = () => {
 
   const mutationFn = async (data: {
     userId: string;
+    /** The user's ETag (core checks a user's roles against it). */
+    etag: string | undefined;
     roleIds: string[];
   }): Promise<UserRolesResponse> => {
-    const res = await axios.put(`/v1/admin/users/${data.userId}/roles`, {
-      roleIds: data.roleIds,
-    });
+    const res = await axios.put(
+      `/v1/admin/users/${data.userId}/roles`,
+      { roleIds: data.roleIds },
+      ifMatch(data.etag)
+    );
     return res.data;
   };
 
@@ -31,6 +36,7 @@ const useSetUserRoles = () => {
       toast.success("User roles updated successfully");
     },
     onError: (error: AxiosError<{ error_description?: string }>) => {
+      if (isConflict(error)) return;
       toast.error(
         error.response?.data?.error_description || "Failed to update user roles"
       );

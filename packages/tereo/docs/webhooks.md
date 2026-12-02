@@ -312,11 +312,11 @@ the result is kept 24 hours:
   the batch is still processed;
 - the key's claim and its result store a hash of the event without the key (`canonicalJson`, so
   key order does not count): the same key with a different event, finished or still processing,
-  fails the whole batch with `422 idempotency_key_conflict`, as audit's keys do;
+  fails the whole batch with `409 idempotency_key_reused`, as audit's keys do;
 - once the transaction commits the request succeeds and its keys stay claimed: a failure to
   enqueue a job or cache a result is logged, not returned, since a retry would duplicate the
   deliveries;
-- a key still being processed fails the whole batch with `409 idempotency_request_in_progress`, releasing
+- a key still being processed fails the whole batch with `409 idempotency_key_in_progress`, releasing
   the keys the batch had claimed;
 - the same key twice in one batch is `400 duplicate_idempotency_key`.
 

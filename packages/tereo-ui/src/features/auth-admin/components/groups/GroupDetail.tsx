@@ -471,7 +471,6 @@ export const GroupDetail = () => {
         <GroupRolesModal
           groupId={id}
           organizational={!!group.organizationId}
-          currentRoles={roles}
           providerName={managedBy?.providerName}
           show
           onClose={() => setShowRoles(false)}

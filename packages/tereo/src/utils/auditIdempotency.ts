@@ -1,11 +1,11 @@
 import { isRedisReady, limiterUnavailable } from "./rateLimit.js";
-import { canonicalJson } from "./uploadIdempotency.js";
 import { getRedisClient, redisKey } from "./redis.js";
+import { canonicalJson } from "./idempotency.js";
 import { createHash, randomUUID } from "crypto";
 import { logger } from "./logger.js";
 import {
   IdempotencyInProgressError,
-  UnprocessableEntityError,
+  IdempotencyKeyReusedError,
 } from "./errors.js";
 
 const AUDIT_IDEMPOTENCY_PREFIX = "audit-log-service:idempotency:";
@@ -36,8 +36,7 @@ const DELETE_IF_EQUALS =
   "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0";
 
 const reused = () =>
-  new UnprocessableEntityError(
-    "idempotency_key_conflict",
+  new IdempotencyKeyReusedError(
     "This idempotency key was already used with a different request body"
   );
 

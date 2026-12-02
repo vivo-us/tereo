@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ifMatch, isConflict } from "@/lib/etag";
 import type { UserReportsTo } from "./types";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
@@ -11,12 +12,16 @@ const useSetReportsTo = () => {
   return useMutation({
     mutationFn: async (data: {
       id: string;
+      /** The user's ETag (core checks the reporting line against it). */
+      etag: string | undefined;
       managerId: string;
       previousManagerId?: string | null;
     }): Promise<UserReportsTo> => {
-      const res = await axios.put(`/v1/admin/users/${data.id}/reports-to`, {
-        userId: data.managerId,
-      });
+      const res = await axios.put(
+        `/v1/admin/users/${data.id}/reports-to`,
+        { userId: data.managerId },
+        ifMatch(data.etag)
+      );
       return res.data;
     },
     onSuccess: async (_, variables) => {
@@ -34,6 +39,7 @@ const useSetReportsTo = () => {
       toast.success("Reporting line updated");
     },
     onError: (error: AxiosError<{ error_description?: string }>) => {
+      if (isConflict(error)) return;
       toast.error(
         error.response?.data?.error_description ||
           "Failed to update the reporting line"

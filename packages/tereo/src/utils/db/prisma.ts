@@ -1,5 +1,6 @@
 import { PrismaClient } from "../../../prisma/generated/client/index.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool, type PoolConfig } from "pg";
 import env from "../../env.js";
@@ -31,7 +32,73 @@ const probePool = new Pool({
 });
 
 const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({ adapter });
+const client = new PrismaClient({ adapter });
+
+const scopedClient = new AsyncLocalStorage<Prisma.TransactionClient>();
+
+/**
+ * Runs `fn` with every query made through `prisma` (and so through `db`) on
+ * `tx`, a nested `$transaction` included. An update's `If-Match` check reads
+ * the resource's representation this way, in the transaction that holds its
+ * row lock, rather than waiting on a second pool connection.
+ */
+export const withDbClient = <T>(
+  tx: Prisma.TransactionClient,
+  fn: () => Promise<T>
+): Promise<T> => scopedClient.run(tx, fn);
+
+type Hook = () => Promise<void>;
+const beforeCommit = new WeakMap<Prisma.TransactionClient, Hook[]>();
+
+/**
+ * Runs `hook` on `tx` once its callback has returned, before it commits: what
+ * it reads is what the transaction wrote, with nothing committed since. Only
+ * for a transaction started with `prisma.$transaction(fn)`; elsewhere it
+ * never runs. A hook that throws rolls the transaction back.
+ */
+export const onBeforeCommit = (tx: Prisma.TransactionClient, hook: Hook) => {
+  const hooks = beforeCommit.get(tx);
+  if (hooks) hooks.push(hook);
+  else beforeCommit.set(tx, [hook]);
+};
+
+type Transaction = (arg: unknown, options?: unknown) => Promise<unknown>;
+
+// Installed on the client itself, over the `$transaction` it was built with,
+// so a spy or wrapper put on `prisma.$transaction` wraps this one and calls
+// through to it, never back into itself.
+const rawTransaction = client.$transaction.bind(client) as Transaction;
+const transactionWithHooks: Transaction = (arg, options) => {
+  if (typeof arg !== "function") return rawTransaction(arg, options);
+  const fn = arg as (tx: Prisma.TransactionClient) => Promise<unknown>;
+  return rawTransaction(async (tx: Prisma.TransactionClient) => {
+    const result = await fn(tx);
+    for (const hook of beforeCommit.get(tx) ?? []) await hook();
+    return result;
+  }, options);
+};
+(client as unknown as { $transaction: Transaction }).$transaction =
+  transactionWithHooks;
+
+const prisma: PrismaClient = new Proxy(client, {
+  get(target, prop) {
+    const tx = scopedClient.getStore();
+    if (tx) {
+      if (prop === "$transaction") {
+        return (arg: unknown) =>
+          typeof arg === "function"
+            ? (arg as (tx: Prisma.TransactionClient) => unknown)(tx)
+            : Promise.all(arg as Promise<unknown>[]);
+      }
+      if (prop in tx) {
+        const value: unknown = Reflect.get(tx, prop);
+        return typeof value === "function" ? value.bind(tx) : value;
+      }
+    }
+    const value: unknown = Reflect.get(target, prop);
+    return typeof value === "function" ? value.bind(target) : value;
+  },
+});
 
 export const disconnectDatabase = async (): Promise<void> => {
   await prisma.$disconnect();

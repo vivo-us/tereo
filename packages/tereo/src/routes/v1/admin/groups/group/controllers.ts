@@ -1,5 +1,6 @@
 import { formatGroup } from "../../../../../utils/transformers.js";
 import { validateBody } from "../../../../../utils/validateReq.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "./middleware.js";
 import db from "../../../../../utils/db/index.js";
@@ -19,6 +20,21 @@ const withMemberCount = async (group: Parameters<typeof formatGroup>[0]) =>
     (await db.scimGroups.summariesForGroups([group.id])).get(group.id)
   );
 
+/**
+ * What a group's ETag covers: the group as `GET` shows it, less its member
+ * counts, which change with its members rather than with an edit of it; and
+ * its roles, which `PUT /roles` changes and `GET` doesn't show.
+ */
+export const groupVersion = async (representation: unknown) => {
+  const {
+    memberCount: _memberCount,
+    skippedMemberCount: _skippedMemberCount,
+    ...group
+  } = representation as Awaited<ReturnType<typeof withMemberCount>>;
+  const roles = await db.groups.listRoles(group.id);
+  return { group, roleIds: roles.map((r) => r.id) };
+};
+
 export const getGroup = async (req: Request, res: Response) => {
   const { group } = await loadAuthorizedGroup(req, "read");
   res.json(await withMemberCount(group));
@@ -34,7 +50,13 @@ export const updateGroup = async (req: Request, res: Response) => {
 
   const change = await db.$transaction((tx) =>
     updateGroupChange(
-      { mode: "admin", auth, grantable, callerOrgRole },
+      {
+        mode: "admin",
+        auth,
+        grantable,
+        callerOrgRole,
+        locked: () => assertIfMatch(req, tx, async () => {}),
+      },
       group.id,
       body,
       tx

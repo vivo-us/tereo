@@ -158,6 +158,7 @@ export type {
 // --- Guests ------------------------------------------------------------------
 
 export { GuestsClient } from "./clients/guests.js";
+export type { GuestChanges } from "./clients/guests.js";
 export type {
   Guest,
   GuestInitialAccess,
@@ -219,6 +220,24 @@ export type {
   AuditLogChanges,
   AuditLogMetadata,
 } from "./types/audit.js";
+
+// --- Updates -----------------------------------------------------------------
+
+// Every update takes the resource's ETag (`If-Match`). The clients' `modify…`
+// methods read, change and retry for you; `readModifyWrite` does the same for
+// any `get…` and update pair, such as a group's from `@tereo-io/sdk/handler`.
+export { readModifyWrite } from "./utils/modify.js";
+export type {
+  ChangeFn,
+  Changes,
+  ModifiableResource,
+  ModifyOptions,
+} from "./utils/modify.js";
+export type {
+  UpdateOptions,
+  UpsertOptions,
+  WithVersion,
+} from "./utils/etag.js";
 
 // --- Errors ------------------------------------------------------------------
 

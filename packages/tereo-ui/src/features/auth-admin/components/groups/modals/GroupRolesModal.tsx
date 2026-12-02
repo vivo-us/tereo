@@ -1,8 +1,10 @@
 import { RolesReadRequired } from "@/features/auth-admin/components/roles/RolesReadRequired";
 import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignable";
 import useSetGroupRoles from "@/features/auth-admin/api/groups/useSetGroupRoles";
-import type { GroupRole } from "@/features/auth-admin/api/groups/types";
+import useGroupRoles from "@/features/auth-admin/api/groups/useGroupRoles";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
+import { EditFieldset } from "@/components/EditFieldset";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { errorDescriptionOf } from "@/utils/apiErrors";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -19,7 +21,6 @@ interface GroupRolesModalProps {
   groupId: string;
   /** An organization's group holds custom, org-assignable roles only. */
   organizational: boolean;
-  currentRoles: GroupRole[];
   /** Set for a group a directory pushes: it decides who holds these roles. */
   providerName?: string;
   show: boolean;
@@ -29,18 +30,23 @@ interface GroupRolesModalProps {
 const GroupRolesModal = ({
   groupId,
   organizational,
-  currentRoles,
   providerName,
   show,
   onClose,
 }: GroupRolesModalProps) => {
-  const [selected, setSelected] = useState<string[]>(
-    currentRoles.map((r) => r.id)
-  );
   const { hasPermission } = useAuth();
   const mayListRoles = hasPermission("tereo.roles.read");
   const { data, isLoading, isError, error } = useAllRoles(mayListRoles);
   const mutation = useSetGroupRoles(groupId);
+  // The roles come with the group's ETag, which core checks them against:
+  // the modal edits the roles and ETag read together. Someone else changed
+  // the group: a conflict reloads both and starts again from its roles.
+  const version = useEditVersion(useGroupRoles(groupId));
+  const currentRoles = version.data ?? [];
+  const [edited, setEdited] = useState<{ key: number; ids: string[] }>();
+  const selected =
+    edited?.key === version.key ? edited.ids : currentRoles.map((r) => r.id);
+  const setSelected = (ids: string[]) => setEdited({ key: version.key, ids });
 
   // Core lists only unarchived, unretired roles. A held role outside that
   // set can't be picked again, but the PUT replaces the whole set, so it is
@@ -53,11 +59,14 @@ const GroupRolesModal = ({
 
   const save = () => {
     mutation.mutate(
-      [
-        ...selected.filter((id) => assignableIds.has(id)),
-        ...locked.map((r) => r.id),
-      ],
-      { onSuccess: onClose }
+      {
+        roleIds: [
+          ...selected.filter((id) => assignableIds.has(id)),
+          ...locked.map((r) => r.id),
+        ],
+        etag: version.etag,
+      },
+      { onSuccess: onClose, onError: version.onError }
     );
   };
 
@@ -75,7 +84,7 @@ const GroupRolesModal = ({
           key="save"
           onClick={save}
           isLoading={mutation.isPending}
-          disabled={!mayListRoles || isLoading || isError}
+          disabled={!mayListRoles || isLoading || isError || !version.ready}
         >
           Save Roles
         </Button>,
@@ -97,17 +106,19 @@ const GroupRolesModal = ({
               hold these roles.
             </Alert>
           )}
-          <CheckboxGroup
-            name="group-roles"
-            options={assignable.map((role) => ({
-              value: role.id,
-              label: role.isSystem
-                ? `${role.displayName} (system)`
-                : role.displayName,
-            }))}
-            values={selected.filter((id) => assignableIds.has(id))}
-            onChange={setSelected}
-          />
+          <EditFieldset ready={version.ready}>
+            <CheckboxGroup
+              name="group-roles"
+              options={assignable.map((role) => ({
+                value: role.id,
+                label: role.isSystem
+                  ? `${role.displayName} (system)`
+                  : role.displayName,
+              }))}
+              values={selected.filter((id) => assignableIds.has(id))}
+              onChange={setSelected}
+            />
+          </EditFieldset>
           {locked.map((role) => (
             <Checkbox
               key={role.id}

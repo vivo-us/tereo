@@ -2,7 +2,10 @@ import useDeleteLifecyclePolicy from "@/features/file-storage/api/buckets/useDel
 import useUpsertLifecyclePolicy from "@/features/file-storage/api/buckets/useUpsertLifecyclePolicy";
 import type { UpsertLifecyclePolicyInput } from "@/features/file-storage/api/buckets/types";
 import useLifecyclePolicy from "@/features/file-storage/api/buckets/useLifecyclePolicy";
+import { EditFieldset } from "@/components/EditFieldset";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
+import { IF_ABSENT } from "@/lib/etag";
 import { useAuth } from "@/lib/auth";
 import {
   Alert,
@@ -39,7 +42,11 @@ const LifecycleTab = ({
   canDelete,
 }: LifecycleTabProps) => {
   const { hasPermission } = useAuth();
-  const { data: policy, isLoading } = useLifecyclePolicy(bucketName);
+  const policyQuery = useLifecyclePolicy(bucketName);
+  // The form edits the policy as it was read, until a save or a conflict.
+  const version = useEditVersion(policyQuery);
+  const policy = version.data;
+  const isLoading = policy === undefined && policyQuery.isLoading;
   const { mutate: upsert, isPending: isSaving } =
     useUpsertLifecyclePolicy(bucketName);
   const { mutate: remove, isPending: isRemoving } =
@@ -87,15 +94,20 @@ const LifecycleTab = ({
               size="sm"
               checked={form.enabled ?? false}
               onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-              disabled={!effectivelyWrite || !hasAnyRule}
+              disabled={!version.ready || !effectivelyWrite || !hasAnyRule}
               label="Policy enabled"
             />
             {effectivelyWrite && (
               <Button
                 size="sm"
-                onClick={() => upsert(form)}
+                onClick={() =>
+                  upsert(
+                    { etag: policy ? version.etag : IF_ABSENT, input: form },
+                    { onSuccess: version.reload, onError: version.onError }
+                  )
+                }
                 isLoading={isSaving}
-                disabled={!hasAnyRule}
+                disabled={!version.ready || !hasAnyRule}
               >
                 Save policy
               </Button>
@@ -116,61 +128,66 @@ const LifecycleTab = ({
         }
       />
 
-      <Col size="md">
-        {!policy && (
-          <Alert variant="primary">
-            No lifecycle policy is configured for this bucket. Add rules below
-            to automatically expire old objects and versions.
-          </Alert>
-        )}
-        <Row>
-          <Input
-            label="Expire objects after (days)"
-            type="number"
-            value={toInputValue(form.expireObjectsAfterDays)}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                expireObjectsAfterDays: toOptionalInt(e.target.value),
-              })
-            }
-            placeholder="Leave empty to keep forever"
-            disabled={!effectivelyWrite}
-          />
-          <Input
-            label="Expire non-current versions after (days)"
-            type="number"
-            value={toInputValue(form.expireVersionsAfterDays)}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                expireVersionsAfterDays: toOptionalInt(e.target.value),
-              })
-            }
-            placeholder="Leave empty to keep forever"
-            disabled={!effectivelyWrite}
-          />
-          <Input
-            label="Purge soft-deleted objects after (days)"
-            type="number"
-            value={toInputValue(form.purgeSoftDeletedAfterDays)}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                purgeSoftDeletedAfterDays: toOptionalInt(e.target.value),
-              })
-            }
-            placeholder="Leave empty to never hard-delete"
-            disabled={!effectivelyWrite}
-          />
-        </Row>
-      </Col>
+      <EditFieldset ready={version.ready}>
+        <Col size="md">
+          {!policy && (
+            <Alert variant="primary">
+              No lifecycle policy is configured for this bucket. Add rules below
+              to automatically expire old objects and versions.
+            </Alert>
+          )}
+          <Row>
+            <Input
+              label="Expire objects after (days)"
+              type="number"
+              value={toInputValue(form.expireObjectsAfterDays)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  expireObjectsAfterDays: toOptionalInt(e.target.value),
+                })
+              }
+              placeholder="Leave empty to keep forever"
+              disabled={!effectivelyWrite}
+            />
+            <Input
+              label="Expire non-current versions after (days)"
+              type="number"
+              value={toInputValue(form.expireVersionsAfterDays)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  expireVersionsAfterDays: toOptionalInt(e.target.value),
+                })
+              }
+              placeholder="Leave empty to keep forever"
+              disabled={!effectivelyWrite}
+            />
+            <Input
+              label="Purge soft-deleted objects after (days)"
+              type="number"
+              value={toInputValue(form.purgeSoftDeletedAfterDays)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  purgeSoftDeletedAfterDays: toOptionalInt(e.target.value),
+                })
+              }
+              placeholder="Leave empty to never hard-delete"
+              disabled={!effectivelyWrite}
+            />
+          </Row>
+        </Col>
+      </EditFieldset>
       <ConfirmationModal
         show={showRemoveConfirm}
         handleHide={() => setShowRemoveConfirm(false)}
         handleConfirm={() =>
           remove(undefined, {
-            onSuccess: () => setShowRemoveConfirm(false),
+            onSuccess: () => {
+              setShowRemoveConfirm(false);
+              void version.reload();
+            },
           })
         }
         title="Remove lifecycle policy"

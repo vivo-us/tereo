@@ -1,5 +1,6 @@
 import { apiBodyParsers } from "../../../middleware/bodyParsers.js";
 import { PERMISSIONS } from "../../../definitions/permissions.js";
+import { idempotent } from "../../../middleware/idempotency.js";
 import notificationRouter from "./notification/index.js";
 import { sendNotification } from "./controllers.js";
 import { Router } from "express";
@@ -25,6 +26,7 @@ notificationsRouter.use("/:id", notificationRouter);
 notificationsRouter.post(
   "/",
   requirePermission(PERMISSIONS.NOTIFICATIONS.SEND),
+  idempotent,
   sendNotification
 );
 

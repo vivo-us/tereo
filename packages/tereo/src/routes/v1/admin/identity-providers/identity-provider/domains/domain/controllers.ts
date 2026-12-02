@@ -3,6 +3,7 @@ import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrga
 import { assertOrgAssignableRoles } from "../../../../../../../utils/orgRoleAssignment.js";
 import { formatDomain } from "../../../../../../../utils/identityProviders/format.js";
 import { mapUniqueViolation } from "../../../../../../../utils/prismaErrors.js";
+import { assertIfMatch } from "../../../../../../../middleware/etag.js";
 import { ConflictError } from "../../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../../utils/auth.js";
 import db from "../../../../../../../utils/db/index.js";
@@ -52,7 +53,9 @@ export const updateDomain = async (req: Request, res: Response) => {
   const closedAt = await db.$transaction(async (tx) => {
     // Every domain write takes the provider's lock, so the row read under it
     // holds until this one is written.
-    await db.identityProviders.lockForUpdate(providerId, tx);
+    await assertIfMatch(req, tx, () =>
+      db.identityProviders.lockForUpdate(providerId, tx)
+    );
     const current = await db.identityProviders.getDomain(
       providerId,
       domainId,

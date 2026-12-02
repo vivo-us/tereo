@@ -3,6 +3,7 @@ import { PERMISSIONS } from "../../../../../definitions/permissions.js";
 import { setAccessLog } from "../../../../../middleware/accessLog.js";
 import { hasPermission } from "../../../../../utils/permissions.js";
 import { enqueueBucketCleanup } from "../../../../../jobs/index.js";
+import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../middleware/auth.js";
 import { logger } from "../../../../../utils/logger.js";
 import { updateBucketSchema } from "./schemas.js";
@@ -92,6 +93,19 @@ export function serializeBucket(
 }
 
 /**
+ * What a bucket's ETag covers: the bucket as `GET` shows it, less its usage,
+ * which uploads and deletes change rather than an edit of the bucket.
+ */
+export const bucketVersion = (representation: unknown): unknown => {
+  const {
+    currentUsageBytes: _currentUsageBytes,
+    liveUsageBytes: _liveUsageBytes,
+    ...bucket
+  } = representation as ReturnType<typeof serializeBucket>;
+  return bucket;
+};
+
+/**
  * Get bucket details
  * GET /buckets/:name
  */
@@ -130,7 +144,9 @@ export const updateBucket = async (req: Request, res: Response) => {
     // Diffed against the row as it is under the lock, with the service, like
     // `update` returns it: a read before this transaction could record an
     // update committed since as this one's.
-    const current = await db.buckets.getForUpdate(bucket.id, tx);
+    const current = await assertIfMatch(req, tx, () =>
+      db.buckets.getForUpdate(bucket.id, tx)
+    );
     assertDeclaredFieldsUnchanged(current, body);
 
     // Disallow flipping versioningEnabled from true -> false while historical

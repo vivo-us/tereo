@@ -270,7 +270,7 @@ export const atomicIncrementDownloads = async (
   const client = tx ?? prisma;
   const rows = await client.$queryRaw<Share[]>`
     UPDATE "files"."shares"
-    SET download_count = download_count + 1, updated_at = NOW()
+    SET download_count = download_count + 1
     WHERE id = ${id}::uuid
       AND revoked_at IS NULL
       AND (expires_at IS NULL OR expires_at > NOW())

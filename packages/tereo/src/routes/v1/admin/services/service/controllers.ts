@@ -1,4 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
+import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
 import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
 import { prisma, type Prisma } from "../../../../../utils/db/prisma.js";
@@ -161,6 +162,9 @@ export const updateService = async (req: Request, res: Response) => {
   const existing = await getEditableAppService(req);
 
   const { updated, revokedJtis } = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      lockRow(tx, '"core"."services"', existing.id)
+    );
     const { rateLimitPerSecond, ...fields } = body;
     const revokedJtis =
       fields.isActive === false

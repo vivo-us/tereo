@@ -210,8 +210,8 @@ describe("POST /v1/notifications", () => {
             content: { subject: "Other", text: "x" },
           })
         ),
-        422,
-        "idempotency_key_conflict"
+        409,
+        "idempotency_key_reused"
       );
     });
 
@@ -222,8 +222,8 @@ describe("POST /v1/notifications", () => {
         await send(
           message({ idempotencyKey, content: { subject: "No body" } })
         ),
-        422,
-        "idempotency_key_conflict"
+        409,
+        "idempotency_key_reused"
       );
     });
 

@@ -1,4 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
+import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { formatOrganization } from "../../../../../utils/transformers.js";
 import { releaseRehomedGuestsTx } from "../../../../../utils/guests.js";
 import { requireOrgRole } from "../../../../../utils/orgRoleAuth.js";
@@ -80,6 +81,9 @@ export const updateOrganization = async (req: Request, res: Response) => {
 
   const deactivating = body.isActive === false && existing.isActive;
   const { org, revoked } = await db.$transaction(async (tx) => {
+    await assertIfMatch(req, tx, () =>
+      lockRow(tx, '"auth"."organizations"', params.id)
+    );
     const updated = await db.organizations.update(params.id, body, tx);
     await logAuditTx(tx, {
       auth,

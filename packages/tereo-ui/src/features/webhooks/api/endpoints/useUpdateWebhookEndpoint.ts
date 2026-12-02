@@ -1,5 +1,6 @@
 import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ifMatch, isConflict } from "@/lib/etag";
 import { toast } from "react-toastify";
 import {
   errorMessage,
@@ -23,9 +24,15 @@ const useUpdateWebhookEndpoint = () => {
 
   const mutationFn = async (data: {
     id: string;
+    /** The ETag of the endpoint the change was made to. */
+    etag: string | undefined;
     updateData: UpdateWebhookEndpointInput;
   }): Promise<WebhookEndpoint> => {
-    const res = await axios.patch(`/webhooks/${data.id}`, data.updateData);
+    const res = await axios.patch(
+      `/webhooks/${data.id}`,
+      data.updateData,
+      ifMatch(data.etag)
+    );
     return res.data;
   };
 
@@ -39,6 +46,7 @@ const useUpdateWebhookEndpoint = () => {
       toast.success("Webhook endpoint updated");
     },
     onError: (error: CoreError, { updateData }) => {
+      if (isConflict(error)) return;
       toast.error(
         error.response?.data?.error === "masked_header_value" &&
           updateData.url !== undefined

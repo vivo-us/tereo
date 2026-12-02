@@ -26,9 +26,17 @@ AccountForbiddenResponse:
             enum: [insufficient_scope]
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
       example:
         error: "insufficient_scope"
         error_description: "This token's scopes do not reach /v1/account/me; it needs one of: core:account"
+        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 LoginTotpSetupForbiddenResponse:
   description: |
@@ -53,6 +61,9 @@ LoginTotpSetupForbiddenResponse:
             enum: [totp_disabled, access_denied]
           error_description:
             type: string
+        required:
+          - error
+          - error_description
       example:
         error: "totp_disabled"
         error_description: "Two-factor authentication is disabled by the system administrator."
@@ -80,6 +91,9 @@ CheckPermissionForbiddenResponse:
             enum: [forbidden, access_denied]
           error_description:
             type: string
+        required:
+          - error
+          - error_description
       example:
         error: "forbidden"
         error_description: "This client may only ask about its own organization"
@@ -107,6 +121,9 @@ CrossOriginRefusedResponse:
             enum: [access_denied]
           error_description:
             type: string
+        required:
+          - error
+          - error_description
       example:
         error: "access_denied"
         error_description: "Cross-origin request refused: this origin may not act on this client's session"
@@ -185,6 +202,13 @@ ArchivedResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 UnprocessableEntityResponse:
   description: Unprocessable entity - the request is well-formed but cannot be applied
@@ -206,6 +230,13 @@ UnprocessableEntityResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 LinkForbiddenResponse:
   description: |
@@ -235,9 +266,17 @@ LinkForbiddenResponse:
               - insufficient_scope
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
       example:
         error: reauth_required
         error_description: Sign in again to change how you sign in
+        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 IdentityConflictResponse:
   description: |
@@ -263,9 +302,17 @@ IdentityConflictResponse:
               - sso_required
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
       example:
         error: last_sign_in_method
         error_description: This is the account's only way to sign in
+        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 BrandingBadRequestResponse:
   description: |
@@ -309,6 +356,13 @@ BrandingBadRequestResponse:
                   type: string
                 message:
                   type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 BrandingConflictResponse:
   description: |
@@ -337,10 +391,18 @@ BrandingConflictResponse:
           provisionedFrom:
             description: On `managed_by_provisioning`, the provisioning document's file name
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
       example:
         error: managed_by_provisioning
         error_description: Managed by the provisioning file; change it there and restart core
         provisionedFrom: acme.json
+        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 BrandingPayloadTooLargeResponse:
   description: The image is over the slot's limit (`BRANDING_IMAGE_MAX_SIZE_KB` or `BRANDING_BACKGROUND_MAX_SIZE_MB`), or the multipart body has too many parts or a field over 1 KB
@@ -361,6 +423,13 @@ BrandingPayloadTooLargeResponse:
             enum: [payload_too_large]
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 GroupConflictResponse:
   description: Conflict - the change clashes with the group's state or its members
@@ -393,6 +462,13 @@ GroupConflictResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 ScimConflictResponse:
   description: |
@@ -421,9 +497,17 @@ ScimConflictResponse:
               - scim_groups_exist
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
       example:
         error: scim_token_limit
         error_description: A connection holds at most 2 live tokens; revoke one first
+        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 AdminUserConflictResponse:
   description: |
@@ -451,5 +535,14 @@ AdminUserConflictResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
       example:
         error: managed_by_scim
+        error_description: This user is managed by an identity provider over SCIM
+        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f

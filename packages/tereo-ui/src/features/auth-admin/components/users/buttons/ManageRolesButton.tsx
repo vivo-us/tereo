@@ -1,7 +1,8 @@
 import useUserRoles from "@/features/auth-admin/api/users/useUserRoles";
 import type { UserRolesEditorRef } from "./UserRolesEditor";
+import { Button, Modal, Spinner } from "@kosmeo-ui/react";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { UserRolesEditor } from "./UserRolesEditor";
-import { Button, Modal } from "@kosmeo-ui/react";
 import { useState, useRef } from "react";
 
 interface ManageRolesButtonProps {
@@ -12,7 +13,10 @@ const ManageRolesButton = ({ userId }: ManageRolesButtonProps) => {
   const [showRolesModal, setShowRolesModal] = useState(false);
   const rolesEditorRef = useRef<UserRolesEditorRef>(null);
 
-  const { data: rolesData } = useUserRoles(userId);
+  // The roles come with the user's ETag, which core checks them against:
+  // the editor starts from the roles and ETag read together, and a conflict
+  // reloads them and starts it again.
+  const version = useEditVersion(useUserRoles(userId), showRolesModal);
 
   return (
     <>
@@ -41,12 +45,19 @@ const ManageRolesButton = ({ userId }: ManageRolesButtonProps) => {
           </Button>,
         ]}
       >
-        <UserRolesEditor
-          ref={rolesEditorRef}
-          userId={userId}
-          currentRoles={rolesData?.roles || []}
-          onSuccess={() => setShowRolesModal(false)}
-        />
+        {version.data ? (
+          <UserRolesEditor
+            key={version.key}
+            ref={rolesEditorRef}
+            userId={userId}
+            etag={version.etag}
+            currentRoles={version.data.roles}
+            onSuccess={() => setShowRolesModal(false)}
+            onError={version.onError}
+          />
+        ) : (
+          <Spinner size="md" />
+        )}
       </Modal>
     </>
   );

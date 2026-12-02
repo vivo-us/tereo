@@ -1,3 +1,4 @@
+import { listGroupRoles } from "../requests/auth/groups/index.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthServiceClient, RequestError } from "../index.js";
 import { CORE_CLIENT } from "../handler.js";
@@ -91,7 +92,10 @@ describe("AuthServiceClient.getGroup", () => {
   it("reads GET /v1/admin/groups/:id over CORE_CLIENT", async () => {
     send.mockResolvedValue({ data: group });
 
-    expect(await new AuthServiceClient().getGroup(GROUP)).toEqual(group);
+    expect(await new AuthServiceClient().getGroup(GROUP)).toEqual({
+      ...group,
+      version: "",
+    });
     expect(send.mock.calls[0][0]).toMatchObject({
       clientName: CORE_CLIENT,
       method: "GET",
@@ -123,5 +127,15 @@ describe("AuthServiceClient.getGroup", () => {
       definitionSource: "local",
     });
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("listGroupRoles", () => {
+  it("returns the roles with the group's version, for setGroupRoles", async () => {
+    send.mockResolvedValue({
+      data: { data: [], nextCursor: null, prevCursor: null },
+      headers: { etag: '"group"' },
+    });
+    expect((await listGroupRoles(GROUP)).version).toBe('"group"');
   });
 });

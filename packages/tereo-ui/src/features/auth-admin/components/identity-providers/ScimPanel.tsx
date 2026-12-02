@@ -6,6 +6,7 @@ import useScimConnection from "@/features/auth-admin/api/identity-providers/useS
 import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import ScimTokenModal from "./modals/ScimTokenModal";
 import { formatDateTime } from "@/utils/formatDate";
+import { IF_ABSENT, etagOf } from "@/lib/etag";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import "./styles.css";
@@ -66,7 +67,7 @@ const GroupsTargetField = ({
 
   const save = (groupsTarget: ScimGroupsTarget) =>
     setConnection.mutate(
-      { providerId, groupsTarget },
+      { providerId, etag: etagOf(connection), groupsTarget },
       { onSettled: () => setPendingOrganization(false) }
     );
 
@@ -168,7 +169,13 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
           <Button
             size="sm"
             isLoading={setConnection.isPending}
-            onClick={() => setConnection.mutate({ providerId, isActive: true })}
+            onClick={() =>
+              setConnection.mutate({
+                providerId,
+                etag: IF_ABSENT,
+                isActive: true,
+              })
+            }
           >
             Enable SCIM
           </Button>
@@ -293,6 +300,7 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
             onClick={() =>
               setConnection.mutate({
                 providerId,
+                etag: etagOf(connection),
                 isActive: !connection.isActive,
               })
             }

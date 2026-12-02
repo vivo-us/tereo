@@ -36,11 +36,17 @@
 
       An audit log entry is created and, for a bucket in an organization, a
       `tereo.files.share.created` webhook event is emitted.
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: createShare
     security:
-      - BearerAuth: [tereo.files.shares.write]
+      - BearerAuth:
+          - tereo.files.shares.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -105,7 +111,8 @@
       and paging carries on through them.
     operationId: listShares
     security:
-      - BearerAuth: [tereo.files.shares.read]
+      - BearerAuth:
+          - tereo.files.shares.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareLimitParam"
@@ -157,7 +164,8 @@
       A share of another bucket returns 404.
     operationId: getShare
     security:
-      - BearerAuth: [tereo.files.shares.read]
+      - BearerAuth:
+          - tereo.files.shares.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
@@ -171,6 +179,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -222,10 +232,12 @@
       `tereo.files.share.updated` webhook event is emitted.
     operationId: updateShare
     security:
-      - BearerAuth: [tereo.files.shares.write]
+      - BearerAuth:
+          - tereo.files.shares.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
+      - $ref: ../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -263,6 +275,10 @@
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Files - Shares
@@ -282,7 +298,8 @@
       `tereo.files.share.revoked` webhook event is emitted.
     operationId: revokeShare
     security:
-      - BearerAuth: [tereo.files.shares.delete]
+      - BearerAuth:
+          - tereo.files.shares.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
@@ -431,6 +448,10 @@
       is accepted and ignored — it is how "custom URL" cosmetics (`/v1/files/shared/abc/my-report.pdf`) work without carrying
       routing meaning. When the browser redirect to the UI fires, the
       filename suffix is forwarded so the address bar stays consistent.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: downloadShare
     security: []
     parameters:
@@ -538,6 +559,10 @@
       Same as `GET /v1/files/shared/{token}`; the trailing `filename` segment is
       ignored when resolving the share. A browser redirect to the unlock page
       keeps it (`${FILE_SERVICE_SHARE_UI_BASE_URL}/shared/{token}/{filename}`).
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: downloadShareWithFilename
     security: []
     parameters:
@@ -610,6 +635,10 @@
       never with the password) when it uses up its address's `(token, ip)`
       window, or when it was checked during the per-token delay; other wrong
       passwords leave no entry.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: unlockShare
     security: []
     parameters:

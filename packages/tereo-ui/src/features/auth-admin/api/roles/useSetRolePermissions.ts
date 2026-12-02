@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ifMatch, isConflict } from "@/lib/etag";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
@@ -10,11 +11,15 @@ const useSetRolePermissions = () => {
 
   const mutationFn = async (data: {
     roleId: string;
+    /** The ETag of the role (its permissions are part of it). */
+    etag: string | undefined;
     permissionIds: string[];
   }): Promise<Role> => {
-    const res = await axios.put(`/v1/admin/roles/${data.roleId}/permissions`, {
-      permissionIds: data.permissionIds,
-    });
+    const res = await axios.put(
+      `/v1/admin/roles/${data.roleId}/permissions`,
+      { permissionIds: data.permissionIds },
+      ifMatch(data.etag)
+    );
     return res.data;
   };
 
@@ -30,6 +35,7 @@ const useSetRolePermissions = () => {
       toast.success("Role permissions updated successfully");
     },
     onError: (error: AxiosError<{ error_description?: string }>) => {
+      if (isConflict(error)) return;
       toast.error(
         error.response?.data?.error_description ||
           "Failed to update role permissions"

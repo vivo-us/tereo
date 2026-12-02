@@ -2,7 +2,7 @@ import type { ScimGroupsTarget } from "@/features/auth-admin/api/identity-provid
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { authMock } from "@/testing/authMock";
+import { authMock, sentIfMatch } from "@/testing/authMock";
 import { ScimPanel } from "./ScimPanel";
 import { toast } from "react-toastify";
 
@@ -124,7 +124,9 @@ describe("ScimPanel", () => {
     await waitFor(() =>
       expect(authMock.axios.put).toHaveBeenCalledWith(
         "/v1/admin/identity-providers/p1/scim",
-        { isActive: true }
+        { isActive: true },
+        // Nothing to match: create only while the provider has none.
+        expect.objectContaining({ headers: { "If-None-Match": "*" } })
       )
     );
   });
@@ -302,7 +304,8 @@ describe("ScimPanel", () => {
       await waitFor(() =>
         expect(authMock.axios.put).toHaveBeenCalledWith(
           "/v1/admin/identity-providers/p1/scim",
-          { groupsTarget: { kind: "global" } }
+          { groupsTarget: { kind: "global" } },
+          sentIfMatch()
         )
       );
     });
@@ -324,7 +327,8 @@ describe("ScimPanel", () => {
           "/v1/admin/identity-providers/p1/scim",
           {
             groupsTarget: { kind: "organization", organizationId: "o2" },
-          }
+          },
+          sentIfMatch()
         )
       );
     });
@@ -339,7 +343,8 @@ describe("ScimPanel", () => {
       await waitFor(() =>
         expect(authMock.axios.put).toHaveBeenCalledWith(
           "/v1/admin/identity-providers/p1/scim",
-          { groupsTarget: { kind: "none" } }
+          { groupsTarget: { kind: "none" } },
+          sentIfMatch()
         )
       );
     });

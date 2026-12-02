@@ -153,6 +153,8 @@ export const deactivateUser = async (
   existing: UserRow,
   opts: {
     authorize?: (tx: Tx) => Promise<void>;
+    /** Runs with the locks taken, just before the change: an `If-Match` check. */
+    beforeChange?: (tx: Tx) => Promise<void>;
     alsoInTx?: (tx: Tx) => Promise<void>;
     profile?: UserProfile;
     auditMetadata?: Record<string, unknown>;
@@ -168,6 +170,7 @@ export const deactivateUser = async (
     async (tx) => {
       await opts.authorize?.(tx);
       await assertAdminRemains({ kind: "user", userId: id }, tx);
+      await opts.beforeChange?.(tx);
       const row = await changeUserTx(tx, actor, existing, opts.profile ?? {}, {
         isActive: false,
         auditMetadata: opts.auditMetadata,
@@ -190,6 +193,8 @@ export const reactivateUser = async (
   existing: UserRow,
   opts: {
     authorize?: (tx: Tx) => Promise<void>;
+    /** Runs with the user's row locked, just before the change: an `If-Match` check. */
+    beforeChange?: (tx: Tx) => Promise<void>;
     alsoInTx?: (tx: Tx) => Promise<void>;
     keepSession?: Caller | null;
     profile?: UserProfile;
@@ -204,6 +209,7 @@ export const reactivateUser = async (
     existing.id,
     opts.keepSession ?? null,
     async (tx, sessionIds, ssoSessionIds) => {
+      await opts.beforeChange?.(tx);
       updated = await changeUserTx(tx, actor, existing, opts.profile ?? {}, {
         isActive: true,
         auditMetadata: opts.auditMetadata,

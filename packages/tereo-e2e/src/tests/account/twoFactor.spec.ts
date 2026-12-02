@@ -39,9 +39,7 @@ test(
       page.getByRole("main").getByText("Enabled", { exact: true })
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "User menu" }).click();
-    await page.getByRole("button", { name: "Sign Out" }).click();
-    await expect(page.getByText("Sign in to get started.")).toBeVisible();
+    await signOut(page);
 
     await startSignIn(page);
     await page.getByLabel("Email").fill(user.email);

@@ -40,9 +40,16 @@ export async function enableTwoFactor(page: Page): Promise<Enrollment> {
   return { secret, step, recoveryCodes };
 }
 
+/**
+ * Signs out from the user menu. The prompt to sign in shows as soon as the
+ * tokens are cleared, before the sign-out's own navigation to "/": waiting
+ * for that too keeps the caller's next `goto` from being interrupted by it.
+ */
 export async function signOut(page: Page) {
   await page.getByRole("button", { name: "User menu" }).click();
   await page.getByRole("button", { name: "Sign Out" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await page.waitForLoadState();
   await expect(page.getByText("Sign in to get started.")).toBeVisible();
 }
 

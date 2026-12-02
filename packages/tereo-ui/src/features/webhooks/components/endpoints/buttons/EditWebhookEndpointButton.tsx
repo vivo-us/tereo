@@ -1,7 +1,9 @@
 import { WebhookEndpointForm } from "@/features/webhooks/components/endpoints/forms/WebhookEndpointForm";
 import useUpdateWebhookEndpoint from "@/features/webhooks/api/endpoints/useUpdateWebhookEndpoint";
-import { Button, IconButton, Modal } from "@kosmeo-ui/react";
+import useWebhookEndpoint from "@/features/webhooks/api/endpoints/useWebhookEndpoint";
+import { Button, IconButton, Modal, Spinner } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import type {
@@ -21,6 +23,12 @@ const EditWebhookEndpointButton = ({
   const [showEditModal, setShowEditModal] = useState(false);
 
   const updateMutation = useUpdateWebhookEndpoint();
+  // The form edits the endpoint as read when the modal opened, until a
+  // conflict.
+  const version = useEditVersion(
+    useWebhookEndpoint(endpoint.id, showEditModal),
+    showEditModal
+  );
 
   if (!hasPermission("tereo.webhooks.write") || endpoint.archivedAt)
     return null;
@@ -31,8 +39,8 @@ const EditWebhookEndpointButton = ({
       return;
     }
     updateMutation.mutate(
-      { id: endpoint.id, updateData },
-      { onSuccess: () => setShowEditModal(false) }
+      { id: endpoint.id, etag: version.etag, updateData },
+      { onSuccess: () => setShowEditModal(false), onError: version.onError }
     );
   };
 
@@ -63,20 +71,25 @@ const EditWebhookEndpointButton = ({
             type="submit"
             form="edit-webhook-endpoint-form"
             isLoading={updateMutation.isPending}
+            disabled={!version.data}
           >
             Update Endpoint
           </Button>,
         ]}
       >
-        {showEditModal && (
-          <WebhookEndpointForm
-            formId="edit-webhook-endpoint-form"
-            endpoint={endpoint}
-            onSubmit={(data) =>
-              handleUpdate(data as UpdateWebhookEndpointInput)
-            }
-          />
-        )}
+        {showEditModal &&
+          (version.data ? (
+            <WebhookEndpointForm
+              key={version.key}
+              formId="edit-webhook-endpoint-form"
+              endpoint={version.data}
+              onSubmit={(data) =>
+                handleUpdate(data as UpdateWebhookEndpointInput)
+              }
+            />
+          ) : (
+            <Spinner size="md" />
+          ))}
       </Modal>
     </>
   );

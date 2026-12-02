@@ -1,4 +1,4 @@
-ETag:
+ContentETag:
   description: Entity tag for cache validation
   schema:
     type: string

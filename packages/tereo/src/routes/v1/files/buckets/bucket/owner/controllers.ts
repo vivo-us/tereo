@@ -2,6 +2,7 @@ import { broadcastBucketInvalidate } from "../../../../../../utils/cacheBroadcas
 import { notifyBucketAccessChanged } from "../../../../../../utils/realtime.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { canActInOrganization } from "../../../../../../utils/users.js";
+import { assertIfMatch } from "../../../../../../middleware/etag.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { grantTx } from "../../../../../../utils/bucketGrants.js";
@@ -58,6 +59,9 @@ export const transferBucketOwnership = async (req: Request, res: Response) => {
 
   const { updated, previousOwnerId, granted } = await db.$transaction(
     async (tx) => {
+      await assertIfMatch(req, tx, () =>
+        db.buckets.getForUpdate(bucket.id, tx)
+      );
       const { bucket: next, previousOwnerId } = await db.buckets.setOwner(
         bucket.id,
         body.userId,

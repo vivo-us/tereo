@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
+import { authMock, sentIfMatch } from "@/testing/authMock";
 import { ServiceDetail } from "./ServiceDetail";
-import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () => ({
   ...(await import("@/testing/authMock")).mockAuthModule(),
@@ -167,7 +167,8 @@ describe("ServiceDetail", () => {
       await waitFor(() =>
         expect(authMock.axios.patch).toHaveBeenCalledWith(
           "/v1/admin/services/s1",
-          { rateLimitPerSecond: 250 }
+          { rateLimitPerSecond: 250 },
+          sentIfMatch()
         )
       );
     });

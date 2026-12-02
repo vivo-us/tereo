@@ -1,3 +1,4 @@
+import { assertIfMatch, lockRow } from "../../../../../../middleware/etag.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { NotFoundError } from "../../../../../../utils/errors.js";
@@ -47,6 +48,17 @@ export const upsertLifecyclePolicy = async (req: Request, res: Response) => {
 
   const body = validateBody(lifecyclePolicyBodySchema, req);
   const policy = await db.$transaction(async (tx) => {
+    // The bucket's row too: with no policy yet there is no policy row to
+    // lock, and two creates must not both find none.
+    await assertIfMatch(req, tx, async () => {
+      await lockRow(tx, '"files"."buckets"', String(bucket.id));
+      await lockRow(
+        tx,
+        '"files"."bucket_lifecycle_policies"',
+        String(bucket.id),
+        "bucket_id"
+      );
+    });
     const next = await db.lifecyclePolicies.upsert(
       {
         bucketId: bucket.id,

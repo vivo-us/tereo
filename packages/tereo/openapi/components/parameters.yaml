@@ -128,3 +128,62 @@ WebhookSignatureHeader:
   schema:
     type: string
     pattern: "^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$"
+
+IdempotencyKeyHeader:
+  name: Idempotency-Key
+  in: header
+  required: false
+  description: |
+    Makes the request safe to retry. The first response under a key (with its
+    body and its `Content-Type`, `Location` and `ETag`) is stored for 24 hours,
+    per caller, even when the client has gone before it was sent; a retry with
+    the same method, URL, `X-Organization-ID` and body (on
+    `multipart/form-data`, its fields and each file's name, type and content)
+    gets it again with `Idempotent-Replayed: true`. A 5xx, or an answer that
+    holds only for now (`401`, `403`, `408`, `409`, `425`, `429`), is not
+    stored: a retry with the key runs the request again. The same key with a different request is
+    `409 idempotency_key_reused`; a retry while the first request still runs is
+    `409 idempotency_key_in_progress`. An operation whose success response
+    holds a secret (a client secret, a token, recovery codes, a signed URL)
+    never stores it: its record keeps only the request's hash, and a retry
+    after it succeeded is `409 idempotency_response_not_stored` (its
+    description says so). 1 to 255 visible ASCII characters, else
+    `400 invalid_idempotency_key`.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 255
+
+IfMatchHeader:
+  name: If-Match
+  in: header
+  required: true
+  description: |
+    The resource's current `ETag`, from its `GET` or the last update's
+    response. Missing, or `*`, is `428 precondition_required`; an ETag that is
+    no longer current (someone else changed the resource) is
+    `412 precondition_failed`.
+  schema:
+    type: string
+IfMatchOrCreateHeader:
+  name: If-Match
+  in: header
+  required: false
+  description: |
+    To update: the resource's current `ETag`, from its `GET` or the last
+    update's response; one no longer current, or naming a version since
+    deleted, is `412 precondition_failed`. To create, send
+    `If-None-Match: *` instead. Neither (or `If-Match: *`) is
+    `428 precondition_required`.
+  schema:
+    type: string
+IfNoneMatchCreateHeader:
+  name: If-None-Match
+  in: header
+  required: false
+  description: |
+    `*` to create: only while the resource does not exist, otherwise
+    `412 precondition_failed`.
+  schema:
+    type: string
+    enum: ["*"]

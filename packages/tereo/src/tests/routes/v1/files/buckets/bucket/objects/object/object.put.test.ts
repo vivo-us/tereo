@@ -284,7 +284,7 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
 
         const retry = await put(token, bucket.name, "once.txt", body, headers);
         expect(retry.status).toBe(HTTP_STATUS.CREATED);
-        expect(retry.headers["idempotency-replay"]).toBe("true");
+        expect(retry.headers["idempotent-replayed"]).toBe("true");
         expect(retry.data.id).toBe(first.data.id);
 
         const other = await put(token, bucket.name, "once.txt", body, {

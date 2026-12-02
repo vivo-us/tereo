@@ -31,6 +31,10 @@ import {
   listOrgGroupRoles,
 } from "../../../../../utils/groupRoles.js";
 import {
+  assertIfMatch,
+  withParentEtag,
+} from "../../../../../middleware/etag.js";
+import {
   disconnectTokenSockets,
   notifyUserRolesChanged,
 } from "../../../../../utils/realtime.js";
@@ -63,6 +67,19 @@ import {
 
 // What a user's SCIM connection owns, of what this route changes.
 const PROFILE_FIELDS = ["email", "name"] as const;
+
+/**
+ * What a user's ETag covers: the user as `GET` shows them, and their global
+ * roles, which `PUT /roles` changes and `GET` doesn't show.
+ */
+export const userVersion = async (representation: unknown) => {
+  const { id } = representation as { id: string };
+  const roles = await db.roles.getGlobalUserRoles(id);
+  return {
+    user: representation,
+    roleIds: roles.map((r) => r.roleId).sort(),
+  };
+};
 
 export const getUser = async (req: Request, res: Response) => {
   const { id } = validateParams(UserIdParamSchema, req);
@@ -112,6 +129,9 @@ export const updateUser = async (req: Request, res: Response) => {
   // Again under the user's row lock, which SCIM's writes take, so the link
   // checked is the one the change commits against. `hold` is the admin's
   // hold a deactivation sets and a reactivation clears.
+  // The If-Match check, under the same row lock, before anything is written.
+  const checkIfMatch = (tx: Prisma.TransactionClient) =>
+    assertIfMatch(req, tx, () => db.users.lockForSignInChange(id, tx));
   const scimTx = async (tx: Prisma.TransactionClient, hold?: boolean) => {
     await db.users.lockForSignInChange(id, tx);
     const link = await db.scim.getManagingLink(id, tx);
@@ -181,6 +201,7 @@ export const updateUser = async (req: Request, res: Response) => {
   if (deactivating) {
     const deactivated = await deactivateUser(auth, existing, {
       authorize,
+      beforeChange: checkIfMatch,
       profile,
       alsoInTx: async (tx) => {
         await scimTx(tx, true);
@@ -195,6 +216,7 @@ export const updateUser = async (req: Request, res: Response) => {
       authorize,
       profile,
       keepSession: id === auth.userId ? auth : null,
+      beforeChange: checkIfMatch,
       alsoInTx: async (tx) => {
         await scimTx(tx, false);
         await limitAfter(tx);
@@ -211,6 +233,7 @@ export const updateUser = async (req: Request, res: Response) => {
       id,
       keep,
       async (tx, sessionIds, ssoSessionIds) => {
+        await checkIfMatch(tx);
         await scimTx(tx);
         newUser = await update(tx);
         await recordRevoked(tx, sessionIds, ssoSessionIds);
@@ -221,6 +244,7 @@ export const updateUser = async (req: Request, res: Response) => {
     newUser = await db.$transaction(
       async (tx) => {
         await authorize(tx);
+        await checkIfMatch(tx);
         await scimTx(tx);
         return await update(tx);
       },
@@ -264,11 +288,15 @@ const userRolesResponse = async (
   };
 };
 
+/** The user's roles, with the user's ETag: the version holding them. */
 export const getUserRoles = async (req: Request, res: Response) => {
   const { id } = validateParams(UserIdParamSchema, req);
-  await db.users.get(id);
-
-  res.json(await userRolesResponse(id, await db.roles.getGlobalUserRoles(id)));
+  res.json(
+    await withParentEtag(req, res, getUser, userVersion, async () => {
+      await db.users.get(id);
+      return userRolesResponse(id, await db.roles.getGlobalUserRoles(id));
+    })
+  );
 };
 
 export const setUserRoles = async (req: Request, res: Response) => {
@@ -294,7 +322,7 @@ export const setUserRoles = async (req: Request, res: Response) => {
   const { userRoles, revokedJtis } = await db.$transaction(
     async (tx) => {
       // A grant races a credential reset's check of what the user holds.
-      await db.users.lockAuthority(id, tx);
+      await assertIfMatch(req, tx, () => db.users.lockAuthority(id, tx));
       // Read in the transaction, and only the roles new as of this read are
       // created: a held role removed concurrently is not put back unchecked.
       const held = new Set(

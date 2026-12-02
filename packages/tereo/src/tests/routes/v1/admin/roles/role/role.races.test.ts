@@ -86,7 +86,7 @@ describe("PATCH /v1/admin/roles/:id and POST /v1/admin/roles/:id/archive", () =>
     return role.id;
   };
 
-  it("a reactivation that waited on an archive does not leave it archived and active", async () => {
+  it("a reactivation that waited on an archive is refused as stale and leaves it archived", async () => {
     const id = await inactiveRole();
     const res = await whileLocked(
       "roles",
@@ -99,8 +99,7 @@ describe("PATCH /v1/admin/roles/:id and POST /v1/admin/roles/:id/archive", () =>
     const row = await prisma.role.findUniqueOrThrow({ where: { id } });
     expect(row.archivedAt).not.toBeNull();
     expect(row.isActive).toBe(false);
-    expect(res.status).toBe(409);
-    expect((await res.json()).error).toBe("resource_archived");
+    expect(res.status).toBe(412);
   });
 
   it("an archive that waited on a reactivation is refused", async () => {
@@ -119,9 +118,8 @@ describe("PATCH /v1/admin/roles/:id and POST /v1/admin/roles/:id/archive", () =>
 });
 
 describe("PATCH /v1/admin/roles/:id deactivating", () => {
-  it("runs the admin guard though the role read inactive before a reactivation committed", async () => {
-    // The guard decides whether the role still counts under its lock; the
-    // read before the transaction may predate the reactivation.
+  it("is refused as stale when a reactivation committed while it waited", async () => {
+    // Its If-Match is compared under the locks, after the reactivation.
     const role = await createTestRole();
     await prisma.role.update({
       where: { id: role.id },
@@ -142,14 +140,14 @@ describe("PATCH /v1/admin/roles/:id deactivating", () => {
     } finally {
       await release();
     }
-    expect((await pending).status).toBe(200);
+    expect((await pending).status).toBe(412);
     const row = await prisma.role.findUniqueOrThrow({ where: { id: role.id } });
-    expect(row.isActive).toBe(false);
+    expect(row.isActive).toBe(true);
   });
 });
 
 describe("PATCH /v1/admin/roles/:id deactivating a role reactivated meanwhile", () => {
-  it("revokes its service clients' tokens, read as active under the row lock", async () => {
+  it("is refused as stale under the row lock and revokes nothing", async () => {
     const client = await createTestClient({
       clientType: "confidential",
       grantTypes: ["client_credentials"],
@@ -190,16 +188,16 @@ describe("PATCH /v1/admin/roles/:id deactivating a role reactivated meanwhile", 
     } finally {
       await release();
     }
-    expect((await pending).status).toBe(200);
+    expect((await pending).status).toBe(412);
     const row = await prisma.accessToken.findUniqueOrThrow({
       where: { id: token.id },
     });
-    expect(row.revokedAt).not.toBeNull();
+    expect(row.revokedAt).toBeNull();
   });
 });
 
 describe("PATCH /v1/admin/roles/:id requiring 2FA after it was dropped meanwhile", () => {
-  it("revokes holders' password-only tokens and audits the change, read under the row lock", async () => {
+  it("is refused as stale under the row lock, revoking and auditing nothing", async () => {
     const role = await createTestRole();
     await prisma.role.update({
       where: { id: role.id },
@@ -229,18 +227,16 @@ describe("PATCH /v1/admin/roles/:id requiring 2FA after it was dropped meanwhile
     } finally {
       await release();
     }
-    expect((await pending).status).toBe(200);
+    expect((await pending).status).toBe(412);
     const token = await prisma.accessToken.findUniqueOrThrow({
       where: { jti },
     });
-    expect(token.revokedAt).not.toBeNull();
-    const entry = await prisma.auditLogEntry.findFirstOrThrow({
-      where: { entityType: "Role", entityId: role.id, action: "UPDATE" },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    });
-    expect(entry.changes).toMatchObject({
-      requires2fa: { old: false, new: true },
-    });
+    expect(token.revokedAt).toBeNull();
+    expect(
+      await prisma.auditLogEntry.count({
+        where: { entityType: "Role", entityId: role.id, action: "UPDATE" },
+      })
+    ).toBe(0);
   });
 });
 
@@ -287,7 +283,7 @@ describe("PUT /v1/admin/roles/:id/permissions and a concurrent user-role assignm
  * not from the role as it was before the request waited.
  */
 describe("role grant bounds against a concurrent permission change", () => {
-  it("PUT permissions does not put back, unchecked, a permission removed meanwhile", async () => {
+  it("PUT permissions is refused as stale and does not put back a permission removed meanwhile", async () => {
     const role = await createTestRole();
     const permission = await createTestPermission();
     await prisma.rolePermission.create({
@@ -306,7 +302,7 @@ describe("role grant bounds against a concurrent permission change", () => {
         }),
       (tx) => tx.rolePermission.deleteMany({ where: { roleId: role.id } })
     );
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(412);
     expect(
       await prisma.rolePermission.count({ where: { roleId: role.id } })
     ).toBe(0);

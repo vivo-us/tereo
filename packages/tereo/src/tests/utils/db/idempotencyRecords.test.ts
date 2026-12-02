@@ -15,7 +15,7 @@ describe("db.idempotencyRecords.sweepExpired", () => {
       SELECT count(*) AS n FROM pg_stat_activity
       WHERE datname = current_database()
         AND wait_event_type = 'Lock'
-        AND query LIKE '%DELETE FROM "files"."idempotency_records"%'`;
+        AND query LIKE '%DELETE FROM "core"."idempotency_records"%'`;
       if (Number(rows[0].n) > 0) return;
       await new Promise((r) => setTimeout(r, 25));
     }
@@ -61,7 +61,7 @@ describe("db.idempotencyRecords.sweepExpired", () => {
     try {
       await writer.query("BEGIN");
       await writer.query(
-        `UPDATE "files"."idempotency_records"
+        `UPDATE "core"."idempotency_records"
          SET request_hash = 'new', expires_at = NOW() + interval '1 day'
          WHERE scope = $1 AND key = 'k'`,
         [scope]

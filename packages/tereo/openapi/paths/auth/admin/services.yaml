@@ -11,9 +11,14 @@
       - `name`: `contains`, `equals`
 
       **Sort fields:** `id` (default), `slug`, `name`, `createdAt`
+
+      **Required permissions:**
+
+      - `tereo.services.read`
     operationId: listAdminServices
     security:
-      - BearerAuth: [tereo.services.read]
+      - BearerAuth:
+          - tereo.services.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -66,9 +71,18 @@
 
       An audit log entry is created for this action.
       A `tereo.service.created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.services.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: createAdminService
     security:
-      - BearerAuth: [tereo.services.write]
+      - BearerAuth:
+          - tereo.services.write
     requestBody:
       required: true
       content:
@@ -104,6 +118,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /admin/services/access:
   get:
@@ -125,9 +141,14 @@
       **Sort fields:** `requestedAt` (default, descending), `id`
 
       Example: `GET /v1/admin/services/access?filter[status]=revoked`
+
+      **Required permissions:**
+
+      - `tereo.services.read`
     operationId: listAdminServiceAccess
     security:
-      - BearerAuth: [tereo.services.read]
+      - BearerAuth:
+          - tereo.services.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -174,9 +195,14 @@
       `decidedByEmail` and `decidedByName`). `settings` states the secret
       overlap a `regenerate-secret` would give and the grace period before a
       dropped declared item retires, as this deployment is configured.
+
+      **Required permissions:**
+
+      - `tereo.services.read`
     operationId: getAdminService
     security:
-      - BearerAuth: [tereo.services.read]
+      - BearerAuth:
+          - tereo.services.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     responses:
@@ -189,6 +215,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -226,11 +254,17 @@
 
       An audit log entry is created for this action.
       A `tereo.service.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.services.write`
     operationId: updateAdminService
     security:
-      - BearerAuth: [tereo.services.write]
+      - BearerAuth:
+          - tereo.services.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -268,6 +302,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
 /admin/services/{id}/regenerate-secret:
   post:
@@ -288,11 +326,21 @@
 
       An audit log entry is created for this action.
       A `tereo.service.secret-regenerated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.services.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: regenerateAdminServiceSecret
     security:
-      - BearerAuth: [tereo.services.write]
+      - BearerAuth:
+          - tereo.services.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: New secret issued
@@ -340,11 +388,17 @@
 
       An audit log entry is created for this action.
       A `tereo.service.previous-secret-revoked` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.services.write`
     operationId: revokeAdminServicePreviousSecret
     security:
-      - BearerAuth: [tereo.services.write]
+      - BearerAuth:
+          - tereo.services.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Previous secret revoked
@@ -372,6 +426,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
 
 /admin/services/{id}/access/approve:
   post:
@@ -399,11 +455,17 @@
 
       When anything changed, an audit log entry is created and a
       `tereo.service.access-approved` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.services.access.write`
     operationId: approveAdminServiceAccess
     security:
-      - BearerAuth: [tereo.services.access.write]
+      - BearerAuth:
+          - tereo.services.access.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -441,6 +503,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
 
 /admin/services/{id}/access/revoke:
   post:
@@ -459,11 +523,17 @@
 
       When anything changed, an audit log entry is created and a
       `tereo.service.access-revoked` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.services.access.write`
     operationId: revokeAdminServiceAccess
     security:
-      - BearerAuth: [tereo.services.access.write]
+      - BearerAuth:
+          - tereo.services.access.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -498,6 +568,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
 
 # ============================================
 # WEBHOOK EVENTS

@@ -56,7 +56,7 @@ describe("group requests", () => {
     ],
     [
       "updateGroup",
-      () => updateGroup(ID, { name: "n" }),
+      () => updateGroup(ID, { name: "n" }, { ifMatch: '"t"' }),
       "core.groups.update",
       "PATCH",
       `/v1/admin/groups/${ID}`,
@@ -112,7 +112,7 @@ describe("group requests", () => {
     ],
     [
       "setGroupRoles",
-      () => setGroupRoles(ID, ["r"]),
+      () => setGroupRoles(ID, ["r"], { ifMatch: '"t"' }),
       "core.groups.setRoles",
       "PUT",
       `/v1/admin/groups/${ID}/roles`,
@@ -154,7 +154,7 @@ describe("group requests", () => {
     await addGroupMembers(ID, [USER]);
     expect(sent()[0].data).toEqual({ userIds: [USER] });
     tryHandleRequest.mockClear();
-    await setGroupRoles(ID, ["r"]);
+    await setGroupRoles(ID, ["r"], { ifMatch: '"t"' });
     expect(sent()[0].data).toEqual({ roleIds: ["r"] });
   });
 

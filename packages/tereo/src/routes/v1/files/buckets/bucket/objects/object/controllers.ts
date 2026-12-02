@@ -12,15 +12,15 @@ import db from "../../../../../../../utils/db/index.js";
 import { emitObjectWrittenTx } from "../events.js";
 import { createHash } from "crypto";
 import {
+  discardScratchFile,
+  openScratchRead,
+} from "../../../../../../../utils/scratchFiles.js";
+import {
   canonicalJson,
   hasStoredResult,
   requireIdempotencyKey,
   withIdempotency,
-} from "../../../../../../../utils/uploadIdempotency.js";
-import {
-  discardScratchFile,
-  openScratchRead,
-} from "../../../../../../../utils/scratchFiles.js";
+} from "../../../../../../../utils/idempotency.js";
 import {
   validateHeaders,
   validateParams,
@@ -234,7 +234,7 @@ const storeUpload = async (req: Request, res: Response) => {
     }
   ).finally(() => discardScratchFile(saved.stagedPath));
 
-  if (idem.replayed) res.setHeader("Idempotency-Replay", "true");
+  if (idem.replayed) res.setHeader("Idempotent-Replayed", "true");
   if (idem.body.etag) res.setHeader("ETag", `"${idem.body.etag}"`);
   res.status(idem.status).json(idem.body);
 };

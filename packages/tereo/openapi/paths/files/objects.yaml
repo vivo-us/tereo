@@ -32,7 +32,6 @@
       gets `401` without a token and `403` with one.
     operationId: listObjects
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -102,7 +101,6 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectByKey
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -156,7 +154,6 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: listObjectPrefixes
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -244,9 +241,11 @@
       An audit log entry is created for each batch.
     operationId: bulkDeleteObjects
     security:
-      - BearerAuth: [tereo.files.objects.delete]
+      - BearerAuth:
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -337,9 +336,11 @@
       An audit log entry is created for each batch.
     operationId: purgeNonCurrentVersions
     security:
-      - BearerAuth: [tereo.files.objects.delete]
+      - BearerAuth:
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: |
@@ -461,11 +462,12 @@
       in a versioning-enabled bucket.
     operationId: uploadObject
     security:
-      - BearerAuth: [tereo.files.objects.write]
+      - BearerAuth:
+          - tereo.files.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectKeyParam"
-      - $ref: "../../components/files/parameters.yaml#/IdempotencyKeyHeader"
+      - $ref: "../../components/files/parameters.yaml#/UploadIdempotencyKeyHeader"
       - name: X-Metadata
         in: header
         description: Custom metadata as a JSON object string (max 100KB, max 100 keys)
@@ -516,8 +518,8 @@
         description: Object updated successfully (existing object replaced)
         headers:
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
-          Idempotency-Replay:
+            $ref: "../../components/files/headers.yaml#/ContentETag"
+          Idempotent-Replayed:
             description: "`true` when the response is a replay of an earlier request with the same `Idempotency-Key`."
             schema:
               type: string
@@ -536,8 +538,8 @@
         description: Object created successfully (new object)
         headers:
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
-          Idempotency-Replay:
+            $ref: "../../components/files/headers.yaml#/ContentETag"
+          Idempotent-Replayed:
             description: "`true` when the response is a replay of an earlier request with the same `Idempotency-Key`."
             schema:
               type: string
@@ -576,7 +578,7 @@
       "409":
         description: |
           A request with this `Idempotency-Key` is still in flight
-          (`idempotency_request_in_progress`), the bucket is
+          (`idempotency_key_in_progress`), the bucket is
           retired (`bucket_retired`), or a concurrent write conflicted
           (`conflict` / `version_conflict`).
           The bucket is core's own and read-only through this API
@@ -600,8 +602,6 @@
                   type: string
       "413":
         $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
-      "422":
-        $ref: "../../components/files/responses.yaml#/IdempotencyKeyConflictResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -645,7 +645,6 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: downloadObject
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -687,7 +686,7 @@
           Accept-Ranges:
             $ref: "../../components/files/headers.yaml#/Accept-Ranges"
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
+            $ref: "../../components/files/headers.yaml#/ContentETag"
           Last-Modified:
             description: Last modification timestamp
             schema:
@@ -820,7 +819,7 @@
           Accept-Ranges:
             $ref: "../../components/files/headers.yaml#/Accept-Ranges"
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
+            $ref: "../../components/files/headers.yaml#/ContentETag"
           Last-Modified:
             description: Last modification timestamp
             schema:
@@ -886,7 +885,6 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectById
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -901,6 +899,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -959,10 +959,12 @@
       version was branched).
     operationId: patchObject
     security:
-      - BearerAuth: [tereo.files.objects.write]
+      - BearerAuth:
+          - tereo.files.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
+      - $ref: ../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -1000,6 +1002,10 @@
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Files - Objects
@@ -1017,7 +1023,8 @@
       `tereo.files.object.deleted` webhook is emitted.
     operationId: deleteObjectById
     security:
-      - BearerAuth: [tereo.files.objects.delete]
+      - BearerAuth:
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1067,12 +1074,18 @@
       are attributed to the caller (the URL carries a signed `by`).
 
       An audit log entry (`presignedUrl`) is created for this action.
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: presignObjectById
     security:
-      - BearerAuth: [tereo.files.objects.read, tereo.files.objects.write]
+      - BearerAuth:
+          - tereo.files.objects.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -1131,7 +1144,6 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: listObjectVersionsById
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -1197,7 +1209,6 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectVersionById
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -1213,6 +1224,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -1254,7 +1267,8 @@
       `tereo.files.object.version.deleted` webhook event is emitted.
     operationId: deleteObjectVersionById
     security:
-      - BearerAuth: [tereo.files.objects.delete]
+      - BearerAuth:
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1313,7 +1327,6 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: downloadObjectVersionById
     security:
-      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -1338,7 +1351,7 @@
           Accept-Ranges:
             $ref: "../../components/files/headers.yaml#/Accept-Ranges"
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
+            $ref: "../../components/files/headers.yaml#/ContentETag"
           Cache-Control:
             description: Immutable — a specific version's bytes never change. `public` for a public bucket, `private` otherwise.
             schema:
@@ -1422,11 +1435,13 @@
       `tereo.files.object.version.restored` webhook event is emitted.
     operationId: restoreObjectVersionById
     security:
-      - BearerAuth: [tereo.files.objects.write]
+      - BearerAuth:
+          - tereo.files.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
       - $ref: "../../components/files/parameters.yaml#/VersionIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "201":
         description: New current version created from the restored source

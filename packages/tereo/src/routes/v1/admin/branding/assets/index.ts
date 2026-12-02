@@ -1,4 +1,5 @@
 import { handleMulterErrors, requireBrandingEditor } from "./middleware.js";
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { uploadAsset } from "./controllers.js";
 import { Router } from "express";
@@ -10,6 +11,7 @@ router.post(
   requirePermission("tereo.branding.write"),
   requireBrandingEditor,
   handleMulterErrors,
+  idempotent,
   uploadAsset
 );
 

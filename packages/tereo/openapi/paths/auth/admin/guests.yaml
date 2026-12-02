@@ -55,9 +55,18 @@
       do: `tereo.auth.user.created` for a new guest, `tereo.auth.organization.member-added`
       when a membership is added, and `tereo.auth.organization.member-roles-changed`
       when roles are added.
+
+      **Required permissions:**
+
+      - `tereo.users.guests.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: inviteGuest
     security:
-      - BearerAuth: [tereo.users.guests.write]
+      - BearerAuth:
+          - tereo.users.guests.write
     requestBody:
       required: true
       content:
@@ -109,6 +118,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
   get:
     tags:
       - Admin - Guests
@@ -124,9 +135,14 @@
       (range: `filter[expiresAt_gte]`, `filter[expiresAt_lte]`). **Sort fields:**
       `id` (default), `email`, `createdAt`, `expiresAt`. The same users are
       listed by `GET /v1/admin/users?filter[userType]=guest` (`tereo.users.read`).
+
+      **Required permissions:**
+
+      - `tereo.users.guests.read`
     operationId: getAdminGuests
     security:
-      - BearerAuth: [tereo.users.guests.read]
+      - BearerAuth:
+          - tereo.users.guests.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -170,9 +186,14 @@
       custom roles a guest may be given now, the configured defaults among
       them, and `maxTtlSeconds` (`GUEST_MAX_TTL_SECONDS`), the furthest ahead
       an invitation or extension may set `expiresAt`. Needs `tereo.users.guests.write`.
+
+      **Required permissions:**
+
+      - `tereo.users.guests.write`
     operationId: getGuestOptions
     security:
-      - BearerAuth: [tereo.users.guests.write]
+      - BearerAuth:
+          - tereo.users.guests.write
     responses:
       "200":
         description: The options
@@ -208,9 +229,14 @@
       guest, an unknown id) is the same `404 not_a_guest`, so the answer
       tells nothing about the user. With it, `404 not_a_guest` for a user who
       is not a guest.
+
+      **Required permissions:**
+
+      - `tereo.users.guests.read`
     operationId: getAdminGuest
     security:
-      - BearerAuth: [tereo.users.guests.read]
+      - BearerAuth:
+          - tereo.users.guests.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -223,6 +249,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -259,11 +287,17 @@
       `guest_extended`, `guest_shortened` or `guest_access_ended`, and
       `tereo.auth.guest.extended` is emitted under the guest's organization with
       `change` saying which.
+
+      **Required permissions:**
+
+      - `tereo.users.guests.write`
     operationId: patchAdminGuest
     security:
-      - BearerAuth: [tereo.users.guests.write]
+      - BearerAuth:
+          - tereo.users.guests.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -297,6 +331,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
 /admin/guests/{id}/password-setup-link:
   post:
@@ -324,11 +362,21 @@
 
       An audit log entry is created and `tereo.auth.user.password-setup-link-issued`
       is emitted.
+
+      **Required permissions:**
+
+      - `tereo.users.guests.write`
+
+      **Idempotency:** the response holds a secret, which is never stored. A
+      retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: issueGuestPasswordSetupLink
     security:
-      - BearerAuth: [tereo.users.guests.write]
+      - BearerAuth:
+          - tereo.users.guests.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: false
       content:

@@ -35,7 +35,8 @@
       - `?sort=eventType&sortDir=asc`
     operationId: listEventTypes
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - tereo.webhooks.event-types.read
     parameters:
       - name: limit
         in: query
@@ -87,7 +88,8 @@
       - `tereo.webhooks.event-types.read`
     operationId: getEventType
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - tereo.webhooks.event-types.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/EventTypeParam"
     responses:
@@ -100,6 +102,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:

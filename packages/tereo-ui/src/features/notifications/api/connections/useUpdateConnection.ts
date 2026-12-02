@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CONNECTIONS_KEY } from "./useConnections";
+import { ifMatch, isConflict } from "@/lib/etag";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
 import {
@@ -18,14 +19,18 @@ const useUpdateConnection = () => {
 
   const mutationFn = async ({
     id,
+    etag,
     data,
   }: {
     id: string;
+    /** The ETag of the connection the change was made to. */
+    etag: string | undefined;
     data: UpdateConnectionInput;
   }): Promise<NotificationConnection> => {
     const res = await axios.patch(
       `/v1/admin/notifications/connections/${id}`,
-      data
+      data,
+      ifMatch(etag)
     );
     return res.data;
   };
@@ -37,6 +42,7 @@ const useUpdateConnection = () => {
       toast.success("Connection updated");
     },
     onError: (error: CoreError) => {
+      if (isConflict(error)) return;
       toast.error(errorMessage(error, "Failed to update connection"));
     },
   });

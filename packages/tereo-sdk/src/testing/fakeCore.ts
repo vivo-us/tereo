@@ -50,24 +50,70 @@ const readBody = async (req: IncomingMessage): Promise<unknown> => {
   }
 };
 
-const send = (res: ServerResponse, status: number, body: unknown) => {
-  res.writeHead(status, { "content-type": "application/json" });
+const send = (
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  headers: Record<string, string> = {}
+) => {
+  res.writeHead(status, { "content-type": "application/json", ...headers });
   res.end(JSON.stringify(body));
 };
+
+type Answer = [number, unknown, Record<string, string>?];
+
+/** A bucket as the fake keeps it: any name exists, private and empty. */
+const newBucket = (name: string) => ({
+  id: 1,
+  name,
+  description: null as string | null,
+  policy: "private",
+  currentUsageBytes: "0",
+  versioningEnabled: false,
+  autoThumbnails: false,
+  corsConfig: null,
+  rateLimitConfig: null,
+  createdBy: USER_ID,
+  ownerId: USER_ID,
+  organizationId: null,
+  serviceId: null,
+  missingSince: null,
+  retiredAt: null,
+  coreManaged: false,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+});
 
 /**
  * An in-process stand-in for core, for tests and examples that run without
  * one: it answers the calls the SDK makes to start, token introspection,
- * file uploads and notifications, and 501 for anything else, naming the
- * path. Redis is `ioredis-mock`.
+ * file uploads, reading and updating buckets (with ETags; any name exists)
+ * and notifications, and 501 for anything else, naming the path. Redis is
+ * `ioredis-mock`.
  */
 export const startFakeCore = async (
   options: FakeCoreOptions = {}
 ): Promise<FakeCore> => {
   const requests: FakeCore["requests"] = [];
+  const buckets = new Map<
+    string,
+    { bucket: ReturnType<typeof newBucket>; version: number }
+  >();
   let url = "";
 
-  const route = (method: string, path: string) => {
+  const bucketAt = (name: string) => {
+    let entry = buckets.get(name);
+    if (!entry)
+      buckets.set(name, (entry = { bucket: newBucket(name), version: 1 }));
+    return entry;
+  };
+
+  const route = (
+    method: string,
+    path: string,
+    body: unknown,
+    headers: IncomingMessage["headers"]
+  ): Answer => {
     const now = Math.floor(Date.now() / 1000);
     if (method === "POST" && path === "/oauth/token") {
       return [
@@ -122,6 +168,24 @@ export const startFakeCore = async (
         },
       ];
     }
+    const bucketName = path.match(/^\/v1\/files\/buckets\/([^/]+)$/);
+    if (bucketName && (method === "GET" || method === "PUT")) {
+      const entry = bucketAt(decodeURIComponent(bucketName[1]));
+      if (method === "PUT") {
+        const ifMatch = headers["if-match"];
+        if (!ifMatch || ifMatch === "*") {
+          return [428, { error: "precondition_required" }];
+        }
+        if (ifMatch !== `"${entry.version}"`) {
+          return [412, { error: "precondition_failed" }];
+        }
+        Object.assign(entry.bucket, body, {
+          updatedAt: new Date().toISOString(),
+        });
+        entry.version++;
+      }
+      return [200, entry.bucket, { etag: `"${entry.version}"` }];
+    }
     if (method === "POST" && path === "/v1/notifications") {
       return [202, { id: randomUUID(), status: "pending" }];
     }
@@ -148,8 +212,8 @@ export const startFakeCore = async (
       const method = req.method ?? "GET";
       const path = new URL(req.url ?? "/", "http://fake").pathname;
       requests.push({ method, path, body });
-      const [status, payload] = route(method, path);
-      send(res, status as number, payload);
+      const [status, payload, headers] = route(method, path, body, req.headers);
+      send(res, status, payload, headers);
     });
   });
   await new Promise<void>((resolve, reject) => {

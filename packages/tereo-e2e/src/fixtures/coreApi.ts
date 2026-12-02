@@ -60,6 +60,30 @@ async function json<T>(response: APIResponse): Promise<T> {
 export class CoreApi {
   constructor(readonly request: APIRequestContext) {}
 
+  /**
+   * A `PATCH` or `PUT` with the `If-Match` core requires: the current ETag of
+   * `checked`, the resource the update is checked against (its own path, or
+   * the parent of a set such as a role's permissions).
+   */
+  async update(
+    method: "patch" | "put",
+    path: string,
+    data: unknown,
+    checked = path
+  ): Promise<APIResponse> {
+    const current = await this.request.get(checked);
+    const etag = current.headers()["etag"];
+    if (!current.ok() || !etag) {
+      throw new Error(
+        `${current.url()} → ${current.status()} with no ETag: ${await current.text()}`
+      );
+    }
+    return this.request[method](path, {
+      data,
+      headers: { "If-Match": etag },
+    });
+  }
+
   async createUser(input: {
     email: string;
     name?: string;
@@ -97,9 +121,7 @@ export class CoreApi {
     name: string,
     changes: { versioningEnabled?: boolean; description?: string }
   ): Promise<void> {
-    await json(
-      await this.request.put(`files/buckets/${name}`, { data: changes })
-    );
+    await json(await this.update("put", `files/buckets/${name}`, changes));
   }
 
   async uploadObject(
@@ -154,18 +176,24 @@ export class CoreApi {
   /** Replaces a role's permissions with the named ones. */
   async setRolePermissions(roleId: string, names: string[]): Promise<void> {
     await json(
-      await this.request.put(`admin/roles/${roleId}/permissions`, {
-        data: { permissionIds: await this.permissionIds(names) },
-      })
+      await this.update(
+        "put",
+        `admin/roles/${roleId}/permissions`,
+        { permissionIds: await this.permissionIds(names) },
+        `admin/roles/${roleId}`
+      )
     );
   }
 
   /** Replaces a user's global role assignments. */
   async setUserRoles(userId: string, roleIds: string[]): Promise<void> {
     await json(
-      await this.request.put(`admin/users/${userId}/roles`, {
-        data: { roleIds },
-      })
+      await this.update(
+        "put",
+        `admin/users/${userId}/roles`,
+        { roleIds },
+        `admin/users/${userId}`
+      )
     );
   }
 
@@ -199,8 +227,8 @@ export class CoreApi {
 
   async deactivateOrganization(organizationId: string): Promise<void> {
     await json(
-      await this.request.patch(`admin/organizations/${organizationId}`, {
-        data: { isActive: false },
+      await this.update("patch", `admin/organizations/${organizationId}`, {
+        isActive: false,
       })
     );
   }
@@ -249,8 +277,6 @@ export class CoreApi {
 
   /** The admin's change of a user's email, which leaves it unverified. */
   async changeUserEmail(userId: string, email: string): Promise<void> {
-    await json(
-      await this.request.patch(`admin/users/${userId}`, { data: { email } })
-    );
+    await json(await this.update("patch", `admin/users/${userId}`, { email }));
   }
 }

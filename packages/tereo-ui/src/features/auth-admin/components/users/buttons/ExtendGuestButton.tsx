@@ -1,7 +1,9 @@
 import useGuestOptions from "@/features/auth-admin/api/guests/useGuestOptions";
 import useExtendGuest from "@/features/auth-admin/api/guests/useExtendGuest";
 import type { User } from "@/features/auth-admin/api/users/types";
+import useGuest from "@/features/auth-admin/api/guests/useGuest";
 import { Button, Col, Modal, Select } from "@kosmeo-ui/react";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { formatDateTime } from "@/utils/formatDate";
 import { useState } from "react";
 import {
@@ -19,6 +21,10 @@ const ExtendGuestButton = ({ user }: ExtendGuestButtonProps) => {
   const [duration, setDuration] = useState<string | null>(null);
   const { data: options } = useGuestOptions({ enabled: show });
   const extend = useExtendGuest();
+  // The guest as read when the modal opened (the row or page may be older),
+  // until a conflict.
+  const version = useEditVersion(useGuest(user.id, show), show);
+  const guest = version.data;
 
   const max = options?.maxTtlSeconds;
   const durations = guestDurationOptions(max, " from now");
@@ -30,8 +36,8 @@ const ExtendGuestButton = ({ user }: ExtendGuestButtonProps) => {
   const handleSubmit = () => {
     const expiresAt = expiryAfter(Number(seconds), max).toISOString();
     extend.mutate(
-      { id: user.id, expiresAt },
-      { onSuccess: () => setShow(false) }
+      { id: user.id, etag: version.etag, expiresAt },
+      { onSuccess: () => setShow(false), onError: version.onError }
     );
   };
 
@@ -56,7 +62,7 @@ const ExtendGuestButton = ({ user }: ExtendGuestButtonProps) => {
             key="save"
             onClick={handleSubmit}
             isLoading={extend.isPending}
-            disabled={!options}
+            disabled={!options || !guest}
           >
             Set expiry
           </Button>,
@@ -64,9 +70,11 @@ const ExtendGuestButton = ({ user }: ExtendGuestButtonProps) => {
       >
         <Col>
           <p>
-            {user.expiresAt
-              ? `Access currently ends ${formatDateTime(user.expiresAt)}.`
-              : "This guest has no expiry set."}
+            {!guest
+              ? "Loading…"
+              : guest.expiresAt
+                ? `Access currently ends ${formatDateTime(guest.expiresAt)}.`
+                : "This guest has no expiry set."}
           </p>
           <Select
             label="New expiry"

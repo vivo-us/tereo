@@ -3,6 +3,7 @@ import { enqueueOrphanBlobCleanupSafe } from "../../../../../../../../jobs/index
 import type { ObjectWithCurrent } from "../../../../../../../../utils/db/objects.js";
 import { setAccessLog } from "../../../../../../../../middleware/accessLog.js";
 import { assertObjectKeyNotReserved, serializeObject } from "../../utils.js";
+import { assertIfMatch } from "../../../../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../../../../middleware/auth.js";
 import { byIdParamsSchema, patchObjectBodySchema } from "./schemas.js";
 import db from "../../../../../../../../utils/db/index.js";
@@ -152,10 +153,8 @@ export const patchObject = async (req: Request, res: Response) => {
       // The current version is read under the object's lock, so an upload
       // committed since the request arrived can't leave this edit on a version
       // that is no longer current (or, unversioned, no longer exists).
-      const locked = await db.objects.checkByIdForUpdate(
-        bucket.id,
-        params.id,
-        tx
+      const locked = await assertIfMatch(req, tx, () =>
+        db.objects.checkByIdForUpdate(bucket.id, params.id, tx)
       );
       if (!locked) throw new NotFoundError("Object not found");
       const before = await db.objects.getById(bucket.id, params.id, tx);

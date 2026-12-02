@@ -25,7 +25,8 @@
       **Sort fields:** `userId`, `grantedAt` (default `grantedAt`, `desc`)
     operationId: listBucketPermissions
     security:
-      - BearerAuth: [tereo.files.permissions.read]
+      - BearerAuth:
+          - tereo.files.permissions.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/FilesLimitParam"
@@ -93,9 +94,11 @@
       `tereo.files.permission.granted` webhook event is emitted.
     operationId: grantBucketPermission
     security:
-      - BearerAuth: [tereo.files.permissions.write]
+      - BearerAuth:
+          - tereo.files.permissions.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -160,7 +163,8 @@
       (`reason: "permission_revoked"`) and `tereo.files.share.revoked` event.
     operationId: revokeBucketPermission
     security:
-      - BearerAuth: [tereo.files.permissions.delete]
+      - BearerAuth:
+          - tereo.files.permissions.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/FilesUserIdParam"

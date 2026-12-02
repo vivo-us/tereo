@@ -4,6 +4,7 @@ import { mapUniqueViolation } from "../../../../../../utils/prismaErrors.js";
 import { assertMayGrantScim } from "../../../../../../utils/scim/tokens.js";
 import { unlinkScimGroupTx } from "../../../../../../utils/scim/groups.js";
 import type { GroupsTarget } from "../../../../../../utils/db/scim.js";
+import { assertIfMatch } from "../../../../../../middleware/etag.js";
 import { scimBaseUrl } from "../../../../../../utils/scim/url.js";
 import { logAuditTx } from "../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../utils/auth.js";
@@ -65,6 +66,25 @@ const formatConnection = async (connectionId: string) => {
   };
 };
 
+/**
+ * What the connection's ETag covers: not its usage, which an IdP's sync
+ * changes (`lastUsedAt`, the managed counts), so an admin's edit during a
+ * sync isn't refused as stale.
+ */
+export const scimConnectionVersion = (representation: unknown): unknown => {
+  const {
+    lastUsedAt: _lastUsedAt,
+    managedUserCount: _managedUserCount,
+    managedGroupCount: _managedGroupCount,
+    tokens,
+    ...rest
+  } = representation as Awaited<ReturnType<typeof formatConnection>>;
+  return {
+    ...rest,
+    tokens: tokens.map(({ lastUsedAt: _tokenLastUsedAt, ...token }) => token),
+  };
+};
+
 export const getScimConnection = async (req: Request, res: Response) => {
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
   const connection = await db.scim.getConnectionByProvider(id);
@@ -120,6 +140,8 @@ export const putScimConnection = async (req: Request, res: Response) => {
     const existing = await db.scim.getConnectionByProvider(providerId, tx);
 
     if (!existing) {
+      // Under the provider's lock no connection can appear: nothing to match.
+      await assertIfMatch(req, tx, async () => undefined);
       if (isActive === undefined) {
         throw new ValidationError(
           "isActive is required to create a connection",
@@ -158,7 +180,9 @@ export const putScimConnection = async (req: Request, res: Response) => {
 
     // The row lock comes before any group or authority lock; SCIM group
     // writers take it first and re-read the target under it.
-    const locked = await db.scim.lockConnection(existing.id, tx);
+    const locked = await assertIfMatch(req, tx, () =>
+      db.scim.lockConnection(existing.id, tx)
+    );
     const oldTarget = toTarget(locked);
     const targetChanged =
       groupsTarget !== undefined && !sameTarget(oldTarget, groupsTarget);

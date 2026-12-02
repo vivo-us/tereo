@@ -182,7 +182,7 @@ describe("PATCH /v1/files/buckets/:name/objects/by-id/:id", () => {
         createTestFile(body, key.split("/").pop(), "text/plain")
       );
 
-    it("PATCH edits the version that is current when it runs", async () => {
+    it("PATCH refuses a version replaced since its If-Match was read", async () => {
       const bucket = await createTestBucket(token);
       const obj = await upload(bucket.name, "p.txt", `p1 ${randomUUID()}`);
 
@@ -207,11 +207,11 @@ describe("PATCH /v1/files/buckets/:name/objects/by-id/:id", () => {
       await overwrite;
       const patch = await patching!;
 
-      expect(patch.status).toBe(HTTP_STATUS.OK);
+      expect(patch.status).toBe(412);
       const current = await prisma.objectVersion.findFirstOrThrow({
         where: { objectId: obj.id, isCurrent: true, deletedAt: null },
       });
-      expect(current.tags).toEqual(["patched"]);
+      expect(current.tags).not.toEqual(["patched"]);
     });
   });
 });

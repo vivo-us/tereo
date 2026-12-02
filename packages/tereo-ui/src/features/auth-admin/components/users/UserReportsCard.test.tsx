@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { authMock, sentIfMatch } from "@/testing/authMock";
 import { UserReportsCard } from "./UserReportsCard";
 import userEvent from "@testing-library/user-event";
-import { authMock } from "@/testing/authMock";
 import { MemoryRouter } from "react-router";
 import type {
   UserDetail,
@@ -83,6 +83,7 @@ beforeEach(() => {
   authMock.axios.get.mockImplementation(async (url: string) => {
     if (url === "/v1/admin/users/u1/reports")
       return { data: { data: reports } };
+    if (url === "/v1/admin/users/u1") return { data: person };
     if (url === "/v1/admin/users") {
       return { data: { data: [{ ...boss }], hasMore: false } };
     }
@@ -172,7 +173,8 @@ describe("UserReportsCard", () => {
     await waitFor(() =>
       expect(authMock.axios.put).toHaveBeenCalledWith(
         "/v1/admin/users/u1/reports-to",
-        { userId: "m1" }
+        { userId: "m1" },
+        sentIfMatch()
       )
     );
   });

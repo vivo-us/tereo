@@ -1,5 +1,5 @@
-import type { PersistIdempotentResult } from "../../../../../../../utils/uploadIdempotency.js";
 import type { EtagPreconditions } from "../../../../../../../utils/writePreconditions.js";
+import type { PersistIdempotentResult } from "../../../../../../../utils/idempotency.js";
 import { broadcastObjectInvalidate } from "../../../../../../../utils/cacheBroadcast.js";
 import { discardScratchFile } from "../../../../../../../utils/scratchFiles.js";
 import { setAccessLog } from "../../../../../../../middleware/accessLog.js";
@@ -14,13 +14,6 @@ import env from "../../../../../../../env.js";
 import { Readable } from "stream";
 import crypto from "crypto";
 import {
-  canonicalJson,
-  findStoredResponse,
-  requireIdempotencyKey,
-  withExclusiveClaim,
-  withIdempotency,
-} from "../../../../../../../utils/uploadIdempotency.js";
-import {
   blobStore,
   isBlobMissing,
 } from "../../../../../../../utils/blobStore/index.js";
@@ -29,6 +22,13 @@ import {
   getAccessibleBucket,
   validateMultipartOwnership,
 } from "../../../../../../../utils/bucketAccess.js";
+import {
+  canonicalJson,
+  findStoredResponse,
+  requireIdempotencyKey,
+  withExclusiveClaim,
+  withIdempotency,
+} from "../../../../../../../utils/idempotency.js";
 import {
   validateBody,
   validateParams,
@@ -228,7 +228,7 @@ export const completeMultipart = async (req: Request, res: Response) => {
       )
   );
 
-  if (idem.replayed) res.setHeader("Idempotency-Replay", "true");
+  if (idem.replayed) res.setHeader("Idempotent-Replayed", "true");
   if (idem.body.etag) res.setHeader("ETag", `"${idem.body.etag}"`);
   res.status(idem.status).json(idem.body);
 };

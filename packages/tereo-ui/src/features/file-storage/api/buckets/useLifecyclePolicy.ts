@@ -1,3 +1,4 @@
+import { VERSIONED, versioned } from "@/lib/etag";
 import { useQuery } from "@tanstack/react-query";
 import type { LifecyclePolicy } from "./types";
 import { useAxios } from "@/lib/auth";
@@ -8,12 +9,13 @@ const useLifecyclePolicy = (bucketName: string | undefined) => {
   return useQuery<LifecyclePolicy | null>({
     queryKey: ["lifecycle-policy", bucketName],
     enabled: !!bucketName,
+    ...VERSIONED,
     queryFn: async () => {
       try {
         const response = await axios.get<LifecyclePolicy>(
           `/buckets/${bucketName}/lifecycle`
         );
-        return response.data;
+        return versioned(response);
       } catch (error) {
         if (error instanceof AxiosError && error.response?.status === 404) {
           return null;

@@ -127,9 +127,10 @@ test("archiving a role from its page returns to the roles list", async ({
   uid,
 }) => {
   const role = await customRole(api, uid);
-  await api.request.patch(`admin/roles/${role.id}`, {
-    data: { isActive: false },
+  const deactivated = await api.update("patch", `admin/roles/${role.id}`, {
+    isActive: false,
   });
+  expect(deactivated.ok()).toBe(true);
 
   await page.goto(`/auth-admin/roles/${role.id}`);
   await page.getByRole("button", { name: "Archive", exact: true }).click();

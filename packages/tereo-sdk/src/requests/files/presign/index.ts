@@ -28,7 +28,9 @@ export const presignObjectUrl = async (
       },
     },
     "FS_0080",
-    `Failed to generate presigned URL for ${bucket}:${id}`
+    `Failed to generate presigned URL for ${bucket}:${id}`,
+    // Another URL for the same object: a retry may sign one again.
+    { repeatable: true }
   );
   return res.data;
 };

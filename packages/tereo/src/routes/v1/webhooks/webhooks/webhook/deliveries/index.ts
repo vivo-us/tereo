@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
+import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requireWebhookPermission } from "../../middleware.js";
 import deliveryRouter from "./delivery/index.js";
 import * as controllers from "./controllers.js";
@@ -9,6 +10,7 @@ const deliveriesRouter = Router({ mergeParams: true });
 deliveriesRouter.post(
   "/retry",
   requireWebhookPermission(PERMISSIONS.WEBHOOKS.WRITE),
+  idempotent,
   controllers.bulkRetryDeliveries
 );
 

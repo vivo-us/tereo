@@ -27,7 +27,11 @@ import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
 import { getTestPrincipalToken } from "../support/principals.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CORE_URL } from "../support/coreUrl.js";
+import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
 import {
+  PROTOCOL,
   PUBLIC,
   RESOURCE_SCOPED,
   SIGNED_IN_ONLY,
@@ -74,20 +78,36 @@ describe("route table", () => {
   it("finds every route", () => {
     expect(routes.length).toBeGreaterThan(150);
     expect(routes).toEqual(
-      expect.arrayContaining([
-        // Router mounted at a literal path, then a :param folder.
-        { method: "patch", path: "/v1/admin/users/:id" },
-        // Router mounted after body-parser middleware.
-        { method: "post", path: "/oauth/token" },
-        // Wildcard mount under nested :param mounts.
-        {
-          method: "get",
-          path: "/v1/files/buckets/:name/objects/by-key/*objectKey",
-        },
-        // Router mounted after path-less auth middleware.
-        { method: "get", path: "/v1/files/buckets" },
-      ])
+      expect.arrayContaining(
+        [
+          // Router mounted at a literal path, then a :param folder.
+          { method: "patch", path: "/v1/admin/users/:id" },
+          // Router mounted after body-parser middleware.
+          { method: "post", path: "/oauth/token" },
+          // Wildcard mount under nested :param mounts.
+          {
+            method: "get",
+            path: "/v1/files/buckets/:name/objects/by-key/*objectKey",
+          },
+          // Router mounted after path-less auth middleware.
+          { method: "get", path: "/v1/files/buckets" },
+        ].map((route) => expect.objectContaining(route))
+      )
     );
+  });
+
+  it("reports the permission each route requires", () => {
+    const find = (method: string, path: string) =>
+      routes.find((r) => r.method === method && r.path === path);
+    expect(find("patch", "/v1/admin/roles/:id")?.permission).toBe(
+      "tereo.roles.write"
+    );
+    expect(find("get", "/v1/admin/roles")?.permission).toBe("tereo.roles.read");
+    for (const route of routes) {
+      expect([typeof route.permission]).toContain(
+        route.permission === null ? "object" : "string"
+      );
+    }
   });
 
   it("lists only routes that exist", () => {
@@ -129,5 +149,240 @@ describe.each(protectedRoutes)("%s %s", (_method, path, route) => {
     const { status, body } = await request(route, permissionless);
     expect(status, body).toBe(403);
     expect(JSON.parse(body).error_description).toMatch(PERMISSION_REFUSAL);
+  });
+});
+
+const METHOD_NAMES = new Set(["get", "post", "put", "patch", "delete"]);
+
+describe("OpenAPI matches the routes", () => {
+  type Parameter = { name?: string; in?: string; required?: boolean };
+  type Operation = {
+    security?: Array<Record<string, string[]>>;
+    description?: string;
+    parameters?: Array<Parameter | { $ref: string }>;
+    responses?: Record<string, { headers?: Record<string, unknown> }>;
+  };
+  const spec = parse(
+    readFileSync(
+      fileURLToPath(
+        new URL("../../../openapi/bundled-openapi.yaml", import.meta.url)
+      ),
+      "utf8"
+    ),
+    { maxAliasCount: -1 }
+  ) as {
+    paths: Record<string, Record<string, Operation>>;
+    components?: { parameters?: Record<string, Parameter> };
+  };
+
+  const norm = (p: string) =>
+    p.replace(/\{[^}]+\}|:[A-Za-z_]\w*|\*[A-Za-z_]\w*/g, "{}");
+  const operations = Object.entries(spec.paths).flatMap(([p, item]) =>
+    Object.entries(item)
+      .filter(([method]) => METHOD_NAMES.has(method))
+      .map(([method, op]) => ({ method, path: p, op }))
+  );
+  const documented = (route: RouteEntry) =>
+    operations.find(
+      (o) => o.method === route.method && norm(o.path) === norm(route.path)
+    );
+  const listed = (list: Allowlist, route: RouteEntry) =>
+    list.some(([m, p]) => m === route.method && p === route.path);
+  const own = () =>
+    routes.filter(
+      (r) => !listed(PUBLIC, r) && !listed(PROTOCOL, r) && documented(r)
+    );
+  const fails = (check: (route: RouteEntry, op: Operation) => boolean) =>
+    own()
+      .filter((r) => !check(r, documented(r)!.op))
+      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+  // The bundle moves a parameter many operations share into components.
+  const resolve = (p: Parameter | { $ref: string }): Parameter =>
+    "$ref" in p
+      ? (spec.components?.parameters?.[p.$ref.split("/").pop()!] ?? {})
+      : p;
+  const header = (op: Operation, name: string) =>
+    op.parameters
+      ?.map(resolve)
+      .find((p) => p.in === "header" && p.name === name);
+
+  it("documents only routes that exist", () => {
+    const orphans = operations
+      .filter(
+        (o) =>
+          !routes.some(
+            (r) => r.method === o.method && norm(r.path) === norm(o.path)
+          )
+      )
+      .map((o) => `${o.method.toUpperCase()} ${o.path}`);
+    expect(orphans).toEqual([]);
+  });
+
+  it("gives each operation its route's permission as the scope", () => {
+    expect(
+      fails(
+        (r, op) =>
+          JSON.stringify(op.security?.[0]?.BearerAuth) ===
+          JSON.stringify(r.permission ? [r.permission] : [])
+      )
+    ).toEqual([]);
+  });
+
+  it("names the permission in each description", () => {
+    expect(
+      fails(
+        (r, op) =>
+          (op.description ?? "").includes("**Required permissions:**") &&
+          (!r.permission ||
+            (op.description ?? "").includes(`\`${r.permission}\``))
+      )
+    ).toEqual([]);
+  });
+
+  it("documents Idempotency-Key on idempotent POSTs", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.idempotent ||
+          (!!header(op, "Idempotency-Key") && !!op.responses?.["409"])
+      )
+    ).toEqual([]);
+  });
+
+  it("documents a required If-Match on updates", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.handlers.includes("requireCurrentEtag") ||
+          ((header(op, "If-Match")?.required === true ||
+            // A PUT that creates takes If-None-Match: * instead.
+            !!header(op, "If-None-Match")) &&
+            !!op.responses?.["412"] &&
+            !!op.responses?.["428"])
+      )
+    ).toEqual([]);
+  });
+
+  it("documents the ETag of resource GETs", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.handlers.includes("withEtag") ||
+          !!op.responses?.["200"]?.headers?.ETag
+      )
+    ).toEqual([]);
+  });
+
+  it("leaves protocol operations without core's headers", () => {
+    const touched = routes
+      .filter((r) => listed(PROTOCOL, r) && documented(r))
+      .filter((r) => {
+        const op = documented(r)!.op;
+        return (
+          !!header(op, "Idempotency-Key") ||
+          !!header(op, "If-Match") ||
+          !!op.responses?.["428"]
+        );
+      })
+      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+    expect(touched).toEqual([]);
+  });
+
+  // A response field holds a secret when its name says so or the spec marks
+  // it `x-secret: true` (a signed URL, a link carrying a token).
+  const SECRET_NAME = /(secret|token|recoveryCodes)$/i;
+  const NOT_STORED = "idempotency_response_not_stored";
+  const deref = (node: unknown): Record<string, unknown> | undefined => {
+    let value = node as Record<string, unknown> | undefined;
+    for (let hops = 0; typeof value?.$ref === "string" && hops < 10; hops++) {
+      value = (value.$ref as string)
+        .slice(2)
+        .split("/")
+        .reduce<unknown>(
+          (at, part) => (at as Record<string, unknown> | undefined)?.[part],
+          spec
+        ) as Record<string, unknown> | undefined;
+    }
+    return value;
+  };
+  const secretFields = (node: unknown, seen = new Set<unknown>()): string[] => {
+    const schema = deref(node);
+    if (!schema || typeof schema !== "object" || seen.has(schema)) return [];
+    seen.add(schema);
+    const nested = ["allOf", "oneOf", "anyOf"].flatMap((k) =>
+      ((schema[k] as unknown[] | undefined) ?? []).flatMap((s) =>
+        secretFields(s, seen)
+      )
+    );
+    const props = Object.entries(
+      (schema.properties as Record<string, unknown> | undefined) ?? {}
+    ).flatMap(([name, prop]) => [
+      ...(SECRET_NAME.test(name) || deref(prop)?.["x-secret"] === true
+        ? [name]
+        : []),
+      ...secretFields(prop, seen),
+    ]);
+    return [...nested, ...props, ...secretFields(schema.items, seen)];
+  };
+  const successSecrets = (op: Operation) =>
+    Object.entries(op.responses ?? {})
+      .filter(([status]) => status.startsWith("2"))
+      .flatMap(([, response]) => {
+        const content = deref(response)?.content as
+          Record<string, { schema?: unknown }> | undefined;
+        return Object.values(content ?? {}).flatMap((c) =>
+          secretFields(c.schema)
+        );
+      });
+
+  /**
+   * POSTs whose success response has a secret-named field that is masked
+   * there: the secret itself is returned only by another operation.
+   */
+  const MASKED: Allowlist = [
+    ["post", "/v1/webhooks/webhooks/:id/archive", "signingSecret is masked"],
+    ["post", "/v1/webhooks/webhooks/:id/restore", "signingSecret is masked"],
+    [
+      "post",
+      "/v1/webhooks/webhooks/:id/revoke-previous-secret",
+      "signingSecret is masked",
+    ],
+  ];
+
+  it("stores no response that holds a secret", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.idempotent ||
+          r.noStore ||
+          listed(MASKED, r) ||
+          successSecrets(op).length === 0
+      )
+    ).toEqual([]);
+  });
+
+  it("marks no-store only the routes whose response holds a secret", () => {
+    expect(
+      fails((r, op) => !r.noStore || successSecrets(op).length > 0)
+    ).toEqual([]);
+    expect(
+      routes
+        .filter((r) => listed(MASKED, r) && (r.noStore || !documented(r)))
+        .map((r) => `${r.method.toUpperCase()} ${r.path}`)
+    ).toEqual([]);
+  });
+
+  it(`documents ${NOT_STORED} on exactly the no-store routes`, () => {
+    expect(
+      fails(
+        (r, op) => r.noStore === (op.description ?? "").includes(NOT_STORED)
+      )
+    ).toEqual([]);
+  });
+
+  it("uses no retired idempotency codes", () => {
+    const text = JSON.stringify(spec);
+    expect(text).not.toContain("idempotency_key_conflict");
+    expect(text).not.toContain("idempotency_request_in_progress");
   });
 });

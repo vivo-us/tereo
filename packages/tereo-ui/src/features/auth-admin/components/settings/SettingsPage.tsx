@@ -1,6 +1,8 @@
 import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSettings";
 import type { TotpPolicy } from "@/features/auth-admin/api/settings/types";
 import useSettings from "@/features/auth-admin/api/settings/useSettings";
+import { EditFieldset } from "@/components/EditFieldset";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { PageHeader } from "@/components/PageHeader";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
@@ -32,7 +34,12 @@ const RECOVERY_CODE_OPTIONS = [
 ];
 
 export const SettingsPage = () => {
-  const { data: settings, isLoading, error } = useSettings();
+  const settingsQuery = useSettings();
+  const { error } = settingsQuery;
+  // The form edits the settings as read, until a save or a conflict.
+  const version = useEditVersion(settingsQuery);
+  const settings = version.data;
+  const isLoading = !settings && settingsQuery.isLoading;
   const updateMutation = useUpdateSettings();
   const { hasPermission } = useAuth();
   const canWrite = hasPermission("tereo.settings.write");
@@ -58,10 +65,16 @@ export const SettingsPage = () => {
   }, [totpPolicy, recoveryCodeCount, settings]);
 
   const handleSave = () => {
-    updateMutation.mutate({
-      totpPolicy,
-      totpRecoveryCodeCount: parseInt(recoveryCodeCount, 10),
-    });
+    updateMutation.mutate(
+      {
+        etag: version.etag,
+        data: {
+          totpPolicy,
+          totpRecoveryCodeCount: parseInt(recoveryCodeCount, 10),
+        },
+      },
+      { onSuccess: () => void version.reload(), onError: version.onError }
+    );
   };
 
   const handleReset = () => {
@@ -103,38 +116,42 @@ export const SettingsPage = () => {
           Individual roles can also require 2FA for their members.
         </p>
 
-        <Row>
-          <div className="t-settings-field">
-            <Select
-              label="2FA Policy"
-              value={totpPolicy}
-              onChange={(value) => value && setTotpPolicy(value as TotpPolicy)}
-              options={TOTP_POLICY_OPTIONS}
-              disabled={!canWrite}
-            />
-            <p className="v-help-text">
-              {totpPolicy === "disabled" &&
-                "Users cannot enable two-factor authentication."}
-              {totpPolicy === "optional" &&
-                "Users can choose to enable two-factor authentication."}
-              {totpPolicy === "required" &&
-                "All users must set up two-factor authentication during their next login."}
-            </p>
-          </div>
-          <div className="t-settings-field">
-            <Select
-              label="Recovery Code Count"
-              value={recoveryCodeCount}
-              onChange={(value) => value && setRecoveryCodeCount(value)}
-              options={RECOVERY_CODE_OPTIONS}
-              disabled={!canWrite}
-            />
-            <p className="v-help-text">
-              Number of one-time recovery codes generated when a user sets up
-              2FA. This applies to new setups and regenerations.
-            </p>
-          </div>
-        </Row>
+        <EditFieldset ready={version.ready}>
+          <Row>
+            <div className="t-settings-field">
+              <Select
+                label="2FA Policy"
+                value={totpPolicy}
+                onChange={(value) =>
+                  value && setTotpPolicy(value as TotpPolicy)
+                }
+                options={TOTP_POLICY_OPTIONS}
+                disabled={!canWrite}
+              />
+              <p className="v-help-text">
+                {totpPolicy === "disabled" &&
+                  "Users cannot enable two-factor authentication."}
+                {totpPolicy === "optional" &&
+                  "Users can choose to enable two-factor authentication."}
+                {totpPolicy === "required" &&
+                  "All users must set up two-factor authentication during their next login."}
+              </p>
+            </div>
+            <div className="t-settings-field">
+              <Select
+                label="Recovery Code Count"
+                value={recoveryCodeCount}
+                onChange={(value) => value && setRecoveryCodeCount(value)}
+                options={RECOVERY_CODE_OPTIONS}
+                disabled={!canWrite}
+              />
+              <p className="v-help-text">
+                Number of one-time recovery codes generated when a user sets up
+                2FA. This applies to new setups and regenerations.
+              </p>
+            </div>
+          </Row>
+        </EditFieldset>
 
         {updateMutation.isSuccess && (
           <Alert variant="success">Settings saved successfully</Alert>

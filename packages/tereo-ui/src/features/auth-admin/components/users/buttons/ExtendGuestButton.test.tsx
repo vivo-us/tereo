@@ -1,11 +1,11 @@
 import { CAP_MARGIN_SECONDS } from "@/features/auth-admin/api/guests/guestDurations";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { authMock, sentIfMatch, testEtagOf } from "@/testing/authMock";
 import type { User } from "@/features/auth-admin/api/users/types";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ExtendGuestButton from "./ExtendGuestButton";
-import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () =>
   (await import("@/testing/authMock")).mockAuthModule()
@@ -52,6 +52,7 @@ beforeEach(() => {
     if (url === "/v1/admin/guests/options") {
       return { data: { roles: [], defaultRoleIds: [], maxTtlSeconds } };
     }
+    if (url === "/v1/admin/guests/g1") return { data: guest };
     throw new Error(`unexpected GET ${url}`);
   });
   authMock.axios.patch.mockResolvedValue({ data: guest });
@@ -89,9 +90,12 @@ describe("ExtendGuestButton", () => {
     await user.click(screen.getByRole("button", { name: "Set expiry" }));
 
     await waitFor(() =>
-      expect(authMock.axios.patch).toHaveBeenCalledWith("/v1/admin/guests/g1", {
-        expiresAt: new Date(NOW + 7 * DAY * 1000).toISOString(),
-      })
+      expect(authMock.axios.patch).toHaveBeenCalledWith(
+        "/v1/admin/guests/g1",
+        { expiresAt: new Date(NOW + 7 * DAY * 1000).toISOString() },
+        // The guest's own ETag, read when the modal opened.
+        sentIfMatch(testEtagOf(guest))
+      )
     );
   });
 
@@ -104,11 +108,15 @@ describe("ExtendGuestButton", () => {
     await user.click(screen.getByRole("button", { name: "Set expiry" }));
 
     await waitFor(() =>
-      expect(authMock.axios.patch).toHaveBeenCalledWith("/v1/admin/guests/g1", {
-        expiresAt: new Date(
-          NOW + (30 * DAY - CAP_MARGIN_SECONDS) * 1000
-        ).toISOString(),
-      })
+      expect(authMock.axios.patch).toHaveBeenCalledWith(
+        "/v1/admin/guests/g1",
+        {
+          expiresAt: new Date(
+            NOW + (30 * DAY - CAP_MARGIN_SECONDS) * 1000
+          ).toISOString(),
+        },
+        sentIfMatch(testEtagOf(guest))
+      )
     );
   });
 });

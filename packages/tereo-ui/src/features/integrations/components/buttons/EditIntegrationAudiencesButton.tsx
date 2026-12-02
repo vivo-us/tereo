@@ -1,6 +1,10 @@
 import useSetIntegrationAudiences from "@/features/integrations/api/useSetIntegrationAudiences";
+import useIntegration from "@/features/integrations/api/useIntegration";
 import type { Integration } from "@/features/integrations/api/types";
 import { CORE_SERVICE_ID, useServices } from "@/features/services";
+import { EditFieldset } from "@/components/EditFieldset";
+import { useEditVersion } from "@/hooks/useEditVersion";
+import { isConflict } from "@/lib/etag";
 import { useState } from "react";
 import {
   Button,
@@ -21,9 +25,13 @@ const EditIntegrationAudiencesButton = ({
   const [selected, setSelected] = useState<string[] | null>(null);
   const { data: services, isLoading } = useServices();
   const { mutate, isPending } = useSetIntegrationAudiences();
+  // The audiences as read when the modal opened, until a conflict reloads
+  // them and drops the unsaved choice.
+  const version = useEditVersion(useIntegration(integration.id, show), show);
+  const edited = version.data ?? integration;
 
   const options = (services ?? []).filter((s) => s.id !== CORE_SERVICE_ID);
-  const values = selected ?? integration.audience;
+  const values = selected ?? edited.audience;
 
   const handleClose = () => {
     setShow(false);
@@ -51,11 +59,17 @@ const EditIntegrationAudiencesButton = ({
           <Button
             key="save"
             isLoading={isPending}
-            disabled={isPending || isLoading}
+            disabled={isPending || isLoading || !version.ready}
             onClick={() =>
               mutate(
-                { id: integration.id, slugs: values },
-                { onSuccess: handleClose }
+                { id: integration.id, etag: version.etag, slugs: values },
+                {
+                  onSuccess: handleClose,
+                  onError: (error) => {
+                    if (isConflict(error)) setSelected(null);
+                    version.onError(error);
+                  },
+                }
               )
             }
           >
@@ -73,15 +87,17 @@ const EditIntegrationAudiencesButton = ({
           ) : options.length === 0 ? (
             <EmptyState>No services to choose from</EmptyState>
           ) : (
-            <CheckboxGroup
-              name={`integration-audiences-${integration.id}`}
-              options={options.map((s) => ({
-                value: s.slug,
-                label: `${s.name} (${s.slug})`,
-              }))}
-              values={values}
-              onChange={setSelected}
-            />
+            <EditFieldset ready={version.ready}>
+              <CheckboxGroup
+                name={`integration-audiences-${integration.id}`}
+                options={options.map((s) => ({
+                  value: s.slug,
+                  label: `${s.name} (${s.slug})`,
+                }))}
+                values={values}
+                onChange={setSelected}
+              />
+            </EditFieldset>
           )}
         </Col>
       </Modal>

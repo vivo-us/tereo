@@ -1,3 +1,4 @@
+import { idempotentNoStore } from "../../../../middleware/idempotency.js";
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
 import * as controllers from "./controllers.js";
 import webhookRouter from "./webhook/index.js";
@@ -21,6 +22,7 @@ webhooksRouter.get(
 webhooksRouter.post(
   "/",
   requireWebhookPermission(PERMISSIONS.WEBHOOKS.WRITE),
+  idempotentNoStore,
   controllers.createWebhookEndpoint
 );
 

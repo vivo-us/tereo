@@ -120,6 +120,56 @@ the log. With `notify`, the content also sits in the app's own outbox table unti
 validates the rest (allowed senders, users, attachments) when the reaper relays the row; a 4xx
 other than 401, 403, 408, 409 or 429 dead-letters it.
 
+## Updating a resource
+
+Every update names the version it changes: core refuses one without `If-Match` (`428`) and one
+whose version is stale (`412 precondition_failed`), so two writers never overwrite each other
+unseen. `modify` takes care of it: it reads the resource, passes it to your function, and writes
+what the function returns under the version it read. When another writer got there first, it
+reads again and calls your function again on the new version, a few times before it throws the
+`412`. So the function may run more than once and must only compute the change, with no side
+effects; return `undefined` (or `null`) to leave the resource as it is.
+
+```ts
+import { createCoreClient, RequestError } from "@tereo-io/sdk";
+import { startFakeCore } from "@tereo-io/sdk/testing";
+
+const fake = await startFakeCore();
+const core = createCoreClient({ service: "product-service", ...fake.options });
+await core.start();
+
+const bucket = await core.files.modifyBucket("product-images", (current) =>
+  current.description === "Product photos"
+    ? undefined
+    : { description: "Product photos" }
+);
+console.assert(bucket.description === "Product photos");
+
+// By hand, for your own conflict handling: pass the `version` of what you read (a `get…`
+// or the last update's result: core's ETag) as `ifMatch`, and decide what a 412 means.
+try {
+  await core.files.updateBucket(
+    "product-images",
+    { policy: "public" },
+    { ifMatch: bucket.version }
+  );
+} catch (err) {
+  if (!(err instanceof RequestError && err.httpStatus === 412)) throw err;
+  // Changed since it was read: read it again and decide.
+}
+
+await core.stop();
+await fake.close();
+```
+
+The `modify` methods: `guests.modify`, and `files.modifyBucket`, `modifyObject`, `modifyShare`
+and `modifyBucketLifecyclePolicy` (updates only; create a policy with
+`upsertBucketLifecyclePolicy(bucket, input, { ifNoneMatch: "*" })`). `readModifyWrite({ get, update }, change)`
+does the same for any other `get…` and update pair, such as a group's from `@tereo-io/sdk/handler`.
+`modifyBucket` reads core, not the cached `getBucket`, whose `version` may be stale. A file
+object's own `etag` is its content's hash (what `uploadObject`'s `ifMatch` compares), not its
+`version`.
+
 ## `createCoreClient(options)`
 
 One per process — a second call throws until the first client is stopped.
@@ -177,6 +227,14 @@ retry never writes twice:
   `grantBucketPermission` and `restoreObjectVersion` — go through `CORE_ONCE_CLIENT`
   (`<CORE_CLIENT>:once`), which shares the token but fails at once on a 5xx or a dropped
   connection, since core may already have written. A 4xx, 429 included, is retried as usual.
+- Every `POST` carries an `Idempotency-Key`, one per call, reused by its retries, except two that
+  are safe to send again: `presignObjectUrl` (another URL for the same object) and
+  `issueGuestPasswordSetupLink` (a link replaces the guest's earlier one; with `notify`, a retry may
+  email twice, the later link the one that works). Core never stores a response that holds a
+  secret: when `inviteGuest`'s first attempt succeeded but its answer was lost, the retry gets
+  `409 idempotency_response_not_stored`, which the handler does not retry and the caller gets as a
+  `RequestError` with that `coreCode` (the guest exists: look it up). `createShare` and
+  `createArchive` go through `CORE_ONCE_CLIENT`, so a lost answer is not retried at all.
 
 When core answers 401 to the cached service token — revoked, or signed with a key core has since
 rotated — the SDK drops the token and retries the call once with a new one. A call whose body is a
@@ -204,7 +262,7 @@ up to a minute rather than at once. `start()` waits until Redis answers.
 
 Errors from core reach the caller as `RequestError`: `code` is the SDK's code for the call
 (`FS_0013`), `httpStatus` the status core answered with (undefined after a network failure) and
-`coreCode` core's `error` code (`not_found`, `idempotency_key_conflict`). `statusCode` stays 500, what
+`coreCode` core's `error` code (`not_found`, `idempotency_key_reused`). `statusCode` stays 500, what
 an app forwarding the error should answer. `getOriginalStatus(err)` and `getOriginalResponseData(err)`
 give the status and body. A 4xx (but 429) is logged at debug — often expected, as when `getUser`
 turns a 404 into `null` — and anything else at error. The auth middleware throws `UnauthorizedError` / `ForbiddenError` (both `HttpError`)
@@ -219,8 +277,8 @@ The request handler and its transport-level types are published separately as
 ## Testing
 
 `@tereo-io/sdk/testing` exports `startFakeCore()`: an in-process stand-in for core that answers what
-the client needs to start, token introspection (with the `permissions` you give it), file uploads and
-notifications, and `501` naming the path for anything else. `fake.options` (core's URL, credentials
+the client needs to start, token introspection (with the `permissions` you give it), file uploads,
+reading and updating buckets (with ETags) and notifications, and `501` naming the path for anything else. `fake.options` (core's URL, credentials
 and an in-memory Redis from `ioredis-mock`, an optional peer to install) spreads into
 `createCoreClient`; `fake.db` records the outbox's SQL; `fake.requests` lists what was called;
 `fake.close()` stops it all. Every example in this README runs against it.

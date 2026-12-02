@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import organizationRouter from "./organization/index.js";
 import { Router } from "express";
@@ -26,6 +27,7 @@ organizationsRouter.get(
 organizationsRouter.post(
   "/",
   requirePermission("tereo.organizations.write"),
+  idempotent,
   createOrganization
 );
 

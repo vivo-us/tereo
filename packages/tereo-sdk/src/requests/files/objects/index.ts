@@ -8,6 +8,12 @@ import {
   getOriginalStatus,
   InvalidRequestInputError,
 } from "../../../utils/errors.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withVersion,
+  type WithVersion,
+} from "../../../utils/etag.js";
 import type {
   BulkDeleteInput,
   BulkDeleteResponse,
@@ -205,7 +211,7 @@ export const deleteObject = async (
 export const getObject = async (
   bucket: string,
   id: string
-): Promise<FileServiceObject> => {
+): Promise<WithVersion<FileServiceObject>> => {
   const res = await tryHandleRequest<FileServiceObject>(
     {
       clientName: CORE_CLIENT,
@@ -216,7 +222,7 @@ export const getObject = async (
     "FS_0015",
     `Failed to fetch object ${bucket}:${id}`
   );
-  return res.data;
+  return withVersion(res);
 };
 
 /**
@@ -228,20 +234,22 @@ export const getObject = async (
 export const patchObject = async (
   bucket: string,
   id: string,
-  input: PatchObjectInput
-): Promise<FileServiceObject> => {
+  input: PatchObjectInput,
+  options: UpdateOptions
+): Promise<WithVersion<FileServiceObject>> => {
   const res = await tryHandleRequest<FileServiceObject>(
     {
       clientName: CORE_CLIENT,
       requestName: "core.files.patchObject",
       method: "PATCH",
       url: urlPath`/v1/files/buckets/${bucket}/objects/by-id/${id}`,
+      headers: ifMatchHeaders(options),
       data: input,
     },
     "FS_0016",
     `Failed to patch object ${bucket}:${id}`
   );
-  return res.data;
+  return withVersion(res);
 };
 
 /**

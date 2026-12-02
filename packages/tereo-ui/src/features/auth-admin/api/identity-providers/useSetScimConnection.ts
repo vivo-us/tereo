@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type IF_ABSENT, ifMatch, isConflict } from "@/lib/etag";
 import type { ScimGroupsTarget } from "./types";
 import { identityErrorMessage } from "./errors";
 import { toast } from "react-toastify";
@@ -11,13 +12,22 @@ const useSetScimConnection = () => {
   return useMutation({
     mutationFn: async (data: {
       providerId: string;
+      /**
+       * The ETag of the connection as shown, or `IF_ABSENT` when the
+       * provider has none (sent as `If-None-Match: *`).
+       */
+      etag: string | typeof IF_ABSENT | undefined;
       isActive?: boolean;
       groupsTarget?: ScimGroupsTarget;
     }) => {
-      await axios.put(`/v1/admin/identity-providers/${data.providerId}/scim`, {
-        ...(data.isActive === undefined ? {} : { isActive: data.isActive }),
-        ...(data.groupsTarget ? { groupsTarget: data.groupsTarget } : {}),
-      });
+      await axios.put(
+        `/v1/admin/identity-providers/${data.providerId}/scim`,
+        {
+          ...(data.isActive === undefined ? {} : { isActive: data.isActive }),
+          ...(data.groupsTarget ? { groupsTarget: data.groupsTarget } : {}),
+        },
+        ifMatch(data.etag)
+      );
     },
     onSuccess: async (_, variables) => {
       await queryClient.invalidateQueries({
@@ -32,6 +42,7 @@ const useSetScimConnection = () => {
       );
     },
     onError: (error) => {
+      if (isConflict(error)) return;
       toast.error(identityErrorMessage(error, "Failed to change SCIM"));
     },
   });

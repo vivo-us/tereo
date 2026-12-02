@@ -6,6 +6,10 @@
     description: |
       Whether first-boot setup is complete. Public: the UI calls it to decide
       whether to show the setup screen.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getSetupStatus
     security: []
     responses:
@@ -49,6 +53,10 @@
       default organization and its renaming; `tereo.auth.user.created`,
       `tereo.auth.user.roles-changed` and `tereo.auth.organization.member-added` webhook
       events are emitted.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: completeSetup
     security: []
     requestBody:

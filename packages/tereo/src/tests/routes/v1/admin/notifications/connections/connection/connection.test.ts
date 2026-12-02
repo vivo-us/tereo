@@ -169,9 +169,10 @@ describe("/v1/admin/notifications/connections/:id", () => {
           });
         });
 
+        // Under the lock the PATCH sees the connection changed since its
+        // If-Match was read.
         const res = await patch!;
-        expect(res.status).toBe(400);
-        expect(res.body.error).toBe("secrets_required");
+        expect(res.status).toBe(412);
       }
     );
 

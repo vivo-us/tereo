@@ -236,9 +236,9 @@ through the NULLs too (last ascending, first descending): the list's schema name
 - **Storage**: Postgres `IdempotencyRecord` (24h TTL) is the source of truth for replay; Redis `SET NX` (60s TTL) is a concurrency guard only. Lookups filter `expiresAt > now()` so swept/expired rows don't block legitimate reuse. The record is written in the write's own transaction (the handler calls the `persist` it is given), so a request either commits its object and its record together or neither: a retry after any failure runs again rather than writing a second version.
 - **Scope**: `userId + bucketId + endpoint + key` — different users never share a replay cache even if they pick the same key.
 - **Request hash**: PUT = `sha256(bucketId|objectKey|blobHash|canonical(metadata)|canonical(sortedTags))`. Multipart complete = `sha256(uploadId|canonical(sortedParts))`. `canonical()` sorts object keys recursively so differently-ordered metadata hashes identically.
-- **Replay** (same key + same hash) → returns cached response + `Idempotency-Replay: true`.
-- **Conflict** (same key + different hash) → `422 idempotency_key_conflict`.
-- **Mid-flight** (same key, concurrent) → `409 idempotency_request_in_progress`.
+- **Replay** (same key + same hash) → returns cached response + `Idempotent-Replayed: true`.
+- **Conflict** (same key + different hash) → `409 idempotency_key_reused`.
+- **Mid-flight** (same key, concurrent) → `409 idempotency_key_in_progress`.
 
 The `withIdempotency()` helper in `src/utils/uploadIdempotency.ts` wraps the upload and multipart-complete handlers. Failures don't cache — the Redis claim is released so retries can start fresh. The claim (60s TTL) is renewed every 5s while its request runs, so it lapses only when the process holding it is gone, not when a request is slow; claims are released only by their holder. While Redis is unreachable a claim is refused with `503 temporarily_unavailable` at once (after 2 seconds on a connection that stopped answering) rather than left waiting, and the handler does not run. Expired records are purged hourly by the `idempotency-sweep` BullMQ worker.
 

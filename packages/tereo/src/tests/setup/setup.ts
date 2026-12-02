@@ -1,9 +1,12 @@
+import { installIfMatchDefault } from "../support/ifMatch.js";
 import { initializeRedis } from "../../utils/redis.js";
 import { resetRateLimits } from "../support/redis.js";
 import { prisma } from "../../utils/db/prisma.js";
 import { beforeAll, beforeEach } from "vitest";
 import { loadKeys } from "../../utils/keys.js";
 import env from "../../env.js";
+
+installIfMatchDefault();
 
 beforeAll(async () => {
   await initializeRedis(env);

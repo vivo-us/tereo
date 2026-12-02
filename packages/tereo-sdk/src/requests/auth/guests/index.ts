@@ -1,6 +1,12 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
+import {
+  ifMatchHeaders,
+  type UpdateOptions,
+  withVersion,
+  type WithVersion,
+} from "../../../utils/etag.js";
 import type {
   Guest,
   GuestOptions,
@@ -30,7 +36,7 @@ export const inviteGuest = async (
   return res.data;
 };
 
-export const getGuest = async (userId: string): Promise<Guest> => {
+export const getGuest = async (userId: string): Promise<WithVersion<Guest>> => {
   const res = await tryHandleRequest<Guest>(
     {
       clientName: CORE_CLIENT,
@@ -41,25 +47,27 @@ export const getGuest = async (userId: string): Promise<Guest> => {
     "AS_0102",
     `Failed to fetch guest ${userId}`
   );
-  return res.data;
+  return withVersion(res);
 };
 
 export const extendGuest = async (
   userId: string,
-  body: { expiresAt: string; name?: string }
-): Promise<Guest> => {
+  body: { expiresAt: string; name?: string },
+  options: UpdateOptions
+): Promise<WithVersion<Guest>> => {
   const res = await tryHandleRequest<Guest>(
     {
       clientName: CORE_CLIENT,
       requestName: "core.guests.extend",
       method: "PATCH",
       url: urlPath`/v1/admin/guests/${userId}`,
+      headers: ifMatchHeaders(options),
       data: body,
     },
     "AS_0103",
     `Failed to extend guest ${userId}`
   );
-  return res.data;
+  return withVersion(res);
 };
 
 export const issueGuestPasswordSetupLink = async (
@@ -75,7 +83,10 @@ export const issueGuestPasswordSetupLink = async (
       data: body,
     },
     "AS_0104",
-    `Failed to issue a password setup link for guest ${userId}`
+    `Failed to issue a password setup link for guest ${userId}`,
+    // A link replaces the guest's earlier one: a retry issues the one that
+    // works (with `notify`, the guest may get two emails, the later valid).
+    { repeatable: true }
   );
   return res.data;
 };

@@ -1,4 +1,6 @@
 import { guardArchivedOrganization, requireOrgMember } from "./middleware.js";
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import membersRouter from "./members/index.js";
 import { Router } from "express";
@@ -21,17 +23,19 @@ router.use("/members", membersRouter);
 router.post(
   "/archive",
   requirePermission("tereo.organizations.archive"),
+  idempotent,
   archiveOrganization
 );
 router.post(
   "/restore",
   requirePermission("tereo.organizations.archive"),
+  idempotent,
   restoreOrganization
 );
 
 // Route-specific tiers checked in controllers via requireOrgRole (the
 // router guard above only enforces the member-tier floor)
-router.get("/", getOrganization);
-router.patch("/", updateOrganization);
+router.get("/", withEtag, getOrganization);
+router.patch("/", ifMatch(getOrganization), updateOrganization);
 
 export default router;

@@ -37,6 +37,11 @@ describe("SCIM groups target races", () => {
           displayName: `R ${randomBytes(4).toString("hex")}`,
         }),
       ]);
+      // A group pushed first changes the connection under the PUT's If-Match.
+      if (put.status === 412) {
+        expect(post.status).toBe(201);
+        continue;
+      }
       expect(put.status).toBe(200);
       expect([201, 403]).toContain(post.status);
       const linked = await prisma.scimGroup.count({

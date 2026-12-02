@@ -1,8 +1,11 @@
 import useUpdateIntegration from "@/features/integrations/api/useUpdateIntegration";
+import useIntegration from "@/features/integrations/api/useIntegration";
 import type { Integration } from "@/features/integrations/api/types";
 import { Button, Form, Input, Modal } from "@kosmeo-ui/react";
+import { EditFieldset } from "@/components/EditFieldset";
+import { useEditVersion } from "@/hooks/useEditVersion";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { useState } from "react";
 
 const FORM_ID = "rename-integration-form";
 
@@ -15,6 +18,12 @@ const RenameIntegrationButton = ({
   const [show, setShow] = useState(false);
   const [name, setName] = useState(integration.name);
   const updateMutation = useUpdateIntegration();
+  // The name as read when the modal opened, until a conflict reloads it.
+  const version = useEditVersion(useIntegration(integration.id, show), show);
+  const edited = version.data;
+  useEffect(() => {
+    if (edited) setName(edited.name);
+  }, [edited]);
 
   const open = () => {
     setName(integration.name);
@@ -24,17 +33,19 @@ const RenameIntegrationButton = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (trimmed === integration.name) {
+    if (!edited) return;
+    if (trimmed === edited.name) {
       setShow(false);
       return;
     }
     updateMutation.mutate(
-      { id: integration.id, data: { name: trimmed } },
+      { id: integration.id, etag: version.etag, data: { name: trimmed } },
       {
         onSuccess: () => {
           toast.success("Integration renamed");
           setShow(false);
         },
+        onError: version.onError,
       }
     );
   };
@@ -62,20 +73,23 @@ const RenameIntegrationButton = ({
             type="submit"
             form={FORM_ID}
             isLoading={updateMutation.isPending}
+            disabled={!version.ready}
           >
             Save
           </Button>,
         ]}
       >
         <Form id={FORM_ID} onSubmit={handleSubmit}>
-          <Input
-            label="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            helperText="The slug stays as it is."
-            required
-            autoFocus
-          />
+          <EditFieldset ready={version.ready}>
+            <Input
+              label="Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              helperText="The slug stays as it is."
+              required
+              autoFocus
+            />
+          </EditFieldset>
         </Form>
       </Modal>
     </>

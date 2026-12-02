@@ -1,6 +1,7 @@
 import type { NotificationConnection } from "../../../../../../../prisma/generated/client/index.js";
 import { getAdapter } from "../../../../../../utils/notifications/channels/index.js";
 import { computeChanges, logAuditTx } from "../../../../../../utils/outbox.js";
+import { assertIfMatch } from "../../../../../../middleware/etag.js";
 import type { Prisma } from "../../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import { logger } from "../../../../../../utils/logger.js";
@@ -78,7 +79,9 @@ export const updateConnection = async (req: Request, res: Response) => {
   const updated = await db.$transaction(async (tx) => {
     // Compared under the row's lock: a concurrent update that stored secrets
     // or moved the server cannot slip between the check and the write.
-    const before = await db.notificationConnections.getForUpdate(id, tx);
+    const before = await assertIfMatch(req, tx, () =>
+      db.notificationConnections.getForUpdate(id, tx)
+    );
     if (settings !== undefined) {
       // Otherwise POST /test would send the stored password to the new server.
       const stored = before.settings as Record<string, unknown>;

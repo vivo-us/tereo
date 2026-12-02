@@ -4,8 +4,19 @@ import env from "../../env.js";
 
 export type RouteMethod = "get" | "post" | "put" | "patch" | "delete" | "head";
 
-/** A route core mounts, with Express-style params (`/v1/admin/users/:id`). */
-export type RouteEntry = { method: RouteMethod; path: string };
+/**
+ * A route core mounts, with Express-style params (`/v1/admin/users/:id`): the
+ * permission its `requirePermission` names (null without one), whether it runs
+ * the `idempotent` middleware, and its handlers' names in order.
+ */
+export type RouteEntry = {
+  method: RouteMethod;
+  path: string;
+  permission: string | null;
+  idempotent: boolean;
+  noStore: boolean;
+  handlers: string[];
+};
 
 const METHODS: readonly string[] = [
   "get",
@@ -17,7 +28,13 @@ const METHODS: readonly string[] = [
 ];
 
 interface RouterLike {
-  stack: Array<{ route?: { path: unknown; methods: Record<string, boolean> } }>;
+  stack: Array<{
+    route?: {
+      path: unknown;
+      methods: Record<string, boolean>;
+      stack: Array<{ handle: unknown }>;
+    };
+  }>;
   use: (...args: unknown[]) => unknown;
 }
 
@@ -69,6 +86,9 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
     return original.apply(this, args);
   };
 
+  const { idempotent, idempotentNoStore } =
+    await import("../../middleware/idempotency.js");
+
   let root: unknown;
   try {
     ({ default: root } = await import("../../routes/index.js"));
@@ -92,9 +112,20 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
         if (!METHODS.includes(method)) {
           throw new Error(`Unsupported method ${method} on ${route.path}`);
         }
+        const handles = route.stack.map((layer) => layer.handle);
+        const permission = handles
+          .map((h) => (h as { permission?: unknown }).permission)
+          .find((p): p is string => typeof p === "string");
         routes.push({
           method: method as RouteMethod,
           path: join(prefix, route.path),
+          permission: permission ?? null,
+          idempotent:
+            handles.includes(idempotent) || handles.includes(idempotentNoStore),
+          noStore: handles.includes(idempotentNoStore),
+          handlers: handles.map((h) =>
+            typeof h === "function" ? h.name : String(h)
+          ),
         });
       }
     }

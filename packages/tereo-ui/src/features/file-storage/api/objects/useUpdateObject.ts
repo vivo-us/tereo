@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { FileServiceObject } from "./types";
+import { ifMatch, isConflict } from "@/lib/etag";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
@@ -23,6 +24,8 @@ export interface UpdateObjectInput {
 interface UseUpdateObjectParams {
   /** Stable UUID — survives renames. */
   id: string;
+  /** The ETag of the object the change was made to. */
+  etag: string | undefined;
   /** Used for cache invalidation; pre-rename key. */
   previousKey: string;
   data: UpdateObjectInput;
@@ -35,11 +38,13 @@ const useUpdateObject = (bucketName: string) => {
   return useMutation({
     mutationFn: async ({
       id,
+      etag,
       data,
     }: UseUpdateObjectParams): Promise<FileServiceObject> => {
       const res = await axios.patch<FileServiceObject>(
         `/buckets/${bucketName}/objects/by-id/${id}`,
-        data
+        data,
+        ifMatch(etag)
       );
       return res.data;
     },
@@ -59,9 +64,13 @@ const useUpdateObject = (bucketName: string) => {
       queryClient.invalidateQueries({
         queryKey: ["object-versions", bucketName, variables.id],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["object", bucketName, variables.id],
+      });
       toast.success("Object updated");
     },
     onError: (error: AxiosError<{ error_description?: string }>) => {
+      if (isConflict(error)) return;
       toast.error(
         error.response?.data?.error_description || "Failed to update object"
       );

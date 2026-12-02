@@ -17,6 +17,13 @@ AuditUnauthorizedResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 AuditForbiddenResponse:
   description: |
@@ -45,11 +52,21 @@ AuditForbiddenResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 AuditConflictResponse:
   description: |
-    Conflict. `idempotency_request_in_progress` - a request with the same
+    Conflict. `idempotency_key_in_progress`: a request with the same
     `idempotencyKey` and body is still being processed; retry shortly.
+    `idempotency_key_reused`: the `idempotencyKey` was already used on this
+    endpoint, by this caller, with a different request body. Use a new key, or
+    retry with the original body.
   headers:
     X-RateLimit-Limit:
       $ref: "../headers.yaml#/X-RateLimit-Limit"
@@ -66,17 +83,21 @@ AuditConflictResponse:
             description: Conflict error code
             type: string
             enum:
-              - idempotency_request_in_progress
+              - idempotency_key_in_progress
+              - idempotency_key_reused
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 AuditWriteUnprocessableResponse:
   description: |
-    `idempotency_key_conflict`: the `idempotencyKey` was already used on this endpoint, by this
-    caller, with a different request body (whether that request finished or is still in
-    progress). Use a new key, or retry with the original body.
-
     `source_mismatch`: an app service's client sent an entry whose `source` is not its own
     slug, which the message names. `source_reserved`: another caller sent an entry whose
     `source` is core's (`tereo`, `core`) or an app service's slug, which the message names.
@@ -96,7 +117,6 @@ AuditWriteUnprocessableResponse:
           error:
             type: string
             enum:
-              - idempotency_key_conflict
               - source_mismatch
               - source_reserved
           error_description:
@@ -104,6 +124,13 @@ AuditWriteUnprocessableResponse:
             examples:
               - This idempotency key was already used with a different request body
               - Service billing may only write entries with source "billing"
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 AuditBadRequestResponse:
   description: |
@@ -130,3 +157,10 @@ AuditBadRequestResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id

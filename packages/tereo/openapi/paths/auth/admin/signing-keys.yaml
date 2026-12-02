@@ -8,9 +8,14 @@
       retired key still within its retention (`JWT_ACCESS_TOKEN_TTL` plus the
       one-hour `id_token_hint` grace) — the keys `/.well-known/jwks.json`
       publishes. Newest first. No key material.
+
+      **Required permissions:**
+
+      - `tereo.settings.read`
     operationId: listAdminSigningKeys
     security:
-      - BearerAuth: [tereo.settings.read]
+      - BearerAuth:
+          - tereo.settings.read
     responses:
       "200":
         description: Signing keys
@@ -60,9 +65,14 @@
       An audit log entry is created for this action (entity type
       `SigningKey`, the new `kid`).
       A `tereo.signing-key.rotated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.settings.write`
     operationId: rotateAdminSigningKey
     security:
-      - BearerAuth: [tereo.settings.write]
+      - BearerAuth:
+          - tereo.settings.write
     requestBody:
       required: false
       content:
@@ -88,6 +98,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 
 tereo.signing-key.rotated:
   post:
