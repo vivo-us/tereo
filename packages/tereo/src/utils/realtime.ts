@@ -27,7 +27,9 @@ interface SocketMessages {
 
 const row = (steps: SocketCause[]) => ({
   destination: "socket",
-  payload: { steps } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
+  payload: {
+    steps,
+  } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
 });
 
 /** Queues websocket messages in the caller's transaction, sent in order. */

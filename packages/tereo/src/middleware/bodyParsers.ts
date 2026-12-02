@@ -19,9 +19,7 @@ export const smallBodyParsers = [
  * entry (`before` and `after`, 64kb each) takes 256kb; the batch routes
  * (audit entries, webhook events, notifications) 10mb.
  */
-export const apiBodyParsers = (
-  limit: "100kb" | "256kb" | "10mb" = "100kb"
-) => [
+export const apiBodyParsers = (limit: "100kb" | "256kb" | "10mb" = "100kb") => [
   express.json({ limit }),
   express.urlencoded({ extended: true, limit }),
 ];

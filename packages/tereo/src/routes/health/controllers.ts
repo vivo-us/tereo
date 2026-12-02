@@ -1,10 +1,10 @@
+import type { Request, Response } from "express";
+import env from "../../env.js";
 import {
   liveness,
   probeDependenciesCached,
   readiness,
 } from "../../utils/health.js";
-import type { Request, Response } from "express";
-import env from "../../env.js";
 
 // Public, so it names no version; an admin finds core's on its service row.
 export const getHealth = async (_req: Request, res: Response) => {

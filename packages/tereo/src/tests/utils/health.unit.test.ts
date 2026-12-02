@@ -64,9 +64,8 @@ describe("readiness", () => {
   ])(
     "started %s, draining %s: reports %s",
     async (started, draining, status) => {
-      const { readiness, setDraining, setStarted } = await import(
-        "../../utils/health.js"
-      );
+      const { readiness, setDraining, setStarted } =
+        await import("../../utils/health.js");
       setStarted(started);
       setDraining(draining);
 

@@ -1,8 +1,8 @@
 // @module-tag int
 // @module-tag platform
+import { setStarted, startWorkerHealthServer } from "../../utils/health.js";
 import { TrackedWorker, workerStatus } from "../../jobs/workerRegistry.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { setStarted, startWorkerHealthServer } from "../../utils/health.js";
 import { getRedisClient } from "../../utils/redis.js";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
