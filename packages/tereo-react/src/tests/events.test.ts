@@ -331,23 +331,41 @@ describe("startTereoEvents", () => {
     expect(t.socket().connects).toBe(1);
   });
 
-  it("reports a reconnect, not the first connect", async () => {
+  const reconnects = (t: ReturnType<typeof setup>) =>
+    t.deps.onEvent.mock.calls.filter(
+      ([e]) => (e as TereoEvent).type === "reconnected"
+    );
+
+  it("reports a reconnect after a network drop, not the first connect", async () => {
     const t = setup();
     await flush();
-    const reconnects = () =>
-      t.deps.onEvent.mock.calls.filter(
-        ([e]) => (e as TereoEvent).type === "reconnected"
-      ).length;
     t.socket().emit("connect");
-    expect(reconnects()).toBe(0);
+    expect(reconnects(t)).toHaveLength(0);
     t.socket().emit("disconnect", "transport close");
     t.socket().emit("connect");
-    expect(reconnects()).toBe(1);
+    expect(reconnects(t)).toHaveLength(1);
+    expect(reconnects(t)[0][0]).toMatchObject({
+      type: "reconnected",
+      payload: { timestamp: expect.any(Number) },
+    });
+    t.socket().emit("disconnect", "ping timeout");
     t.socket().emit("connect");
-    expect(reconnects()).toBe(2);
+    expect(reconnects(t)).toHaveLength(2);
   });
 
-  it("reports one reconnect after a refused handshake and refresh", async () => {
+  it("reports one reconnect for a drop that takes several attempts", async () => {
+    const t = setup();
+    await flush();
+    t.socket().emit("connect");
+    t.socket().emit("disconnect", "transport error");
+    t.socket().active = true;
+    t.socket().emit("connect_error", new Error("xhr poll error"));
+    t.socket().emit("connect_error", new Error("xhr poll error"));
+    t.socket().emit("connect");
+    expect(reconnects(t)).toHaveLength(1);
+  });
+
+  it("reports no reconnect when core closes the socket for an expired token", async () => {
     const t = setup();
     await flush();
     t.socket().emit("connect");
@@ -357,13 +375,6 @@ describe("startTereoEvents", () => {
     t.socket().emit("connect_error", new Error("jwt expired"));
     await flush();
     t.socket().emit("connect");
-    const reconnects = t.deps.onEvent.mock.calls.filter(
-      ([e]) => (e as TereoEvent).type === "reconnected"
-    );
-    expect(reconnects).toHaveLength(1);
-    expect(reconnects[0][0]).toMatchObject({
-      type: "reconnected",
-      payload: { timestamp: expect.any(Number) },
-    });
+    expect(reconnects(t)).toHaveLength(0);
   });
 });
