@@ -2,7 +2,7 @@
   "name": "tereo",
   "version": "0.1.0",
   "description": "Reusable application core — OAuth2/OIDC auth, virtual file storage, webhook delivery, and centralized audit logging — deployed once per app",
-  "author": "Aaron Leman",
+  "author": "VIVO",
   "license": "Apache-2.0",
   "private": true,
   "workspaces": [
