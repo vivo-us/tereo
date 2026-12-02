@@ -4,7 +4,7 @@ import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
-  type UpdateOptions,
+  type UpsertOptions,
   withEtag,
   type WithEtag,
 } from "../../../utils/etag.js";
@@ -30,7 +30,7 @@ export const getBucketLifecyclePolicy = async (
 export const upsertBucketLifecyclePolicy = async (
   bucket: string,
   input: UpsertLifecyclePolicyInput,
-  options: UpdateOptions
+  options: UpsertOptions
 ): Promise<LifecyclePolicy> => {
   const res = await tryHandleRequest<LifecyclePolicy>(
     {

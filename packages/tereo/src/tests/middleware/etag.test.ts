@@ -1,10 +1,13 @@
 // @module-tag int
 // @module-tag platform
 
+import { ensurePermission, TEST_SERVICE } from "../support/testService.js";
 import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
-import { getTestPrincipalToken } from "../support/principals.js";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { BASE_URL } from "../support/auth/constants.js";
+import { prisma } from "../../utils/db/prisma.js";
+import { postGroup } from "../support/groups.js";
 import { withIfMatch } from "../support/etag.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -13,6 +16,15 @@ import {
   PUBLIC,
   type Allowlist,
 } from "../support/routeAllowlists.js";
+import {
+  cleanup as integrationsCleanup,
+  createIntegration,
+  customRole,
+} from "../support/integrations.js";
+import {
+  ensureTestUser,
+  getTestPrincipalToken,
+} from "../support/principals.js";
 
 let routes: RouteEntry[];
 
@@ -200,5 +212,156 @@ describe("If-Match on a role", () => {
     expect(res.headers.get("etag")).toBe(
       (await withIfMatch(path, token))["If-Match"]
     );
+  });
+});
+
+describe("A parent's ETag covers the child sets its sub-routes change", () => {
+  let token: string;
+  const roleIds: string[] = [];
+
+  beforeAll(async () => {
+    token = await getTestPrincipalToken({ permissions: ["admin"] });
+  });
+
+  afterAll(async () => {
+    await integrationsCleanup();
+  });
+
+  const send = async (
+    method: string,
+    path: string,
+    ifMatch: Record<string, string>,
+    body: unknown
+  ) =>
+    (
+      await fetch(`${BASE_URL}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          ...ifMatch,
+        },
+        body: JSON.stringify(body),
+      })
+    ).status;
+
+  /**
+   * Changes the child set through `child` with the parent's ETag, then sends
+   * `again` with that same, now stale, ETag.
+   */
+  const expectStaleAfter = async (
+    parent: string,
+    child: [string, string, unknown],
+    again: [string, string, unknown]
+  ) => {
+    const before = await withIfMatch(parent, token);
+    expect(await send(child[0], child[1], before, child[2])).toBe(200);
+    expect(await send(again[0], again[1], before, again[2])).toBe(412);
+  };
+
+  const newUser = () => ensureTestUser(randomUUID());
+
+  it("a user's roles", async () => {
+    const id = await newUser();
+    const role = await customRole([], roleIds);
+    await expectStaleAfter(
+      `/v1/admin/users/${id}`,
+      ["PUT", `/v1/admin/users/${id}/roles`, { roleIds: [role] }],
+      ["PUT", `/v1/admin/users/${id}/roles`, { roleIds: [] }]
+    );
+  });
+
+  it("a user's reporting line", async () => {
+    const [id, manager] = [await newUser(), await newUser()];
+    await expectStaleAfter(
+      `/v1/admin/users/${id}`,
+      ["PUT", `/v1/admin/users/${id}/reports-to`, { userId: manager }],
+      ["PATCH", `/v1/admin/users/${id}`, { name: "Renamed" }]
+    );
+  });
+
+  it("a group's roles", async () => {
+    const group = await postGroup(token);
+    const role = await customRole([], roleIds);
+    await expectStaleAfter(
+      `/v1/admin/groups/${group.id}`,
+      ["PUT", `/v1/admin/groups/${group.id}/roles`, { roleIds: [role] }],
+      ["PUT", `/v1/admin/groups/${group.id}/roles`, { roleIds: [] }]
+    );
+  });
+
+  it("a role's permissions", async () => {
+    const role = await customRole([], roleIds);
+    const permission = await ensurePermission(
+      `${TEST_SERVICE.namespace}.etag-child.read`
+    );
+    await expectStaleAfter(
+      `/v1/admin/roles/${role}`,
+      [
+        "PUT",
+        `/v1/admin/roles/${role}/permissions`,
+        { permissionIds: [permission.id] },
+      ],
+      ["PUT", `/v1/admin/roles/${role}/permissions`, { permissionIds: [] }]
+    );
+  });
+
+  it("an integration's roles and audiences", async () => {
+    const role = await customRole([], roleIds);
+    const integration = await createIntegration(token);
+    const path = `/v1/admin/integrations/${integration.id}`;
+    await expectStaleAfter(
+      path,
+      ["PUT", `${path}/roles`, { roleIds: [role] }],
+      ["PUT", `${path}/roles`, { roleIds: [] }]
+    );
+    await expectStaleAfter(
+      path,
+      ["PUT", `${path}/audiences`, { slugs: [TEST_SERVICE.slug] }],
+      ["PUT", `${path}/audiences`, { slugs: [] }]
+    );
+  });
+});
+
+describe("If-None-Match: * on a PUT that creates", () => {
+  const put = (url: string, token: string, headers: Record<string, string>) =>
+    fetch(url, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...headers,
+      },
+      body: JSON.stringify({ isActive: true }),
+    });
+
+  it("creates only while nothing exists, and an ETag of a deleted one doesn't recreate it", async () => {
+    const token = await getTestPrincipalToken({ permissions: ["admin"] });
+    const provider = await prisma.identityProvider.create({
+      data: {
+        slug: `etag-${randomUUID().slice(0, 8)}`,
+        displayName: "ETag IdP",
+        kind: "oidc",
+        issuer: "https://idp.test",
+        clientId: "c",
+        clientSecret: "s",
+        createdBy: SYSTEM_USER_ID,
+      },
+    });
+    const url = `${BASE_URL}/v1/admin/identity-providers/${provider.id}/scim`;
+
+    expect((await put(url, token, { "If-Match": "omit" })).status).toBe(428);
+    const created = await put(url, token, { "If-None-Match": "*" });
+    expect(created.status).toBe(201);
+    const etag = created.headers.get("etag")!;
+    expect((await put(url, token, { "If-None-Match": "*" })).status).toBe(412);
+
+    const removed = await fetch(url, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    expect(removed.status).toBe(204);
+    expect((await put(url, token, { "If-Match": etag })).status).toBe(412);
+    expect((await put(url, token, { "If-None-Match": "*" })).status).toBe(201);
   });
 });

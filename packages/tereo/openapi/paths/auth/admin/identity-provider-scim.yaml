@@ -73,7 +73,8 @@
           - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
-      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
+      - $ref: ../../../components/parameters.yaml#/IfMatchOrCreateHeader
+      - $ref: ../../../components/parameters.yaml#/IfNoneMatchCreateHeader
     requestBody:
       required: true
       content:

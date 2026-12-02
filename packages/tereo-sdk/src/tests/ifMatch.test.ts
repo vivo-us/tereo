@@ -1,6 +1,7 @@
 import { getGroup, updateGroup } from "../requests/auth/groups/index.js";
 import { withIdempotencyKey } from "../utils/tryHandleRequest.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ifMatchHeaders } from "../utils/etag.js";
 import { CORE_CLIENT } from "../handler.js";
 
 const { tryHandleRequest } = vi.hoisted(() => ({ tryHandleRequest: vi.fn() }));
@@ -19,6 +20,12 @@ describe("If-Match on updates", () => {
     await updateGroup("g", { name: "n" }, { ifMatch: '"t"' });
     expect(tryHandleRequest.mock.calls[0][0].headers).toEqual({
       "If-Match": '"t"',
+    });
+  });
+
+  it("creates with If-None-Match: * on a PUT that creates", () => {
+    expect(ifMatchHeaders({ ifNoneMatch: "*" })).toEqual({
+      "If-None-Match": "*",
     });
   });
 

@@ -17,7 +17,7 @@ router.get("/", withEtagOf(scimConnectionVersion), getScimConnection);
 router.put(
   "/",
   requirePermission("tereo.identity-providers.write"),
-  ifMatch(getScimConnection, scimConnectionVersion),
+  ifMatch(getScimConnection, scimConnectionVersion, { creates: true }),
   putScimConnection
 );
 router.delete(

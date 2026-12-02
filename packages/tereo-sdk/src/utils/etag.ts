@@ -12,9 +12,18 @@ export interface UpdateOptions {
   ifMatch: string;
 }
 
-export const ifMatchHeaders = (options: UpdateOptions) => ({
-  "If-Match": options.ifMatch,
-});
+/**
+ * A `PUT` that creates: `ifNoneMatch: "*"` creates only while nothing exists
+ * (`412` once something does); `ifMatch` updates the version read.
+ */
+export type UpsertOptions = UpdateOptions | { ifNoneMatch: "*" };
+
+export const ifMatchHeaders = (
+  options: UpsertOptions
+): Record<string, string> =>
+  "ifNoneMatch" in options
+    ? { "If-None-Match": options.ifNoneMatch }
+    : { "If-Match": options.ifMatch };
 
 export const withEtag = <T>(res: AxiosResponse<T>): WithEtag<T> => ({
   ...res.data,

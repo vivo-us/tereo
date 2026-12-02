@@ -19,7 +19,7 @@ lifecycleRouter.get(
 lifecycleRouter.put(
   "/",
   requirePermission(PERMISSIONS.buckets.write),
-  ifMatch(getLifecyclePolicy),
+  ifMatch(getLifecyclePolicy, undefined, { creates: true }),
   upsertLifecyclePolicy
 );
 lifecycleRouter.delete(

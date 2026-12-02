@@ -10438,7 +10438,8 @@ paths:
             - identity-providers.write
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
-        - $ref: '#/components/parameters/IfMatchHeader'
+        - $ref: '#/components/parameters/IfMatchOrCreateHeader'
+        - $ref: '#/components/parameters/IfNoneMatchCreateHeader'
       requestBody:
         required: true
         content:
@@ -13183,7 +13184,8 @@ paths:
             - file-service.buckets.write
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
-        - $ref: '#/components/parameters/IfMatchHeader'
+        - $ref: '#/components/parameters/IfMatchOrCreateHeader'
+        - $ref: '#/components/parameters/IfNoneMatchCreateHeader'
       requestBody:
         required: true
         content:
@@ -25316,9 +25318,9 @@ components:
       required: true
       description: |
         The resource's current `ETag`, from its `GET` or the last update's
-        response, or `*` for whatever version is current. Missing is
-        `428 precondition_required`; an ETag that is no longer current (someone
-        else changed the resource) is `412 precondition_failed`.
+        response. Missing, or `*`, is `428 precondition_required`; an ETag that is
+        no longer current (someone else changed the resource) is
+        `412 precondition_failed`.
       schema:
         type: string
     RevokeSharesParam:
@@ -25336,6 +25338,29 @@ components:
           - 'true'
           - 'false'
         default: 'false'
+    IfMatchOrCreateHeader:
+      name: If-Match
+      in: header
+      required: false
+      description: |
+        To update: the resource's current `ETag`, from its `GET` or the last
+        update's response; one no longer current, or naming a version since
+        deleted, is `412 precondition_failed`. To create, send
+        `If-None-Match: *` instead. Neither (or `If-Match: *`) is
+        `428 precondition_required`.
+      schema:
+        type: string
+    IfNoneMatchCreateHeader:
+      name: If-None-Match
+      in: header
+      required: false
+      description: |
+        `*` to create: only while the resource does not exist, otherwise
+        `412 precondition_failed`.
+      schema:
+        type: string
+        enum:
+          - '*'
     IntegrationIdParam:
       name: id
       in: path

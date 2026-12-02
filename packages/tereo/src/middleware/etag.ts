@@ -1,9 +1,12 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { type Prisma, withDbClient } from "../utils/db/prisma.js";
-import { PreconditionRequiredError } from "../utils/errors.js";
 import { etagOf, requireIfMatch } from "../utils/etag.js";
 import { logger } from "../utils/logger.js";
 import env from "../env.js";
+import {
+  PreconditionFailedError,
+  PreconditionRequiredError,
+} from "../utils/errors.js";
 
 /**
  * What a resource's ETag is computed over, from the representation its `GET`
@@ -79,6 +82,7 @@ interface Precondition {
   header: string | undefined;
   read: RequestHandler;
   version: VersionOf;
+  creates: boolean;
   checked: boolean;
 }
 
@@ -92,10 +96,16 @@ const preconditions = new WeakMap<Request, Precondition>();
  * own permission checks, so a caller who may not update gets `403` first, and
  * inside its transaction with the row locked. The response carries the new
  * ETag.
+ *
+ * Any update also takes `If-None-Match: *` instead (RFC 9110): only while
+ * nothing exists, `412` once something does. A `PUT` that `creates` needs it
+ * to create: there, an `If-Match` naming a version that is gone is `412`
+ * rather than a new resource in its place.
  */
 export const ifMatch = (
   read: RequestHandler,
-  version: VersionOf = whole
+  version: VersionOf = whole,
+  { creates = false }: { creates?: boolean } = {}
 ): RequestHandler =>
   function requireCurrentEtag(req, res, next) {
     const header = req.header("If-Match");
@@ -103,6 +113,7 @@ export const ifMatch = (
       header,
       read,
       version,
+      creates,
       checked: false,
     };
     preconditions.set(req, precondition);
@@ -135,9 +146,8 @@ export const ifMatch = (
 
 /**
  * An update's `If-Match` check, inside its transaction, once the caller is
- * known to be allowed: missing or `*` is `428`, before anything is locked.
- * Then `lock` takes the
- * row lock (`SELECT … FOR UPDATE`, e.g. `lockRow`) on the resource the route's
+ * known to be allowed: no `If-Match` (or `*`) and no `If-None-Match: *` is
+ * `428`, before anything is locked. Then `lock` takes the row lock (`SELECT … FOR UPDATE`, e.g. `lockRow`) on the resource the route's
  * `ifMatch(read)` reads, then the representation `read` returns is compared
  * with `If-Match` and a stale one is `412` before anything is written. With
  * the row locked, a writer of that row (another update, SCIM, provisioning, a
@@ -146,8 +156,8 @@ export const ifMatch = (
  * takes no second connection while the transaction holds its own.
  *
  * When `read` finds nothing or may not show it (`404`, `403`), there is no
- * version to match: the update decides itself (a `PUT` that creates, or its
- * own `404`/`403`). Returns what `lock` returned; outside an `ifMatch`
+ * version to match: the update decides itself (its own `404`/`403`, or a
+ * `PUT` that creates under `If-None-Match: *`). Returns what `lock` returned; outside an `ifMatch`
  * route only `lock` runs.
  */
 export const assertIfMatch = async <T>(
@@ -157,28 +167,43 @@ export const assertIfMatch = async <T>(
 ): Promise<T> => {
   const precondition = preconditions.get(req);
   if (!precondition) return lock();
-  if (precondition.header === undefined || precondition.header.trim() === "*") {
-    throw new PreconditionRequiredError();
-  }
+  const { header } = precondition;
+  const createOnly = req.header("If-None-Match")?.trim() === "*";
+  const named = header !== undefined && header.trim() !== "*";
+  if (!named && !createOnly) throw new PreconditionRequiredError();
   const locked = await lock();
   const current = await withDbClient(tx, async () => {
     const shown = await representation(precondition.read, req).catch(
       (err: unknown) => {
         const status = (err as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 403) return NOT_FOUND;
+        if (status === 404) return ABSENT;
+        if (status === 403) return UNREADABLE;
         throw err;
       }
     );
-    return shown === NOT_FOUND
-      ? NOT_FOUND
+    return typeof shown === "symbol"
+      ? shown
       : etagFor(precondition.version, shown, req);
   });
-  if (current !== NOT_FOUND) requireIfMatch(precondition.header, current);
+  if (typeof current === "string") {
+    if (named) requireIfMatch(header, current);
+    if (createOnly) {
+      throw new PreconditionFailedError(
+        "The resource exists; send If-Match with its ETag to update it"
+      );
+    }
+  } else if (current === ABSENT && precondition.creates && !createOnly) {
+    // The version named is gone: a PUT must not create in its place.
+    throw new PreconditionFailedError(
+      "The resource no longer exists; send If-None-Match: * to create it"
+    );
+  }
   precondition.checked = true;
   return locked;
 };
 
-const NOT_FOUND = Symbol("not found");
+const ABSENT = Symbol("absent");
+const UNREADABLE = Symbol("unreadable");
 
 /**
  * Locks the rows of `table` (schema-qualified, quoted: `"files"."buckets"`)

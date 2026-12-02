@@ -80,7 +80,8 @@
           - file-service.buckets.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
-      - $ref: ../../components/parameters.yaml#/IfMatchHeader
+      - $ref: ../../components/parameters.yaml#/IfMatchOrCreateHeader
+      - $ref: ../../components/parameters.yaml#/IfNoneMatchCreateHeader
     requestBody:
       required: true
       content:

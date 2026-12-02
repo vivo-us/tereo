@@ -254,7 +254,9 @@ describe("OpenAPI matches the routes", () => {
       fails(
         (r, op) =>
           !r.handlers.includes("requireCurrentEtag") ||
-          (header(op, "If-Match")?.required === true &&
+          ((header(op, "If-Match")?.required === true ||
+            // A PUT that creates takes If-None-Match: * instead.
+            !!header(op, "If-None-Match")) &&
             !!op.responses?.["412"] &&
             !!op.responses?.["428"])
       )
