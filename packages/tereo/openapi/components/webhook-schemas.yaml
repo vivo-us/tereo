@@ -81,7 +81,7 @@ OrganizationWebhookEvent:
     The `WebhookEvent` envelope of an emitted event, which always carries
     `organizationId`. Every event but `webhook.test` uses it.
   allOf:
-    - $ref: '#/WebhookEvent'
+    - $ref: "#/WebhookEvent"
     - type: object
       required:
         - organizationId
@@ -109,7 +109,7 @@ WebhookHeaders:
         - "webhook.test"
     X-Webhook-Timestamp:
       type: string
-      pattern: '^[0-9]+$'
+      pattern: "^[0-9]+$"
       description: |
         Unix time in seconds when this attempt was signed, as an integer
         string. Part of the signed input.
@@ -117,7 +117,7 @@ WebhookHeaders:
         - "1736937000"
     X-Webhook-Signature:
       type: string
-      pattern: '^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$'
+      pattern: "^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$"
       description: |
         `sha256=` followed by the lowercase hex HMAC-SHA256 of
         `{X-Webhook-Timestamp}.{raw request body}`, keyed with the endpoint's

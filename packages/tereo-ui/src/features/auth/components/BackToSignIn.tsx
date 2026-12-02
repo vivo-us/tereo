@@ -1,5 +1,5 @@
+import { authorizeRestartUrl } from "@/features/auth/api/oauthParams";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { authorizeRestartUrl } from "../api/oauthParams";
 import { Button } from "@kosmeo-ui/react";
 import env from "@/lib/env";
 

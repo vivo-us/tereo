@@ -1,8 +1,8 @@
 import type { CreateArchiveInput, CreateArchiveResponse } from "./types";
 import { useMutation } from "@tanstack/react-query";
+import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
-import { AxiosError } from "axios";
 
 /**
  * Create an archive request with core and return the presigned

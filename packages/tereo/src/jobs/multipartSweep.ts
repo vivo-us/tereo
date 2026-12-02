@@ -7,8 +7,8 @@ import { blobStore } from "../utils/blobStore/index.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
+import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
-import { Job, Worker } from "bullmq";
 import env from "../env.js";
 
 const JOB_INTERVAL_MS = 60 * 60 * 1000; // hourly

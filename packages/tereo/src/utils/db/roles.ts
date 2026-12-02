@@ -1,4 +1,4 @@
-import { Prisma } from "../../../prisma/generated/client/index.js";
+import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { orgRefSelect, serviceRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
 import {

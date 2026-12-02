@@ -1,12 +1,12 @@
+import useClient from "@/features/auth-admin/api/oauth-clients/useClient";
+import { CORE_LOGIN_CLIENT_ID } from "@/features/auth-admin/constants";
 import RegenerateSecretButton from "./buttons/RegenerateSecretButton";
 import { faLock, faUnlock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import DeleteClientButton from "./buttons/DeleteClientButton";
 import EditClientButton from "./buttons/EditClientButton";
-import useClient from "../../api/oauth-clients/useClient";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
-import { CORE_LOGIN_CLIENT_ID } from "../../constants";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router-dom";

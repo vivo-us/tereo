@@ -1,9 +1,12 @@
-import useCreateConnection from "../../api/connections/useCreateConnection";
-import useUpdateConnection from "../../api/connections/useUpdateConnection";
-import { issuesOf, type CoreError } from "../../api/errorMessage";
-import type { NotificationConnection } from "../../api/types";
-import useChannels from "../../api/connections/useChannels";
+import useCreateConnection from "@/features/notifications/api/connections/useCreateConnection";
+import useUpdateConnection from "@/features/notifications/api/connections/useUpdateConnection";
+import type { NotificationConnection } from "@/features/notifications/api/types";
+import useChannels from "@/features/notifications/api/connections/useChannels";
 import { Alert, Button, Modal } from "@kosmeo-ui/react";
+import {
+  issuesOf,
+  type CoreError,
+} from "@/features/notifications/api/errorMessage";
 import {
   EmailConnectionForm,
   type ConnectionFormValues,

@@ -170,7 +170,7 @@ source; a unit test fails when it is stale. Restart the test stack's Tereo so it
 | ------------------------------------------- | ------------------------------------------------------- |
 | `docker compose up -d postgres redis tereo` | Backing services for `npm run dev`                      |
 | `docker compose up --build`                 | The whole stack, built from source                      |
-| `docker compose logs -f tereo`          | Tail the service                                        |
+| `docker compose logs -f tereo`              | Tail the service                                        |
 | `docker compose down`                       | Stop, keep data                                         |
 | `docker compose down -v`                    | Stop **and delete** the database and volumes; ask first |
 

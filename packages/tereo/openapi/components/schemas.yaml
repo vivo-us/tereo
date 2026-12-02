@@ -14,7 +14,7 @@ UserRef:
       type: string
       format: email
     name:
-      type: [string, 'null']
+      type: [string, "null"]
 
 OrgRef:
   type: object

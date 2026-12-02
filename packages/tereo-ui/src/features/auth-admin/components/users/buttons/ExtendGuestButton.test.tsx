@@ -1,6 +1,6 @@
+import { CAP_MARGIN_SECONDS } from "@/features/auth-admin/api/guests/guestDurations";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CAP_MARGIN_SECONDS } from "../../../api/guests/guestDurations";
 import type { User } from "@/features/auth-admin/api/users/types";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

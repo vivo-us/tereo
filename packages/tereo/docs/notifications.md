@@ -377,19 +377,19 @@ be retried until retention removes it. Once every delivery is sent it is gone.
   delivered until it returns; accepted notifications stay in Postgres and the outbox.
 - `lastError` on a delivery means:
 
-| Value                           | Meaning                                                                                                                                 |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `no_connection`                 | No enabled connection to send through; the job waits and retries every 60 s. Create, enable or set a default connection                 |
-| `host_not_allowed`              | The SMTP host resolves to a private or reserved address. Permanent                                                                      |
-| `The SMTP host did not resolve` | DNS failed; retried. The worker logs the DNS error (`SMTP host did not resolve`, with `connectionId`)                                   |
-| `attachment_missing`            | An attached version is no longer stored, or its object or bucket is in the trash. Permanent                                             |
-| `attachment_forbidden`          | The sender can no longer read an attachment's bucket (grant or permission revoked, the sender deactivated or expired, or the organization it sent from deactivated or archived). Permanent |
-| `sender_not_allowed`            | `content.from` or `content.replyTo` is not allowed on the connection used at delivery, e.g. the default changed since accept. Permanent |
-| `smtp_rejected`                 | Shown as the server's `5xx` reply text. Permanent                                                                                       |
-| `4xx …`                         | The server's reply to a refusal that is retried                                                                                         |
-| `ESOCKET`, `ETIMEDOUT`, `EAUTH`… | The mail library's error code for a connection, TLS, timeout or sign-in failure; retried. The worker log has the full error             |
-| `delivery_failed`               | A failure with neither a reply nor a code; retried. The worker log has the full error                                                   |
-| anything else                   | The error's message, e.g. a connection or `4xx` SMTP reply; retried up to 8 attempts                                                    |
+| Value                            | Meaning                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `no_connection`                  | No enabled connection to send through; the job waits and retries every 60 s. Create, enable or set a default connection                                                                    |
+| `host_not_allowed`               | The SMTP host resolves to a private or reserved address. Permanent                                                                                                                         |
+| `The SMTP host did not resolve`  | DNS failed; retried. The worker logs the DNS error (`SMTP host did not resolve`, with `connectionId`)                                                                                      |
+| `attachment_missing`             | An attached version is no longer stored, or its object or bucket is in the trash. Permanent                                                                                                |
+| `attachment_forbidden`           | The sender can no longer read an attachment's bucket (grant or permission revoked, the sender deactivated or expired, or the organization it sent from deactivated or archived). Permanent |
+| `sender_not_allowed`             | `content.from` or `content.replyTo` is not allowed on the connection used at delivery, e.g. the default changed since accept. Permanent                                                    |
+| `smtp_rejected`                  | Shown as the server's `5xx` reply text. Permanent                                                                                                                                          |
+| `4xx …`                          | The server's reply to a refusal that is retried                                                                                                                                            |
+| `ESOCKET`, `ETIMEDOUT`, `EAUTH`… | The mail library's error code for a connection, TLS, timeout or sign-in failure; retried. The worker log has the full error                                                                |
+| `delivery_failed`                | A failure with neither a reply nor a code; retried. The worker log has the full error                                                                                                      |
+| anything else                    | The error's message, e.g. a connection or `4xx` SMTP reply; retried up to 8 attempts                                                                                                       |
 
 ## Retention
 

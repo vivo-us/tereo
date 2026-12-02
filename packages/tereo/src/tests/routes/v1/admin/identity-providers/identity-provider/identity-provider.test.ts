@@ -2,15 +2,13 @@
 // @module-tag auth
 
 import { openProviderSecret } from "../../../../../../utils/identityProviders/clientSecret.js";
+import type { FakeOidcProvider } from "../../../../../support/fakeOidcProvider.js";
+import { startFakeOidcProvider } from "../../../../../support/fakeOidcProvider.js";
 import { generateUniqueId } from "../../../../../support/auth/crypto.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../../../../../../utils/db/prisma.js";
 import { CORE_URL } from "../../../../../support/coreUrl.js";
 import { randomUUID } from "node:crypto";
-import {
-  startFakeOidcProvider,
-  FakeOidcProvider,
-} from "../../../../../support/fakeOidcProvider.js";
 import {
   DEFAULT_ORGANIZATION_ID,
   SYSTEM_USER_ID,

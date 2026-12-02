@@ -2,6 +2,7 @@
 // @module-tag webhooks
 import { testWebhookEndpoint } from "../../../../../../routes/v1/webhooks/webhooks/webhook/controllers.js";
 import { getWebhookDeliveryQueue } from "../../../../../../jobs/webhookQueues.js";
+import type { WebhookEndpointResponse } from "../../../../../support/webhooks.js";
 import { prisma } from "../../../../../../utils/db/prisma.js";
 import type { Response } from "express";
 import axios from "axios";
@@ -11,7 +12,6 @@ import {
   getTestAccessToken,
   createTestWebhookEndpoint,
   cleanupTestEntities,
-  WebhookEndpointResponse,
   request,
   response,
 } from "../../../../../support/webhooks.js";

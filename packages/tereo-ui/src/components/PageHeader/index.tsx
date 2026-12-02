@@ -1,5 +1,6 @@
 import { Button, SectionHeader } from "@kosmeo-ui/react";
-import { ReactNode, isValidElement } from "react";
+import { isValidElement } from "react";
+import type { ReactNode } from "react";
 
 interface PageHeaderAction {
   label: string;

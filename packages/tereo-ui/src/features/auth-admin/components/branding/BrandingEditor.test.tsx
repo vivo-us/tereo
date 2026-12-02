@@ -1,4 +1,3 @@
-import type { BrandingProfile, BrandingTarget } from "../../api/branding/types";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter, Link } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +7,10 @@ import { BrandingEditor } from "./BrandingEditor";
 import { authMock } from "@/test/authMock";
 import { AxiosError } from "axios";
 import env from "@/lib/env";
+import type {
+  BrandingProfile,
+  BrandingTarget,
+} from "@/features/auth-admin/api/branding/types";
 import {
   QueryClient,
   QueryClientProvider,

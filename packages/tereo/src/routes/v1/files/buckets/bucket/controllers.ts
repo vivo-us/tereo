@@ -8,8 +8,8 @@ import { logger } from "../../../../../utils/logger.js";
 import { updateBucketSchema } from "./schemas.js";
 import db from "../../../../../utils/db/index.js";
 import { bucketNameSchema } from "../schemas.js";
-import { Request, Response } from "express";
-import {
+import type { Request, Response } from "express";
+import type {
   Bucket,
   BucketPolicy,
 } from "../../../../../../prisma/generated/client/index.js";

@@ -4,13 +4,13 @@ One OpenAPI 3.1 spec for the whole service, served on core's one port (`http://l
 locally). Every path is keyed by its full URL on core. Core's own API is under `/v1`; OAuth2 / OIDC,
 discovery and `/health` stay at the root.
 
-| Area | Mounted at | Covers |
-|------|-----------|--------|
-| Auth | `/oauth`, `/.well-known`, `/v1` | OAuth2 / OpenID Connect, `/.well-known`, `/v1/account`, `/v1/admin` (users, clients, roles, permissions, organizations, settings, services), first-boot `/v1/setup`, `GET /health` |
-| Files | `/v1/files` | Buckets, objects, multipart, archives, lifecycle, bucket permissions, shares, signed URLs |
-| Webhooks | `/v1/webhooks` | Webhook endpoints and deliveries, event types, event emission |
-| Audit | `/v1/audit` | Audit log entries |
-| Notifications | `/v1/notifications`, `/v1/admin/notifications` | Sending and a send's status; the log and retry; channels and connections (settings, sealed secrets, default, test send) |
+| Area          | Mounted at                                     | Covers                                                                                                                                                                             |
+| ------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth          | `/oauth`, `/.well-known`, `/v1`                | OAuth2 / OpenID Connect, `/.well-known`, `/v1/account`, `/v1/admin` (users, clients, roles, permissions, organizations, settings, services), first-boot `/v1/setup`, `GET /health` |
+| Files         | `/v1/files`                                    | Buckets, objects, multipart, archives, lifecycle, bucket permissions, shares, signed URLs                                                                                          |
+| Webhooks      | `/v1/webhooks`                                 | Webhook endpoints and deliveries, event types, event emission                                                                                                                      |
+| Audit         | `/v1/audit`                                    | Audit log entries                                                                                                                                                                  |
+| Notifications | `/v1/notifications`, `/v1/admin/notifications` | Sending and a send's status; the log and retry; channels and connections (settings, sealed secrets, default, test send)                                                            |
 
 Files under `paths/` key their operations by the pre-`/v1` path (`/files/buckets`, `/audit/v1/entries`):
 those keys are only `$ref` anchors. The published path is the key in `openapi.yaml`.

@@ -62,8 +62,8 @@ WebhooksIncludeArchivedParam:
   required: false
   schema:
     type: string
-    enum: ['true', 'false']
-    default: 'false'
+    enum: ["true", "false"]
+    default: "false"
 
 OrganizationIdHeader:
   name: X-Organization-ID

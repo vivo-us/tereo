@@ -1,9 +1,9 @@
-import useInfiniteBuckets from "../../api/buckets/useInfiniteBuckets";
-import { canDeleteBucket } from "../../api/buckets/bucketOwnership";
+import useInfiniteBuckets from "@/features/file-storage/api/buckets/useInfiniteBuckets";
+import { canDeleteBucket } from "@/features/file-storage/api/buckets/bucketOwnership";
+import type { Bucket } from "@/features/file-storage/api/buckets/types";
 import DeleteBucketButton from "./buttons/DeleteBucketButton";
 import CreateBucketModal from "./modals/CreateBucketModal";
 import BucketOriginBadges from "./BucketOriginBadges";
-import type { Bucket } from "../../api/buckets/types";
 import { Link, useNavigate } from "react-router-dom";
 import formatBytes from "@/utils/formatBytes";
 import { useMemo, useState } from "react";

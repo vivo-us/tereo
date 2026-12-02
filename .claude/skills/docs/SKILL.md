@@ -99,21 +99,21 @@ sent.
 | Job                                        | The area page's jobs table, with why it is safe on many workers                                                               |
 | Entry points, `ROLE`, layout               | Root `CLAUDE.md` layout table                                                                                                 |
 | Local stack (`docker-compose.yml`, ports)  | Root `README.md` _Getting started_, `CLAUDE.md` _Local development_, the `dev` skill                                          |
-| Deployment (image, chart, required config) | Root `README.md` _Deploy_, `charts/tereo/README.md`                                                                       |
+| Deployment (image, chart, required config) | Root `README.md` _Deploy_, `charts/tereo/README.md`                                                                           |
 | What works or doesn't                      | Root `README.md` _Current state_                                                                                              |
 
 ## Where Things Go
 
-| Doc                        | For                                                                   |
-| -------------------------- | --------------------------------------------------------------------- |
-| `README.md` (root)         | People: what it is, packages, getting started, deploy, current state  |
-| `CLAUDE.md` (root)         | Agents: layout, key conventions, local commands, what not to do       |
+| Doc                    | For                                                                   |
+| ---------------------- | --------------------------------------------------------------------- |
+| `README.md` (root)     | People: what it is, packages, getting started, deploy, current state  |
+| `CLAUDE.md` (root)     | Agents: layout, key conventions, local commands, what not to do       |
 | `packages/tereo/docs/` | How each area behaves; configuration; errors                          |
-| `openapi/`                 | The API contract, operation by operation                              |
+| `openapi/`             | The API contract, operation by operation                              |
 | `tereo-sdk/README.md`  | How apps use the SDK; its ` ```ts ` examples are type-checked and run |
 | `charts/tereo/README`  | What a deploy needs of Postgres and Redis, and the chart's values     |
-| `src/tests/README.md`      | Test layout, projects, tags and test clients                          |
-| `.claude/skills/`          | Task guides; shared ones change in the standards repository first     |
+| `src/tests/README.md`  | Test layout, projects, tags and test clients                          |
+| `.claude/skills/`      | Task guides; shared ones change in the standards repository first     |
 
 There is no `packages/tereo/README.md` or `CLAUDE.md`: the root files cover the service.
 

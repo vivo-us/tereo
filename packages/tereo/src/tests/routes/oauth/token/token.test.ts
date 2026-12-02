@@ -1,10 +1,11 @@
 // @module-tag int
 // @module-tag auth
 import { BASE_URL, HTTP_STATUS } from "../../../support/auth/constants.js";
-import { TokenResponse, decodeJwt } from "../../../support/auth/tokens.js";
+import type { TokenResponse } from "../../../support/auth/tokens.js";
 import { createTestClient } from "../../../support/auth/clients.js";
 import { browserLogin } from "../../../support/browserLogin.js";
 import { createTestUser } from "../../../support/auth/users.js";
+import { decodeJwt } from "../../../support/auth/tokens.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { prisma } from "../../../../utils/db/prisma.js";
 import { createHash } from "node:crypto";

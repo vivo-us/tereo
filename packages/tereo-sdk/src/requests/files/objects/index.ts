@@ -8,7 +8,7 @@ import {
   getOriginalStatus,
   InvalidRequestInputError,
 } from "../../../utils/errors.js";
-import {
+import type {
   BulkDeleteInput,
   BulkDeleteResponse,
   FileServiceObject,

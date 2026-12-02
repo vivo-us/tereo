@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag webhooks
+import type { PaginatedResponse } from "../../../../support/webhooks.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import axios from "axios";
@@ -11,7 +12,6 @@ import {
   cleanupTestEntities,
   generateUniqueId,
   type WebhookEndpointResponse,
-  PaginatedResponse,
 } from "../../../../support/webhooks.js";
 
 const get = <T>(path: string, token: string, headers = {}) =>

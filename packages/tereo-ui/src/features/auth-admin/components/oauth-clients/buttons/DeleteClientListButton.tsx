@@ -1,5 +1,5 @@
 import useDeleteClient from "@/features/auth-admin/api/oauth-clients/useDeleteClient";
-import { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
+import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";

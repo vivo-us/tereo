@@ -70,22 +70,22 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/webhooks/schemas.yaml#/EmitEventRequest'
+            $ref: "../../components/webhooks/schemas.yaml#/EmitEventRequest"
     responses:
-      '202':
+      "202":
         description: Event accepted for delivery
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/EmitEventResponse'
-      '400':
+              $ref: "../../components/webhooks/schemas.yaml#/EmitEventResponse"
+      "400":
         description: |
           A malformed request (`invalid_request`), an event type that is reserved,
           unregistered or retired, an `organizationId` that names no organization
@@ -93,11 +93,11 @@
           or integration (`unknown_recipient`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -116,26 +116,26 @@
                   type: string
                   examples:
                     - "No organization with id: 019dd4c2-e0b3-778e-b8db-a52e61927416"
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '422':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksIdempotencyKeyConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '503':
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "422":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksIdempotencyKeyConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "503":
         description: |
           An event carries an `idempotencyKey` and Redis, which holds the keys,
           is unreachable: the request is refused, and nothing is written, rather
           than risk a duplicate. Retry after `Retry-After` seconds.
         headers:
           Retry-After:
-            $ref: '../../components/headers.yaml#/Retry-After'
+            $ref: "../../components/headers.yaml#/Retry-After"
         content:
           application/json:
             schema:
@@ -206,22 +206,22 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/webhooks/schemas.yaml#/BatchEmitEventRequest'
+            $ref: "../../components/webhooks/schemas.yaml#/BatchEmitEventRequest"
     responses:
-      '202':
+      "202":
         description: Events accepted for delivery
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/BatchEmitEventResponse'
-      '400':
+              $ref: "../../components/webhooks/schemas.yaml#/BatchEmitEventResponse"
+      "400":
         description: |
           A malformed request (`invalid_request`), an event type that is reserved,
           unregistered or retired, two events sharing an idempotency key
@@ -230,11 +230,11 @@
           integration (`unknown_recipient`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -254,26 +254,26 @@
                   type: string
                   examples:
                     - "No organization with id: 019dd4c2-e0b3-778e-b8db-a52e61927416"
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '422':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksIdempotencyKeyConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '503':
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "422":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksIdempotencyKeyConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "503":
         description: |
           An event carries an `idempotencyKey` and Redis, which holds the keys,
           is unreachable: the request is refused, and nothing is written, rather
           than risk a duplicate. Retry after `Retry-After` seconds.
         headers:
           Retry-After:
-            $ref: '../../components/headers.yaml#/Retry-After'
+            $ref: "../../components/headers.yaml#/Retry-After"
         content:
           application/json:
             schema:

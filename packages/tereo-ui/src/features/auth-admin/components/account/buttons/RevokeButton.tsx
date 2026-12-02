@@ -1,5 +1,5 @@
 import useRevokeAccountSession from "@/features/auth-admin/api/account/useRevokeAccountSession";
-import { AccountSession } from "@/features/auth-admin/api/account/types";
+import type { AccountSession } from "@/features/auth-admin/api/account/types";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
 import { useState } from "react";
 

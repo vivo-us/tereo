@@ -5,8 +5,8 @@ import { TrackedWorker } from "./workerRegistry.js";
 import type { Prisma } from "../utils/db/prisma.js";
 import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
+import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
-import { Job, Worker } from "bullmq";
 import {
   createTimeBoxedLoop,
   isShuttingDown,

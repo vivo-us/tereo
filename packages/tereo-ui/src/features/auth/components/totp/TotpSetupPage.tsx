@@ -1,11 +1,11 @@
-import useInitiateTotpSetup from "../../api/totp/useInitiateTotpSetup";
+import useInitiateTotpSetup from "@/features/auth/api/totp/useInitiateTotpSetup";
+import useVerifyTotpSetup from "@/features/auth/api/totp/useVerifyTotpSetup";
+import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import type { StepperStep, StepperStatus } from "@kosmeo-ui/react";
-import useVerifyTotpSetup from "../../api/totp/useVerifyTotpSetup";
+import { pickOAuthParams } from "@/features/auth/api/oauthParams";
 import { BrandedAuthPage } from "@/features/auth/branding";
-import { pickOAuthParams } from "../../api/oauthParams";
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SessionExpired } from "../SessionExpired";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "react-toastify";
 import env from "@/lib/env";
@@ -13,7 +13,7 @@ import "./styles.css";
 import {
   isExpiredFlowError,
   oauthErrorMessage,
-} from "../../api/oauthErrorMessage";
+} from "@/features/auth/api/oauthErrorMessage";
 import {
   Button,
   Alert,

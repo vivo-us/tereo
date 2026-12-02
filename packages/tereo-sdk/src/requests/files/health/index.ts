@@ -1,7 +1,7 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { RequestError } from "../../../utils/errors.js";
+import type { FileServiceHealth } from "./types.js";
 import { CORE_CLIENT } from "../../../handler.js";
-import { FileServiceHealth } from "./types.js";
 
 export * from "./types.js";
 

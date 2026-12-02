@@ -1,6 +1,6 @@
+import type { ServiceDetail as ServiceDetailData } from "@/features/services/api/types";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ServiceDetail as ServiceDetailData } from "../api/types";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ServiceDetail } from "./ServiceDetail";

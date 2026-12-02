@@ -1,4 +1,4 @@
-import useWebhooksOrganization from "../hooks/useWebhooksOrganization";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
 import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import { useAxios } from "@/lib/auth";
 import { useMemo } from "react";

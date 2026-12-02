@@ -1,12 +1,12 @@
-import type { UploadObjectInput, FileServiceObject } from "./types.js";
-import { asciiJson, tagsError, tagsHeader } from "./uploadHeaders.js";
-import { retryWithBackoff } from "./retryWithBackoff.js";
-import encodeObjectKey from "./encodeObjectKey.js";
+import type { UploadObjectInput, FileServiceObject } from "./types";
+import { asciiJson, tagsError, tagsHeader } from "./uploadHeaders";
+import { retryWithBackoff } from "./retryWithBackoff";
+import encodeObjectKey from "./encodeObjectKey";
 import type { AxiosInstance } from "axios";
 import {
   MULTIPART_THRESHOLD_BYTES,
   uploadObjectMultipart,
-} from "./useUploadObject.multipart.js";
+} from "./useUploadObject.multipart";
 
 const METADATA_MAX_BYTES = 100 * 1024; // 100KB — match server limit
 

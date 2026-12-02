@@ -1,9 +1,9 @@
 import { AppTopBar, AppTopBarLink } from "@kosmeo-ui/react";
 import { ThemeToggleButton } from "./ThemeToggleButton";
 import { useConsoleBranding } from "@/features/auth";
+import { docsNav } from "@/app/routes/docs";
 import { NavLink } from "react-router-dom";
-import { docsNav } from "../routes/docs";
-import { SECTIONS } from "../sections";
+import { SECTIONS } from "@/app/sections";
 import { UserMenu } from "./UserMenu";
 import { useAuth } from "@/lib/auth";
 

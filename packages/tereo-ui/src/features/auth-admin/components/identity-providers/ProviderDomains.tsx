@@ -1,6 +1,6 @@
-import useDeleteProviderDomain from "../../api/identity-providers/useDeleteProviderDomain";
-import useProviderDomains from "../../api/identity-providers/useProviderDomains";
-import type { ProviderDomain } from "../../api/identity-providers/types";
+import useDeleteProviderDomain from "@/features/auth-admin/api/identity-providers/useDeleteProviderDomain";
+import useProviderDomains from "@/features/auth-admin/api/identity-providers/useProviderDomains";
+import type { ProviderDomain } from "@/features/auth-admin/api/identity-providers/types";
 import { faEdit, faTrash } from "@fortawesome/free-solid-svg-icons";
 import DomainModal from "./modals/DomainModal";
 import { useAuth } from "@/lib/auth";

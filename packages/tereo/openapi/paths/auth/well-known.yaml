@@ -7,23 +7,23 @@
     operationId: getOAuthMetadata
     security: []
     responses:
-      '200':
+      "200":
         description: OAuth 2.0 authorization server metadata
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/OAuthAuthorizationServerMetadata'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/OAuthAuthorizationServerMetadata"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /.well-known/openid-configuration:
   get:
     tags:
@@ -33,23 +33,23 @@
     operationId: getOIDCConfiguration
     security: []
     responses:
-      '200':
+      "200":
         description: OpenID Connect configuration
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/OpenIDConfiguration'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/OpenIDConfiguration"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /.well-known/jwks.json:
   get:
     tags:
@@ -62,20 +62,20 @@
     operationId: getJWKS
     security: []
     responses:
-      '200':
+      "200":
         description: JSON Web Key Set
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/JWKS'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/JWKS"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

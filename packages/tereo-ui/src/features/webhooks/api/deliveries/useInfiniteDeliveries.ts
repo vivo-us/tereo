@@ -1,7 +1,7 @@
-import useWebhooksOrganization from "../../hooks/useWebhooksOrganization";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
+import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
+import type { WebhookDelivery } from "@/features/webhooks/api/types";
 import { useInfiniteCursor } from "@kosmeo-ui/react";
-import useWebhooksAxios from "../useWebhooksAxios";
-import type { WebhookDelivery } from "../types";
 import { useAuth } from "@/lib/auth";
 
 /** The list's React Query key stem (`useInfiniteCursor` appends `-infinite`). */

@@ -1,12 +1,12 @@
 import ArchiveRestoreRoleListButton from "./buttons/ArchiveRestoreRoleListButton";
+import useInfiniteRoles from "@/features/auth-admin/api/roles/useInfiniteRoles";
+import type { Role } from "@/features/auth-admin/api/roles/types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
-import useInfiniteRoles from "../../api/roles/useInfiniteRoles";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import CreateRoleModal from "./modals/CreateRoleModal";
 import { Link, useNavigate } from "react-router-dom";
 import { useServices } from "@/features/services";
-import { Role } from "../../api/roles/types";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";

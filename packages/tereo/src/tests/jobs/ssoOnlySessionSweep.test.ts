@@ -4,6 +4,8 @@
 
 import { ensureDefaultOrganization } from "../../utils/defaultOrganization.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { FakeOidcProvider } from "../support/fakeOidcProvider.js";
+import { startFakeOidcProvider } from "../support/fakeOidcProvider.js";
 import { getAccessTokenForUser } from "../support/auth/login.js";
 import { createTestClient } from "../support/auth/clients.js";
 import { generateUniqueId } from "../support/auth/crypto.js";
@@ -20,10 +22,6 @@ import {
   processSsoOnlySessionSweep,
   type SsoOnlySessionSweepJobData,
 } from "../../jobs/ssoOnlySessionSweep.js";
-import {
-  startFakeOidcProvider,
-  FakeOidcProvider,
-} from "../support/fakeOidcProvider.js";
 import {
   ensureTestOrganization,
   getTestPrincipalToken,

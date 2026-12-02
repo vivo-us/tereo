@@ -14,25 +14,25 @@
     security:
       - BearerAuth: [branding.read]
     responses:
-      '200':
+      "200":
         description: The profiles the caller may read
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingList'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingList"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
 /v1/admin/branding/default:
   get:
@@ -47,25 +47,25 @@
     security:
       - BearerAuth: [branding.admin]
     responses:
-      '200':
+      "200":
         description: The default profile
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingProfileView'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingProfileView"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
   put:
     tags:
       - Admin - Branding
@@ -87,31 +87,31 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/BrandingProfileRequest'
+            $ref: "../../../components/auth/schemas.yaml#/BrandingProfileRequest"
     responses:
-      '200':
+      "200":
         description: The profile as saved
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingProfileView'
-      '400':
-        $ref: '../../../components/auth/responses.yaml#/BrandingBadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/BrandingConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingProfileView"
+      "400":
+        $ref: "../../../components/auth/responses.yaml#/BrandingBadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
   delete:
     tags:
       - Admin - Branding
@@ -124,29 +124,29 @@
     security:
       - BearerAuth: [branding.admin]
     responses:
-      '204':
+      "204":
         description: Deleted
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/BrandingConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
 /v1/admin/branding/clients/{id}:
   parameters:
-    - $ref: '../../../components/auth/parameters.yaml#/ClientIdParam'
+    - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
   get:
     tags:
       - Admin - Branding
@@ -166,27 +166,27 @@
     security:
       - BearerAuth: [branding.read]
     responses:
-      '200':
+      "200":
         description: The profile
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingProfileView'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingProfileView"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
   put:
     tags:
       - Admin - Branding
@@ -211,33 +211,33 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/BrandingProfileRequest'
+            $ref: "../../../components/auth/schemas.yaml#/BrandingProfileRequest"
     responses:
-      '200':
+      "200":
         description: The profile as saved
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingProfileView'
-      '400':
-        $ref: '../../../components/auth/responses.yaml#/BrandingBadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/BrandingConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingProfileView"
+      "400":
+        $ref: "../../../components/auth/responses.yaml#/BrandingBadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
   delete:
     tags:
       - Admin - Branding
@@ -250,29 +250,29 @@
     security:
       - BearerAuth: [branding.write]
     responses:
-      '204':
+      "204":
         description: Deleted
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/BrandingConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
 /v1/admin/branding/clients/{id}/grants:
   parameters:
-    - $ref: '../../../components/auth/parameters.yaml#/ClientIdParam'
+    - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
   get:
     tags:
       - Admin - Branding
@@ -285,27 +285,27 @@
     security:
       - BearerAuth: [branding.read]
     responses:
-      '200':
+      "200":
         description: Active grants
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingGrantList'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingGrantList"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
   post:
     tags:
       - Admin - Branding
@@ -323,38 +323,38 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/BrandingAddGrantRequest'
+            $ref: "../../../components/auth/schemas.yaml#/BrandingAddGrantRequest"
     responses:
-      '201':
+      "201":
         description: Granted
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingAddGrantResponse'
-      '400':
-        $ref: '../../../components/auth/responses.yaml#/BrandingBadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/BrandingConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingAddGrantResponse"
+      "400":
+        $ref: "../../../components/auth/responses.yaml#/BrandingBadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
 /v1/admin/branding/clients/{id}/grants/{userId}:
   parameters:
-    - $ref: '../../../components/auth/parameters.yaml#/ClientIdParam'
-    - $ref: '../../../components/auth/parameters.yaml#/BrandingGrantUserIdParam'
+    - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
+    - $ref: "../../../components/auth/parameters.yaml#/BrandingGrantUserIdParam"
   delete:
     tags:
       - Admin - Branding
@@ -367,23 +367,23 @@
     security:
       - BearerAuth: [branding.write]
     responses:
-      '204':
+      "204":
         description: Revoked
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
 /v1/admin/branding/assets:
   post:
@@ -429,26 +429,26 @@
                 type: string
                 format: binary
     responses:
-      '201':
+      "201":
         description: Image stored
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/BrandingAssetUploadResponse'
-      '400':
-        $ref: '../../../components/auth/responses.yaml#/BrandingBadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '413':
-        $ref: '../../../components/auth/responses.yaml#/BrandingPayloadTooLargeResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../../components/auth/schemas.yaml#/BrandingAssetUploadResponse"
+      "400":
+        $ref: "../../../components/auth/responses.yaml#/BrandingBadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "413":
+        $ref: "../../../components/auth/responses.yaml#/BrandingPayloadTooLargeResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"

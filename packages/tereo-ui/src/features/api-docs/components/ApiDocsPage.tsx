@@ -1,8 +1,8 @@
+import { useSpecAvailable } from "@/features/api-docs/useSpecAvailable";
 import { Centered, EmptyState, Page, Spinner } from "@kosmeo-ui/react";
-import { useSpecAvailable } from "../useSpecAvailable";
+import { SPEC_URL } from "@/features/api-docs/specUrl";
 import { RedocStandalone } from "redoc";
 import { useTheme } from "@/lib/theme";
-import { SPEC_URL } from "../specUrl";
 import { useEffect } from "react";
 import "./styles.css";
 

@@ -1,14 +1,14 @@
-import useSetDefaultConnection from "../../api/connections/useSetDefaultConnection";
-import useDeleteConnection from "../../api/connections/useDeleteConnection";
-import useConnections from "../../api/connections/useConnections";
-import type { NotificationConnection } from "../../api/types";
+import useSetDefaultConnection from "@/features/notifications/api/connections/useSetDefaultConnection";
+import useDeleteConnection from "@/features/notifications/api/connections/useDeleteConnection";
+import useConnections from "@/features/notifications/api/connections/useConnections";
+import type { NotificationConnection } from "@/features/notifications/api/types";
 import { ConnectionFormModal } from "./ConnectionFormModal";
 import { TestConnectionModal } from "./TestConnectionModal";
+import "@/features/notifications/components/styles.css";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import "../styles.css";
 import {
   faCheck,
   faPaperPlane,

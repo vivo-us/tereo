@@ -1,8 +1,12 @@
-import type { CursorPage, EventType, EventTypeRow } from "../types";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
+import type {
+  CursorPage,
+  EventType,
+  EventTypeRow,
+} from "@/features/webhooks/api/types";
 
 /**
  * `GET /event-types` for InfiniteScroll. Mirrors @kosmeo-ui/react's

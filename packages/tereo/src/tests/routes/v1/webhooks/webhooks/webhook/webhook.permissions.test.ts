@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag webhooks
+import type { WebhookEndpointResponse } from "../../../../../support/webhooks.js";
 import { getTestPrincipalToken } from "../../../../../support/principals.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import axios from "axios";
@@ -10,7 +11,6 @@ import {
   createTestEventType,
   createTestWebhookEndpoint,
   cleanupTestEntities,
-  WebhookEndpointResponse,
 } from "../../../../../support/webhooks.js";
 
 describe("/v1/webhooks/webhooks/:id", () => {

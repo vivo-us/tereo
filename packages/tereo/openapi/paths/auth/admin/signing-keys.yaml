@@ -12,20 +12,20 @@
     security:
       - BearerAuth: [settings.read]
     responses:
-      '200':
+      "200":
         description: Signing keys
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/SigningKeyList'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/SigningKeyList"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/signing-keys/rotate:
   post:
@@ -68,26 +68,26 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/RotateSigningKeyRequest'
+            $ref: "../../../components/auth/schemas.yaml#/RotateSigningKeyRequest"
     responses:
-      '200':
+      "200":
         description: The keys after the rotation, and when the new one activates
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/SigningKeyRotation'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/SigningKeyRotation"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 core.signing-key.rotated:
   post:
@@ -105,17 +105,17 @@ core.signing-key.rotated:
     operationId: webhookSigningKeyRotated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -127,7 +127,8 @@ core.signing-key.rotated:
                     description: The new key's kid
                   data:
                     type: object
-                    required: [kid, activatesAt, retiredKid, retiredKidExpiresAt]
+                    required:
+                      [kid, activatesAt, retiredKid, retiredKidExpiresAt]
                     properties:
                       kid:
                         type: string
@@ -137,12 +138,12 @@ core.signing-key.rotated:
                         format: date-time
                         description: When the new key starts signing
                       retiredKid:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         description: The key it replaced
                       retiredKidExpiresAt:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: date-time
                         description: When the retired key stops verifying and leaves the JWKS
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

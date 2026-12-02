@@ -1,7 +1,7 @@
-import { ScimPatchBodySchema } from "./patch.js";
+import type { ScimPatchBodySchema } from "./patch.js";
 import { BadRequestError } from "../errors.js";
 import { EXTERNAL_ID_MAX } from "./mapping.js";
-import { z } from "zod";
+import type { z } from "zod";
 import {
   DISPLAY_NAME_MAX,
   MAX_GROUP_MEMBERS,

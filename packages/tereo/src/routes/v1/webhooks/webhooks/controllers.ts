@@ -10,8 +10,8 @@ import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { BadRequestError } from "../../../../utils/errors.js";
 import { logAuditTx } from "../../../../utils/outbox.js";
+import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
-import { Request, Response } from "express";
 import {
   emitEndpointEventTx,
   redactWebhookUrl,

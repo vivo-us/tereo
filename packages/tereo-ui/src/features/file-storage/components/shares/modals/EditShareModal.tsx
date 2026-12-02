@@ -1,6 +1,6 @@
 import useUpdateShare from "@/features/file-storage/api/shares/useUpdateShare";
+import "@/features/file-storage/components/shares/styles.css";
 import { useEffect, useState } from "react";
-import "../styles.css";
 import type {
   Share,
   UpdateShareInput,

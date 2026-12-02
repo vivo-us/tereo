@@ -1,6 +1,6 @@
-import { NotificationsSidebar } from "../layouts/NotificationsSidebar";
+import { NotificationsSidebar } from "@/app/layouts/NotificationsSidebar";
 import { Navigate, type RouteObject } from "react-router-dom";
-import { SectionLayout } from "../layouts/SectionLayout";
+import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { RequireAuth } from "@/features/auth";
 import { namedLazy } from "./lazy";
 

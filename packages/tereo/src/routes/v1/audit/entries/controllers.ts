@@ -6,8 +6,8 @@ import { callerService } from "../../../../utils/callerService.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { escapeLike } from "../../../../utils/db/like.js";
 import { prisma } from "../../../../utils/db/prisma.js";
+import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
-import { Request, Response } from "express";
 import {
   BadRequestError,
   UnprocessableEntityError,

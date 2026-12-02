@@ -1,4 +1,4 @@
-import { identityErrorMessage } from "../identity-providers/errors";
+import { identityErrorMessage } from "@/features/auth-admin/api/identity-providers/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";

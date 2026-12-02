@@ -1,8 +1,8 @@
 import usePurgeNonCurrentVersions from "@/features/file-storage/api/objects/usePurgeNonCurrentVersions";
 import { Alert, Modal, Button, IconButton } from "@kosmeo-ui/react";
+import "@/features/file-storage/components/buckets/styles.css";
 import { faBroom } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import "../styles.css";
 
 interface PurgeNonCurrentVersionsButtonProps {
   bucketName: string;

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WebhookEndpointForm } from "./WebhookEndpointForm";
-import type { WebhookEndpoint } from "../../../api/types";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { authMock } from "@/test/authMock";

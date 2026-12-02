@@ -4,7 +4,7 @@ import type {
   NotificationLogFilters,
   NotificationLogListItem,
   NotificationLogOrder,
-} from "../types";
+} from "@/features/notifications/api/types";
 
 export const LOG_KEY = "notification-log";
 

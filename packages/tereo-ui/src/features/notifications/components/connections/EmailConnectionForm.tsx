@@ -1,5 +1,10 @@
+import "@/features/notifications/components/styles.css";
 import { useState } from "react";
-import "../styles.css";
+import type {
+  EmailSecurity,
+  FieldIssue,
+  NotificationConnection,
+} from "@/features/notifications/api/types";
 import {
   Alert,
   Badge,
@@ -11,11 +16,6 @@ import {
   Select,
   Switch,
 } from "@kosmeo-ui/react";
-import type {
-  EmailSecurity,
-  FieldIssue,
-  NotificationConnection,
-} from "../../api/types";
 
 export interface ConnectionFormValues {
   /** Create only; the slug is fixed afterwards. */

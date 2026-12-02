@@ -1,4 +1,8 @@
-import type { AuditAction, AuditLogActor, AuditLogEntry } from "../types";
+import type {
+  AuditAction,
+  AuditLogActor,
+  AuditLogEntry,
+} from "@/features/audit-log/types";
 
 export const actionVariant = (action: AuditAction | string) => {
   switch (action) {

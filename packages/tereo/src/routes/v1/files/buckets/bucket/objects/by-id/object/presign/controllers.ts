@@ -7,7 +7,7 @@ import { assertObjectKeyNotReserved } from "../../../utils.js";
 import db from "../../../../../../../../../utils/db/index.js";
 import { byIdParamsSchema } from "../schemas.js";
 import { presignBodySchema } from "./schemas.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,

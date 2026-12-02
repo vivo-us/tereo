@@ -1,5 +1,5 @@
+import type { OrganizationMember } from "@/features/auth-admin/api/organizations/types";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { OrganizationMember } from "../../../api/organizations/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ManageMemberOrgRolesButton from "./ManageMemberOrgRolesButton";
 import { beforeEach, describe, expect, it, vi } from "vitest";

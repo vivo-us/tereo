@@ -1,8 +1,8 @@
+import UserTypeahead from "@/features/auth-admin/components/users/UserTypeahead";
+import useSetReportsTo from "@/features/auth-admin/api/users/useSetReportsTo";
+import type { UserDetail } from "@/features/auth-admin/api/users/types";
 import type { UserListItem } from "@/features/auth-admin/types/user";
-import useSetReportsTo from "../../../api/users/useSetReportsTo";
-import type { UserDetail } from "../../../api/users/types";
 import { Button, Modal } from "@kosmeo-ui/react";
-import UserTypeahead from "../UserTypeahead";
 import { useState } from "react";
 
 interface ChangeReportsToButtonProps {

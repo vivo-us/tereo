@@ -1,11 +1,11 @@
-import useNotificationLogEntry from "../../api/log/useNotificationLogEntry";
-import useRetryNotification from "../../api/log/useRetryNotification";
-import type { NotificationLogDetail } from "../../api/types";
+import useNotificationLogEntry from "@/features/notifications/api/log/useNotificationLogEntry";
+import useRetryNotification from "@/features/notifications/api/log/useRetryNotification";
+import type { NotificationLogDetail } from "@/features/notifications/api/types";
+import "@/features/notifications/components/styles.css";
 import { formatDateTime } from "@/utils/formatDate";
 import { NotificationStatusBadge } from "./badges";
 import { recipientsText } from "./recipients";
 import { useAuth } from "@/lib/auth";
-import "../styles.css";
 import {
   Button,
   Centered,

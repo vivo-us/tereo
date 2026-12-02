@@ -3,7 +3,7 @@ import { TrackedWorker } from "./workerRegistry.js";
 import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
-import { Worker } from "bullmq";
+import type { Worker } from "bullmq";
 import {
   getThumbnailGenerationQueue,
   THUMBNAIL_GENERATION_QUEUE,

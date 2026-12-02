@@ -4,8 +4,8 @@ import { validateUser } from "../../../../../../../../../middleware/auth.js";
 import { withUserRefs } from "../../../../../../../../../utils/users.js";
 import db from "../../../../../../../../../utils/db/index.js";
 import { seesBucketHistory } from "../../../utils.js";
-import { Request } from "express";
-import { z } from "zod";
+import type { Request } from "express";
+import type { z } from "zod";
 import type {
   ContentBlob,
   ObjectVersion,

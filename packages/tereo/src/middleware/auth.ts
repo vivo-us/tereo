@@ -1,6 +1,6 @@
 import { setAuthSpanAttrs, setRequiredPermission } from "../utils/otel.js";
+import type { UserType } from "../../prisma/generated/client/index.js";
 import { bearerToken, verifyAccessToken } from "../utils/tokens.js";
-import { UserType } from "../../prisma/generated/client/index.js";
 import type { Request, Response, NextFunction } from "express";
 import type { CoreArea } from "../definitions/index.js";
 import { hasPermission } from "../utils/permissions.js";

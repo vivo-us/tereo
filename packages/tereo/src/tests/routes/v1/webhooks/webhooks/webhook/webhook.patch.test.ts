@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag webhooks
+import type { WebhookEndpointResponse } from "../../../../../support/webhooks.js";
 import { HEADER_VALUE_MASK } from "../../../../../../utils/webhookHeaders.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../utils/db/prisma.js";
@@ -13,7 +14,6 @@ import {
   createTestWebhookEndpoint,
   cleanupTestEntities,
   generateUniqueId,
-  WebhookEndpointResponse,
 } from "../../../../../support/webhooks.js";
 
 const MASK = HEADER_VALUE_MASK;

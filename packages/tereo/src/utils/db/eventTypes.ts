@@ -1,5 +1,5 @@
-import { Prisma } from "../../../prisma/generated/client/index.js";
-import { GetPaginatedOptions } from "./types.js";
+import type { Prisma } from "../../../prisma/generated/client/index.js";
+import type { GetPaginatedOptions } from "./types.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
 

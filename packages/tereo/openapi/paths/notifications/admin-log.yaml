@@ -18,8 +18,8 @@
     security:
       - BearerAuth: [notifications.read]
     parameters:
-      - $ref: '../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
       - name: sort
         in: query
         required: false
@@ -28,13 +28,13 @@
           type: string
           enum: [createdAt]
           default: createdAt
-      - $ref: '../../components/parameters.yaml#/SortDirParam'
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
       - name: filter[channel]
         in: query
         required: false
         description: Only sends on this channel
         schema:
-          $ref: '../../components/notifications/schemas.yaml#/NotificationChannel'
+          $ref: "../../components/notifications/schemas.yaml#/NotificationChannel"
       - name: filter[status]
         in: query
         required: false
@@ -81,30 +81,30 @@
           type: string
           format: date-time
     responses:
-      '200':
+      "200":
         description: A page of the log
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/notifications/schemas.yaml#/ListNotificationLogResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../components/notifications/schemas.yaml#/ListNotificationLogResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing notifications.read permission
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/notifications/{id}:
   get:
@@ -121,34 +121,34 @@
     security:
       - BearerAuth: [notifications.read]
     parameters:
-      - $ref: '../../components/notifications/parameters.yaml#/NotificationIdParam'
+      - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
-      '200':
+      "200":
         description: The notification
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/notifications/schemas.yaml#/NotificationLogDetail'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../components/notifications/schemas.yaml#/NotificationLogDetail"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing notifications.read permission
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/notifications/{id}/retry:
   post:
@@ -168,33 +168,33 @@
     security:
       - BearerAuth: [notifications.admin]
     parameters:
-      - $ref: '../../components/notifications/parameters.yaml#/NotificationIdParam'
+      - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
-      '200':
+      "200":
         description: The failed deliveries were re-queued
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/notifications/schemas.yaml#/RetryNotificationResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../components/notifications/schemas.yaml#/RetryNotificationResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing notifications.admin permission
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/notifications/responses.yaml#/NotificationsNothingToRetryResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/notifications/responses.yaml#/NotificationsNothingToRetryResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

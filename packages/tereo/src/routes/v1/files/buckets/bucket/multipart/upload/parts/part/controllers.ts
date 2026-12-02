@@ -7,8 +7,8 @@ import { declaredLengthHeadersSchema } from "../../../../schemas.js";
 import { logger } from "../../../../../../../../../utils/logger.js";
 import db from "../../../../../../../../../utils/db/index.js";
 import env from "../../../../../../../../../env.js";
+import type { Request, Response } from "express";
 import { partParamsSchema } from "./schemas.js";
-import { Request, Response } from "express";
 import {
   assertUploadInBucket,
   getAccessibleBucket,

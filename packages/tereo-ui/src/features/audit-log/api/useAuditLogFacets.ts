@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { AuditLogFacets } from "../types";
+import type { AuditLogFacets } from "@/features/audit-log/types";
 import { useAuth, useAxios } from "@/lib/auth";
 
 /**

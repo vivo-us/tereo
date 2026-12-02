@@ -1,4 +1,4 @@
-import useFlagLiftingAxios from "../shared/useFlagLiftingAxios";
+import useFlagLiftingAxios from "@/features/auth-admin/api/shared/useFlagLiftingAxios";
 import { useInfiniteArchivableCursor } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import type { Role } from "./types";

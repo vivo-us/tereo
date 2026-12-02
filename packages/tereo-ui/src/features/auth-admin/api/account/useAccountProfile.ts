@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AccountProfile } from "./types";
+import type { AccountProfile } from "./types";
 import { useAxios } from "@/lib/auth";
 
 const useAccountProfile = () => {

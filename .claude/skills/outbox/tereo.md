@@ -8,15 +8,15 @@ tereo implements it today. -->
 There are **two outboxes**, one on each side of core's API. Both give the same guarantee: the audit
 entry or event exists exactly when the business write commits, and not at all when it rolls back.
 
-| | Inside core | In an app service |
-|---|---|---|
-| Code | `packages/tereo/src/utils/outbox.ts` | `@tereo-io/sdk` — `src/clients/outbox.ts` |
-| Write an audit entry | `logAuditTx(tx, …)` — inserts into `audit.audit_log_entries` directly | `core.outbox.audit(tx, …)` — outbox row, `destination = "audit"` |
-| Emit a webhook event | `emitTx(tx, …)` — row in `core.outbox`, `destination = "webhook"` | `core.outbox.emit(tx, …)` — outbox row, `destination = "webhook"` |
-| Table | `core.outbox` (Prisma model `Outbox`) | the app's own, default `core_outbox`, created by the app's migration |
-| Reaper | `createOutboxReaper` in `worker.ts` (`ROLE=worker` or `all`) | `OutboxClient`, started by `core.start()` |
-| Dispatch | in-process: `emitWithIdempotency` (`utils/processEvent.ts`) | HTTP to core: `audit.logAsync` / `webhooks.emitAsync` |
-| Event types | `definitions/eventTypes.ts` | the service's provisioning document (`service.eventTypes`) |
+|                      | Inside core                                                           | In an app service                                                    |
+| -------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Code                 | `packages/tereo/src/utils/outbox.ts`                                  | `@tereo-io/sdk` — `src/clients/outbox.ts`                            |
+| Write an audit entry | `logAuditTx(tx, …)` — inserts into `audit.audit_log_entries` directly | `core.outbox.audit(tx, …)` — outbox row, `destination = "audit"`     |
+| Emit a webhook event | `emitTx(tx, …)` — row in `core.outbox`, `destination = "webhook"`     | `core.outbox.emit(tx, …)` — outbox row, `destination = "webhook"`    |
+| Table                | `core.outbox` (Prisma model `Outbox`)                                 | the app's own, default `core_outbox`, created by the app's migration |
+| Reaper               | `createOutboxReaper` in `worker.ts` (`ROLE=worker` or `all`)          | `OutboxClient`, started by `core.start()`                            |
+| Dispatch             | in-process: `emitWithIdempotency` (`utils/processEvent.ts`)           | HTTP to core: `audit.logAsync` / `webhooks.emitAsync`                |
+| Event types          | `definitions/eventTypes.ts`                                           | the service's provisioning document (`service.eventTypes`)           |
 
 There is no separate outbox package here, no `outboxClient.ts`, and no
 `initializeOutbox`.
@@ -56,7 +56,6 @@ import {
   emitTx,
   logAuditTx,
 } from "../../../../utils/outbox.js";
-
 
 export const updateThing = async (req: Request, res: Response) => {
   const auth = validateUser(req);
@@ -115,17 +114,17 @@ synchronous.
 
 `AuditLogInput`:
 
-| Field            | Required | Notes                                                                                    |
-| ---------------- | -------- | ---------------------------------------------------------------------------------------- |
-| `auth`           | yes      | `{ userId, email }` — usually `validateUser(req)`; `userId` is a FK into `auth.users`     |
-| `action`         | yes      | `"CREATE" \| "UPDATE" \| "DELETE" \| "MERGE" \| "ARCHIVE" \| "RESTORE"`                    |
-| `entityType`     | yes      | The model name, e.g. `"Role"`                                                            |
-| `entityId`       | yes      | Id of the affected row                                                                   |
-| `organizationId` | no       | Defaults to null                                                                         |
-| `entityName`     | no       | Human-readable label                                                                     |
-| `changes`        | no       | `computeChanges(existing, next)` for UPDATE                                              |
-| `metadata`       | no       | Free-form JSON                                                                           |
-| `correlationId`  | no       | Defaults to the current request id (`getRequestId()`)                                    |
+| Field            | Required | Notes                                                                                 |
+| ---------------- | -------- | ------------------------------------------------------------------------------------- |
+| `auth`           | yes      | `{ userId, email }` — usually `validateUser(req)`; `userId` is a FK into `auth.users` |
+| `action`         | yes      | `"CREATE" \| "UPDATE" \| "DELETE" \| "MERGE" \| "ARCHIVE" \| "RESTORE"`               |
+| `entityType`     | yes      | The model name, e.g. `"Role"`                                                         |
+| `entityId`       | yes      | Id of the affected row                                                                |
+| `organizationId` | no       | Defaults to null                                                                      |
+| `entityName`     | no       | Human-readable label                                                                  |
+| `changes`        | no       | `computeChanges(existing, next)` for UPDATE                                           |
+| `metadata`       | no       | Free-form JSON                                                                        |
+| `correlationId`  | no       | Defaults to the current request id (`getRequestId()`)                                 |
 
 Set by `logAuditTx`, not the caller: `source = "tereo"` (`SOURCE`), `ipAddress` from the
 request context (null outside a request), and `writerUserId = SYSTEM_USER_ID` — the entry was written
@@ -135,14 +134,14 @@ in-process, not through the audit API.
 
 `EmitTxInput`:
 
-| Field            | Required | Notes                                                                                      |
-| ---------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `organizationId` | yes      | Tenant scope — see *Which organization* above; null for a resource outside any             |
-| `serviceId`      | no       | With a null organization: the service whose resource it is (its endpoints get the event)   |
-| `eventType`      | yes      | Must be listed in `definitions/eventTypes.ts`                                              |
-| `entityType`     | yes      | The model name                                                                             |
-| `entityId`       | yes      | Id of the affected row                                                                     |
-| `data`           | yes      | The payload subscribers receive                                                            |
+| Field            | Required | Notes                                                                                    |
+| ---------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `organizationId` | yes      | Tenant scope — see _Which organization_ above; null for a resource outside any           |
+| `serviceId`      | no       | With a null organization: the service whose resource it is (its endpoints get the event) |
+| `eventType`      | yes      | Must be listed in `definitions/eventTypes.ts`                                            |
+| `entityType`     | yes      | The model name                                                                           |
+| `entityId`       | yes      | Id of the affected row                                                                   |
+| `data`           | yes      | The payload subscribers receive                                                          |
 
 **`eventType` is checked at publish time.** `emitTx` throws
 `Unknown webhook event type "…" — add it to definitions/eventTypes.ts` before writing the row, so a
@@ -179,14 +178,14 @@ If the API docs should list it, add a webhook definition to the OpenAPI spec und
 only in processes with `ROLE=worker` or `ROLE=all`. It registers one dispatcher, `webhook` (`dispatchOutboxEvent`), which
 parses the payload with `emitEventSchema` and calls `emitWithIdempotency({ ...event, idempotencyKey: row.id })`.
 
-| Option | Default |
-|---|---|
-| `pollIntervalMs` | 1000 |
-| `batchSize` | 100 |
-| `maxAttempts` | 100 (≈ 12 hours of retry runway) |
-| `retryBaseMs` | 2000 |
-| `maxBackoffMs` | 30 min |
-| `claimTtlMs` | 60 s — a claim older than this may be re-claimed |
+| Option           | Default                                          |
+| ---------------- | ------------------------------------------------ |
+| `pollIntervalMs` | 1000                                             |
+| `batchSize`      | 100                                              |
+| `maxAttempts`    | 100 (≈ 12 hours of retry runway)                 |
+| `retryBaseMs`    | 2000                                             |
+| `maxBackoffMs`   | 30 min                                           |
+| `claimTtlMs`     | 60 s — a claim older than this may be re-claimed |
 
 - Claims with `UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED) RETURNING`, so any number of
   workers can run one.
@@ -216,7 +215,7 @@ parses the payload with `emitEventSchema` and calls `emitWithIdempotency({ ...ev
 # Part 2 — In an app service (`@tereo-io/sdk`)
 
 App services never reach core's database. `core.outbox` gives them the same pattern against **their
-own** database. The authority is `packages/tereo-sdk/README.md` (section *Outbox*).
+own** database. The authority is `packages/tereo-sdk/README.md` (section _Outbox_).
 
 ## Setup
 
@@ -249,10 +248,18 @@ The event types and the roles (`webhook_publisher`, `audit_writer`) come from th
 provisioning document, not from a call at boot:
 
 ```json
-{ "version": "1.0.0", "service": { "slug": "product-service", "name": "Product",
-  "secretFrom": "PRODUCT_CLIENT_SECRET",
-  "access": { "roles": ["webhook_publisher", "audit_writer"] },
-  "eventTypes": [{ "eventType": "product.item.created", "description": "Item created" }] } }
+{
+  "version": "1.0.0",
+  "service": {
+    "slug": "product-service",
+    "name": "Product",
+    "secretFrom": "PRODUCT_CLIENT_SECRET",
+    "access": { "roles": ["webhook_publisher", "audit_writer"] },
+    "eventTypes": [
+      { "eventType": "product.item.created", "description": "Item created" }
+    ]
+  }
+}
 ```
 
 `OutboxOptions`: `db` (required — anything with `$executeRawUnsafe`/`$queryRawUnsafe`: a Prisma

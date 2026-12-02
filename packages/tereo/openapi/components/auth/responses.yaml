@@ -11,11 +11,11 @@ AccountForbiddenResponse:
       schema:
         type: string
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -38,11 +38,11 @@ LoginTotpSetupForbiddenResponse:
     `CrossOriginRefusedResponse`).
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -65,11 +65,11 @@ CheckPermissionForbiddenResponse:
     (see `CrossOriginRefusedResponse`).
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -92,11 +92,11 @@ CrossOriginRefusedResponse:
     client's redirect URIs. See "Cookie-Authenticated Requests".
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -127,11 +127,11 @@ OAuth2ErrorResponse:
       schema:
         type: string
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -168,11 +168,11 @@ ArchivedResponse:
   description: Conflict - the resource is archived; restore it before modifying it
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -190,11 +190,11 @@ UnprocessableEntityResponse:
   description: Unprocessable entity - the request is well-formed but cannot be applied
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -217,11 +217,11 @@ LinkForbiddenResponse:
     `insufficient_scope`, as on every `/v1/account` route.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -246,11 +246,11 @@ IdentityConflictResponse:
     `ssoOnly` for this identity's provider.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -278,11 +278,11 @@ BrandingBadRequestResponse:
     `user_inactive`: granting to a deactivated user.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -317,11 +317,11 @@ BrandingConflictResponse:
     already holds an active grant on the client.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -346,11 +346,11 @@ BrandingPayloadTooLargeResponse:
   description: The image is over the slot's limit (`BRANDING_IMAGE_MAX_SIZE_KB` or `BRANDING_BACKGROUND_MAX_SIZE_MB`), or the multipart body has too many parts or a field over 1 KB
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -366,11 +366,11 @@ GroupConflictResponse:
   description: Conflict - the change clashes with the group's state or its members
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -402,11 +402,11 @@ ScimConflictResponse:
     scope than the new groups target.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -433,11 +433,11 @@ AdminUserConflictResponse:
     or `name`), or reactivates a user the provider has inactive (or deleted).
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:

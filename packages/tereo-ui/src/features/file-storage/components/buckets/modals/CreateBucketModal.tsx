@@ -1,6 +1,6 @@
 import useCreateBucket from "@/features/file-storage/api/buckets/useCreateBucket";
+import "@/features/file-storage/components/buckets/styles.css";
 import { useState } from "react";
-import "../styles.css";
 import type {
   CreateBucketInput,
   Bucket,

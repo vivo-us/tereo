@@ -1,9 +1,9 @@
+import useInfiniteEntityHistory from "@/features/audit-log/api/useInfiniteEntityHistory";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import useInfiniteEntityHistory from "../api/useInfiniteEntityHistory";
+import { auditLogHref } from "@/features/audit-log/utils/urlFilters";
+import { formatEntityType } from "@/features/audit-log/utils/format";
 import EntityHistoryTable from "./EntityHistoryTable";
 import { PageHeader } from "@/components/PageHeader";
-import { auditLogHref } from "../utils/urlFilters";
-import { formatEntityType } from "../utils/format";
 import { Page } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 

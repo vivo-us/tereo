@@ -1,6 +1,6 @@
 import { entityParamsSchema, entityQuerySchema } from "./schemas.js";
 import db from "../../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   validateParams,
   validateQuery,

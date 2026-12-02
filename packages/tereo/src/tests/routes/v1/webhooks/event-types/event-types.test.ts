@@ -4,6 +4,10 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { TEST_SERVICE } from "../../../../support/testService.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import axios from "axios";
+import type {
+  EventTypeResponse,
+  PaginatedResponse,
+} from "../../../../support/webhooks.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -11,8 +15,6 @@ import {
   createTestEventType,
   cleanupTestEntities,
   generateUniqueId,
-  EventTypeResponse,
-  PaginatedResponse,
 } from "../../../../support/webhooks.js";
 
 type EventTypeRow = {

@@ -1,5 +1,5 @@
+import type { AuthServiceUserType } from "../types.js";
 import type { GuestStatus } from "../guests/types.js";
-import { AuthServiceUserType } from "../types.js";
 
 // ---------------------------------------------------------------------------
 // User — returned by `GET /v1/admin/users/:id` via `formatUser()`.

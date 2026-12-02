@@ -27,11 +27,11 @@ WebhooksIdempotencyKeyConflictResponse:
     or is still in progress. Use a new key, or retry with the original event.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -62,11 +62,11 @@ WebhooksConflictResponse:
     is refused.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:

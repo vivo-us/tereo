@@ -1,4 +1,4 @@
-import type { Permission } from "../permissions/types";
+import type { Permission } from "@/features/auth-admin/api/permissions/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
 

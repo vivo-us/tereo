@@ -1,5 +1,5 @@
+import { IdentityProviderForm } from "@/features/auth-admin/components/identity-providers/forms/IdentityProviderForm";
 import useUpdateIdentityProvider from "@/features/auth-admin/api/identity-providers/useUpdateIdentityProvider";
-import { IdentityProviderForm } from "../forms/IdentityProviderForm";
 import { Button, IconButton, Modal } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";

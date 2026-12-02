@@ -1,6 +1,6 @@
+import { WebhooksSidebar } from "@/app/layouts/WebhooksSidebar";
 import { Navigate, type RouteObject } from "react-router-dom";
-import { WebhooksSidebar } from "../layouts/WebhooksSidebar";
-import { SectionLayout } from "../layouts/SectionLayout";
+import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { RequireAuth } from "@/features/auth";
 import { namedLazy } from "./lazy";
 

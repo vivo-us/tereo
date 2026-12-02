@@ -1,4 +1,4 @@
-import type { OAuthClient } from "../../../api/oauth-clients/types";
+import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CORE_SERVICE_ID } from "@/features/services";
 import { renderWithProviders } from "@/test/render";

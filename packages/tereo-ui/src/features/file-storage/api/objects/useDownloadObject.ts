@@ -1,7 +1,7 @@
-import triggerArchiveDownload from "../archives/triggerArchiveDownload";
+import triggerArchiveDownload from "@/features/file-storage/api/archives/triggerArchiveDownload";
+import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
-import { AxiosError } from "axios";
 
 /** Long enough to start the download; the URL is used once, right away. */
 const DOWNLOAD_URL_TTL_SECONDS = 60;

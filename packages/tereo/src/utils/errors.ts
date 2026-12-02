@@ -1,4 +1,4 @@
-import { Response, Request, NextFunction } from "express";
+import type { Response, Request, NextFunction } from "express";
 import { redactUrl } from "../telemetry/redact.js";
 import { logger } from "./logger.js";
 import { ZodError } from "zod";

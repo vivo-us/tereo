@@ -5,3 +5,12 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 The container image also bundles third-party software under its own licenses, among them libvips
 (LGPL-3.0, through sharp) and the Node.js runtime.
+
+Production dependencies under licenses outside the allowlist, approved in license-exceptions.json:
+
+- libvips (@img/sharp-libvips-*, @img/sharp-wasm32, @img/sharp-win32-*): LGPL-3.0-or-later, a
+  separate native library loaded by sharp. https://github.com/libvips/libvips
+- elkjs, through the Prisma CLI: EPL-2.0. https://github.com/kieler/elkjs
+- nodemailer: MIT-0. https://github.com/nodemailer/nodemailer
+- decko (MIT), stickyfill (MIT) and url-template (BSD-2-Clause), bundled into the admin UI through
+  Redoc; their package.json files don't declare these licenses.

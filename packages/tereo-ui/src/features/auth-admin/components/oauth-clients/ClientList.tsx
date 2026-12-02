@@ -1,9 +1,9 @@
-import useInfiniteClients from "../../api/oauth-clients/useInfiniteClients";
+import useInfiniteClients from "@/features/auth-admin/api/oauth-clients/useInfiniteClients";
+import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import DeleteClientListButton from "./buttons/DeleteClientListButton";
 import { faLock, faUnlock } from "@fortawesome/free-solid-svg-icons";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { OAuthClient } from "../../api/oauth-clients/types";
 import CreateClientModal from "./modals/CreateClientModal";
 import { Link, useNavigate } from "react-router-dom";
 import { useMemo, useState } from "react";

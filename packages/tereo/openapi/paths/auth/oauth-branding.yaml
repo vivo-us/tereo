@@ -25,23 +25,23 @@
           type: string
         description: The OAuth `client_id` of the app the user is signing in to
     responses:
-      '200':
+      "200":
         description: The branding, or `null` when nothing is branded
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
               oneOf:
-                - $ref: '../../components/auth/schemas.yaml#/PublicBranding'
-                - type: 'null'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
+                - $ref: "../../components/auth/schemas.yaml#/PublicBranding"
+                - type: "null"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
 
 /oauth/branding/assets/{file}:
   get:
@@ -68,21 +68,21 @@
           type: string
           pattern: '^[0-9a-f]{64}\.(png|jpg|webp|svg|ico)$'
     responses:
-      '200':
+      "200":
         description: The image
         headers:
           Cache-Control:
             schema:
               type: string
-            description: '`public, max-age=31536000, immutable`'
+            description: "`public, max-age=31536000, immutable`"
           X-Content-Type-Options:
             schema:
               type: string
-            description: '`nosniff`'
+            description: "`nosniff`"
           Cross-Origin-Resource-Policy:
             schema:
               type: string
-            description: '`cross-origin`'
+            description: "`cross-origin`"
         content:
           image/png:
             schema:
@@ -104,7 +104,7 @@
             schema:
               type: string
               format: binary
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"

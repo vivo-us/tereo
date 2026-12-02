@@ -1,6 +1,6 @@
+import useBrandingList from "@/features/auth-admin/api/branding/useBrandingList";
+import type { BrandableClient } from "@/features/auth-admin/api/branding/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
-import useBrandingList from "../../api/branding/useBrandingList";
-import type { BrandableClient } from "../../api/branding/types";
 import { PageHeader } from "@/components/PageHeader";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDateTime } from "@/utils/formatDate";

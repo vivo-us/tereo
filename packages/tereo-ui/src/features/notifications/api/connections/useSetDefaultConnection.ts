@@ -1,8 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { errorMessage, type CoreError } from "../errorMessage";
 import { CONNECTIONS_KEY } from "./useConnections";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
+import {
+  errorMessage,
+  type CoreError,
+} from "@/features/notifications/api/errorMessage";
 
 /** `POST /v1/admin/notifications/connections/:id/default` */
 const useSetDefaultConnection = () => {

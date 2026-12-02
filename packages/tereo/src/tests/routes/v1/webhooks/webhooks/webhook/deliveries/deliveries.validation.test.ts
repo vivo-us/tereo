@@ -2,6 +2,10 @@
 // @module-tag webhooks
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import axios from "axios";
+import type {
+  WebhookDeliveryResponse,
+  PaginatedResponse,
+} from "../../../../../../support/webhooks.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -9,8 +13,6 @@ import {
   createTestEventType,
   createTestWebhookEndpoint,
   cleanupTestEntities,
-  WebhookDeliveryResponse,
-  PaginatedResponse,
 } from "../../../../../../support/webhooks.js";
 
 const get = <T>(path: string, token: string, headers = {}) =>

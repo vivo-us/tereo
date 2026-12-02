@@ -5,6 +5,10 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../utils/db/prisma.js";
 import db from "../../../../../../utils/db/index.js";
 import axios from "axios";
+import type {
+  WebhookEndpointResponse,
+  PaginatedResponse,
+} from "../../../../../support/webhooks.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -14,8 +18,6 @@ import {
   cleanupTestEntities,
   emitTestEvent,
   generateUniqueId,
-  WebhookEndpointResponse,
-  PaginatedResponse,
 } from "../../../../../support/webhooks.js";
 
 const MASK = HEADER_VALUE_MASK;

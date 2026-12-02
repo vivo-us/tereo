@@ -36,11 +36,11 @@
       - name: includeArchived
         in: query
         required: false
-        description: '`true` lists archived groups along with the others; default `false`'
+        description: "`true` lists archived groups along with the others; default `false`"
         schema:
           type: string
-          enum: ['true', 'false']
-          default: 'false'
+          enum: ["true", "false"]
+          default: "false"
       - name: q
         in: query
         required: false
@@ -48,34 +48,34 @@
           type: string
           minLength: 1
           maxLength: 255
-      - $ref: '../../../components/auth/parameters.yaml#/GroupsLimitParam'
-      - $ref: '../../../components/parameters.yaml#/CursorParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
-      '200':
-        description: 'A page of groups'
+      "200":
+        description: "A page of groups"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/ListGroupsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-        description: 'Invalid query, or a cursor from another list (`invalid_cursor`)'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'Neither `groups.read`, nor `admin`/`owner` of the organization named, nor `organizations.write`'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/ListGroupsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "Invalid query, or a cursor from another list (`invalid_cursor`)"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "Neither `groups.read`, nor `admin`/`owner` of the organization named, nor `organizations.write`"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - Admin - Groups
@@ -105,36 +105,36 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/CreateGroupRequest'
+            $ref: "../../../components/auth/schemas.yaml#/CreateGroupRequest"
     responses:
-      '201':
-        description: 'Group created'
+      "201":
+        description: "Group created"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Group'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-        description: 'Invalid body; `unknown_role` (a role missing, archived or retired), `role_not_org_assignable` (an organization''s group with a role carrying permissions that cannot be granted within an organization), or `unknown_organization` (missing or archived)'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the scope; a role whose permissions the caller cannot grant; or a system role on an organization''s group (organizations'' groups hold only custom roles)'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/GroupConflictResponse'
-        description: '`group_slug_taken`'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Group"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "Invalid body; `unknown_role` (a role missing, archived or retired), `role_not_org_assignable` (an organization's group with a role carrying permissions that cannot be granted within an organization), or `unknown_organization` (missing or archived)"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the scope; a role whose permissions the caller cannot grant; or a system role on an organization's group (organizations' groups hold only custom roles)"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
+        description: "`group_slug_taken`"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}:
   get:
     tags:
@@ -152,35 +152,35 @@
     security:
       - BearerAuth: [groups.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
-      '200':
-        description: 'The group'
+      "200":
+        description: "The group"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Group'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without the route''s `groups.*` permission, the same `403` as for a missing group)'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Group"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   patch:
     tags:
       - Admin - Groups
@@ -205,44 +205,44 @@
     security:
       - BearerAuth: [groups.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/UpdateGroupRequest'
+            $ref: "../../../components/auth/schemas.yaml#/UpdateGroupRequest"
     responses:
-      '200':
-        description: 'The updated group'
+      "200":
+        description: "The updated group"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Group'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without the route''s `groups.*` permission, the same `403` as for a missing group)'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/GroupConflictResponse'
-        description: '`group_slug_taken`, `managed_by_provisioning`, `managed_by_scim` (a name change on a pushed group) or `resource_archived`'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Group"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
+        description: "`group_slug_taken`, `managed_by_provisioning`, `managed_by_scim` (a name change on a pushed group) or `resource_archived`"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}/archive:
   post:
     tags:
@@ -270,38 +270,38 @@
     security:
       - BearerAuth: [groups.archive]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
-      '200':
-        description: 'The archived group'
+      "200":
+        description: "The archived group"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Group'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without `groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/GroupConflictResponse'
-        description: '`already_archived`, `managed_by_provisioning`, or the last administrator would lose admin'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Group"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without `groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
+        description: "`already_archived`, `managed_by_provisioning`, or the last administrator would lose admin"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}/restore:
   post:
     tags:
@@ -330,39 +330,39 @@
     security:
       - BearerAuth: [groups.archive]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
-      '200':
-        description: 'The restored group'
+      "200":
+        description: "The restored group"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Group'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-        description: 'Invalid id, or `role_not_org_assignable` (an organization''s group holding a role that cannot be granted within an organization)'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without `groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/GroupConflictResponse'
-        description: '`not_archived` or `managed_by_provisioning`'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Group"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "Invalid id, or `role_not_org_assignable` (an organization's group holding a role that cannot be granted within an organization)"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without `groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
+        description: "`not_archived` or `managed_by_provisioning`"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}/members:
   get:
     tags:
@@ -380,37 +380,37 @@
     security:
       - BearerAuth: [groups.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
-      - $ref: '../../../components/auth/parameters.yaml#/GroupsLimitParam'
-      - $ref: '../../../components/parameters.yaml#/CursorParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
-      '200':
-        description: 'A page of members'
+      "200":
+        description: "A page of members"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/ListGroupMembersResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without the route''s `groups.*` permission, the same `403` as for a missing group)'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/ListGroupMembersResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - Admin - Groups
@@ -442,45 +442,45 @@
     security:
       - BearerAuth: [groups.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/AddGroupMembersRequest'
+            $ref: "../../../components/auth/schemas.yaml#/AddGroupMembersRequest"
     responses:
-      '200':
-        description: 'The users added'
+      "200":
+        description: "The users added"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AddGroupMembersResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-        description: 'Invalid body, or `unknown_user` (a global group; an organization''s group answers `409 not_org_member`)'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group); the grant check refuses; or an organization admin adding an owner'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/GroupConflictResponse'
-        description: '`not_org_member` (an organization''s group, for any id outside the organization), `guest_not_allowed`, `service_account_not_allowed`, `system_user_not_allowed`, `managed_by_scim` (a pushed group), or `resource_archived` (restore the group first)'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AddGroupMembersResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "Invalid body, or `unknown_user` (a global group; an organization's group answers `409 not_org_member`)"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group); the grant check refuses; or an organization admin adding an owner"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
+        description: "`not_org_member` (an organization's group, for any id outside the organization), `guest_not_allowed`, `service_account_not_allowed`, `system_user_not_allowed`, `managed_by_scim` (a pushed group), or `resource_archived` (restore the group first)"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}/members/{userId}:
   delete:
     tags:
@@ -506,28 +506,28 @@
     security:
       - BearerAuth: [groups.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
-      - $ref: '../../../components/auth/parameters.yaml#/GroupMemberUserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - $ref: "../../../components/auth/parameters.yaml#/GroupMemberUserIdParam"
     responses:
-      '204':
-        $ref: '../../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group) or the user, or an organization admin removing an owner'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding `groups.write`; anyone else gets `403`), or the user is not a member'
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
-        description: 'The last administrator would lose admin, or `managed_by_scim` (a pushed group)'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group) or the user, or an organization admin removing an owner"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding `groups.write`; anyone else gets `403`), or the user is not a member"
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: "The last administrator would lose admin, or `managed_by_scim` (a pushed group)"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}/scim:
   delete:
     tags:
@@ -549,24 +549,24 @@
     security:
       - BearerAuth: [groups.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
-      '204':
-        $ref: '../../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group)'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found, or not pushed by SCIM'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group)"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found, or not pushed by SCIM"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}/scim/skipped-members:
   get:
     tags:
@@ -586,35 +586,35 @@
     security:
       - BearerAuth: [groups.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
       - name: cursor
         in: query
         required: false
         description: The `nextCursor` of the previous page (opaque)
         schema:
           type: string
-      - $ref: '../../../components/auth/parameters.yaml#/GroupsLimitParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
     responses:
-      '200':
-        description: 'A page of skipped members'
+      "200":
+        description: "A page of skipped members"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/ListScimSkippedMembersResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without `groups.read`, the same `403` as for a missing group)'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found, or not pushed by SCIM'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/ListScimSkippedMembersResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without `groups.read`, the same `403` as for a missing group)"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found, or not pushed by SCIM"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/groups/{id}/roles:
   get:
     tags:
@@ -632,35 +632,35 @@
     security:
       - BearerAuth: [groups.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
-      '200':
-        description: 'The group''s roles'
+      "200":
+        description: "The group's roles"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/ListGroupRolesResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without the route''s `groups.*` permission, the same `403` as for a missing group)'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/ListGroupRolesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   put:
     tags:
       - Admin - Groups
@@ -691,64 +691,64 @@
     security:
       - BearerAuth: [groups.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/GroupIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/SetGroupRolesRequest'
+            $ref: "../../../components/auth/schemas.yaml#/SetGroupRolesRequest"
     responses:
-      '200':
-        description: 'The group''s roles and what changed'
+      "200":
+        description: "The group's roles and what changed"
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/SetGroupRolesResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-        description: 'Invalid body, `unknown_role` or `role_not_org_assignable`'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group); the grant check refuses; a system role on an organization''s group; or an organization admin changing the roles of a group an owner belongs to'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: 'Group not found (to a caller holding the route''s `groups.*` permission; anyone else gets `403`)'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/GroupConflictResponse'
-        description: '`managed_by_provisioning`, `resource_archived`, or the last administrator would lose admin'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/SetGroupRolesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "Invalid body, `unknown_role` or `role_not_org_assignable`"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group); the grant check refuses; a system role on an organization's group; or an organization admin changing the roles of a group an owner belongs to"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
+        description: "`managed_by_provisioning`, `resource_archived`, or the last administrator would lose admin"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 auth.group.created:
   post:
     tags: [Admin - Groups]
     summary: Group created
-    description: 'Fired when a group is created, through the admin API or provisioning. Emitted under the group''s organization, or the default organization for a global group.'
+    description: "Fired when a group is created, through the admin API or provisioning. Emitted under the group's organization, or the default organization for a global group."
     operationId: webhookGroupCreated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -756,29 +756,29 @@ auth.group.created:
                   entityType:
                     const: Group
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/GroupEventData'
+                    $ref: "../../../components/auth/schemas.yaml#/GroupEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 auth.group.updated:
   post:
     tags: [Admin - Groups]
     summary: Group updated
-    description: 'Fired when a group''s slug, name or description changes, or provisioning marks it missing from (or back in) its documents. Emitted under the group''s organization, or the default organization for a global group.'
+    description: "Fired when a group's slug, name or description changes, or provisioning marks it missing from (or back in) its documents. Emitted under the group's organization, or the default organization for a global group."
     operationId: webhookGroupUpdated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -786,29 +786,29 @@ auth.group.updated:
                   entityType:
                     const: Group
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/GroupEventData'
+                    $ref: "../../../components/auth/schemas.yaml#/GroupEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 auth.group.archived:
   post:
     tags: [Admin - Groups]
     summary: Group archived
-    description: 'Fired when a group is archived. Emitted under the group''s organization, or the default organization for a global group.'
+    description: "Fired when a group is archived. Emitted under the group's organization, or the default organization for a global group."
     operationId: webhookGroupArchived
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -816,29 +816,29 @@ auth.group.archived:
                   entityType:
                     const: Group
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/GroupEventData'
+                    $ref: "../../../components/auth/schemas.yaml#/GroupEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 auth.group.restored:
   post:
     tags: [Admin - Groups]
     summary: Group restored
-    description: 'Fired when a group is restored. Emitted under the group''s organization, or the default organization for a global group.'
+    description: "Fired when a group is restored. Emitted under the group's organization, or the default organization for a global group."
     operationId: webhookGroupRestored
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -846,29 +846,29 @@ auth.group.restored:
                   entityType:
                     const: Group
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/GroupEventData'
+                    $ref: "../../../components/auth/schemas.yaml#/GroupEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 auth.group.members-added:
   post:
     tags: [Admin - Groups]
     summary: Users added to a group
-    description: 'Fired when users join a group, up to 1,000 user ids per event. Emitted under the group''s organization, or the default organization for a global group.'
+    description: "Fired when users join a group, up to 1,000 user ids per event. Emitted under the group's organization, or the default organization for a global group."
     operationId: webhookGroupMembersAdded
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -876,29 +876,29 @@ auth.group.members-added:
                   entityType:
                     const: Group
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/GroupMembersEventData'
+                    $ref: "../../../components/auth/schemas.yaml#/GroupMembersEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 auth.group.members-removed:
   post:
     tags: [Admin - Groups]
     summary: Users removed from a group
-    description: 'Fired when users leave a group — removed through the admin API, or removed from the group''s organization — up to 1,000 user ids per event. Emitted under the group''s organization, or the default organization for a global group.'
+    description: "Fired when users leave a group — removed through the admin API, or removed from the group's organization — up to 1,000 user ids per event. Emitted under the group's organization, or the default organization for a global group."
     operationId: webhookGroupMembersRemoved
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -906,29 +906,29 @@ auth.group.members-removed:
                   entityType:
                     const: Group
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/GroupMembersEventData'
+                    $ref: "../../../components/auth/schemas.yaml#/GroupMembersEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 auth.group.roles-changed:
   post:
     tags: [Admin - Groups]
     summary: Group roles changed
-    description: 'Fired when a group''s roles change. Emitted under the group''s organization, or the default organization for a global group.'
+    description: "Fired when a group's roles change. Emitted under the group's organization, or the default organization for a global group."
     operationId: webhookGroupRolesChanged
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -936,7 +936,7 @@ auth.group.roles-changed:
                   entityType:
                     const: Group
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/GroupRolesEventData'
+                    $ref: "../../../components/auth/schemas.yaml#/GroupRolesEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

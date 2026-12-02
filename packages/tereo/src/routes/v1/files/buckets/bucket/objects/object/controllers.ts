@@ -7,7 +7,7 @@ import { downloadQuerySchema, objectParamsSchema } from "./schemas.js";
 import { saveBlobStream } from "../../../../../../../utils/storage.js";
 import { logAuditTx } from "../../../../../../../utils/outbox.js";
 import { declaredLengthHeadersSchema } from "../../schemas.js";
-import { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import db from "../../../../../../../utils/db/index.js";
 import { emitObjectWrittenTx } from "../events.js";
 import { createHash } from "crypto";

@@ -1,11 +1,11 @@
 import useInfiniteObjectVersions from "@/features/file-storage/api/objects/useInfiniteObjectVersions";
 import useCreateShare from "@/features/file-storage/api/shares/useCreateShare";
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
+import "@/features/file-storage/components/shares/styles.css";
 import { faCopy } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useMemo, useState } from "react";
 import { formatDateTime } from "@/utils/formatDate";
 import { toast } from "react-toastify";
-import "../styles.css";
 import type {
   CreateShareInput,
   RevealedShare,

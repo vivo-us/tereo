@@ -1,6 +1,6 @@
+import { redirectTo } from "@/features/auth/api/redirectTo";
 import { useMutation } from "@tanstack/react-query";
 import { usePublicAxios } from "@/lib/auth";
-import { redirectTo } from "../redirectTo";
 
 interface VerifyRecoveryCodeParams {
   sessionToken: string;

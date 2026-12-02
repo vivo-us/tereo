@@ -2,8 +2,10 @@ import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentation
 import { redactClientSpan, redactHttpSpan, redisStatement } from "./redact.js";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { CompressionAlgorithm } from "@opentelemetry/otlp-exporter-base";
-import { DiagLogLevel, DiagLogger, diag } from "@opentelemetry/api";
 import { PrismaInstrumentation } from "@prisma/instrumentation";
+import type { Sampler } from "@opentelemetry/sdk-trace-node";
+import { DiagLogLevel, diag } from "@opentelemetry/api";
+import type { DiagLogger } from "@opentelemetry/api";
 import { existsSync, readFileSync } from "node:fs";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import path from "node:path";
@@ -19,7 +21,6 @@ import {
 } from "@opentelemetry/semantic-conventions";
 import {
   ParentBasedSampler,
-  Sampler,
   TraceIdRatioBasedSampler,
 } from "@opentelemetry/sdk-trace-node";
 import {

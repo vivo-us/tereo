@@ -11,7 +11,7 @@ import { AxiosError } from "axios";
 const redirect = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/auth", () => ({ usePublicAxios: () => authMock.axios }));
-vi.mock("../../api/redirectTo", () => ({ redirectTo: redirect }));
+vi.mock("@/features/auth/api/redirectTo", () => ({ redirectTo: redirect }));
 
 const coreError = (status: number, data: object) =>
   new AxiosError("Request failed", undefined, undefined, undefined, {

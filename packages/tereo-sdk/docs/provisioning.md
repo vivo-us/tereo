@@ -31,7 +31,11 @@ const doc: ProvisioningDocument = {
     access: { roles: ["file_user", "webhook_publisher"], audiences: [] },
     permissions: [
       { name: "billing.invoices.read", displayName: "Read invoices" },
-      { name: "billing.invoices.write", displayName: "Write invoices", orgAssignable: true },
+      {
+        name: "billing.invoices.write",
+        displayName: "Write invoices",
+        orgAssignable: true,
+      },
     ],
     systemRoles: [
       {

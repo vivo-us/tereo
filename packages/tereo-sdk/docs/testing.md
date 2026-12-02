@@ -11,24 +11,28 @@ explicit opt-in — `NODE_ENV=test` alone enables nothing — and, since it acce
 with its own `NODE_ENV` cannot accept test tokens; `production: true` is refused too.
 
 ```ts
-const core = createCoreClient({ service: "product-service", redis, testMode: true });
+const core = createCoreClient({
+  service: "product-service",
+  redis,
+  testMode: true,
+});
 ```
 
 In test mode:
 
-| Client | Behavior |
-|--------|----------|
-| `core.auth.introspectToken` / `requireAuth` | A test token (below) is accepted as active without introspection; any other token is introspected as usual |
-| `core.auth.getUser`, `getUsers`, `validateUserExists` | A mock user for any id (`test-user-{id}@example.com`) |
-| `core.auth.getOrganization` | A mock organization for any id, with a `code` from the id's last block |
-| `core.auth.listUserGroups` | No groups (`[]`) for any id |
-| `core.auth.listUserReports` | No reports (`[]`) for any id |
-| `core.auth.getGroup` | A mock global group for any id |
-| `core.auth.getService` | A stub service, slug `test-service`, with no declaration and no access |
-| `core.auth.users.sendVerificationEmail` | Resolves without calling core |
-| `core.auth.users.setReportsTo` | Resolves `{ userId, reportsTo: null }` without calling core |
-| `core.auth.users.clearReportsTo` | Resolves without calling core |
-| `core.files.*` | Every method returns a stub or does nothing — e.g. `downloadObject` returns `Buffer.from("test-file-contents:{bucket}/{key}")` |
+| Client                                                | Behavior                                                                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `core.auth.introspectToken` / `requireAuth`           | A test token (below) is accepted as active without introspection; any other token is introspected as usual                     |
+| `core.auth.getUser`, `getUsers`, `validateUserExists` | A mock user for any id (`test-user-{id}@example.com`)                                                                          |
+| `core.auth.getOrganization`                           | A mock organization for any id, with a `code` from the id's last block                                                         |
+| `core.auth.listUserGroups`                            | No groups (`[]`) for any id                                                                                                    |
+| `core.auth.listUserReports`                           | No reports (`[]`) for any id                                                                                                   |
+| `core.auth.getGroup`                                  | A mock global group for any id                                                                                                 |
+| `core.auth.getService`                                | A stub service, slug `test-service`, with no declaration and no access                                                         |
+| `core.auth.users.sendVerificationEmail`               | Resolves without calling core                                                                                                  |
+| `core.auth.users.setReportsTo`                        | Resolves `{ userId, reportsTo: null }` without calling core                                                                    |
+| `core.auth.users.clearReportsTo`                      | Resolves without calling core                                                                                                  |
+| `core.files.*`                                        | Every method returns a stub or does nothing — e.g. `downloadObject` returns `Buffer.from("test-file-contents:{bucket}/{key}")` |
 
 `core.audit`, `core.webhooks` and `core.outbox` are **not** stubbed: they call core (or,
 for the outbox, the app's database) as usual. Use the no-op clients below, or drain the outbox

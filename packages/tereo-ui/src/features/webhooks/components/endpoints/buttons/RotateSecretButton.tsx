@@ -1,7 +1,7 @@
-import useRotateWebhookSecret from "../../../api/endpoints/useRotateWebhookSecret";
+import { WebhookSecretDisplay } from "@/features/webhooks/components/endpoints/WebhookSecretDisplay";
+import useRotateWebhookSecret from "@/features/webhooks/api/endpoints/useRotateWebhookSecret";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { Button, ConfirmationModal, Modal } from "@kosmeo-ui/react";
-import { WebhookSecretDisplay } from "../WebhookSecretDisplay";
-import type { WebhookEndpoint } from "../../../api/types";
 import { toast } from "react-toastify";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

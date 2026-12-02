@@ -1,9 +1,9 @@
-import useRestoreWebhookEndpoint from "../../../api/endpoints/useRestoreWebhookEndpoint";
-import useArchiveWebhookEndpoint from "../../../api/endpoints/useArchiveWebhookEndpoint";
-import useWebhooksOrganization from "../../../hooks/useWebhooksOrganization";
+import useRestoreWebhookEndpoint from "@/features/webhooks/api/endpoints/useRestoreWebhookEndpoint";
+import useArchiveWebhookEndpoint from "@/features/webhooks/api/endpoints/useArchiveWebhookEndpoint";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
-import type { WebhookEndpoint } from "../../../api/types";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

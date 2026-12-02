@@ -1,6 +1,8 @@
 // @module-tag int
 // @module-tag auth
 
+import type { FakeOidcProvider } from "../../../../../../../support/fakeOidcProvider.js";
+import { startFakeOidcProvider } from "../../../../../../../support/fakeOidcProvider.js";
 import { DEFAULT_ORGANIZATION_ID } from "../../../../../../../../definitions/index.js";
 import { ensurePermission } from "../../../../../../../support/testService.js";
 import { generateUniqueId } from "../../../../../../../support/auth/crypto.js";
@@ -8,10 +10,6 @@ import { createTestRole } from "../../../../../../../support/auth/users.js";
 import { prisma } from "../../../../../../../../utils/db/prisma.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CORE_URL } from "../../../../../../../support/coreUrl.js";
-import {
-  startFakeOidcProvider,
-  FakeOidcProvider,
-} from "../../../../../../../support/fakeOidcProvider.js";
 import {
   ensureTestOrganization,
   getTestPrincipalToken,

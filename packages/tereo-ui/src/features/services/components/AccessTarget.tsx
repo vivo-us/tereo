@@ -1,4 +1,4 @@
-import type { ServiceAccess } from "../api/types";
+import type { ServiceAccess } from "@/features/services/api/types";
 
 /** The role or audience, and for another service's role the permissions its approval recorded. */
 export const AccessTarget = ({ access }: { access: ServiceAccess }) => (

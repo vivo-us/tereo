@@ -4,7 +4,7 @@ import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import db from "../../../../../../utils/db/index.js";
 import { bucketNameSchema } from "../../schemas.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   assertNotCoreBucket,
   getManagedBucket,

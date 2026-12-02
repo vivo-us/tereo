@@ -1,5 +1,5 @@
-import useRegenerateIntegrationSecret from "../../api/useRegenerateIntegrationSecret";
-import { IntegrationCredentialsDisplay } from "../IntegrationCredentialsDisplay";
+import { IntegrationCredentialsDisplay } from "@/features/integrations/components/IntegrationCredentialsDisplay";
+import useRegenerateIntegrationSecret from "@/features/integrations/api/useRegenerateIntegrationSecret";
 import { Alert, Button, Col, Modal } from "@kosmeo-ui/react";
 import { formatDateTime } from "@/utils/formatDate";
 import { toast } from "react-toastify";
@@ -7,7 +7,7 @@ import { useState } from "react";
 import type {
   Integration,
   RegeneratedIntegrationSecret,
-} from "../../api/types";
+} from "@/features/integrations/api/types";
 
 /** Asks first, then shows the new secret once. */
 const RegenerateIntegrationSecretButton = ({

@@ -1,10 +1,10 @@
-import useConfirmLogout from "../../api/logout/useConfirmLogout";
-import useLogoutDetails from "../../api/logout/useLogoutDetails";
-import { oauthErrorMessage } from "../../api/oauthErrorMessage";
+import useConfirmLogout from "@/features/auth/api/logout/useConfirmLogout";
+import useLogoutDetails from "@/features/auth/api/logout/useLogoutDetails";
+import { oauthErrorMessage } from "@/features/auth/api/oauthErrorMessage";
+import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
+import { isNavigableUrl } from "@/features/auth/api/redirectTo";
 import { BrandedAuthPage } from "@/features/auth/branding";
-import { isNavigableUrl } from "../../api/redirectTo";
 import { useSearchParams } from "react-router-dom";
-import { BackToSignIn } from "../BackToSignIn";
 import { useState } from "react";
 import {
   Alert,

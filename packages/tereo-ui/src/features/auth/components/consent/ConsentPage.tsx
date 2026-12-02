@@ -1,14 +1,14 @@
 import useConsentDetails from "@/features/auth/api/consent/useConsentDetails";
 import useSubmitConsent from "@/features/auth/api/consent/useSubmitConsent";
+import { SessionExpired } from "@/features/auth/components/SessionExpired";
+import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
 import { BrandedAuthPage } from "@/features/auth/branding";
 import { useSearchParams } from "react-router-dom";
-import { SessionExpired } from "../SessionExpired";
-import { BackToSignIn } from "../BackToSignIn";
 import { useState } from "react";
 import {
   isExpiredFlowError,
   oauthErrorMessage,
-} from "../../api/oauthErrorMessage";
+} from "@/features/auth/api/oauthErrorMessage";
 import {
   Button,
   Alert,

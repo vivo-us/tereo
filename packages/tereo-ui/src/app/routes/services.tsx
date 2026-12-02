@@ -1,6 +1,6 @@
+import { ServicesSidebar } from "@/app/layouts/ServicesSidebar";
 import { Navigate, type RouteObject } from "react-router-dom";
-import { ServicesSidebar } from "../layouts/ServicesSidebar";
-import { SectionLayout } from "../layouts/SectionLayout";
+import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { RequireAuth } from "@/features/auth";
 import { namedLazy } from "./lazy";
 

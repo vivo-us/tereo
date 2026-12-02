@@ -1,5 +1,5 @@
 import useRevokeSession from "@/features/auth-admin/api/users/useRevokeSession";
-import { UserSession } from "@/features/auth-admin/api/users/types";
+import type { UserSession } from "@/features/auth-admin/api/users/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";

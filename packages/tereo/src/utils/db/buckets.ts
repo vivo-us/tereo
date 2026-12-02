@@ -1,9 +1,7 @@
+import type { BucketPolicy } from "../../../prisma/generated/client/index.js";
 import { orgRefSelect, serviceRefSelect, userRefSelect } from "../refs.js";
+import { Prisma } from "../../../prisma/generated/client/index.js";
 import { prisma } from "./prisma.js";
-import {
-  BucketPolicy,
-  Prisma,
-} from "../../../prisma/generated/client/index.js";
 import {
   ConflictError,
   NotFoundError,

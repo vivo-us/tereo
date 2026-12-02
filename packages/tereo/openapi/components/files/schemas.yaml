@@ -95,13 +95,13 @@ Bucket:
       type: string
       minLength: 3
       maxLength: 63
-      pattern: '^[a-z0-9][a-z0-9-]*[a-z0-9]$'
+      pattern: "^[a-z0-9][a-z0-9-]*[a-z0-9]$"
       examples:
         - my-bucket
         - user-uploads-2024
     description:
       description: Optional bucket description
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 500
       examples:
         - User profile images
@@ -154,24 +154,24 @@ Bucket:
     corsConfig:
       description: Optional per-bucket CORS override. Null when unset.
       oneOf:
-        - $ref: '#/CorsConfig'
-        - type: 'null'
+        - $ref: "#/CorsConfig"
+        - type: "null"
     rateLimitConfig:
       description: Optional per-bucket rate-limit override. Null when unset.
       oneOf:
-        - $ref: '#/RateLimitConfig'
-        - type: 'null'
+        - $ref: "#/RateLimitConfig"
+        - type: "null"
     organizationId:
       description: |
         The organization that owns the bucket; null for a bucket in no
         organization. Bucket grants may only go to this organization's members.
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     organization:
       description: The organization `organizationId` names; null when it is null.
       oneOf:
-        - $ref: '../schemas.yaml#/OrgRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/OrgRef"
+        - type: "null"
     createdBy:
       description: |
         User id of the creator. For a declared bucket, the declaring service's
@@ -180,7 +180,7 @@ Bucket:
       format: uuid
     creator:
       description: The user `createdBy` names.
-      $ref: '../schemas.yaml#/UserRef'
+      $ref: "../schemas.yaml#/UserRef"
     ownerId:
       description: |
         User id of the owner, who manages the bucket while holding an active
@@ -190,33 +190,33 @@ Bucket:
       format: uuid
     owner:
       description: The user `ownerId` names.
-      $ref: '../schemas.yaml#/UserRef'
+      $ref: "../schemas.yaml#/UserRef"
     serviceId:
       description: |
         The service that declared the bucket in its provisioning document; null for a bucket a
         user created. A declared bucket cannot be deleted and its description is
         set by the service; admins may tune its other settings and grants.
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     serviceName:
       description: Name of the declaring service; null when `serviceId` is null.
-      type: [string, 'null']
+      type: [string, "null"]
     service:
       description: The service `serviceId` names; null when it is null.
       oneOf:
-        - $ref: '../schemas.yaml#/ServiceRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/ServiceRef"
+        - type: "null"
     missingSince:
       description: |
         When the declaring service's latest declaration stopped listing the bucket;
         cleared if it is declared again. Retired after the grace period.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     retiredAt:
       description: |
         When the bucket was retired (its service no longer declares it). A retired
         bucket is read-only: writes get `409 bucket_retired`.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     coreManaged:
       description: |
@@ -271,7 +271,7 @@ CreateBucketRequest:
       type: string
       minLength: 3
       maxLength: 63
-      pattern: '^[a-z0-9][a-z0-9-]*[a-z0-9]$'
+      pattern: "^[a-z0-9][a-z0-9-]*[a-z0-9]$"
       examples:
         - my-new-bucket
     description:
@@ -291,8 +291,8 @@ CreateBucketRequest:
       description: |
         Maximum storage quota in bytes, as a decimal string or an integer
         (positive, max 1 TB = 1099511627776). Omit or pass `null` for unlimited.
-      type: [string, integer, 'null']
-      pattern: '^[0-9]+$'
+      type: [string, integer, "null"]
+      pattern: "^[0-9]+$"
       minimum: 1
       maximum: 1099511627776
       examples:
@@ -327,8 +327,8 @@ UpdateBucketRequest:
         Updated storage quota in bytes, as a decimal string or an integer
         (positive, max 1 TB). `null` clears the quota (unlimited), as on
         create; omit it to leave the quota unchanged.
-      type: [string, integer, 'null']
-      pattern: '^[0-9]+$'
+      type: [string, integer, "null"]
+      pattern: "^[0-9]+$"
       minimum: 1
       maximum: 1099511627776
       examples:
@@ -349,17 +349,17 @@ UpdateBucketRequest:
     corsConfig:
       description: Set the per-bucket CORS override. Pass `null` to clear.
       oneOf:
-        - $ref: '#/CorsConfig'
-        - type: 'null'
+        - $ref: "#/CorsConfig"
+        - type: "null"
     rateLimitConfig:
       description: Set the per-bucket rate-limit override. Pass `null` to clear.
       oneOf:
-        - $ref: '#/RateLimitConfig'
-        - type: 'null'
+        - $ref: "#/RateLimitConfig"
+        - type: "null"
 
 CreateBucketResponse:
   allOf:
-    - $ref: '#/Bucket'
+    - $ref: "#/Bucket"
   description: |
     Response from creating a bucket. Same shape as `Bucket` — returned by
     `POST /v1/files/buckets`. Includes the newly-minted bucket's `id`,
@@ -368,7 +368,7 @@ CreateBucketResponse:
 
 UpdateBucketResponse:
   allOf:
-    - $ref: '#/Bucket'
+    - $ref: "#/Bucket"
   description: |
     Response from updating a bucket. Same shape as `Bucket` — returned by
     `PUT /v1/files/buckets/{name}`.
@@ -380,7 +380,7 @@ ListBucketsResponse:
       description: Array of buckets
       type: array
       items:
-        $ref: '#/Bucket'
+        $ref: "#/Bucket"
     hasMore:
       description: Whether more results are available
       type: boolean
@@ -395,7 +395,7 @@ ListBucketsResponse:
       description: |
         Opaque cursor to pass as `cursor` on the next request to continue
         paginating. `null` when `hasMore` is `false`.
-      type: [string, 'null']
+      type: [string, "null"]
   required:
     - data
     - hasMore
@@ -502,7 +502,7 @@ Object:
         - 5d41402abc4b2a76b9719d911017c592
     metadata:
       description: Custom metadata (JSON object, max 100KB, max 100 keys)
-      type: [object, 'null']
+      type: [object, "null"]
       additionalProperties: true
       examples:
         - author: John Doe
@@ -520,7 +520,7 @@ Object:
         Per-object expiry that overrides the bucket's lifecycle policy (set
         with `PATCH .../by-id/{id}`); null when unset. Overwriting the object
         (simple, presigned or multipart upload to its key) keeps it.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     createdAt:
       description: Object creation timestamp
@@ -586,7 +586,7 @@ ObjectResponse:
         - 5d41402abc4b2a76b9719d911017c592
     metadata:
       description: Custom metadata (JSON object, max 100KB, max 100 keys)
-      type: [object, 'null']
+      type: [object, "null"]
       additionalProperties: true
       examples:
         - author: John Doe
@@ -601,7 +601,7 @@ ObjectResponse:
         Per-object expiry that overrides the bucket's lifecycle policy (set
         with `PATCH .../by-id/{id}`); null when unset. Overwriting the object
         (simple, presigned or multipart upload to its key) keeps it.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     createdAt:
       description: Object creation timestamp
@@ -634,7 +634,7 @@ ListObjectsResponse:
       description: Array of objects
       type: array
       items:
-        $ref: '#/Object'
+        $ref: "#/Object"
     hasMore:
       description: Whether more results are available
       type: boolean
@@ -649,7 +649,7 @@ ListObjectsResponse:
       description: |
         Opaque cursor to pass as `cursor` on the next request to continue
         paginating. `null` when `hasMore` is `false`.
-      type: [string, 'null']
+      type: [string, "null"]
   required:
     - data
     - hasMore
@@ -674,7 +674,7 @@ DeletedObject:
       format: date-time
     deletedBy:
       description: User id of whoever deleted it
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     deletedByUser:
       description: |
@@ -682,8 +682,8 @@ DeletedObject:
         served only because the bucket is public (anonymous, or from another
         organization).
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
     createdAt:
       type: string
       format: date-time
@@ -705,13 +705,13 @@ ListDeletedObjectsResponse:
     data:
       type: array
       items:
-        $ref: '#/DeletedObject'
+        $ref: "#/DeletedObject"
     hasMore:
       type: boolean
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
   required:
     - data
     - hasMore
@@ -809,13 +809,13 @@ PrefixListEntry:
     Tagged union of prefix listing entries. `type: "prefix"` denotes a virtual
     folder; `type: "object"` denotes a leaf object.
   oneOf:
-    - $ref: '#/PrefixEntry'
-    - $ref: '#/PrefixObjectEntry'
+    - $ref: "#/PrefixEntry"
+    - $ref: "#/PrefixObjectEntry"
   discriminator:
     propertyName: type
     mapping:
-      prefix: '#/PrefixEntry'
-      object: '#/PrefixObjectEntry'
+      prefix: "#/PrefixEntry"
+      object: "#/PrefixObjectEntry"
 
 ListObjectPrefixesResponse:
   type: object
@@ -831,7 +831,7 @@ ListObjectPrefixesResponse:
         `type` field.
       type: array
       items:
-        $ref: '#/PrefixListEntry'
+        $ref: "#/PrefixListEntry"
     hasMore:
       description: Whether more folders or leaf objects are available under this prefix.
       type: boolean
@@ -843,7 +843,7 @@ ListObjectPrefixesResponse:
         Opaque cursor for the next page. Pagination advances folders and leaf
         objects independently — internal state is encoded in the cursor, so
         clients should treat the value as opaque.
-      type: [string, 'null']
+      type: [string, "null"]
   required:
     - data
     - hasMore
@@ -930,7 +930,7 @@ PatchObjectRequest:
         Per-object expiry overriding the bucket's lifecycle policy (ISO 8601).
         `null` clears it; omit to leave it unchanged. Later uploads to the
         object's key keep it. Setting it takes delete access to the bucket.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
 
 ObjectVersion:
@@ -951,25 +951,25 @@ ObjectVersion:
         - "018f5b9c-aaaa-7890-abcd-0123456789ab"
     contentBlobHash:
       description: SHA-256 of the version's plaintext content. Null for delete markers.
-      type: [string, 'null']
+      type: [string, "null"]
       examples:
         - "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
     etag:
       description: Entity tag of this version. Null for delete markers.
-      type: [string, 'null']
+      type: [string, "null"]
     sizeBytes:
       description: Size of this version's content in bytes (BigInt as string). Null for delete markers.
-      type: [string, 'null']
+      type: [string, "null"]
       examples:
         - "2048576"
     contentType:
       description: MIME type of this version. Null for delete markers.
-      type: [string, 'null']
+      type: [string, "null"]
       examples:
         - image/jpeg
     metadata:
       description: Custom metadata captured with this version.
-      type: [object, 'null']
+      type: [object, "null"]
       additionalProperties: true
     tags:
       description: Tags captured with this version.
@@ -984,7 +984,7 @@ ObjectVersion:
       type: boolean
     restoredFromVersionId:
       description: If this version was created by restoring a prior version, the UUID of that source version. Null otherwise.
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     createdAt:
       description: When this version was written.
@@ -992,26 +992,26 @@ ObjectVersion:
       format: date-time
     createdBy:
       description: User ID that wrote this version; null, like the email and name, for a caller a public bucket is served to only because it is public.
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       examples:
         - "019dd4c2-e0b3-778e-b8db-a52e61927416"
     createdByEmail:
       description: Email of the user who wrote this version.
-      type: [string, 'null']
+      type: [string, "null"]
       format: email
       examples:
         - uploader@example.com
     createdByName:
       description: Name of the user who wrote this version.
-      type: [string, 'null']
+      type: [string, "null"]
       examples:
         - Jane Doe
     creator:
       description: The user `createdBy` names.
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
   required:
     - versionId
     - contentBlobHash
@@ -1032,7 +1032,7 @@ ObjectVersion:
 ObjectVersionListItem:
   description: A version as the versions list returns it — the same as `ObjectVersion`.
   allOf:
-    - $ref: '#/ObjectVersion'
+    - $ref: "#/ObjectVersion"
 
 ListObjectVersionsResponse:
   type: object
@@ -1041,7 +1041,7 @@ ListObjectVersionsResponse:
       description: Paginated list of versions, newest first.
       type: array
       items:
-        $ref: '#/ObjectVersionListItem'
+        $ref: "#/ObjectVersionListItem"
     hasMore:
       type: boolean
       examples:
@@ -1051,7 +1051,7 @@ ListObjectVersionsResponse:
       examples:
         - 100
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Opaque cursor for the next page (null when hasMore is false).
   required:
     - data
@@ -1071,14 +1071,14 @@ RestoreObjectVersionResponse:
       type: string
       format: uuid
     contentBlobHash:
-      type: [string, 'null']
+      type: [string, "null"]
     etag:
-      type: [string, 'null']
+      type: [string, "null"]
     sizeBytes:
       description: Size of the restored content in bytes (BigInt as string).
-      type: [string, 'null']
+      type: [string, "null"]
     contentType:
-      type: [string, 'null']
+      type: [string, "null"]
     createdAt:
       type: string
       format: date-time
@@ -1188,7 +1188,7 @@ InitiateMultipartRequest:
         is refused (`413 exceeds_expected_size`), and `complete` refuses parts
         whose total size differs (`400 size_mismatch`).
       type: [string, integer]
-      pattern: '^[0-9]+$'
+      pattern: "^[0-9]+$"
       minimum: 1
       examples:
         - "5368709120"
@@ -1301,16 +1301,16 @@ MultipartUploadInfo:
       format: date-time
     completedAt:
       description: Non-null once the upload has been finalized.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     abortedAt:
       description: Non-null once the upload has been aborted.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     parts:
       type: array
       items:
-        $ref: '#/MultipartPartEntry'
+        $ref: "#/MultipartPartEntry"
   required:
     - uploadId
     - objectKey
@@ -1344,7 +1344,7 @@ CompleteMultipartRequest:
           etag:
             description: The part's ETag as returned by the part upload (32 lowercase hex characters).
             type: string
-            pattern: '^[0-9a-f]{32}$'
+            pattern: "^[0-9a-f]{32}$"
         required:
           - partNumber
           - etag
@@ -1353,7 +1353,7 @@ CompleteMultipartRequest:
 
 CompleteMultipartResponse:
   allOf:
-    - $ref: '#/ObjectResponse'
+    - $ref: "#/ObjectResponse"
   description: |
     Response from `POST /v1/files/buckets/{name}/multipart/{uploadId}/complete`. Same
     shape as an ordinary upload response — the newly-finalized object's
@@ -1374,7 +1374,7 @@ LifecyclePolicy:
         the current version's `createdAt`, as S3 counts it, so an object
         overwritten (or restored) recently is kept however old its key is.
         `null` disables the rule.
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 3650
       examples:
@@ -1388,7 +1388,7 @@ LifecyclePolicy:
         overwritten today keeps its old version for N more days. `null`
         disables the rule. Only meaningful on buckets with
         `versioningEnabled=true`.
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 3650
       examples:
@@ -1398,7 +1398,7 @@ LifecyclePolicy:
         Hard-delete soft-deleted object rows whose `deletedAt` is older than
         N days (frees row + blob refs). `null` disables the rule. `0` is
         allowed (purge immediately).
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 0
       maximum: 3650
       examples:
@@ -1428,19 +1428,19 @@ UpsertLifecyclePolicyRequest:
     are optional — omitting a rule leaves it unset (treated as `null`).
   properties:
     expireObjectsAfterDays:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 3650
       examples:
         - 30
     expireVersionsAfterDays:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 3650
       examples:
         - 90
     purgeSoftDeletedAfterDays:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 0
       maximum: 3650
       examples:
@@ -1469,20 +1469,20 @@ BucketPermission:
         - "019dd4c2-e0b3-778e-b8db-a52e61927416"
     userEmail:
       description: User email
-      type: [string, 'null']
+      type: [string, "null"]
       format: email
       examples:
         - user@example.com
     userName:
       description: User display name
-      type: [string, 'null']
+      type: [string, "null"]
       examples:
         - John Doe
     user:
       description: The user `userId` names.
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
     canRead:
       description: Whether user can read from bucket
       type: boolean
@@ -1512,20 +1512,20 @@ BucketPermission:
         - "019dd4c2-e0b3-778e-b8db-a52e61927416"
     grantedByEmail:
       description: Email of user who granted permission
-      type: [string, 'null']
+      type: [string, "null"]
       format: email
       examples:
         - admin@example.com
     grantedByName:
       description: Name of user who granted permission
-      type: [string, 'null']
+      type: [string, "null"]
       examples:
         - Admin User
     granter:
       description: The user `grantedBy` names.
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
   required:
     - id
     - userId
@@ -1575,7 +1575,7 @@ GrantPermissionRequest:
 GrantPermissionResponse:
   description: Response from granting a permission — the grant as the list returns it, with the grantee and granter named.
   allOf:
-    - $ref: '#/BucketPermission'
+    - $ref: "#/BucketPermission"
 
 ListPermissionsResponse:
   type: object
@@ -1584,7 +1584,7 @@ ListPermissionsResponse:
       description: Array of bucket permissions
       type: array
       items:
-        $ref: '#/BucketPermission'
+        $ref: "#/BucketPermission"
     hasMore:
       description: Whether more results are available
       type: boolean
@@ -1597,7 +1597,7 @@ ListPermissionsResponse:
         - 100
     nextCursor:
       description: Opaque cursor for the next page (null when hasMore is false).
-      type: [string, 'null']
+      type: [string, "null"]
   required:
     - data
     - hasMore
@@ -1732,7 +1732,7 @@ ShareTargetArchive:
       type: string
       format: uuid
     prefix:
-      type: [string, 'null']
+      type: [string, "null"]
     format:
       type: string
       enum: [zip, tar]
@@ -1745,7 +1745,8 @@ ShareTargetArchive:
     expiresAt:
       type: string
       format: date-time
-  required: [id, prefix, format, filename, objectCount, totalSizeBytes, expiresAt]
+  required:
+    [id, prefix, format, filename, objectCount, totalSizeBytes, expiresAt]
 
 Share:
   type: object
@@ -1762,7 +1763,7 @@ Share:
       type: string
       format: uuid
     token:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Opaque random URL token — 18 bytes, base64url-encoded. Used as the
         path segment in `url`. `null` on list and get unless the caller
@@ -1770,64 +1771,64 @@ Share:
     bucketId:
       type: integer
     kind:
-      $ref: '#/ShareKind'
+      $ref: "#/ShareKind"
     url:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uri
       description: |
         Public share URL. Includes the token and the cosmetic `urlFilename`
         suffix (when set). Safe to hand directly to recipients. `null`
         whenever `token` is.
     urlFilename:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Cosmetic suffix after the token, used for browser "Save As" defaults
         and shareable-link aesthetics. The server ignores this at resolution
         time; only the token identifies the share.
     objectId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     versionId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: |
         When set on an OBJECT share, pins the share to a specific version;
         otherwise the share serves the current version of the object.
     archiveRequestId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     hasPassword:
       type: boolean
     expiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When the share stops working. Always set on a share created or
         edited now; `null` only on one created before expiries were
         required, until the daily share sweep gives it one.
     maxDownloads:
-      type: [integer, 'null']
+      type: [integer, "null"]
     downloadCount:
       type: integer
     revokedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     revokedByUserId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     revokedByUser:
       description: The user `revokedByUserId` names; null while the share is not revoked.
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
     note:
-      type: [string, 'null']
+      type: [string, "null"]
     createdByUserId:
       type: string
       format: uuid
     creator:
       description: The user `createdByUserId` names.
-      $ref: '../schemas.yaml#/UserRef'
+      $ref: "../schemas.yaml#/UserRef"
     createdAt:
       type: string
       format: date-time
@@ -1835,17 +1836,17 @@ Share:
       type: string
       format: date-time
     status:
-      $ref: '#/ShareStatus'
+      $ref: "#/ShareStatus"
     object:
       description: The shared object (OBJECT shares); null for ARCHIVE shares.
       oneOf:
-        - $ref: '#/ShareTargetObject'
-        - type: 'null'
+        - $ref: "#/ShareTargetObject"
+        - type: "null"
     archiveRequest:
       description: The shared archive snapshot (ARCHIVE shares); null for OBJECT shares.
       oneOf:
-        - $ref: '#/ShareTargetArchive'
-        - type: 'null'
+        - $ref: "#/ShareTargetArchive"
+        - type: "null"
   required:
     - id
     - token
@@ -1922,7 +1923,7 @@ CreateObjectShareRequest:
             Optional pin. When set, the share always serves that specific
             version even after overwrites. When omitted, the share tracks
             whatever is current.
-    - $ref: '#/CreateShareRequestCommon'
+    - $ref: "#/CreateShareRequestCommon"
 
 CreateArchiveShareRequest:
   allOf:
@@ -1952,19 +1953,19 @@ CreateArchiveShareRequest:
           type: string
           minLength: 1
           maxLength: 255
-    - $ref: '#/CreateShareRequestCommon'
+    - $ref: "#/CreateShareRequestCommon"
   description: |
     Exactly one of `prefix` or `keys` is required — mixing them returns 400.
 
 CreateShareRequest:
   oneOf:
-    - $ref: '#/CreateObjectShareRequest'
-    - $ref: '#/CreateArchiveShareRequest'
+    - $ref: "#/CreateObjectShareRequest"
+    - $ref: "#/CreateArchiveShareRequest"
   discriminator:
     propertyName: kind
     mapping:
-      OBJECT: '#/CreateObjectShareRequest'
-      ARCHIVE: '#/CreateArchiveShareRequest'
+      OBJECT: "#/CreateObjectShareRequest"
+      ARCHIVE: "#/CreateArchiveShareRequest"
 
 UpdateShareRequest:
   type: object
@@ -1977,22 +1978,22 @@ UpdateShareRequest:
     from now, since a share always expires.
   properties:
     password:
-      type: [string, 'null']
+      type: [string, "null"]
       minLength: 1
       maxLength: 128
     expiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     maxDownloads:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 1000000
     urlFilename:
-      type: [string, 'null']
+      type: [string, "null"]
       minLength: 1
       maxLength: 255
     note:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 500
 
 ListSharesResponse:
@@ -2001,13 +2002,13 @@ ListSharesResponse:
     data:
       type: array
       items:
-        $ref: '#/Share'
+        $ref: "#/Share"
     hasMore:
       type: boolean
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
   required: [data, hasMore, limit, nextCursor]
 
 PasswordRequiredResponse:

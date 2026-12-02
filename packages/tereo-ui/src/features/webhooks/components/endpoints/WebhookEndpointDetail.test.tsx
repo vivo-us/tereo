@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { WebhookEndpointDetail } from "./WebhookEndpointDetail";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { WebhookEndpoint } from "../../api/types";
 import { authMock } from "@/test/authMock";
 
 vi.mock("@/lib/auth", async () => ({

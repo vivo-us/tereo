@@ -1,5 +1,5 @@
+import type { Permission } from "@/features/auth-admin/api/permissions/types";
 import { Badge, Button, ListCard, Modal } from "@kosmeo-ui/react";
-import type { Permission } from "../../../api/permissions/types";
 import { formatDateTime } from "@/utils/formatDate";
 
 interface PermissionDetailModalProps {

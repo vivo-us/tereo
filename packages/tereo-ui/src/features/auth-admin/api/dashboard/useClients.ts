@@ -1,4 +1,4 @@
-import type { OAuthClient } from "../oauth-clients/types";
+import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
 

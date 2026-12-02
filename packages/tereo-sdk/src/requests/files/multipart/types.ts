@@ -1,4 +1,4 @@
-import {
+import type {
   FileServiceObject,
   FileServiceObjectMetadata,
 } from "../objects/types.js";

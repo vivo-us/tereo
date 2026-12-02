@@ -1,7 +1,7 @@
 import { createRedis, redisKey } from "../../utils/redis.js";
 import { Emitter } from "@socket.io/redis-emitter";
 import { logger } from "../../utils/logger.js";
-import { Redis } from "ioredis";
+import type { Redis } from "ioredis";
 
 let client: Redis | null = null;
 let emitter: Emitter | null = null;

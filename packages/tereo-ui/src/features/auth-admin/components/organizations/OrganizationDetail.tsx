@@ -1,10 +1,11 @@
+import useOrganizationMembers from "@/features/auth-admin/api/organizations/useOrganizationMembers";
 import ArchiveRestoreOrganizationButton from "./buttons/ArchiveRestoreOrganizationButton";
-import useOrganizationMembers from "../../api/organizations/useOrganizationMembers";
+import type { OrganizationMember } from "@/features/auth-admin/api/organizations/types";
+import useOrganization from "@/features/auth-admin/api/organizations/useOrganization";
 import ManageMemberOrgRolesButton from "./buttons/ManageMemberOrgRolesButton";
-import type { OrganizationMember } from "../../api/organizations/types";
+import { GroupList } from "@/features/auth-admin/components/groups/GroupList";
 import EditOrganizationButton from "./buttons/EditOrganizationButton";
 import UpdateMemberRoleButton from "./buttons/UpdateMemberRoleButton";
-import useOrganization from "../../api/organizations/useOrganization";
 import RemoveMemberButton from "./buttons/RemoveMemberButton";
 import InviteGuestModal from "./modals/InviteGuestModal";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
@@ -12,7 +13,6 @@ import AddMemberModal from "./modals/AddMemberModal";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import { useParams, Link } from "react-router-dom";
-import { GroupList } from "../groups/GroupList";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {

@@ -1,5 +1,8 @@
-import type { DeliveryStatus, NotificationStatus } from "../../api/types";
 import { Badge } from "@kosmeo-ui/react";
+import type {
+  DeliveryStatus,
+  NotificationStatus,
+} from "@/features/notifications/api/types";
 
 const VARIANT = {
   pending: "warning",

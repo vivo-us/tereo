@@ -1,17 +1,14 @@
+import { createScratchFile, discardScratchFile } from "./scratchFiles.js";
 import { Readable, Transform, pipeline as pipelineCb } from "stream";
+import type { EncryptedBlobKeyMaterial } from "./encryption.js";
+import type { ScratchKind } from "./scratchFiles.js";
 import { blobStore } from "./blobStore/index.js";
 import { ByteBudget } from "./byteBudget.js";
 import { promisify } from "util";
 import crypto from "crypto";
 import env from "../env.js";
 import {
-  ScratchKind,
-  createScratchFile,
-  discardScratchFile,
-} from "./scratchFiles.js";
-import {
   BLOB_HEADER_BYTES,
-  EncryptedBlobKeyMaterial,
   checkBlobHeader,
   createRangeDecipher,
   createDecryptStream,

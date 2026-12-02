@@ -13,7 +13,7 @@
 # UI: the admin UI's build (base /). No VITE_CORE_URL: the build calls core on
 # its own origin.
 # ---------------------------------------------------------------------------
-FROM node:22-alpine AS ui
+FROM node:26-alpine AS ui
 
 WORKDIR /app
 
@@ -36,7 +36,7 @@ RUN npm run build -w tereo-ui
 # ---------------------------------------------------------------------------
 # Build: core, compiled with dev dependencies.
 # ---------------------------------------------------------------------------
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
@@ -58,7 +58,7 @@ RUN npx tsc -b packages/tereo
 # ---------------------------------------------------------------------------
 # Runtime: production dependencies and compiled output only.
 # ---------------------------------------------------------------------------
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 
 WORKDIR /app
 

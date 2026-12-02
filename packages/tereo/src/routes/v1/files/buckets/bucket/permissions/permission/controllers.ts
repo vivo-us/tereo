@@ -6,7 +6,7 @@ import { validateUser } from "../../../../../../../middleware/auth.js";
 import { revokeTx } from "../../../../../../../utils/bucketGrants.js";
 import { NotFoundError } from "../../../../../../../utils/errors.js";
 import db from "../../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   assertNotDeclaringServiceGrant,
   getManagedBucket,

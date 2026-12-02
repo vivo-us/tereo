@@ -1,5 +1,5 @@
 import { getMaxFileSizeBytes } from "../../../../utils/userPhotos.js";
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import multer from "multer";
 import {
   SINGLE_FILE_FIELD_LIMITS,

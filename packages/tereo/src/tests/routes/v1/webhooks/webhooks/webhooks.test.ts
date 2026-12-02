@@ -4,6 +4,10 @@ import { HEADER_VALUE_MASK } from "../../../../../utils/webhookHeaders.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import axios from "axios";
+import type {
+  WebhookEndpointResponse,
+  PaginatedResponse,
+} from "../../../../support/webhooks.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -13,8 +17,6 @@ import {
   createTestWebhookEndpoint,
   cleanupTestEntities,
   generateUniqueId,
-  WebhookEndpointResponse,
-  PaginatedResponse,
 } from "../../../../support/webhooks.js";
 
 const MASK = HEADER_VALUE_MASK;

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import encodeObjectKey from "./encodeObjectKey";
 import useObjectUrl from "@/hooks/useObjectUrl";
+import type { AxiosError } from "axios";
 import { useAxios } from "@/lib/auth";
-import { AxiosError } from "axios";
 
 export type ThumbnailSize = "thumb" | "small" | "medium";
 

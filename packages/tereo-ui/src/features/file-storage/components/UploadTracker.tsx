@@ -4,6 +4,10 @@ import formatBytes from "@/utils/formatBytes";
 import { useState } from "react";
 import "./styles.css";
 import {
+  useUploadTracker,
+  type TrackedUpload,
+} from "@/features/file-storage/hooks/useUploadTracker";
+import {
   faCheck,
   faChevronDown,
   faChevronUp,
@@ -11,10 +15,6 @@ import {
   faTimes,
   faTriangleExclamation,
 } from "@fortawesome/free-solid-svg-icons";
-import {
-  useUploadTracker,
-  type TrackedUpload,
-} from "../hooks/useUploadTracker";
 
 const StatusIndicator = ({
   status,

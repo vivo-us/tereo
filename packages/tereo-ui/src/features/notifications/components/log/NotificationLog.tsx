@@ -1,12 +1,19 @@
-import useInfiniteNotificationLog from "../../api/log/useInfiniteNotificationLog";
+import useInfiniteNotificationLog from "@/features/notifications/api/log/useInfiniteNotificationLog";
 import { NotificationDetailModal } from "./NotificationDetailModal";
 import { NotificationStatusBadge, STATUS_LABEL } from "./badges";
+import "@/features/notifications/components/styles.css";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import { recipientsText } from "./recipients";
 import { useMemo, useState } from "react";
 import { userLabel } from "@/lib/refs";
-import "../styles.css";
+import type {
+  NotificationChannel,
+  NotificationLogFilters,
+  NotificationLogListItem,
+  NotificationLogOrder,
+  NotificationStatus,
+} from "@/features/notifications/api/types";
 import {
   Alert,
   Button,
@@ -20,13 +27,6 @@ import {
   TableCellButton,
   type TableColumn,
 } from "@kosmeo-ui/react";
-import type {
-  NotificationChannel,
-  NotificationLogFilters,
-  NotificationLogListItem,
-  NotificationLogOrder,
-  NotificationStatus,
-} from "../../api/types";
 
 const STATUSES: NotificationStatus[] = ["pending", "sent", "partial", "failed"];
 const PAGE_SIZES = ["25", "50", "100"] as const;

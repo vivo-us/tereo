@@ -1,5 +1,5 @@
+import type { OrgMemberRole } from "../../../../../../../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
-import { OrgMemberRole } from "../../../../../../../../prisma/generated/client/index.js";
 import { assertNotIntegrationAccount } from "../../../../../../../utils/integrations.js";
 import { revokeOrganizationGrantsTx } from "../../../../../../../utils/bucketGrants.js";
 import { formatOrganizationMember } from "../../../../../../../utils/transformers.js";

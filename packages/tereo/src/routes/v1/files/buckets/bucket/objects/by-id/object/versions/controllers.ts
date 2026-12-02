@@ -2,7 +2,7 @@ import { setAccessLog } from "../../../../../../../../../middleware/accessLog.js
 import { validateQuery } from "../../../../../../../../../utils/validateReq.js";
 import { resolveObjectById, serializeVersions } from "./utils.js";
 import db from "../../../../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   applyCursorToWhere,
   encodeListCursor,

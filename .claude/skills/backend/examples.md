@@ -127,10 +127,7 @@ export default webhooksRouter;
 import { requirePermission } from "../../../../../middleware/auth.js";
 import membersRouter from "./members/index.js";
 import { Router } from "express";
-import {
-  guardArchivedOrganization,
-  requireOrgMember,
-} from "./middleware.js";
+import { guardArchivedOrganization, requireOrgMember } from "./middleware.js";
 import {
   archiveOrganization,
   getOrganization,
@@ -612,7 +609,9 @@ const bool = (fallback: "true" | "false") =>
 
 const EnvSchema = z
   .object({
-    NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+    NODE_ENV: z
+      .enum(["development", "production", "test"])
+      .default("development"),
     ROLE: z.enum(["all", "api", "worker"]).default("all"),
     PORT: z.coerce.number().default(4001),
     PUBLIC_URL: z.string().url().default("http://localhost:4001"),

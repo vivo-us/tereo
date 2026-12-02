@@ -11,7 +11,9 @@ const toastError = vi.hoisted(() => vi.fn());
 vi.mock("react-toastify", () => ({
   toast: { error: toastError, success: vi.fn() },
 }));
-vi.mock("../useWebhooksAxios", () => ({ default: () => authMock.axios }));
+vi.mock("@/features/webhooks/api/useWebhooksAxios", () => ({
+  default: () => authMock.axios,
+}));
 
 const coreError = (status: number, data: object) =>
   new AxiosError("Request failed", undefined, undefined, undefined, {

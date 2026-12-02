@@ -1,5 +1,5 @@
 import type { BrandingDraft } from "./types";
-import { AxiosError } from "axios";
+import type { AxiosError } from "axios";
 import {
   BRANDING_COLOR_TOKENS,
   COLOR_VALUE_MAX,

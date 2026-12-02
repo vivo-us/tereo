@@ -1,6 +1,8 @@
 import { notifyOrgMembershipChanged } from "../../../../../../websocket/emitters/index.js";
+import type { OrgMemberRole } from "../../../../../../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganization.js";
 import { formatOrganizationMember } from "../../../../../../utils/transformers.js";
+import { UserType } from "../../../../../../../prisma/generated/client/index.js";
 import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
 import { guestOrganizationId } from "../../../../../../utils/guests.js";
@@ -11,10 +13,6 @@ import db from "../../../../../../utils/db/index.js";
 import { OrgIdParamSchema } from "../../schemas.js";
 import type { Request, Response } from "express";
 import { AddMemberSchema } from "./schemas.js";
-import {
-  OrgMemberRole,
-  UserType,
-} from "../../../../../../../prisma/generated/client/index.js";
 import {
   validateBody,
   validateParams,

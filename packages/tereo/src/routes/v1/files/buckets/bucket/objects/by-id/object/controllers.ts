@@ -7,7 +7,7 @@ import { validateUser } from "../../../../../../../../middleware/auth.js";
 import { byIdParamsSchema, patchObjectBodySchema } from "./schemas.js";
 import db from "../../../../../../../../utils/db/index.js";
 import { emitVersionCreatedTx } from "../../events.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   getAccessibleBucket,
   getReadableBucket,

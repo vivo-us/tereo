@@ -25,36 +25,36 @@
     security:
       - BearerAuth: [file-service.buckets.read]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
-      '200':
+      "200":
         description: Lifecycle policy
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/LifecyclePolicy'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../components/files/schemas.yaml#/LifecyclePolicy"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Invalid bucket name (`invalid_request`)
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing the file-service.buckets permission, not allowed to manage the bucket (including with a token for another organization), or no such bucket
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: No lifecycle policy is configured for this bucket, or (for a `file-service.admin` holder only) no such bucket; anyone else gets `403` for a missing bucket.
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   put:
     tags:
       - Files - Buckets
@@ -75,44 +75,44 @@
     security:
       - BearerAuth: [file-service.buckets.write]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../components/files/schemas.yaml#/UpsertLifecyclePolicyRequest'
+            $ref: "../../components/files/schemas.yaml#/UpsertLifecyclePolicyRequest"
     responses:
-      '200':
+      "200":
         description: Policy upserted
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/LifecyclePolicy'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../components/files/schemas.yaml#/LifecyclePolicy"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing the file-service.buckets permission, not allowed to manage the bucket (including with a token for another organization), or no such bucket
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket.
-      '409':
-        $ref: '../../components/files/responses.yaml#/FilesConflictResponse'
-        description: '`bucket_managed_by_core` - the bucket is core''s own and read-only through this API'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "409":
+        $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
+        description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Files - Buckets
@@ -134,25 +134,25 @@
     security:
       - BearerAuth: [file-service.buckets.delete]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
-      '204':
-        $ref: '../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+      "204":
+        $ref: "../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Invalid bucket name (`invalid_request`)
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing the file-service.buckets permission, not allowed to manage the bucket (including with a token for another organization), or no such bucket
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket.
-      '409':
-        $ref: '../../components/files/responses.yaml#/FilesConflictResponse'
-        description: '`bucket_managed_by_core` - the bucket is core''s own and read-only through this API'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "409":
+        $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
+        description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

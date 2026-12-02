@@ -1,7 +1,7 @@
 import useInfiniteSearchObjects from "@/features/file-storage/api/objects/useInfiniteSearchObjects";
+import ObjectListTable from "@/features/file-storage/components/objects/sections/ObjectListTable";
 import { faFolderOpen } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import ObjectListTable from "../sections/ObjectListTable";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Modal, Input } from "@kosmeo-ui/react";
 import type {

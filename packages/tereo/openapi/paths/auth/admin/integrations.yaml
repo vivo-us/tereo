@@ -19,37 +19,37 @@
     security:
       - BearerAuth: [integrations.read]
     parameters:
-      - $ref: '../../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../../components/parameters.yaml#/SortParam'
-      - $ref: '../../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../../components/parameters.yaml#/FilterOperatorParam'
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/SortParam"
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of integrations
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/PaginatedIntegrationsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/PaginatedIntegrationsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.read permission
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - Admin - Integrations
@@ -84,35 +84,35 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/CreateIntegrationRequest'
+            $ref: "../../../components/auth/schemas.yaml#/CreateIntegrationRequest"
     responses:
-      '201':
+      "201":
         description: Integration added; `credentials` holds the only copy of the client secret
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/IntegrationWithCredentials'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/IntegrationWithCredentials"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.write permission, or `organization_not_permitted`
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The slug is taken
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/integrations/{id}:
   get:
@@ -126,35 +126,35 @@
     security:
       - BearerAuth: [integrations.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IntegrationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
-      '200':
+      "200":
         description: The integration
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AdminIntegration'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AdminIntegration"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   patch:
     tags:
       - Admin - Integrations
@@ -177,44 +177,44 @@
     security:
       - BearerAuth: [integrations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IntegrationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/UpdateIntegrationRequest'
+            $ref: "../../../components/auth/schemas.yaml#/UpdateIntegrationRequest"
     responses:
-      '200':
+      "200":
         description: The integration, updated
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AdminIntegration'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AdminIntegration"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.write permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The integration is provisioned (`managed_by_provisioning`)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/integrations/{id}/regenerate-secret:
   post:
@@ -236,38 +236,38 @@
     security:
       - BearerAuth: [integrations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IntegrationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
-      '200':
+      "200":
         description: The new secret
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RegenerateServiceSecretResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RegenerateServiceSecretResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.write permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The integration is provisioned (`managed_by_provisioning`)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/integrations/{id}/revoke-previous-secret:
   post:
@@ -288,35 +288,35 @@
     security:
       - BearerAuth: [integrations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IntegrationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
-      '200':
+      "200":
         description: Previous secret revoked
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Integration'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Integration"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.write permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/integrations/{id}/roles:
   put:
@@ -341,44 +341,44 @@
     security:
       - BearerAuth: [integrations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IntegrationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/SetIntegrationRolesRequest'
+            $ref: "../../../components/auth/schemas.yaml#/SetIntegrationRolesRequest"
     responses:
-      '200':
+      "200":
         description: The integration with its roles
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Integration'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Integration"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.write permission, a permission the caller does not hold, a system role for an org-bound integration, or a role carrying `admin` (`role_not_allowed_for_integration`)
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The integration is provisioned (`managed_by_provisioning`)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/integrations/{id}/audiences:
   put:
@@ -400,47 +400,47 @@
     security:
       - BearerAuth: [integrations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IntegrationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/SetIntegrationAudiencesRequest'
+            $ref: "../../../components/auth/schemas.yaml#/SetIntegrationAudiencesRequest"
     responses:
-      '200':
+      "200":
         description: The integration with its audience
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Integration'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Integration"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing integrations.write or services.approve permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The integration is provisioned (`managed_by_provisioning`)
-      '422':
-        $ref: '../../../components/auth/responses.yaml#/UnprocessableEntityResponse'
+      "422":
+        $ref: "../../../components/auth/responses.yaml#/UnprocessableEntityResponse"
         description: A slug that names core, an integration or no service (`invalid_audience`)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 core.integration.created:
   post:
@@ -451,17 +451,17 @@ core.integration.created:
     operationId: webhookIntegrationCreated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -478,12 +478,12 @@ core.integration.created:
                       slug:
                         type: string
                       organizationId:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: uuid
                       name:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 core.integration.updated:
@@ -499,17 +499,17 @@ core.integration.updated:
     operationId: webhookIntegrationUpdated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -526,7 +526,7 @@ core.integration.updated:
                       slug:
                         type: string
                       organizationId:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: uuid
                       name:
                         type: string
@@ -542,11 +542,11 @@ core.integration.updated:
                         items:
                           type: string
                       unprovisionedAt:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: date-time
                         description: When it went missing from the provisioning documents; null when it returns.
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 core.integration.deactivated:
@@ -558,17 +558,17 @@ core.integration.deactivated:
     operationId: webhookIntegrationDeactivated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -585,14 +585,14 @@ core.integration.deactivated:
                       slug:
                         type: string
                       organizationId:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: uuid
                       name:
                         type: string
                       isActive:
                         type: boolean
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 core.integration.secret-regenerated:
@@ -604,17 +604,17 @@ core.integration.secret-regenerated:
     operationId: webhookIntegrationSecretRegenerated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -631,10 +631,10 @@ core.integration.secret-regenerated:
                       slug:
                         type: string
                       previousSecretExpiresAt:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: date-time
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 core.integration.previous-secret-revoked:
@@ -646,17 +646,17 @@ core.integration.previous-secret-revoked:
     operationId: webhookIntegrationPreviousSecretRevoked
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -673,5 +673,5 @@ core.integration.previous-secret-revoked:
                       slug:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

@@ -2,7 +2,7 @@ import { isUsableAccount } from "../users.js";
 import { NotFoundError } from "../errors.js";
 import { userRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
-import {
+import type {
   Prisma,
   ShareKind,
   Share,

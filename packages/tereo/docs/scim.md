@@ -12,11 +12,11 @@ One **SCIM connection** belongs to one identity provider (`auth.scim_connections
 unique). It holds up to two live **tokens** (`auth.scim_tokens`) and one **link** per managed user
 (`auth.scim_users`). A link existing is what "managed" means.
 
-| Table | Holds |
-|-------|-------|
-| `scim_connections` | `provider_id`, `is_active`, `last_used_at` (updated at most once a minute), `created_by` |
-| `scim_tokens` | SHA-256 `hash` of the token (the token itself is never stored), `created_by`, `last_used_at`, `revoked_at`. No expiry |
-| `scim_users` | `connection_id`, `user_id` (unique: one connection manages a user), `external_id`, `user_name`, `user_name_key` (`user_name` lower-cased), `idp_active` (the IdP's last word on `active`), `admin_hold`, `deleted_at`, `unlinked_at` |
+| Table              | Holds                                                                                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `scim_connections` | `provider_id`, `is_active`, `last_used_at` (updated at most once a minute), `created_by`                                                                                                                                             |
+| `scim_tokens`      | SHA-256 `hash` of the token (the token itself is never stored), `created_by`, `last_used_at`, `revoked_at`. No expiry                                                                                                                |
+| `scim_users`       | `connection_id`, `user_id` (unique: one connection manages a user), `external_id`, `user_name`, `user_name_key` (`user_name` lower-cased), `idp_active` (the IdP's last word on `active`), `admin_hold`, `deleted_at`, `unlinked_at` |
 
 `external_id` is unique per connection where not null, and `user_name_key` is unique per
 connection, so user names compare case-insensitively. Both stay reserved after a SCIM `DELETE`: an
@@ -43,15 +43,15 @@ or the connection is inactive.
 All under `/v1/admin/identity-providers/{id}/scim`. Reading needs `identity-providers.read`;
 changing needs `identity-providers.write`.
 
-| Route | Does |
-|-------|------|
-| `GET …/scim` | The connection: `baseUrl` (`${PUBLIC_URL}/scim/v2`), `isActive`, `lastUsedAt`, `managedUserCount` (deleted resources included, unlinked users not), and every token's `id`, `createdAt`, `lastUsedAt`, `revokedAt` (never its value). `404` when there is no connection |
+| Route                                       | Does                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET …/scim`                                | The connection: `baseUrl` (`${PUBLIC_URL}/scim/v2`), `isActive`, `lastUsedAt`, `managedUserCount` (deleted resources included, unlinked users not), and every token's `id`, `createdAt`, `lastUsedAt`, `revokedAt` (never its value). `404` when there is no connection              |
 | `PUT …/scim` `{ isActive?, groupsTarget? }` | Creates the connection (`201`; `isActive` is required then) or sets `isActive` when given (leaving it out keeps it) and the [groups target](#groups-target) (`200`). `409 scim_connection_exists` if two creates race, `409 scim_groups_exist` for a target the linked groups forbid |
-| `DELETE …/scim` | Removes it (`204`), with the exclusions of users unlinked from it, and makes its pushed groups local ([Delete and unlink](#delete-and-unlink)). `409 scim_users_exist` while it manages any user (including deleted resources: unlink them first) |
-| `POST …/scim/tokens` | Mints a token (`201`, `{ id, token, createdAt }`); the value (`scim_…`) is in this response only. `409 scim_token_limit` at two unrevoked tokens |
-| `DELETE …/scim/tokens/{tokenId}` | Revokes one (`204`). `404` if unknown or already revoked |
-| `DELETE /v1/admin/users/{id}/scim` | Unlinks a user (`users.write`, `204`): see [Unlink and release](#unlink-and-release). `404` if not managed or already unlinked |
-| `PUT /v1/admin/users/{id}/scim/release` | Ends an unlinked user's exclusion (`users.write` and global `admin`, `204`). `404` if the user has no exclusion |
+| `DELETE …/scim`                             | Removes it (`204`), with the exclusions of users unlinked from it, and makes its pushed groups local ([Delete and unlink](#delete-and-unlink)). `409 scim_users_exist` while it manages any user (including deleted resources: unlink them first)                                    |
+| `POST …/scim/tokens`                        | Mints a token (`201`, `{ id, token, createdAt }`); the value (`scim_…`) is in this response only. `409 scim_token_limit` at two unrevoked tokens                                                                                                                                     |
+| `DELETE …/scim/tokens/{tokenId}`            | Revokes one (`204`). `404` if unknown or already revoked                                                                                                                                                                                                                             |
+| `DELETE /v1/admin/users/{id}/scim`          | Unlinks a user (`users.write`, `204`): see [Unlink and release](#unlink-and-release). `404` if not managed or already unlinked                                                                                                                                                       |
+| `PUT /v1/admin/users/{id}/scim/release`     | Ends an unlinked user's exclusion (`users.write` and global `admin`, `204`). `404` if the user has no exclusion                                                                                                                                                                      |
 
 Creating a connection, setting `isActive: true` and minting a token also need `admin` held through a
 global role (`403` otherwise), on top of `identity-providers.write`: see [Trust](#trust). Switching a
@@ -69,13 +69,13 @@ managed; the response's `scimExcluded` is then `{ id: <provider id>, name: <prov
 
 ## The `/scim/v2` endpoints
 
-| Path | Methods |
-|------|---------|
-| `/scim/v2/ServiceProviderConfig`, `/ResourceTypes`, `/Schemas` | `GET` |
-| `/scim/v2/Users` | `GET` (list, `filter`, `startIndex`, `count`), `POST` |
-| `/scim/v2/Users/{id}` | `GET`, `PUT`, `PATCH`, `DELETE` |
-| `/scim/v2/Groups` | `GET` (list, `filter`, `startIndex`, `count`), `POST` |
-| `/scim/v2/Groups/{id}` | `GET`, `PUT`, `PATCH`, `DELETE` |
+| Path                                                           | Methods                                               |
+| -------------------------------------------------------------- | ----------------------------------------------------- |
+| `/scim/v2/ServiceProviderConfig`, `/ResourceTypes`, `/Schemas` | `GET`                                                 |
+| `/scim/v2/Users`                                               | `GET` (list, `filter`, `startIndex`, `count`), `POST` |
+| `/scim/v2/Users/{id}`                                          | `GET`, `PUT`, `PATCH`, `DELETE`                       |
+| `/scim/v2/Groups`                                              | `GET` (list, `filter`, `startIndex`, `count`), `POST` |
+| `/scim/v2/Groups/{id}`                                         | `GET`, `PUT`, `PATCH`, `DELETE`                       |
 
 `/scim` is a reserved prefix, so the admin UI never takes it.
 
@@ -98,19 +98,19 @@ SCIM-specific variable. Bodies are `application/scim+json` or `application/json`
 Errors are SCIM error bodies (`schemas`, `status`, `scimType`, `detail`) with
 `application/scim+json`, not core's `{ error, error_description }` shape.
 
-| Status | `scimType` | When |
-|--------|-----------|------|
-| 400 | `invalidValue` | Validation, a value longer than its column (refused, never clipped), an email outside the provider's domains (but see [Create](#create-post)), an archived or inactive domain organization |
-| 400 | `invalidFilter` | An unsupported filter |
-| 400 | `invalidSyntax` | Invalid JSON, an unsupported PATCH `op` |
-| 400 | `invalidPath` | PATCH `remove` without a path; a Groups PATCH path core does not support |
-| 400 | `tooMany` | A Groups request over the [limits](#limits) |
-| 401 | | See above |
-| 403 | | A valid `/Groups` request while the connection's groups target is `none` (an invalid body or filter gets its `400` first) |
-| 404 | | The user does not exist or is not visible to the connection; also an unknown path |
-| 409 | `uniqueness` | See [Create](#create-post) |
-| 409 | (none) | A deactivation the last-admin check refuses (`idp_active` is left unchanged, so the IdP's retry means the same thing), a Groups write whose member removal the last-admin check refuses, or a Users write that lost a race three times (Groups writes on one connection run one after another). None carries a `scimType` |
-| 413, 429 | | Body too large, rate limited |
+| Status   | `scimType`      | When                                                                                                                                                                                                                                                                                                                      |
+| -------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400      | `invalidValue`  | Validation, a value longer than its column (refused, never clipped), an email outside the provider's domains (but see [Create](#create-post)), an archived or inactive domain organization                                                                                                                                |
+| 400      | `invalidFilter` | An unsupported filter                                                                                                                                                                                                                                                                                                     |
+| 400      | `invalidSyntax` | Invalid JSON, an unsupported PATCH `op`                                                                                                                                                                                                                                                                                   |
+| 400      | `invalidPath`   | PATCH `remove` without a path; a Groups PATCH path core does not support                                                                                                                                                                                                                                                  |
+| 400      | `tooMany`       | A Groups request over the [limits](#limits)                                                                                                                                                                                                                                                                               |
+| 401      |                 | See above                                                                                                                                                                                                                                                                                                                 |
+| 403      |                 | A valid `/Groups` request while the connection's groups target is `none` (an invalid body or filter gets its `400` first)                                                                                                                                                                                                 |
+| 404      |                 | The user does not exist or is not visible to the connection; also an unknown path                                                                                                                                                                                                                                         |
+| 409      | `uniqueness`    | See [Create](#create-post)                                                                                                                                                                                                                                                                                                |
+| 409      | (none)          | A deactivation the last-admin check refuses (`idp_active` is left unchanged, so the IdP's retry means the same thing), a Groups write whose member removal the last-admin check refuses, or a Users write that lost a race three times (Groups writes on one connection run one after another). None carries a `scimType` |
+| 413, 429 |                 | Body too large, rate limited                                                                                                                                                                                                                                                                                              |
 
 ### Capabilities
 
@@ -136,15 +136,15 @@ email (they have no `userName` yet).
 
 ## The User resource
 
-| SCIM | Core |
-|------|------|
-| `userName` | `scim_users.user_name`; also the email when no `emails` are given |
-| primary `emails[].value` (else the first) | `users.email`, normalized |
-| `name.givenName`, `name.familyName` | `first_name`, `last_name` |
-| `displayName`, else `name.formatted`, else given + family | `name` |
-| `active` | `idp_active`, then `is_active` ([below](#active-state)) |
-| `externalId` | `external_id` |
-| `meta` | `resourceType`, `created`, `lastModified`, `location` |
+| SCIM                                                      | Core                                                              |
+| --------------------------------------------------------- | ----------------------------------------------------------------- |
+| `userName`                                                | `scim_users.user_name`; also the email when no `emails` are given |
+| primary `emails[].value` (else the first)                 | `users.email`, normalized                                         |
+| `name.givenName`, `name.familyName`                       | `first_name`, `last_name`                                         |
+| `displayName`, else `name.formatted`, else given + family | `name`                                                            |
+| `active`                                                  | `idp_active`, then `is_active` ([below](#active-state))           |
+| `externalId`                                              | `external_id`                                                     |
+| `meta`                                                    | `resourceType`, `created`, `lastModified`, `location`             |
 
 `password` and every other attribute, and unknown schemas, are accepted and ignored: SCIM never
 accepts a password. A `userName` that is not an email (an Entra UPN, say) needs an `emails` entry.
@@ -219,15 +219,15 @@ concurrent change to the same user is retried, and answers `409` after three att
 
 `users.is_active` of a managed user is `idp_active AND NOT admin_hold`.
 
-| Event | Effect |
-|-------|--------|
-| SCIM `active:false` | `idp_active` false; the shared deactivation runs if the user was active |
-| SCIM `DELETE` | As `active:false`, and `deleted_at` set; also audited as `scim_deleted`. The user also leaves the connection's pushed groups ([Delete and unlink](#delete-and-unlink)). `204`. The resource then answers `404` |
-| SCIM `active:true` | `idp_active` true; reactivates unless `admin_hold`. The response reports the real `active` |
-| Admin deactivates a managed user | `admin_hold` true; shared deactivation |
-| Admin `isActive:false` on an already inactive managed user | Sets the hold too: a link-only write with a `scim_admin_hold` audit entry, no event, a no-op if already held |
-| Admin reactivates a managed user | Allowed only when `idp_active` is true (else `409 managed_by_scim`: "reactivate them there", or, for a deleted resource, "re-assign them there or unlink them here"); clears `admin_hold` |
-| Admin changes `email` or `name` of a managed user | `409 managed_by_scim` |
+| Event                                                      | Effect                                                                                                                                                                                                         |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SCIM `active:false`                                        | `idp_active` false; the shared deactivation runs if the user was active                                                                                                                                        |
+| SCIM `DELETE`                                              | As `active:false`, and `deleted_at` set; also audited as `scim_deleted`. The user also leaves the connection's pushed groups ([Delete and unlink](#delete-and-unlink)). `204`. The resource then answers `404` |
+| SCIM `active:true`                                         | `idp_active` true; reactivates unless `admin_hold`. The response reports the real `active`                                                                                                                     |
+| Admin deactivates a managed user                           | `admin_hold` true; shared deactivation                                                                                                                                                                         |
+| Admin `isActive:false` on an already inactive managed user | Sets the hold too: a link-only write with a `scim_admin_hold` audit entry, no event, a no-op if already held                                                                                                   |
+| Admin reactivates a managed user                           | Allowed only when `idp_active` is true (else `409 managed_by_scim`: "reactivate them there", or, for a deleted resource, "re-assign them there or unlink them here"); clears `admin_hold`                      |
+| Admin changes `email` or `name` of a managed user          | `409 managed_by_scim`                                                                                                                                                                                          |
 
 While a hold stands, an IdP `active:true` is recorded but does not reactivate. The shared
 deactivation is the admin path's: the last-admin check, session and token revocation, link
@@ -273,14 +273,14 @@ them: they stay linked with their members unchanged, and every `/scim/v2/Groups`
 
 ### Ownership
 
-| Change | Directory (SCIM) | Admin API |
-|--------|------------------|-----------|
-| `name` | Yes (`displayName`) | `409 managed_by_scim` |
-| Members | Yes | `409 managed_by_scim` (add and remove) |
-| Roles | Never | Yes, the usual rules |
-| `slug`, `description` | Never | Yes |
-| Archive, restore | `DELETE` archives; never restores | Yes, the usual rules |
-| Unlink | No | Yes |
+| Change                | Directory (SCIM)                  | Admin API                              |
+| --------------------- | --------------------------------- | -------------------------------------- |
+| `name`                | Yes (`displayName`)               | `409 managed_by_scim`                  |
+| Members               | Yes                               | `409 managed_by_scim` (add and remove) |
+| Roles                 | Never                             | Yes, the usual rules                   |
+| `slug`, `description` | Never                             | Yes                                    |
+| Archive, restore      | `DELETE` archives; never restores | Yes, the usual rules                   |
+| Unlink                | No                                | Yes                                    |
 
 The directory owns a group's name, members and existence. An admin's `PATCH /v1/admin/groups/{id}`
 can still change `slug` and `description`, but not `name`.
@@ -302,12 +302,12 @@ an admin restores it. An archived group grants nothing.
 
 A member value is a SCIM user id: the core user id.
 
-| Value | Result |
-|-------|--------|
-| A managed user with a live link on this connection | Added |
-| A managed user who is not a member of the target organization | Skipped and recorded (`not_org_member`) |
-| A guest, a service account or the system user | Left out; not an error |
-| An unknown or malformed id, or a user without a live link on this connection (another connection's, unlinked, SCIM-deleted) | Ignored |
+| Value                                                                                                                       | Result                                  |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| A managed user with a live link on this connection                                                                          | Added                                   |
+| A managed user who is not a member of the target organization                                                               | Skipped and recorded (`not_org_member`) |
+| A guest, a service account or the system user                                                                               | Left out; not an error                  |
+| An unknown or malformed id, or a user without a live link on this connection (another connection's, unlinked, SCIM-deleted) | Ignored                                 |
 
 Nobody is added to the organization automatically. The audit entry of a change counts what was
 skipped and what was left out.
@@ -337,26 +337,26 @@ ignored. `meta.lastModified` moves on a name, member or `externalId` change.
 
 ### Endpoints
 
-| Route | Does |
-|-------|------|
-| `GET /Groups` | `ListResponse`; `filter` is `displayName eq "…"` or `externalId eq "…"` (also joined by `and`; exact, `displayName` case-insensitive; anything else `400 invalidFilter`) |
-| `POST /Groups` | `displayName` required; `externalId` and `members` optional. `201` with `Location` |
-| `GET /Groups/{id}` | The group with its members |
-| `PUT /Groups/{id}` | Replaces `displayName`, `externalId` and the whole member set |
-| `PATCH /Groups/{id}` | The operations below, in one transaction. `200` with the resource |
-| `DELETE /Groups/{id}` | See [Delete and unlink](#delete-and-unlink). `204` |
+| Route                 | Does                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /Groups`         | `ListResponse`; `filter` is `displayName eq "…"` or `externalId eq "…"` (also joined by `and`; exact, `displayName` case-insensitive; anything else `400 invalidFilter`) |
+| `POST /Groups`        | `displayName` required; `externalId` and `members` optional. `201` with `Location`                                                                                       |
+| `GET /Groups/{id}`    | The group with its members                                                                                                                                               |
+| `PUT /Groups/{id}`    | Replaces `displayName`, `externalId` and the whole member set                                                                                                            |
+| `PATCH /Groups/{id}`  | The operations below, in one transaction. `200` with the resource                                                                                                        |
+| `DELETE /Groups/{id}` | See [Delete and unlink](#delete-and-unlink). `204`                                                                                                                       |
 
 PATCH operation names are case-insensitive:
 
-| `op` | `path` | `value` |
-|------|--------|---------|
-| `add` | `members` | `[{ value }]` |
-| `remove` | `members` | `[{ value }]`, or none: clears the group |
-| `remove` | `members[value eq "<id>"]` | none |
-| `replace` | `members` | `[{ value }]`: the whole set |
-| `replace` or `add` | `displayName`, `externalId` | a string (`add` is accepted as `replace`) |
-| `remove` | `externalId` | none: clears it (`displayName` cannot be removed) |
-| `add` or `replace` | none | an object with any of `displayName`, `externalId`, `members` (`add` appends members, `replace` sets them) |
+| `op`               | `path`                      | `value`                                                                                                   |
+| ------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `add`              | `members`                   | `[{ value }]`                                                                                             |
+| `remove`           | `members`                   | `[{ value }]`, or none: clears the group                                                                  |
+| `remove`           | `members[value eq "<id>"]`  | none                                                                                                      |
+| `replace`          | `members`                   | `[{ value }]`: the whole set                                                                              |
+| `replace` or `add` | `displayName`, `externalId` | a string (`add` is accepted as `replace`)                                                                 |
+| `remove`           | `externalId`                | none: clears it (`displayName` cannot be removed)                                                         |
+| `add` or `replace` | none                        | an object with any of `displayName`, `externalId`, `members` (`add` appends members, `replace` sets them) |
 
 Any other path is `400 invalidPath`; a bad value `400 invalidValue`. Removing a user who is not a
 member does nothing. A `path` may carry the `urn:…:Group:` schema prefix.
@@ -553,7 +553,7 @@ group (Microsoft's example maps `objectId` to it), and whether it reads `members
 
 Entra's scope setting is about assigned users. Microsoft documents that a user who is unassigned,
 goes out of scope, or is soft-deleted or blocked from sign-in in Entra is disabled "via an update",
-that for SCIM applications a disable "is a request to set the *active* property to false", and that
+that for SCIM applications a disable "is a request to set the _active_ property to false", and that
 `IsSoftDeleted` in the mappings decides whether to send it; a hard-deleted user is sent a `DELETE`
 ([How provisioning works](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/how-provisioning-works),
 read 2026-11-12).

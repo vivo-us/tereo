@@ -1,21 +1,21 @@
 import RegenerateServiceSecretButton from "./buttons/RegenerateServiceSecretButton";
 import RevokePreviousSecretButton from "./buttons/RevokePreviousSecretButton";
 import ToggleServiceActiveButton from "./buttons/ToggleServiceActiveButton";
+import useUpdateService from "@/features/services/api/useUpdateService";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import RenameServiceButton from "./buttons/RenameServiceButton";
+import { CORE_SERVICE_ID } from "@/features/services/constants";
 import { ServiceAccessSection } from "./ServiceAccessSection";
 import { DeclaredItemsSection } from "./DeclaredItemsSection";
 import { RateLimitField } from "@/components/RateLimitField";
+import useService from "@/features/services/api/useService";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
-import useUpdateService from "../api/useUpdateService";
 import { PageHeader } from "@/components/PageHeader";
 import { userLabel, type UserRef } from "@/lib/refs";
 import { useSettings } from "@/features/auth-admin";
 import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
 import { Link, useParams } from "react-router-dom";
-import { CORE_SERVICE_ID } from "../constants";
-import useService from "../api/useService";
 import { useAuth } from "@/lib/auth";
 import {
   Alert,

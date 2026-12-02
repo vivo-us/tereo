@@ -1,5 +1,5 @@
+import type { User } from "@/features/auth-admin/api/users/types";
 import { useInfiniteCursor } from "@kosmeo-ui/react";
-import type { User } from "../users/types";
 import { useAxios } from "@/lib/auth";
 
 /** A guest as `GET /v1/admin/guests` lists it. */

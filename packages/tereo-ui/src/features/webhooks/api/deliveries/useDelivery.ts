@@ -1,7 +1,7 @@
-import useWebhooksOrganization from "../../hooks/useWebhooksOrganization";
-import useWebhooksAxios from "../useWebhooksAxios";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
+import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
+import type { WebhookDelivery } from "@/features/webhooks/api/types";
 import { useQuery } from "@tanstack/react-query";
-import type { WebhookDelivery } from "../types";
 
 /** `GET /webhooks/:id/deliveries/:deliveryId` — includes the payload. */
 const useDelivery = (endpointId: string, deliveryId: string | null) => {

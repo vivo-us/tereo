@@ -1,6 +1,6 @@
-import useWebhooksOrganization from "../../hooks/useWebhooksOrganization";
-import type { WebhookEndpointStats } from "../types";
-import useWebhooksAxios from "../useWebhooksAxios";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
+import type { WebhookEndpointStats } from "@/features/webhooks/api/types";
+import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
 import { useQuery } from "@tanstack/react-query";
 
 /** `GET /webhooks/:id/stats` — delivery counts, overall and last 24h. */

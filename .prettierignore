@@ -5,3 +5,19 @@ node_modules/
 CHANGELOG.md
 *.tsbuildinfo
 packages/*/prisma/generated/
+package-lock.json
+.nx/
+# Go templates, not YAML Prettier can parse.
+charts/*/templates/
+# Written by generators (openapi:build, provisioning:schema); CI diffs the bundle against its output.
+packages/tereo/openapi/bundled-openapi.yaml
+packages/tereo-sdk/provisioning.schema.json
+packages/tereo-ui/public/openapi/
+# A built UI, served as-is by the tests.
+packages/tereo/src/tests/fixtures/ui-dist/
+# Test and e2e output.
+**/.e2e-state/
+**/playwright-report/
+**/test-results/
+# Local planning notes, never committed.
+docs/superpowers/

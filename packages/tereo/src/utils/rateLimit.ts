@@ -1,5 +1,5 @@
+import type { Request, RequestHandler, Response, NextFunction } from "express";
 import { ServiceUnavailableError, TooManyRequestsError } from "./errors.js";
-import { Request, RequestHandler, Response, NextFunction } from "express";
 import { RateLimiterRedis, RateLimiterRes } from "rate-limiter-flexible";
 import { getRedisClient, redisCommand, redisKey } from "./redis.js";
 import { BlockList, isIPv4, isIPv6 } from "node:net";

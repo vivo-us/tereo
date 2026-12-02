@@ -8,27 +8,27 @@
     security:
       - BearerAuth: []
     responses:
-      '200':
+      "200":
         description: User profile
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/UserProfile'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/UserProfile"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/sessions:
   get:
     tags:
@@ -39,27 +39,27 @@
     security:
       - BearerAuth: []
     responses:
-      '200':
+      "200":
         description: List of active sessions
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/SessionsResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/SessionsResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Account - Sessions
@@ -94,15 +94,15 @@
                 type: boolean
                 default: false
     responses:
-      '200':
+      "200":
         description: Sessions revoked
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -116,17 +116,17 @@
                 currentSessionRevoked:
                   type: boolean
                   description: "Whether the session the request's token belongs to was among those revoked (only with `includeCurrentSession: true`)."
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Invalid body (`invalid_request`)
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/sessions/{sessionId}:
   delete:
     tags:
@@ -160,29 +160,29 @@
           type: string
           format: uuid
     responses:
-      '204':
+      "204":
         description: Session revoked successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-        description: '`sessionId` is not a UUID (`invalid_request`)'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+        description: "`sessionId` is not a UUID (`invalid_request`)"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: No active session of the user has this id
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/service:
   get:
     tags:
@@ -198,29 +198,29 @@
     security:
       - BearerAuth: []
     responses:
-      '200':
+      "200":
         description: The calling service
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/AccountService'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/AccountService"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/password:
   post:
     tags:
@@ -261,17 +261,17 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/ChangePasswordRequest'
+            $ref: "../../components/auth/schemas.yaml#/ChangePasswordRequest"
     responses:
-      '200':
+      "200":
         description: Password changed successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -285,7 +285,7 @@
                   const: true
                 message:
                   type: string
-      '400':
+      "400":
         description: |
           Invalid body, including a new password that fails the password
           policy (`invalid_request`); the user has no password to change
@@ -294,11 +294,11 @@
           (`same_password`).
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -306,7 +306,13 @@
               properties:
                 error:
                   type: string
-                  enum: [invalid_request, no_password, invalid_password, same_password]
+                  enum:
+                    [
+                      invalid_request,
+                      no_password,
+                      invalid_password,
+                      same_password,
+                    ]
                 error_description:
                   type: string
             examples:
@@ -322,18 +328,18 @@
                 value:
                   error: "same_password"
                   error_description: "New password must be different from current password"
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/photo:
   post:
     tags:
@@ -363,15 +369,15 @@
                 type: string
                 format: binary
     responses:
-      '201':
+      "201":
         description: Photo uploaded successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -394,15 +400,15 @@
                 sizeBytes:
                   type: integer
                   description: File size in bytes
-      '400':
+      "400":
         description: No `file` part was uploaded (`file_upload_required`), its type is not an allowed image type (`invalid_file_type`), or the multipart body is unusable — e.g. more than one file, or a field other than `file` (`invalid_request`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -410,7 +416,8 @@
               properties:
                 error:
                   type: string
-                  enum: [file_upload_required, invalid_file_type, invalid_request]
+                  enum:
+                    [file_upload_required, invalid_file_type, invalid_request]
                 error_description:
                   type: string
             examples:
@@ -422,19 +429,19 @@
                 value:
                   error: "invalid_file_type"
                   error_description: "Invalid file type. Allowed types: image/jpeg, image/png, image/gif, image/webp"
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '413':
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "413":
         description: The file is larger than `PROFILE_PHOTO_MAX_SIZE_MB`, or the form carries more than 10 fields besides the file or a field over 1 KB (`payload_too_large`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -448,10 +455,10 @@
             example:
               error: "payload_too_large"
               error_description: "File too large. Maximum size: 5MB"
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Account - Profile
@@ -465,25 +472,25 @@
     security:
       - BearerAuth: []
     responses:
-      '204':
+      "204":
         description: Photo deleted successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/totp:
   get:
     tags:
@@ -494,27 +501,27 @@
     security:
       - BearerAuth: []
     responses:
-      '200':
+      "200":
         description: TOTP status
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/AccountTotpStatusResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/AccountTotpStatusResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Account - TOTP
@@ -546,17 +553,17 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/DisableTotpRequest'
+            $ref: "../../components/auth/schemas.yaml#/DisableTotpRequest"
     responses:
-      '200':
+      "200":
         description: TOTP disabled successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -569,15 +576,15 @@
                   type: boolean
                 message:
                   type: string
-      '400':
+      "400":
         description: Bad request - invalid body (`invalid_request`), TOTP is not enabled (`totp_not_enabled`), or a wrong TOTP code or one already accepted for this user in the same or a later 30-second step (`invalid_code`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -591,17 +598,17 @@
             example:
               error: "totp_not_enabled"
               error_description: "TOTP is not enabled for your account."
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
         description: Forbidden - TOTP is required for the user and cannot be disabled (`totp_required`), a token not issued to core's UI (`forbidden`), a login older than 10 minutes (`reauth_required`), or a delegated token without `core:account` (`insufficient_scope`, with a `WWW-Authenticate` challenge)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -609,23 +616,29 @@
               properties:
                 error:
                   type: string
-                  enum: [totp_required, forbidden, reauth_required, insufficient_scope]
+                  enum:
+                    [
+                      totp_required,
+                      forbidden,
+                      reauth_required,
+                      insufficient_scope,
+                    ]
                 error_description:
                   type: string
             example:
               error: "totp_required"
               error_description: "Two-factor authentication is required for your account and cannot be disabled."
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |
           Too many requests - the general limiter, or 5 wrong TOTP codes for this user
           within 5 minutes across `/v1/account/totp/*` (`too_many_requests`,
           "Too many failed 2FA attempts. Please try again later.", with `Retry-After`).
           A correct code resets the count.
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/totp/setup:
   post:
     tags:
@@ -649,28 +662,28 @@
     security:
       - BearerAuth: []
     responses:
-      '200':
+      "200":
         description: TOTP setup initiated
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/TotpSetupResponse'
-      '400':
+              $ref: "../../components/auth/schemas.yaml#/TotpSetupResponse"
+      "400":
         description: Bad request - TOTP already enabled
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -684,17 +697,17 @@
             example:
               error: "totp_already_enabled"
               error_description: "TOTP is already enabled for your account."
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
         description: Forbidden - the system 2FA policy is `disabled` (`totp_disabled`), a token not issued to core's UI (`forbidden`), a login older than 10 minutes (`reauth_required`), or a delegated token without `core:account` (`insufficient_scope`, with a `WWW-Authenticate` challenge)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -702,16 +715,22 @@
               properties:
                 error:
                   type: string
-                  enum: [totp_disabled, forbidden, reauth_required, insufficient_scope]
+                  enum:
+                    [
+                      totp_disabled,
+                      forbidden,
+                      reauth_required,
+                      insufficient_scope,
+                    ]
                 error_description:
                   type: string
             example:
               error: "totp_disabled"
               error_description: "Two-factor authentication is disabled by the system administrator."
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/totp/setup/verify:
   post:
     tags:
@@ -742,30 +761,30 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/VerifySetupRequest'
+            $ref: "../../components/auth/schemas.yaml#/VerifySetupRequest"
     responses:
-      '200':
+      "200":
         description: TOTP setup completed
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/TotpSetupVerifyResponse'
-      '400':
+              $ref: "../../components/auth/schemas.yaml#/TotpSetupVerifyResponse"
+      "400":
         description: Bad request - invalid body (`invalid_request`), or an unknown setup token or one begun at login (`invalid_setup_token`), or an expired one (`setup_expired`), or a wrong TOTP code or one already accepted for this user in the same or a later 30-second step (`invalid_code`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -773,7 +792,13 @@
               properties:
                 error:
                   type: string
-                  enum: [invalid_request, invalid_setup_token, setup_expired, invalid_code]
+                  enum:
+                    [
+                      invalid_request,
+                      invalid_setup_token,
+                      setup_expired,
+                      invalid_code,
+                    ]
                 error_description:
                   type: string
             examples:
@@ -785,17 +810,17 @@
                 value:
                   error: "setup_expired"
                   error_description: "Setup session expired. Please start again."
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
         description: Forbidden - TOTP is disabled by policy (`totp_disabled`), the setup token belongs to a different user or the token was not issued to core's UI (`forbidden`), or a delegated token without `core:account` (`insufficient_scope`, with a `WWW-Authenticate` challenge)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -815,17 +840,17 @@
                 value:
                   error: "forbidden"
                   error_description: "This setup token does not belong to you."
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |
           Too many requests - the general limiter, or 5 wrong TOTP codes for this user
           within 5 minutes across `/v1/account/totp/*` (`too_many_requests`,
           "Too many failed 2FA attempts. Please try again later.", with `Retry-After`).
           A correct code resets the count.
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /account/totp/recovery-codes:
   post:
     tags:
@@ -851,30 +876,30 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/RegenerateRecoveryCodesRequest'
+            $ref: "../../components/auth/schemas.yaml#/RegenerateRecoveryCodesRequest"
     responses:
-      '200':
+      "200":
         description: New recovery codes generated
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/RecoveryCodesResponse'
-      '400':
+              $ref: "../../components/auth/schemas.yaml#/RecoveryCodesResponse"
+      "400":
         description: Bad request - invalid body (`invalid_request`), TOTP is not enabled (`totp_not_enabled`), or a wrong TOTP code or one already accepted for this user in the same or a later 30-second step (`invalid_code`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -888,17 +913,17 @@
             example:
               error: "totp_not_enabled"
               error_description: "TOTP is not enabled for your account."
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
         description: Forbidden - a token not issued to core's UI (`forbidden`), a login older than 10 minutes (`reauth_required`), or a delegated token without `core:account` (`insufficient_scope`, with a `WWW-Authenticate` challenge)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -912,17 +937,17 @@
             example:
               error: "reauth_required"
               error_description: "Sign in again to change how you sign in"
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |
           Too many requests - the general limiter, or 5 wrong TOTP codes for this user
           within 5 minutes across `/v1/account/totp/*` (`too_many_requests`,
           "Too many failed 2FA attempts. Please try again later.", with `Retry-After`).
           A correct code resets the count.
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 # ============================================
 # WEBHOOK EVENTS
@@ -937,17 +962,17 @@ auth.user.totp-disabled:
     operationId: webhookUserTotpDisabled
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -964,7 +989,7 @@ auth.user.totp-disabled:
                       email:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.password-changed:
@@ -976,17 +1001,17 @@ auth.user.password-changed:
     operationId: webhookUserPasswordChanged
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1007,7 +1032,7 @@ auth.user.password-changed:
                         enum: [sso_only]
                         description: Present when the password was removed rather than changed — `sso_only` for the forced link of an SSO-only domain, which leaves the user with no password.
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.sessions-revoked:
@@ -1019,17 +1044,17 @@ auth.user.sessions-revoked:
     operationId: webhookUserSessionsRevoked
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1058,7 +1083,7 @@ auth.user.sessions-revoked:
                           format: uuid
                         description: The SSO sessions (browsers) ended; may be empty
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.recovery-codes-regenerated:
@@ -1070,17 +1095,17 @@ auth.user.recovery-codes-regenerated:
     operationId: webhookUserRecoveryCodesRegenerated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1097,7 +1122,7 @@ auth.user.recovery-codes-regenerated:
                       email:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 /account/organizations:
   get:
@@ -1121,8 +1146,8 @@ auth.user.recovery-codes-regenerated:
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
       - name: sort
         in: query
         description: Sort field. Defaults to `name`.
@@ -1145,26 +1170,26 @@ auth.user.recovery-codes-regenerated:
           minLength: 2
           maxLength: 100
     responses:
-      '200':
+      "200":
         description: A page of organizations
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/AccountOrganizationsResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/AccountForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/AccountOrganizationsResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

@@ -20,14 +20,14 @@ organizations), each still subject to its owner's read permission, and to no oth
 unknown slug is a 400, so an outbox row naming one is dead-lettered. Without it, every subscriber
 gets the event.
 
-| Method | Returns | |
-|--------|---------|---|
-| `emit(event)` | `void` | Best-effort: calls `emitAsync` and logs any failure |
-| `emitAsync(event)` | `{ deliveriesCreated }` | `POST /v1/webhooks/events`; throws on failure |
-| `emitBatch(events)` | `void` | Best-effort; events with an unknown type are skipped |
-| `emitBatchAsync(events)` | `{ results: [{ eventType, entityId, deliveriesCreated }] }` | `POST /v1/webhooks/events/batch`; throws on failure |
-| `assertEventType(eventType)` | `void` | Throws `UnknownEventTypeError` if the type is not one the client knows. `outbox.emit` calls it |
-| `useEventTypes(eventTypes)` | `void` | Replaces the known types |
+| Method                       | Returns                                                     |                                                                                                |
+| ---------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `emit(event)`                | `void`                                                      | Best-effort: calls `emitAsync` and logs any failure                                            |
+| `emitAsync(event)`           | `{ deliveriesCreated }`                                     | `POST /v1/webhooks/events`; throws on failure                                                  |
+| `emitBatch(events)`          | `void`                                                      | Best-effort; events with an unknown type are skipped                                           |
+| `emitBatchAsync(events)`     | `{ results: [{ eventType, entityId, deliveriesCreated }] }` | `POST /v1/webhooks/events/batch`; throws on failure                                            |
+| `assertEventType(eventType)` | `void`                                                      | Throws `UnknownEventTypeError` if the type is not one the client knows. `outbox.emit` calls it |
+| `useEventTypes(eventTypes)`  | `void`                                                      | Replaces the known types                                                                       |
 
 Event types are declared in the service's [provisioning document](provisioning.md), not here. The
 client knows them only from `createCoreClient({ eventTypes })` and then rejects any other before a

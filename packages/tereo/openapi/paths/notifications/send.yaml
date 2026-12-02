@@ -41,45 +41,45 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/notifications/schemas.yaml#/SendNotificationRequest'
+            $ref: "../../components/notifications/schemas.yaml#/SendNotificationRequest"
     responses:
-      '202':
+      "202":
         description: Accepted; delivery is pending
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/notifications/schemas.yaml#/SendNotificationResponse'
-      '400':
-        $ref: '../../components/notifications/responses.yaml#/NotificationsSendBadRequestResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/notifications/responses.yaml#/NotificationsSendForbiddenResponse'
-      '409':
-        $ref: '../../components/notifications/responses.yaml#/NotificationsSendConflictResponse'
-      '413':
-        $ref: '../../components/notifications/responses.yaml#/NotificationsPayloadTooLargeResponse'
-      '422':
-        $ref: '../../components/notifications/responses.yaml#/NotificationsIdempotencyKeyConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '503':
+              $ref: "../../components/notifications/schemas.yaml#/SendNotificationResponse"
+      "400":
+        $ref: "../../components/notifications/responses.yaml#/NotificationsSendBadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/notifications/responses.yaml#/NotificationsSendForbiddenResponse"
+      "409":
+        $ref: "../../components/notifications/responses.yaml#/NotificationsSendConflictResponse"
+      "413":
+        $ref: "../../components/notifications/responses.yaml#/NotificationsPayloadTooLargeResponse"
+      "422":
+        $ref: "../../components/notifications/responses.yaml#/NotificationsIdempotencyKeyConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "503":
         description: |
           The request carries an `idempotencyKey` and Redis, which holds the keys, is
           unreachable: the request is refused, and nothing is written, rather than risk a
           duplicate. Retry after `Retry-After` seconds.
         headers:
           Retry-After:
-            $ref: '../../components/headers.yaml#/Retry-After'
+            $ref: "../../components/headers.yaml#/Retry-After"
         content:
           application/json:
             schema:
@@ -109,34 +109,34 @@
       - BearerAuth: [notifications.send]
       - BearerAuth: [notifications.read]
     parameters:
-      - $ref: '../../components/notifications/parameters.yaml#/NotificationIdParam'
+      - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
-      '200':
+      "200":
         description: The notification
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/notifications/schemas.yaml#/Notification'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../components/notifications/schemas.yaml#/Notification"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither notifications.send nor notifications.read
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 notification.sent:
   post:
@@ -150,17 +150,17 @@ notification.sent:
     operationId: webhookNotificationSent
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -168,9 +168,9 @@ notification.sent:
                   entityType:
                     const: Notification
                   data:
-                    $ref: '../../components/notifications/schemas.yaml#/NotificationDeliveryEventData'
+                    $ref: "../../components/notifications/schemas.yaml#/NotificationDeliveryEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 notification.failed:
@@ -185,17 +185,17 @@ notification.failed:
     operationId: webhookNotificationFailed
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -203,7 +203,7 @@ notification.failed:
                   entityType:
                     const: Notification
                   data:
-                    $ref: '../../components/notifications/schemas.yaml#/NotificationDeliveryEventData'
+                    $ref: "../../components/notifications/schemas.yaml#/NotificationDeliveryEventData"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

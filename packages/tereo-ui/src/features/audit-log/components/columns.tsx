@@ -1,19 +1,19 @@
+import type { AuditLogEntry } from "@/features/audit-log/types";
 import { formatTimestamp } from "@/utils/formatDate";
 import { Link, type To } from "react-router-dom";
-import type { AuditLogEntry } from "../types";
 import type { ReactNode } from "react";
+import {
+  actionVariant,
+  formatEntityType,
+  formatOrganization,
+  formatUser,
+} from "@/features/audit-log/utils/format";
 import {
   Badge,
   TableCellButton,
   TableCellLink,
   type TableColumn,
 } from "@kosmeo-ui/react";
-import {
-  actionVariant,
-  formatEntityType,
-  formatOrganization,
-  formatUser,
-} from "../utils/format";
 
 // The timestamp is the cell that opens the entry, so a keyboard reaches it.
 const timestamp = (

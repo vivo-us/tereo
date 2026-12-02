@@ -1,23 +1,26 @@
+import { useGroupAccess } from "@/features/auth-admin/components/groups/useGroupAuthority";
 import RemoveUserFromRoleButton from "./buttons/RemoveUserFromRoleButton";
 import ArchiveRestoreRoleButton from "./buttons/ArchiveRestoreRoleButton";
 import ManagePermissionsButton from "./buttons/ManagePermissionsButton";
+import useRoleUsers from "@/features/auth-admin/api/roles/useRoleUsers";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
-import type { RoleGroup, RoleUser } from "../../api/roles/types";
 import { formatDate, formatDateTime } from "@/utils/formatDate";
 import DuplicateRoleButton from "./buttons/DuplicateRoleButton";
-import { useGroupAccess } from "../groups/useGroupAuthority";
+import useRole from "@/features/auth-admin/api/roles/useRole";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import DeleteRoleButton from "./buttons/DeleteRoleButton";
-import useRoleUsers from "../../api/roles/useRoleUsers";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import EditRoleButton from "./buttons/EditRoleButton";
 import { PageHeader } from "@/components/PageHeader";
 import { useParams, Link } from "react-router-dom";
-import useRole from "../../api/roles/useRole";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
 import "./styles.css";
+import type {
+  RoleGroup,
+  RoleUser,
+} from "@/features/auth-admin/api/roles/types";
 import {
   Badge,
   Card,

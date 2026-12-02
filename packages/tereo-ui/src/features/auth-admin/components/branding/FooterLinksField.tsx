@@ -3,7 +3,7 @@ import type { BrandingFooterLink } from "@/features/auth";
 import {
   FOOTER_LABEL_MAX,
   FOOTER_LINKS_MAX,
-} from "../../api/branding/brandingErrors";
+} from "@/features/auth-admin/api/branding/brandingErrors";
 
 type Mode = "inherit" | "none" | "custom";
 

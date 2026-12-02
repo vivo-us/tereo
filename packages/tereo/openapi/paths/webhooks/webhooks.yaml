@@ -1,6 +1,6 @@
 /webhooks/v1/webhooks:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   get:
     tags:
       - Webhook Endpoints
@@ -51,39 +51,39 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksLimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../components/parameters.yaml#/SortParam'
-      - $ref: '../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam'
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIncludeArchivedParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/SortParam"
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam"
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIncludeArchivedParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of webhook endpoints
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/ListWebhookEndpointsResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/ListWebhookEndpointsResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
   post:
     tags:
@@ -122,38 +122,38 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/webhooks/schemas.yaml#/CreateWebhookEndpointRequest'
+            $ref: "../../components/webhooks/schemas.yaml#/CreateWebhookEndpointRequest"
     responses:
-      '201':
+      "201":
         description: Webhook endpoint created successfully (includes full signing secret)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-        description: 'An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint''s organization, or an `organizations.write` holder, who receive only that organization''s own group events)'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: "An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint's organization, or an `organizations.write` holder, who receive only that organization's own group events)"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   get:
     tags:
       - Webhook Endpoints
@@ -168,33 +168,33 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '200':
+      "200":
         description: Webhook endpoint details
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
   patch:
     tags:
@@ -240,42 +240,42 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../components/webhooks/schemas.yaml#/UpdateWebhookEndpointRequest'
+            $ref: "../../components/webhooks/schemas.yaml#/UpdateWebhookEndpointRequest"
     responses:
-      '200':
+      "200":
         description: Webhook endpoint updated successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-        description: 'An event type the caller could not read (with create''s `auth.group.*` exception), or a file-event change by someone other than the creator or a `webhooks.admin` holder'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: "An event type the caller could not read (with create's `auth.group.*` exception), or a file-event change by someone other than the creator or a `webhooks.admin` holder"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
   delete:
     tags:
@@ -298,28 +298,28 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '204':
-        $ref: '../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/archive:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   post:
     tags:
       - Webhook Endpoints
@@ -341,39 +341,39 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '200':
+      "200":
         description: Webhook endpoint archived successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/restore:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   post:
     tags:
       - Webhook Endpoints
@@ -391,40 +391,40 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '200':
+      "200":
         description: Webhook endpoint restored successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/responses.yaml#/NotArchivedResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/responses.yaml#/NotArchivedResponse"
         description: The endpoint is not archived (`not_archived`), or it is provisioned (`managed_by_provisioning`)
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/rotate-secret:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   post:
     tags:
       - Webhook Endpoints
@@ -452,39 +452,39 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '200':
+      "200":
         description: Signing secret rotated successfully (includes full new signing secret)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/revoke-previous-secret:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   post:
     tags:
       - Webhook Endpoints
@@ -504,39 +504,39 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '200':
+      "200":
         description: Previous secret revoked; the endpoint, with its secret masked and `previousSecretExpiresAt` null
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/test:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   post:
     tags:
       - Webhook Endpoints
@@ -561,39 +561,39 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '202':
+      "202":
         description: Test delivery accepted and queued
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/TestWebhookResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/TestWebhookResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/stats:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   get:
     tags:
       - Webhook Endpoints
@@ -611,37 +611,37 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '200':
+      "200":
         description: Delivery statistics for the endpoint
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/DeliveryStats'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/DeliveryStats"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/deliveries:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   get:
     tags:
       - Webhook Deliveries
@@ -673,43 +673,43 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksLimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../components/parameters.yaml#/SortParam'
-      - $ref: '../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/SortParam"
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of webhook deliveries
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/ListWebhookDeliveriesResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/ListWebhookDeliveriesResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/deliveries/retry:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   post:
     tags:
       - Webhook Deliveries
@@ -742,45 +742,45 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../components/webhooks/schemas.yaml#/BulkRetryRequest'
+            $ref: "../../components/webhooks/schemas.yaml#/BulkRetryRequest"
     responses:
-      '202':
+      "202":
         description: Deliveries accepted for retry
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/BulkRetryResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/BulkRetryResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/deliveries/{deliveryId}:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   get:
     tags:
       - Webhook Deliveries
@@ -795,38 +795,38 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
-      - $ref: '../../components/webhooks/parameters.yaml#/DeliveryIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: "../../components/webhooks/parameters.yaml#/DeliveryIdParam"
     responses:
-      '200':
+      "200":
         description: Webhook delivery details
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookDelivery'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookDelivery"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /webhooks/v1/webhooks/{id}/deliveries/{deliveryId}/retry:
   parameters:
-    - $ref: '../../components/webhooks/parameters.yaml#/OrganizationIdHeader'
+    - $ref: "../../components/webhooks/parameters.yaml#/OrganizationIdHeader"
   post:
     tags:
       - Webhook Deliveries
@@ -854,36 +854,36 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
-      - $ref: '../../components/webhooks/parameters.yaml#/DeliveryIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: "../../components/webhooks/parameters.yaml#/DeliveryIdParam"
     responses:
-      '202':
+      "202":
         description: Delivery accepted for retry
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookDelivery'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookDelivery"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 # ============================================
 # Outbound webhook events
@@ -923,7 +923,7 @@ webhook.test:
         description: Unix time in seconds when this attempt was signed
         schema:
           type: string
-          pattern: '^[0-9]+$'
+          pattern: "^[0-9]+$"
           examples:
             - "1736937000"
       - name: X-Webhook-Signature
@@ -939,14 +939,14 @@ webhook.test:
           accept the request if any value matches.
         schema:
           type: string
-          pattern: '^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$'
+          pattern: "^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/WebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/WebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -984,7 +984,7 @@ webhook.test:
                   message: "This is a test webhook delivery"
                   timestamp: "2025-01-15T10:30:00.000Z"
     responses:
-      '2XX':
+      "2XX":
         description: |
           Webhook received. Any 2xx within 30 seconds marks the delivery
           successful; anything else (including a redirect) is retried.
@@ -1004,17 +1004,17 @@ webhook.endpoint.created:
     operationId: webhookWebhookEndpointCreated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1024,7 +1024,7 @@ webhook.endpoint.created:
                     type: string
                     enum: ["WebhookEndpoint"]
                   data:
-                    $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpointEventData'
+                    $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpointEventData"
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
@@ -1043,17 +1043,17 @@ webhook.endpoint.updated:
     operationId: webhookWebhookEndpointUpdated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1063,7 +1063,7 @@ webhook.endpoint.updated:
                     type: string
                     enum: ["WebhookEndpoint"]
                   data:
-                    $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpointEventData'
+                    $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpointEventData"
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
@@ -1082,17 +1082,17 @@ webhook.endpoint.archived:
     operationId: webhookWebhookEndpointArchived
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1102,7 +1102,7 @@ webhook.endpoint.archived:
                     type: string
                     enum: ["WebhookEndpoint"]
                   data:
-                    $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpointEventData'
+                    $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpointEventData"
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
@@ -1121,17 +1121,17 @@ webhook.endpoint.restored:
     operationId: webhookWebhookEndpointRestored
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1141,7 +1141,7 @@ webhook.endpoint.restored:
                     type: string
                     enum: ["WebhookEndpoint"]
                   data:
-                    $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpointEventData'
+                    $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpointEventData"
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
@@ -1160,17 +1160,17 @@ webhook.endpoint.deleted:
     operationId: webhookWebhookEndpointDeleted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1180,7 +1180,7 @@ webhook.endpoint.deleted:
                     type: string
                     enum: ["WebhookEndpoint"]
                   data:
-                    $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpointEventData'
+                    $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpointEventData"
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
@@ -1199,17 +1199,17 @@ webhook.endpoint.secret-rotated:
     operationId: webhookWebhookEndpointSecretRotated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1219,7 +1219,7 @@ webhook.endpoint.secret-rotated:
                     type: string
                     enum: ["WebhookEndpoint"]
                   data:
-                    $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpointEventData'
+                    $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpointEventData"
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
@@ -1238,17 +1238,17 @@ webhook.endpoint.previous-secret-revoked:
     operationId: webhookWebhookEndpointPreviousSecretRevoked
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1258,7 +1258,7 @@ webhook.endpoint.previous-secret-revoked:
                     type: string
                     enum: ["WebhookEndpoint"]
                   data:
-                    $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpointEventData'
+                    $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpointEventData"
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.

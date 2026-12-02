@@ -1,9 +1,9 @@
-import useDeleteScimConnection from "../../api/identity-providers/useDeleteScimConnection";
-import useSetScimConnection from "../../api/identity-providers/useSetScimConnection";
-import useCreateScimToken from "../../api/identity-providers/useCreateScimToken";
-import useRevokeScimToken from "../../api/identity-providers/useRevokeScimToken";
-import useScimConnection from "../../api/identity-providers/useScimConnection";
-import useAllOrganizations from "../../api/organizations/useAllOrganizations";
+import useDeleteScimConnection from "@/features/auth-admin/api/identity-providers/useDeleteScimConnection";
+import useSetScimConnection from "@/features/auth-admin/api/identity-providers/useSetScimConnection";
+import useCreateScimToken from "@/features/auth-admin/api/identity-providers/useCreateScimToken";
+import useRevokeScimToken from "@/features/auth-admin/api/identity-providers/useRevokeScimToken";
+import useScimConnection from "@/features/auth-admin/api/identity-providers/useScimConnection";
+import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import ScimTokenModal from "./modals/ScimTokenModal";
 import { formatDateTime } from "@/utils/formatDate";
 import { useAuth } from "@/lib/auth";
@@ -13,7 +13,7 @@ import type {
   ScimConnection,
   ScimGroupsTarget,
   ScimToken,
-} from "../../api/identity-providers/types";
+} from "@/features/auth-admin/api/identity-providers/types";
 import {
   Badge,
   Button,

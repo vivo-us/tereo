@@ -1,6 +1,9 @@
-import type { Retirable, ServiceAccessStatus } from "../api/types";
 import { formatDateTime } from "@/utils/formatDate";
 import { Badge, Tooltip } from "@kosmeo-ui/react";
+import type {
+  Retirable,
+  ServiceAccessStatus,
+} from "@/features/services/api/types";
 
 export const ServiceStatusBadge = ({ isActive }: { isActive: boolean }) =>
   isActive ? (

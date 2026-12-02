@@ -1,6 +1,6 @@
 import { onBucketInvalidate } from "../utils/cacheBroadcast.js";
+import type { Request, Response, NextFunction } from "express";
 import { getRedisClient, redisKey } from "../utils/redis.js";
-import { Request, Response, NextFunction } from "express";
 import { TooManyRequestsError } from "../utils/errors.js";
 import { getIpIdentifier } from "../utils/rateLimit.js";
 import { BoundedCache } from "../utils/boundedCache.js";

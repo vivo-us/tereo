@@ -1,7 +1,7 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
-import {
+import type {
   BucketPermission,
   GrantBucketPermissionInput,
   ListBucketPermissionsOptions,

@@ -1,5 +1,5 @@
 import * as notificationConnections from "./notificationConnections.js";
-import { Prisma } from "../../../prisma/generated/client/index.js";
+import type { Prisma } from "../../../prisma/generated/client/index.js";
 import * as orgSelectionSessions from "./orgSelectionSessions.js";
 import * as passwordChangeGrants from "./passwordChangeGrants.js";
 import * as idempotencyRecords from "./idempotencyRecords.js";

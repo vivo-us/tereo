@@ -1,6 +1,7 @@
 import { internalServiceRequestInterceptor } from "./internalServiceInterceptor.js";
-import RequestHandler, { buildClientName } from "@dianemo/core";
 import type { CoreCredentials } from "./types.js";
+import type RequestHandler from "@dianemo/core";
+import { buildClientName } from "@dianemo/core";
 import type {
   CreateClientData,
   ErrorClassifier,

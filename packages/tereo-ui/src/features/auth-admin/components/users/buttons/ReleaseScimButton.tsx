@@ -1,4 +1,4 @@
-import useReleaseUserScim from "../../../api/users/useReleaseUserScim";
+import useReleaseUserScim from "@/features/auth-admin/api/users/useReleaseUserScim";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
 import { useState } from "react";
 

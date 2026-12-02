@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag webhooks
+import type { EventTypeResponse } from "../../../../../support/webhooks.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import axios from "axios";
 import {
@@ -8,7 +9,6 @@ import {
   getTestAccessToken,
   createTestEventType,
   cleanupTestEntities,
-  EventTypeResponse,
 } from "../../../../../support/webhooks.js";
 
 describe("GET /v1/webhooks/event-types/:eventType", () => {

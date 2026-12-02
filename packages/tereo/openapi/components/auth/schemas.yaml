@@ -56,21 +56,21 @@ OAuthAuthorizationServerMetadata:
       type: array
       items:
         type: string
-      description: '`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted.'
+      description: "`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted."
       examples:
         - ["client_secret_basic", "none"]
     introspection_endpoint_auth_methods_supported:
       type: array
       items:
         type: string
-      description: '`client_secret_basic` only: a public client cannot introspect; `client_secret_post` is not accepted.'
+      description: "`client_secret_basic` only: a public client cannot introspect; `client_secret_post` is not accepted."
       examples:
         - ["client_secret_basic"]
     revocation_endpoint_auth_methods_supported:
       type: array
       items:
         type: string
-      description: '`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted.'
+      description: "`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted."
       examples:
         - ["client_secret_basic", "none"]
     code_challenge_methods_supported:
@@ -157,7 +157,7 @@ OpenIDConfiguration:
         type: string
     token_endpoint_auth_methods_supported:
       type: array
-      description: '`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted.'
+      description: "`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted."
       items:
         type: string
       examples:
@@ -166,7 +166,7 @@ OpenIDConfiguration:
       type: array
       items:
         type: string
-      description: '`client_secret_basic` only: a public client cannot introspect.'
+      description: "`client_secret_basic` only: a public client cannot introspect."
       examples:
         - ["client_secret_basic"]
     revocation_endpoint_auth_methods_supported:
@@ -191,7 +191,27 @@ OpenIDConfiguration:
       items:
         type: string
       examples:
-        - [sub, iss, aud, exp, iat, auth_time, nonce, at_hash, acr, amr, name, given_name, family_name, email, email_verified, picture, updated_at, org_id, sid]
+        - [
+            sub,
+            iss,
+            aud,
+            exp,
+            iat,
+            auth_time,
+            nonce,
+            at_hash,
+            acr,
+            amr,
+            name,
+            given_name,
+            family_name,
+            email,
+            email_verified,
+            picture,
+            updated_at,
+            org_id,
+            sid,
+          ]
     acr_values_supported:
       type: array
       description: |
@@ -206,7 +226,7 @@ OpenIDConfiguration:
       type: array
       items:
         type: string
-      description: '`select_account` is accepted but ignored, so not listed.'
+      description: "`select_account` is accepted but ignored, so not listed."
       examples:
         - ["none", "login", "consent"]
     code_challenge_methods_supported:
@@ -301,7 +321,7 @@ AuthorizeSubmitRequest:
       type: string
       minLength: 43
       maxLength: 43
-      pattern: '^[A-Za-z0-9_-]+$'
+      pattern: "^[A-Za-z0-9_-]+$"
       description: The S256 challenge — the unpadded base64url SHA-256 of the code verifier, always 43 characters.
     code_challenge_method:
       type: string
@@ -364,7 +384,7 @@ ConsentDetailsResponse:
             type: string
             description: The scope identifier
           description:
-            type: [string, 'null']
+            type: [string, "null"]
             description: Human-readable description of the scope
     user:
       type: object
@@ -376,7 +396,7 @@ ConsentDetailsResponse:
           format: email
           description: User's email address
         name:
-          type: [string, 'null']
+          type: [string, "null"]
           description: User's display name
 
 OrgSelectResponse:
@@ -424,7 +444,7 @@ OrgSelectResponse:
           format: email
           description: User's email address
         name:
-          type: [string, 'null']
+          type: [string, "null"]
           description: User's display name
 
 OrgSelectSubmitRequest:
@@ -467,7 +487,7 @@ AuthorizationCodeTokenRequest:
       type: string
       minLength: 43
       maxLength: 128
-      pattern: '^[A-Za-z0-9._~-]+$'
+      pattern: "^[A-Za-z0-9._~-]+$"
       description: PKCE code verifier (RFC 7636 unreserved characters). Required — a request without it is refused with 400 `invalid_grant` (RFC 7636 §4.6).
     client_id:
       type: string
@@ -571,7 +591,7 @@ IntrospectRequest:
     token_type_hint:
       type: string
       maxLength: 64
-      description: '`access_token` or `refresh_token`. Only a hint — every token type is tried, and an unknown value is ignored.'
+      description: "`access_token` or `refresh_token`. Only a hint — every token type is tried, and an unknown value is ignored."
     client_id:
       type: string
       maxLength: 64
@@ -675,7 +695,7 @@ RevokeRequest:
     token_type_hint:
       type: string
       maxLength: 64
-      description: '`access_token` or `refresh_token`. Only a hint — every token type is tried, and an unknown value is ignored.'
+      description: "`access_token` or `refresh_token`. Only a hint — every token type is tried, and an unknown value is ignored."
     client_id:
       type: string
       maxLength: 64
@@ -732,7 +752,7 @@ UserInfoResponse:
           name:
             type: string
           organizationId:
-            type: [string, 'null']
+            type: [string, "null"]
             format: uuid
             description: The group's organization; null for a global group
     org_id:
@@ -820,9 +840,9 @@ EndSessionConfirmResponse:
     - sign_in_url
   properties:
     redirect_url:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uri
-      description: '`post_logout_redirect_uri` with `state`; null when none was given'
+      description: "`post_logout_redirect_uri` with `state`; null when none was given"
     sign_in_url:
       type: string
       format: uri
@@ -1003,7 +1023,7 @@ TotpStatus:
       type: boolean
       description: Whether TOTP is enabled
     enabledAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When TOTP was enabled (null if not enabled)
     required:
@@ -1025,7 +1045,7 @@ AccountTotpStatusResponse:
       type: boolean
       description: Whether TOTP is enabled
     totpEnabledAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When TOTP was enabled (null if not enabled)
     totpRequired:
@@ -1056,7 +1076,7 @@ AdminUserTotpStatusResponse:
       type: boolean
       description: Whether TOTP is enabled
     totpEnabledAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When TOTP was enabled (null if not enabled)
     totpRequired:
@@ -1141,7 +1161,7 @@ UserProfile:
       type: string
       format: email
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     isActive:
       type: boolean
     hasPassword:
@@ -1151,7 +1171,7 @@ UserProfile:
       type: boolean
       description: Whether the address has been proven, by a link sent to it or by an identity provider that vouches for it. It is the `email_verified` claim.
     emailVerifiedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the address was proven; null while it has not been.
     createdAt:
@@ -1161,7 +1181,7 @@ UserProfile:
       type: string
       format: date-time
     photoUrl:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Presigned file URL for the user's profile photo (1h TTL); null when no photo set.
     roles:
       type: array
@@ -1186,7 +1206,7 @@ UserProfile:
           displayName:
             type: string
           expiresAt:
-            type: [string, 'null']
+            type: [string, "null"]
             format: date-time
             description: When the assignment expires; null for a permanent one.
     permissions:
@@ -1195,7 +1215,7 @@ UserProfile:
       items:
         type: string
     totp:
-      $ref: '#/TotpStatus'
+      $ref: "#/TotpStatus"
 
 SessionsResponse:
   type: object
@@ -1251,7 +1271,8 @@ UserSessionsResponse:
       type: array
       items:
         type: object
-        required: [id, clientId, clientName, scopes, createdAt, expiresAt, isCurrent]
+        required:
+          [id, clientId, clientName, scopes, createdAt, expiresAt, isCurrent]
         properties:
           id:
             type: string
@@ -1297,7 +1318,22 @@ ChangePasswordRequest:
 # Admin - User Schemas
 User:
   type: object
-  required: [id, email, name, isActive, userType, expiresAt, status, passwordChangeRequired, hasPassword, emailVerified, emailVerifiedAt, createdAt, updatedAt]
+  required:
+    [
+      id,
+      email,
+      name,
+      isActive,
+      userType,
+      expiresAt,
+      status,
+      passwordChangeRequired,
+      hasPassword,
+      emailVerified,
+      emailVerifiedAt,
+      createdAt,
+      updatedAt,
+    ]
   properties:
     id:
       type: string
@@ -1306,20 +1342,20 @@ User:
       type: string
       format: email
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     isActive:
       type: boolean
     userType:
       type: string
       enum: [human, service_account, guest]
     expiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When a guest's access ends; `null` for everyone else. Checked live, so an expired guest is refused as a deactivated user is, without `isActive` changing.
     status:
       type: string
       enum: [active, expired, deactivated]
-      description: '`deactivated` when `isActive` is false, else `expired` for a guest past `expiresAt`, else `active`.'
+      description: "`deactivated` when `isActive` is false, else `expired` for a guest past `expiresAt`, else `active`."
     passwordChangeRequired:
       type: boolean
       description: Whether the next password sign-in must change the password first (a guest created with `initialAccess.password` and `mustChange`).
@@ -1330,7 +1366,7 @@ User:
       type: boolean
       description: Whether the address has been proven, by a link sent to it or by an identity provider that vouches for it. It is the `email_verified` claim.
     emailVerifiedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the address was proven; null while it has not been.
     createdAt:
@@ -1343,27 +1379,27 @@ User:
 AdminUser:
   description: A user as the admin API returns it. Webhook payloads and `/v1/account` carry `User`, without the rate limit.
   allOf:
-    - $ref: '#/User'
+    - $ref: "#/User"
     - type: object
       required: [rateLimitPerSecond]
       properties:
         rateLimitPerSecond:
-          type: [integer, 'null']
+          type: [integer, "null"]
           minimum: 1
           maximum: 100000
           description: Requests per second this user may make, replacing the default for its tier. `null` uses the default.
 
 AdminUserDetail:
   allOf:
-    - $ref: '#/AdminUser'
+    - $ref: "#/AdminUser"
     - type: object
       required: [managedBy, scimExcluded, reportsTo, directReportCount]
       properties:
         reportsTo:
           description: Who the user reports to (`PUT /v1/admin/users/{id}/reports-to`), or `null`
           oneOf:
-            - type: 'null'
-            - $ref: '#/ReportsToUser'
+            - type: "null"
+            - $ref: "#/ReportsToUser"
         directReportCount:
           type: integer
           minimum: 0
@@ -1375,7 +1411,7 @@ AdminUserDetail:
             see, adopt or sign them in by claim; `PUT /v1/admin/users/{id}/scim/release`
             (global `admin`) ends it.
           oneOf:
-            - type: 'null'
+            - type: "null"
             - type: object
               required: [id, name]
               properties:
@@ -1398,7 +1434,7 @@ AdminUserDetail:
             A SCIM resource the provider deleted still counts as managed; an unlinked
             user does not (see `scimExcluded`).
           oneOf:
-            - type: 'null'
+            - type: "null"
             - type: object
               required: [kind]
               properties:
@@ -1427,7 +1463,7 @@ ReportsToUser:
     email:
       type: string
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     isActive:
       type: boolean
 
@@ -1441,8 +1477,8 @@ UserReportsTo:
     reportsTo:
       description: Who the user reports to, or `null`
       oneOf:
-        - type: 'null'
-        - $ref: '#/ReportsToUser'
+        - type: "null"
+        - $ref: "#/ReportsToUser"
 
 SetReportsToRequest:
   type: object
@@ -1463,7 +1499,7 @@ UserReport:
     email:
       type: string
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     isActive:
       type: boolean
     userType:
@@ -1485,9 +1521,9 @@ UserReportsResponse:
     data:
       type: array
       items:
-        $ref: '#/UserReport'
+        $ref: "#/UserReport"
     nextCursor:
-      type: 'null'
+      type: "null"
       description: Always `null`; the list is never paginated
 
 CreateUserRequest:
@@ -1543,7 +1579,7 @@ UpdateUserRequest:
     isActive:
       type: boolean
     rateLimitPerSecond:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 100000
       description: Requests per second this user may make, replacing the default for its tier. `null` clears it. Allowed for a deactivated user; it applies once reactivated.
@@ -1559,7 +1595,7 @@ PaginatedUsersResponse:
     data:
       type: array
       items:
-        $ref: '#/AdminUser'
+        $ref: "#/AdminUser"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -1568,17 +1604,17 @@ PaginatedUsersResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
-      type: [string, 'null']
+      type: [string, "null"]
 
 RoleAssignment:
   description: A direct role assignment within an organization, whatever the role's state (used in the organization member roles endpoints)
   allOf:
-    - $ref: '../schemas.yaml#/RoleRef'
+    - $ref: "../schemas.yaml#/RoleRef"
     - type: object
       required: [expiresAt, via]
       properties:
         expiresAt:
-          type: [string, 'null']
+          type: [string, "null"]
           format: date-time
           description: When the role assignment expires (null if permanent)
         via:
@@ -1592,12 +1628,12 @@ RoleAssignment:
 UserRoleAssignment:
   description: A direct global role assignment, whatever the role's state — what `PUT /v1/admin/users/{id}/roles` replaces
   allOf:
-    - $ref: '../schemas.yaml#/RoleRef'
+    - $ref: "../schemas.yaml#/RoleRef"
     - type: object
       required: [expiresAt, via]
       properties:
         expiresAt:
-          type: [string, 'null']
+          type: [string, "null"]
           format: date-time
           description: When the role assignment expires (null if permanent)
         via:
@@ -1615,12 +1651,12 @@ UserGroupRoleAssignment:
     away by taking the user out of the group, or the role from the group; the `PUT` of the roles
     never touches it.
   allOf:
-    - $ref: '../schemas.yaml#/RoleRef'
+    - $ref: "../schemas.yaml#/RoleRef"
     - type: object
       required: [organizationId, via, group]
       properties:
         organizationId:
-          type: [string, 'null']
+          type: [string, "null"]
           format: uuid
           description: The group's organization; null for a global group
         via:
@@ -1650,7 +1686,7 @@ UserOrgGroupRoleAssignment:
     A live role the user holds through a live group of an organization, counted only within that
     organization and only while the user is a member there.
   allOf:
-    - $ref: '#/UserGroupRoleAssignment'
+    - $ref: "#/UserGroupRoleAssignment"
     - type: object
       required: [organizationId, organization]
       properties:
@@ -1658,7 +1694,7 @@ UserOrgGroupRoleAssignment:
           type: string
           format: uuid
         organization:
-          $ref: '#/GroupOrganizationRef'
+          $ref: "#/GroupOrganizationRef"
 
 GroupOrganizationRef:
   type: object
@@ -1686,17 +1722,17 @@ UserRolesResponse:
       type: array
       description: Direct assignments only; send their ids back to keep them
       items:
-        $ref: '#/UserRoleAssignment'
+        $ref: "#/UserRoleAssignment"
     groupRoles:
       type: array
       description: Roles held through global groups. A role held both directly and through a group appears in both lists.
       items:
-        $ref: '#/UserGroupRoleAssignment'
+        $ref: "#/UserGroupRoleAssignment"
     orgGroupRoles:
       type: array
       description: Roles held through organizations' groups, each with its organization. They count only within that organization.
       items:
-        $ref: '#/UserOrgGroupRoleAssignment'
+        $ref: "#/UserOrgGroupRoleAssignment"
 
 UserPermissionsResponse:
   type: object
@@ -1829,7 +1865,7 @@ Client:
         there: updating, deleting or regenerating its secret here is `409
         managed_by_provisioning`.
     unprovisionedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When a provisioned client went missing from the provisioning
@@ -1843,9 +1879,9 @@ Client:
       description: |
         The owner. Present on every admin client response; absent from the
         `auth.client.*` event payloads.
-      $ref: '#/ClientUser'
+      $ref: "#/ClientUser"
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: The organization the client is bound to; its client-credentials tokens carry it. Null for a client bound to none.
     organization:
@@ -1854,19 +1890,19 @@ Client:
         Present on every admin client response; absent from the
         `auth.client.*` event payloads.
       oneOf:
-        - $ref: '../schemas.yaml#/OrgRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/OrgRef"
+        - type: "null"
     serviceAccountUser:
       description: The service-account user the client acts as. Absent when the client has none (every login client).
-      $ref: '#/ClientUser'
+      $ref: "#/ClientUser"
     service:
       description: |
         The service this client belongs to, or null for a login client. A service's
         client is managed under /v1/admin/services: editing, deleting or regenerating
         it here is refused with `409`.
       oneOf:
-        - $ref: '#/ClientService'
-        - type: 'null'
+        - $ref: "#/ClientService"
+        - type: "null"
     createdAt:
       type: string
       format: date-time
@@ -1885,17 +1921,17 @@ ClientUser:
       type: string
       format: email
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     userType:
       type: string
       enum: [human, service_account]
 
 ClientService:
-  $ref: '../schemas.yaml#/ServiceRef'
+  $ref: "../schemas.yaml#/ServiceRef"
 
 ClientWithSecret:
   allOf:
-    - $ref: '#/Client'
+    - $ref: "#/Client"
     - type: object
       properties:
         clientSecret:
@@ -2075,7 +2111,7 @@ PaginatedClientsResponse:
     data:
       type: array
       items:
-        $ref: '#/Client'
+        $ref: "#/Client"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -2084,7 +2120,7 @@ PaginatedClientsResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
-      type: [string, 'null']
+      type: [string, "null"]
 
 # Admin - Role Schemas
 Role:
@@ -2115,7 +2151,7 @@ Role:
     displayName:
       type: string
     description:
-      type: [string, 'null']
+      type: [string, "null"]
     isActive:
       type: boolean
     provisioned:
@@ -2126,7 +2162,7 @@ Role:
         changing its permissions here is `409 managed_by_provisioning`.
         Assigning it and duplicating it are allowed.
     unprovisionedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When a provisioned custom role went missing from the provisioning
@@ -2136,14 +2172,14 @@ Role:
       type: boolean
       description: True for a system role, declared in code by a service (`serviceId` set); read-only except `requires2fa`.
     serviceId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: The service that declared this system role; `null` for custom roles.
     service:
       description: The service `serviceId` names; `null` for custom roles.
       oneOf:
-        - $ref: '../schemas.yaml#/ServiceRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/ServiceRef"
+        - type: "null"
     requires2fa:
       type: boolean
     guestAssignable:
@@ -2153,7 +2189,7 @@ Role:
         Only custom roles can be; the role must be org-assignable and carry no
         core permission besides `file-service.objects.read` and `write`.
     retiredAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the system role was retired (dropped from its service's declaration); `null` otherwise.
     archivedAt:
@@ -2161,7 +2197,7 @@ Role:
         When the role was archived; `null` for non-archived roles. Archived
         roles are hidden from lists by default and are read-only except
         restore and hard delete.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     createdAt:
       type: string
@@ -2172,7 +2208,7 @@ Role:
 
 RoleWithPermissions:
   allOf:
-    - $ref: '#/Role'
+    - $ref: "#/Role"
     - type: object
       required:
         - permissions
@@ -2215,7 +2251,17 @@ RoleUsersResponse:
       items:
         type: object
         description: One per direct assignment of the role. A user holding it globally and in an organization appears once for each. Users holding the role only through a group are not listed here; see `groups`.
-        required: [id, email, name, isActive, organizationId, organization, expiresAt, via]
+        required:
+          [
+            id,
+            email,
+            name,
+            isActive,
+            organizationId,
+            organization,
+            expiresAt,
+            via,
+          ]
         properties:
           id:
             type: string
@@ -2225,20 +2271,20 @@ RoleUsersResponse:
             type: string
             format: email
           name:
-            type: [string, 'null']
+            type: [string, "null"]
           isActive:
             type: boolean
           organizationId:
-            type: [string, 'null']
+            type: [string, "null"]
             format: uuid
             description: The organization the assignment is scoped to; null for a global assignment. Pass it to `DELETE /v1/admin/roles/{id}/users/{userId}` as `organizationId` to remove this row.
           organization:
             description: The organization `organizationId` names; null for a global assignment.
             oneOf:
-              - $ref: '../schemas.yaml#/OrgRef'
-              - type: 'null'
+              - $ref: "../schemas.yaml#/OrgRef"
+              - type: "null"
           expiresAt:
-            type: [string, 'null']
+            type: [string, "null"]
             format: date-time
             description: When the role assignment expires
           via:
@@ -2265,14 +2311,14 @@ RoleUsersResponse:
           name:
             type: string
           organizationId:
-            type: [string, 'null']
+            type: [string, "null"]
             format: uuid
             description: The group's organization; null for a global group.
           organization:
             description: The organization `organizationId` names; null for a global group.
             oneOf:
-              - $ref: '../schemas.yaml#/OrgRef'
-              - type: 'null'
+              - $ref: "../schemas.yaml#/OrgRef"
+              - type: "null"
           memberCount:
             type: integer
             minimum: 0
@@ -2288,7 +2334,7 @@ CreateRoleRequest:
       type: string
       minLength: 1
       maxLength: 100
-      pattern: '^[a-zA-Z][a-zA-Z0-9_-]*$'
+      pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$"
       description: Must start with letter, contain only letters, numbers, underscores, hyphens
     displayName:
       type: string
@@ -2312,7 +2358,7 @@ UpdateRoleRequest:
       type: string
       minLength: 1
       maxLength: 100
-      pattern: '^[a-zA-Z][a-zA-Z0-9_-]*$'
+      pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$"
     displayName:
       type: string
       minLength: 1
@@ -2342,7 +2388,7 @@ DuplicateRoleRequest:
       type: string
       minLength: 1
       maxLength: 100
-      pattern: '^[a-zA-Z][a-zA-Z0-9_-]*$'
+      pattern: "^[a-zA-Z][a-zA-Z0-9_-]*$"
       description: Name of the new custom role
     displayName:
       type: string
@@ -2378,7 +2424,7 @@ PaginatedRolesResponse:
     data:
       type: array
       items:
-        $ref: '#/RoleWithPermissions'
+        $ref: "#/RoleWithPermissions"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -2387,7 +2433,7 @@ PaginatedRolesResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
-      type: [string, 'null']
+      type: [string, "null"]
 
 # Admin - Permission Schemas
 Permission:
@@ -2395,7 +2441,20 @@ Permission:
   description: |
     A permission declared by a service in its provisioning document. Read-only to
     admins.
-  required: [id, name, displayName, description, serviceId, serviceName, orgAssignable, missingSince, retiredAt, createdAt, updatedAt]
+  required:
+    [
+      id,
+      name,
+      displayName,
+      description,
+      serviceId,
+      serviceName,
+      orgAssignable,
+      missingSince,
+      retiredAt,
+      createdAt,
+      updatedAt,
+    ]
   properties:
     id:
       type: string
@@ -2406,7 +2465,7 @@ Permission:
     displayName:
       type: string
     description:
-      type: [string, 'null']
+      type: [string, "null"]
     orgAssignable:
       type: boolean
       description: |
@@ -2420,13 +2479,13 @@ Permission:
       type: string
       description: Name of the service that declared the permission.
     missingSince:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When the permission was first missing from its service's declaration;
         it retires once the grace period passes. `null` while declared.
     retiredAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the permission was retired; retired permissions grant nothing.
     createdAt:
@@ -2447,7 +2506,7 @@ PaginatedPermissionsResponse:
     data:
       type: array
       items:
-        $ref: '#/Permission'
+        $ref: "#/Permission"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -2456,12 +2515,24 @@ PaginatedPermissionsResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
-      type: [string, 'null']
+      type: [string, "null"]
 
 # Admin - Organization Schemas
 Organization:
   type: object
-  required: [id, name, slug, code, isDefault, isActive, archivedAt, memberCount, createdAt, updatedAt]
+  required:
+    [
+      id,
+      name,
+      slug,
+      code,
+      isDefault,
+      isActive,
+      archivedAt,
+      memberCount,
+      createdAt,
+      updatedAt,
+    ]
   properties:
     id:
       type: string
@@ -2483,7 +2554,7 @@ Organization:
         When the organization was archived; `null` for non-archived
         organizations. Archived organizations are hidden from lists by
         default and are read-only except restore.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     memberCount:
       type: integer
@@ -2520,7 +2591,7 @@ OrganizationMember:
           type: string
           format: email
         name:
-          type: [string, 'null']
+          type: [string, "null"]
         isActive:
           type: boolean
 
@@ -2539,13 +2610,13 @@ CreateOrganizationRequest:
       type: string
       minLength: 1
       maxLength: 100
-      pattern: '^[a-z0-9][a-z0-9-]*$'
+      pattern: "^[a-z0-9][a-z0-9-]*$"
       description: Lowercase letters, numbers, and hyphens. Must start with a letter or number.
     code:
       type: string
       minLength: 1
       maxLength: 6
-      pattern: '^[A-Z0-9]+$'
+      pattern: "^[A-Z0-9]+$"
       description: Uppercase alphanumeric (A-Z, 0-9)
 
 UpdateOrganizationRequest:
@@ -2559,7 +2630,7 @@ UpdateOrganizationRequest:
       type: string
       minLength: 1
       maxLength: 100
-      pattern: '^[a-z0-9][a-z0-9-]*$'
+      pattern: "^[a-z0-9][a-z0-9-]*$"
     isActive:
       type: boolean
 
@@ -2608,7 +2679,7 @@ PaginatedOrganizationsResponse:
     data:
       type: array
       items:
-        $ref: '#/Organization'
+        $ref: "#/Organization"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -2617,7 +2688,7 @@ PaginatedOrganizationsResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
-      type: [string, 'null']
+      type: [string, "null"]
 
 OrganizationMembersResponse:
   type: object
@@ -2631,7 +2702,7 @@ OrganizationMembersResponse:
     members:
       type: array
       items:
-        $ref: '#/OrganizationMember'
+        $ref: "#/OrganizationMember"
 
 OrganizationMemberRolesResponse:
   type: object
@@ -2651,12 +2722,12 @@ OrganizationMemberRolesResponse:
       type: array
       description: Direct assignments only; send their ids back to keep them
       items:
-        $ref: '#/RoleAssignment'
+        $ref: "#/RoleAssignment"
     groupRoles:
       type: array
       description: Roles held through the groups of this organization the user belongs to. A role held both directly and through a group appears in both lists. Global groups' roles are not listed here.
       items:
-        $ref: '#/UserGroupRoleAssignment'
+        $ref: "#/UserGroupRoleAssignment"
 
 # Admin - Settings Schemas
 SystemSettings:
@@ -2679,7 +2750,7 @@ SystemSettings:
 
 SystemSettingsWithRateLimits:
   allOf:
-    - $ref: '#/SystemSettings'
+    - $ref: "#/SystemSettings"
     - type: object
       required: [rateLimits]
       properties:
@@ -2691,7 +2762,13 @@ SystemSettingsWithRateLimits:
             by environment variables. Read-only: `PATCH` rejects it with 400.
             A per-user `rateLimitPerSecond` above `preAuthPerSecond` is not
             reached by requests that carry no token.
-          required: [perSecond, internalPerSecond, preAuthPerSecond, preAuthInternalPerSecond]
+          required:
+            [
+              perSecond,
+              internalPerSecond,
+              preAuthPerSecond,
+              preAuthInternalPerSecond,
+            ]
           properties:
             perSecond:
               type: integer
@@ -2769,7 +2846,7 @@ CompleteSetupRequest:
             At least 12 characters, with an uppercase letter, a lowercase
             letter, a number and a special character.
     organization:
-      $ref: '#/CreateOrganizationRequest'
+      $ref: "#/CreateOrganizationRequest"
 
 CompleteSetupResponse:
   type: object
@@ -2791,7 +2868,7 @@ CompleteSetupResponse:
           type: string
           format: email
         name:
-          type: [string, 'null']
+          type: [string, "null"]
     organization:
       type: object
       required:
@@ -2854,47 +2931,47 @@ Service:
         and the end of a secret overlap are decided here: updating it or
         regenerating its secret is `409 managed_by_provisioning`.
     unprovisionedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When a provisioned service went missing from the provisioning
         documents; null while they list it, and for one never provisioned.
         Cleared when it returns.
     clientId:
-      type: [string, 'null']
+      type: [string, "null"]
       description: OAuth `client_id` of the service's confidential client
     serviceAccountUserId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     serviceAccountUser:
       description: The service-account user `serviceAccountUserId` names; null when it is null.
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
     audience:
       type: array
       items:
         type: string
       description: Approved audiences (slugs of services this one may call)
     previousSecretExpiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the replaced client secret stops working; `null` when there is no overlap, including once that time has passed.
     declarationHash:
-      type: [string, 'null']
+      type: [string, "null"]
       description: SHA-256 of the last declaration applied; `null` until one is first applied, and always for an admin-made service.
     declarationVersion:
-      type: [string, 'null']
+      type: [string, "null"]
       description: The `version` of the last declaration applied; `null` until one is first applied, and always for an admin-made service.
     declaredAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     createdBy:
       type: string
       format: uuid
     creator:
       description: The user `createdBy` names.
-      $ref: '../schemas.yaml#/UserRef'
+      $ref: "../schemas.yaml#/UserRef"
     createdAt:
       type: string
       format: date-time
@@ -2936,19 +3013,19 @@ AccountService:
       type: boolean
       description: True for a service declared in the provisioning documents.
     unprovisionedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When the service went missing from the provisioning documents; null
         while they list it, and for one never provisioned.
     declarationVersion:
-      type: [string, 'null']
+      type: [string, "null"]
       description: The `version` of the last declaration applied; `null` until one is first applied.
     declarationHash:
-      type: [string, 'null']
+      type: [string, "null"]
       description: SHA-256 of the last declaration applied; `null` until one is first applied.
     declaredAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When a declaration was last applied.
     access:
@@ -2968,7 +3045,7 @@ AccountService:
             type: string
             enum: [approved, revoked]
           decidedAt:
-            type: [string, 'null']
+            type: [string, "null"]
             format: date-time
 
 ServiceCredentials:
@@ -2985,13 +3062,13 @@ ServiceCredentials:
 
 ServiceWithCredentials:
   allOf:
-    - $ref: '#/Service'
+    - $ref: "#/Service"
     - type: object
       required:
         - credentials
       properties:
         credentials:
-          $ref: '#/ServiceCredentials'
+          $ref: "#/ServiceCredentials"
 
 ServiceAccess:
   type: object
@@ -3027,28 +3104,28 @@ ServiceAccess:
       type: string
       format: date-time
     decidedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     decidedBy:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: |
         The user who last approved or revoked it: the system user when
         provisioning decided it.
     decidedByEmail:
-      type: [string, 'null']
+      type: [string, "null"]
       format: email
       description: Email of the `decidedBy` user; `null` until first decided.
     decidedByName:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Name of the `decidedBy` user, if it has one.
     decider:
       description: The user `decidedBy` names; `null` until first decided.
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
     approvedPermissions:
-      type: [array, 'null']
+      type: [array, "null"]
       items:
         type: string
       description: |
@@ -3058,14 +3135,14 @@ ServiceAccess:
 
 ServiceAccessListItem:
   allOf:
-    - $ref: '#/ServiceAccess'
+    - $ref: "#/ServiceAccess"
     - type: object
       required:
         - service
       properties:
         service:
           description: The service this access belongs to.
-          $ref: '../schemas.yaml#/ServiceRef'
+          $ref: "../schemas.yaml#/ServiceRef"
 
 ServiceSettings:
   type: object
@@ -3096,19 +3173,19 @@ ServiceSettings:
 AdminService:
   description: A service as `GET` and `PATCH /v1/admin/services/{id}` return it. Webhook payloads and the other service responses carry `Service`, without the rate limit.
   allOf:
-    - $ref: '#/Service'
+    - $ref: "#/Service"
     - type: object
       required: [rateLimitPerSecond]
       properties:
         rateLimitPerSecond:
-          type: [integer, 'null']
+          type: [integer, "null"]
           minimum: 1
           maximum: 100000
           description: Requests per second its service account may make, replacing the default for its tier. `null` uses the default.
 
 ServiceDetail:
   allOf:
-    - $ref: '#/AdminService'
+    - $ref: "#/AdminService"
     - type: object
       required: [declared, access, settings]
       properties:
@@ -3131,16 +3208,17 @@ ServiceDetail:
                   displayName:
                     type: string
                   missingSince:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
                   retiredAt:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
             systemRoles:
               type: array
               items:
                 type: object
-                required: [id, name, displayName, missingSince, retiredAt, permissions]
+                required:
+                  [id, name, displayName, missingSince, retiredAt, permissions]
                 properties:
                   id:
                     type: string
@@ -3150,10 +3228,10 @@ ServiceDetail:
                   displayName:
                     type: string
                   missingSince:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
                   retiredAt:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
                   permissions:
                     type: array
@@ -3174,13 +3252,13 @@ ServiceDetail:
                     type: string
                     enum: [public, private]
                   deletedAt:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
                   missingSince:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
                   retiredAt:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
             eventTypes:
               type: array
@@ -3191,19 +3269,19 @@ ServiceDetail:
                   eventType:
                     type: string
                   description:
-                    type: [string, 'null']
+                    type: [string, "null"]
                   missingSince:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
                   retiredAt:
-                    type: [string, 'null']
+                    type: [string, "null"]
                     format: date-time
         access:
           type: array
           items:
-            $ref: '#/ServiceAccess'
+            $ref: "#/ServiceAccess"
         settings:
-          $ref: '#/ServiceSettings'
+          $ref: "#/ServiceSettings"
 
 CreateServiceRequest:
   type: object
@@ -3218,13 +3296,13 @@ CreateServiceRequest:
       type: string
       minLength: 1
       maxLength: 64
-      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
       description: Defaults to the name, lowercased and hyphenated.
     namespace:
       type: string
       minLength: 1
       maxLength: 64
-      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
       description: |
         Defaults to the slug without a trailing `-service`. Fixed once set;
         must not overlap another service's namespace or core's reserved ones.
@@ -3240,9 +3318,9 @@ UpdateServiceRequest:
       maxLength: 100
     isActive:
       type: boolean
-      description: '`false` deactivates the service and its service account and revokes its tokens.'
+      description: "`false` deactivates the service and its service account and revokes its tokens."
     rateLimitPerSecond:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 100000
       description: Requests per second its service account may make, replacing the default for its tier. `null` clears it.
@@ -3260,7 +3338,7 @@ RegenerateServiceSecretResponse:
       type: string
       description: The new secret, shown once.
     previousSecretExpiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When the replaced secret stops working (`SERVICE_SECRET_OVERLAP_HOURS`
@@ -3305,7 +3383,7 @@ ApproveAccessResponse:
       type: array
       description: The requests that changed to approved (already-approved ones are left out).
       items:
-        $ref: '#/AccessDecisionItem'
+        $ref: "#/AccessDecisionItem"
 
 RevokeAccessResponse:
   type: object
@@ -3316,7 +3394,7 @@ RevokeAccessResponse:
       type: array
       description: The requests that changed to revoked (already-revoked ones are left out).
       items:
-        $ref: '#/AccessDecisionItem'
+        $ref: "#/AccessDecisionItem"
 
 PaginatedServicesResponse:
   type: object
@@ -3329,7 +3407,7 @@ PaginatedServicesResponse:
     data:
       type: array
       items:
-        $ref: '#/Service'
+        $ref: "#/Service"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -3337,7 +3415,7 @@ PaginatedServicesResponse:
       type: integer
       description: The page size used for this request.
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
 
 Integration:
@@ -3375,14 +3453,14 @@ Integration:
     name:
       type: string
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: The organization its tokens are bound to; `null` for a platform integration. Fixed at creation.
     organization:
       description: The organization `organizationId` names; null when it is null.
       oneOf:
-        - $ref: '../schemas.yaml#/OrgRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/OrgRef"
+        - type: "null"
     isActive:
       type: boolean
     provisioned:
@@ -3392,41 +3470,41 @@ Integration:
         of a secret overlap is decided here; every other write is
         `409 managed_by_provisioning`.
     unprovisionedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When a provisioned integration went missing from the provisioning
         documents; null while they list it, and for one never provisioned.
         Cleared when it returns.
     clientId:
-      type: [string, 'null']
+      type: [string, "null"]
       description: OAuth `client_id` of its confidential client
     serviceAccountUserId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     serviceAccountUser:
       oneOf:
-        - $ref: '../schemas.yaml#/UserRef'
-        - type: 'null'
+        - $ref: "../schemas.yaml#/UserRef"
+        - type: "null"
     roles:
       type: array
       description: Its roles in its organization when org-bound, its global roles otherwise.
       items:
-        $ref: '#/IntegrationRole'
+        $ref: "#/IntegrationRole"
     audience:
       type: array
       items:
         type: string
       description: Slugs of the services that may introspect its tokens
     previousSecretExpiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the replaced client secret stops working; `null` when there is no overlap.
     createdBy:
       type: string
       format: uuid
     creator:
-      $ref: '../schemas.yaml#/UserRef'
+      $ref: "../schemas.yaml#/UserRef"
     createdAt:
       type: string
       format: date-time
@@ -3452,25 +3530,25 @@ IntegrationRole:
 AdminIntegration:
   description: An integration as `GET` and `PATCH /v1/admin/integrations/{id}` return it. Webhook payloads and the other integration responses carry `Integration`, without the rate limit.
   allOf:
-    - $ref: '#/Integration'
+    - $ref: "#/Integration"
     - type: object
       required: [rateLimitPerSecond]
       properties:
         rateLimitPerSecond:
-          type: [integer, 'null']
+          type: [integer, "null"]
           minimum: 1
           maximum: 100000
           description: Requests per second its service account may make, replacing the default for its tier. `null` uses the default.
 
 IntegrationWithCredentials:
   allOf:
-    - $ref: '#/Integration'
+    - $ref: "#/Integration"
     - type: object
       required:
         - credentials
       properties:
         credentials:
-          $ref: '#/ServiceCredentials'
+          $ref: "#/ServiceCredentials"
 
 CreateIntegrationRequest:
   type: object
@@ -3485,7 +3563,7 @@ CreateIntegrationRequest:
       type: string
       minLength: 1
       maxLength: 64
-      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
       description: Defaults to the name, lowercased and hyphenated. Shared with services.
     organizationId:
       type: string
@@ -3503,9 +3581,9 @@ UpdateIntegrationRequest:
       maxLength: 100
     isActive:
       type: boolean
-      description: '`false` deactivates the integration and its service account and revokes its tokens.'
+      description: "`false` deactivates the integration and its service account and revokes its tokens."
     rateLimitPerSecond:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 100000
       description: Requests per second its service account may make, replacing the default for its tier. `null` clears it.
@@ -3553,7 +3631,7 @@ AccountOrganizationsResponse:
           slug:
             type: string
           memberRole:
-            type: [string, 'null']
+            type: [string, "null"]
             description: The caller's tier in the organization (`owner`, `admin` or `member`); `null` for an organization reached through support access.
           member:
             type: boolean
@@ -3563,7 +3641,7 @@ AccountOrganizationsResponse:
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
 
 PaginatedIntegrationsResponse:
   type: object
@@ -3576,7 +3654,7 @@ PaginatedIntegrationsResponse:
     data:
       type: array
       items:
-        $ref: '#/Integration'
+        $ref: "#/Integration"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -3584,7 +3662,7 @@ PaginatedIntegrationsResponse:
       type: integer
       description: The page size used for this request.
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
 
 PaginatedServiceAccessResponse:
@@ -3598,7 +3676,7 @@ PaginatedServiceAccessResponse:
     data:
       type: array
       items:
-        $ref: '#/ServiceAccessListItem'
+        $ref: "#/ServiceAccessListItem"
     hasMore:
       type: boolean
       description: Whether more pages exist beyond this one.
@@ -3606,7 +3684,7 @@ PaginatedServiceAccessResponse:
       type: integer
       description: The page size used for this request.
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
 
 # Health
@@ -3622,7 +3700,7 @@ HealthStatus:
       enum: [ok, degraded]
     service:
       type: string
-      description: '`SERVICE_NAME`'
+      description: "`SERVICE_NAME`"
     timestamp:
       type: string
       format: date-time
@@ -3647,7 +3725,7 @@ ReadinessStatus:
       enum: [ok, draining]
     service:
       type: string
-      description: '`SERVICE_NAME`'
+      description: "`SERVICE_NAME`"
     timestamp:
       type: string
       format: date-time
@@ -3659,7 +3737,7 @@ SigningKeyList:
     keys:
       type: array
       items:
-        $ref: '#/SigningKey'
+        $ref: "#/SigningKey"
 SigningKeyRotation:
   type: object
   required: [keys, activatesAt]
@@ -3667,7 +3745,7 @@ SigningKeyRotation:
     keys:
       type: array
       items:
-        $ref: '#/SigningKey'
+        $ref: "#/SigningKey"
     activatesAt:
       type: string
       format: date-time
@@ -3691,21 +3769,21 @@ SigningKey:
       type: string
       description: The public key's RFC 7638 JWK thumbprint, or JWT_KEY_ID for an env-supplied key
     version:
-      type: [integer, 'null']
+      type: [integer, "null"]
       description: Null for a key pair supplied in env
     active:
       type: boolean
       description: Whether this key signs new tokens now
     activatesAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When it starts (or started) signing; null for a key pair supplied in env
     retiredAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the next version activates (or activated) and replaces it
     expiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When a retired key stops verifying and leaves the JWKS
 
@@ -3756,7 +3834,7 @@ IdentityProvider:
       enum: [oidc]
       description: Picks the adapter; only `oidc` exists
     issuer:
-      type: [string, 'null']
+      type: [string, "null"]
       description: The OIDC issuer URL; equals the `issuer` of its discovery document
     clientId:
       type: string
@@ -3790,8 +3868,8 @@ CreateIdentityProviderRequest:
   properties:
     slug:
       type: string
-      pattern: '^[a-z0-9-]{1,50}$'
-      description: '`providers` is reserved'
+      pattern: "^[a-z0-9-]{1,50}$"
+      description: "`providers` is reserved"
     displayName:
       type: string
       minLength: 1
@@ -3831,7 +3909,7 @@ UpdateIdentityProviderRequest:
   properties:
     slug:
       type: string
-      pattern: '^[a-z0-9-]{1,50}$'
+      pattern: "^[a-z0-9-]{1,50}$"
     displayName:
       type: string
       minLength: 1
@@ -3970,14 +4048,14 @@ UserIdentity:
         displayName:
           type: string
     email:
-      type: [string, 'null']
+      type: [string, "null"]
       format: email
       description: The email the provider reported when the identity was linked. Informational; it is never used to match accounts.
     createdAt:
       type: string
       format: date-time
     lastLoginAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: Null until the identity is used to sign in
 
@@ -4008,12 +4086,12 @@ UserIdentitiesResponse:
     identities:
       type: array
       items:
-        $ref: '#/UserIdentity'
+        $ref: "#/UserIdentity"
     invites:
       type: array
       description: Outstanding invites (an expired invite is listed until the hourly cleanup removes it; check `expiresAt`)
       items:
-        $ref: '#/UserIdentityInvite'
+        $ref: "#/UserIdentityInvite"
 
 StartIdentityLinkRequest:
   type: object
@@ -4120,17 +4198,17 @@ InviteGuestRequest:
       minimum: 1
       description: Seconds from now until access ends; same limits as `expiresAt`.
     initialAccess:
-      $ref: '#/GuestInitialAccess'
+      $ref: "#/GuestInitialAccess"
 
 GuestUser:
   description: A guest as the admin API returns it, with the organization they belong to.
   allOf:
-    - $ref: '#/AdminUser'
+    - $ref: "#/AdminUser"
     - type: object
       required: [organizationId]
       properties:
         organizationId:
-          type: [string, 'null']
+          type: [string, "null"]
           format: uuid
 
 InviteGuestResponse:
@@ -4138,10 +4216,10 @@ InviteGuestResponse:
   required: [user, created]
   properties:
     user:
-      $ref: '#/GuestUser'
+      $ref: "#/GuestUser"
     created:
       type: boolean
-      description: '`true` for a new guest (201); `false` when an existing guest of the same organization was extended (200).'
+      description: "`true` for a new guest (201); `false` when an existing guest of the same organization was extended (200)."
     passwordSetupUrl:
       type: string
       format: uri
@@ -4154,13 +4232,13 @@ PaginatedGuestsResponse:
     data:
       type: array
       items:
-        $ref: '#/GuestUser'
+        $ref: "#/GuestUser"
     hasMore:
       type: boolean
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
 
 GuestOptionsResponse:
   type: object
@@ -4181,7 +4259,7 @@ GuestOptionsResponse:
           displayName:
             type: string
           description:
-            type: [string, 'null']
+            type: [string, "null"]
     defaultRoleIds:
       type: array
       description: The configured default guest roles among `roles`; a new guest invited without `roles` gets these.
@@ -4190,7 +4268,7 @@ GuestOptionsResponse:
         format: uuid
     maxTtlSeconds:
       type: integer
-      description: '`GUEST_MAX_TTL_SECONDS`: the furthest ahead an invitation or extension may set `expiresAt`.'
+      description: "`GUEST_MAX_TTL_SECONDS`: the furthest ahead an invitation or extension may set `expiresAt`."
 
 UpdateGuestRequest:
   type: object
@@ -4239,7 +4317,7 @@ PasswordSetupInspectResponse:
       type: string
       format: email
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     expiresAt:
       type: string
       format: date-time
@@ -4338,12 +4416,12 @@ BrandingColors:
     `rgb()`, `rgba()`, `hsl()`, `hsla()` or `oklch()` holding only numbers (optionally signed, each
     optionally followed by `%` or `deg`) separated by spaces, commas or `/`, at most 64 characters. Anything else, including `var()`, `url()` and keywords, is refused.
   propertyNames:
-    pattern: '^--k-[a-z0-9-]+$'
+    pattern: "^--k-[a-z0-9-]+$"
   additionalProperties:
     type: string
     maxLength: 64
   examples:
-    - '--k-primary-color': '#0b5'
+    - "--k-primary-color": "#0b5"
 
 BrandingImageRef:
   type: object
@@ -4352,7 +4430,7 @@ BrandingImageRef:
   properties:
     sha256:
       type: string
-      pattern: '^[0-9a-f]{64}$'
+      pattern: "^[0-9a-f]{64}$"
       description: The `sha256` an upload (`POST /v1/admin/branding/assets`) answered
 
 BrandingImage:
@@ -4368,7 +4446,7 @@ BrandingImage:
 BrandingLayout:
   type: string
   enum: [centered, split]
-  description: '`centered` is a card over a full-bleed background; `split` puts the image on one side and the form on the other (the image is hidden on narrow screens)'
+  description: "`centered` is a card over a full-bleed background; `split` puts the image on one side and the form on the other (the image is hidden on narrow screens)"
 
 BrandingProfileRequest:
   type: object
@@ -4376,152 +4454,184 @@ BrandingProfileRequest:
   description: A whole profile. Every field is optional and an omitted one is `null` (inherit), or `{}` for colours and `false` for `applyToConsole`.
   properties:
     appName:
-      type: [string, 'null']
+      type: [string, "null"]
       minLength: 1
       maxLength: 60
     headline:
-      type: [string, 'null']
+      type: [string, "null"]
       minLength: 1
       maxLength: 80
     subtitle:
-      type: [string, 'null']
+      type: [string, "null"]
       minLength: 1
       maxLength: 160
     signInLabel:
-      type: [string, 'null']
+      type: [string, "null"]
       minLength: 1
       maxLength: 30
     notice:
-      type: [string, 'null']
+      type: [string, "null"]
       minLength: 1
       maxLength: 280
       description: Plain text shown above the login form
     layout:
       oneOf:
-        - $ref: '#/BrandingLayout'
-        - type: 'null'
+        - $ref: "#/BrandingLayout"
+        - type: "null"
     footerLinks:
-      type: [array, 'null']
+      type: [array, "null"]
       maxItems: 3
       items:
-        $ref: '#/BrandingFooterLink'
+        $ref: "#/BrandingFooterLink"
     colorsLight:
-      $ref: '#/BrandingColors'
+      $ref: "#/BrandingColors"
     colorsDark:
-      $ref: '#/BrandingColors'
+      $ref: "#/BrandingColors"
     applyToConsole:
       type: boolean
       default: false
       description: Applies the colours and app name to the whole admin console. Read only from the profile that applies to `tereo-ui` (its own, else the default).
     logo:
       oneOf:
-        - $ref: '#/BrandingImageRef'
-        - type: 'null'
+        - $ref: "#/BrandingImageRef"
+        - type: "null"
       description: PNG, WebP, JPEG or SVG
     logoDark:
       oneOf:
-        - $ref: '#/BrandingImageRef'
-        - type: 'null'
+        - $ref: "#/BrandingImageRef"
+        - type: "null"
       description: Shown under the dark theme. PNG, WebP, JPEG or SVG
     favicon:
       oneOf:
-        - $ref: '#/BrandingImageRef'
-        - type: 'null'
+        - $ref: "#/BrandingImageRef"
+        - type: "null"
       description: PNG, SVG or ICO
     background:
       oneOf:
-        - $ref: '#/BrandingImageRef'
-        - type: 'null'
+        - $ref: "#/BrandingImageRef"
+        - type: "null"
       description: PNG, WebP or JPEG
 
 BrandingOwnValues:
   type: object
-  required: [appName, headline, subtitle, signInLabel, notice, layout, footerLinks, colorsLight, colorsDark, applyToConsole, logo, logoDark, favicon, background]
+  required:
+    [
+      appName,
+      headline,
+      subtitle,
+      signInLabel,
+      notice,
+      layout,
+      footerLinks,
+      colorsLight,
+      colorsDark,
+      applyToConsole,
+      logo,
+      logoDark,
+      favicon,
+      background,
+    ]
   description: A profile's own values, as `BrandingProfileRequest` but with images as `{ sha256, url }`
   properties:
     appName:
-      type: [string, 'null']
+      type: [string, "null"]
     headline:
-      type: [string, 'null']
+      type: [string, "null"]
     subtitle:
-      type: [string, 'null']
+      type: [string, "null"]
     signInLabel:
-      type: [string, 'null']
+      type: [string, "null"]
     notice:
-      type: [string, 'null']
+      type: [string, "null"]
     layout:
       oneOf:
-        - $ref: '#/BrandingLayout'
-        - type: 'null'
+        - $ref: "#/BrandingLayout"
+        - type: "null"
     footerLinks:
-      type: [array, 'null']
+      type: [array, "null"]
       items:
-        $ref: '#/BrandingFooterLink'
+        $ref: "#/BrandingFooterLink"
     colorsLight:
-      $ref: '#/BrandingColors'
+      $ref: "#/BrandingColors"
     colorsDark:
-      $ref: '#/BrandingColors'
+      $ref: "#/BrandingColors"
     applyToConsole:
       type: boolean
     logo:
       oneOf:
-        - $ref: '#/BrandingImage'
-        - type: 'null'
+        - $ref: "#/BrandingImage"
+        - type: "null"
     logoDark:
       oneOf:
-        - $ref: '#/BrandingImage'
-        - type: 'null'
+        - $ref: "#/BrandingImage"
+        - type: "null"
     favicon:
       oneOf:
-        - $ref: '#/BrandingImage'
-        - type: 'null'
+        - $ref: "#/BrandingImage"
+        - type: "null"
     background:
       oneOf:
-        - $ref: '#/BrandingImage'
-        - type: 'null'
+        - $ref: "#/BrandingImage"
+        - type: "null"
 
 EffectiveBranding:
   type: object
-  required: [appName, headline, subtitle, signInLabel, notice, layout, footerLinks, colorsLight, colorsDark, logoUrl, logoDarkUrl, faviconUrl, backgroundUrl, applyToConsole]
+  required:
+    [
+      appName,
+      headline,
+      subtitle,
+      signInLabel,
+      notice,
+      layout,
+      footerLinks,
+      colorsLight,
+      colorsDark,
+      logoUrl,
+      logoDarkUrl,
+      faviconUrl,
+      backgroundUrl,
+      applyToConsole,
+    ]
   description: Branding after inheritance, with images as asset URLs. `null` is stock Tereo for that slot.
   properties:
     appName:
-      type: [string, 'null']
+      type: [string, "null"]
     headline:
-      type: [string, 'null']
+      type: [string, "null"]
     subtitle:
-      type: [string, 'null']
+      type: [string, "null"]
     signInLabel:
-      type: [string, 'null']
+      type: [string, "null"]
     notice:
-      type: [string, 'null']
+      type: [string, "null"]
     layout:
       oneOf:
-        - $ref: '#/BrandingLayout'
-        - type: 'null'
+        - $ref: "#/BrandingLayout"
+        - type: "null"
     footerLinks:
-      type: [array, 'null']
+      type: [array, "null"]
       items:
-        $ref: '#/BrandingFooterLink'
+        $ref: "#/BrandingFooterLink"
     colorsLight:
-      $ref: '#/BrandingColors'
+      $ref: "#/BrandingColors"
     colorsDark:
-      $ref: '#/BrandingColors'
+      $ref: "#/BrandingColors"
     logoUrl:
-      type: [string, 'null']
+      type: [string, "null"]
     logoDarkUrl:
-      type: [string, 'null']
+      type: [string, "null"]
     faviconUrl:
-      type: [string, 'null']
+      type: [string, "null"]
     backgroundUrl:
-      type: [string, 'null']
+      type: [string, "null"]
     applyToConsole:
       type: boolean
 
 PublicBranding:
   description: The branding of a sign-in page, as injected into it
   allOf:
-    - $ref: '#/EffectiveBranding'
+    - $ref: "#/EffectiveBranding"
     - type: object
       required: [scope]
       properties:
@@ -4535,10 +4645,24 @@ BrandingSource:
 
 BrandingProfileView:
   type: object
-  required: [client, own, effective, inherited, sources, colorSources, provisioned, provisionedFrom, updatedAt, canEdit, canManageGrants, canViewGrants]
+  required:
+    [
+      client,
+      own,
+      effective,
+      inherited,
+      sources,
+      colorSources,
+      provisioned,
+      provisionedFrom,
+      updatedAt,
+      canEdit,
+      canManageGrants,
+      canViewGrants,
+    ]
   properties:
     client:
-      type: [object, 'null']
+      type: [object, "null"]
       description: The client the profile belongs to; `null` for the default profile
       required: [id, clientId, name]
       properties:
@@ -4551,15 +4675,15 @@ BrandingProfileView:
           type: string
     own:
       oneOf:
-        - $ref: '#/BrandingOwnValues'
-        - type: 'null'
+        - $ref: "#/BrandingOwnValues"
+        - type: "null"
       description: The profile's own values; `null` when there is no profile
     effective:
-      $ref: '#/EffectiveBranding'
+      $ref: "#/EffectiveBranding"
     inherited:
       oneOf:
-        - $ref: '#/EffectiveBranding'
-        - type: 'null'
+        - $ref: "#/EffectiveBranding"
+        - type: "null"
       description: |
         What applies beneath the profile's own layer: for a client, the default profile over stock;
         `null` for the default profile, where stock applies. A client's effective value cannot be
@@ -4568,7 +4692,7 @@ BrandingProfileView:
       type: object
       description: Where each effective slot comes from
       additionalProperties:
-        $ref: '#/BrandingSource'
+        $ref: "#/BrandingSource"
     colorSources:
       type: object
       required: [light, dark]
@@ -4577,19 +4701,19 @@ BrandingProfileView:
         light:
           type: object
           additionalProperties:
-            $ref: '#/BrandingSource'
+            $ref: "#/BrandingSource"
         dark:
           type: object
           additionalProperties:
-            $ref: '#/BrandingSource'
+            $ref: "#/BrandingSource"
     provisioned:
       type: boolean
       description: Declared in a provisioning document, so read-only here
     provisionedFrom:
-      type: [string, 'null']
+      type: [string, "null"]
       description: The provisioning document's file name
     updatedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     canEdit:
       type: boolean
@@ -4609,7 +4733,7 @@ BrandingList:
   required: [default, clients, brandable]
   properties:
     default:
-      type: [object, 'null']
+      type: [object, "null"]
       description: The default profile's state; `null` when there is none or the caller lacks `branding.admin`
       required: [provisioned, updatedAt]
       properties:
@@ -4664,7 +4788,7 @@ BrandingGrant:
     email:
       type: string
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     grantedBy:
       type: string
       format: uuid
@@ -4679,7 +4803,7 @@ BrandingGrantList:
     data:
       type: array
       items:
-        $ref: '#/BrandingGrant'
+        $ref: "#/BrandingGrant"
 
 BrandingAddGrantRequest:
   type: object
@@ -4713,39 +4837,55 @@ BrandingAssetUploadResponse:
 Group:
   type: object
   description: A set of users who all hold the group's roles. A global group's roles count everywhere; an organization's group's roles count only within that organization, for its members.
-  required: [id, organizationId, slug, name, description, definitionSource, membershipSource, unprovisionedAt, archivedAt, createdAt, updatedAt, memberCount, managedBy, skippedMemberCount]
+  required:
+    [
+      id,
+      organizationId,
+      slug,
+      name,
+      description,
+      definitionSource,
+      membershipSource,
+      unprovisionedAt,
+      archivedAt,
+      createdAt,
+      updatedAt,
+      memberCount,
+      managedBy,
+      skippedMemberCount,
+    ]
   properties:
     id:
       type: string
       format: uuid
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: The organization the group belongs to; null for a global group
     slug:
       type: string
-      pattern: '^[a-z0-9-]{1,100}$'
+      pattern: "^[a-z0-9-]{1,100}$"
       description: Unique among the scope's groups, archived ones included
     name:
       type: string
       maxLength: 255
     description:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 500
     definitionSource:
       type: string
       enum: [local, provisioned, scim]
-      description: '`provisioned` groups are declared in provisioning documents: their slug, name, description, roles and archive state change only there. `scim` groups are pushed by an identity provider: the directory owns their name, members and existence (`managedBy` names the provider)'
+      description: "`provisioned` groups are declared in provisioning documents: their slug, name, description, roles and archive state change only there. `scim` groups are pushed by an identity provider: the directory owns their name, members and existence (`managedBy` names the provider)"
     membershipSource:
       type: string
       enum: [local, scim]
-      description: '`scim`: the identity provider decides who is a member, so adding and removing members and renaming answer `409 managed_by_scim`'
+      description: "`scim`: the identity provider decides who is a member, so adding and removing members and renaming answer `409 managed_by_scim`"
     unprovisionedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When provisioning found a provisioned group missing from its documents; null otherwise
     archivedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: Archive timestamp; null for a live group. An archived group's roles count for no one.
     createdAt:
@@ -4771,7 +4911,7 @@ Group:
               format: uuid
             providerName:
               type: string
-        - type: 'null'
+        - type: "null"
     skippedMemberCount:
       type: integer
       minimum: 0
@@ -4785,13 +4925,13 @@ ListGroupsResponse:
     data:
       type: array
       items:
-        $ref: '#/Group'
+        $ref: "#/Group"
     hasMore:
       type: boolean
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
 
 UserGroupsResponse:
   type: object
@@ -4802,17 +4942,17 @@ UserGroupsResponse:
       type: array
       items:
         allOf:
-          - $ref: '#/Group'
+          - $ref: "#/Group"
           - type: object
             required: [organization]
             properties:
               organization:
                 description: The group's organization; null for a global group
                 oneOf:
-                  - $ref: '#/GroupOrganizationRef'
-                  - type: 'null'
+                  - $ref: "#/GroupOrganizationRef"
+                  - type: "null"
     nextCursor:
-      type: 'null'
+      type: "null"
 
 CreateGroupRequest:
   type: object
@@ -4820,18 +4960,18 @@ CreateGroupRequest:
   required: [slug, name]
   properties:
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: The organization the group belongs to; omit or null for a global group. Fixed once created.
     slug:
       type: string
-      pattern: '^[a-z0-9-]{1,100}$'
+      pattern: "^[a-z0-9-]{1,100}$"
     name:
       type: string
       minLength: 1
       maxLength: 255
     description:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 500
     roleIds:
       type: array
@@ -4848,13 +4988,13 @@ UpdateGroupRequest:
   properties:
     slug:
       type: string
-      pattern: '^[a-z0-9-]{1,100}$'
+      pattern: "^[a-z0-9-]{1,100}$"
     name:
       type: string
       minLength: 1
       maxLength: 255
     description:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 500
 
 GroupMember:
@@ -4868,7 +5008,7 @@ GroupMember:
       type: string
       format: email
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     isActive:
       type: boolean
     addedAt:
@@ -4883,13 +5023,13 @@ ListGroupMembersResponse:
     data:
       type: array
       items:
-        $ref: '#/GroupMember'
+        $ref: "#/GroupMember"
     hasMore:
       type: boolean
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
 
 AddGroupMembersRequest:
   type: object
@@ -4927,7 +5067,7 @@ GroupRole:
     displayName:
       type: string
     serviceId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: The service that declares a system role; null for a custom role
 
@@ -4939,9 +5079,9 @@ ListGroupRolesResponse:
     data:
       type: array
       items:
-        $ref: '#/GroupRole'
+        $ref: "#/GroupRole"
     nextCursor:
-      type: 'null'
+      type: "null"
 
 SetGroupRolesRequest:
   type: object
@@ -4962,7 +5102,7 @@ SetGroupRolesResponse:
     roles:
       type: array
       items:
-        $ref: '#/GroupRole'
+        $ref: "#/GroupRole"
     added:
       type: array
       items:
@@ -4976,7 +5116,16 @@ SetGroupRolesResponse:
 
 GroupEventData:
   type: object
-  required: [id, slug, name, organizationId, definitionSource, membershipSource, unprovisionedAt]
+  required:
+    [
+      id,
+      slug,
+      name,
+      organizationId,
+      definitionSource,
+      membershipSource,
+      unprovisionedAt,
+    ]
   properties:
     id:
       type: string
@@ -4986,7 +5135,7 @@ GroupEventData:
     name:
       type: string
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     definitionSource:
       type: string
@@ -4995,7 +5144,7 @@ GroupEventData:
       type: string
       enum: [local, scim]
     unprovisionedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
 
 GroupMembersEventData:
@@ -5006,7 +5155,7 @@ GroupMembersEventData:
       type: string
       format: uuid
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     userIds:
       type: array
@@ -5023,7 +5172,7 @@ GroupRolesEventData:
       type: string
       format: uuid
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     roleIds:
       type: array
@@ -5084,7 +5233,7 @@ PutScimConnectionRequest:
     isActive:
       type: boolean
     groupsTarget:
-      $ref: '#/ScimGroupsTarget'
+      $ref: "#/ScimGroupsTarget"
 
 ScimToken:
   type: object
@@ -5098,16 +5247,27 @@ ScimToken:
       type: string
       format: date-time
     lastUsedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     revokedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
 
 ScimConnection:
   type: object
   description: An identity provider's SCIM connection.
-  required: [id, providerId, baseUrl, isActive, lastUsedAt, managedUserCount, groupsTarget, managedGroupCount, tokens]
+  required:
+    [
+      id,
+      providerId,
+      baseUrl,
+      isActive,
+      lastUsedAt,
+      managedUserCount,
+      groupsTarget,
+      managedGroupCount,
+      tokens,
+    ]
   properties:
     id:
       type: string
@@ -5121,14 +5281,14 @@ ScimConnection:
     isActive:
       type: boolean
     lastUsedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: Updated at most once a minute.
     managedUserCount:
       type: integer
       description: Users the connection manages, deleted SCIM resources included and users an admin unlinked left out.
     groupsTarget:
-      $ref: '#/ScimGroupsTarget'
+      $ref: "#/ScimGroupsTarget"
     managedGroupCount:
       type: integer
       minimum: 0
@@ -5136,7 +5296,7 @@ ScimConnection:
     tokens:
       type: array
       items:
-        $ref: '#/ScimToken'
+        $ref: "#/ScimToken"
 
 ScimSkippedMember:
   type: object
@@ -5149,7 +5309,7 @@ ScimSkippedMember:
     email:
       type: string
     name:
-      type: [string, 'null']
+      type: [string, "null"]
     reason:
       type: string
       enum: [not_org_member]
@@ -5165,13 +5325,13 @@ ListScimSkippedMembersResponse:
     data:
       type: array
       items:
-        $ref: '#/ScimSkippedMember'
+        $ref: "#/ScimSkippedMember"
     hasMore:
       type: boolean
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Opaque; pass it back as `cursor`. Null on the last page.
 
 CreatedScimToken:

@@ -1,4 +1,4 @@
-import { OrgMemberRole } from "../../prisma/generated/client/index.js";
+import type { OrgMemberRole } from "../../prisma/generated/client/index.js";
 import { AppError, ForbiddenError } from "./errors.js";
 import { canActInOrganization } from "./users.js";
 import { hasPermission } from "./permissions.js";

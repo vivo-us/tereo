@@ -7,7 +7,7 @@ import { logAuditTx } from "../../../../../../utils/outbox.js";
 import { createArchiveBodySchema } from "./schemas.js";
 import db from "../../../../../../utils/db/index.js";
 import { bucketNameSchema } from "../../schemas.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import env from "../../../../../../env.js";
 import {
   validateBody,

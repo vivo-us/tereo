@@ -8,20 +8,20 @@ audit over one set of credentials — the `client_id` and `client_secret` an adm
 npm install @tereo-io/sdk
 ```
 
-It is ESM only, built and tested on Node.js 22, and needs an `ioredis` client (`redis`, below).
+It is ESM only, runs on Node.js 22 or later (tested on 26), and needs an `ioredis` client (`redis`, below).
 
 ```ts
 import { createCoreClient, requestIdMiddleware } from "@tereo-io/sdk";
 import { Redis } from "ioredis";
 
 const core = createCoreClient({
-  service: "product-service",          // its slug, as core knows it
-  url: process.env.CORE_URL,           // these four default to the env names shown
+  service: "product-service", // its slug, as core knows it
+  url: process.env.CORE_URL, // these four default to the env names shown
   clientId: process.env.CORE_CLIENT_ID,
   clientSecret: process.env.CORE_CLIENT_SECRET,
   requestHandlerKey: process.env.REQUEST_HANDLER_KEY,
   redis: new Redis(process.env.REDIS_URL!, { maxRetriesPerRequest: null }),
-  outbox: { db: prisma },              // optional: the transactional outbox
+  outbox: { db: prisma }, // optional: the transactional outbox
 });
 await core.start();
 
@@ -31,13 +31,27 @@ await core.start();
 app.use(requestIdMiddleware());
 app.use(core.auth.requireAuth);
 
-await core.files.uploadObject("product-images", "a.png", { file, contentType: "image/png" });
+await core.files.uploadObject("product-images", "a.png", {
+  file,
+  contentType: "image/png",
+});
 
 // Audit entries and events that must not be lost: in the same transaction as the change.
 await prisma.$transaction(async (tx) => {
   const item = await tx.item.create({ data });
-  await core.outbox.audit(tx, { userId, action: "CREATE", entityType: "Item", entityId: item.id });
-  await core.outbox.emit(tx, { organizationId, eventType: "product.item.created", entityType: "Item", entityId: item.id, data: item });
+  await core.outbox.audit(tx, {
+    userId,
+    action: "CREATE",
+    entityType: "Item",
+    entityId: item.id,
+  });
+  await core.outbox.emit(tx, {
+    organizationId,
+    eventType: "product.item.created",
+    entityType: "Item",
+    entityId: item.id,
+    data: item,
+  });
 });
 
 await core.stop();
@@ -61,7 +75,10 @@ const sent = await core.notifications.get(id); // status and deliveries
 
 // Not to be lost: in the transaction that makes the change; the reaper sends it after commit.
 await prisma.$transaction(async (tx) => {
-  await tx.order.update({ where: { id: orderId }, data: { shippedAt: new Date() } });
+  await tx.order.update({
+    where: { id: orderId },
+    data: { shippedAt: new Date() },
+  });
   await core.outbox.notify(tx, { channel: "email", recipients, content });
 });
 ```
@@ -79,37 +96,37 @@ other than 401, 403, 408, 409 or 429 dead-letters it.
 
 One per process — a second call throws until the first client is stopped.
 
-| Option | Default | |
-|--------|---------|---|
-| `service` | — (required) | The service's slug. The `source` of its audit entries, and what audit reads are scoped to |
-| `url` | `CORE_URL` | Core's base URL |
-| `clientId` / `clientSecret` | `CORE_CLIENT_ID` / `CORE_CLIENT_SECRET` | From *Add service* in core |
-| `requestHandlerKey` | `REQUEST_HANDLER_KEY` | Encrypts what the request handler stores; 32+ characters |
-| `redis` | — (required) | An ioredis client with `maxRetriesPerRequest: null`. Owned by the caller |
-| `production` | `NODE_ENV === "production"` | Production handlers take priority over others sharing the Redis |
-| `auth` | `{}` | `publicRoutes`, `allowedClients`, `introspectionCacheTtlSeconds` and `defaultTestPermissions` for `auth.requireAuth` — see [auth](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/auth.md) |
-| `eventTypes` | any type | Event types `webhooks.emit` and `outbox.emit` accept |
-| `outbox` | none | The transactional outbox — see [outbox](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/outbox.md). Without it, reading `core.outbox` throws |
-| `channelPrefix` | none | Core's `REDIS_KEY_PREFIX`, when it sets one: the file cache hears core's invalidations on channels under it |
-| `files` | 64 MiB / 16 MiB / 4 | `{ multipartThresholdBytes, partSizeBytes, partConcurrency }`: `uploadObject` goes multipart above the threshold — see [files](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/files.md#automatic-multipart-in-uploadobject) |
-| `testMode` | `false` | For an app's tests: accept `test-token-…` tokens and stub `auth` lookups and `files` — see [testing](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/testing.md). Throws unless `NODE_ENV` is `test` or `development`, and with `production: true` |
+| Option                      | Default                                 |                                                                                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `service`                   | — (required)                            | The service's slug. The `source` of its audit entries, and what audit reads are scoped to                                                                                                                                                                               |
+| `url`                       | `CORE_URL`                              | Core's base URL                                                                                                                                                                                                                                                         |
+| `clientId` / `clientSecret` | `CORE_CLIENT_ID` / `CORE_CLIENT_SECRET` | From _Add service_ in core                                                                                                                                                                                                                                              |
+| `requestHandlerKey`         | `REQUEST_HANDLER_KEY`                   | Encrypts what the request handler stores; 32+ characters                                                                                                                                                                                                                |
+| `redis`                     | — (required)                            | An ioredis client with `maxRetriesPerRequest: null`. Owned by the caller                                                                                                                                                                                                |
+| `production`                | `NODE_ENV === "production"`             | Production handlers take priority over others sharing the Redis                                                                                                                                                                                                         |
+| `auth`                      | `{}`                                    | `publicRoutes`, `allowedClients`, `introspectionCacheTtlSeconds` and `defaultTestPermissions` for `auth.requireAuth` — see [auth](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/auth.md)                                                         |
+| `eventTypes`                | any type                                | Event types `webhooks.emit` and `outbox.emit` accept                                                                                                                                                                                                                    |
+| `outbox`                    | none                                    | The transactional outbox — see [outbox](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/outbox.md). Without it, reading `core.outbox` throws                                                                                                       |
+| `channelPrefix`             | none                                    | Core's `REDIS_KEY_PREFIX`, when it sets one: the file cache hears core's invalidations on channels under it                                                                                                                                                             |
+| `files`                     | 64 MiB / 16 MiB / 4                     | `{ multipartThresholdBytes, partSizeBytes, partConcurrency }`: `uploadObject` goes multipart above the threshold — see [files](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/files.md#automatic-multipart-in-uploadobject)                       |
+| `testMode`                  | `false`                                 | For an app's tests: accept `test-token-…` tokens and stub `auth` lookups and `files` — see [testing](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/testing.md). Throws unless `NODE_ENV` is `test` or `development`, and with `production: true` |
 
 A missing `url`, `clientId`, `clientSecret` or `requestHandlerKey` (option and env both) throws at
 once, naming the option and its env variable.
 
 The returned `CoreClient`:
 
-| Member | |
-|--------|---|
-| `url` | Core's base URL as the client reaches it (`url`, else `CORE_URL`), without a trailing slash |
-| `auth` | `AuthServiceClient` — token introspection, `requireAuth`/`requirePermission`/`requireScope`, user, organization and group lookups. [docs/auth.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/auth.md) |
-| `files` | `FileServiceClient` — objects, buckets, permissions, versions, presigned URLs, archives, shares, lifecycle, multipart. [docs/files.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/files.md) |
-| `webhooks` | `WebhookServiceClient` — best-effort event emission; `createWebhookVerifier` for receivers. [docs/webhooks.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/webhooks.md) |
-| `audit` | `AuditLogServiceClient` — best-effort writes and reads of this service's entries. [docs/audit.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/audit.md) |
-| `notifications` | `NotificationsClient` — `send` an email through core, `get` one back with its deliveries. See [Sending notifications](#sending-notifications) |
-| `outbox` | `OutboxClient` — audit entries, events and notifications written in the app's own transaction. [docs/outbox.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/outbox.md) |
-| `start()` | Starts the request handler, the file cache's invalidation subscriber and the outbox reaper. Call once at boot |
-| `stop()` | Stops the reaper, the cache subscriber and the handler; another client may then be created |
+| Member          |                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `url`           | Core's base URL as the client reaches it (`url`, else `CORE_URL`), without a trailing slash                                                                                                                                     |
+| `auth`          | `AuthServiceClient` — token introspection, `requireAuth`/`requirePermission`/`requireScope`, user, organization and group lookups. [docs/auth.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/auth.md) |
+| `files`         | `FileServiceClient` — objects, buckets, permissions, versions, presigned URLs, archives, shares, lifecycle, multipart. [docs/files.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/files.md)           |
+| `webhooks`      | `WebhookServiceClient` — best-effort event emission; `createWebhookVerifier` for receivers. [docs/webhooks.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/webhooks.md)                                |
+| `audit`         | `AuditLogServiceClient` — best-effort writes and reads of this service's entries. [docs/audit.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/audit.md)                                                |
+| `notifications` | `NotificationsClient` — `send` an email through core, `get` one back with its deliveries. See [Sending notifications](#sending-notifications)                                                                                   |
+| `outbox`        | `OutboxClient` — audit entries, events and notifications written in the app's own transaction. [docs/outbox.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/outbox.md)                                 |
+| `start()`       | Starts the request handler, the file cache's invalidation subscriber and the outbox reaper. Call once at boot                                                                                                                   |
+| `stop()`        | Stops the reaper, the cache subscriber and the handler; another client may then be created                                                                                                                                      |
 
 Testing — `testMode`'s test tokens and stubs, and the no-op clients — is in
 [docs/testing.md](https://github.com/vivo-us/tereo/blob/master/packages/tereo-sdk/docs/testing.md).
@@ -175,17 +192,17 @@ The request handler and its transport-level types are published separately as
 
 One package, folders by kind, no per-area modules:
 
-| Path | Holds |
-|------|-------|
-| `src/index.ts` | Every export: `createCoreClient`, then outbox, provisioning types, auth, files, webhooks, audit, errors |
-| `src/coreClient.ts` | `createCoreClient` and `CoreClientOptions` |
-| `src/handler.ts` | The request handler (one per process), `CORE_CLIENT` / `CORE_PUBLIC_CLIENT`, `requests`, transport-level types |
-| `src/clients/` | `auth.ts`, `files.ts`, `webhooks.ts`, `audit.ts`, `notifications.ts`, `outbox.ts` |
-| `src/templates/` | The one client template, `tereo`, and its request-id interceptor |
-| `src/requests/` | Request definitions, mirroring core's URL areas: `auth/`, `files/`, `webhooks/`, `audit/`, `notifications/` |
-| `src/types/` | SDK-level types, one file per area |
-| `src/utils/` | Errors, caches, test tokens, webhook verification, audit helpers, outbox table SQL |
-| `src/tests/` | Unit tests |
+| Path                | Holds                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`      | Every export: `createCoreClient`, then outbox, provisioning types, auth, files, webhooks, audit, errors        |
+| `src/coreClient.ts` | `createCoreClient` and `CoreClientOptions`                                                                     |
+| `src/handler.ts`    | The request handler (one per process), `CORE_CLIENT` / `CORE_PUBLIC_CLIENT`, `requests`, transport-level types |
+| `src/clients/`      | `auth.ts`, `files.ts`, `webhooks.ts`, `audit.ts`, `notifications.ts`, `outbox.ts`                              |
+| `src/templates/`    | The one client template, `tereo`, and its request-id interceptor                                               |
+| `src/requests/`     | Request definitions, mirroring core's URL areas: `auth/`, `files/`, `webhooks/`, `audit/`, `notifications/`    |
+| `src/types/`        | SDK-level types, one file per area                                                                             |
+| `src/utils/`        | Errors, caches, test tokens, webhook verification, audit helpers, outbox table SQL                             |
+| `src/tests/`        | Unit tests                                                                                                     |
 
 ## Status
 

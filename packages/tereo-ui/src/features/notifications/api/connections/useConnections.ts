@@ -1,4 +1,4 @@
-import type { NotificationConnection } from "../types";
+import type { NotificationConnection } from "@/features/notifications/api/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
 

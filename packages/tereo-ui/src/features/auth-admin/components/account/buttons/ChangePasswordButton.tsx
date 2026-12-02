@@ -1,6 +1,6 @@
 import useChangePassword from "@/features/auth-admin/api/account/useChangePassword";
 import { Alert, Button, Col, Input, Modal } from "@kosmeo-ui/react";
-import { AxiosError } from "axios";
+import type { AxiosError } from "axios";
 import { useState } from "react";
 
 const ChangePasswordButton = () => {

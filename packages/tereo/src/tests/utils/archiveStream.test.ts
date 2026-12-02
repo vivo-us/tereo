@@ -4,8 +4,8 @@ import type { ObjectForArchiveStream } from "../../utils/db/archives.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../../utils/db/prisma.js";
 import db from "../../utils/db/index.js";
+import type { Readable } from "stream";
 import { randomBytes } from "crypto";
-import { Readable } from "stream";
 import { readdirSync } from "fs";
 import {
   ArchiveAbortedError,

@@ -40,43 +40,43 @@
     security:
       - BearerAuth: [file-service.shares.write]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../components/files/schemas.yaml#/CreateShareRequest'
+            $ref: "../../components/files/schemas.yaml#/CreateShareRequest"
     responses:
-      '201':
+      "201":
         description: Share created
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/Share'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-        description: 'Bucket, object or pinned version not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)'
-      '409':
-        $ref: '../../components/files/responses.yaml#/FilesConflictResponse'
-        description: 'Token collision (retry); `bucket_managed_by_core` - the bucket is core''s own and read-only through this API'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/files/schemas.yaml#/Share"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: "Bucket, object or pinned version not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "409":
+        $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
+        description: "Token collision (retry); `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   get:
     tags:
       - Files - Shares
@@ -107,41 +107,41 @@
     security:
       - BearerAuth: [file-service.shares.read]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
-      - $ref: '../../components/files/parameters.yaml#/ShareLimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../components/files/parameters.yaml#/FilesSortParam'
-      - $ref: '../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../components/files/parameters.yaml#/FilesFilterOperatorParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: "../../components/files/parameters.yaml#/ShareLimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/files/parameters.yaml#/FilesSortParam"
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../components/files/parameters.yaml#/FilesFilterOperatorParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of shares
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ListSharesResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../components/files/schemas.yaml#/ListSharesResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Invalid filter, sort, limit or cursor (`invalid_cursor`)
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-        description: 'Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /files/buckets/{name}/shares/by-id/{id}:
   get:
@@ -159,36 +159,36 @@
     security:
       - BearerAuth: [file-service.shares.read]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
-      - $ref: '../../components/files/parameters.yaml#/ShareIdParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
     responses:
-      '200':
+      "200":
         description: Share record
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/Share'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-        description: '`id` is not a UUID'
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-        description: 'Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/files/schemas.yaml#/Share"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+        description: "`id` is not a UUID"
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   patch:
     tags:
       - Files - Shares
@@ -224,45 +224,45 @@
     security:
       - BearerAuth: [file-service.shares.write]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
-      - $ref: '../../components/files/parameters.yaml#/ShareIdParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../components/files/schemas.yaml#/UpdateShareRequest'
+            $ref: "../../components/files/schemas.yaml#/UpdateShareRequest"
     responses:
-      '200':
+      "200":
         description: Updated share
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/Share'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../components/files/schemas.yaml#/Share"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing permission or grant, no such bucket, or an edit loosening the share by a caller who neither created it nor manages the bucket
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-        description: 'Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)'
-      '409':
-        $ref: '../../components/files/responses.yaml#/FilesConflictResponse'
-        description: '`share_revoked` - the share is revoked and can no longer be edited; `bucket_managed_by_core` - the bucket is core''s own and read-only through this API'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "409":
+        $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
+        description: "`share_revoked` - the share is revoked and can no longer be edited; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Files - Shares
@@ -284,25 +284,25 @@
     security:
       - BearerAuth: [file-service.shares.delete]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
-      - $ref: '../../components/files/parameters.yaml#/ShareIdParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
     responses:
-      '204':
-        $ref: '../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-        description: '`id` is not a UUID'
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-        description: 'Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+        description: "`id` is not a UUID"
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /files/shared/{token}:
   head:
@@ -336,9 +336,9 @@
           type: string
           minLength: 3
           maxLength: 64
-          pattern: '^[A-Za-z0-9_-]{3,64}$'
+          pattern: "^[A-Za-z0-9_-]{3,64}$"
     responses:
-      '200':
+      "200":
         description: The share is open and serveable.
         headers:
           Content-Type:
@@ -348,7 +348,7 @@
             schema:
               type: string
           Content-Disposition:
-            description: '`attachment` with the filename a download would use: an ASCII `filename` and the real name in RFC 5987 `filename*`.'
+            description: "`attachment` with the filename a download would use: an ASCII `filename` and the real name in RFC 5987 `filename*`."
             schema:
               type: string
           X-Share-Kind:
@@ -363,7 +363,7 @@
             schema:
               type: string
               examples:
-                - '2048576'
+                - "2048576"
           X-Share-Downloads-Remaining:
             description: Downloads left before the share is exhausted. Omitted when unlimited.
             schema:
@@ -379,15 +379,15 @@
               type: string
               examples:
                 - private, no-store
-      '400':
+      "400":
         description: Malformed token. No body (HEAD).
-      '401':
+      "401":
         description: |
           Password required. No body (HEAD) and no file details; POST the
           password to `/v1/files/shared/{token}/unlock`.
-      '404':
+      "404":
         description: Not serveable. Same answer for every state; no body (HEAD).
-      '429':
+      "429":
         description: Rate limit exceeded. No body (HEAD).
   get:
     tags:
@@ -442,7 +442,7 @@
           type: string
           minLength: 3
           maxLength: 64
-          pattern: '^[A-Za-z0-9_-]{3,64}$'
+          pattern: "^[A-Za-z0-9_-]{3,64}$"
       - name: Accept
         in: header
         required: false
@@ -456,7 +456,7 @@
             - application/json
             - text/html
     responses:
-      '302':
+      "302":
         description: |
           Redirect. `Location` is either the short-TTL presigned download
           URL (any `Accept`, no password) or the admin UI unlock page
@@ -466,22 +466,22 @@
             schema:
               type: string
               format: uri
-      '401':
+      "401":
         description: Password required. Clients POST the password to `/v1/files/shared/{token}/unlock`.
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/PasswordRequiredResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../components/files/schemas.yaml#/PasswordRequiredResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Malformed token
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-        description: '`temporarily_unavailable` - a capped share''s single-use URL cannot be recorded because Redis is unreachable; no download is counted. Retry after `Retry-After`.'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+        description: "`temporarily_unavailable` - a capped share's single-use URL cannot be recorded because Redis is unreachable; no download is counted. Retry after `Retry-After`."
 
 /files/shared/{token}/{filename}:
   description: |
@@ -498,7 +498,7 @@
         type: string
         minLength: 3
         maxLength: 64
-        pattern: '^[A-Za-z0-9_-]{3,64}$'
+        pattern: "^[A-Za-z0-9_-]{3,64}$"
     - name: filename
       in: path
       required: true
@@ -520,15 +520,15 @@
     operationId: probeShareWithFilename
     security: []
     responses:
-      '200':
+      "200":
         description: The share is open and serveable. Same headers as `HEAD /v1/files/shared/{token}`.
-      '400':
+      "400":
         description: Malformed token. No body (HEAD).
-      '401':
+      "401":
         description: Password required. No body (HEAD).
-      '404':
+      "404":
         description: Not serveable. No body (HEAD).
-      '429':
+      "429":
         description: Rate limit exceeded. No body (HEAD).
   get:
     tags:
@@ -553,7 +553,7 @@
             - application/json
             - text/html
     responses:
-      '302':
+      "302":
         description: |
           Redirect. `Location` is either the short-TTL presigned download
           URL (any `Accept`, no password) or the admin UI unlock page, with
@@ -563,22 +563,22 @@
             schema:
               type: string
               format: uri
-      '401':
+      "401":
         description: Password required. Clients POST the password to `/v1/files/shared/{token}/unlock`.
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/PasswordRequiredResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../components/files/schemas.yaml#/PasswordRequiredResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Malformed token
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-        description: '`temporarily_unavailable` - a capped share''s single-use URL cannot be recorded because Redis is unreachable; no download is counted. Retry after `Retry-After`.'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+        description: "`temporarily_unavailable` - a capped share's single-use URL cannot be recorded because Redis is unreachable; no download is counted. Retry after `Retry-After`."
 
 /files/shared/{token}/unlock:
   post:
@@ -621,43 +621,43 @@
           type: string
           minLength: 3
           maxLength: 64
-          pattern: '^[A-Za-z0-9_-]{3,64}$'
+          pattern: "^[A-Za-z0-9_-]{3,64}$"
     requestBody:
       required: false
       content:
         application/json:
           schema:
-            $ref: '../../components/files/schemas.yaml#/UnlockShareRequest'
+            $ref: "../../components/files/schemas.yaml#/UnlockShareRequest"
     responses:
-      '200':
+      "200":
         description: Unlock succeeded. Navigate to `url` to download (single-use for a share with `maxDownloads`, as on `GET /v1/files/shared/{token}`).
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/UnlockShareResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../components/files/schemas.yaml#/UnlockShareResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Malformed token or body
-      '401':
+      "401":
         description: Invalid password (`invalid_password`).
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ErrorResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |
           Too many unlock attempts for this token and IP, or for this token
           from any address (its backoff delay), or the general rate
           limit (`too_many_requests`, with `retry_after` and `Retry-After`).
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"

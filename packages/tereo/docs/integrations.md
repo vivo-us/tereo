@@ -15,14 +15,14 @@ Integrations.
 
 ## Org-bound or platform
 
-| | Org-bound | Platform |
-|---|---|---|
-| Created with | an `organizationId` (an existing, unarchived organization; an inactive one is accepted) | none |
-| Tokens carry | that `org_id` | no organization |
-| Roles | custom, **org-assignable** roles, held as the account's roles **in that organization** | any custom or system role, held **globally** |
-| Account | a member of the organization | a user with global roles |
-| `/oauth/check-permission` | answered for that organization's members, as for any organization client | refused: only a service's client may ask without an organization |
-| Webhook endpoints | in its organization | `organizationId: null`, sent every organization's events |
+|                           | Org-bound                                                                               | Platform                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Created with              | an `organizationId` (an existing, unarchived organization; an inactive one is accepted) | none                                                             |
+| Tokens carry              | that `org_id`                                                                           | no organization                                                  |
+| Roles                     | custom, **org-assignable** roles, held as the account's roles **in that organization**  | any custom or system role, held **globally**                     |
+| Account                   | a member of the organization                                                            | a user with global roles                                         |
+| `/oauth/check-permission` | answered for that organization's members, as for any organization client                | refused: only a service's client may ask without an organization |
+| Webhook endpoints         | in its organization                                                                     | `organizationId: null`, sent every organization's events         |
 
 Binding to an organization makes the integration's account a member of it, so the caller needs
 `organizations.write` or to be an admin or owner of that organization, while it is active, on top
@@ -37,15 +37,15 @@ everywhere, so grant sparingly: the admin UI warns when you do.
 An integration is the last thing made: it names an organization (when org-bound), holds roles,
 which hold permissions, and may name services as audiences. Each of those must exist first.
 
-| Step | What | Through | Needs first |
-|------|------|---------|-------------|
-| 1 | **Services** and their **permissions** | Provisioning documents only; core's own permissions are built in | — |
-| 2 | **Organization** (org-bound only) | Admin UI or `POST /v1/admin/organizations`; never provisioned | — |
-| 3 | **Custom roles** | Admin UI or `POST /v1/admin/roles` then `PUT /v1/admin/roles/:id/permissions`; or the documents' `roles` | 1 |
-| 4 | **Integration** | Admin UI or `POST /v1/admin/integrations` (`organizationId` for org-bound); or the documents' `integrations` | 2 |
-| 5 | Its **roles** | `PUT /v1/admin/integrations/:id/roles`; or the entry's `roles` | 3, 4 |
-| 6 | Its **audiences** | `PUT /v1/admin/integrations/:id/audiences`; or the entry's `audiences` | 1, 4 |
-| 7 | Its **webhook endpoints** | `/v1/webhooks/webhooks` with the integration's own token | 4, 5 (delivery is gated on what its roles let it read) |
+| Step | What                                   | Through                                                                                                      | Needs first                                            |
+| ---- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| 1    | **Services** and their **permissions** | Provisioning documents only; core's own permissions are built in                                             | —                                                      |
+| 2    | **Organization** (org-bound only)      | Admin UI or `POST /v1/admin/organizations`; never provisioned                                                | —                                                      |
+| 3    | **Custom roles**                       | Admin UI or `POST /v1/admin/roles` then `PUT /v1/admin/roles/:id/permissions`; or the documents' `roles`     | 1                                                      |
+| 4    | **Integration**                        | Admin UI or `POST /v1/admin/integrations` (`organizationId` for org-bound); or the documents' `integrations` | 2                                                      |
+| 5    | Its **roles**                          | `PUT /v1/admin/integrations/:id/roles`; or the entry's `roles`                                               | 3, 4                                                   |
+| 6    | Its **audiences**                      | `PUT /v1/admin/integrations/:id/audiences`; or the entry's `audiences`                                       | 1, 4                                                   |
+| 7    | Its **webhook endpoints**              | `/v1/webhooks/webhooks` with the integration's own token                                                     | 4, 5 (delivery is gated on what its roles let it read) |
 
 **By hand** (admin UI or API) each step is its own request, so the order above is the order to make
 them. Two things decide whether step 5 succeeds:

@@ -1,8 +1,8 @@
-import useDisconnectIdentity from "../../api/account/useDisconnectIdentity";
-import type { ConnectedIdentity } from "../../api/identity-providers/types";
-import { identityErrorMessage } from "../../api/identity-providers/errors";
-import useAccountIdentities from "../../api/account/useAccountIdentities";
-import useConnectIdentity from "../../api/account/useConnectIdentity";
+import useDisconnectIdentity from "@/features/auth-admin/api/account/useDisconnectIdentity";
+import type { ConnectedIdentity } from "@/features/auth-admin/api/identity-providers/types";
+import { identityErrorMessage } from "@/features/auth-admin/api/identity-providers/errors";
+import useAccountIdentities from "@/features/auth-admin/api/account/useAccountIdentities";
+import useConnectIdentity from "@/features/auth-admin/api/account/useConnectIdentity";
 import { formatDateTime } from "@/utils/formatDate";
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";

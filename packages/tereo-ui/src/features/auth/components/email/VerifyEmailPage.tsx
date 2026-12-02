@@ -1,6 +1,6 @@
-import useInspectEmailVerification from "../../api/email/useInspectEmailVerification";
+import useInspectEmailVerification from "@/features/auth/api/email/useInspectEmailVerification";
+import useConfirmEmail from "@/features/auth/api/email/useConfirmEmail";
 import { Alert, Button, Col, Spinner } from "@kosmeo-ui/react";
-import useConfirmEmail from "../../api/email/useConfirmEmail";
 import { BrandedAuthPage } from "@/features/auth/branding";
 import { useLocation } from "react-router-dom";
 import { isAxiosError } from "axios";

@@ -1,6 +1,7 @@
 import { closeRedisClient, redisKey } from "../utils/redis.js";
 import { awaitClose, awaitStarted } from "../utils/bullmq.js";
-import { Processor, Worker, WorkerOptions } from "bullmq";
+import type { Processor, WorkerOptions } from "bullmq";
+import { Worker } from "bullmq";
 import { Redis } from "ioredis";
 
 const workers = new Set<

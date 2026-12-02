@@ -1,6 +1,6 @@
 import { validateHeaders, validateQuery } from "../utils/validateReq.js";
+import type { Request, Response, NextFunction } from "express";
 import { PERMISSIONS } from "../definitions/permissions.js";
-import { Request, Response, NextFunction } from "express";
 import { callerService } from "../utils/callerService.js";
 import { hasPermission } from "../utils/permissions.js";
 import { ForbiddenError } from "../utils/errors.js";

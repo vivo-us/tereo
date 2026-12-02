@@ -1,6 +1,6 @@
-import useSetIntegrationAudiences from "../../api/useSetIntegrationAudiences";
+import useSetIntegrationAudiences from "@/features/integrations/api/useSetIntegrationAudiences";
+import type { Integration } from "@/features/integrations/api/types";
 import { CORE_SERVICE_ID, useServices } from "@/features/services";
-import type { Integration } from "../../api/types";
 import { useState } from "react";
 import {
   Button,

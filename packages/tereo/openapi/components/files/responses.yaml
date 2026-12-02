@@ -4,11 +4,11 @@ FilesUnauthorizedResponse:
   description: Unauthorized - missing, invalid, expired or revoked access token; a token whose session (refresh token) was revoked, rotated or superseded, or whose client was deleted (both also clear the `trt_{client_id}` / `tsi_{client_id}` cookies); an inactive user; or a token issued to a client other than core's UI or a service, without core API scopes (not for core's API — see `BearerAuth`)
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -33,13 +33,13 @@ FilesRateLimitResponse:
     limit, the bucket's `maxTokens` and remaining tokens).
   headers:
     Retry-After:
-      $ref: '../headers.yaml#/Retry-After'
+      $ref: "../headers.yaml#/Retry-After"
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -70,11 +70,11 @@ FilesConflictResponse:
     bucket is core's own and read-only through the files API.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -104,11 +104,11 @@ PayloadTooLargeResponse:
     (`exceeds_expected_size`) or than an object can be (`object_too_large`)
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -127,11 +127,11 @@ IdempotencyInProgressResponse:
     another caller. Retry after the in-flight request completes.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -151,11 +151,11 @@ IdempotencyKeyConflictResponse:
     payload. Choose a new key, or retry with the original payload.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -172,11 +172,11 @@ InsufficientStorageResponse:
   description: Insufficient storage - quota exceeded
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -197,15 +197,15 @@ PartialContentResponse:
     response, with `Content-Length` the range's length.
   headers:
     Content-Range:
-      $ref: './headers.yaml#/Content-Range'
+      $ref: "./headers.yaml#/Content-Range"
     Content-Length:
-      $ref: './headers.yaml#/Content-Length'
+      $ref: "./headers.yaml#/Content-Length"
     Accept-Ranges:
-      $ref: './headers.yaml#/Accept-Ranges'
+      $ref: "./headers.yaml#/Accept-Ranges"
     ETag:
-      $ref: './headers.yaml#/ETag'
+      $ref: "./headers.yaml#/ETag"
   content:
-    '*/*':
+    "*/*":
       schema:
         type: string
         format: binary
@@ -216,7 +216,7 @@ RangeNotSatisfiableResponse:
     suffix). `Content-Range` gives the content's size.
   headers:
     Content-Range:
-      $ref: './headers.yaml#/Content-Range'
+      $ref: "./headers.yaml#/Content-Range"
   content:
     application/json:
       schema:
@@ -239,4 +239,4 @@ SignatureRejectedResponse:
   content:
     application/json:
       schema:
-        $ref: './schemas.yaml#/ErrorResponse'
+        $ref: "./schemas.yaml#/ErrorResponse"

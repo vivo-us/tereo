@@ -1,9 +1,15 @@
-import { UpdateRoleInput, Role } from "@/features/auth-admin/api/roles/types";
 import useUpdateRole from "@/features/auth-admin/api/roles/useUpdateRole";
 import { Button, IconButton, Modal } from "@kosmeo-ui/react";
-import { RoleForm, roleFormErrors } from "../forms/RoleForm";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
+import {
+  RoleForm,
+  roleFormErrors,
+} from "@/features/auth-admin/components/roles/forms/RoleForm";
+import type {
+  UpdateRoleInput,
+  Role,
+} from "@/features/auth-admin/api/roles/types";
 
 interface EditRoleButtonProps {
   role: Role;

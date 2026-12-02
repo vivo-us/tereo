@@ -1,10 +1,10 @@
+import FolderTreePicker from "@/features/file-storage/components/objects/FolderTreePicker";
 import { useUploadTracker } from "@/features/file-storage/hooks/useUploadTracker";
 import { faFolderPlus, faFolderOpen } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import "@/features/file-storage/components/objects/styles.css";
 import { useEffect, useMemo, useState } from "react";
-import FolderTreePicker from "../FolderTreePicker";
 import formatBytes from "@/utils/formatBytes";
-import "../styles.css";
 import {
   BorderedSection,
   Button,

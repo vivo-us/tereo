@@ -1,13 +1,14 @@
-import useGroupSkippedMembers from "../../api/groups/useGroupSkippedMembers";
+import useGroupSkippedMembers from "@/features/auth-admin/api/groups/useGroupSkippedMembers";
+import useGroupMembers from "@/features/auth-admin/api/groups/useGroupMembers";
 import ArchiveRestoreGroupButton from "./buttons/ArchiveRestoreGroupButton";
+import useGroupRoles from "@/features/auth-admin/api/groups/useGroupRoles";
 import RemoveGroupMemberButton from "./buttons/RemoveGroupMemberButton";
 import { errorDescriptionOf, type CoreError } from "@/utils/apiErrors";
 import UnlinkGroupScimButton from "./buttons/UnlinkGroupScimButton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
+import useGroup from "@/features/auth-admin/api/groups/useGroup";
 import { formatDate, formatDateTime } from "@/utils/formatDate";
-import useGroupMembers from "../../api/groups/useGroupMembers";
-import useGroupRoles from "../../api/groups/useGroupRoles";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { useGroupAuthority } from "./useGroupAuthority";
@@ -16,7 +17,6 @@ import AddMembersModal from "./modals/AddMembersModal";
 import EditGroupModal from "./modals/EditGroupModal";
 import { PageHeader } from "@/components/PageHeader";
 import { useParams, Link } from "react-router-dom";
-import useGroup from "../../api/groups/useGroup";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
@@ -24,7 +24,7 @@ import type {
   GroupMember,
   GroupRole,
   GroupSkippedMember,
-} from "../../api/groups/types";
+} from "@/features/auth-admin/api/groups/types";
 import {
   Alert,
   Badge,

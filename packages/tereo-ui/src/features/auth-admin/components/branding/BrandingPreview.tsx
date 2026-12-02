@@ -6,7 +6,7 @@ import type {
   BrandingDraft,
   BrandingImageSlot,
   BrandingLayout,
-} from "../../api/branding/types";
+} from "@/features/auth-admin/api/branding/types";
 import {
   BRANDING_COLOR_TOKENS,
   BrandingProvider,

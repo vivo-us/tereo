@@ -4,7 +4,7 @@
 
 # Tereo
 
-**τηρέω** — *to keep, to watch over.*
+**τηρέω** — _to keep, to watch over._
 
 A reusable application core — OAuth2/OIDC authentication, virtual file storage, webhook delivery,
 and centralized audit logging — so any new app can start from a working foundation instead of
@@ -16,18 +16,18 @@ configuration is not.
 
 ## Packages
 
-| Package | Published | Description |
-|---------|-----------|-------------|
-| `tereo` | Image `ghcr.io/vivo-us/tereo`, chart `oci://ghcr.io/vivo-us/charts/tereo` | **The service** — auth (OAuth2/OIDC), file storage, webhook delivery and audit logging in one process, port 4001 |
-| `tereo-ui` | In core's image | The admin UI (Vite + React): auth admin and My Account, file storage, webhooks and the audit log, talking to core directly. Served by core at `/`; port 4000 in development |
-| `@tereo-io/sdk` | npm | The SDK app services use to reach core: `createCoreClient` gives `auth`, `files`, `webhooks` and `audit` over the service's one set of credentials. Its types describe the service's provisioning document, and `core.outbox` writes audit entries and events in the app's own transactions |
-| `@tereo-io/mcp` | npm | Serves an app service's tools over the Model Context Protocol, signed in through core: each tool names the permission it needs, so Claude and ChatGPT connectors see only what the user may call |
-| `@tereo-io/react` | npm | Signs an app's React UI in through core: OAuth with PKCE, a session shared by tabs, API clients that renew their token, permission checks and live updates from core's socket |
-| `tereo-e2e` | No | Browser tests of the admin UI against a real core, database and Redis |
+| Package           | Published                                                                 | Description                                                                                                                                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tereo`           | Image `ghcr.io/vivo-us/tereo`, chart `oci://ghcr.io/vivo-us/charts/tereo` | **The service** — auth (OAuth2/OIDC), file storage, webhook delivery and audit logging in one process, port 4001                                                                                                                                                                            |
+| `tereo-ui`        | In core's image                                                           | The admin UI (Vite + React): auth admin and My Account, file storage, webhooks and the audit log, talking to core directly. Served by core at `/`; port 4000 in development                                                                                                                 |
+| `@tereo-io/sdk`   | npm                                                                       | The SDK app services use to reach core: `createCoreClient` gives `auth`, `files`, `webhooks` and `audit` over the service's one set of credentials. Its types describe the service's provisioning document, and `core.outbox` writes audit entries and events in the app's own transactions |
+| `@tereo-io/mcp`   | npm                                                                       | Serves an app service's tools over the Model Context Protocol, signed in through core: each tool names the permission it needs, so Claude and ChatGPT connectors see only what the user may call                                                                                            |
+| `@tereo-io/react` | npm                                                                       | Signs an app's React UI in through core: OAuth with PKCE, a session shared by tabs, API clients that renew their token, permission checks and live updates from core's socket                                                                                                               |
+| `tereo-e2e`       | No                                                                        | Browser tests of the admin UI against a real core, database and Redis                                                                                                                                                                                                                       |
 
 ## Getting started
 
-You need **Docker** (with Compose v2) for every path below, and **Node.js 22** with npm for local
+You need **Docker** (with Compose v2) for every path below, and **Node.js 26** with npm for local
 development. Clone the repo and work from its root.
 
 ### 1. Run it with Docker
@@ -94,8 +94,7 @@ npx prisma migrate deploy && npx tsx src/scripts/seed.ts
 npm run dev                                            # core on http://localhost:4001
 ```
 
-Stop the Docker `core` container first if it is running (`docker compose stop core`): both use port
-4001. Local core uses the same database as the Docker stack, so an admin created in step 2 carries
+Stop the Docker `core` container first if it is running (`docker compose stop core`): both use port 4001. Local core uses the same database as the Docker stack, so an admin created in step 2 carries
 over. On an empty database core logs its setup token in this terminal instead; complete setup as in
 step 2, at http://localhost:4000/setup once the UI is running.
 
@@ -178,15 +177,15 @@ full, and [registry.md](packages/tereo/docs/registry.md) what a declaration hold
 
 ### Troubleshooting
 
-| Symptom | Fix |
-|---------|-----|
-| `EADDRINUSE` on 4001 | The Docker `core` container and `npm run dev` (or the test suite) both use 4001; stop one |
-| `Port 4000 is already in use` from the UI | Free it, or move the dev server as in step 3 |
-| Lost the setup token | Restart core; it logs a new one while setup is pending. With `SETUP_TOKEN` set, core never logs it: use the value you set |
-| Core exits with `Invalid provisioning` | It lists every problem, naming the file and the variable or entry; see [provisioning](packages/tereo/docs/provisioning.md) |
-| UI login fails with `Invalid redirect URI` | Core's `UI_BASE_URL` must match where the UI runs (:4000 for `npm run dev`, `:4001` for the built UI); restart core after changing it |
-| `Cannot find module '…/prisma/generated/client/index.js'` | `npx prisma generate` in `packages/tereo` |
-| Core exits with a configuration error | The message names the variable; see [configuration](packages/tereo/docs/configuration.md) |
+| Symptom                                                   | Fix                                                                                                                                   |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `EADDRINUSE` on 4001                                      | The Docker `core` container and `npm run dev` (or the test suite) both use 4001; stop one                                             |
+| `Port 4000 is already in use` from the UI                 | Free it, or move the dev server as in step 3                                                                                          |
+| Lost the setup token                                      | Restart core; it logs a new one while setup is pending. With `SETUP_TOKEN` set, core never logs it: use the value you set             |
+| Core exits with `Invalid provisioning`                    | It lists every problem, naming the file and the variable or entry; see [provisioning](packages/tereo/docs/provisioning.md)            |
+| UI login fails with `Invalid redirect URI`                | Core's `UI_BASE_URL` must match where the UI runs (:4000 for `npm run dev`, `:4001` for the built UI); restart core after changing it |
+| `Cannot find module '…/prisma/generated/client/index.js'` | `npx prisma generate` in `packages/tereo`                                                                                             |
+| Core exits with a configuration error                     | The message names the variable; see [configuration](packages/tereo/docs/configuration.md)                                             |
 
 ## Deploy
 
@@ -198,13 +197,13 @@ Elsewhere, run the published image, `ghcr.io/vivo-us/tereo` (amd64 and arm64), p
 `0.8.4`, with `NODE_ENV=production`, the image's default. Every release is there, including those from before the
 repository moved to `vivo-us`, which also stay at `ghcr.io/tereo-io/tereo`. Core refuses to start without:
 
-| Variable | Notes |
-|----------|-------|
-| `DATABASE_URL`, `REDIS_URL` | Postgres and Redis (or `REDIS_SENTINELS` + `REDIS_MASTER_NAME`) |
-| `PUBLIC_URL` | Core's public `https://` URL, not localhost. The admin UI is served at `PUBLIC_URL`, core's API under `${PUBLIC_URL}/v1` |
-| `CORS_ALLOWED_ORIGINS` | Browser origins allowed to call core's API with credentials; `*` and non-loopback `http://` origins are refused |
-| `TRUST_PROXY` | The proxies in front of core (`1`, a CIDR list), or `false` when there are none; `true` is refused |
-| `CORE_KEK` | `openssl rand -base64 32`. Encrypts the keys core stores; keep it in a secret manager — the stored keys cannot be read without it |
+| Variable                    | Notes                                                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`, `REDIS_URL` | Postgres and Redis (or `REDIS_SENTINELS` + `REDIS_MASTER_NAME`)                                                                   |
+| `PUBLIC_URL`                | Core's public `https://` URL, not localhost. The admin UI is served at `PUBLIC_URL`, core's API under `${PUBLIC_URL}/v1`          |
+| `CORS_ALLOWED_ORIGINS`      | Browser origins allowed to call core's API with credentials; `*` and non-loopback `http://` origins are refused                   |
+| `TRUST_PROXY`               | The proxies in front of core (`1`, a CIDR list), or `false` when there are none; `true` is refused                                |
+| `CORE_KEK`                  | `openssl rand -base64 32`. Encrypts the keys core stores; keep it in a secret manager — the stored keys cannot be read without it |
 
 It also refuses `COOKIE_SECURE=false` and a `UI_BASE_URL` that is not `https://`. Give
 `FILE_SERVICE_STORAGE_PATH` (the image uses `/app/storage`) a persistent volume too.
@@ -303,9 +302,9 @@ release (0.1 → 0.2) may change the API, the SDK or the configuration; each pac
 
 **What is not done yet**, in order:
 
-| # | Gap | Notes |
-|---|-----|-------|
-| 1 | **Object storage** | Files are on local disk (`FILE_SERVICE_STORAGE_PATH`), so every core process must share one volume (a ReadWriteMany volume for more than one pod) until an S3 backend exists |
+| #   | Gap                | Notes                                                                                                                                                                        |
+| --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Object storage** | Files are on local disk (`FILE_SERVICE_STORAGE_PATH`), so every core process must share one volume (a ReadWriteMany volume for more than one pod) until an S3 backend exists |
 
 ## License
 

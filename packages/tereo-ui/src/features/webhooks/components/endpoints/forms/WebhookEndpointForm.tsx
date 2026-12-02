@@ -1,13 +1,13 @@
+import useEventTypes from "@/features/webhooks/api/event-types/useEventTypes";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
-import useEventTypes from "../../../api/event-types/useEventTypes";
+import "@/features/webhooks/components/styles.css";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import "../../styles.css";
 import type {
   CreateWebhookEndpointInput,
   UpdateWebhookEndpointInput,
   WebhookEndpoint,
-} from "../../../api/types";
+} from "@/features/webhooks/api/types";
 import {
   Alert,
   Col,

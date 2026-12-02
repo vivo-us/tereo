@@ -1,7 +1,7 @@
 import useObjectByKey from "@/features/file-storage/api/objects/useObjectByKey";
+import "@/features/file-storage/components/objects/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useState } from "react";
-import "../styles.css";
 import useUpdateObject, {
   type UpdateObjectInput,
 } from "@/features/file-storage/api/objects/useUpdateObject";

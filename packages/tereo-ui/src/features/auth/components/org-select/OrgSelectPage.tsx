@@ -1,15 +1,15 @@
-import useOrgSelectSession from "../../api/org-select/useOrgSelectSession";
-import useSubmitOrgSelect from "../../api/org-select/useSubmitOrgSelect";
+import useOrgSelectSession from "@/features/auth/api/org-select/useOrgSelectSession";
+import useSubmitOrgSelect from "@/features/auth/api/org-select/useSubmitOrgSelect";
+import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import { Button, Alert, Spinner, Centered, Col } from "@kosmeo-ui/react";
 import { BrandedAuthPage } from "@/features/auth/branding";
 import { useSearchParams } from "react-router-dom";
-import { SessionExpired } from "../SessionExpired";
 import { useState } from "react";
 import "./styles.css";
 import {
   isExpiredFlowError,
   oauthErrorMessage,
-} from "../../api/oauthErrorMessage";
+} from "@/features/auth/api/oauthErrorMessage";
 
 export const OrgSelectPage = () => {
   const [searchParams] = useSearchParams();

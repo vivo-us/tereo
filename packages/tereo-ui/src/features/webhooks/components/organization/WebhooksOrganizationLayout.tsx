@@ -1,12 +1,12 @@
-import useOrganizationChoices from "../../api/organizations/useOrganizationChoices";
+import useOrganizationChoices from "@/features/webhooks/api/organizations/useOrganizationChoices";
 import { Outlet, useNavigate } from "react-router-dom";
+import "@/features/webhooks/components/styles.css";
 import { Alert, Select } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
-import "../styles.css";
 import useWebhooksOrganization, {
   WEBHOOKS_ORG_PARAM,
-} from "../../hooks/useWebhooksOrganization";
+} from "@/features/webhooks/hooks/useWebhooksOrganization";
 
 /**
  * Wraps the organization-scoped webhooks pages. For webhooks.admin it adds a

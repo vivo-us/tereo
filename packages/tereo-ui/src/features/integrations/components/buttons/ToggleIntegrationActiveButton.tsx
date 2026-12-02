@@ -1,6 +1,6 @@
-import useUpdateIntegration from "../../api/useUpdateIntegration";
+import useUpdateIntegration from "@/features/integrations/api/useUpdateIntegration";
+import type { Integration } from "@/features/integrations/api/types";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
-import type { Integration } from "../../api/types";
 import { toast } from "react-toastify";
 import { useState } from "react";
 

@@ -63,52 +63,52 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/InviteGuestRequest'
+            $ref: "../../../components/auth/schemas.yaml#/InviteGuestRequest"
     responses:
-      '201':
+      "201":
         description: Guest created
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/InviteGuestResponse'
-      '200':
+              $ref: "../../../components/auth/schemas.yaml#/InviteGuestResponse"
+      "200":
         description: Existing guest of the same organization extended
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/InviteGuestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: 'Missing permission, or `organization_not_permitted`'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-        description: 'Invalid body, `organization_inactive`, `unknown_role`, `role_not_guest_assignable`, or an expiry out of range'
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
-        description: '`guest_in_other_organization`, `guest_unassigned`, `user_exists` (with `userId`), `user_not_invitable` (these four only with `users.read`; otherwise `email_unavailable`), `email_not_configured`, or `sso_only_domain`'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+              $ref: "../../../components/auth/schemas.yaml#/InviteGuestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "Missing permission, or `organization_not_permitted`"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "Invalid body, `organization_inactive`, `unknown_role`, `role_not_guest_assignable`, or an expiry out of range"
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: "`guest_in_other_organization`, `guest_unassigned`, `user_exists` (with `userId`), `user_not_invitable` (these four only with `users.read`; otherwise `email_unavailable`), `email_not_configured`, or `sso_only_domain`"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: The organization does not exist
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   get:
     tags:
       - Admin - Guests
@@ -128,37 +128,37 @@
     security:
       - BearerAuth: [users.guests.read]
     parameters:
-      - $ref: '../../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../../components/parameters.yaml#/SortParam'
-      - $ref: '../../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../../components/parameters.yaml#/FilterOperatorParam'
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/SortParam"
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of guests
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/PaginatedGuestsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/PaginatedGuestsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid query parameters
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/guests/options:
   get:
@@ -174,27 +174,27 @@
     security:
       - BearerAuth: [users.guests.write]
     responses:
-      '200':
+      "200":
         description: The options
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/GuestOptionsResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/GuestOptionsResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/guests/{id}:
   get:
@@ -212,34 +212,34 @@
     security:
       - BearerAuth: [users.guests.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: The guest
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/GuestUser'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: '`not_a_guest` (also an unknown id or a guest outside the caller''s organizations, without `organizations.write`), or no such user'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/GuestUser"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "`not_a_guest` (also an unknown id or a guest outside the caller's organizations, without `organizations.write`), or no such user"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   patch:
     tags:
       - Admin - Guests
@@ -263,40 +263,40 @@
     security:
       - BearerAuth: [users.guests.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/UpdateGuestRequest'
+            $ref: "../../../components/auth/schemas.yaml#/UpdateGuestRequest"
     responses:
-      '200':
+      "200":
         description: Guest updated
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/GuestUser'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-        description: '`not_a_guest` (also an unknown id or a guest outside the caller''s organizations, without `organizations.write`), or no such user'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/GuestUser"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: "`not_a_guest` (also an unknown id or a guest outside the caller's organizations, without `organizations.write`), or no such user"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/guests/{id}/password-setup-link:
   post:
@@ -328,65 +328,65 @@
     security:
       - BearerAuth: [users.guests.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
       required: false
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/IssuePasswordSetupLinkRequest'
+            $ref: "../../../components/auth/schemas.yaml#/IssuePasswordSetupLinkRequest"
     responses:
-      '200':
+      "200":
         description: Link issued
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/PasswordSetupLinkResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-        description: '`organization_not_permitted`, `guest_has_password`, or `forbidden` for a guest holding permissions the caller lacks'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+              $ref: "../../../components/auth/schemas.yaml#/PasswordSetupLinkResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: "`organization_not_permitted`, `guest_has_password`, or `forbidden` for a guest holding permissions the caller lacks"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No such user, or `not_a_guest`
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
-        description: '`email_not_configured`, `guest_not_usable` or `sso_only_domain`'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: "`email_not_configured`, `guest_not_usable` or `sso_only_domain`"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 auth.guest.invited:
   post:
     tags:
       - Admin - Guests
     summary: Guest invited
-    description: 'Fired when `POST /v1/admin/guests` creates a guest, under the guest''s organization (endpoints of that organization, and service endpoints of all organizations). `data` is the user plus `organizationId` and `roleIds`, the roles assigned.'
+    description: "Fired when `POST /v1/admin/guests` creates a guest, under the guest's organization (endpoints of that organization, and service endpoints of all organizations). `data` is the user plus `organizationId` and `roleIds`, the roles assigned."
     operationId: webhookGuestInvited
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -395,12 +395,12 @@ auth.guest.invited:
                     const: User
                   data:
                     allOf:
-                      - $ref: '../../../components/auth/schemas.yaml#/User'
+                      - $ref: "../../../components/auth/schemas.yaml#/User"
                       - type: object
                         required: [organizationId]
                         properties:
                           organizationId:
-                            type: [string, 'null']
+                            type: [string, "null"]
                             format: uuid
                           roleIds:
                             type: array
@@ -408,7 +408,7 @@ auth.guest.invited:
                               type: string
                               format: uuid
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.guest.extended:
@@ -416,21 +416,21 @@ auth.guest.extended:
     tags:
       - Admin - Guests
     summary: Guest extended
-    description: 'Fired when a guest''s expiry changes or roles are added: by a repeat invite or `PATCH /v1/admin/guests/{id}`. Emitted under the guest''s organization. `data` is the user after the change plus `organizationId`, `previousExpiresAt`, `rolesAdded` (role ids; empty for a PATCH) and `change`: `extended`, `shortened` (an earlier expiry still in the future) or `ended` (access ended now).'
+    description: "Fired when a guest's expiry changes or roles are added: by a repeat invite or `PATCH /v1/admin/guests/{id}`. Emitted under the guest's organization. `data` is the user after the change plus `organizationId`, `previousExpiresAt`, `rolesAdded` (role ids; empty for a PATCH) and `change`: `extended`, `shortened` (an earlier expiry still in the future) or `ended` (access ended now)."
     operationId: webhookGuestExtended
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -439,15 +439,15 @@ auth.guest.extended:
                     const: User
                   data:
                     allOf:
-                      - $ref: '../../../components/auth/schemas.yaml#/User'
+                      - $ref: "../../../components/auth/schemas.yaml#/User"
                       - type: object
                         required: [organizationId]
                         properties:
                           organizationId:
-                            type: [string, 'null']
+                            type: [string, "null"]
                             format: uuid
                           previousExpiresAt:
-                            type: [string, 'null']
+                            type: [string, "null"]
                             format: date-time
                           rolesAdded:
                             type: array
@@ -458,7 +458,7 @@ auth.guest.extended:
                             type: string
                             enum: [extended, shortened, ended]
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.guest.promoted:
@@ -466,21 +466,21 @@ auth.guest.promoted:
     tags:
       - Admin - Guests
     summary: Guest promoted
-    description: 'Fired when `POST /v1/admin/users/{id}/promote` makes a guest a permanent user, under the guest''s organization. `data` is the user after promotion plus `organizationId`.'
+    description: "Fired when `POST /v1/admin/users/{id}/promote` makes a guest a permanent user, under the guest's organization. `data` is the user after promotion plus `organizationId`."
     operationId: webhookGuestPromoted
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -489,13 +489,13 @@ auth.guest.promoted:
                     const: User
                   data:
                     allOf:
-                      - $ref: '../../../components/auth/schemas.yaml#/User'
+                      - $ref: "../../../components/auth/schemas.yaml#/User"
                       - type: object
                         required: [organizationId]
                         properties:
                           organizationId:
-                            type: [string, 'null']
+                            type: [string, "null"]
                             format: uuid
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

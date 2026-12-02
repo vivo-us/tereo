@@ -2,9 +2,10 @@
 // @module-tag auth
 import { codeFlowSignIn, json, postForm } from "../../../support/auth/login.js";
 import { DEFAULT_ORGANIZATION_ID } from "../../../../definitions/index.js";
-import { TokenResponse, decodeJwt } from "../../../support/auth/tokens.js";
+import type { TokenResponse } from "../../../support/auth/tokens.js";
 import { createTestClient } from "../../../support/auth/clients.js";
 import { createTestUser } from "../../../support/auth/users.js";
+import { decodeJwt } from "../../../support/auth/tokens.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { prisma } from "../../../../utils/db/prisma.js";
 import jwt from "jsonwebtoken";

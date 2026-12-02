@@ -1,7 +1,7 @@
 import useSaveProviderDomain from "@/features/auth-admin/api/identity-providers/useSaveProviderDomain";
+import { DomainForm } from "@/features/auth-admin/components/identity-providers/forms/DomainForm";
 import type { ProviderDomain } from "@/features/auth-admin/api/identity-providers/types";
 import { Button, Modal } from "@kosmeo-ui/react";
-import { DomainForm } from "../forms/DomainForm";
 
 interface DomainModalProps {
   providerId: string;

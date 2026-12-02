@@ -1,5 +1,5 @@
+import "@/features/auth-admin/components/identity-providers/styles.css";
 import { useState } from "react";
-import "../styles.css";
 import type {
   IdentityProvider,
   CreateIdentityProviderInput,

@@ -1,9 +1,10 @@
 import type { ObjectForArchiveStream } from "./db/archives.js";
-import { Archiver, TarArchive, ZipArchive } from "archiver";
 import { ServiceUnavailableError } from "./errors.js";
 import { isBlobMissing } from "./blobStore/index.js";
 import { PassThrough, type Readable } from "stream";
+import { TarArchive, ZipArchive } from "archiver";
 import type { ServerResponse } from "http";
+import type { Archiver } from "archiver";
 import { logger } from "./logger.js";
 import {
   assertBlobReadable,

@@ -1,5 +1,6 @@
-import { UserRolesEditor, UserRolesEditorRef } from "./UserRolesEditor";
 import useUserRoles from "@/features/auth-admin/api/users/useUserRoles";
+import type { UserRolesEditorRef } from "./UserRolesEditor";
+import { UserRolesEditor } from "./UserRolesEditor";
 import { Button, Modal } from "@kosmeo-ui/react";
 import { useState, useRef } from "react";
 

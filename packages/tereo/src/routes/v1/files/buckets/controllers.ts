@@ -1,5 +1,5 @@
+import type { BucketPolicy } from "../../../../../prisma/generated/client/index.js";
 import { broadcastBucketInvalidate } from "../../../../utils/cacheBroadcast.js";
-import { BucketPolicy } from "../../../../../prisma/generated/client/index.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { assertBucketNameUnreserved } from "../../../../utils/registry.js";
 import { createBucketSchema, listBucketsQuerySchema } from "./schemas.js";
@@ -8,8 +8,8 @@ import { hasPermission } from "../../../../utils/permissions.js";
 import { BadRequestError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { serializeBucket } from "./bucket/controllers.js";
+import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
-import { Request, Response } from "express";
 import {
   bucketEventScope,
   emitTx,

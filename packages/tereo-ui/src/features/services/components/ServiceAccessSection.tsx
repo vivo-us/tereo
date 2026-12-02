@@ -1,9 +1,12 @@
-import useDecideServiceAccess from "../api/useDecideServiceAccess";
-import type { ServiceAccess, ServiceDetail } from "../api/types";
+import useDecideServiceAccess from "@/features/services/api/useDecideServiceAccess";
 import { AccessStatusBadge } from "./StatusBadges";
 import { AccessDecision } from "./AccessDecision";
 import { AccessTarget } from "./AccessTarget";
 import { useAuth } from "@/lib/auth";
+import type {
+  ServiceAccess,
+  ServiceDetail,
+} from "@/features/services/api/types";
 import {
   BorderedSection,
   Button,

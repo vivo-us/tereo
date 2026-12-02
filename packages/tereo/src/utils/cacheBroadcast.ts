@@ -1,6 +1,6 @@
 import { closeRedisClient, getRedisClient, redisKey } from "./redis.js";
 import { logger } from "./logger.js";
-import { Redis } from "ioredis";
+import type { Redis } from "ioredis";
 
 // The SDK's file cache subscribes to the first two; its `channelPrefix` option
 // must equal REDIS_KEY_PREFIX.

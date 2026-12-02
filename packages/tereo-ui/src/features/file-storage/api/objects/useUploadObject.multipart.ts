@@ -1,5 +1,5 @@
-import type { UploadObjectInput, FileServiceObject } from "./types.js";
-import { retryWithBackoff } from "./retryWithBackoff.js";
+import type { UploadObjectInput, FileServiceObject } from "./types";
+import { retryWithBackoff } from "./retryWithBackoff";
 import type { AxiosInstance } from "axios";
 
 // Files larger than this threshold use the multipart upload flow. Below this

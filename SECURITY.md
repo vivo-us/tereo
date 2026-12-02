@@ -23,12 +23,12 @@ would rather not be named.
 
 Tereo is before 1.0, so only the latest release gets security fixes:
 
-| Package | Supported |
-|---------|-----------|
+| Package                                                                  | Supported                |
+| ------------------------------------------------------------------------ | ------------------------ |
 | `tereo` (`ghcr.io/vivo-us/tereo`, with the admin UI, and the Helm chart) | The latest `0.x` release |
-| `@tereo-io/sdk` | The latest `0.x` release |
-| `@tereo-io/mcp` | The latest `0.x` release |
-| `@tereo-io/react` | The latest `0.x` release |
+| `@tereo-io/sdk`                                                          | The latest `0.x` release |
+| `@tereo-io/mcp`                                                          | The latest `0.x` release |
+| `@tereo-io/react`                                                        | The latest `0.x` release |
 
 ## Not vulnerabilities
 

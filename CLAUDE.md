@@ -22,7 +22,7 @@ Calls to third-party APIs go through the request handler [`@dianemo/core`](https
 (in `@tereo-io/sdk`). Core's own outbound HTTP — webhook delivery, OIDC discovery and token calls,
 SMTP — does not use it.
 
-Read [README.md](README.md) first; its *Current state* section lists what is done and what is not.
+Read [README.md](README.md) first; its _Current state_ section lists what is done and what is not.
 
 **How app services fit in:**
 
@@ -40,24 +40,23 @@ Read [README.md](README.md) first; its *Current state* section lists what is don
   of credentials, the provisioning document types, and `core.outbox` for audit entries and events in the app's
   own transactions.
 
-
 ## Layout
 
 `packages/tereo` is one ordinary package, shared by every area:
 
-| Path | Holds |
-|------|-------|
-| `src/index.ts` / `app.ts` / `worker.ts` | Entry point, Express app, background work. `ROLE` = `all` / `api` / `worker` |
-| `src/env.ts` | The one env schema. `src/preload.ts` must be the first import of every entry point |
-| `src/telemetry/` | OpenTelemetry, loaded with `--import` before the app (see `docs/telemetry.md`) |
-| `src/definitions/` | Core's own declaration (`CORE_DECLARATION`: permissions, system roles, buckets, event types — registered on every start), its service row and reserved namespaces, default org, system user |
-| `src/routes/` | Mirrors the URL. `index.ts` is the root: `health/`, `oauth/` and `well-known/` at the root, core's own API under `v1/` (`account/`, `admin/`, `setup/`, `files/`, `webhooks/`, `notifications/`, `audit/`), and last the admin UI's build, served at `/` |
-| `src/middleware/`, `src/utils/`, `src/utils/db/`, `src/jobs/` | Shared. `db` is one object across all tables |
-| `src/websocket/` | socket.io on `/ws` (Redis adapter): pushes permission changes to signed-in users |
-| `src/cli/` | Operator commands, `npm run cli -- <command>` (e.g. `rewrap-master-key`) |
-| `src/scripts/seed.ts` | Idempotent seed, run after every migrate |
-| `src/tests/` | Mirrors `src/`: `<base>[.<aspect>][.unit].test.ts`, `flows/`, `conventions/`; `setup/`, `support/`, `fixtures/` are not tests. Two projects, `unit` (no server) and `int` (one real server). Rules and a "where does my test go" list: [src/tests/README.md](packages/tereo/src/tests/README.md) |
-| `docs/` | Per-area reference notes |
+| Path                                                          | Holds                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/index.ts` / `app.ts` / `worker.ts`                       | Entry point, Express app, background work. `ROLE` = `all` / `api` / `worker`                                                                                                                                                                                                                     |
+| `src/env.ts`                                                  | The one env schema. `src/preload.ts` must be the first import of every entry point                                                                                                                                                                                                               |
+| `src/telemetry/`                                              | OpenTelemetry, loaded with `--import` before the app (see `docs/telemetry.md`)                                                                                                                                                                                                                   |
+| `src/definitions/`                                            | Core's own declaration (`CORE_DECLARATION`: permissions, system roles, buckets, event types — registered on every start), its service row and reserved namespaces, default org, system user                                                                                                      |
+| `src/routes/`                                                 | Mirrors the URL. `index.ts` is the root: `health/`, `oauth/` and `well-known/` at the root, core's own API under `v1/` (`account/`, `admin/`, `setup/`, `files/`, `webhooks/`, `notifications/`, `audit/`), and last the admin UI's build, served at `/`                                         |
+| `src/middleware/`, `src/utils/`, `src/utils/db/`, `src/jobs/` | Shared. `db` is one object across all tables                                                                                                                                                                                                                                                     |
+| `src/websocket/`                                              | socket.io on `/ws` (Redis adapter): pushes permission changes to signed-in users                                                                                                                                                                                                                 |
+| `src/cli/`                                                    | Operator commands, `npm run cli -- <command>` (e.g. `rewrap-master-key`)                                                                                                                                                                                                                         |
+| `src/scripts/seed.ts`                                         | Idempotent seed, run after every migrate                                                                                                                                                                                                                                                         |
+| `src/tests/`                                                  | Mirrors `src/`: `<base>[.<aspect>][.unit].test.ts`, `flows/`, `conventions/`; `setup/`, `support/`, `fixtures/` are not tests. Two projects, `unit` (no server) and `int` (one real server). Rules and a "where does my test go" list: [src/tests/README.md](packages/tereo/src/tests/README.md) |
+| `docs/`                                                       | Per-area reference notes                                                                                                                                                                                                                                                                         |
 
 ## Key conventions
 

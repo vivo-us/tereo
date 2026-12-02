@@ -837,7 +837,7 @@ tags:
   - name: OAuth2/OIDC - Authorization
     description: OAuth 2.0 authorization flow endpoints (authorize, consent)
   - name: OAuth2/OIDC - Upstream Sign-in
-    description: 'Sign in through an upstream OpenID Connect identity provider (Google, Okta, Entra, ...): the provider list, and the start and callback browser redirects'
+    description: "Sign in through an upstream OpenID Connect identity provider (Google, Okta, Entra, ...): the provider list, and the start and callback browser redirects"
   - name: OAuth2/OIDC - Tokens
     description: Token management endpoints (issue, introspect, revoke)
   - name: OAuth2/OIDC - TOTP
@@ -1055,1292 +1055,1290 @@ x-tagGroups:
 paths:
   # Auth
   /health:
-    $ref: './paths/auth/health.yaml#/~1health'
+    $ref: "./paths/auth/health.yaml#/~1health"
   /health/ready:
-    $ref: './paths/auth/health.yaml#/~1health~1ready'
+    $ref: "./paths/auth/health.yaml#/~1health~1ready"
   /v1/setup/status:
-    $ref: './paths/auth/setup.yaml#/~1setup~1status'
+    $ref: "./paths/auth/setup.yaml#/~1setup~1status"
   /v1/setup:
-    $ref: './paths/auth/setup.yaml#/~1setup'
+    $ref: "./paths/auth/setup.yaml#/~1setup"
   /.well-known/oauth-authorization-server:
-    $ref: './paths/auth/well-known.yaml#/~1.well-known~1oauth-authorization-server'
+    $ref: "./paths/auth/well-known.yaml#/~1.well-known~1oauth-authorization-server"
   /.well-known/openid-configuration:
-    $ref: './paths/auth/well-known.yaml#/~1.well-known~1openid-configuration'
+    $ref: "./paths/auth/well-known.yaml#/~1.well-known~1openid-configuration"
   /.well-known/jwks.json:
-    $ref: './paths/auth/well-known.yaml#/~1.well-known~1jwks.json'
+    $ref: "./paths/auth/well-known.yaml#/~1.well-known~1jwks.json"
   /oauth/branding:
-    $ref: './paths/auth/oauth-branding.yaml#/~1oauth~1branding'
+    $ref: "./paths/auth/oauth-branding.yaml#/~1oauth~1branding"
   /oauth/branding/assets/{file}:
-    $ref: './paths/auth/oauth-branding.yaml#/~1oauth~1branding~1assets~1{file}'
+    $ref: "./paths/auth/oauth-branding.yaml#/~1oauth~1branding~1assets~1{file}"
   /oauth/authorize:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1authorize'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1authorize"
   /oauth/upstream/providers:
-    $ref: './paths/auth/oauth-upstream.yaml#/~1oauth~1upstream~1providers'
+    $ref: "./paths/auth/oauth-upstream.yaml#/~1oauth~1upstream~1providers"
   /oauth/upstream/{slug}/start:
-    $ref: './paths/auth/oauth-upstream.yaml#/~1oauth~1upstream~1{slug}~1start'
+    $ref: "./paths/auth/oauth-upstream.yaml#/~1oauth~1upstream~1{slug}~1start"
   /oauth/upstream/{slug}/callback:
-    $ref: './paths/auth/oauth-upstream.yaml#/~1oauth~1upstream~1{slug}~1callback'
+    $ref: "./paths/auth/oauth-upstream.yaml#/~1oauth~1upstream~1{slug}~1callback"
   /oauth/consent:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1consent'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1consent"
   /oauth/org-select:
-    $ref: './paths/auth/oauth-org-select.yaml#/~1oauth~1org-select'
+    $ref: "./paths/auth/oauth-org-select.yaml#/~1oauth~1org-select"
   /oauth/org-select/submit:
-    $ref: './paths/auth/oauth-org-select.yaml#/~1oauth~1org-select~1submit'
+    $ref: "./paths/auth/oauth-org-select.yaml#/~1oauth~1org-select~1submit"
   /oauth/token:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1token'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1token"
   /oauth/introspect:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1introspect'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1introspect"
   /oauth/revoke:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1revoke'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1revoke"
   /oauth/userinfo:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1userinfo'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1userinfo"
   /oauth/end-session:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1end-session'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1end-session"
   /oauth/end-session/confirm:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1end-session~1confirm'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1end-session~1confirm"
   /oauth/check-permission:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1check-permission'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1check-permission"
   /oauth/check-permission/batch:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1check-permission~1batch'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1check-permission~1batch"
   /oauth/totp/verify:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1totp~1verify'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1totp~1verify"
   /oauth/totp/recovery:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1totp~1recovery'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1totp~1recovery"
   /oauth/password-change:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1password-change'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1password-change"
   /oauth/totp/setup:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1totp~1setup'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1totp~1setup"
   /oauth/totp/setup/verify:
-    $ref: './paths/auth/oauth.yaml#/~1oauth~1totp~1setup~1verify'
+    $ref: "./paths/auth/oauth.yaml#/~1oauth~1totp~1setup~1verify"
   /v1/account/me:
-    $ref: './paths/auth/account.yaml#/~1account~1me'
+    $ref: "./paths/auth/account.yaml#/~1account~1me"
   /v1/account/organizations:
-    $ref: './paths/auth/account.yaml#/~1account~1organizations'
+    $ref: "./paths/auth/account.yaml#/~1account~1organizations"
   /v1/account/sessions:
-    $ref: './paths/auth/account.yaml#/~1account~1sessions'
+    $ref: "./paths/auth/account.yaml#/~1account~1sessions"
   /v1/account/sessions/{sessionId}:
-    $ref: './paths/auth/account.yaml#/~1account~1sessions~1{sessionId}'
+    $ref: "./paths/auth/account.yaml#/~1account~1sessions~1{sessionId}"
   /v1/account/password:
-    $ref: './paths/auth/account.yaml#/~1account~1password'
+    $ref: "./paths/auth/account.yaml#/~1account~1password"
   /v1/account/service:
-    $ref: './paths/auth/account.yaml#/~1account~1service'
+    $ref: "./paths/auth/account.yaml#/~1account~1service"
   /v1/account/photo:
-    $ref: './paths/auth/account.yaml#/~1account~1photo'
+    $ref: "./paths/auth/account.yaml#/~1account~1photo"
   /v1/account/identities:
-    $ref: './paths/auth/account-identities.yaml#/~1account~1identities'
+    $ref: "./paths/auth/account-identities.yaml#/~1account~1identities"
   /v1/account/identities/{id}:
-    $ref: './paths/auth/account-identities.yaml#/~1account~1identities~1{id}'
+    $ref: "./paths/auth/account-identities.yaml#/~1account~1identities~1{id}"
   /v1/account/totp:
-    $ref: './paths/auth/account.yaml#/~1account~1totp'
+    $ref: "./paths/auth/account.yaml#/~1account~1totp"
   /v1/account/totp/setup:
-    $ref: './paths/auth/account.yaml#/~1account~1totp~1setup'
+    $ref: "./paths/auth/account.yaml#/~1account~1totp~1setup"
   /v1/account/totp/setup/verify:
-    $ref: './paths/auth/account.yaml#/~1account~1totp~1setup~1verify'
+    $ref: "./paths/auth/account.yaml#/~1account~1totp~1setup~1verify"
   /v1/account/totp/recovery-codes:
-    $ref: './paths/auth/account.yaml#/~1account~1totp~1recovery-codes'
+    $ref: "./paths/auth/account.yaml#/~1account~1totp~1recovery-codes"
   /v1/admin/users:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users"
   /v1/admin/users/{id}:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}"
   /v1/admin/users/{id}/groups:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1groups'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1groups"
   /v1/admin/users/{id}/reports:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1reports'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1reports"
   /v1/admin/users/{id}/reports-to:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1reports-to'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1reports-to"
   /v1/admin/users/{id}/roles:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1roles'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1roles"
   /v1/admin/users/{id}/permissions:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1permissions'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1permissions"
   /v1/admin/users/{id}/sessions:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1sessions'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1sessions"
   /v1/admin/users/{id}/sessions/all:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1sessions~1all'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1sessions~1all"
   /v1/admin/users/{id}/totp:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1totp'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1totp"
   /v1/admin/users/{id}/identities:
-    $ref: './paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identities'
+    $ref: "./paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identities"
   /v1/admin/users/{id}/identities/{identityId}:
-    $ref: './paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identities~1{identityId}'
+    $ref: "./paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identities~1{identityId}"
   /v1/admin/users/{id}/identity-invites:
-    $ref: './paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identity-invites'
+    $ref: "./paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identity-invites"
   /v1/admin/users/{id}/identity-invites/{providerId}:
-    $ref: './paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identity-invites~1{providerId}'
+    $ref: "./paths/auth/admin/user-identities.yaml#/~1admin~1users~1{id}~1identity-invites~1{providerId}"
   /v1/admin/users/{id}/promote:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1promote'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1promote"
   /v1/admin/guests:
-    $ref: './paths/auth/admin/guests.yaml#/~1admin~1guests'
+    $ref: "./paths/auth/admin/guests.yaml#/~1admin~1guests"
   /v1/admin/guests/options:
-    $ref: './paths/auth/admin/guests.yaml#/~1admin~1guests~1options'
+    $ref: "./paths/auth/admin/guests.yaml#/~1admin~1guests~1options"
   /v1/admin/guests/{id}:
-    $ref: './paths/auth/admin/guests.yaml#/~1admin~1guests~1{id}'
+    $ref: "./paths/auth/admin/guests.yaml#/~1admin~1guests~1{id}"
   /v1/admin/guests/{id}/password-setup-link:
-    $ref: './paths/auth/admin/guests.yaml#/~1admin~1guests~1{id}~1password-setup-link'
+    $ref: "./paths/auth/admin/guests.yaml#/~1admin~1guests~1{id}~1password-setup-link"
   /v1/password-reset:
-    $ref: './paths/auth/password-reset.yaml#/~1password-reset'
+    $ref: "./paths/auth/password-reset.yaml#/~1password-reset"
   /v1/password-reset/status:
-    $ref: './paths/auth/password-reset.yaml#/~1password-reset~1status'
+    $ref: "./paths/auth/password-reset.yaml#/~1password-reset~1status"
   /v1/email-verification/inspect:
-    $ref: './paths/auth/email-verification.yaml#/~1email-verification~1inspect'
+    $ref: "./paths/auth/email-verification.yaml#/~1email-verification~1inspect"
   /v1/email-verification:
-    $ref: './paths/auth/email-verification.yaml#/~1email-verification'
+    $ref: "./paths/auth/email-verification.yaml#/~1email-verification"
   /v1/account/email-verification:
-    $ref: './paths/auth/email-verification.yaml#/~1account~1email-verification'
+    $ref: "./paths/auth/email-verification.yaml#/~1account~1email-verification"
   /v1/admin/users/{id}/email-verification:
-    $ref: './paths/auth/email-verification.yaml#/~1admin~1users~1{id}~1email-verification'
+    $ref: "./paths/auth/email-verification.yaml#/~1admin~1users~1{id}~1email-verification"
   /v1/password-setup/inspect:
-    $ref: './paths/auth/password-setup.yaml#/~1password-setup~1inspect'
+    $ref: "./paths/auth/password-setup.yaml#/~1password-setup~1inspect"
   /v1/password-setup:
-    $ref: './paths/auth/password-setup.yaml#/~1password-setup'
+    $ref: "./paths/auth/password-setup.yaml#/~1password-setup"
   /v1/admin/users/{id}/totp/reset:
-    $ref: './paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1totp~1reset'
+    $ref: "./paths/auth/admin/users.yaml#/~1admin~1users~1{id}~1totp~1reset"
   /v1/admin/clients:
-    $ref: './paths/auth/admin/clients.yaml#/~1admin~1clients'
+    $ref: "./paths/auth/admin/clients.yaml#/~1admin~1clients"
   /v1/admin/clients/{id}:
-    $ref: './paths/auth/admin/clients.yaml#/~1admin~1clients~1{id}'
+    $ref: "./paths/auth/admin/clients.yaml#/~1admin~1clients~1{id}"
   /v1/admin/clients/{id}/regenerate-secret:
-    $ref: './paths/auth/admin/clients.yaml#/~1admin~1clients~1{id}~1regenerate-secret'
+    $ref: "./paths/auth/admin/clients.yaml#/~1admin~1clients~1{id}~1regenerate-secret"
   /v1/admin/groups:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups"
   /v1/admin/groups/{id}:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}"
   /v1/admin/groups/{id}/archive:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1archive'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1archive"
   /v1/admin/groups/{id}/restore:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1restore'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1restore"
   /v1/admin/groups/{id}/members:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1members'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1members"
   /v1/admin/groups/{id}/members/{userId}:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1members~1{userId}'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1members~1{userId}"
   /v1/admin/groups/{id}/scim:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1scim'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1scim"
   /v1/admin/groups/{id}/scim/skipped-members:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1scim~1skipped-members'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1scim~1skipped-members"
   /v1/admin/groups/{id}/roles:
-    $ref: './paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1roles'
+    $ref: "./paths/auth/admin/groups.yaml#/~1admin~1groups~1{id}~1roles"
   /v1/admin/roles:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles"
   /v1/admin/roles/{id}:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}"
   /v1/admin/roles/{id}/duplicate:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1duplicate'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1duplicate"
   /v1/admin/roles/{id}/archive:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1archive'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1archive"
   /v1/admin/roles/{id}/restore:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1restore'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1restore"
   /v1/admin/roles/{id}/permissions:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1permissions'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1permissions"
   /v1/admin/roles/{id}/users:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users"
   /v1/admin/roles/{id}/users/{userId}:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users~1{userId}'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users~1{userId}"
   /v1/admin/organizations:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations"
   /v1/admin/organizations/default:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations~1default'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1default"
   /v1/admin/organizations/{id}:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}"
   /v1/admin/organizations/{id}/archive:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1archive'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1archive"
   /v1/admin/organizations/{id}/restore:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1restore'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1restore"
   /v1/admin/organizations/{id}/members:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members"
   /v1/admin/organizations/{id}/members/{userId}:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}"
   /v1/admin/organizations/{id}/members/{userId}/roles:
-    $ref: './paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}~1roles'
+    $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}~1roles"
   /v1/admin/permissions:
-    $ref: './paths/auth/admin/permissions.yaml#/~1admin~1permissions'
+    $ref: "./paths/auth/admin/permissions.yaml#/~1admin~1permissions"
   /v1/admin/permissions/{id}:
-    $ref: './paths/auth/admin/permissions.yaml#/~1admin~1permissions~1{id}'
+    $ref: "./paths/auth/admin/permissions.yaml#/~1admin~1permissions~1{id}"
   /v1/admin/identity-providers:
-    $ref: './paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers"
   /v1/admin/identity-providers/{id}:
-    $ref: './paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}"
   /v1/admin/identity-providers/{id}/activate:
-    $ref: './paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1activate'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1activate"
   /v1/admin/identity-providers/{id}/deactivate:
-    $ref: './paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1deactivate'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1deactivate"
   /v1/admin/identity-providers/{id}/scim:
-    $ref: './paths/auth/admin/identity-provider-scim.yaml#/~1admin~1identity-providers~1{id}~1scim'
+    $ref: "./paths/auth/admin/identity-provider-scim.yaml#/~1admin~1identity-providers~1{id}~1scim"
   /v1/admin/identity-providers/{id}/scim/tokens:
-    $ref: './paths/auth/admin/identity-provider-scim.yaml#/~1admin~1identity-providers~1{id}~1scim~1tokens'
+    $ref: "./paths/auth/admin/identity-provider-scim.yaml#/~1admin~1identity-providers~1{id}~1scim~1tokens"
   /v1/admin/identity-providers/{id}/scim/tokens/{tokenId}:
-    $ref: './paths/auth/admin/identity-provider-scim.yaml#/~1admin~1identity-providers~1{id}~1scim~1tokens~1{tokenId}'
+    $ref: "./paths/auth/admin/identity-provider-scim.yaml#/~1admin~1identity-providers~1{id}~1scim~1tokens~1{tokenId}"
   /v1/admin/users/{id}/scim:
-    $ref: './paths/auth/admin/identity-provider-scim.yaml#/~1admin~1users~1{id}~1scim'
+    $ref: "./paths/auth/admin/identity-provider-scim.yaml#/~1admin~1users~1{id}~1scim"
   /v1/admin/users/{id}/scim/release:
-    $ref: './paths/auth/admin/identity-provider-scim.yaml#/~1admin~1users~1{id}~1scim~1release'
+    $ref: "./paths/auth/admin/identity-provider-scim.yaml#/~1admin~1users~1{id}~1scim~1release"
   /v1/admin/identity-providers/{id}/domains:
-    $ref: './paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1domains'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1domains"
   /v1/admin/identity-providers/{id}/domains/{domainId}:
-    $ref: './paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1domains~1{domainId}'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1domains~1{domainId}"
   /v1/admin/integrations:
-    $ref: './paths/auth/admin/integrations.yaml#/~1admin~1integrations'
+    $ref: "./paths/auth/admin/integrations.yaml#/~1admin~1integrations"
   /v1/admin/integrations/{id}:
-    $ref: './paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}'
+    $ref: "./paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}"
   /v1/admin/integrations/{id}/regenerate-secret:
-    $ref: './paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1regenerate-secret'
+    $ref: "./paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1regenerate-secret"
   /v1/admin/integrations/{id}/revoke-previous-secret:
-    $ref: './paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1revoke-previous-secret'
+    $ref: "./paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1revoke-previous-secret"
   /v1/admin/integrations/{id}/roles:
-    $ref: './paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1roles'
+    $ref: "./paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1roles"
   /v1/admin/integrations/{id}/audiences:
-    $ref: './paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1audiences'
+    $ref: "./paths/auth/admin/integrations.yaml#/~1admin~1integrations~1{id}~1audiences"
   /v1/admin/branding:
-    $ref: './paths/auth/admin/branding.yaml#/~1v1~1admin~1branding'
+    $ref: "./paths/auth/admin/branding.yaml#/~1v1~1admin~1branding"
   /v1/admin/branding/default:
-    $ref: './paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1default'
+    $ref: "./paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1default"
   /v1/admin/branding/clients/{id}:
-    $ref: './paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1clients~1{id}'
+    $ref: "./paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1clients~1{id}"
   /v1/admin/branding/clients/{id}/grants:
-    $ref: './paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1clients~1{id}~1grants'
+    $ref: "./paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1clients~1{id}~1grants"
   /v1/admin/branding/clients/{id}/grants/{userId}:
-    $ref: './paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1clients~1{id}~1grants~1{userId}'
+    $ref: "./paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1clients~1{id}~1grants~1{userId}"
   /v1/admin/branding/assets:
-    $ref: './paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1assets'
+    $ref: "./paths/auth/admin/branding.yaml#/~1v1~1admin~1branding~1assets"
   /v1/admin/services:
-    $ref: './paths/auth/admin/services.yaml#/~1admin~1services'
+    $ref: "./paths/auth/admin/services.yaml#/~1admin~1services"
   /v1/admin/services/access:
-    $ref: './paths/auth/admin/services.yaml#/~1admin~1services~1access'
+    $ref: "./paths/auth/admin/services.yaml#/~1admin~1services~1access"
   /v1/admin/services/{id}:
-    $ref: './paths/auth/admin/services.yaml#/~1admin~1services~1{id}'
+    $ref: "./paths/auth/admin/services.yaml#/~1admin~1services~1{id}"
   /v1/admin/services/{id}/regenerate-secret:
-    $ref: './paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1regenerate-secret'
+    $ref: "./paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1regenerate-secret"
   /v1/admin/services/{id}/revoke-previous-secret:
-    $ref: './paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1revoke-previous-secret'
+    $ref: "./paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1revoke-previous-secret"
   /v1/admin/services/{id}/access/approve:
-    $ref: './paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1access~1approve'
+    $ref: "./paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1access~1approve"
   /v1/admin/services/{id}/access/revoke:
-    $ref: './paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1access~1revoke'
+    $ref: "./paths/auth/admin/services.yaml#/~1admin~1services~1{id}~1access~1revoke"
   /v1/admin/settings:
-    $ref: './paths/auth/admin/settings.yaml#/~1admin~1settings'
+    $ref: "./paths/auth/admin/settings.yaml#/~1admin~1settings"
   /v1/admin/signing-keys:
-    $ref: './paths/auth/admin/signing-keys.yaml#/~1admin~1signing-keys'
+    $ref: "./paths/auth/admin/signing-keys.yaml#/~1admin~1signing-keys"
   /v1/admin/signing-keys/rotate:
-    $ref: './paths/auth/admin/signing-keys.yaml#/~1admin~1signing-keys~1rotate'
+    $ref: "./paths/auth/admin/signing-keys.yaml#/~1admin~1signing-keys~1rotate"
   # Files
   /v1/files/buckets:
-    $ref: './paths/files/buckets.yaml#/~1files~1buckets'
+    $ref: "./paths/files/buckets.yaml#/~1files~1buckets"
   /v1/files/buckets/{name}:
-    $ref: './paths/files/buckets.yaml#/~1files~1buckets~1{name}'
+    $ref: "./paths/files/buckets.yaml#/~1files~1buckets~1{name}"
   /v1/files/buckets/{name}/my-permissions:
-    $ref: './paths/files/buckets.yaml#/~1files~1buckets~1{name}~1my-permissions'
+    $ref: "./paths/files/buckets.yaml#/~1files~1buckets~1{name}~1my-permissions"
   /v1/files/buckets/{name}/lifecycle:
-    $ref: './paths/files/lifecycle.yaml#/~1files~1buckets~1{name}~1lifecycle'
+    $ref: "./paths/files/lifecycle.yaml#/~1files~1buckets~1{name}~1lifecycle"
   /v1/files/buckets/{name}/owner:
-    $ref: './paths/files/buckets.yaml#/~1files~1buckets~1{name}~1owner'
+    $ref: "./paths/files/buckets.yaml#/~1files~1buckets~1{name}~1owner"
   /v1/files/buckets/{name}/objects:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects"
   /v1/files/buckets/{name}/objects/prefixes:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1prefixes'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1prefixes"
   /v1/files/buckets/{name}/objects/bulk-delete:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1bulk-delete'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1bulk-delete"
   /v1/files/buckets/{name}/objects/purge-non-current-versions:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1purge-non-current-versions'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1purge-non-current-versions"
   /v1/files/buckets/{name}/objects/by-key/{objectKey}:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-key~1{objectKey}'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-key~1{objectKey}"
   /v1/files/buckets/{name}/objects/{objectKey}:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1{objectKey}'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1{objectKey}"
   /v1/files/buckets/{name}/objects/by-id/{id}:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}"
   /v1/files/buckets/{name}/objects/by-id/{id}/presign:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1presign'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1presign"
   /v1/files/buckets/{name}/objects/by-id/{id}/versions:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions"
   /v1/files/buckets/{name}/objects/by-id/{id}/versions/{versionId}:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions~1{versionId}'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions~1{versionId}"
   /v1/files/buckets/{name}/objects/by-id/{id}/versions/{versionId}/download:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions~1{versionId}~1download'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions~1{versionId}~1download"
   /v1/files/buckets/{name}/objects/by-id/{id}/versions/{versionId}/restore:
-    $ref: './paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions~1{versionId}~1restore'
+    $ref: "./paths/files/objects.yaml#/~1files~1buckets~1{name}~1objects~1by-id~1{id}~1versions~1{versionId}~1restore"
   /v1/files/buckets/{name}/multipart:
-    $ref: './paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart'
+    $ref: "./paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart"
   /v1/files/buckets/{name}/multipart/{uploadId}:
-    $ref: './paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart~1{uploadId}'
+    $ref: "./paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart~1{uploadId}"
   /v1/files/buckets/{name}/multipart/{uploadId}/parts/{partNumber}:
-    $ref: './paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart~1{uploadId}~1parts~1{partNumber}'
+    $ref: "./paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart~1{uploadId}~1parts~1{partNumber}"
   /v1/files/buckets/{name}/multipart/{uploadId}/complete:
-    $ref: './paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart~1{uploadId}~1complete'
+    $ref: "./paths/files/multipart.yaml#/~1files~1buckets~1{name}~1multipart~1{uploadId}~1complete"
   /v1/files/buckets/{name}/archives:
-    $ref: './paths/files/archives.yaml#/~1files~1buckets~1{name}~1archives'
+    $ref: "./paths/files/archives.yaml#/~1files~1buckets~1{name}~1archives"
   /v1/files/buckets/{name}/permissions:
-    $ref: './paths/files/permissions.yaml#/~1files~1buckets~1{name}~1permissions'
+    $ref: "./paths/files/permissions.yaml#/~1files~1buckets~1{name}~1permissions"
   /v1/files/buckets/{name}/permissions/{userId}:
-    $ref: './paths/files/permissions.yaml#/~1files~1buckets~1{name}~1permissions~1{userId}'
+    $ref: "./paths/files/permissions.yaml#/~1files~1buckets~1{name}~1permissions~1{userId}"
   /v1/files/buckets/{name}/shares:
-    $ref: './paths/files/shares.yaml#/~1files~1buckets~1{name}~1shares'
+    $ref: "./paths/files/shares.yaml#/~1files~1buckets~1{name}~1shares"
   /v1/files/buckets/{name}/shares/by-id/{id}:
-    $ref: './paths/files/shares.yaml#/~1files~1buckets~1{name}~1shares~1by-id~1{id}'
+    $ref: "./paths/files/shares.yaml#/~1files~1buckets~1{name}~1shares~1by-id~1{id}"
   /v1/files/shared/{token}:
-    $ref: './paths/files/shares.yaml#/~1files~1shared~1{token}'
+    $ref: "./paths/files/shares.yaml#/~1files~1shared~1{token}"
   /v1/files/shared/{token}/{filename}:
-    $ref: './paths/files/shares.yaml#/~1files~1shared~1{token}~1{filename}'
+    $ref: "./paths/files/shares.yaml#/~1files~1shared~1{token}~1{filename}"
   /v1/files/shared/{token}/unlock:
-    $ref: './paths/files/shares.yaml#/~1files~1shared~1{token}~1unlock'
+    $ref: "./paths/files/shares.yaml#/~1files~1shared~1{token}~1unlock"
   /v1/files/signed/objects/{bucket}/by-id/{id}:
-    $ref: './paths/files/signed.yaml#/~1files~1signed~1objects~1{bucket}~1by-id~1{id}'
+    $ref: "./paths/files/signed.yaml#/~1files~1signed~1objects~1{bucket}~1by-id~1{id}"
   /v1/files/signed/archives/{id}:
-    $ref: './paths/files/signed.yaml#/~1files~1signed~1archives~1{id}'
+    $ref: "./paths/files/signed.yaml#/~1files~1signed~1archives~1{id}"
   # Webhooks
   /v1/webhooks/webhooks:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks"
   /v1/webhooks/webhooks/{id}:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}"
   /v1/webhooks/webhooks/{id}/archive:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1archive'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1archive"
   /v1/webhooks/webhooks/{id}/restore:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1restore'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1restore"
   /v1/webhooks/webhooks/{id}/rotate-secret:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1rotate-secret'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1rotate-secret"
   /v1/webhooks/webhooks/{id}/revoke-previous-secret:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1revoke-previous-secret'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1revoke-previous-secret"
   /v1/webhooks/webhooks/{id}/test:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1test'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1test"
   /v1/webhooks/webhooks/{id}/stats:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1stats'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1stats"
   /v1/webhooks/webhooks/{id}/deliveries:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries"
   /v1/webhooks/webhooks/{id}/deliveries/retry:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries~1retry'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries~1retry"
   /v1/webhooks/webhooks/{id}/deliveries/{deliveryId}:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries~1{deliveryId}'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries~1{deliveryId}"
   /v1/webhooks/webhooks/{id}/deliveries/{deliveryId}/retry:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries~1{deliveryId}~1retry'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1deliveries~1{deliveryId}~1retry"
   /v1/webhooks/event-types:
-    $ref: './paths/webhooks/event-types.yaml#/~1webhooks~1v1~1event-types'
+    $ref: "./paths/webhooks/event-types.yaml#/~1webhooks~1v1~1event-types"
   /v1/webhooks/event-types/{eventType}:
-    $ref: './paths/webhooks/event-types.yaml#/~1webhooks~1v1~1event-types~1{eventType}'
+    $ref: "./paths/webhooks/event-types.yaml#/~1webhooks~1v1~1event-types~1{eventType}"
   /v1/webhooks/events:
-    $ref: './paths/webhooks/events.yaml#/~1webhooks~1v1~1events'
+    $ref: "./paths/webhooks/events.yaml#/~1webhooks~1v1~1events"
   /v1/webhooks/events/batch:
-    $ref: './paths/webhooks/events.yaml#/~1webhooks~1v1~1events~1batch'
+    $ref: "./paths/webhooks/events.yaml#/~1webhooks~1v1~1events~1batch"
   # Audit
   /v1/audit/entries:
-    $ref: './paths/audit/entries.yaml#/~1audit~1v1~1entries'
+    $ref: "./paths/audit/entries.yaml#/~1audit~1v1~1entries"
   /v1/audit/entries/batch:
-    $ref: './paths/audit/entries.yaml#/~1audit~1v1~1entries~1batch'
+    $ref: "./paths/audit/entries.yaml#/~1audit~1v1~1entries~1batch"
   /v1/audit/entries/facets:
-    $ref: './paths/audit/entries.yaml#/~1audit~1v1~1entries~1facets'
+    $ref: "./paths/audit/entries.yaml#/~1audit~1v1~1entries~1facets"
   /v1/audit/entries/{id}:
-    $ref: './paths/audit/entries.yaml#/~1audit~1v1~1entries~1{id}'
+    $ref: "./paths/audit/entries.yaml#/~1audit~1v1~1entries~1{id}"
   /v1/audit/entries/entity/{entityType}/{entityId}:
-    $ref: './paths/audit/entries.yaml#/~1audit~1v1~1entries~1entity~1{entityType}~1{entityId}'
+    $ref: "./paths/audit/entries.yaml#/~1audit~1v1~1entries~1entity~1{entityType}~1{entityId}"
 
   # Notifications
   /v1/notifications:
-    $ref: './paths/notifications/send.yaml#/~1notifications'
+    $ref: "./paths/notifications/send.yaml#/~1notifications"
   /v1/notifications/{id}:
-    $ref: './paths/notifications/send.yaml#/~1notifications~1{id}'
+    $ref: "./paths/notifications/send.yaml#/~1notifications~1{id}"
   /v1/admin/notifications:
-    $ref: './paths/notifications/admin-log.yaml#/~1admin~1notifications'
+    $ref: "./paths/notifications/admin-log.yaml#/~1admin~1notifications"
   /v1/admin/notifications/{id}:
-    $ref: './paths/notifications/admin-log.yaml#/~1admin~1notifications~1{id}'
+    $ref: "./paths/notifications/admin-log.yaml#/~1admin~1notifications~1{id}"
   /v1/admin/notifications/{id}/retry:
-    $ref: './paths/notifications/admin-log.yaml#/~1admin~1notifications~1{id}~1retry'
+    $ref: "./paths/notifications/admin-log.yaml#/~1admin~1notifications~1{id}~1retry"
   /v1/admin/notifications/channels:
-    $ref: './paths/notifications/connections.yaml#/~1admin~1notifications~1channels'
+    $ref: "./paths/notifications/connections.yaml#/~1admin~1notifications~1channels"
   /v1/admin/notifications/connections:
-    $ref: './paths/notifications/connections.yaml#/~1admin~1notifications~1connections'
+    $ref: "./paths/notifications/connections.yaml#/~1admin~1notifications~1connections"
   /v1/admin/notifications/connections/{id}:
-    $ref: './paths/notifications/connections.yaml#/~1admin~1notifications~1connections~1{id}'
+    $ref: "./paths/notifications/connections.yaml#/~1admin~1notifications~1connections~1{id}"
   /v1/admin/notifications/connections/{id}/default:
-    $ref: './paths/notifications/connections.yaml#/~1admin~1notifications~1connections~1{id}~1default'
+    $ref: "./paths/notifications/connections.yaml#/~1admin~1notifications~1connections~1{id}~1default"
   /v1/admin/notifications/connections/{id}/test:
-    $ref: './paths/notifications/connections.yaml#/~1admin~1notifications~1connections~1{id}~1test'
+    $ref: "./paths/notifications/connections.yaml#/~1admin~1notifications~1connections~1{id}~1test"
 
 components:
   securitySchemes:
     BearerAuth:
-      $ref: './components/security.yaml#/BearerAuth'
+      $ref: "./components/security.yaml#/BearerAuth"
     ClientCredentials:
-      $ref: './components/security.yaml#/ClientCredentials'
+      $ref: "./components/security.yaml#/ClientCredentials"
 
   parameters:
     LimitParam:
-      $ref: './components/parameters.yaml#/LimitParam'
+      $ref: "./components/parameters.yaml#/LimitParam"
     CursorParam:
-      $ref: './components/parameters.yaml#/CursorParam'
+      $ref: "./components/parameters.yaml#/CursorParam"
     SortParam:
-      $ref: './components/parameters.yaml#/SortParam'
+      $ref: "./components/parameters.yaml#/SortParam"
     SortDirParam:
-      $ref: './components/parameters.yaml#/SortDirParam'
+      $ref: "./components/parameters.yaml#/SortDirParam"
     UserIdParam:
-      $ref: './components/auth/parameters.yaml#/UserIdParam'
+      $ref: "./components/auth/parameters.yaml#/UserIdParam"
     ClientIdParam:
-      $ref: './components/auth/parameters.yaml#/ClientIdParam'
+      $ref: "./components/auth/parameters.yaml#/ClientIdParam"
     RoleIdParam:
-      $ref: './components/auth/parameters.yaml#/RoleIdParam'
+      $ref: "./components/auth/parameters.yaml#/RoleIdParam"
     GroupIdParam:
-      $ref: './components/auth/parameters.yaml#/GroupIdParam'
+      $ref: "./components/auth/parameters.yaml#/GroupIdParam"
     GroupMemberUserIdParam:
-      $ref: './components/auth/parameters.yaml#/GroupMemberUserIdParam'
+      $ref: "./components/auth/parameters.yaml#/GroupMemberUserIdParam"
     GroupsLimitParam:
-      $ref: './components/auth/parameters.yaml#/GroupsLimitParam'
+      $ref: "./components/auth/parameters.yaml#/GroupsLimitParam"
     PermissionIdParam:
-      $ref: './components/auth/parameters.yaml#/PermissionIdParam'
+      $ref: "./components/auth/parameters.yaml#/PermissionIdParam"
     OrganizationIdParam:
-      $ref: './components/auth/parameters.yaml#/OrganizationIdParam'
+      $ref: "./components/auth/parameters.yaml#/OrganizationIdParam"
     ServiceIdParam:
-      $ref: './components/auth/parameters.yaml#/ServiceIdParam'
+      $ref: "./components/auth/parameters.yaml#/ServiceIdParam"
     IdentityProviderIdParam:
-      $ref: './components/auth/parameters.yaml#/IdentityProviderIdParam'
+      $ref: "./components/auth/parameters.yaml#/IdentityProviderIdParam"
     IdentityProviderDomainIdParam:
-      $ref: './components/auth/parameters.yaml#/IdentityProviderDomainIdParam'
+      $ref: "./components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
     IncludeArchivedParam:
-      $ref: './components/parameters.yaml#/IncludeArchivedParam'
+      $ref: "./components/parameters.yaml#/IncludeArchivedParam"
     IncludeRetiredParam:
-      $ref: './components/auth/parameters.yaml#/IncludeRetiredParam'
+      $ref: "./components/auth/parameters.yaml#/IncludeRetiredParam"
     FilterValueParam:
-      $ref: './components/parameters.yaml#/FilterValueParam'
+      $ref: "./components/parameters.yaml#/FilterValueParam"
     FilterOperatorParam:
-      $ref: './components/parameters.yaml#/FilterOperatorParam'
+      $ref: "./components/parameters.yaml#/FilterOperatorParam"
     WebhookIdHeader:
-      $ref: './components/parameters.yaml#/WebhookIdHeader'
+      $ref: "./components/parameters.yaml#/WebhookIdHeader"
     WebhookEventHeader:
-      $ref: './components/parameters.yaml#/WebhookEventHeader'
+      $ref: "./components/parameters.yaml#/WebhookEventHeader"
     WebhookTimestampHeader:
-      $ref: './components/parameters.yaml#/WebhookTimestampHeader'
+      $ref: "./components/parameters.yaml#/WebhookTimestampHeader"
     WebhookSignatureHeader:
-      $ref: './components/parameters.yaml#/WebhookSignatureHeader'
+      $ref: "./components/parameters.yaml#/WebhookSignatureHeader"
     FilesLimitParam:
-      $ref: './components/files/parameters.yaml#/FilesLimitParam'
+      $ref: "./components/files/parameters.yaml#/FilesLimitParam"
     ShareLimitParam:
-      $ref: './components/files/parameters.yaml#/ShareLimitParam'
+      $ref: "./components/files/parameters.yaml#/ShareLimitParam"
     FilesSortParam:
-      $ref: './components/files/parameters.yaml#/FilesSortParam'
+      $ref: "./components/files/parameters.yaml#/FilesSortParam"
     BucketNameParam:
-      $ref: './components/files/parameters.yaml#/BucketNameParam'
+      $ref: "./components/files/parameters.yaml#/BucketNameParam"
     ObjectKeyParam:
-      $ref: './components/files/parameters.yaml#/ObjectKeyParam'
+      $ref: "./components/files/parameters.yaml#/ObjectKeyParam"
     ObjectIdParam:
-      $ref: './components/files/parameters.yaml#/ObjectIdParam'
+      $ref: "./components/files/parameters.yaml#/ObjectIdParam"
     VersionIdParam:
-      $ref: './components/files/parameters.yaml#/VersionIdParam'
+      $ref: "./components/files/parameters.yaml#/VersionIdParam"
     UploadIdParam:
-      $ref: './components/files/parameters.yaml#/UploadIdParam'
+      $ref: "./components/files/parameters.yaml#/UploadIdParam"
     PartNumberParam:
-      $ref: './components/files/parameters.yaml#/PartNumberParam'
+      $ref: "./components/files/parameters.yaml#/PartNumberParam"
     RangeHeaderParam:
-      $ref: './components/files/parameters.yaml#/RangeHeaderParam'
+      $ref: "./components/files/parameters.yaml#/RangeHeaderParam"
     IfRangeHeaderParam:
-      $ref: './components/files/parameters.yaml#/IfRangeHeaderParam'
+      $ref: "./components/files/parameters.yaml#/IfRangeHeaderParam"
     FilesUserIdParam:
-      $ref: './components/files/parameters.yaml#/FilesUserIdParam'
+      $ref: "./components/files/parameters.yaml#/FilesUserIdParam"
     IdempotencyKeyHeader:
-      $ref: './components/files/parameters.yaml#/IdempotencyKeyHeader'
+      $ref: "./components/files/parameters.yaml#/IdempotencyKeyHeader"
     FilesFilterOperatorParam:
-      $ref: './components/files/parameters.yaml#/FilesFilterOperatorParam'
+      $ref: "./components/files/parameters.yaml#/FilesFilterOperatorParam"
     ShareIdParam:
-      $ref: './components/files/parameters.yaml#/ShareIdParam'
+      $ref: "./components/files/parameters.yaml#/ShareIdParam"
     SignedOpParam:
-      $ref: './components/files/parameters.yaml#/SignedOpParam'
+      $ref: "./components/files/parameters.yaml#/SignedOpParam"
     SignedExpiresParam:
-      $ref: './components/files/parameters.yaml#/SignedExpiresParam'
+      $ref: "./components/files/parameters.yaml#/SignedExpiresParam"
     SignedNonceParam:
-      $ref: './components/files/parameters.yaml#/SignedNonceParam'
+      $ref: "./components/files/parameters.yaml#/SignedNonceParam"
     SignedKeyVersionParam:
-      $ref: './components/files/parameters.yaml#/SignedKeyVersionParam'
+      $ref: "./components/files/parameters.yaml#/SignedKeyVersionParam"
     SignedSigParam:
-      $ref: './components/files/parameters.yaml#/SignedSigParam'
+      $ref: "./components/files/parameters.yaml#/SignedSigParam"
     SignedShareParam:
-      $ref: './components/files/parameters.yaml#/SignedShareParam'
+      $ref: "./components/files/parameters.yaml#/SignedShareParam"
     SignedByParam:
-      $ref: './components/files/parameters.yaml#/SignedByParam'
+      $ref: "./components/files/parameters.yaml#/SignedByParam"
     WebhooksLimitParam:
-      $ref: './components/webhooks/parameters.yaml#/WebhooksLimitParam'
+      $ref: "./components/webhooks/parameters.yaml#/WebhooksLimitParam"
     WebhooksFilterOperatorParam:
-      $ref: './components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam'
+      $ref: "./components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam"
     WebhooksIdParam:
-      $ref: './components/webhooks/parameters.yaml#/WebhooksIdParam'
+      $ref: "./components/webhooks/parameters.yaml#/WebhooksIdParam"
     EventTypeParam:
-      $ref: './components/webhooks/parameters.yaml#/EventTypeParam'
+      $ref: "./components/webhooks/parameters.yaml#/EventTypeParam"
     OrganizationIdHeader:
-      $ref: './components/webhooks/parameters.yaml#/OrganizationIdHeader'
+      $ref: "./components/webhooks/parameters.yaml#/OrganizationIdHeader"
     DeliveryIdParam:
-      $ref: './components/webhooks/parameters.yaml#/DeliveryIdParam'
+      $ref: "./components/webhooks/parameters.yaml#/DeliveryIdParam"
     AuditSortParam:
-      $ref: './components/audit/parameters.yaml#/AuditSortParam'
+      $ref: "./components/audit/parameters.yaml#/AuditSortParam"
     AuditFilterValueParam:
-      $ref: './components/audit/parameters.yaml#/AuditFilterValueParam'
+      $ref: "./components/audit/parameters.yaml#/AuditFilterValueParam"
     AuditFilterOperatorParam:
-      $ref: './components/audit/parameters.yaml#/AuditFilterOperatorParam'
+      $ref: "./components/audit/parameters.yaml#/AuditFilterOperatorParam"
     AuditIdParam:
-      $ref: './components/audit/parameters.yaml#/AuditIdParam'
+      $ref: "./components/audit/parameters.yaml#/AuditIdParam"
     EntityTypeParam:
-      $ref: './components/audit/parameters.yaml#/EntityTypeParam'
+      $ref: "./components/audit/parameters.yaml#/EntityTypeParam"
     EntityIdParam:
-      $ref: './components/audit/parameters.yaml#/EntityIdParam'
+      $ref: "./components/audit/parameters.yaml#/EntityIdParam"
     EntityHistoryLimitParam:
-      $ref: './components/audit/parameters.yaml#/EntityHistoryLimitParam'
+      $ref: "./components/audit/parameters.yaml#/EntityHistoryLimitParam"
     OrganizationFilterParam:
-      $ref: './components/audit/parameters.yaml#/OrganizationFilterParam'
+      $ref: "./components/audit/parameters.yaml#/OrganizationFilterParam"
     SearchParam:
-      $ref: './components/audit/parameters.yaml#/SearchParam'
+      $ref: "./components/audit/parameters.yaml#/SearchParam"
     NotificationConnectionIdParam:
-      $ref: './components/notifications/parameters.yaml#/NotificationConnectionIdParam'
+      $ref: "./components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     NotificationChannelFilterParam:
-      $ref: './components/notifications/parameters.yaml#/NotificationChannelFilterParam'
+      $ref: "./components/notifications/parameters.yaml#/NotificationChannelFilterParam"
     NotificationIdParam:
-      $ref: './components/notifications/parameters.yaml#/NotificationIdParam'
-
+      $ref: "./components/notifications/parameters.yaml#/NotificationIdParam"
 
   responses:
     UnauthorizedResponse:
-      $ref: './components/responses.yaml#/UnauthorizedResponse'
+      $ref: "./components/responses.yaml#/UnauthorizedResponse"
     ForbiddenResponse:
-      $ref: './components/responses.yaml#/ForbiddenResponse'
+      $ref: "./components/responses.yaml#/ForbiddenResponse"
     NotFoundResponse:
-      $ref: './components/responses.yaml#/NotFoundResponse'
+      $ref: "./components/responses.yaml#/NotFoundResponse"
     ServerErrorResponse:
-      $ref: './components/responses.yaml#/ServerErrorResponse'
+      $ref: "./components/responses.yaml#/ServerErrorResponse"
     RateLimitResponse:
-      $ref: './components/responses.yaml#/RateLimitResponse'
+      $ref: "./components/responses.yaml#/RateLimitResponse"
     ServiceUnavailableResponse:
-      $ref: './components/responses.yaml#/ServiceUnavailableResponse'
+      $ref: "./components/responses.yaml#/ServiceUnavailableResponse"
     NoContentResponse:
-      $ref: './components/responses.yaml#/NoContentResponse'
+      $ref: "./components/responses.yaml#/NoContentResponse"
     BadRequestResponse:
-      $ref: './components/responses.yaml#/BadRequestResponse'
+      $ref: "./components/responses.yaml#/BadRequestResponse"
     OAuth2ErrorResponse:
-      $ref: './components/auth/responses.yaml#/OAuth2ErrorResponse'
+      $ref: "./components/auth/responses.yaml#/OAuth2ErrorResponse"
     ConflictResponse:
-      $ref: './components/responses.yaml#/ConflictResponse'
+      $ref: "./components/responses.yaml#/ConflictResponse"
     NotArchivedResponse:
-      $ref: './components/responses.yaml#/NotArchivedResponse'
+      $ref: "./components/responses.yaml#/NotArchivedResponse"
     ArchivedResponse:
-      $ref: './components/auth/responses.yaml#/ArchivedResponse'
+      $ref: "./components/auth/responses.yaml#/ArchivedResponse"
     GroupConflictResponse:
-      $ref: './components/auth/responses.yaml#/GroupConflictResponse'
+      $ref: "./components/auth/responses.yaml#/GroupConflictResponse"
     UnprocessableEntityResponse:
-      $ref: './components/auth/responses.yaml#/UnprocessableEntityResponse'
+      $ref: "./components/auth/responses.yaml#/UnprocessableEntityResponse"
     FilesUnauthorizedResponse:
-      $ref: './components/files/responses.yaml#/FilesUnauthorizedResponse'
+      $ref: "./components/files/responses.yaml#/FilesUnauthorizedResponse"
     FilesConflictResponse:
-      $ref: './components/files/responses.yaml#/FilesConflictResponse'
+      $ref: "./components/files/responses.yaml#/FilesConflictResponse"
     FilesRateLimitResponse:
-      $ref: './components/files/responses.yaml#/FilesRateLimitResponse'
+      $ref: "./components/files/responses.yaml#/FilesRateLimitResponse"
     PayloadTooLargeResponse:
-      $ref: './components/files/responses.yaml#/PayloadTooLargeResponse'
+      $ref: "./components/files/responses.yaml#/PayloadTooLargeResponse"
     InsufficientStorageResponse:
-      $ref: './components/files/responses.yaml#/InsufficientStorageResponse'
+      $ref: "./components/files/responses.yaml#/InsufficientStorageResponse"
     PartialContentResponse:
-      $ref: './components/files/responses.yaml#/PartialContentResponse'
+      $ref: "./components/files/responses.yaml#/PartialContentResponse"
     RangeNotSatisfiableResponse:
-      $ref: './components/files/responses.yaml#/RangeNotSatisfiableResponse'
+      $ref: "./components/files/responses.yaml#/RangeNotSatisfiableResponse"
     SignatureRejectedResponse:
-      $ref: './components/files/responses.yaml#/SignatureRejectedResponse'
+      $ref: "./components/files/responses.yaml#/SignatureRejectedResponse"
     WebhooksUnauthorizedResponse:
-      $ref: './components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
+      $ref: "./components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
     WebhooksConflictResponse:
-      $ref: './components/webhooks/responses.yaml#/WebhooksConflictResponse'
+      $ref: "./components/webhooks/responses.yaml#/WebhooksConflictResponse"
     AuditUnauthorizedResponse:
-      $ref: './components/audit/responses.yaml#/AuditUnauthorizedResponse'
+      $ref: "./components/audit/responses.yaml#/AuditUnauthorizedResponse"
     AuditForbiddenResponse:
-      $ref: './components/audit/responses.yaml#/AuditForbiddenResponse'
+      $ref: "./components/audit/responses.yaml#/AuditForbiddenResponse"
     AuditConflictResponse:
-      $ref: './components/audit/responses.yaml#/AuditConflictResponse'
+      $ref: "./components/audit/responses.yaml#/AuditConflictResponse"
     AuditWriteUnprocessableResponse:
-      $ref: './components/audit/responses.yaml#/AuditWriteUnprocessableResponse'
+      $ref: "./components/audit/responses.yaml#/AuditWriteUnprocessableResponse"
     AuditBadRequestResponse:
-      $ref: './components/audit/responses.yaml#/AuditBadRequestResponse'
+      $ref: "./components/audit/responses.yaml#/AuditBadRequestResponse"
     NotificationsInvalidConfigResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsInvalidConfigResponse'
+      $ref: "./components/notifications/responses.yaml#/NotificationsInvalidConfigResponse"
     NotificationsNothingToRetryResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsNothingToRetryResponse'
+      $ref: "./components/notifications/responses.yaml#/NotificationsNothingToRetryResponse"
     NotificationsConflictResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsConflictResponse'
+      $ref: "./components/notifications/responses.yaml#/NotificationsConflictResponse"
     NotificationsSendBadRequestResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsSendBadRequestResponse'
+      $ref: "./components/notifications/responses.yaml#/NotificationsSendBadRequestResponse"
     NotificationsSendForbiddenResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsSendForbiddenResponse'
+      $ref: "./components/notifications/responses.yaml#/NotificationsSendForbiddenResponse"
     NotificationsSendConflictResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsSendConflictResponse'
+      $ref: "./components/notifications/responses.yaml#/NotificationsSendConflictResponse"
     NotificationsPayloadTooLargeResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsPayloadTooLargeResponse'
+      $ref: "./components/notifications/responses.yaml#/NotificationsPayloadTooLargeResponse"
     NotificationsIdempotencyKeyConflictResponse:
-      $ref: './components/notifications/responses.yaml#/NotificationsIdempotencyKeyConflictResponse'
-
+      $ref: "./components/notifications/responses.yaml#/NotificationsIdempotencyKeyConflictResponse"
 
   schemas:
     UserRef:
-      $ref: './components/schemas.yaml#/UserRef'
+      $ref: "./components/schemas.yaml#/UserRef"
     OrgRef:
-      $ref: './components/schemas.yaml#/OrgRef'
+      $ref: "./components/schemas.yaml#/OrgRef"
     ServiceRef:
-      $ref: './components/schemas.yaml#/ServiceRef'
+      $ref: "./components/schemas.yaml#/ServiceRef"
     RoleRef:
-      $ref: './components/schemas.yaml#/RoleRef'
+      $ref: "./components/schemas.yaml#/RoleRef"
     HealthStatus:
-      $ref: './components/auth/schemas.yaml#/HealthStatus'
+      $ref: "./components/auth/schemas.yaml#/HealthStatus"
     OAuthAuthorizationServerMetadata:
-      $ref: './components/auth/schemas.yaml#/OAuthAuthorizationServerMetadata'
+      $ref: "./components/auth/schemas.yaml#/OAuthAuthorizationServerMetadata"
     OpenIDConfiguration:
-      $ref: './components/auth/schemas.yaml#/OpenIDConfiguration'
+      $ref: "./components/auth/schemas.yaml#/OpenIDConfiguration"
     JWKS:
-      $ref: './components/auth/schemas.yaml#/JWKS'
+      $ref: "./components/auth/schemas.yaml#/JWKS"
     AuthorizeSubmitRequest:
-      $ref: './components/auth/schemas.yaml#/AuthorizeSubmitRequest'
+      $ref: "./components/auth/schemas.yaml#/AuthorizeSubmitRequest"
     ConsentSubmitRequest:
-      $ref: './components/auth/schemas.yaml#/ConsentSubmitRequest'
+      $ref: "./components/auth/schemas.yaml#/ConsentSubmitRequest"
     OrgSelectResponse:
-      $ref: './components/auth/schemas.yaml#/OrgSelectResponse'
+      $ref: "./components/auth/schemas.yaml#/OrgSelectResponse"
     OrgSelectSubmitRequest:
-      $ref: './components/auth/schemas.yaml#/OrgSelectSubmitRequest'
+      $ref: "./components/auth/schemas.yaml#/OrgSelectSubmitRequest"
     AuthorizationCodeTokenRequest:
-      $ref: './components/auth/schemas.yaml#/AuthorizationCodeTokenRequest'
+      $ref: "./components/auth/schemas.yaml#/AuthorizationCodeTokenRequest"
     ClientCredentialsTokenRequest:
-      $ref: './components/auth/schemas.yaml#/ClientCredentialsTokenRequest'
+      $ref: "./components/auth/schemas.yaml#/ClientCredentialsTokenRequest"
     RefreshTokenRequest:
-      $ref: './components/auth/schemas.yaml#/RefreshTokenRequest'
+      $ref: "./components/auth/schemas.yaml#/RefreshTokenRequest"
     TokenResponse:
-      $ref: './components/auth/schemas.yaml#/TokenResponse'
+      $ref: "./components/auth/schemas.yaml#/TokenResponse"
     IntrospectRequest:
-      $ref: './components/auth/schemas.yaml#/IntrospectRequest'
+      $ref: "./components/auth/schemas.yaml#/IntrospectRequest"
     IntrospectResponse:
-      $ref: './components/auth/schemas.yaml#/IntrospectResponse'
+      $ref: "./components/auth/schemas.yaml#/IntrospectResponse"
     RevokeRequest:
-      $ref: './components/auth/schemas.yaml#/RevokeRequest'
+      $ref: "./components/auth/schemas.yaml#/RevokeRequest"
     UserInfoResponse:
-      $ref: './components/auth/schemas.yaml#/UserInfoResponse'
+      $ref: "./components/auth/schemas.yaml#/UserInfoResponse"
     EndSessionRequest:
-      $ref: './components/auth/schemas.yaml#/EndSessionRequest'
+      $ref: "./components/auth/schemas.yaml#/EndSessionRequest"
     CheckPermissionRequest:
-      $ref: './components/auth/schemas.yaml#/CheckPermissionRequest'
+      $ref: "./components/auth/schemas.yaml#/CheckPermissionRequest"
     CheckPermissionResponse:
-      $ref: './components/auth/schemas.yaml#/CheckPermissionResponse'
+      $ref: "./components/auth/schemas.yaml#/CheckPermissionResponse"
     CheckPermissionsBatchRequest:
-      $ref: './components/auth/schemas.yaml#/CheckPermissionsBatchRequest'
+      $ref: "./components/auth/schemas.yaml#/CheckPermissionsBatchRequest"
     CheckPermissionsBatchResponse:
-      $ref: './components/auth/schemas.yaml#/CheckPermissionsBatchResponse'
+      $ref: "./components/auth/schemas.yaml#/CheckPermissionsBatchResponse"
     TotpVerifyRequest:
-      $ref: './components/auth/schemas.yaml#/TotpVerifyRequest'
+      $ref: "./components/auth/schemas.yaml#/TotpVerifyRequest"
     TotpRecoveryRequest:
-      $ref: './components/auth/schemas.yaml#/TotpRecoveryRequest'
+      $ref: "./components/auth/schemas.yaml#/TotpRecoveryRequest"
     TotpSetupInitiateRequest:
-      $ref: './components/auth/schemas.yaml#/TotpSetupInitiateRequest'
+      $ref: "./components/auth/schemas.yaml#/TotpSetupInitiateRequest"
     TotpSetupResponse:
-      $ref: './components/auth/schemas.yaml#/TotpSetupResponse'
+      $ref: "./components/auth/schemas.yaml#/TotpSetupResponse"
     TotpSetupVerifyRequest:
-      $ref: './components/auth/schemas.yaml#/TotpSetupVerifyRequest'
+      $ref: "./components/auth/schemas.yaml#/TotpSetupVerifyRequest"
     TotpSetupVerifyResponse:
-      $ref: './components/auth/schemas.yaml#/TotpSetupVerifyResponse'
+      $ref: "./components/auth/schemas.yaml#/TotpSetupVerifyResponse"
     TotpStatus:
-      $ref: './components/auth/schemas.yaml#/TotpStatus'
+      $ref: "./components/auth/schemas.yaml#/TotpStatus"
     AccountTotpStatusResponse:
-      $ref: './components/auth/schemas.yaml#/AccountTotpStatusResponse'
+      $ref: "./components/auth/schemas.yaml#/AccountTotpStatusResponse"
     AdminUserTotpStatusResponse:
-      $ref: './components/auth/schemas.yaml#/AdminUserTotpStatusResponse'
+      $ref: "./components/auth/schemas.yaml#/AdminUserTotpStatusResponse"
     DisableTotpRequest:
-      $ref: './components/auth/schemas.yaml#/DisableTotpRequest'
+      $ref: "./components/auth/schemas.yaml#/DisableTotpRequest"
     VerifySetupRequest:
-      $ref: './components/auth/schemas.yaml#/VerifySetupRequest'
+      $ref: "./components/auth/schemas.yaml#/VerifySetupRequest"
     RegenerateRecoveryCodesRequest:
-      $ref: './components/auth/schemas.yaml#/RegenerateRecoveryCodesRequest'
+      $ref: "./components/auth/schemas.yaml#/RegenerateRecoveryCodesRequest"
     RecoveryCodesResponse:
-      $ref: './components/auth/schemas.yaml#/RecoveryCodesResponse'
+      $ref: "./components/auth/schemas.yaml#/RecoveryCodesResponse"
     UserProfile:
-      $ref: './components/auth/schemas.yaml#/UserProfile'
+      $ref: "./components/auth/schemas.yaml#/UserProfile"
     SessionsResponse:
-      $ref: './components/auth/schemas.yaml#/SessionsResponse'
+      $ref: "./components/auth/schemas.yaml#/SessionsResponse"
     UserSessionsResponse:
-      $ref: './components/auth/schemas.yaml#/UserSessionsResponse'
+      $ref: "./components/auth/schemas.yaml#/UserSessionsResponse"
     ChangePasswordRequest:
-      $ref: './components/auth/schemas.yaml#/ChangePasswordRequest'
+      $ref: "./components/auth/schemas.yaml#/ChangePasswordRequest"
     User:
-      $ref: './components/auth/schemas.yaml#/User'
+      $ref: "./components/auth/schemas.yaml#/User"
     AdminUser:
-      $ref: './components/auth/schemas.yaml#/AdminUser'
+      $ref: "./components/auth/schemas.yaml#/AdminUser"
     CreateUserRequest:
-      $ref: './components/auth/schemas.yaml#/CreateUserRequest'
+      $ref: "./components/auth/schemas.yaml#/CreateUserRequest"
     UpdateUserRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateUserRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateUserRequest"
     PaginatedUsersResponse:
-      $ref: './components/auth/schemas.yaml#/PaginatedUsersResponse'
+      $ref: "./components/auth/schemas.yaml#/PaginatedUsersResponse"
     RoleAssignment:
-      $ref: './components/auth/schemas.yaml#/RoleAssignment'
+      $ref: "./components/auth/schemas.yaml#/RoleAssignment"
     UserRolesResponse:
-      $ref: './components/auth/schemas.yaml#/UserRolesResponse'
+      $ref: "./components/auth/schemas.yaml#/UserRolesResponse"
     UserPermissionsResponse:
-      $ref: './components/auth/schemas.yaml#/UserPermissionsResponse'
+      $ref: "./components/auth/schemas.yaml#/UserPermissionsResponse"
     SetUserRolesRequest:
-      $ref: './components/auth/schemas.yaml#/SetUserRolesRequest'
+      $ref: "./components/auth/schemas.yaml#/SetUserRolesRequest"
     RevokeSessionRequest:
-      $ref: './components/auth/schemas.yaml#/RevokeSessionRequest'
+      $ref: "./components/auth/schemas.yaml#/RevokeSessionRequest"
     Client:
-      $ref: './components/auth/schemas.yaml#/Client'
+      $ref: "./components/auth/schemas.yaml#/Client"
     ClientUser:
-      $ref: './components/auth/schemas.yaml#/ClientUser'
+      $ref: "./components/auth/schemas.yaml#/ClientUser"
     ClientService:
-      $ref: './components/auth/schemas.yaml#/ClientService'
+      $ref: "./components/auth/schemas.yaml#/ClientService"
     ClientWithSecret:
-      $ref: './components/auth/schemas.yaml#/ClientWithSecret'
+      $ref: "./components/auth/schemas.yaml#/ClientWithSecret"
     CreateClientRequest:
-      $ref: './components/auth/schemas.yaml#/CreateClientRequest'
+      $ref: "./components/auth/schemas.yaml#/CreateClientRequest"
     UpdateClientRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateClientRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateClientRequest"
     PaginatedClientsResponse:
-      $ref: './components/auth/schemas.yaml#/PaginatedClientsResponse'
+      $ref: "./components/auth/schemas.yaml#/PaginatedClientsResponse"
     Role:
-      $ref: './components/auth/schemas.yaml#/Role'
+      $ref: "./components/auth/schemas.yaml#/Role"
     RoleWithPermissions:
-      $ref: './components/auth/schemas.yaml#/RoleWithPermissions'
+      $ref: "./components/auth/schemas.yaml#/RoleWithPermissions"
     RoleUsersResponse:
-      $ref: './components/auth/schemas.yaml#/RoleUsersResponse'
+      $ref: "./components/auth/schemas.yaml#/RoleUsersResponse"
     UserRoleAssignment:
-      $ref: './components/auth/schemas.yaml#/UserRoleAssignment'
+      $ref: "./components/auth/schemas.yaml#/UserRoleAssignment"
     UserGroupRoleAssignment:
-      $ref: './components/auth/schemas.yaml#/UserGroupRoleAssignment'
+      $ref: "./components/auth/schemas.yaml#/UserGroupRoleAssignment"
     Group:
-      $ref: './components/auth/schemas.yaml#/Group'
+      $ref: "./components/auth/schemas.yaml#/Group"
     ListGroupsResponse:
-      $ref: './components/auth/schemas.yaml#/ListGroupsResponse'
+      $ref: "./components/auth/schemas.yaml#/ListGroupsResponse"
     UserGroupsResponse:
-      $ref: './components/auth/schemas.yaml#/UserGroupsResponse'
+      $ref: "./components/auth/schemas.yaml#/UserGroupsResponse"
     CreateGroupRequest:
-      $ref: './components/auth/schemas.yaml#/CreateGroupRequest'
+      $ref: "./components/auth/schemas.yaml#/CreateGroupRequest"
     UpdateGroupRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateGroupRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateGroupRequest"
     GroupMember:
-      $ref: './components/auth/schemas.yaml#/GroupMember'
+      $ref: "./components/auth/schemas.yaml#/GroupMember"
     ListGroupMembersResponse:
-      $ref: './components/auth/schemas.yaml#/ListGroupMembersResponse'
+      $ref: "./components/auth/schemas.yaml#/ListGroupMembersResponse"
     AddGroupMembersRequest:
-      $ref: './components/auth/schemas.yaml#/AddGroupMembersRequest'
+      $ref: "./components/auth/schemas.yaml#/AddGroupMembersRequest"
     AddGroupMembersResponse:
-      $ref: './components/auth/schemas.yaml#/AddGroupMembersResponse'
+      $ref: "./components/auth/schemas.yaml#/AddGroupMembersResponse"
     GroupRole:
-      $ref: './components/auth/schemas.yaml#/GroupRole'
+      $ref: "./components/auth/schemas.yaml#/GroupRole"
     ListGroupRolesResponse:
-      $ref: './components/auth/schemas.yaml#/ListGroupRolesResponse'
+      $ref: "./components/auth/schemas.yaml#/ListGroupRolesResponse"
     SetGroupRolesRequest:
-      $ref: './components/auth/schemas.yaml#/SetGroupRolesRequest'
+      $ref: "./components/auth/schemas.yaml#/SetGroupRolesRequest"
     SetGroupRolesResponse:
-      $ref: './components/auth/schemas.yaml#/SetGroupRolesResponse'
+      $ref: "./components/auth/schemas.yaml#/SetGroupRolesResponse"
     GroupEventData:
-      $ref: './components/auth/schemas.yaml#/GroupEventData'
+      $ref: "./components/auth/schemas.yaml#/GroupEventData"
     GroupMembersEventData:
-      $ref: './components/auth/schemas.yaml#/GroupMembersEventData'
+      $ref: "./components/auth/schemas.yaml#/GroupMembersEventData"
     GroupRolesEventData:
-      $ref: './components/auth/schemas.yaml#/GroupRolesEventData'
+      $ref: "./components/auth/schemas.yaml#/GroupRolesEventData"
     CreateRoleRequest:
-      $ref: './components/auth/schemas.yaml#/CreateRoleRequest'
+      $ref: "./components/auth/schemas.yaml#/CreateRoleRequest"
     UpdateRoleRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateRoleRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateRoleRequest"
     DuplicateRoleRequest:
-      $ref: './components/auth/schemas.yaml#/DuplicateRoleRequest'
+      $ref: "./components/auth/schemas.yaml#/DuplicateRoleRequest"
     SetPermissionsRequest:
-      $ref: './components/auth/schemas.yaml#/SetPermissionsRequest'
+      $ref: "./components/auth/schemas.yaml#/SetPermissionsRequest"
     PaginatedRolesResponse:
-      $ref: './components/auth/schemas.yaml#/PaginatedRolesResponse'
+      $ref: "./components/auth/schemas.yaml#/PaginatedRolesResponse"
     Organization:
-      $ref: './components/auth/schemas.yaml#/Organization'
+      $ref: "./components/auth/schemas.yaml#/Organization"
     OrganizationMember:
-      $ref: './components/auth/schemas.yaml#/OrganizationMember'
+      $ref: "./components/auth/schemas.yaml#/OrganizationMember"
     CreateOrganizationRequest:
-      $ref: './components/auth/schemas.yaml#/CreateOrganizationRequest'
+      $ref: "./components/auth/schemas.yaml#/CreateOrganizationRequest"
     UpdateOrganizationRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateOrganizationRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateOrganizationRequest"
     AddOrganizationMemberRequest:
-      $ref: './components/auth/schemas.yaml#/AddOrganizationMemberRequest'
+      $ref: "./components/auth/schemas.yaml#/AddOrganizationMemberRequest"
     UpdateMemberRoleRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateMemberRoleRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateMemberRoleRequest"
     SetMemberRolesRequest:
-      $ref: './components/auth/schemas.yaml#/SetMemberRolesRequest'
+      $ref: "./components/auth/schemas.yaml#/SetMemberRolesRequest"
     PaginatedOrganizationsResponse:
-      $ref: './components/auth/schemas.yaml#/PaginatedOrganizationsResponse'
+      $ref: "./components/auth/schemas.yaml#/PaginatedOrganizationsResponse"
     OrganizationMembersResponse:
-      $ref: './components/auth/schemas.yaml#/OrganizationMembersResponse'
+      $ref: "./components/auth/schemas.yaml#/OrganizationMembersResponse"
     OrganizationMemberRolesResponse:
-      $ref: './components/auth/schemas.yaml#/OrganizationMemberRolesResponse'
+      $ref: "./components/auth/schemas.yaml#/OrganizationMemberRolesResponse"
     Permission:
-      $ref: './components/auth/schemas.yaml#/Permission'
+      $ref: "./components/auth/schemas.yaml#/Permission"
     PaginatedPermissionsResponse:
-      $ref: './components/auth/schemas.yaml#/PaginatedPermissionsResponse'
+      $ref: "./components/auth/schemas.yaml#/PaginatedPermissionsResponse"
     SystemSettings:
-      $ref: './components/auth/schemas.yaml#/SystemSettings'
+      $ref: "./components/auth/schemas.yaml#/SystemSettings"
     UpdateSettingsRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateSettingsRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateSettingsRequest"
     SetupStatusResponse:
-      $ref: './components/auth/schemas.yaml#/SetupStatusResponse'
+      $ref: "./components/auth/schemas.yaml#/SetupStatusResponse"
     CompleteSetupRequest:
-      $ref: './components/auth/schemas.yaml#/CompleteSetupRequest'
+      $ref: "./components/auth/schemas.yaml#/CompleteSetupRequest"
     CompleteSetupResponse:
-      $ref: './components/auth/schemas.yaml#/CompleteSetupResponse'
+      $ref: "./components/auth/schemas.yaml#/CompleteSetupResponse"
     Service:
-      $ref: './components/auth/schemas.yaml#/Service'
+      $ref: "./components/auth/schemas.yaml#/Service"
     AccountService:
-      $ref: './components/auth/schemas.yaml#/AccountService'
+      $ref: "./components/auth/schemas.yaml#/AccountService"
     ServiceCredentials:
-      $ref: './components/auth/schemas.yaml#/ServiceCredentials'
+      $ref: "./components/auth/schemas.yaml#/ServiceCredentials"
     ServiceWithCredentials:
-      $ref: './components/auth/schemas.yaml#/ServiceWithCredentials'
+      $ref: "./components/auth/schemas.yaml#/ServiceWithCredentials"
     ServiceAccess:
-      $ref: './components/auth/schemas.yaml#/ServiceAccess'
+      $ref: "./components/auth/schemas.yaml#/ServiceAccess"
     ServiceAccessListItem:
-      $ref: './components/auth/schemas.yaml#/ServiceAccessListItem'
+      $ref: "./components/auth/schemas.yaml#/ServiceAccessListItem"
     ServiceSettings:
-      $ref: './components/auth/schemas.yaml#/ServiceSettings'
+      $ref: "./components/auth/schemas.yaml#/ServiceSettings"
     AdminService:
-      $ref: './components/auth/schemas.yaml#/AdminService'
+      $ref: "./components/auth/schemas.yaml#/AdminService"
     ServiceDetail:
-      $ref: './components/auth/schemas.yaml#/ServiceDetail'
+      $ref: "./components/auth/schemas.yaml#/ServiceDetail"
     CreateServiceRequest:
-      $ref: './components/auth/schemas.yaml#/CreateServiceRequest'
+      $ref: "./components/auth/schemas.yaml#/CreateServiceRequest"
     UpdateServiceRequest:
-      $ref: './components/auth/schemas.yaml#/UpdateServiceRequest'
+      $ref: "./components/auth/schemas.yaml#/UpdateServiceRequest"
     RegenerateServiceSecretResponse:
-      $ref: './components/auth/schemas.yaml#/RegenerateServiceSecretResponse'
+      $ref: "./components/auth/schemas.yaml#/RegenerateServiceSecretResponse"
     AccessDecisionRequest:
-      $ref: './components/auth/schemas.yaml#/AccessDecisionRequest'
+      $ref: "./components/auth/schemas.yaml#/AccessDecisionRequest"
     AccessDecisionItem:
-      $ref: './components/auth/schemas.yaml#/AccessDecisionItem'
+      $ref: "./components/auth/schemas.yaml#/AccessDecisionItem"
     ApproveAccessResponse:
-      $ref: './components/auth/schemas.yaml#/ApproveAccessResponse'
+      $ref: "./components/auth/schemas.yaml#/ApproveAccessResponse"
     RevokeAccessResponse:
-      $ref: './components/auth/schemas.yaml#/RevokeAccessResponse'
+      $ref: "./components/auth/schemas.yaml#/RevokeAccessResponse"
     PaginatedServicesResponse:
-      $ref: './components/auth/schemas.yaml#/PaginatedServicesResponse'
+      $ref: "./components/auth/schemas.yaml#/PaginatedServicesResponse"
     PaginatedServiceAccessResponse:
-      $ref: './components/auth/schemas.yaml#/PaginatedServiceAccessResponse'
+      $ref: "./components/auth/schemas.yaml#/PaginatedServiceAccessResponse"
     WebhookEvent:
-      $ref: './components/webhook-schemas.yaml#/WebhookEvent'
+      $ref: "./components/webhook-schemas.yaml#/WebhookEvent"
     WebhookHeaders:
-      $ref: './components/webhook-schemas.yaml#/WebhookHeaders'
+      $ref: "./components/webhook-schemas.yaml#/WebhookHeaders"
     CreateArchiveRequest:
-      $ref: './components/files/schemas.yaml#/CreateArchiveRequest'
+      $ref: "./components/files/schemas.yaml#/CreateArchiveRequest"
     CreateArchiveResponse:
-      $ref: './components/files/schemas.yaml#/CreateArchiveResponse'
+      $ref: "./components/files/schemas.yaml#/CreateArchiveResponse"
     Bucket:
-      $ref: './components/files/schemas.yaml#/Bucket'
+      $ref: "./components/files/schemas.yaml#/Bucket"
     CorsConfig:
-      $ref: './components/files/schemas.yaml#/CorsConfig'
+      $ref: "./components/files/schemas.yaml#/CorsConfig"
     RateLimitConfig:
-      $ref: './components/files/schemas.yaml#/RateLimitConfig'
+      $ref: "./components/files/schemas.yaml#/RateLimitConfig"
     CreateBucketRequest:
-      $ref: './components/files/schemas.yaml#/CreateBucketRequest'
+      $ref: "./components/files/schemas.yaml#/CreateBucketRequest"
     CreateBucketResponse:
-      $ref: './components/files/schemas.yaml#/CreateBucketResponse'
+      $ref: "./components/files/schemas.yaml#/CreateBucketResponse"
     UpdateBucketRequest:
-      $ref: './components/files/schemas.yaml#/UpdateBucketRequest'
+      $ref: "./components/files/schemas.yaml#/UpdateBucketRequest"
     UpdateBucketResponse:
-      $ref: './components/files/schemas.yaml#/UpdateBucketResponse'
+      $ref: "./components/files/schemas.yaml#/UpdateBucketResponse"
     ListBucketsResponse:
-      $ref: './components/files/schemas.yaml#/ListBucketsResponse'
+      $ref: "./components/files/schemas.yaml#/ListBucketsResponse"
     BucketPermissions:
-      $ref: './components/files/schemas.yaml#/BucketPermissions'
+      $ref: "./components/files/schemas.yaml#/BucketPermissions"
     LifecyclePolicy:
-      $ref: './components/files/schemas.yaml#/LifecyclePolicy'
+      $ref: "./components/files/schemas.yaml#/LifecyclePolicy"
     UpsertLifecyclePolicyRequest:
-      $ref: './components/files/schemas.yaml#/UpsertLifecyclePolicyRequest'
+      $ref: "./components/files/schemas.yaml#/UpsertLifecyclePolicyRequest"
     Object:
-      $ref: './components/files/schemas.yaml#/Object'
+      $ref: "./components/files/schemas.yaml#/Object"
     ObjectResponse:
-      $ref: './components/files/schemas.yaml#/ObjectResponse'
+      $ref: "./components/files/schemas.yaml#/ObjectResponse"
     ListObjectsResponse:
-      $ref: './components/files/schemas.yaml#/ListObjectsResponse'
+      $ref: "./components/files/schemas.yaml#/ListObjectsResponse"
     PrefixEntry:
-      $ref: './components/files/schemas.yaml#/PrefixEntry'
+      $ref: "./components/files/schemas.yaml#/PrefixEntry"
     PrefixObjectEntry:
-      $ref: './components/files/schemas.yaml#/PrefixObjectEntry'
+      $ref: "./components/files/schemas.yaml#/PrefixObjectEntry"
     PrefixListEntry:
-      $ref: './components/files/schemas.yaml#/PrefixListEntry'
+      $ref: "./components/files/schemas.yaml#/PrefixListEntry"
     ListObjectPrefixesResponse:
-      $ref: './components/files/schemas.yaml#/ListObjectPrefixesResponse'
+      $ref: "./components/files/schemas.yaml#/ListObjectPrefixesResponse"
     PatchObjectRequest:
-      $ref: './components/files/schemas.yaml#/PatchObjectRequest'
+      $ref: "./components/files/schemas.yaml#/PatchObjectRequest"
     ObjectVersion:
-      $ref: './components/files/schemas.yaml#/ObjectVersion'
+      $ref: "./components/files/schemas.yaml#/ObjectVersion"
     ObjectVersionListItem:
-      $ref: './components/files/schemas.yaml#/ObjectVersionListItem'
+      $ref: "./components/files/schemas.yaml#/ObjectVersionListItem"
     ListObjectVersionsResponse:
-      $ref: './components/files/schemas.yaml#/ListObjectVersionsResponse'
+      $ref: "./components/files/schemas.yaml#/ListObjectVersionsResponse"
     RestoreObjectVersionResponse:
-      $ref: './components/files/schemas.yaml#/RestoreObjectVersionResponse'
+      $ref: "./components/files/schemas.yaml#/RestoreObjectVersionResponse"
     PresignRequest:
-      $ref: './components/files/schemas.yaml#/PresignRequest'
+      $ref: "./components/files/schemas.yaml#/PresignRequest"
     PresignResponse:
-      $ref: './components/files/schemas.yaml#/PresignResponse'
+      $ref: "./components/files/schemas.yaml#/PresignResponse"
     InitiateMultipartRequest:
-      $ref: './components/files/schemas.yaml#/InitiateMultipartRequest'
+      $ref: "./components/files/schemas.yaml#/InitiateMultipartRequest"
     InitiateMultipartResponse:
-      $ref: './components/files/schemas.yaml#/InitiateMultipartResponse'
+      $ref: "./components/files/schemas.yaml#/InitiateMultipartResponse"
     UploadPartResponse:
-      $ref: './components/files/schemas.yaml#/UploadPartResponse'
+      $ref: "./components/files/schemas.yaml#/UploadPartResponse"
     MultipartPartEntry:
-      $ref: './components/files/schemas.yaml#/MultipartPartEntry'
+      $ref: "./components/files/schemas.yaml#/MultipartPartEntry"
     MultipartUploadInfo:
-      $ref: './components/files/schemas.yaml#/MultipartUploadInfo'
+      $ref: "./components/files/schemas.yaml#/MultipartUploadInfo"
     CompleteMultipartRequest:
-      $ref: './components/files/schemas.yaml#/CompleteMultipartRequest'
+      $ref: "./components/files/schemas.yaml#/CompleteMultipartRequest"
     CompleteMultipartResponse:
-      $ref: './components/files/schemas.yaml#/CompleteMultipartResponse'
+      $ref: "./components/files/schemas.yaml#/CompleteMultipartResponse"
     BucketPermission:
-      $ref: './components/files/schemas.yaml#/BucketPermission'
+      $ref: "./components/files/schemas.yaml#/BucketPermission"
     GrantPermissionRequest:
-      $ref: './components/files/schemas.yaml#/GrantPermissionRequest'
+      $ref: "./components/files/schemas.yaml#/GrantPermissionRequest"
     GrantPermissionResponse:
-      $ref: './components/files/schemas.yaml#/GrantPermissionResponse'
+      $ref: "./components/files/schemas.yaml#/GrantPermissionResponse"
     ListPermissionsResponse:
-      $ref: './components/files/schemas.yaml#/ListPermissionsResponse'
+      $ref: "./components/files/schemas.yaml#/ListPermissionsResponse"
     ShareKind:
-      $ref: './components/files/schemas.yaml#/ShareKind'
+      $ref: "./components/files/schemas.yaml#/ShareKind"
     ShareStatus:
-      $ref: './components/files/schemas.yaml#/ShareStatus'
+      $ref: "./components/files/schemas.yaml#/ShareStatus"
     Share:
-      $ref: './components/files/schemas.yaml#/Share'
+      $ref: "./components/files/schemas.yaml#/Share"
     CreateShareRequest:
-      $ref: './components/files/schemas.yaml#/CreateShareRequest'
+      $ref: "./components/files/schemas.yaml#/CreateShareRequest"
     CreateObjectShareRequest:
-      $ref: './components/files/schemas.yaml#/CreateObjectShareRequest'
+      $ref: "./components/files/schemas.yaml#/CreateObjectShareRequest"
     CreateArchiveShareRequest:
-      $ref: './components/files/schemas.yaml#/CreateArchiveShareRequest'
+      $ref: "./components/files/schemas.yaml#/CreateArchiveShareRequest"
     UpdateShareRequest:
-      $ref: './components/files/schemas.yaml#/UpdateShareRequest'
+      $ref: "./components/files/schemas.yaml#/UpdateShareRequest"
     ListSharesResponse:
-      $ref: './components/files/schemas.yaml#/ListSharesResponse'
+      $ref: "./components/files/schemas.yaml#/ListSharesResponse"
     PasswordRequiredResponse:
-      $ref: './components/files/schemas.yaml#/PasswordRequiredResponse'
+      $ref: "./components/files/schemas.yaml#/PasswordRequiredResponse"
     UnlockShareRequest:
-      $ref: './components/files/schemas.yaml#/UnlockShareRequest'
+      $ref: "./components/files/schemas.yaml#/UnlockShareRequest"
     UnlockShareResponse:
-      $ref: './components/files/schemas.yaml#/UnlockShareResponse'
+      $ref: "./components/files/schemas.yaml#/UnlockShareResponse"
     ErrorResponse:
-      $ref: './components/files/schemas.yaml#/ErrorResponse'
+      $ref: "./components/files/schemas.yaml#/ErrorResponse"
     WebhookEndpointStatus:
-      $ref: './components/webhooks/schemas.yaml#/WebhookEndpointStatus'
+      $ref: "./components/webhooks/schemas.yaml#/WebhookEndpointStatus"
     WebhookDeliveryStatus:
-      $ref: './components/webhooks/schemas.yaml#/WebhookDeliveryStatus'
+      $ref: "./components/webhooks/schemas.yaml#/WebhookDeliveryStatus"
     WebhookEndpoint:
-      $ref: './components/webhooks/schemas.yaml#/WebhookEndpoint'
+      $ref: "./components/webhooks/schemas.yaml#/WebhookEndpoint"
     CreateWebhookEndpointRequest:
-      $ref: './components/webhooks/schemas.yaml#/CreateWebhookEndpointRequest'
+      $ref: "./components/webhooks/schemas.yaml#/CreateWebhookEndpointRequest"
     UpdateWebhookEndpointRequest:
-      $ref: './components/webhooks/schemas.yaml#/UpdateWebhookEndpointRequest'
+      $ref: "./components/webhooks/schemas.yaml#/UpdateWebhookEndpointRequest"
     ListWebhookEndpointsResponse:
-      $ref: './components/webhooks/schemas.yaml#/ListWebhookEndpointsResponse'
+      $ref: "./components/webhooks/schemas.yaml#/ListWebhookEndpointsResponse"
     WebhookDelivery:
-      $ref: './components/webhooks/schemas.yaml#/WebhookDelivery'
+      $ref: "./components/webhooks/schemas.yaml#/WebhookDelivery"
     ListWebhookDeliveriesResponse:
-      $ref: './components/webhooks/schemas.yaml#/ListWebhookDeliveriesResponse'
+      $ref: "./components/webhooks/schemas.yaml#/ListWebhookDeliveriesResponse"
     EventType:
-      $ref: './components/webhooks/schemas.yaml#/EventType'
+      $ref: "./components/webhooks/schemas.yaml#/EventType"
     ListEventTypesResponse:
-      $ref: './components/webhooks/schemas.yaml#/ListEventTypesResponse'
+      $ref: "./components/webhooks/schemas.yaml#/ListEventTypesResponse"
     EmitEventRequest:
-      $ref: './components/webhooks/schemas.yaml#/EmitEventRequest'
+      $ref: "./components/webhooks/schemas.yaml#/EmitEventRequest"
     EmitEventResponse:
-      $ref: './components/webhooks/schemas.yaml#/EmitEventResponse'
+      $ref: "./components/webhooks/schemas.yaml#/EmitEventResponse"
     BatchEmitEventRequest:
-      $ref: './components/webhooks/schemas.yaml#/BatchEmitEventRequest'
+      $ref: "./components/webhooks/schemas.yaml#/BatchEmitEventRequest"
     BatchEmitEventResponse:
-      $ref: './components/webhooks/schemas.yaml#/BatchEmitEventResponse'
+      $ref: "./components/webhooks/schemas.yaml#/BatchEmitEventResponse"
     BulkRetryRequest:
-      $ref: './components/webhooks/schemas.yaml#/BulkRetryRequest'
+      $ref: "./components/webhooks/schemas.yaml#/BulkRetryRequest"
     BulkRetryResponse:
-      $ref: './components/webhooks/schemas.yaml#/BulkRetryResponse'
+      $ref: "./components/webhooks/schemas.yaml#/BulkRetryResponse"
     TestWebhookResponse:
-      $ref: './components/webhooks/schemas.yaml#/TestWebhookResponse'
+      $ref: "./components/webhooks/schemas.yaml#/TestWebhookResponse"
     DeliveryStats:
-      $ref: './components/webhooks/schemas.yaml#/DeliveryStats'
+      $ref: "./components/webhooks/schemas.yaml#/DeliveryStats"
     Action:
-      $ref: './components/audit/schemas.yaml#/Action'
+      $ref: "./components/audit/schemas.yaml#/Action"
     AuditLogEntry:
-      $ref: './components/audit/schemas.yaml#/AuditLogEntry'
+      $ref: "./components/audit/schemas.yaml#/AuditLogEntry"
     AuditLogEntryWithNames:
-      $ref: './components/audit/schemas.yaml#/AuditLogEntryWithNames'
+      $ref: "./components/audit/schemas.yaml#/AuditLogEntryWithNames"
     AuditLogActor:
-      $ref: './components/audit/schemas.yaml#/AuditLogActor'
+      $ref: "./components/audit/schemas.yaml#/AuditLogActor"
     AuditLogOrganization:
-      $ref: './components/audit/schemas.yaml#/AuditLogOrganization'
+      $ref: "./components/audit/schemas.yaml#/AuditLogOrganization"
     AuditLogFacets:
-      $ref: './components/audit/schemas.yaml#/AuditLogFacets'
+      $ref: "./components/audit/schemas.yaml#/AuditLogFacets"
     AuditLogEntryFields:
-      $ref: './components/audit/schemas.yaml#/AuditLogEntryFields'
+      $ref: "./components/audit/schemas.yaml#/AuditLogEntryFields"
     CreateAuditLogEntryRequest:
-      $ref: './components/audit/schemas.yaml#/CreateAuditLogEntryRequest'
+      $ref: "./components/audit/schemas.yaml#/CreateAuditLogEntryRequest"
     CreateBatchRequest:
-      $ref: './components/audit/schemas.yaml#/CreateBatchRequest'
+      $ref: "./components/audit/schemas.yaml#/CreateBatchRequest"
     CreateBatchResponse:
-      $ref: './components/audit/schemas.yaml#/CreateBatchResponse'
+      $ref: "./components/audit/schemas.yaml#/CreateBatchResponse"
     ListAuditLogEntriesResponse:
-      $ref: './components/audit/schemas.yaml#/ListAuditLogEntriesResponse'
+      $ref: "./components/audit/schemas.yaml#/ListAuditLogEntriesResponse"
     OrganizationWebhookEvent:
-      $ref: './components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+      $ref: "./components/webhook-schemas.yaml#/OrganizationWebhookEvent"
     NotificationChannel:
-      $ref: './components/notifications/schemas.yaml#/NotificationChannel'
+      $ref: "./components/notifications/schemas.yaml#/NotificationChannel"
     NotificationConnection:
-      $ref: './components/notifications/schemas.yaml#/NotificationConnection'
+      $ref: "./components/notifications/schemas.yaml#/NotificationConnection"
     ListNotificationConnectionsResponse:
-      $ref: './components/notifications/schemas.yaml#/ListNotificationConnectionsResponse'
+      $ref: "./components/notifications/schemas.yaml#/ListNotificationConnectionsResponse"
     CreateNotificationConnectionRequest:
-      $ref: './components/notifications/schemas.yaml#/CreateNotificationConnectionRequest'
+      $ref: "./components/notifications/schemas.yaml#/CreateNotificationConnectionRequest"
     UpdateNotificationConnectionRequest:
-      $ref: './components/notifications/schemas.yaml#/UpdateNotificationConnectionRequest'
+      $ref: "./components/notifications/schemas.yaml#/UpdateNotificationConnectionRequest"
     TestNotificationConnectionRequest:
-      $ref: './components/notifications/schemas.yaml#/TestNotificationConnectionRequest'
+      $ref: "./components/notifications/schemas.yaml#/TestNotificationConnectionRequest"
     TestNotificationConnectionResponse:
-      $ref: './components/notifications/schemas.yaml#/TestNotificationConnectionResponse'
+      $ref: "./components/notifications/schemas.yaml#/TestNotificationConnectionResponse"
     NotificationChannelInfo:
-      $ref: './components/notifications/schemas.yaml#/NotificationChannelInfo'
+      $ref: "./components/notifications/schemas.yaml#/NotificationChannelInfo"
     ListNotificationChannelsResponse:
-      $ref: './components/notifications/schemas.yaml#/ListNotificationChannelsResponse'
+      $ref: "./components/notifications/schemas.yaml#/ListNotificationChannelsResponse"
     NotificationConnectionEventData:
-      $ref: './components/notifications/schemas.yaml#/NotificationConnectionEventData'
+      $ref: "./components/notifications/schemas.yaml#/NotificationConnectionEventData"
     SendNotificationRequest:
-      $ref: './components/notifications/schemas.yaml#/SendNotificationRequest'
+      $ref: "./components/notifications/schemas.yaml#/SendNotificationRequest"
     SendNotificationResponse:
-      $ref: './components/notifications/schemas.yaml#/SendNotificationResponse'
+      $ref: "./components/notifications/schemas.yaml#/SendNotificationResponse"
     Notification:
-      $ref: './components/notifications/schemas.yaml#/Notification'
+      $ref: "./components/notifications/schemas.yaml#/Notification"
     NotificationLogEntry:
-      $ref: './components/notifications/schemas.yaml#/NotificationLogEntry'
+      $ref: "./components/notifications/schemas.yaml#/NotificationLogEntry"
     ListNotificationLogResponse:
-      $ref: './components/notifications/schemas.yaml#/ListNotificationLogResponse'
+      $ref: "./components/notifications/schemas.yaml#/ListNotificationLogResponse"
     NotificationLogDelivery:
-      $ref: './components/notifications/schemas.yaml#/NotificationLogDelivery'
+      $ref: "./components/notifications/schemas.yaml#/NotificationLogDelivery"
     NotificationLogDetail:
-      $ref: './components/notifications/schemas.yaml#/NotificationLogDetail'
+      $ref: "./components/notifications/schemas.yaml#/NotificationLogDetail"
     RetryNotificationResponse:
-      $ref: './components/notifications/schemas.yaml#/RetryNotificationResponse'
+      $ref: "./components/notifications/schemas.yaml#/RetryNotificationResponse"
     NotificationDelivery:
-      $ref: './components/notifications/schemas.yaml#/NotificationDelivery'
+      $ref: "./components/notifications/schemas.yaml#/NotificationDelivery"
 
   headers:
     Retry-After:
-      $ref: './components/headers.yaml#/Retry-After'
+      $ref: "./components/headers.yaml#/Retry-After"
     ETag:
-      $ref: './components/files/headers.yaml#/ETag'
+      $ref: "./components/files/headers.yaml#/ETag"
     Content-Length:
-      $ref: './components/files/headers.yaml#/Content-Length'
+      $ref: "./components/files/headers.yaml#/Content-Length"
     Accept-Ranges:
-      $ref: './components/files/headers.yaml#/Accept-Ranges'
+      $ref: "./components/files/headers.yaml#/Accept-Ranges"
     Content-Range:
-      $ref: './components/files/headers.yaml#/Content-Range'
+      $ref: "./components/files/headers.yaml#/Content-Range"
     X-RateLimit-Limit:
-      $ref: './components/headers.yaml#/X-RateLimit-Limit'
+      $ref: "./components/headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './components/headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./components/headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './components/headers.yaml#/X-RateLimit-Reset'
+      $ref: "./components/headers.yaml#/X-RateLimit-Reset"
 
 webhooks:
   auth.organization.created:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.created'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.created"
   auth.organization.updated:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.updated'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.updated"
   auth.organization.archived:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.archived'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.archived"
   auth.organization.restored:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.restored'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.restored"
   auth.user.updated:
-    $ref: './paths/auth/admin/users.yaml#/auth.user.updated'
+    $ref: "./paths/auth/admin/users.yaml#/auth.user.updated"
   auth.user.roles-changed:
-    $ref: './paths/auth/admin/users.yaml#/auth.user.roles-changed'
+    $ref: "./paths/auth/admin/users.yaml#/auth.user.roles-changed"
   auth.user.reports-to-changed:
-    $ref: './paths/auth/admin/users.yaml#/auth.user.reports-to-changed'
+    $ref: "./paths/auth/admin/users.yaml#/auth.user.reports-to-changed"
   auth.user.rate-limit-changed:
-    $ref: './paths/auth/admin/users.yaml#/auth.user.rate-limit-changed'
+    $ref: "./paths/auth/admin/users.yaml#/auth.user.rate-limit-changed"
   auth.user.totp-enabled:
-    $ref: './paths/auth/oauth.yaml#/auth.user.totp-enabled'
+    $ref: "./paths/auth/oauth.yaml#/auth.user.totp-enabled"
   auth.user.totp-disabled:
-    $ref: './paths/auth/account.yaml#/auth.user.totp-disabled'
+    $ref: "./paths/auth/account.yaml#/auth.user.totp-disabled"
   auth.identity-provider.created:
-    $ref: './paths/auth/admin/identity-providers.yaml#/auth.identity-provider.created'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.created"
   auth.identity-provider.updated:
-    $ref: './paths/auth/admin/identity-providers.yaml#/auth.identity-provider.updated'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.updated"
   auth.identity-provider.deactivated:
-    $ref: './paths/auth/admin/identity-providers.yaml#/auth.identity-provider.deactivated'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.deactivated"
   auth.identity-provider.activated:
-    $ref: './paths/auth/admin/identity-providers.yaml#/auth.identity-provider.activated'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.activated"
   auth.identity-provider.domain-created:
-    $ref: './paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-created'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-created"
   auth.identity-provider.domain-updated:
-    $ref: './paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-updated'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-updated"
   auth.identity-provider.domain-deleted:
-    $ref: './paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-deleted'
+    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-deleted"
   auth.role.created:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.created'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.created"
   auth.role.updated:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.updated'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.updated"
   auth.role.archived:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.archived'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.archived"
   auth.role.restored:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.restored'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.restored"
   auth.role.deleted:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.deleted'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.deleted"
   auth.role.permissions-changed:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.permissions-changed'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.permissions-changed"
   auth.role.user-removed:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.user-removed'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.user-removed"
   auth.group.created:
-    $ref: './paths/auth/admin/groups.yaml#/auth.group.created'
+    $ref: "./paths/auth/admin/groups.yaml#/auth.group.created"
   auth.group.updated:
-    $ref: './paths/auth/admin/groups.yaml#/auth.group.updated'
+    $ref: "./paths/auth/admin/groups.yaml#/auth.group.updated"
   auth.group.archived:
-    $ref: './paths/auth/admin/groups.yaml#/auth.group.archived'
+    $ref: "./paths/auth/admin/groups.yaml#/auth.group.archived"
   auth.group.restored:
-    $ref: './paths/auth/admin/groups.yaml#/auth.group.restored'
+    $ref: "./paths/auth/admin/groups.yaml#/auth.group.restored"
   auth.group.members-added:
-    $ref: './paths/auth/admin/groups.yaml#/auth.group.members-added'
+    $ref: "./paths/auth/admin/groups.yaml#/auth.group.members-added"
   auth.group.members-removed:
-    $ref: './paths/auth/admin/groups.yaml#/auth.group.members-removed'
+    $ref: "./paths/auth/admin/groups.yaml#/auth.group.members-removed"
   auth.group.roles-changed:
-    $ref: './paths/auth/admin/groups.yaml#/auth.group.roles-changed'
+    $ref: "./paths/auth/admin/groups.yaml#/auth.group.roles-changed"
   auth.client.updated:
-    $ref: './paths/auth/admin/clients.yaml#/auth.client.updated'
+    $ref: "./paths/auth/admin/clients.yaml#/auth.client.updated"
   auth.client.deleted:
-    $ref: './paths/auth/admin/clients.yaml#/auth.client.deleted'
+    $ref: "./paths/auth/admin/clients.yaml#/auth.client.deleted"
   auth.client.secret-regenerated:
-    $ref: './paths/auth/admin/clients.yaml#/auth.client.secret-regenerated'
+    $ref: "./paths/auth/admin/clients.yaml#/auth.client.secret-regenerated"
   auth.organization.member-added:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.member-added'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-added"
   auth.organization.member-updated:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.member-updated'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-updated"
   auth.organization.member-removed:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.member-removed'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-removed"
   auth.organization.member-roles-changed:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.member-roles-changed'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-roles-changed"
   auth.organization.support-access:
-    $ref: './paths/auth/admin/organizations.yaml#/auth.organization.support-access'
+    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.support-access"
   auth.user.created:
-    $ref: './paths/auth/admin/users.yaml#/auth.user.created'
+    $ref: "./paths/auth/admin/users.yaml#/auth.user.created"
   auth.guest.invited:
-    $ref: './paths/auth/admin/guests.yaml#/auth.guest.invited'
+    $ref: "./paths/auth/admin/guests.yaml#/auth.guest.invited"
   auth.guest.extended:
-    $ref: './paths/auth/admin/guests.yaml#/auth.guest.extended'
+    $ref: "./paths/auth/admin/guests.yaml#/auth.guest.extended"
   auth.guest.promoted:
-    $ref: './paths/auth/admin/guests.yaml#/auth.guest.promoted'
+    $ref: "./paths/auth/admin/guests.yaml#/auth.guest.promoted"
   auth.role.guest-assignable-changed:
-    $ref: './paths/auth/admin/roles.yaml#/auth.role.guest-assignable-changed'
+    $ref: "./paths/auth/admin/roles.yaml#/auth.role.guest-assignable-changed"
   auth.user.password-setup-link-issued:
-    $ref: './paths/auth/password-setup.yaml#/auth.user.password-setup-link-issued'
+    $ref: "./paths/auth/password-setup.yaml#/auth.user.password-setup-link-issued"
   auth.user.password-set:
-    $ref: './paths/auth/password-setup.yaml#/auth.user.password-set'
+    $ref: "./paths/auth/password-setup.yaml#/auth.user.password-set"
   auth.user.password-reset-requested:
-    $ref: './paths/auth/password-reset.yaml#/auth.user.password-reset-requested'
+    $ref: "./paths/auth/password-reset.yaml#/auth.user.password-reset-requested"
   auth.user.email-verification-sent:
-    $ref: './paths/auth/email-verification.yaml#/auth.user.email-verification-sent'
+    $ref: "./paths/auth/email-verification.yaml#/auth.user.email-verification-sent"
   auth.user.email-verified:
-    $ref: './paths/auth/email-verification.yaml#/auth.user.email-verified'
+    $ref: "./paths/auth/email-verification.yaml#/auth.user.email-verified"
   auth.user.password-changed:
-    $ref: './paths/auth/account.yaml#/auth.user.password-changed'
+    $ref: "./paths/auth/account.yaml#/auth.user.password-changed"
   auth.user.sessions-revoked:
-    $ref: './paths/auth/account.yaml#/auth.user.sessions-revoked'
+    $ref: "./paths/auth/account.yaml#/auth.user.sessions-revoked"
   auth.user.recovery-codes-regenerated:
-    $ref: './paths/auth/account.yaml#/auth.user.recovery-codes-regenerated'
+    $ref: "./paths/auth/account.yaml#/auth.user.recovery-codes-regenerated"
   auth.user.identity-linked:
-    $ref: './paths/auth/admin/user-identities.yaml#/auth.user.identity-linked'
+    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-linked"
   auth.user.identity-unlinked:
-    $ref: './paths/auth/admin/user-identities.yaml#/auth.user.identity-unlinked'
+    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-unlinked"
   auth.user.identity-invite-created:
-    $ref: './paths/auth/admin/user-identities.yaml#/auth.user.identity-invite-created'
+    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-invite-created"
   auth.user.identity-invite-withdrawn:
-    $ref: './paths/auth/admin/user-identities.yaml#/auth.user.identity-invite-withdrawn'
+    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-invite-withdrawn"
   auth.user.totp-reset:
-    $ref: './paths/auth/admin/users.yaml#/auth.user.totp-reset'
+    $ref: "./paths/auth/admin/users.yaml#/auth.user.totp-reset"
   auth.client.created:
-    $ref: './paths/auth/admin/clients.yaml#/auth.client.created'
+    $ref: "./paths/auth/admin/clients.yaml#/auth.client.created"
   auth.settings.updated:
-    $ref: './paths/auth/admin/settings.yaml#/auth.settings.updated'
+    $ref: "./paths/auth/admin/settings.yaml#/auth.settings.updated"
   core.service.previous-secret-revoked:
-    $ref: './paths/auth/admin/services.yaml#/core.service.previous-secret-revoked'
+    $ref: "./paths/auth/admin/services.yaml#/core.service.previous-secret-revoked"
   core.service.created:
-    $ref: './paths/auth/admin/services.yaml#/core.service.created'
+    $ref: "./paths/auth/admin/services.yaml#/core.service.created"
   core.service.updated:
-    $ref: './paths/auth/admin/services.yaml#/core.service.updated'
+    $ref: "./paths/auth/admin/services.yaml#/core.service.updated"
   core.service.secret-regenerated:
-    $ref: './paths/auth/admin/services.yaml#/core.service.secret-regenerated'
+    $ref: "./paths/auth/admin/services.yaml#/core.service.secret-regenerated"
   core.signing-key.rotated:
-    $ref: './paths/auth/admin/signing-keys.yaml#/core.signing-key.rotated'
+    $ref: "./paths/auth/admin/signing-keys.yaml#/core.signing-key.rotated"
   core.service.declared:
-    $ref: './paths/auth/admin/services.yaml#/core.service.declared'
+    $ref: "./paths/auth/admin/services.yaml#/core.service.declared"
   core.service.access-approved:
-    $ref: './paths/auth/admin/services.yaml#/core.service.access-approved'
+    $ref: "./paths/auth/admin/services.yaml#/core.service.access-approved"
   core.service.access-revoked:
-    $ref: './paths/auth/admin/services.yaml#/core.service.access-revoked'
+    $ref: "./paths/auth/admin/services.yaml#/core.service.access-revoked"
   core.integration.created:
-    $ref: './paths/auth/admin/integrations.yaml#/core.integration.created'
+    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.created"
   core.integration.updated:
-    $ref: './paths/auth/admin/integrations.yaml#/core.integration.updated'
+    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.updated"
   core.integration.deactivated:
-    $ref: './paths/auth/admin/integrations.yaml#/core.integration.deactivated'
+    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.deactivated"
   core.integration.secret-regenerated:
-    $ref: './paths/auth/admin/integrations.yaml#/core.integration.secret-regenerated'
+    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.secret-regenerated"
   core.integration.previous-secret-revoked:
-    $ref: './paths/auth/admin/integrations.yaml#/core.integration.previous-secret-revoked'
+    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.previous-secret-revoked"
   file-service.bucket.created:
-    $ref: './paths/files/webhook-events.yaml#/file-service.bucket.created'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.created"
   file-service.bucket.updated:
-    $ref: './paths/files/webhook-events.yaml#/file-service.bucket.updated'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.updated"
   file-service.bucket.owner-changed:
-    $ref: './paths/files/webhook-events.yaml#/file-service.bucket.owner-changed'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.owner-changed"
   file-service.bucket.deleted:
-    $ref: './paths/files/webhook-events.yaml#/file-service.bucket.deleted'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.deleted"
   file-service.object.created:
-    $ref: './paths/files/webhook-events.yaml#/file-service.object.created'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.object.created"
   file-service.object.updated:
-    $ref: './paths/files/webhook-events.yaml#/file-service.object.updated'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.object.updated"
   file-service.object.deleted:
-    $ref: './paths/files/webhook-events.yaml#/file-service.object.deleted'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.object.deleted"
   file-service.objects.bulk-deleted:
-    $ref: './paths/files/webhook-events.yaml#/file-service.objects.bulk-deleted'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.objects.bulk-deleted"
   file-service.object.version.created:
-    $ref: './paths/files/webhook-events.yaml#/file-service.object.version.created'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.object.version.created"
   file-service.object.version.restored:
-    $ref: './paths/files/webhook-events.yaml#/file-service.object.version.restored'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.object.version.restored"
   file-service.object.version.deleted:
-    $ref: './paths/files/webhook-events.yaml#/file-service.object.version.deleted'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.object.version.deleted"
   file-service.objects.versions.purged:
-    $ref: './paths/files/webhook-events.yaml#/file-service.objects.versions.purged'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.objects.versions.purged"
   file-service.permission.granted:
-    $ref: './paths/files/webhook-events.yaml#/file-service.permission.granted'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.permission.granted"
   file-service.permission.revoked:
-    $ref: './paths/files/webhook-events.yaml#/file-service.permission.revoked'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.permission.revoked"
   file-service.multipart.initiated:
-    $ref: './paths/files/webhook-events.yaml#/file-service.multipart.initiated'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.multipart.initiated"
   file-service.multipart.completed:
-    $ref: './paths/files/webhook-events.yaml#/file-service.multipart.completed'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.multipart.completed"
   file-service.multipart.aborted:
-    $ref: './paths/files/webhook-events.yaml#/file-service.multipart.aborted'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.multipart.aborted"
   file-service.lifecycle.policy.updated:
-    $ref: './paths/files/webhook-events.yaml#/file-service.lifecycle.policy.updated'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.lifecycle.policy.updated"
   file-service.lifecycle.policy.deleted:
-    $ref: './paths/files/webhook-events.yaml#/file-service.lifecycle.policy.deleted'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.lifecycle.policy.deleted"
   file-service.lifecycle.policy.applied:
-    $ref: './paths/files/webhook-events.yaml#/file-service.lifecycle.policy.applied'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.lifecycle.policy.applied"
   file-service.share.created:
-    $ref: './paths/files/webhook-events.yaml#/file-service.share.created'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.share.created"
   file-service.share.updated:
-    $ref: './paths/files/webhook-events.yaml#/file-service.share.updated'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.share.updated"
   file-service.share.revoked:
-    $ref: './paths/files/webhook-events.yaml#/file-service.share.revoked'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.share.revoked"
   file-service.share.accessed:
-    $ref: './paths/files/webhook-events.yaml#/file-service.share.accessed'
+    $ref: "./paths/files/webhook-events.yaml#/file-service.share.accessed"
   webhook.test:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.test'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.test"
   webhook.endpoint.created:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.endpoint.created'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.created"
   webhook.endpoint.updated:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.endpoint.updated'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.updated"
   webhook.endpoint.archived:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.endpoint.archived'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.archived"
   webhook.endpoint.restored:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.endpoint.restored'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.restored"
   webhook.endpoint.deleted:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.endpoint.deleted'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.deleted"
   webhook.endpoint.secret-rotated:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.endpoint.secret-rotated'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.secret-rotated"
   webhook.endpoint.previous-secret-revoked:
-    $ref: './paths/webhooks/webhooks.yaml#/webhook.endpoint.previous-secret-revoked'
+    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.previous-secret-revoked"
   notification.connection.created:
-    $ref: './paths/notifications/connections.yaml#/notification.connection.created'
+    $ref: "./paths/notifications/connections.yaml#/notification.connection.created"
   notification.connection.updated:
-    $ref: './paths/notifications/connections.yaml#/notification.connection.updated'
+    $ref: "./paths/notifications/connections.yaml#/notification.connection.updated"
   notification.connection.deleted:
-    $ref: './paths/notifications/connections.yaml#/notification.connection.deleted'
+    $ref: "./paths/notifications/connections.yaml#/notification.connection.deleted"
   notification.sent:
-    $ref: './paths/notifications/send.yaml#/notification.sent'
+    $ref: "./paths/notifications/send.yaml#/notification.sent"
   notification.failed:
-    $ref: './paths/notifications/send.yaml#/notification.failed'
+    $ref: "./paths/notifications/send.yaml#/notification.failed"

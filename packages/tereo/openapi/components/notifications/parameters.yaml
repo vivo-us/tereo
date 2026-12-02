@@ -11,7 +11,7 @@ NotificationChannelFilterParam:
   in: query
   required: false
   schema:
-    $ref: './schemas.yaml#/NotificationChannel'
+    $ref: "./schemas.yaml#/NotificationChannel"
 
 NotificationIdParam:
   name: id

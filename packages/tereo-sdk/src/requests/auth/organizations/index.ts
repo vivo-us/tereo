@@ -1,5 +1,5 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
-import { AuthServiceOrganization } from "./types.js";
+import type { AuthServiceOrganization } from "./types.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 

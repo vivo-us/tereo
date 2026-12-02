@@ -1,9 +1,9 @@
-import useInfiniteEventTypes from "../../api/event-types/useInfiniteEventTypes";
+import useInfiniteEventTypes from "@/features/webhooks/api/event-types/useInfiniteEventTypes";
+import type { EventTypeRow } from "@/features/webhooks/api/types";
 import { formatDate, formatDateTime } from "@/utils/formatDate";
-import type { EventTypeRow } from "../../api/types";
+import "@/features/webhooks/components/styles.css";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
-import "../styles.css";
 import {
   Badge,
   InfiniteScroll,

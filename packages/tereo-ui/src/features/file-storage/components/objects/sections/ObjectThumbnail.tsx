@@ -1,5 +1,5 @@
+import ObjectImagePreviewModal from "@/features/file-storage/components/objects/modals/ObjectImagePreviewModal";
 import useObjectThumbnail from "@/features/file-storage/api/objects/useObjectThumbnail";
-import ObjectImagePreviewModal from "../modals/ObjectImagePreviewModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFile } from "@fortawesome/free-solid-svg-icons";
 import { useState, type MouseEvent } from "react";

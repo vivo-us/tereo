@@ -10,7 +10,7 @@ import {
   generateCodeChallenge,
   generateUniqueId,
 } from "../../../support/auth/crypto.js";
-import {
+import type {
   TokenResponse,
   IntrospectResponse,
 } from "../../../support/auth/tokens.js";

@@ -1,11 +1,16 @@
-import useSetupStatus, { SETUP_STATUS_KEY } from "../api/useSetupStatus";
-import type { CompleteSetupResult, SetupStatus } from "../api/types";
+import useCompleteSetup from "@/features/setup/api/useCompleteSetup";
 import { useQueryClient } from "@tanstack/react-query";
-import useCompleteSetup from "../api/useCompleteSetup";
 import { LoginButton } from "@/features/auth";
 import { Navigate } from "react-router-dom";
 import type { AxiosError } from "axios";
 import { useState } from "react";
+import useSetupStatus, {
+  SETUP_STATUS_KEY,
+} from "@/features/setup/api/useSetupStatus";
+import type {
+  CompleteSetupResult,
+  SetupStatus,
+} from "@/features/setup/api/types";
 import {
   Alert,
   AuthPage,

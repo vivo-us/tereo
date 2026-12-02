@@ -29,16 +29,16 @@ Enforced by Prettier. Key settings:
 
 ## Naming
 
-| Thing | Convention | Example |
-|-------|-----------|---------|
-| Variables / functions | camelCase | `getUserById`, `isActive` |
-| Classes / interfaces / types | PascalCase | `RegistryClient`, `AuditLogEntry` |
-| React components | PascalCase | `BucketList`, `CreateServiceButton` |
-| Files (backend) | camelCase | `coreRegistration.ts`, `bucketAccess.ts` |
-| Files (frontend) | PascalCase for components, camelCase for hooks | `BucketList.tsx`, `useCreateBucket.ts` |
-| Database fields | camelCase (Prisma maps to snake_case in the DB) | `createdAt`, `organizationId` |
-| Environment variables | SCREAMING_SNAKE_CASE | `REDIS_URL`, `CORE_CLIENT_ID` |
-| CSS classes (`@kosmeo-ui/react`) | `v-` prefix + kebab-case | `v-button`, `v-modal-content` |
+| Thing                            | Convention                                      | Example                                  |
+| -------------------------------- | ----------------------------------------------- | ---------------------------------------- |
+| Variables / functions            | camelCase                                       | `getUserById`, `isActive`                |
+| Classes / interfaces / types     | PascalCase                                      | `RegistryClient`, `AuditLogEntry`        |
+| React components                 | PascalCase                                      | `BucketList`, `CreateServiceButton`      |
+| Files (backend)                  | camelCase                                       | `coreRegistration.ts`, `bucketAccess.ts` |
+| Files (frontend)                 | PascalCase for components, camelCase for hooks  | `BucketList.tsx`, `useCreateBucket.ts`   |
+| Database fields                  | camelCase (Prisma maps to snake_case in the DB) | `createdAt`, `organizationId`            |
+| Environment variables            | SCREAMING_SNAKE_CASE                            | `REDIS_URL`, `CORE_CLIENT_ID`            |
+| CSS classes (`@kosmeo-ui/react`) | `v-` prefix + kebab-case                        | `v-button`, `v-modal-content`            |
 
 ## Error Handling
 
@@ -122,7 +122,7 @@ npm run sort-imports                                  # every package's src/
 npx tsx scripts/sort-imports.ts <file-or-dir>...      # specific paths
 ```
 
-To sort on save in VS Code, install *Run on Save* (`emeraldwalk.runonsave`) and add to your
+To sort on save in VS Code, install _Run on Save_ (`emeraldwalk.runonsave`) and add to your
 (gitignored) `.vscode/settings.json`:
 
 ```json

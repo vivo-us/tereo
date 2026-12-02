@@ -1,7 +1,7 @@
 import { resolveWebhookOrganizationId } from "../../../../middleware/organizationId.js";
 import { callerIntegration } from "../../../../utils/webhookOwnership.js";
 import { requirePermission } from "../../../../middleware/auth.js";
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 
 /**
  * An integration acts on its own endpoints, whatever its token's organization

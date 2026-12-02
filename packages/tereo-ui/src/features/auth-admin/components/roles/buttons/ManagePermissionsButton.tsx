@@ -1,10 +1,8 @@
-import { Role } from "@/features/auth-admin/api/roles/types";
+import type { RolePermissionsEditorRef } from "./RolePermissionsEditor";
+import type { Role } from "@/features/auth-admin/api/roles/types";
+import { RolePermissionsEditor } from "./RolePermissionsEditor";
 import { Button, Modal } from "@kosmeo-ui/react";
 import { useState, useRef } from "react";
-import {
-  RolePermissionsEditor,
-  RolePermissionsEditorRef,
-} from "./RolePermissionsEditor";
 
 interface ManagePermissionsButtonProps {
   role: Role;

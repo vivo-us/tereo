@@ -4,7 +4,7 @@ import { validateParams } from "../../../../../../../../utils/validateReq.js";
 import { serializeObject, standardizeObjectKey } from "../../utils.js";
 import { objectParamsSchema } from "../../object/schemas.js";
 import db from "../../../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 
 /**
  * Resolve a (bucket, objectKey) pair to its stable UUID id + full metadata.

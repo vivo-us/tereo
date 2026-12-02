@@ -1,8 +1,14 @@
-import type { UpdateWebhookEndpointInput, WebhookEndpoint } from "../types";
+import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { errorMessage, type CoreError } from "../errorMessage";
-import useWebhooksAxios from "../useWebhooksAxios";
 import { toast } from "react-toastify";
+import {
+  errorMessage,
+  type CoreError,
+} from "@/features/webhooks/api/errorMessage";
+import type {
+  UpdateWebhookEndpointInput,
+  WebhookEndpoint,
+} from "@/features/webhooks/api/types";
 
 // Core words this one for API callers (`customHeaders: null`). The form
 // catches it before saving; this is for an endpoint that gained headers since

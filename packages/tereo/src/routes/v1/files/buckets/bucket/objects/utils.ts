@@ -7,7 +7,7 @@ import type { AuthContext } from "../../../../../../middleware/auth.js";
 import { fileTypeFromBuffer, fileTypeFromFile } from "file-type";
 import type { UserRef } from "../../../../../../utils/refs.js";
 import { logger } from "../../../../../../utils/logger.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import env from "../../../../../../env.js";
 import { finished } from "stream";
 import {

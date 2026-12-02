@@ -1,6 +1,7 @@
 // @module-tag int
 // @module-tag webhooks
 import { updateWebhookEndpoint } from "../../../../../../routes/v1/webhooks/webhooks/webhook/controllers.js";
+import type { WebhookEndpointResponse } from "../../../../../support/webhooks.js";
 import { HEADER_VALUE_MASK } from "../../../../../../utils/webhookHeaders.js";
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { prisma } from "../../../../../../utils/db/prisma.js";
@@ -14,7 +15,6 @@ import {
   getTestOrgId,
   createTestWebhookEndpoint,
   cleanupTestEntities,
-  WebhookEndpointResponse,
   getTestUserId,
 } from "../../../../../support/webhooks.js";
 

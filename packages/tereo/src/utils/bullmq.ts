@@ -1,13 +1,14 @@
 import { closeRedisClient, getRedisClient, redisKey } from "./redis.js";
-import { JobsOptions, Queue, QueueOptions } from "bullmq";
+import type { JobsOptions, QueueOptions } from "bullmq";
+import type { Span } from "@opentelemetry/api";
 import type { Redis } from "ioredis";
+import { Queue } from "bullmq";
 import {
   context,
   propagation,
   trace,
   SpanKind,
   SpanStatusCode,
-  Span,
 } from "@opentelemetry/api";
 
 const TRACE_CONTEXT_KEY = "_otelctx";

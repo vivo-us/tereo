@@ -6,6 +6,10 @@ import {
   getTestPrincipalToken,
   testOrgId,
 } from "../../../../support/principals.js";
+import type {
+  WebhookEndpointResponse,
+  PaginatedResponse,
+} from "../../../../support/webhooks.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -13,8 +17,6 @@ import {
   getTestOrgId,
   createTestWebhookEndpoint,
   cleanupTestEntities,
-  WebhookEndpointResponse,
-  PaginatedResponse,
 } from "../../../../support/webhooks.js";
 
 const get = <T>(path: string, token: string, headers = {}) =>

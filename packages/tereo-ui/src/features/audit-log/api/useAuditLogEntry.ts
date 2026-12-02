@@ -1,6 +1,6 @@
+import type { AuditLogEntry } from "@/features/audit-log/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
-import type { AuditLogEntry } from "../types";
 
 /**
  * `GET /v1/audit/entries/:id` — one entry. 404 outside the caller's org, or

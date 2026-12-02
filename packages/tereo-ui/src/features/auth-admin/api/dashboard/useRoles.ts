@@ -1,6 +1,6 @@
+import type { Role } from "@/features/auth-admin/api/roles/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
-import type { Role } from "../roles/types";
 
 interface DashboardPage {
   data: Role[];

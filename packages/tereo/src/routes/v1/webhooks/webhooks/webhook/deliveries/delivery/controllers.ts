@@ -6,7 +6,7 @@ import { logAuditTx } from "../../../../../../../utils/outbox.js";
 import { assertRetryableEndpoint } from "../controllers.js";
 import { webhookDeliveryIdParamSchema } from "./schemas.js";
 import db from "../../../../../../../utils/db/index.js";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import {
   assertNotManagedByIntegration,
   getVisibleEndpoint,

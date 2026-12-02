@@ -1,11 +1,14 @@
-import useRegenerateServiceSecret from "../../api/useRegenerateServiceSecret";
-import { ServiceCredentialsDisplay } from "../ServiceCredentialsDisplay";
-import type { RegeneratedSecret, ServiceDetail } from "../../api/types";
+import { ServiceCredentialsDisplay } from "@/features/services/components/ServiceCredentialsDisplay";
+import useRegenerateServiceSecret from "@/features/services/api/useRegenerateServiceSecret";
 import { Alert, Button, Col, Modal } from "@kosmeo-ui/react";
+import formatHours from "@/features/services/formatHours";
 import { formatDateTime } from "@/utils/formatDate";
-import formatHours from "../../formatHours";
 import { toast } from "react-toastify";
 import { useState } from "react";
+import type {
+  RegeneratedSecret,
+  ServiceDetail,
+} from "@/features/services/api/types";
 
 /**
  * Asks first and explains the overlap, then shows the new secret once. The

@@ -26,12 +26,12 @@ NotificationConnection:
       type: string
       format: uuid
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     slug:
       description: Unique per channel. Fixed once created.
       type: string
       maxLength: 50
-      pattern: '^[a-z0-9-]+$'
+      pattern: "^[a-z0-9-]+$"
     displayName:
       type: string
       maxLength: 100
@@ -48,7 +48,7 @@ NotificationConnection:
       type: boolean
     maxPerMinute:
       description: Send limit per minute, or null for none.
-      type: [integer, 'null']
+      type: [integer, "null"]
     createdBy:
       type: string
       format: uuid
@@ -70,7 +70,7 @@ ListNotificationConnectionsResponse:
       type: array
       items:
         allOf:
-          - $ref: '#/NotificationConnection'
+          - $ref: "#/NotificationConnection"
           - type: object
             required: [lastDeliveryError]
             properties:
@@ -80,7 +80,7 @@ ListNotificationConnectionsResponse:
                   attempt failed or is waiting to retry; null once a later one is sent, or when
                   none was attempted.
                 oneOf:
-                  - type: 'null'
+                  - type: "null"
                   - type: object
                     required: [message, at]
                     properties:
@@ -96,12 +96,12 @@ CreateNotificationConnectionRequest:
   required: [channel, slug, displayName, settings]
   properties:
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     slug:
       type: string
       minLength: 1
       maxLength: 50
-      pattern: '^[a-z0-9-]+$'
+      pattern: "^[a-z0-9-]+$"
     displayName:
       type: string
       minLength: 1
@@ -118,7 +118,7 @@ CreateNotificationConnectionRequest:
       description: Defaults to true.
       type: boolean
     maxPerMinute:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 1000000
 
@@ -137,12 +137,12 @@ UpdateNotificationConnectionRequest:
       type: object
       additionalProperties: true
     secrets:
-      type: [object, 'null']
+      type: [object, "null"]
       additionalProperties: true
     isEnabled:
       type: boolean
     maxPerMinute:
-      type: [integer, 'null']
+      type: [integer, "null"]
       minimum: 1
       maximum: 1000000
 
@@ -166,7 +166,7 @@ TestNotificationConnectionResponse:
         ok:
           const: true
         providerResponse:
-          type: [string, 'null']
+          type: [string, "null"]
     - type: object
       required: [ok, error]
       properties:
@@ -180,7 +180,7 @@ NotificationChannelInfo:
   required: [channel, settingsSchema, secretsSchema]
   properties:
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     settingsSchema:
       description: JSON Schema of a connection's `settings` on this channel.
       type: object
@@ -197,7 +197,7 @@ ListNotificationChannelsResponse:
     data:
       type: array
       items:
-        $ref: '#/NotificationChannelInfo'
+        $ref: "#/NotificationChannelInfo"
 
 NotificationConnectionEventData:
   type: object
@@ -207,7 +207,7 @@ NotificationConnectionEventData:
       type: string
       format: uuid
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     slug:
       type: string
     displayName:
@@ -231,7 +231,7 @@ NotificationRecipient:
       type: string
       format: uuid
     as:
-      description: 'Email: the header the recipient goes in.'
+      description: "Email: the header the recipient goes in."
       type: string
       enum: [to, cc, bcc]
       default: to
@@ -323,7 +323,7 @@ SendNotificationRequest:
       minLength: 1
       maxLength: 255
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     connection:
       description: A connection's slug. Omitted, the channel's default at send time.
       type: string
@@ -335,22 +335,22 @@ SendNotificationRequest:
         organization, or the default organization for a token without one. A token with an organization may name only that one; a person's token
         without one may name none, nor may an integration's. `notifications.admin` and an app
         service's token without an organization may name any.
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     recipients:
       type: array
       minItems: 1
       maxItems: 50
       items:
-        $ref: '#/NotificationRecipient'
+        $ref: "#/NotificationRecipient"
     content:
       description: Shaped by the channel; for email, `EmailNotificationContent`.
-      $ref: '#/EmailNotificationContent'
+      $ref: "#/EmailNotificationContent"
     attachments:
       type: array
       maxItems: 50
       items:
-        $ref: '#/NotificationAttachmentRequest'
+        $ref: "#/NotificationAttachmentRequest"
     sensitive:
       description: |
         Marks the content as a credential. The admin log then never returns it
@@ -392,7 +392,7 @@ NotificationDelivery:
       format: uuid
     connectionId:
       description: The connection used, once sent.
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     recipients:
       description: Resolved addresses with their options, and `userId` for a user recipient.
@@ -413,16 +413,16 @@ NotificationDelivery:
     attempts:
       type: integer
     lastError:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Why the last attempt failed: the provider's reply when it gave one,
         else an error code (`no_connection`, `attachment_forbidden`,
         `ESOCKET`, `delivery_failed`, ...). Never the transport's own
         message, which names hosts and addresses.
     providerMessageId:
-      type: [string, 'null']
+      type: [string, "null"]
     sentAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
     createdAt:
       type: string
@@ -451,16 +451,16 @@ Notification:
       type: string
       format: uuid
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     connectionId:
       description: The named connection; null sends through the channel's default.
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     senderUserId:
       type: string
       format: uuid
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     status:
       description: Rolled up from the deliveries.
@@ -470,17 +470,17 @@ Notification:
       description: |
         A one-line description of the content from the channel (for email, the subject),
         kept after the content is dropped.
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 998
     recipients:
       description: As requested.
       type: array
       items:
-        $ref: '#/NotificationRecipient'
+        $ref: "#/NotificationRecipient"
     attachments:
       type: array
       items:
-        $ref: '#/NotificationAttachment'
+        $ref: "#/NotificationAttachment"
     createdAt:
       type: string
       format: date-time
@@ -490,7 +490,7 @@ Notification:
     deliveries:
       type: array
       items:
-        $ref: '#/NotificationDelivery'
+        $ref: "#/NotificationDelivery"
 
 NotificationLogEntry:
   type: object
@@ -513,18 +513,18 @@ NotificationLogEntry:
       type: string
       format: uuid
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     connectionId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     senderUserId:
       type: string
       format: uuid
     sender:
       description: The user `senderUserId` names.
-      $ref: '../schemas.yaml#/UserRef'
+      $ref: "../schemas.yaml#/UserRef"
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
     status:
       type: string
@@ -533,16 +533,16 @@ NotificationLogEntry:
       description: |
         A one-line description of the content from the channel (for email, the subject),
         kept after the content is dropped.
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 998
     recipients:
       type: array
       items:
-        $ref: '#/NotificationRecipient'
+        $ref: "#/NotificationRecipient"
     attachments:
       type: array
       items:
-        $ref: '#/NotificationAttachment'
+        $ref: "#/NotificationAttachment"
     createdAt:
       type: string
       format: date-time
@@ -553,13 +553,13 @@ NotificationLogEntry:
 NotificationLogListItem:
   description: A log entry as the list shows it.
   allOf:
-    - $ref: '#/NotificationLogEntry'
+    - $ref: "#/NotificationLogEntry"
     - type: object
       required: [sentAt]
       properties:
         sentAt:
           description: When the most recently sent delivery went out; null until one has.
-          type: [string, 'null']
+          type: [string, "null"]
           format: date-time
 
 ListNotificationLogResponse:
@@ -569,29 +569,29 @@ ListNotificationLogResponse:
     data:
       type: array
       items:
-        $ref: '#/NotificationLogListItem'
+        $ref: "#/NotificationLogListItem"
     hasMore:
       type: boolean
     limit:
       type: integer
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
 
 NotificationLogDelivery:
   description: A delivery with the provider's reply, as the log shows it.
   allOf:
-    - $ref: '#/NotificationDelivery'
+    - $ref: "#/NotificationDelivery"
     - type: object
       required: [providerResponse]
       properties:
         providerResponse:
           description: The provider's last reply (an SMTP reply line for email).
-          type: [string, 'null']
+          type: [string, "null"]
 
 NotificationLogDetail:
   description: A send with its deliveries and, while any delivery is unsent, its content.
   allOf:
-    - $ref: '#/NotificationLogEntry'
+    - $ref: "#/NotificationLogEntry"
     - type: object
       required: [content, deliveries]
       properties:
@@ -600,7 +600,7 @@ NotificationLogDetail:
             What was sent, as the channel takes it (for email: `subject`, `text`, `html`, `from`,
             `replyTo`). Null once every delivery is sent, and always null for a sensitive
             notification (see `contentRedacted`).
-          type: [object, 'null']
+          type: [object, "null"]
           additionalProperties: true
         contentRedacted:
           type: boolean
@@ -608,7 +608,7 @@ NotificationLogDetail:
         deliveries:
           type: array
           items:
-            $ref: '#/NotificationLogDelivery'
+            $ref: "#/NotificationLogDelivery"
 
 RetryNotificationResponse:
   type: object
@@ -630,7 +630,7 @@ NotificationDeliveryEventData:
       type: string
       format: uuid
     channel:
-      $ref: '#/NotificationChannel'
+      $ref: "#/NotificationChannel"
     deliveryId:
       type: string
       format: uuid
@@ -642,4 +642,4 @@ NotificationDeliveryEventData:
       description: |
         Slug of the connection the delivery went through. Null only for a delivery failed for
         running out of attempts before any connection was used.
-      type: [string, 'null']
+      type: [string, "null"]
