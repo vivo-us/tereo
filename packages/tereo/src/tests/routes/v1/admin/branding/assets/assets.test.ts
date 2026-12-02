@@ -43,7 +43,7 @@ describe("POST /v1/admin/branding/assets", () => {
   const clientIds: string[] = [];
 
   beforeAll(async () => {
-    writer = await brandingPrincipal(["branding.write"]);
+    writer = await brandingPrincipal(["tereo.branding.write"]);
     clientIds.push((await createBrandingClient(writer.userId)).id);
   });
 
@@ -111,14 +111,14 @@ describe("POST /v1/admin/branding/assets", () => {
   });
 
   describe("permissions", () => {
-    it("refuses a token without branding.write", async () => {
-      const reader = await brandingPrincipal(["branding.read"]);
+    it("refuses a token without tereo.branding.write", async () => {
+      const reader = await brandingPrincipal(["tereo.branding.read"]);
       const res = await upload(reader.token, PNG, "logo");
       expect(res.status).toBe(403);
     });
 
-    it("refuses branding.write without a client to edit", async () => {
-      const nobody = await brandingPrincipal(["branding.write"]);
+    it("refuses tereo.branding.write without a client to edit", async () => {
+      const nobody = await brandingPrincipal(["tereo.branding.write"]);
       const res = await upload(nobody.token, PNG, "logo");
       expect(res.status).toBe(403);
     });
@@ -127,19 +127,19 @@ describe("POST /v1/admin/branding/assets", () => {
       const stranger = await brandingPrincipal([]);
       const client = await createBrandingClient(stranger.userId);
       clientIds.push(client.id);
-      const revoked = await brandingPrincipal(["branding.write"]);
+      const revoked = await brandingPrincipal(["tereo.branding.write"]);
       await grantBranding(client.id, revoked.userId, true);
       const res = await upload(revoked.token, PNG, "logo");
       expect(res.status).toBe(403);
     });
 
-    it("allows an active grantee, an owner and a branding.admin", async () => {
+    it("allows an active grantee, an owner and a tereo.branding.admin", async () => {
       const owner = await brandingPrincipal([]);
       const client = await createBrandingClient(owner.userId);
       clientIds.push(client.id);
-      const grantee = await brandingPrincipal(["branding.write"]);
+      const grantee = await brandingPrincipal(["tereo.branding.write"]);
       await grantBranding(client.id, grantee.userId);
-      const admin = await brandingPrincipal(["branding.admin"]);
+      const admin = await brandingPrincipal(["tereo.branding.admin"]);
       for (const p of [grantee, writer, admin]) {
         const png = Buffer.concat([PNG, randomBytes(16)]);
         expect((await upload(p.token, png, "logo")).status).toBe(201);

@@ -41,7 +41,9 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
     // other client is capped by its core scopes, which never reach the
     // `admin` an admin's credential reset needs.
     adminToken = await getUiAccessTokenForUser(admin);
-    writerToken = await getTestPrincipalToken({ permissions: ["users.write"] });
+    writerToken = await getTestPrincipalToken({
+      permissions: ["tereo.users.write"],
+    });
     adminRoleId = (
       await prisma.role.findFirstOrThrow({
         where: { name: "admin", serviceId: CORE_SERVICE_ID },
@@ -88,8 +90,10 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
   const passwordHash = async (id: string) =>
     (await prisma.user.findUniqueOrThrow({ where: { id } })).passwordHash;
 
-  it("needs users.write to set a rate limit", async () => {
-    const reader = await getTestPrincipalToken({ permissions: ["users.read"] });
+  it("needs tereo.users.write to set a rate limit", async () => {
+    const reader = await getTestPrincipalToken({
+      permissions: ["tereo.users.read"],
+    });
     const target = await createTestUser();
     const response = await patchUser(reader, target.id, {
       rateLimitPerSecond: 20,
@@ -110,11 +114,11 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
     ).toBe(20);
   });
 
-  it("protects a target whose roles.write role is deactivated", async () => {
+  it("protects a target whose tereo.roles.write role is deactivated", async () => {
     // Suspended, not archived: an admin can reactivate it.
     const role = await createTestRole();
     const permission = await prisma.permission.findFirstOrThrow({
-      where: { name: "roles.write", serviceId: CORE_SERVICE_ID },
+      where: { name: "tereo.roles.write", serviceId: CORE_SERVICE_ID },
     });
     await prisma.rolePermission.create({
       data: { roleId: role.id, permissionId: permission.id },
@@ -141,11 +145,11 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
   });
 
   it("protects a guest holding authority their guest floor hides", async () => {
-    // A global roles.write assignment grants a guest nothing, but comes back
+    // A global tereo.roles.write assignment grants a guest nothing, but comes back
     // if they are promoted.
     const role = await createTestRole();
     const permission = await prisma.permission.findFirstOrThrow({
-      where: { name: "roles.write", serviceId: CORE_SERVICE_ID },
+      where: { name: "tereo.roles.write", serviceId: CORE_SERVICE_ID },
     });
     await prisma.rolePermission.create({
       data: { roleId: role.id, permissionId: permission.id },
@@ -165,7 +169,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
     expect(await passwordHash(guest.id)).toBe(before);
 
     const holder = await getTestPrincipalToken({
-      permissions: ["users.write", "roles.write"],
+      permissions: ["tereo.users.write", "tereo.roles.write"],
     });
     const reset = await patchUser(holder, guest.id, { password: NEW_PASSWORD });
     expect(reset.status).toBe(HTTP_STATUS.OK);
@@ -181,7 +185,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
     });
 
     it.each([["globally", () => globalAdmin]])(
-      "refuses a users.write caller a password reset of an admin %s",
+      "refuses a tereo.users.write caller a password reset of an admin %s",
       async (_scope, target) => {
         const before = await passwordHash(target().id);
         const response = await patchUser(writerToken, target().id, {
@@ -193,7 +197,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
     );
 
     it.each([["globally", () => globalAdmin]])(
-      "refuses a users.write caller an email change of an admin %s",
+      "refuses a tereo.users.write caller an email change of an admin %s",
       async (_scope, target) => {
         const response = await patchUser(writerToken, target().id, {
           email: `taken-over-${target().id}@example.com`,
@@ -206,7 +210,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       }
     );
 
-    it("lets a users.write caller resend an admin's current email", async () => {
+    it("lets a tereo.users.write caller resend an admin's current email", async () => {
       const response = await patchUser(writerToken, globalAdmin.id, {
         email: globalAdmin.email,
       });
@@ -225,7 +229,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       expect(row.email).toBe(email);
     });
 
-    it("lets a users.write caller change an admin's name", async () => {
+    it("lets a tereo.users.write caller change an admin's name", async () => {
       const response = await patchUser(writerToken, globalAdmin.id, {
         name: "Renamed Admin",
       });
@@ -348,8 +352,8 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       return target;
     };
 
-    it("refuses a users.write caller a password, two-factor or identity reset of a roles.write holder", async () => {
-      const target = await targetHolding(["roles.write"]);
+    it("refuses a tereo.users.write caller a password, two-factor or identity reset of a tereo.roles.write holder", async () => {
+      const target = await targetHolding(["tereo.roles.write"]);
       await enrolTotp(target.id);
       const before = await passwordHash(target.id);
 
@@ -362,7 +366,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
         expect(
           ((await response.json()) as { error_description: string })
             .error_description
-        ).toContain("roles.write");
+        ).toContain("tereo.roles.write");
       }
       const row = await prisma.user.findUniqueOrThrow({
         where: { id: target.id },
@@ -374,7 +378,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
     it("counts a permission held through a role in an organization", async () => {
       const target = await createTestUser();
       const permission = await prisma.permission.findUniqueOrThrow({
-        where: { name: "webhooks.write" },
+        where: { name: "tereo.webhooks.write" },
       });
       const role = await prisma.role.create({
         data: {
@@ -398,8 +402,8 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       expect(response.status).toBe(HTTP_STATUS.FORBIDDEN);
     });
 
-    it("lets a users.write caller reset a users.read holder", async () => {
-      const target = await targetHolding(["users.read"]);
+    it("lets a tereo.users.write caller reset a tereo.users.read holder", async () => {
+      const target = await targetHolding(["tereo.users.read"]);
       await enrolTotp(target.id);
       expect(
         (await patchUser(writerToken, target.id, { password: NEW_PASSWORD }))
@@ -413,11 +417,11 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       );
     });
 
-    it("lets a users.write + roles.admin caller reset a roles.write holder", async () => {
+    it("lets a tereo.users.write + roles.admin caller reset a tereo.roles.write holder", async () => {
       const caller = await getTestPrincipalToken({
-        permissions: ["users.write", "roles.admin"],
+        permissions: ["tereo.users.write", "roles.admin"],
       });
-      const target = await targetHolding(["roles.write"]);
+      const target = await targetHolding(["tereo.roles.write"]);
       await enrolTotp(target.id);
       expect(
         (await patchUser(caller, target.id, { password: NEW_PASSWORD })).status
@@ -444,7 +448,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       return target;
     };
 
-    it("refuses a users.write caller a reset or deactivation of an owner or admin who holds no permission", async () => {
+    it("refuses a tereo.users.write caller a reset or deactivation of an owner or admin who holds no permission", async () => {
       for (const memberRole of ["owner", "admin"] as const) {
         const target = await memberOf(memberRole);
         await enrolTotp(target.id);
@@ -462,7 +466,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
           expect(
             ((await response.json()) as { error_description: string })
               .error_description
-          ).toContain("organizations.write");
+          ).toContain("tereo.organizations.write");
         }
         const row = await prisma.user.findUniqueOrThrow({
           where: { id: target.id },
@@ -474,7 +478,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       }
     });
 
-    it("lets a users.write caller reset a plain member", async () => {
+    it("lets a tereo.users.write caller reset a plain member", async () => {
       const target = await memberOf("member");
       expect(
         (await patchUser(writerToken, target.id, { password: NEW_PASSWORD }))
@@ -482,9 +486,9 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       ).toBe(HTTP_STATUS.OK);
     });
 
-    it("lets a users.write + organizations.write caller reset an owner", async () => {
+    it("lets a tereo.users.write + tereo.organizations.write caller reset an owner", async () => {
       const caller = await getTestPrincipalToken({
-        permissions: ["users.write", "organizations.write"],
+        permissions: ["tereo.users.write", "tereo.organizations.write"],
       });
       const target = await memberOf("owner");
       expect(
@@ -498,7 +502,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       (await prisma.user.findUniqueOrThrow({ where: { id } }))
         .rateLimitPerSecond;
 
-    it("refuses a users.write caller the limit of an admin", async () => {
+    it("refuses a tereo.users.write caller the limit of an admin", async () => {
       const target = await createTestUser();
       await grantAdmin(target.id);
 
@@ -514,7 +518,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       const userId = (await createTestUser()).id;
       const token = await getTestPrincipalToken({
         userId,
-        permissions: ["users.write"],
+        permissions: ["tereo.users.write"],
       });
 
       const response = await patchUser(token, userId, {
@@ -550,8 +554,8 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       return target;
     };
 
-    it("refuses a users.write caller reactivating a roles.write holder", async () => {
-      const target = await deactivated(["roles.write"]);
+    it("refuses a tereo.users.write caller reactivating a tereo.roles.write holder", async () => {
+      const target = await deactivated(["tereo.roles.write"]);
       const response = await patchUser(writerToken, target.id, {
         isActive: true,
       });
@@ -559,7 +563,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       expect(
         ((await response.json()) as { error_description: string })
           .error_description
-      ).toContain("roles.write");
+      ).toContain("tereo.roles.write");
       expect(
         (await prisma.user.findUniqueOrThrow({ where: { id: target.id } }))
           .isActive
@@ -571,8 +575,8 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
       expect(byAdmin.status).toBe(HTTP_STATUS.OK);
     });
 
-    it("lets a users.write caller reactivate a user holding nothing beyond it", async () => {
-      const target = await deactivated(["users.read"]);
+    it("lets a tereo.users.write caller reactivate a user holding nothing beyond it", async () => {
+      const target = await deactivated(["tereo.users.read"]);
       expect(
         (await patchUser(writerToken, target.id, { isActive: true })).status
       ).toBe(HTTP_STATUS.OK);

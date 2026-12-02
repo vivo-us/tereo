@@ -31,16 +31,16 @@ beforeAll(async () => {
   await cleanNotifications();
 
   senderToken = await getTestPrincipalToken({
-    permissions: ["notifications.send"],
+    permissions: ["tereo.notifications.write"],
   });
   otherSenderToken = await getTestPrincipalToken({
-    permissions: ["notifications.send"],
+    permissions: ["tereo.notifications.write"],
   });
   readerToken = await getTestPrincipalToken({
-    permissions: ["notifications.read"],
+    permissions: ["tereo.notifications.deliveries.read"],
   });
   noPermToken = await getTestPrincipalToken({
-    permissions: ["audit-logs.read"],
+    permissions: ["tereo.audit.read"],
   });
 
   const connection = await createNotificationConnection({ isDefault: true });
@@ -71,7 +71,7 @@ describe("GET /v1/notifications/:id", () => {
       expect(res.body).not.toHaveProperty("content");
     });
 
-    it("lets notifications.read read any send", async () => {
+    it("lets tereo.notifications.deliveries.read read any send", async () => {
       expect(
         (await notificationsApi("GET", `/${id}`, readerToken)).status
       ).toBe(200);

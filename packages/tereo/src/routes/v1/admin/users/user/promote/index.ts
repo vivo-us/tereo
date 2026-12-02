@@ -4,6 +4,6 @@ import { Router } from "express";
 
 const promoteRouter = Router({ mergeParams: true });
 
-promoteRouter.post("/", requirePermission("users.write"), promoteUser);
+promoteRouter.post("/", requirePermission("tereo.users.write"), promoteUser);
 
 export default promoteRouter;

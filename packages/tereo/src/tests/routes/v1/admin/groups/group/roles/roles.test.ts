@@ -41,7 +41,7 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   await ensureGroupPermission();
   admin = await getTestPrincipalToken({
-    permissions: ["groups.admin", GROUP_PERMISSION],
+    permissions: ["tereo.groups.admin", GROUP_PERMISSION],
   });
 });
 

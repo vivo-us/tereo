@@ -404,7 +404,9 @@ describe("validateSet", () => {
       validate(
         doc("roles.json", {
           roles: [
-            customRole({ permissions: ["users.read", "alpha.items.read"] }),
+            customRole({
+              permissions: ["tereo.users.read", "alpha.items.read"],
+            }),
           ],
         }),
         doc("alpha.json", { service: alpha() })
@@ -420,9 +422,9 @@ describe("validateSet", () => {
             customRole({
               orgAssignable: true,
               permissions: [
-                "users.read",
+                "tereo.users.read",
                 "beta.items.read",
-                "file-service.objects.read",
+                "tereo.files.objects.read",
               ],
             }),
           ],
@@ -430,7 +432,7 @@ describe("validateSet", () => {
         doc("b.json", { service: beta() })
       )
     ).toEqual([
-      'roles.json: roles[support]: an org-assignable role may hold only org-assignable permissions: "users.read"',
+      'roles.json: roles[support]: an org-assignable role may hold only org-assignable permissions: "tereo.users.read"',
     ]);
   });
 
@@ -530,7 +532,7 @@ describe("validateSet", () => {
         })
       );
     expect(withAccess([])).toEqual([
-      "a.json: services[alpha-service]: webhooks[k]: alpha-service could not read auth.organization.created (needs organizations.read); add a role granting it to access.roles",
+      "a.json: services[alpha-service]: webhooks[k]: alpha-service could not read auth.organization.created (needs tereo.organizations.read); add a role granting it to access.roles",
     ]);
     expect(withAccess(["tenant_resolver"])).toEqual([]);
   });
@@ -695,7 +697,7 @@ describe("groups", () => {
   it("refuses a role carrying admin", () => {
     const problems = validate(
       grouped("a.json", [group({ roles: ["admin", "super"] })], {
-        roles: [customRole({ name: "super", permissions: ["admin"] })],
+        roles: [customRole({ name: "super", permissions: ["tereo.admin"] })],
       })
     );
     expect(problems).toEqual([

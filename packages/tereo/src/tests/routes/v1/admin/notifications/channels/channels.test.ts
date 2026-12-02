@@ -18,7 +18,7 @@ const api = (
 
 beforeAll(async () => {
   readToken = await getTestPrincipalToken({
-    permissions: ["notifications.read"],
+    permissions: ["tereo.notifications.deliveries.read"],
   });
 });
 

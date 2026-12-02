@@ -534,7 +534,9 @@ describe("/oauth/userinfo", () => {
       });
 
     beforeAll(async () => {
-      adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+      adminToken = await getTestPrincipalToken({
+        permissions: ["tereo.admin"],
+      });
       user = await createTestUser();
       orgId = (await createTestOrganization(adminToken)).id;
       otherOrgId = (await createTestOrganization(adminToken)).id;

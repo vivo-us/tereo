@@ -96,7 +96,7 @@ export const setRoles = async (req: Request, res: Response) => {
 
 /**
  * The services that may introspect its tokens: naming one lets it read them,
- * so services.approve, as for a client's audience.
+ * so tereo.services.access.write, as for a client's audience.
  */
 export const setAudiences = async (req: Request, res: Response) => {
   const auth = validateUser(req);

@@ -13,7 +13,7 @@ let adminToken: string;
 
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
 });
 

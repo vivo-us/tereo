@@ -14,7 +14,7 @@ const BASE = `${CORE_URL}/v1/admin/identity-providers`;
 let adminToken: string;
 
 beforeAll(async () => {
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 const mint = (providerId: string) =>

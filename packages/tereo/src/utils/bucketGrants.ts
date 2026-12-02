@@ -93,7 +93,7 @@ export const grantTx = async (
 
 /**
  * A grant gives no more than the granter holds on the bucket themselves;
- * `file-service.admin`, which needs no grant, may give any flag.
+ * `tereo.files.admin`, which needs no grant, may give any flag.
  */
 export const assertWithinOwnGrant = async (
   auth: { userId: string; permissions: string[] },

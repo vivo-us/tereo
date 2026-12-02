@@ -132,7 +132,7 @@ describe("group races", () => {
     "addMembers and org member removal queued on one user leave no org-group membership (addMembers first: %s)",
     async (addFirst) => {
       const token = await getTestPrincipalToken({
-        permissions: ["organizations.write"],
+        permissions: ["tereo.organizations.write"],
       });
       const org = await ensureTestOrganization(`group-race-${randomUUID()}`);
       const group = await newGroup(org);
@@ -226,7 +226,7 @@ describe("group races", () => {
         data: { archivedAt: new Date() },
       });
       const usersRead = await prisma.permission.findUniqueOrThrow({
-        where: { name: "users.read" },
+        where: { name: "tereo.users.read" },
       });
       const permissionIds = [
         ...(
@@ -240,7 +240,7 @@ describe("group races", () => {
     it("a permission change waiting on the restore's share lock sees the group restored", async () => {
       const { group, role, permissionIds } = await archivedOrgGroup();
       const token = await getTestPrincipalToken({
-        permissions: ["roles.admin", "users.read", GROUP_PERMISSION],
+        permissions: ["roles.admin", "tereo.users.read", GROUP_PERMISSION],
       });
 
       const release = await holdLocks((tx) =>
@@ -290,7 +290,7 @@ describe("group races", () => {
   it("setGroupRoles refuses a group archived while it waited on the group lock", async () => {
     const group = await newGroup(null);
     const role = await roleGranting();
-    const actor = await adminActor(["groups.admin", GROUP_PERMISSION]);
+    const actor = await adminActor(["tereo.groups.admin", GROUP_PERMISSION]);
 
     const release = await holdLocks(async (tx) => {
       await db.groups.lockGroup(group.id, tx);

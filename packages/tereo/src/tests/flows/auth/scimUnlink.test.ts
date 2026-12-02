@@ -24,9 +24,9 @@ let globalAdmin: string;
 
 beforeAll(async () => {
   writer = await getTestPrincipalToken({
-    permissions: ["users.read", "users.write"],
+    permissions: ["tereo.users.read", "tereo.users.write"],
   });
-  globalAdmin = await getTestPrincipalToken({ permissions: ["admin"] });
+  globalAdmin = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 const createBody = (email: string, givenName = "Idp") => ({

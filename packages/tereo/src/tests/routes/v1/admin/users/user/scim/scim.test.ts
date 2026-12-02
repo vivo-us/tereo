@@ -19,9 +19,9 @@ let reader: string;
 
 beforeAll(async () => {
   writer = await getTestPrincipalToken({
-    permissions: ["users.read", "users.write"],
+    permissions: ["tereo.users.read", "tereo.users.write"],
   });
-  reader = await getTestPrincipalToken({ permissions: ["users.read"] });
+  reader = await getTestPrincipalToken({ permissions: ["tereo.users.read"] });
 });
 
 /** A user the IdP deactivated and deleted. */
@@ -69,7 +69,7 @@ describe("DELETE /v1/admin/users/:id/scim", () => {
     });
   });
 
-  it("needs users.write", async () => {
+  it("needs tereo.users.write", async () => {
     const { user } = await deletedManagedUser();
     expect((await unlink(user.id, reader)).status).toBe(403);
     expect(await prisma.scimUser.count({ where: { userId: user.id } })).toBe(1);

@@ -50,7 +50,7 @@ let client: Awaited<ReturnType<typeof createTestClient>>;
 beforeAll(async () => {
   fake = await startFakeOidcProvider();
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   client = await createTestClient();
   const endpoint = await createTestWebhookEndpoint(

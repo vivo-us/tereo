@@ -47,16 +47,16 @@ const decide = (
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "services.read",
-      "services.write",
-      "services.approve",
-      "roles.read",
-      "roles.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.roles.read",
+      "tereo.roles.write",
       // What the roles approved below grant: an approver grants only what
       // they hold.
-      "webhooks.emit",
-      "file-service.buckets.read",
-      "file-service.objects.delete",
+      "tereo.webhooks.events.write",
+      "tereo.files.buckets.read",
+      "tereo.files.objects.delete",
     ],
   });
 });
@@ -145,7 +145,9 @@ describe("POST /v1/admin/services, GET /v1/admin/services and GET /v1/admin/serv
     it("frees a namespace and its bucket names once those buckets are deleted", async () => {
       const namespace = rand();
       const bucketName = `${namespace}-images`;
-      const admin = await getTestPrincipalToken({ permissions: ["admin"] });
+      const admin = await getTestPrincipalToken({
+        permissions: ["tereo.admin"],
+      });
       const created = await api("POST", "/v1/files/buckets", admin, {
         name: bucketName,
         policy: "private",
@@ -199,9 +201,9 @@ describe("POST /v1/admin/services, GET /v1/admin/services and GET /v1/admin/serv
       expect(res.body.error_description).toContain("slug");
     });
 
-    it("needs services.write", async () => {
+    it("needs tereo.services.write", async () => {
       const reader = await getTestPrincipalToken({
-        permissions: ["services.read"],
+        permissions: ["tereo.services.read"],
       });
       expect(
         (await api("POST", "/v1/admin/services", reader, { name: "X" })).status
@@ -292,9 +294,9 @@ describe("POST /v1/admin/services, GET /v1/admin/services and GET /v1/admin/serv
       ]);
     });
 
-    it("refuses the access list without services.read, or with a bad status", async () => {
+    it("refuses the access list without tereo.services.read, or with a bad status", async () => {
       const outsider = await getTestPrincipalToken({
-        permissions: ["roles.read"],
+        permissions: ["tereo.roles.read"],
       });
       expect(
         (await api("GET", "/v1/admin/services/access", outsider)).status

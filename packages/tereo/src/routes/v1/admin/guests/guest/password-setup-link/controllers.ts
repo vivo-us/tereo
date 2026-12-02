@@ -21,7 +21,7 @@ const guestHasPassword = () =>
   new AppError(
     403,
     "guest_has_password",
-    "This guest has set a password; resetting it requires users.write and every permission they hold"
+    "This guest has set a password; resetting it requires tereo.users.write and every permission they hold"
   );
 
 export const issueGuestPasswordSetupLink = async (
@@ -41,7 +41,7 @@ export const issueGuestPasswordSetupLink = async (
       // before the row lock.
       const resetsPassword = before.passwordHash !== null;
       if (resetsPassword) {
-        if (!hasPermission(auth.permissions, "users.write")) {
+        if (!hasPermission(auth.permissions, "tereo.users.write")) {
           throw guestHasPassword();
         }
         await assertMayResetCredentials(auth, id, tx);

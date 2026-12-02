@@ -70,7 +70,7 @@ export const admitsLiveEvents = (
 /**
  * The permissions that hold for the token: `live` itself for full access,
  * otherwise each live permission met with each ceiling — the narrower of the
- * two where one covers the other. Coverage is hierarchical (`admin` ⊇
+ * two where one covers the other. Coverage is hierarchical (`tereo.admin` ⊇
  * `x.admin` ⊇ `x.delete` ⊇ … ⊇ `x.read`), and the permissions covering any one
  * name form a chain, so `hasPermission(result, p)` holds exactly when both
  * `live` and a ceiling cover `p`.

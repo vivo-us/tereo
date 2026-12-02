@@ -9,12 +9,12 @@ domainsRouter.use("/:domainId", domainRouter);
 
 domainsRouter.get(
   "/",
-  requirePermission("identity-providers.read"),
+  requirePermission("tereo.identity-providers.read"),
   listDomains
 );
 domainsRouter.post(
   "/",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   createDomain
 );
 

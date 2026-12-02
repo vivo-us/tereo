@@ -36,7 +36,7 @@ beforeAll(async () => {
 describe("Session lifecycle", () => {
   describe("revocation endpoints", () => {
     const adminToken = () =>
-      getTestPrincipalToken({ permissions: ["users.delete"] });
+      getTestPrincipalToken({ permissions: ["tereo.users.delete"] });
 
     it("DELETE /account/sessions/:id kills that session's tokens", async () => {
       const user = await createUser();
@@ -180,7 +180,7 @@ describe("Session lifecycle", () => {
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${await getTestPrincipalToken({
-              permissions: ["organizations.write"],
+              permissions: ["tereo.organizations.write"],
             })}`,
           },
         }

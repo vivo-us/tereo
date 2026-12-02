@@ -147,7 +147,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
           });
           expect(response.status, path).toBe(HTTP_STATUS.FORBIDDEN);
           expect(response.data.error_description, path).toContain(
-            "audit-logs.read"
+            "tereo.audit.read"
           );
         }
       });
@@ -155,7 +155,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
       it("should allow access with admin permission", async () => {
         const adminToken = await getTestPrincipalToken({
           organizationId: "00000000-0000-7002-8000-000000000001",
-          permissions: ["audit-logs.admin"],
+          permissions: ["tereo.audit.admin"],
         });
 
         const response = await axios.get(`${BASE_URL}/entries`, {
@@ -172,7 +172,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
       it("should allow write permission to read entries", async () => {
         const writeToken = await getTestPrincipalToken({
           organizationId: "00000000-0000-7002-8000-000000000001",
-          permissions: ["audit-logs.write"],
+          permissions: ["tereo.audit.write"],
         });
 
         // First create an entry (write includes write)
@@ -192,7 +192,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
       it("should allow delete permission to read entries", async () => {
         const deleteToken = await getTestPrincipalToken({
           organizationId: "00000000-0000-7002-8000-000000000001",
-          permissions: ["audit-logs.delete"],
+          permissions: ["tereo.audit.delete"],
         });
 
         const response = await axios.get(`${BASE_URL}/entries`, {
@@ -236,11 +236,11 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
       const org2Admin = await getTestAccessToken(USER_2, ORG_2);
       org1Reader = await getTestPrincipalToken({
         organizationId: ORG_1,
-        permissions: ["audit-logs.read"],
+        permissions: ["tereo.audit.read"],
       });
       rootAdmin = await getTestPrincipalToken({
         organizationId: null,
-        permissions: ["admin"],
+        permissions: ["tereo.admin"],
       });
 
       const write = async (
@@ -300,13 +300,13 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         expect(result.ids).toEqual([ids.org1]);
       });
 
-      it("lets audit-logs.admin read another organization", async () => {
+      it("lets tereo.audit.admin read another organization", async () => {
         const result = await listIds(org1Admin, ORG_2);
         expect(result.status).toBe(HTTP_STATUS.OK);
         expect(result.ids).toEqual([ids.org2]);
       });
 
-      it('lets audit-logs.admin read system-wide entries with "none"', async () => {
+      it('lets tereo.audit.admin read system-wide entries with "none"', async () => {
         const result = await listIds(org1Admin, "none");
         expect(result.status).toBe(HTTP_STATUS.OK);
         expect(result.ids).toEqual([ids.systemWide]);
@@ -342,7 +342,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
       it("refuses a non-admin token without an organization", async () => {
         const noOrgReader = await getTestPrincipalToken({
           organizationId: null,
-          permissions: ["audit-logs.read"],
+          permissions: ["tereo.audit.read"],
         });
         expect((await listIds(noOrgReader)).status).toBe(HTTP_STATUS.FORBIDDEN);
         expect((await listIds(noOrgReader, "none")).status).toBe(
@@ -398,7 +398,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         expect([...res.data.sources].sort()).toEqual(res.data.sources);
       });
 
-      it("follows the organization filter for audit-logs.admin", async () => {
+      it("follows the organization filter for tereo.audit.admin", async () => {
         const org2Only = `test-scope-only-${runId}`;
         const org2Admin = await getTestAccessToken(USER_2, ORG_2);
         await axios.post(
@@ -431,7 +431,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
       });
 
-      it("returns 403 without audit-logs.read", async () => {
+      it("returns 403 without tereo.audit.read", async () => {
         const token = await getTestPrincipalToken({
           organizationId: ORG_1,
           permissions: ["other.read"],
@@ -444,7 +444,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
 
   describe("Audit reads scoped to the calling service", () => {
     // A service reads the audit entries it wrote, under its own slug, across every
-    // organization, with only audit-logs.read (audit_reader) or audit-logs.write
+    // organization, with only tereo.audit.read (audit_reader) or tereo.audit.write
     // (audit_writer), and writes entries only under its own slug.
 
     const api = axios.create({ validateStatus: () => true });
@@ -604,10 +604,10 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
 
     it("still refuses an integration without an organization", async () => {
       const adminToken = await getTestPrincipalToken({
-        permissions: ["integrations.read", "integrations.write"],
+        permissions: ["tereo.integrations.read", "tereo.integrations.write"],
       });
       const integration = await createIntegration(adminToken);
-      await grant(integration, ["audit-logs.read"]);
+      await grant(integration, ["tereo.audit.read"]);
       const result = await list(await integrationToken(integration));
       expect(result.status).toBe(HTTP_STATUS.FORBIDDEN);
     });

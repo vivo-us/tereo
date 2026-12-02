@@ -32,7 +32,7 @@ const organizationIdHeadersSchema = z.object({
 });
 
 /**
- * Webhook routes: the organization is the token's `org_id`. A `webhooks.admin`
+ * Webhook routes: the organization is the token's `org_id`. A `tereo.webhooks.admin`
  * caller may name another with `X-Organization-ID`, which must be an existing
  * organization; anyone else's header is ignored.
  */
@@ -102,11 +102,11 @@ const serviceReadScope = async (
  * system-wide entries, or `undefined` for every organization.
  *
  * `filter[organizationId]=<id>|none` overrides the token's organization only
- * for `audit-logs.admin`; anyone else may name only their own. Without it,
+ * for `tereo.audit.admin`; anyone else may name only their own. Without it,
  * reads are scoped to the token's `org_id`, and an admin token without one
  * sees every organization.
  *
- * An app service's token has no `org_id`: without `audit-logs.admin` it reads
+ * An app service's token has no `org_id`: without `tereo.audit.admin` it reads
  * the entries it wrote (`req.auditSourceScope`) in every organization, and may
  * narrow them with `filter[organizationId]`.
  */
@@ -135,7 +135,7 @@ export const resolveAuditOrganizationId = async (
   if (requested !== undefined) {
     if (!isAdmin && (requested === null || requested !== tokenOrgId)) {
       throw new ForbiddenError(
-        "Only audit-logs.admin may read another organization's entries"
+        "Only tereo.audit.admin may read another organization's entries"
       );
     }
     req.auditOrganizationId = requested;
@@ -196,7 +196,7 @@ const assertOrganizationWriteScope = async (
   }
 };
 
-/** Audit writes: see `assertOrganizationWriteScope`; the admin is `audit-logs.admin`. */
+/** Audit writes: see `assertOrganizationWriteScope`; the admin is `tereo.audit.admin`. */
 export const assertAuditWriteScope = (
   auth: WriteScopeAuth,
   organizationIds: (string | null | undefined)[]
@@ -205,10 +205,10 @@ export const assertAuditWriteScope = (
     auth,
     organizationIds,
     PERMISSIONS.AUDIT_LOGS.ADMIN,
-    "Only audit-logs.admin may write entries for another organization or system-wide"
+    "Only tereo.audit.admin may write entries for another organization or system-wide"
   );
 
-/** Event emission: see `assertOrganizationWriteScope`; the admin is `webhooks.admin`. */
+/** Event emission: see `assertOrganizationWriteScope`; the admin is `tereo.webhooks.admin`. */
 export const assertEmitScope = (
   auth: WriteScopeAuth,
   organizationIds: string[]
@@ -217,10 +217,10 @@ export const assertEmitScope = (
     auth,
     organizationIds,
     PERMISSIONS.WEBHOOKS.ADMIN,
-    "Only webhooks.admin may emit events for another organization"
+    "Only tereo.webhooks.admin may emit events for another organization"
   );
 
-/** Notification sends: see `assertOrganizationWriteScope`; the admin is `notifications.admin`. */
+/** Notification sends: see `assertOrganizationWriteScope`; the admin is `tereo.notifications.admin`. */
 export const assertNotificationWriteScope = (
   auth: WriteScopeAuth,
   organizationIds: (string | null | undefined)[]
@@ -229,7 +229,7 @@ export const assertNotificationWriteScope = (
     auth,
     organizationIds,
     PERMISSIONS.NOTIFICATIONS.ADMIN,
-    "Only notifications.admin may send for another organization"
+    "Only tereo.notifications.admin may send for another organization"
   );
 
 /** Returns `req.organizationId`, or throws if it was not resolved. */

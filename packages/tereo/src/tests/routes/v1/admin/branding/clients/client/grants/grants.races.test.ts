@@ -22,8 +22,8 @@ describe("concurrent grants", () => {
 
   beforeAll(async () => {
     [owner, grantee] = await Promise.all([
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
     ]);
     clientUuid = (await createBrandingClient(owner.userId)).id;
   });

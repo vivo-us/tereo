@@ -130,7 +130,7 @@ export class ManagedByIntegrationError extends AppError {
   }
 }
 
-/** Integrations never hold a role carrying the root `admin` permission. */
+/** Integrations never hold a role carrying the root `tereo.admin` permission. */
 export class RoleNotAllowedForIntegrationError extends AppError {
   constructor(message: string) {
     super(403, "role_not_allowed_for_integration", message);

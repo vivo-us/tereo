@@ -43,7 +43,9 @@ describe("POST /v1/admin/users/:id/email-verification", () => {
 
   beforeAll(async () => {
     await ensureDefaultOrganization();
-    writer = await getTestPrincipalToken({ permissions: ["users.write"] });
+    writer = await getTestPrincipalToken({
+      permissions: ["tereo.users.write"],
+    });
     env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS = true;
     smtp = await startFakeSmtpServer();
     await startNotificationDeliveryWorker();
@@ -73,7 +75,7 @@ describe("POST /v1/admin/users/:id/email-verification", () => {
     env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS = allowPrivateHosts;
   });
 
-  it("users.write sends; response has no url", async () => {
+  it("tereo.users.write sends; response has no url", async () => {
     const user = await createTestUser({ emailVerified: false });
 
     const res = await send(user.id, writer);
@@ -163,8 +165,10 @@ describe("POST /v1/admin/users/:id/email-verification", () => {
     expect((await send(crypto.randomUUID(), writer)).status).toBe(404);
   });
 
-  it("without users.write → 403", async () => {
-    const reader = await getTestPrincipalToken({ permissions: ["users.read"] });
+  it("without tereo.users.write → 403", async () => {
+    const reader = await getTestPrincipalToken({
+      permissions: ["tereo.users.read"],
+    });
     const user = await createTestUser({ emailVerified: false });
     expect((await send(user.id, reader)).status).toBe(403);
     expect(

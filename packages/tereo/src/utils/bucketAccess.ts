@@ -34,7 +34,7 @@ export const isCoreBucket = (bucket: { serviceId: string | null }) =>
 /**
  * A bucket core declares for itself (profile photos, branding images) is
  * written only by core's own modules, which call the files module directly.
- * Through the files API it is read-only for everyone, `file-service.admin`
+ * Through the files API it is read-only for everyone, `tereo.files.admin`
  * included: no object is written or deleted, nothing is shared, and its
  * settings, lifecycle policy, grants and owner stay as core left them.
  * Revoking a grant, revoking a share and every read go on, and an admin may
@@ -50,7 +50,7 @@ export const assertNotCoreBucket = (bucket: {
 };
 
 /**
- * Object access: `file-service.admin`, or the role permission plus an active
+ * Object access: `tereo.files.admin`, or the role permission plus an active
  * grant on the bucket (reads of a public bucket need neither). A missing
  * bucket is refused like an inaccessible one, so a caller without access
  * can't tell the two apart. Only once the permission check has passed, a
@@ -100,7 +100,7 @@ export const getAccessibleBucket = async (
 /**
  * Purging old versions takes object delete access, as `getAccessibleBucket`.
  * The one write a core bucket takes through the files API: from
- * `file-service.admin` only, because versioning there stays on for as long
+ * `tereo.files.admin` only, because versioning there stays on for as long
  * as the bucket has history (`resetCoreBuckets`), and nothing else clears it.
  */
 export const getPurgeableBucket = async (
@@ -109,7 +109,7 @@ export const getPurgeableBucket = async (
 ) => {
   await validateBucketPermission(auth, bucketName, "delete");
   const bucket = await db.buckets.getByName(bucketName);
-  if (!hasPermission(auth.permissions, "file-service.admin")) {
+  if (!hasPermission(auth.permissions, "tereo.files.admin")) {
     assertNotCoreBucket(bucket);
   }
   return bucket;
@@ -117,7 +117,7 @@ export const getPurgeableBucket = async (
 
 /**
  * `getAccessibleBucket` without the public-bucket shortcut: managing shares
- * takes a grant (or `file-service.admin`) even where anyone may download.
+ * takes a grant (or `tereo.files.admin`) even where anyone may download.
  */
 export const getGrantedBucket = async (
   auth: AuthContext,
@@ -207,7 +207,7 @@ const checkBucketAccess = async (
   operation: "read" | "write" | "delete",
   { publicReads = true }: { publicReads?: boolean } = {}
 ): Promise<boolean> => {
-  if (hasPermission(auth.permissions, "file-service.admin")) return true;
+  if (hasPermission(auth.permissions, "tereo.files.admin")) return true;
 
   const bucket = await db.buckets.checkByName(bucketName);
   if (!bucket) return false;
@@ -248,7 +248,7 @@ export const validateMultipartOwnership = (
   uploadCreatedBy: string
 ) => {
   if (uploadCreatedBy === auth.userId) return;
-  if (hasPermission(auth.permissions, "file-service.admin")) return;
+  if (hasPermission(auth.permissions, "tereo.files.admin")) return;
   throw new ForbiddenError(
     "Only the user who initiated this multipart upload can modify it"
   );
@@ -270,7 +270,7 @@ export const assertUploadInBucket = (
 };
 
 /**
- * Settings, grants and deletion: a `file-service.admin` holder on any bucket,
+ * Settings, grants and deletion: a `tereo.files.admin` holder on any bucket,
  * or the bucket's owner while they hold an active grant on it — so an owner
  * whose grant was revoked can't grant it back. Reading the settings takes any
  * active grant. What a declaration owns is guarded separately
@@ -311,7 +311,7 @@ const checkBucketManagement = async (
   if (!hasPermission(auth.permissions, `file-service.buckets.${operation}`)) {
     return false;
   }
-  if (hasPermission(auth.permissions, "file-service.admin")) return true;
+  if (hasPermission(auth.permissions, "tereo.files.admin")) return true;
 
   const bucket = await db.buckets.checkByName(bucketName);
   if (!bucket) return false;

@@ -11,6 +11,10 @@ membersRouter.use("/:userId", memberRouter);
 // platform's alone: an organization's owners and admins manage the roles of
 // members already there, and remove them, but do not add anyone.
 membersRouter.get("/", listMembers);
-membersRouter.post("/", requirePermission("organizations.write"), addMember);
+membersRouter.post(
+  "/",
+  requirePermission("tereo.organizations.write"),
+  addMember
+);
 
 export default membersRouter;

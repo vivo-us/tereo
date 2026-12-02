@@ -280,7 +280,7 @@ describe("POST /v1/admin/users", () => {
 
   it("stores the email trimmed and lower-cased, and defaults userType to human", async () => {
     const writer = await getTestPrincipalToken({
-      permissions: ["users.write"],
+      permissions: ["tereo.users.write"],
     });
     const uniqueId = generateUniqueId();
     const response = await postUser(writer, {
@@ -295,7 +295,7 @@ describe("POST /v1/admin/users", () => {
 
   it("returns 409 for an email differing from an existing one only by case", async () => {
     const writer = await getTestPrincipalToken({
-      permissions: ["users.write"],
+      permissions: ["tereo.users.write"],
     });
     const response = await postUser(writer, {
       email: regularUser.email.toUpperCase(),

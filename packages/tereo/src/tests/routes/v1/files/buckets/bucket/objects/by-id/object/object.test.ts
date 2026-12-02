@@ -405,7 +405,7 @@ describe("GET, PATCH and DELETE /v1/files/buckets/:name/objects/by-id/:id", () =
   });
 
   describe("Bucket ownership and active grants", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const { as, member, grant } = bucketOwnerAccess;
 
     afterAll(async () => {
@@ -479,7 +479,7 @@ describe("GET, PATCH and DELETE /v1/files/buckets/:name/objects/by-id/:id", () =
 
       it("takes the objects.delete role permission with the grant", async () => {
         const owner = await member();
-        const writer = await member(["file-service.objects.write"]);
+        const writer = await member(["tereo.files.objects.write"]);
         const bucket = await createTestBucket(owner.token);
         await grant(owner.token, bucket.name, writer.userId, {
           canRead: true,

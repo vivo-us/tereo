@@ -6,7 +6,7 @@ import { Router } from "express";
 const router = Router({ mergeParams: true });
 
 router.use("/:userId", grantRouter);
-router.get("/", requirePermission("branding.read"), listGrants);
-router.post("/", requirePermission("branding.write"), addGrant);
+router.get("/", requirePermission("tereo.branding.read"), listGrants);
+router.post("/", requirePermission("tereo.branding.write"), addGrant);
 
 export default router;

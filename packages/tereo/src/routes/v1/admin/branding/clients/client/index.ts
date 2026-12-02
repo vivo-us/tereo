@@ -10,8 +10,12 @@ import {
 const router = Router({ mergeParams: true });
 
 router.use("/grants", grantsRouter);
-router.get("/", requirePermission("branding.read"), getClientBranding);
-router.put("/", requirePermission("branding.write"), putClientBranding);
-router.delete("/", requirePermission("branding.write"), deleteClientBranding);
+router.get("/", requirePermission("tereo.branding.read"), getClientBranding);
+router.put("/", requirePermission("tereo.branding.write"), putClientBranding);
+router.delete(
+  "/",
+  requirePermission("tereo.branding.write"),
+  deleteClientBranding
+);
 
 export default router;

@@ -57,13 +57,13 @@ beforeAll(async () => {
   );
   eventsEndpointId = endpoint.id;
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   readToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.read"],
+    permissions: ["tereo.identity-providers.read"],
   });
   // SSO-only changes and moving such a provider need a global admin.
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   orgId = await ensureTestOrganization(`idp-org-${generateUniqueId()}`);
 });
 
@@ -267,7 +267,9 @@ describe("GET and PATCH /v1/admin/identity-providers/:id, POST /v1/admin/identit
   });
 
   it("counts a SCIM user who has not signed in through the provider as a pending invite", async () => {
-    const adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+    const adminToken = await getTestPrincipalToken({
+      permissions: ["tereo.admin"],
+    });
     // One provider per case: the issuer changes when the case allows it.
     const scimProvider = async (link: {
       deletedAt?: Date;

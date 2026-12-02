@@ -28,7 +28,7 @@ let orgId: string;
 beforeAll(async () => {
   fake = await startFakeOidcProvider();
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   orgId = await ensureTestOrganization(`idp-org-${generateUniqueId()}`);
 });

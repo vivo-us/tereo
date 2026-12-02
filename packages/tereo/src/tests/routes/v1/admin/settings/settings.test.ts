@@ -283,7 +283,7 @@ describe("GET /v1/admin/settings and PATCH /v1/admin/settings", () => {
           body: JSON.stringify(body),
         });
       const writer = await getTestPrincipalToken({
-        permissions: ["settings.write"],
+        permissions: ["tereo.settings.write"],
       });
       const before = await storedPolicy().catch(() => "optional");
 
@@ -308,11 +308,13 @@ describe("GET /v1/admin/settings and PATCH /v1/admin/settings", () => {
         );
         expect(await storedPolicy()).toBe("optional");
 
-        const admin = await getTestPrincipalToken({ permissions: ["admin"] });
+        const admin = await getTestPrincipalToken({
+          permissions: ["tereo.admin"],
+        });
         expect((await patch(admin, { totpPolicy: "disabled" })).status).toBe(
           HTTP_STATUS.OK
         );
-        // Tightening needs nothing beyond settings.write.
+        // Tightening needs nothing beyond tereo.settings.write.
         expect((await patch(writer, { totpPolicy: "optional" })).status).toBe(
           HTTP_STATUS.OK
         );

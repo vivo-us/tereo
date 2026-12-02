@@ -22,7 +22,7 @@ describe("group membership grants permissions", () => {
   let adminToken: string;
 
   beforeAll(async () => {
-    adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+    adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   });
   afterAll(() => deleteGroups(groupIds));
 
@@ -33,7 +33,7 @@ describe("group membership grants permissions", () => {
     fetchJson("GET", `${BASE_URL}/v1/webhooks/event-types`, token);
 
   it("opens a gated route and shows in userinfo while the user is a member", async () => {
-    const role = await roleGranting(["webhooks.event-types.read"]);
+    const role = await roleGranting(["tereo.webhooks.event-types.read"]);
     const group = await postGroup(adminToken, { roleIds: [role.id] });
     groupIds.push(group.id);
     const user = await createTestUser();

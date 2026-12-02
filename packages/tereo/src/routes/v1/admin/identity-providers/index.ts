@@ -12,12 +12,12 @@ identityProvidersRouter.use("/:id", identityProviderRouter);
 
 identityProvidersRouter.get(
   "/",
-  requirePermission("identity-providers.read"),
+  requirePermission("tereo.identity-providers.read"),
   listIdentityProviders
 );
 identityProvidersRouter.post(
   "/",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   createIdentityProvider
 );
 

@@ -39,9 +39,9 @@ export interface EventTypeDefinition {
   eventType: string;
   description: string;
   /**
-   * What an endpoint's creator must hold, besides `webhooks.read`, to
+   * What an endpoint's creator must hold, besides `tereo.webhooks.read`, to
    * subscribe to the event and be sent it: the service's own permission or
-   * one of core's. Without one, `webhooks.read` is enough.
+   * one of core's. Without one, `tereo.webhooks.read` is enough.
    */
   readPermission?: string;
 }

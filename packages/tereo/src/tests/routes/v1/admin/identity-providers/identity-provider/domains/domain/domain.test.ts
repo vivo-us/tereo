@@ -54,13 +54,16 @@ beforeAll(async () => {
   );
   eventsEndpointId = endpoint.id;
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write", "organizations.write"],
+    permissions: [
+      "tereo.identity-providers.write",
+      "tereo.organizations.write",
+    ],
   });
   readToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.read"],
+    permissions: ["tereo.identity-providers.read"],
   });
   // SSO-only changes and moving such a provider need a global admin.
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   orgId = await ensureTestOrganization(`idp-org-${generateUniqueId()}`);
 });
 
@@ -128,8 +131,8 @@ describe("GET, PATCH and DELETE /v1/admin/identity-providers/:id/domains/:domain
     roleWithOrgPerm = await makeRole(permName, true);
     ownerToken = await getTestPrincipalToken({
       permissions: [
-        "identity-providers.write",
-        "organizations.write",
+        "tereo.identity-providers.write",
+        "tereo.organizations.write",
         permName,
       ],
     });
@@ -307,7 +310,7 @@ describe("GET, PATCH and DELETE /v1/admin/identity-providers/:id/domains/:domain
       })
     ).json();
     const rolesToken = await getTestPrincipalToken({
-      permissions: ["roles.delete", permName],
+      permissions: ["tereo.roles.delete", permName],
     });
 
     const removed = await fetch(`${CORE_URL}/v1/admin/roles/${role.id}`, {

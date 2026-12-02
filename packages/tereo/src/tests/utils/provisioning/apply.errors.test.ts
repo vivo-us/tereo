@@ -143,13 +143,13 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "services.read",
-      "services.write",
-      "services.approve",
-      "clients.read",
-      "clients.write",
-      "clients.delete",
-      "clients.admin",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.clients.read",
+      "tereo.clients.write",
+      "tereo.clients.delete",
+      "tereo.clients.admin",
     ],
   });
 });
@@ -436,16 +436,16 @@ describe("applyProvisioning", () => {
       // Validation knows it from core's code; the database lacks it until
       // core's declaration is registered.
       const permission = await prisma.permission.findUniqueOrThrow({
-        where: { name: "roles.read" },
+        where: { name: "tereo.roles.read" },
       });
       await prisma.permission.update({
         where: { id: permission.id },
         data: { retiredAt: new Date() },
       });
       try {
-        const role = roleSpec(["roles.read"]);
+        const role = roleSpec(["tereo.roles.read"]);
         expect(await problemsOf(rolesDoc(role))).toEqual([
-          `roles.json: roles[${role.name}]: permission "roles.read" does not exist in the database`,
+          `roles.json: roles[${role.name}]: permission "tereo.roles.read" does not exist in the database`,
         ]);
       } finally {
         await prisma.permission.update({
@@ -462,7 +462,7 @@ describe("applyProvisioning", () => {
         data: { name, displayName: "Hand made", requires2fa: false },
       });
       const problems = await problemsOf(
-        rolesDoc(roleSpec(["roles.read"], { name }))
+        rolesDoc(roleSpec(["tereo.roles.read"], { name }))
       );
       expect(problems.join("\n")).toContain(
         "was not created from the provisioning file"
@@ -630,7 +630,11 @@ describe("applyProvisioning", () => {
       // Events are written in this process, outside the server.
       await ensureDefaultOrganization();
       adminToken = await getTestPrincipalToken({
-        permissions: ["integrations.read", "integrations.write", "admin"],
+        permissions: [
+          "tereo.integrations.read",
+          "tereo.integrations.write",
+          "tereo.admin",
+        ],
       });
       orgId = await ensureTestOrganization("integrations-prov-org");
     });
@@ -642,7 +646,7 @@ describe("applyProvisioning", () => {
 
     it("validates roles, audiences and slugs across the set", async () => {
       const service = serviceSpec();
-      const globalRole = roleEntry(["users.read"], false);
+      const globalRole = roleEntry(["tereo.users.read"], false);
       const { plainSecret: _a, ...orgBound } = integrationSpec({
         organizationId: orgId,
         roles: [globalRole.name, "user_resolver", "no-such-role"],
@@ -672,7 +676,7 @@ describe("applyProvisioning", () => {
     });
 
     it("refuses a platform integration a role carrying admin", async () => {
-      const adminRole = roleEntry(["admin"], false);
+      const adminRole = roleEntry(["tereo.admin"], false);
       const { plainSecret: _p, ...integration } = integrationSpec({
         roles: ["admin", adminRole.name],
       });

@@ -44,7 +44,7 @@ describe("POST /v1/audit/entries", () => {
       it("should return 403 with read-only permissions", async () => {
         const readOnlyToken = await getTestPrincipalToken({
           organizationId: "00000000-0000-7002-8000-000000000001",
-          permissions: ["audit-logs.read"],
+          permissions: ["tereo.audit.read"],
         });
 
         const response = await axios.post(
@@ -96,7 +96,7 @@ describe("POST /v1/audit/entries", () => {
       it("should allow delete permission to write entries", async () => {
         const deleteToken = await getTestPrincipalToken({
           organizationId: "00000000-0000-7002-8000-000000000001",
-          permissions: ["audit-logs.delete"],
+          permissions: ["tereo.audit.delete"],
         });
         const uniqueId = generateUniqueId();
 
@@ -123,7 +123,7 @@ describe("POST /v1/audit/entries", () => {
 
   describe("Audit reads scoped to the calling service", () => {
     // A service reads the audit entries it wrote, under its own slug, across every
-    // organization, with only audit-logs.read (audit_reader) or audit-logs.write
+    // organization, with only tereo.audit.read (audit_reader) or tereo.audit.write
     // (audit_writer), and writes entries only under its own slug.
 
     const api = axios.create({ validateStatus: () => true });
@@ -213,7 +213,7 @@ describe("POST /v1/audit/entries", () => {
 
     it('refuses a service slugged "tereo", the source of core\'s entries', async () => {
       const adminToken = await getTestPrincipalToken({
-        permissions: ["services.read", "services.write"],
+        permissions: ["tereo.services.read", "tereo.services.write"],
       });
       const response = await api.post(
         `${CORE_URL}/v1/admin/services`,
@@ -288,11 +288,11 @@ describe("POST /v1/audit/entries", () => {
     beforeAll(async () => {
       org1Writer = await getTestPrincipalToken({
         organizationId: ORG_1,
-        permissions: ["audit-logs.write"],
+        permissions: ["tereo.audit.write"],
       });
       noOrgPersonWriter = await getTestPrincipalToken({
         organizationId: null,
-        permissions: ["audit-logs.write"],
+        permissions: ["tereo.audit.write"],
       });
 
       const service = await createAppServiceAccount("write-scope-svc");
@@ -300,7 +300,7 @@ describe("POST /v1/audit/entries", () => {
       noOrgServiceWriter = await getTestPrincipalToken({
         userId: service.userId,
         organizationId: null,
-        permissions: ["audit-logs.write"],
+        permissions: ["tereo.audit.write"],
       });
 
       // A service account that is no app service's.
@@ -317,21 +317,21 @@ describe("POST /v1/audit/entries", () => {
       noOrgAccountWriter = await getTestPrincipalToken({
         userId: accountUserId,
         organizationId: null,
-        permissions: ["audit-logs.write"],
+        permissions: ["tereo.audit.write"],
       });
 
       const integration = await createIntegration(
         await getTestPrincipalToken({
-          permissions: ["integrations.read", "integrations.write"],
+          permissions: ["tereo.integrations.read", "tereo.integrations.write"],
         })
       );
-      await grant(integration, ["audit-logs.write"]);
+      await grant(integration, ["tereo.audit.write"]);
       noOrgIntegrationWriter = await integrationToken(integration);
 
       org1Admin = await getTestAccessToken(USER_1, ORG_1);
       rootAdmin = await getTestPrincipalToken({
         organizationId: null,
-        permissions: ["admin"],
+        permissions: ["tereo.admin"],
       });
     });
 
@@ -451,7 +451,7 @@ describe("POST /v1/audit/entries", () => {
       });
     });
 
-    describe("audit-logs.admin", () => {
+    describe("tereo.audit.admin", () => {
       it("writes for another organization and system-wide", async () => {
         expect((await writeOne(org1Admin, ORG_2)).status).toBe(
           HTTP_STATUS.CREATED

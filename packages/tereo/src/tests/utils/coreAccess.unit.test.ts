@@ -69,73 +69,77 @@ describe("allowsArea and effectivePermissions for core:events and core:organizat
   });
 
   it("carry no permissions but support access", () => {
-    expect(effectivePermissions(["admin"], delegated("core:events"))).toEqual(
-      []
-    );
+    expect(
+      effectivePermissions(["tereo.admin"], delegated("core:events"))
+    ).toEqual([]);
     const orgs = delegated("core:organizations");
-    expect(can(["admin"], orgs, "organizations.support-access")).toBe(true);
-    expect(can(["organizations.admin"], orgs, "organizations.read")).toBe(
+    expect(
+      can(["tereo.admin"], orgs, "tereo.organizations.support.write")
+    ).toBe(true);
+    expect(can(["organizations.admin"], orgs, "tereo.organizations.read")).toBe(
       false
     );
-    expect(can(["users.read"], orgs, "organizations.support-access")).toBe(
-      false
-    );
+    expect(
+      can(["tereo.users.read"], orgs, "tereo.organizations.support.write")
+    ).toBe(false);
   });
 });
 
 describe("effectivePermissions", () => {
   it("is the live permissions for full access, and none without access", () => {
-    expect(effectivePermissions(["admin"], { kind: "full" })).toEqual([
-      "admin",
+    expect(effectivePermissions(["tereo.admin"], { kind: "full" })).toEqual([
+      "tereo.admin",
     ]);
-    expect(effectivePermissions(["admin"], { kind: "none" })).toEqual([]);
+    expect(effectivePermissions(["tereo.admin"], { kind: "none" })).toEqual([]);
   });
 
   it("is what both the user and the ceiling cover", () => {
     const reads = delegated("core:files.read");
-    expect(can(["admin"], reads, "file-service.objects.read")).toBe(true);
-    expect(can(["admin"], reads, "file-service.objects.write")).toBe(false);
-    expect(can(["admin"], reads, "file-service.admin")).toBe(false);
-    expect(can(["admin"], reads, "users.read")).toBe(false);
+    expect(can(["tereo.admin"], reads, "tereo.files.objects.read")).toBe(true);
+    expect(can(["tereo.admin"], reads, "tereo.files.objects.write")).toBe(
+      false
+    );
+    expect(can(["tereo.admin"], reads, "tereo.files.admin")).toBe(false);
+    expect(can(["tereo.admin"], reads, "tereo.users.read")).toBe(false);
 
     const files = delegated("core:files");
     expect(
-      can(["file-service.objects.write"], files, "file-service.objects.read")
+      can(["tereo.files.objects.write"], files, "tereo.files.objects.read")
     ).toBe(true);
     expect(
-      can(["file-service.objects.write"], files, "file-service.objects.delete")
+      can(["tereo.files.objects.write"], files, "tereo.files.objects.delete")
     ).toBe(false);
     expect(
-      can(["file-service.buckets.read"], files, "file-service.objects.read")
+      can(["tereo.files.buckets.read"], files, "tereo.files.objects.read")
     ).toBe(false);
   });
 
   it("matches checking the user and the ceiling separately", () => {
     const live = [
-      "users.write",
+      "tereo.users.write",
       "roles.admin",
-      "services.approve",
-      "webhooks.read",
-      "clients.admin",
+      "tereo.services.access.write",
+      "tereo.webhooks.read",
+      "tereo.clients.admin",
     ];
     const names = [
-      "users.read",
-      "users.write",
-      "users.delete",
-      "roles.read",
-      "roles.archive",
-      "services.read",
-      "services.approve",
-      "webhooks.read",
-      "webhooks.emit",
-      "webhooks.event-types.read",
-      "clients.write",
-      "admin",
+      "tereo.users.read",
+      "tereo.users.write",
+      "tereo.users.delete",
+      "tereo.roles.read",
+      "tereo.roles.archive",
+      "tereo.services.read",
+      "tereo.services.access.write",
+      "tereo.webhooks.read",
+      "tereo.webhooks.events.write",
+      "tereo.webhooks.event-types.read",
+      "tereo.clients.write",
+      "tereo.admin",
     ];
     for (const scopes of [
       ["core:admin"],
       ["core:admin.read"],
-      ["core:webhooks.read"],
+      ["core:tereo.webhooks.read"],
     ]) {
       const access = delegated(...scopes);
       const ceiling = coreScopesOf(scopes).flatMap((s) => s.ceiling);

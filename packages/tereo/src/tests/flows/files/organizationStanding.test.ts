@@ -50,7 +50,7 @@ describe("an inactive organization's buckets", () => {
 
   beforeAll(async () => {
     const token = await getTestPrincipalToken({
-      permissions: ["file-service.admin"],
+      permissions: ["tereo.files.admin"],
       organizationId: "files-organization-standing",
     });
     const shared = await createTestBucket(token, { policy: "private" });

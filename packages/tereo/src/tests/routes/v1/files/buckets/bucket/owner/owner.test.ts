@@ -31,7 +31,7 @@ import {
 
 describe("PUT /v1/files/buckets/:name/owner", () => {
   describe("Bucket ownership and active grants", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const { ORG, as, member, grant } = bucketOwnerAccess;
 
     const revoke = (token: string, bucketName: string, userId: string) =>
@@ -78,7 +78,7 @@ describe("PUT /v1/files/buckets/:name/owner", () => {
     beforeAll(async () => {
       adminToken = await getTestPrincipalToken({
         organizationId: ORG,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
     });
 
@@ -87,7 +87,7 @@ describe("PUT /v1/files/buckets/:name/owner", () => {
     });
 
     describe("PUT /buckets/:name/owner", () => {
-      it("is for file-service.admin only", async () => {
+      it("is for tereo.files.admin only", async () => {
         const owner = await member();
         const other = await member();
         const bucket = await createTestBucket(owner.token);
@@ -286,7 +286,7 @@ describe("PUT /v1/files/buckets/:name/owner", () => {
     beforeAll(async () => {
       token = await getTestPrincipalToken({
         organizationId: ORG_ID,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(ORG_ID),

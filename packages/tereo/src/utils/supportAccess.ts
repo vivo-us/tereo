@@ -7,7 +7,7 @@ import db from "./db/index.js";
 /**
  * Whether the user may select the organization at login: it is active and
  * unarchived, and they are a member of it or hold
- * `organizations.support-access` through their global roles. `support` marks
+ * `tereo.organizations.support.write` through their global roles. `support` marks
  * a selection made without a membership.
  */
 export const maySelectOrganization = async (

@@ -110,7 +110,7 @@ describe("password-setup-link outside the caller's organizations", () => {
     const { user } = await createTestGuest({ organizationId: orgId });
     const token = await getTestPrincipalToken({
       organizationId: orgId,
-      permissions: ["users.guests.write"],
+      permissions: ["tereo.users.guests.write"],
     });
     const res = await fetchJson(
       "POST",
@@ -142,11 +142,11 @@ describe("password-setup-link for a guest who has a password", () => {
       token
     );
 
-  it("is refused with 403 guest_has_password to users.guests.write alone", async () => {
+  it("is refused with 403 guest_has_password to tereo.users.guests.write alone", async () => {
     const { user } = await createTestGuest({ organizationId: orgId });
 
     const res = await issueAs(
-      await memberToken(["users.guests.write"]),
+      await memberToken(["tereo.users.guests.write"]),
       user.id
     );
 
@@ -162,7 +162,7 @@ describe("password-setup-link for a guest who has a password", () => {
     const { user } = await createTestGuest({ organizationId: orgId });
 
     const res = await issueAs(
-      await memberToken(["users.guests.write", "users.write"]),
+      await memberToken(["tereo.users.guests.write", "tereo.users.write"]),
       user.id
     );
 
@@ -170,7 +170,7 @@ describe("password-setup-link for a guest who has a password", () => {
     expect(res.body.url).toMatch(/\/set-password#token=/);
   });
 
-  it("is refused to users.write lacking a permission the guest holds", async () => {
+  it("is refused to tereo.users.write lacking a permission the guest holds", async () => {
     const permission = await createTestPermission();
     await prisma.permission.update({
       where: { id: permission.id },
@@ -190,7 +190,7 @@ describe("password-setup-link for a guest who has a password", () => {
     });
 
     const res = await issueAs(
-      await memberToken(["users.guests.write", "users.write"]),
+      await memberToken(["tereo.users.guests.write", "tereo.users.write"]),
       user.id
     );
 
@@ -200,7 +200,7 @@ describe("password-setup-link for a guest who has a password", () => {
     ).toBe(0);
   });
 
-  it("stays open to users.guests.write while the guest has no password", async () => {
+  it("stays open to tereo.users.guests.write while the guest has no password", async () => {
     const { user } = await createTestGuest({ organizationId: orgId });
     await prisma.user.update({
       where: { id: user.id },
@@ -208,7 +208,7 @@ describe("password-setup-link for a guest who has a password", () => {
     });
 
     const res = await issueAs(
-      await memberToken(["users.guests.write"]),
+      await memberToken(["tereo.users.guests.write"]),
       user.id
     );
 

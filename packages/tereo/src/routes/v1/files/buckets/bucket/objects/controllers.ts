@@ -310,7 +310,7 @@ export const bulkDeleteObjects = async (req: Request, res: Response) => {
  * The current version of every object is untouched, so callers who only ever
  * read the latest content see no change. One audit entry and one webhook
  * event per batch, matching `bulk-delete`. On a core bucket only
- * `file-service.admin` may purge.
+ * `tereo.files.admin` may purge.
  */
 export const purgeNonCurrentVersions = async (req: Request, res: Response) => {
   const auth = validateUser(req);

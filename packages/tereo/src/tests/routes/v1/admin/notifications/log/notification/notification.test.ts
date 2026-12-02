@@ -107,13 +107,16 @@ beforeAll(async () => {
   await ensureDailyPartitions("notificationDeliveries", 0, 1);
   await ensureDefaultOrganization();
   readToken = await getTestPrincipalToken({
-    permissions: ["notifications.read"],
+    permissions: ["tereo.notifications.deliveries.read"],
   });
   adminToken = await getTestPrincipalToken({
-    permissions: ["notifications.admin", "notifications.read"],
+    permissions: [
+      "tereo.notifications.admin",
+      "tereo.notifications.deliveries.read",
+    ],
   });
   sendToken = await getTestPrincipalToken({
-    permissions: ["notifications.send"],
+    permissions: ["tereo.notifications.write"],
   });
   smtp = await startFakeSmtpServer({ reply: () => smtpCode });
   await clean();
@@ -231,7 +234,7 @@ describe("/v1/admin/notifications/:id", () => {
         },
       });
 
-    it("requires notifications.admin", async () => {
+    it("requires tereo.notifications.admin", async () => {
       const n = await seed({ status: "failed", deliveryStatuses: ["failed"] });
       expect((await api("POST", `/${n.id}/retry`, null)).status).toBe(401);
       expect((await api("POST", `/${n.id}/retry`, readToken)).status).toBe(403);

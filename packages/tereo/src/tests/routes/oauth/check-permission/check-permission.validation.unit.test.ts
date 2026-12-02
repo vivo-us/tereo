@@ -15,7 +15,7 @@ describe("POST /oauth/check-permission", () => {
       ["a missing permission", { user_id: USER_ID }, "permission"],
       [
         "a user_id that is not a uuid",
-        { user_id: "not-a-number", permission: "users.read" },
+        { user_id: "not-a-number", permission: "tereo.users.read" },
         "user_id",
       ],
     ])("rejects %s", (_label, input, field) => {

@@ -40,7 +40,7 @@ describe("embedded user refs in file responses", () => {
     ownerToken = await getTestPrincipalToken({
       userId: ownerId,
       organizationId: ORG,
-      permissions: ["file-service.admin"],
+      permissions: ["tereo.files.admin"],
     });
     await ensureTestMembership(ownerId, ORG);
     const org = await prisma.organization.findUniqueOrThrow({
@@ -157,7 +157,7 @@ describe("embedded user refs in file responses", () => {
     const revoker = await getTestPrincipalToken({
       userId: revokerId,
       organizationId: ORG,
-      permissions: ["file-service.admin"],
+      permissions: ["tereo.files.admin"],
     });
     const revoked = await axios.delete(
       `${BASE_URL}/buckets/${bucket.name}/shares/by-id/${created.data.id}`,
@@ -219,7 +219,7 @@ describe("embedded user refs in file responses", () => {
     const outsider = await getTestPrincipalToken({
       userId: randomUUID(),
       organizationId: `${ORG}-other`,
-      permissions: ["file-service.objects.read"],
+      permissions: ["tereo.files.objects.read"],
     });
     for (const token of [undefined, outsider]) {
       const anonList = await axios.get(base, as(token));

@@ -55,7 +55,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
       const et = await createTestEventType();
       const emitter = await getTestPrincipalToken({
         organizationId: getTestOrgId(),
-        permissions: ["webhooks.emit"],
+        permissions: ["tereo.webhooks.events.write"],
       });
 
       for (const [path, body] of [
@@ -81,11 +81,11 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
       ).toBe(0);
     });
 
-    it("refuses a caller that is neither the declaring service nor webhooks.admin", async () => {
+    it("refuses a caller that is neither the declaring service nor tereo.webhooks.admin", async () => {
       const ep = await createTestWebhookEndpoint(adminToken);
       const emitter = await getTestPrincipalToken({
         organizationId: getTestOrgId(),
-        permissions: ["webhooks.emit"],
+        permissions: ["tereo.webhooks.events.write"],
       });
 
       const res = await post(emitter, "/events", event(ep.eventTypes[0]));
@@ -93,7 +93,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
       expect(await deliveriesTo(ep.id)).toBe(0);
     });
 
-    it("refuses core's own event types over HTTP, even for webhooks.admin", async () => {
+    it("refuses core's own event types over HTTP, even for tereo.webhooks.admin", async () => {
       const coreType = "auth.organization.created";
       const ep = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(),
@@ -115,7 +115,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
       const ep = await createTestWebhookEndpoint(adminToken);
       const otherAdmin = await getTestPrincipalToken({
         organizationId: getTestOrgId(),
-        permissions: ["webhooks.admin"],
+        permissions: ["tereo.webhooks.admin"],
       });
       const key = `idem-${generateUniqueId()}`;
 

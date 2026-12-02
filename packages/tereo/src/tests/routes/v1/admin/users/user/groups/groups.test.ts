@@ -50,7 +50,7 @@ const groupWith = async (
 
 beforeAll(async () => {
   await ensureDefaultOrganization();
-  reader = await getTestPrincipalToken({ permissions: ["users.read"] });
+  reader = await getTestPrincipalToken({ permissions: ["tereo.users.read"] });
 });
 
 afterAll(async () => {

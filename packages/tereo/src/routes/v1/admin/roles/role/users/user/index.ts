@@ -7,7 +7,7 @@ const userRouter = Router({ mergeParams: true });
 
 userRouter.delete(
   "/",
-  requirePermission("roles.delete"),
+  requirePermission("tereo.roles.delete"),
   guardArchivedRoleChild,
   removeRoleUser
 );

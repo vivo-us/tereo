@@ -11,12 +11,12 @@ const router = Router({ mergeParams: true });
 
 router.post(
   "/regenerate-secret",
-  requirePermission("clients.write"),
+  requirePermission("tereo.clients.write"),
   regenerateClientSecret
 );
 
-router.get("/", requirePermission("clients.read"), getClient);
-router.patch("/", requirePermission("clients.write"), updateClient);
-router.delete("/", requirePermission("clients.delete"), deleteClient);
+router.get("/", requirePermission("tereo.clients.read"), getClient);
+router.patch("/", requirePermission("tereo.clients.write"), updateClient);
+router.delete("/", requirePermission("tereo.clients.delete"), deleteClient);
 
 export default router;

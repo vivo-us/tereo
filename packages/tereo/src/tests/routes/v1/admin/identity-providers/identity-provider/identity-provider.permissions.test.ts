@@ -31,10 +31,10 @@ let orgId: string;
 beforeAll(async () => {
   fake = await startFakeOidcProvider();
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   // SSO-only changes and moving such a provider need a global admin.
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   orgId = await ensureTestOrganization(`idp-org-${generateUniqueId()}`);
 });
 
@@ -80,7 +80,7 @@ describe("PATCH /v1/admin/identity-providers/:id", () => {
     expect(refused.status).toBe(403);
 
     const adminToken = await getTestPrincipalToken({
-      permissions: ["admin"],
+      permissions: ["tereo.admin"],
     });
     const allowed = await call(adminToken, "PATCH", `/${provider.id}`, {
       countsAsMfa: true,
@@ -97,7 +97,7 @@ describe("PATCH /v1/admin/identity-providers/:id", () => {
 
   it("needs a global admin to move an MFA-counting provider to another issuer or client", async () => {
     const adminToken = await getTestPrincipalToken({
-      permissions: ["admin"],
+      permissions: ["tereo.admin"],
     });
     const provider = (await (
       await call(adminToken, "POST", "", {

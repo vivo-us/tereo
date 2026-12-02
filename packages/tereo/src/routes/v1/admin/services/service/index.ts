@@ -13,26 +13,26 @@ const router = Router({ mergeParams: true });
 
 router.post(
   "/regenerate-secret",
-  requirePermission("services.write"),
+  requirePermission("tereo.services.write"),
   regenerateSecret
 );
 router.post(
   "/revoke-previous-secret",
-  requirePermission("services.write"),
+  requirePermission("tereo.services.write"),
   revokePreviousSecret
 );
 router.post(
   "/access/approve",
-  requirePermission("services.approve"),
+  requirePermission("tereo.services.access.write"),
   approveAccess
 );
 router.post(
   "/access/revoke",
-  requirePermission("services.approve"),
+  requirePermission("tereo.services.access.write"),
   revokeAccess
 );
 
-router.get("/", requirePermission("services.read"), getService);
-router.patch("/", requirePermission("services.write"), updateService);
+router.get("/", requirePermission("tereo.services.read"), getService);
+router.patch("/", requirePermission("tereo.services.write"), updateService);
 
 export default router;

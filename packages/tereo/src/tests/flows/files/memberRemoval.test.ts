@@ -22,7 +22,7 @@ import {
 
 describe("an organization member's removal", () => {
   describe("Bucket ownership and active grants", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const { ORG, as, member, grant } = bucketOwnerAccess;
 
     afterAll(async () => {
@@ -37,7 +37,9 @@ describe("an organization member's removal", () => {
         canRead: true,
         canWrite: true,
       });
-      const orgAdmin = await getTestPrincipalToken({ permissions: ["admin"] });
+      const orgAdmin = await getTestPrincipalToken({
+        permissions: ["tereo.admin"],
+      });
 
       const res = await axios.delete(
         `${CORE_URL}/v1/admin/organizations/${testOrgId(ORG)}/members/${leaving.userId}`,
@@ -74,12 +76,12 @@ describe("an organization member's removal", () => {
   });
 
   describe("Share links and the access of whoever made them", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const MEMBER = [
-      "file-service.buckets.delete",
-      "file-service.objects.delete",
-      "file-service.permissions.delete",
-      "file-service.shares.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.objects.delete",
+      "tereo.files.permissions.delete",
+      "tereo.files.shares.delete",
     ];
 
     const ORG = "share-creator-access-org";
@@ -158,7 +160,7 @@ describe("an organization member's removal", () => {
 
     describe("DELETE /admin/organizations/:id/members/:userId?revokeShares", () => {
       const remove = (userId: string, query = "") =>
-        getTestPrincipalToken({ permissions: ["admin"] }).then((token) =>
+        getTestPrincipalToken({ permissions: ["tereo.admin"] }).then((token) =>
           axios.delete(
             `${CORE_URL}/v1/admin/organizations/${testOrgId(ORG)}/members/${userId}${query}`,
             as(token)

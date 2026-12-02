@@ -34,7 +34,7 @@ let client: Awaited<ReturnType<typeof createTestClient>>;
 
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   client = await createTestClient();
 });

@@ -242,7 +242,7 @@ describe("applyProvisioning", () => {
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
         { eventTypes: ["auth.role.updated"] }
       );
-      const role = roleSpec(["roles.read"]);
+      const role = roleSpec(["tereo.roles.read"]);
       await apply(rolesDoc(role));
       const { id } = await roleRow(role.name);
 
@@ -268,7 +268,7 @@ describe("applyProvisioning", () => {
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
         { eventTypes: [event] }
       );
-      const role = roleSpec(["file-service.objects.read"], {
+      const role = roleSpec(["tereo.files.objects.read"], {
         orgAssignable: true,
       });
       await apply(rolesDoc(role));

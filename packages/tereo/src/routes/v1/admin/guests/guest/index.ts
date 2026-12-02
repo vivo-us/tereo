@@ -7,7 +7,11 @@ const guestRouter = Router({ mergeParams: true });
 
 guestRouter.use("/password-setup-link", passwordSetupLinkRouter);
 
-guestRouter.get("/", requirePermission("users.guests.read"), getGuest);
-guestRouter.patch("/", requirePermission("users.guests.write"), updateGuest);
+guestRouter.get("/", requirePermission("tereo.users.guests.read"), getGuest);
+guestRouter.patch(
+  "/",
+  requirePermission("tereo.users.guests.write"),
+  updateGuest
+);
 
 export default guestRouter;

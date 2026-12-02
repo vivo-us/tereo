@@ -11,6 +11,6 @@ brandingRouter.use("/assets", assetsRouter);
 brandingRouter.use("/clients", clientsRouter);
 brandingRouter.use("/default", defaultRouter);
 
-brandingRouter.get("/", requirePermission("branding.read"), listBranding);
+brandingRouter.get("/", requirePermission("tereo.branding.read"), listBranding);
 
 export default brandingRouter;

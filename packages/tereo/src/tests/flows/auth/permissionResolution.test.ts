@@ -158,7 +158,7 @@ describe("a human's access after the role changes", () => {
     const user = await createTestUser();
     const role = await createTestRole();
     const rolesRead = await prisma.permission.findFirstOrThrow({
-      where: { name: "roles.read", retiredAt: null },
+      where: { name: "tereo.roles.read", retiredAt: null },
     });
     await prisma.rolePermission.create({
       data: { roleId: role.id, permissionId: rolesRead.id },

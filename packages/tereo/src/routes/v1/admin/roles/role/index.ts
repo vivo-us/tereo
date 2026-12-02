@@ -18,39 +18,39 @@ router.use("/users", usersRouter);
 
 router.put(
   "/permissions",
-  requirePermission("roles.write"),
+  requirePermission("tereo.roles.write"),
   guardArchivedRole,
   setRolePermissions
 );
 router.post(
   "/duplicate",
-  requirePermission("roles.write"),
+  requirePermission("tereo.roles.write"),
   guardArchivedRole,
   duplicateRole
 );
 router.post(
   "/archive",
-  requirePermission("roles.archive"),
+  requirePermission("tereo.roles.archive"),
   guardArchivedRole,
   archiveRole
 );
 router.post(
   "/restore",
-  requirePermission("roles.archive"),
+  requirePermission("tereo.roles.archive"),
   guardArchivedRole,
   restoreRole
 );
 
-router.get("/", requirePermission("roles.read"), getRole);
+router.get("/", requirePermission("tereo.roles.read"), getRole);
 router.patch(
   "/",
-  requirePermission("roles.write"),
+  requirePermission("tereo.roles.write"),
   guardArchivedRole,
   updateRole
 );
 router.delete(
   "/",
-  requirePermission("roles.delete"),
+  requirePermission("tereo.roles.delete"),
   guardArchivedRole,
   deleteRole
 );

@@ -35,7 +35,7 @@ export const getByClientIdString = async (
 /**
  * Client profiles, oldest first: every one, or those of the clients a user
  * owns or holds an active grant on (never the console client's, which only
- * `branding.admin` reads).
+ * `tereo.branding.admin` reads).
  */
 export const listClientProfiles = async (
   filter: { all: true } | { readableBy: string; excludeClientId: string }

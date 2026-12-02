@@ -9,12 +9,12 @@ integrationsRouter.use("/:id", integrationRouter);
 
 integrationsRouter.get(
   "/",
-  requirePermission("integrations.read"),
+  requirePermission("tereo.integrations.read"),
   listIntegrations
 );
 integrationsRouter.post(
   "/",
-  requirePermission("integrations.write"),
+  requirePermission("tereo.integrations.write"),
   createIntegration
 );
 

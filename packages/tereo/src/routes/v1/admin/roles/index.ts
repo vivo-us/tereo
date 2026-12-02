@@ -7,7 +7,7 @@ const rolesRouter = Router();
 
 rolesRouter.use("/:id", roleRouter);
 
-rolesRouter.get("/", requirePermission("roles.read"), listRoles);
-rolesRouter.post("/", requirePermission("roles.write"), createRole);
+rolesRouter.get("/", requirePermission("tereo.roles.read"), listRoles);
+rolesRouter.post("/", requirePermission("tereo.roles.write"), createRole);
 
 export default rolesRouter;

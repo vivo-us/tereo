@@ -66,10 +66,10 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
       const orgAdmin = await createTestUser();
       await addTestOrgMember(adminToken, org.id, member.id);
       await addTestOrgMember(adminToken, org.id, orgAdmin.id, "admin");
-      // Holds users.read and webhooks.read and nothing else.
+      // Holds tereo.users.read and tereo.webhooks.read and nothing else.
       orgAdminToken = await getTestPrincipalToken({
         userId: orgAdmin.id,
-        permissions: ["users.read", "webhooks.read"],
+        permissions: ["tereo.users.read", "tereo.webhooks.read"],
       });
     });
 
@@ -80,7 +80,7 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
     });
 
     it("refuses a custom role granting admin", async () => {
-      const role = await roleWith("admin");
+      const role = await roleWith("tereo.admin");
       const response = await put([role.id]);
       expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
       const data = (await response.json()) as { error?: string };
@@ -94,13 +94,13 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
     });
 
     it("refuses a custom role granting a permission the caller lacks", async () => {
-      const role = await roleWith("webhooks.write");
+      const role = await roleWith("tereo.webhooks.write");
       const response = await put([role.id]);
       expect(response.status).toBe(HTTP_STATUS.FORBIDDEN);
     });
 
     it("refuses a permission that is not org-assignable, even one the caller holds", async () => {
-      const role = await roleWith("users.read");
+      const role = await roleWith("tereo.users.read");
       const response = await put([role.id]);
       expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(((await response.json()) as { error: string }).error).toBe(
@@ -109,13 +109,13 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
     });
 
     it("allows a role whose permissions the caller holds", async () => {
-      const role = await roleWith("webhooks.read");
+      const role = await roleWith("tereo.webhooks.read");
       const response = await put([role.id]);
       expect(response.status).toBe(HTTP_STATUS.OK);
     });
 
     it("refuses a permission the caller holds only through another organization's role", async () => {
-      // Admin in `org`, holding webhooks.write only through a role in
+      // Admin in `org`, holding tereo.webhooks.write only through a role in
       // another organization, and acting with a token for that one.
       const otherOrg = await createTestOrganization(adminToken);
       const crossAdmin = await createTestUser();
@@ -124,7 +124,7 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
       await prisma.userRole.create({
         data: {
           userId: crossAdmin.id,
-          roleId: (await roleWith("webhooks.write")).id,
+          roleId: (await roleWith("tereo.webhooks.write")).id,
           organizationId: otherOrg.id,
         },
       });
@@ -134,7 +134,7 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
         permissions: [],
       });
 
-      const role = await roleWith("webhooks.write");
+      const role = await roleWith("tereo.webhooks.write");
       const response = await fetch(
         `${BASE_URL}/v1/admin/organizations/${org.id}/members/${member.id}/roles`,
         {
@@ -188,7 +188,7 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
     });
 
     it("keeps a role a platform admin granted when changing others", async () => {
-      const granted = await roleWith("webhooks.write");
+      const granted = await roleWith("tereo.webhooks.write");
       const byAdmin = await fetch(
         `${BASE_URL}/v1/admin/organizations/${org.id}/members/${member.id}/roles`,
         {

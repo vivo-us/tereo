@@ -38,7 +38,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
 
   // As getVisibleEndpoint shows them: an integration's own; otherwise the
   // organization's, with owned endpoints sent every organization's events
-  // and integrations' endpoints only for webhooks.admin.
+  // and integrations' endpoints only for tereo.webhooks.admin.
   const visible = owner
     ? { ownerServiceId: owner.id }
     : hasPermission(auth.permissions, PERMISSIONS.WEBHOOKS.ADMIN)

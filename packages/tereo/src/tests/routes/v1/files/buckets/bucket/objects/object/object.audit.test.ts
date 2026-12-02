@@ -58,7 +58,7 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
   beforeAll(async () => {
     token = await getTestPrincipalToken({
       organizationId: ORG_ID,
-      permissions: ["file-service.admin"],
+      permissions: ["tereo.files.admin"],
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(ORG_ID),

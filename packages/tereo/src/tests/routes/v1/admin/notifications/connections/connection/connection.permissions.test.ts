@@ -20,10 +20,13 @@ beforeAll(async () => {
   adminUserId = randomUUID();
   adminToken = await getTestPrincipalToken({
     userId: adminUserId,
-    permissions: ["notifications.admin", "notifications.read"],
+    permissions: [
+      "tereo.notifications.admin",
+      "tereo.notifications.deliveries.read",
+    ],
   });
   readToken = await getTestPrincipalToken({
-    permissions: ["notifications.read"],
+    permissions: ["tereo.notifications.deliveries.read"],
   });
   await cleanNotifications();
 });

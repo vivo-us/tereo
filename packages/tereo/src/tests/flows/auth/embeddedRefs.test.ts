@@ -45,7 +45,7 @@ describe("Admin responses name the ids they return", () => {
     adminId = randomUUID();
     adminToken = await getTestPrincipalToken({
       userId: adminId,
-      permissions: ["admin"],
+      permissions: ["tereo.admin"],
     });
     admin = await prisma.user.findUniqueOrThrow({ where: { id: adminId } });
   });

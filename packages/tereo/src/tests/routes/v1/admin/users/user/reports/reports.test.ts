@@ -41,7 +41,7 @@ const tree = async () => {
 };
 
 beforeAll(async () => {
-  reader = await getTestPrincipalToken({ permissions: ["users.read"] });
+  reader = await getTestPrincipalToken({ permissions: ["tereo.users.read"] });
 });
 
 afterAll(async () => {
@@ -107,9 +107,9 @@ describe("GET /v1/admin/users/:id/reports", () => {
     expect(res.body.error).toBe("invalid_request");
   });
 
-  it("a token carrying only groups.read is 403", async () => {
+  it("a token carrying only tereo.groups.read is 403", async () => {
     const token = await getTestPrincipalToken({
-      permissions: ["groups.read"],
+      permissions: ["tereo.groups.read"],
     });
     const res = await reports(await user(), "", token);
     expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);

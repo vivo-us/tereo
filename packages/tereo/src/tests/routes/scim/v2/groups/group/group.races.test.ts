@@ -348,7 +348,7 @@ describe("SCIM group changes racing", { tags: ["race"] }, () => {
 
   it("an admin user unlink keeps the membership of a group unlinked while it waited on the group lock", async () => {
     const writer = await getTestPrincipalToken({
-      permissions: ["users.read", "users.write"],
+      permissions: ["tereo.users.read", "tereo.users.write"],
     });
     const c = await orgConnection();
     const user = await managedUser(c);
@@ -387,7 +387,7 @@ describe("SCIM group changes racing", { tags: ["race"] }, () => {
 
   it("an admin unlink and a SCIM deactivation of the same user do not deadlock", async () => {
     const writer = await getTestPrincipalToken({
-      permissions: ["users.read", "users.write"],
+      permissions: ["tereo.users.read", "tereo.users.write"],
     });
     const c = await createScimConnection();
     await setGroupsTarget(c.connectionId, { kind: "global" });

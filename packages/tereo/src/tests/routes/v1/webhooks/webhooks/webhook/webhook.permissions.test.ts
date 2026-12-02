@@ -200,11 +200,11 @@ describe("/v1/webhooks/webhooks/:id", () => {
       );
 
     describe("POST /webhooks/:id/rotate-secret", () => {
-      it("returns 403 without webhooks.admin", async () => {
+      it("returns 403 without tereo.webhooks.admin", async () => {
         const ep = await createTestWebhookEndpoint(token);
         const writeToken = await getTestPrincipalToken({
           organizationId: "00000000-0000-7002-0000-000000000001",
-          permissions: ["webhooks.delete"],
+          permissions: ["tereo.webhooks.delete"],
         });
         const response = await post(
           `/webhooks/${ep.id}/rotate-secret`,
@@ -215,12 +215,12 @@ describe("/v1/webhooks/webhooks/:id", () => {
     });
 
     describe("POST /webhooks/:id/revoke-previous-secret", () => {
-      it("returns 403 without webhooks.admin", async () => {
+      it("returns 403 without tereo.webhooks.admin", async () => {
         const ep = await createTestWebhookEndpoint(token);
         await post(`/webhooks/${ep.id}/rotate-secret`);
         const deleteToken = await getTestPrincipalToken({
           organizationId: "00000000-0000-7002-0000-000000000001",
-          permissions: ["webhooks.delete"],
+          permissions: ["tereo.webhooks.delete"],
         });
 
         const response = await post(

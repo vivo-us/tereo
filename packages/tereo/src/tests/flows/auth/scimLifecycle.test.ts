@@ -22,7 +22,7 @@ let admin: string;
 
 beforeAll(async () => {
   admin = await getTestPrincipalToken({
-    permissions: ["users.read", "users.write"],
+    permissions: ["tereo.users.read", "tereo.users.write"],
   });
 });
 

@@ -5,7 +5,7 @@ import db from "./db/index.js";
 
 /**
  * An integration manages its own webhook endpoints: on the endpoint routes it
- * needs no `webhooks.*` permission, and sees and changes only the endpoints
+ * needs no `tereo.webhooks.*` permission, and sees and changes only the endpoints
  * it owns (`owner_service_id`). Its endpoints are in its organization, or, for
  * a platform integration, sent every organization's events.
  */

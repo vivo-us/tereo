@@ -55,7 +55,7 @@ const roleWith = async (
 let adminToken: string;
 
 beforeAll(async () => {
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 describe("org-assignable permissions", () => {
@@ -64,7 +64,7 @@ describe("org-assignable permissions", () => {
     const user = await createTestUser();
     await addTestOrgMember(adminToken, org.id, user.id);
     // Written directly, as an assignment made before the rule would be.
-    const role = await roleWith(["webhooks.read", "users.write"]);
+    const role = await roleWith(["tereo.webhooks.read", "tereo.users.write"]);
     await prisma.userRole.create({
       data: { userId: user.id, roleId: role.id, organizationId: org.id },
     });
@@ -77,18 +77,18 @@ describe("org-assignable permissions", () => {
     });
     const me = await call("GET", "/v1/account/me", token);
     expect(me.status).toBe(HTTP_STATUS.OK);
-    expect(me.body.permissions).toContain("webhooks.read");
-    expect(me.body.permissions).not.toContain("users.write");
+    expect(me.body.permissions).toContain("tereo.webhooks.read");
+    expect(me.body.permissions).not.toContain("tereo.users.write");
     expect((await call("GET", "/v1/admin/users", token)).status).toBe(
       HTTP_STATUS.FORBIDDEN
     );
   });
 
-  it("keep organizations.write's bypass out of an org-scoped role", async () => {
+  it("keep tereo.organizations.write's bypass out of an org-scoped role", async () => {
     const org = await createTestOrganization(adminToken);
     const user = await createTestUser();
     await addTestOrgMember(adminToken, org.id, user.id);
-    const role = await roleWith(["organizations.write"]);
+    const role = await roleWith(["tereo.organizations.write"]);
     await prisma.userRole.create({
       data: { userId: user.id, roleId: role.id, organizationId: org.id },
     });
@@ -113,7 +113,10 @@ describe("org-assignable permissions", () => {
     const org = await createTestOrganization(adminToken);
     const user = await createTestUser();
     await addTestOrgMember(adminToken, org.id, user.id);
-    const role = await roleWith(["webhooks.read", "organizations.write"]);
+    const role = await roleWith([
+      "tereo.webhooks.read",
+      "tereo.organizations.write",
+    ]);
 
     const res = await call(
       "PUT",
@@ -123,15 +126,15 @@ describe("org-assignable permissions", () => {
     );
     expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
     expect(res.body.error).toBe("not_org_assignable");
-    expect(res.body.error_description).toContain("organizations.write");
-    expect(res.body.error_description).not.toContain("webhooks.read");
+    expect(res.body.error_description).toContain("tereo.organizations.write");
+    expect(res.body.error_description).not.toContain("tereo.webhooks.read");
   });
 
   it("may be taken from a member only by a caller holding them there", async () => {
     const org = await createTestOrganization(adminToken);
     const member = await createTestUser();
     await addTestOrgMember(adminToken, org.id, member.id);
-    const role = await roleWith(["webhooks.read"]);
+    const role = await roleWith(["tereo.webhooks.read"]);
     await prisma.userRole.create({
       data: { userId: member.id, roleId: role.id, organizationId: org.id },
     });
@@ -146,7 +149,7 @@ describe("org-assignable permissions", () => {
     });
     const refused = await call("PUT", path, weak, { roleIds: [] });
     expect(refused.status).toBe(HTTP_STATUS.FORBIDDEN);
-    expect(refused.body.error_description).toContain("webhooks.read");
+    expect(refused.body.error_description).toContain("tereo.webhooks.read");
     expect(
       await prisma.userRole.count({
         where: { userId: member.id, roleId: role.id },
@@ -156,7 +159,7 @@ describe("org-assignable permissions", () => {
     const holder = await getTestPrincipalToken({
       userId: orgAdmin.id,
       organizationId: org.id,
-      permissions: ["webhooks.read"],
+      permissions: ["tereo.webhooks.read"],
     });
     expect((await call("PUT", path, holder, { roleIds: [] })).status).toBe(
       HTTP_STATUS.OK
@@ -164,7 +167,7 @@ describe("org-assignable permissions", () => {
   });
 
   it("show on a role's permissions", async () => {
-    const role = await roleWith(["webhooks.read", "users.read"]);
+    const role = await roleWith(["tereo.webhooks.read", "tereo.users.read"]);
     const res = await call("GET", `/v1/admin/roles/${role.id}`, adminToken);
     expect(res.status).toBe(HTTP_STATUS.OK);
     const flags = Object.fromEntries(
@@ -175,7 +178,10 @@ describe("org-assignable permissions", () => {
         ]
       )
     );
-    expect(flags).toEqual({ "webhooks.read": true, "users.read": false });
+    expect(flags).toEqual({
+      "tereo.webhooks.read": true,
+      "tereo.users.read": false,
+    });
   });
 
   it("filter the permission list", async () => {
@@ -187,10 +193,10 @@ describe("org-assignable permissions", () => {
         `/v1/admin/permissions?filter[orgAssignable]=true&filter[name]=${name}&filter[name_op]=equals`,
         adminToken
       );
-    const webhooks = await list("webhooks.read");
+    const webhooks = await list("tereo.webhooks.read");
     expect(webhooks.status).toBe(HTTP_STATUS.OK);
     expect(webhooks.body.data.map((p: { name: string }) => p.name)).toEqual([
-      "webhooks.read",
+      "tereo.webhooks.read",
     ]);
     expect((await list("admin")).body.data).toEqual([]);
 
@@ -223,7 +229,7 @@ describe("inactive organizations", () => {
       }),
       orgAdminToken: await getTestPrincipalToken({
         userId: orgAdmin.id,
-        permissions: ["webhooks.read"],
+        permissions: ["tereo.webhooks.read"],
       }),
     };
   };
@@ -264,7 +270,7 @@ describe("inactive organizations", () => {
       HTTP_STATUS.OK
     );
     const newcomer = await createTestUser();
-    const role = await roleWith(["webhooks.read"]);
+    const role = await roleWith(["tereo.webhooks.read"]);
 
     for (const token of [ownerToken, orgAdminToken]) {
       const add = await call(
@@ -362,7 +368,7 @@ describe("adding organization members", () => {
     };
   };
 
-  it("needs the platform's organizations.write, not an owner or admin role", async () => {
+  it("needs the platform's tereo.organizations.write, not an owner or admin role", async () => {
     const { org, ownerToken, orgAdminToken } = await setup();
     const newcomer = await createTestUser();
 
@@ -382,7 +388,7 @@ describe("adding organization members", () => {
     ).toBe(0);
 
     const platformToken = await getTestPrincipalToken({
-      permissions: ["organizations.write"],
+      permissions: ["tereo.organizations.write"],
     });
     const res = await call(
       "POST",
@@ -474,11 +480,11 @@ describe("Org-scoped roles without an organization", () => {
   beforeAll(async () => {
     await ensureTestUser(userId);
     orgId = await ensureTestOrganization(`perm-scope-${userId}`);
-    const permission = await ensurePermission("webhooks.read");
+    const permission = await ensurePermission("tereo.webhooks.read");
     const role = await prisma.role.create({
       data: {
         name: `org-scoped-${userId}`,
-        displayName: "Org-scoped webhooks.read",
+        displayName: "Org-scoped tereo.webhooks.read",
         rolePermissions: { create: [{ permissionId: permission.id }] },
       },
     });
@@ -509,7 +515,7 @@ describe("Org-scoped roles without an organization", () => {
     });
     expect(me.status).toBe(HTTP_STATUS.OK);
     const profile = (await me.json()) as { permissions: string[] };
-    expect(profile.permissions).not.toContain("webhooks.read");
+    expect(profile.permissions).not.toContain("tereo.webhooks.read");
   });
 
   it("a token for that organization does", async () => {
@@ -522,18 +528,20 @@ describe("Org-scoped roles without an organization", () => {
       headers: { Authorization: `Bearer ${orgToken}` },
     });
     const profile = (await me.json()) as { permissions: string[] };
-    expect(profile.permissions).toContain("webhooks.read");
+    expect(profile.permissions).toContain("tereo.webhooks.read");
   });
 
   it("the admin view of the user's permissions lists only global ones", async () => {
-    const admin = await getTestPrincipalToken({ permissions: ["users.read"] });
+    const admin = await getTestPrincipalToken({
+      permissions: ["tereo.users.read"],
+    });
     const response = await fetch(
       `${BASE_URL}/v1/admin/users/${userId}/permissions`,
       { headers: { Authorization: `Bearer ${admin}` } }
     );
     expect(response.status).toBe(HTTP_STATUS.OK);
     const body = (await response.json()) as { permissions: string[] };
-    expect(body.permissions).not.toContain("webhooks.read");
+    expect(body.permissions).not.toContain("tereo.webhooks.read");
   });
 
   it("check-permission counts the org role only for a client of the organization", async () => {
@@ -556,7 +564,10 @@ describe("Org-scoped roles without an organization", () => {
           ).toString("base64")}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ user_id: userId, permission: "webhooks.read" }),
+        body: JSON.stringify({
+          user_id: userId,
+          permission: "tereo.webhooks.read",
+        }),
       });
       expect(response.status).toBe(HTTP_STATUS.OK);
       return ((await response.json()) as { granted: boolean }).granted;

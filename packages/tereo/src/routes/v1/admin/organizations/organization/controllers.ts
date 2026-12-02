@@ -53,10 +53,10 @@ export const updateOrganization = async (req: Request, res: Response) => {
   if (
     body.isActive !== undefined &&
     body.isActive !== existing.isActive &&
-    !hasPermission(auth.permissions, "organizations.write")
+    !hasPermission(auth.permissions, "tereo.organizations.write")
   ) {
     throw new ForbiddenError(
-      "Only organizations.write can activate or deactivate an organization"
+      "Only tereo.organizations.write can activate or deactivate an organization"
     );
   }
   if (body.isActive === false && existing.isDefault) {

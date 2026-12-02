@@ -4,6 +4,6 @@ import { Router } from "express";
 
 const router = Router({ mergeParams: true });
 
-router.get("/", requirePermission("permissions.read"), getPermission);
+router.get("/", requirePermission("tereo.permissions.read"), getPermission);
 
 export default router;

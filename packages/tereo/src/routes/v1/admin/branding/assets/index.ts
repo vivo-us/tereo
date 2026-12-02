@@ -7,7 +7,7 @@ const router = Router();
 
 router.post(
   "/",
-  requirePermission("branding.write"),
+  requirePermission("tereo.branding.write"),
   requireBrandingEditor,
   handleMulterErrors,
   uploadAsset

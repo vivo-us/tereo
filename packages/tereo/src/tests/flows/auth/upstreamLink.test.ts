@@ -73,10 +73,10 @@ const createProvider = async (): Promise<Provider> => {
 
 beforeAll(async () => {
   providerAdminToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   usersAdminToken = await getTestPrincipalToken({
-    permissions: ["users.read", "users.write"],
+    permissions: ["tereo.users.read", "tereo.users.write"],
   });
   client = await createTestClient();
   fake = await startFakeOidcProvider();
@@ -700,10 +700,10 @@ describe("unlinking", () => {
 
   it("refuses an admin unlink of a user holding permissions the admin does not", async () => {
     const user = await createTestUser();
-    // The target holds roles.write, which the users admin does not.
+    // The target holds tereo.roles.write, which the users admin does not.
     await getTestPrincipalToken({
       userId: user.id,
-      permissions: ["roles.write"],
+      permissions: ["tereo.roles.write"],
     });
     const identity = await prisma.userIdentity.create({
       data: { userId: user.id, providerId: provider.id, subject: subject() },

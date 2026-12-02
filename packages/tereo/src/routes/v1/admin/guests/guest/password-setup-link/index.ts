@@ -6,7 +6,7 @@ const passwordSetupLinkRouter = Router({ mergeParams: true });
 
 passwordSetupLinkRouter.post(
   "/",
-  requirePermission("users.guests.write"),
+  requirePermission("tereo.users.guests.write"),
   issueGuestPasswordSetupLink
 );
 

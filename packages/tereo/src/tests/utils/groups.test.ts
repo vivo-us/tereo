@@ -159,7 +159,7 @@ describe("addMembers", () => {
     const role = await roleGranting();
     const group = await newGroup(null, [role.id]);
     const user = await createTestUser();
-    const actor = await adminActor(["groups.write"]);
+    const actor = await adminActor(["tereo.groups.write"]);
 
     const err = await refusal(() =>
       db.$transaction((tx) => addMembers(actor, group.id, [user.id], tx))
@@ -167,7 +167,7 @@ describe("addMembers", () => {
     expect(err.statusCode).toBe(403);
     expect(await db.groups.getMemberIds(group.id)).toEqual([]);
 
-    const allowed = await adminActor(["groups.write", GROUP_PERMISSION]);
+    const allowed = await adminActor(["tereo.groups.write", GROUP_PERMISSION]);
     const change = await db.$transaction((tx) =>
       addMembers(allowed, group.id, [user.id], tx)
     );
@@ -202,7 +202,7 @@ describe("removeMembers and the last admin", () => {
 
   it("removeMembers refuses removing the last admin held only via a global group (409)", async () => {
     const adminPermission = await prisma.permission.findUniqueOrThrow({
-      where: { name: "admin" },
+      where: { name: "tereo.admin" },
     });
     const adminRole = await prisma.role.create({
       data: {
@@ -218,7 +218,7 @@ describe("removeMembers and the last admin", () => {
     );
     // Holds admin, as stripping an admin needs, but as a service account,
     // which the guard does not count.
-    const actor = await adminActor(["admin"]);
+    const actor = await adminActor(["tereo.admin"]);
     await prisma.user.update({
       where: { id: actor.auth.userId },
       data: { userType: "service_account" },
@@ -239,7 +239,7 @@ describe("roles", () => {
   it("setGroupRoles rejects a role with non-org-assignable permissions on an org group", async () => {
     const org = await newOrg();
     const group = await newGroup(org);
-    const role = await roleGranting(["groups.read"]);
+    const role = await roleGranting(["tereo.groups.read"]);
 
     const err = await refusal(() =>
       db.$transaction((tx) =>
@@ -321,7 +321,7 @@ describe("roles", () => {
       GROUP_PERMISSION
     );
 
-    const actor = await adminActor(["groups.archive", GROUP_PERMISSION]);
+    const actor = await adminActor(["tereo.groups.archive", GROUP_PERMISSION]);
     const change = await db.$transaction((tx) =>
       archiveGroup(actor, group.id, tx)
     );
@@ -336,7 +336,7 @@ describe("roles", () => {
     const group = await newGroup(await newOrg(), [role.id]);
     await db.$transaction((tx) => archiveGroup(PROVISIONING, group.id, tx));
     const globalOnly = await prisma.permission.findUniqueOrThrow({
-      where: { name: "groups.read" },
+      where: { name: "tereo.groups.read" },
     });
     await prisma.rolePermission.create({
       data: { roleId: role.id, permissionId: globalOnly.id },
@@ -354,7 +354,7 @@ describe("roles", () => {
 describe("provisioned groups", () => {
   it("provisioned groups refuse updateGroup, setGroupRoles, archive in admin mode; members stay editable", async () => {
     const group = await newGroup(null, [], "provisioned");
-    const actor = await adminActor(["groups.admin"]);
+    const actor = await adminActor(["tereo.groups.admin"]);
 
     for (const attempt of [
       (tx: Prisma.TransactionClient) =>
@@ -390,7 +390,7 @@ describe("organization membership", () => {
       await addMembers(PROVISIONING, globalGroup.id, [user.id], tx);
     });
     const token = await getTestPrincipalToken({
-      permissions: ["organizations.write"],
+      permissions: ["tereo.organizations.write"],
     });
     const headers = {
       Authorization: `Bearer ${token}`,
@@ -434,7 +434,7 @@ describe("group changes reach members' sockets", () => {
 
   it("adding, setting roles, archiving, restoring and removing each tell the member", async () => {
     const admin = await getTestPrincipalToken({
-      permissions: ["groups.admin", GROUP_PERMISSION],
+      permissions: ["tereo.groups.admin", GROUP_PERMISSION],
     });
     const role = await roleGranting();
     const group = await postGroup(admin, { roleIds: [role.id] });

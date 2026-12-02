@@ -304,7 +304,7 @@ describe("revoking password-only access tokens when 2FA becomes required", () =>
     const withTotp = await signInForTokens(new Map(), await createTotpUser());
     expect(await userinfoStatus(password.access_token)).toBe(HTTP_STATUS.OK);
 
-    const admin = await getTestPrincipalToken({ permissions: ["admin"] });
+    const admin = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
     const res = await adminCall(admin, "PATCH", "/settings", {
       totpPolicy: "required",
     });
@@ -326,7 +326,7 @@ describe("revoking password-only access tokens when 2FA becomes required", () =>
     const other = await signInForTokens(new Map(), await createTestUser());
     await holder.require2fa();
 
-    const admin = await getTestPrincipalToken({ permissions: ["admin"] });
+    const admin = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
     const res = await adminCall(admin, "PATCH", "/settings", {
       totpPolicy: "optional",
     });
@@ -346,7 +346,7 @@ describe("revoking password-only access tokens when 2FA becomes required", () =>
     });
     const tokens = await signInForTokens(new Map(), user);
     const rolesWriter = await getTestPrincipalToken({
-      permissions: ["roles.write"],
+      permissions: ["tereo.roles.write"],
     });
 
     const renamed = await adminCall(rolesWriter, "PATCH", `/roles/${role.id}`, {
@@ -369,7 +369,7 @@ describe("revoking password-only access tokens when 2FA becomes required", () =>
 
   it("revokes a user's when they are given a role requiring 2FA, globally or in an organization", async () => {
     const usersWriter = await getTestPrincipalToken({
-      permissions: ["users.write", "organizations.write"],
+      permissions: ["tereo.users.write", "tereo.organizations.write"],
     });
     const plainRole = await createTestRole();
     const strictRole = await createTestRole();

@@ -40,7 +40,7 @@ const grantsAdmin = {
   archivedAt: null,
   retiredAt: null,
   rolePermissions: {
-    some: { permission: { name: "admin", retiredAt: null } },
+    some: { permission: { name: "tereo.admin", retiredAt: null } },
   },
 };
 

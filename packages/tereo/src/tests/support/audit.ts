@@ -25,7 +25,7 @@ export function generateUniqueId(): string {
 }
 
 /**
- * A real access token for a test user holding `audit-logs.admin`, scoped to
+ * A real access token for a test user holding `tereo.audit.admin`, scoped to
  * `orgId`. See `support/principals.ts`.
  */
 export function getTestAccessToken(
@@ -35,7 +35,7 @@ export function getTestAccessToken(
   return getTestPrincipalToken({
     userId,
     organizationId: orgId,
-    permissions: ["audit-logs.admin"],
+    permissions: ["tereo.audit.admin"],
   });
 }
 

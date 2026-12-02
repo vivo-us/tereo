@@ -23,7 +23,7 @@ describe("/v1/admin/branding/clients/:id side effects", () => {
   const clientIds: string[] = [];
 
   beforeAll(async () => {
-    owner = await brandingPrincipal(["branding.write"]);
+    owner = await brandingPrincipal(["tereo.branding.write"]);
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
       { eventTypes: ["auth.branding.updated", "auth.branding.deleted"] }

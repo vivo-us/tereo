@@ -58,10 +58,10 @@ const orgUser = async (
 
 beforeAll(async () => {
   await ensureDefaultOrganization();
-  admin = await getTestPrincipalToken({ permissions: ["groups.admin"] });
+  admin = await getTestPrincipalToken({ permissions: ["tereo.groups.admin"] });
   await ensureGroupPermission();
   roleAdmin = await getTestPrincipalToken({
-    permissions: ["groups.admin", GROUP_PERMISSION],
+    permissions: ["tereo.groups.admin", GROUP_PERMISSION],
   });
 });
 
@@ -279,7 +279,7 @@ describe("/v1/admin/groups/:id authorization", () => {
     expect(remove.status).toBe(HTTP_STATUS.FORBIDDEN);
   });
 
-  it("returns 403, not 404, for a missing group to a caller without groups.read", async () => {
+  it("returns 403, not 404, for a missing group to a caller without tereo.groups.read", async () => {
     const token = await orgMemberToken(await newOrg(), "admin");
     const res = await adminApi("GET", `/groups/${randomUUID()}`, token);
     expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
@@ -389,7 +389,10 @@ describe("/v1/admin/groups/:id authorization", () => {
 
   it("a delegated core:admin.read token can GET but not POST", async () => {
     const userId = randomUUID();
-    await getTestPrincipalToken({ userId, permissions: ["groups.admin"] });
+    await getTestPrincipalToken({
+      userId,
+      permissions: ["tereo.groups.admin"],
+    });
     const token = await delegatedToken(userId, ["core:admin.read"]);
     const group = track(await postGroup(admin));
 

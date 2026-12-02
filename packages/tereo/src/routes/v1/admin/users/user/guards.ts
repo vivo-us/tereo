@@ -10,7 +10,7 @@ import {
   ForbiddenError,
 } from "../../../../../utils/errors.js";
 
-const MANAGES_ORGS = "organizations.write";
+const MANAGES_ORGS = "tereo.organizations.write";
 
 /** Core's system user is seed-managed; the admin API cannot change it. */
 export const assertNotSystemUser = (id: string) => {
@@ -97,7 +97,7 @@ export const assertNotServiceAccount = async (user: {
  *
  * An `owner` or `admin` membership is authority no permission names: acting
  * as the target manages that organization. The global equivalent is
- * `organizations.write`, which `requireOrgRole` lets manage any
+ * `tereo.organizations.write`, which `requireOrgRole` lets manage any
  * organization's owners and admins, so a target holding such a membership
  * anywhere needs it.
  */
@@ -177,7 +177,7 @@ export const assertMayTakeOverAccount = async (
 /**
  * Refuses deactivating, changing the rate limit of, removing roles from or
  * ending any session of a user holding any permission the caller does not:
- * `users.write` or `users.delete` must not be enough to lock out, throttle or
+ * `tereo.users.write` or `tereo.users.delete` must not be enough to lock out, throttle or
  * strip an administrator. Acting on yourself
  * is not checked. Takes the target's authority lock, as
  * assertMayResetCredentials does.

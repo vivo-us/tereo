@@ -40,9 +40,9 @@ describe("GET /v1/admin/branding", () => {
 
   beforeAll(async () => {
     [user, writer, admin] = await Promise.all([
-      brandingPrincipal(["branding.read"]),
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.admin"]),
+      brandingPrincipal(["tereo.branding.read"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.admin"]),
     ]);
     const stranger = await brandingPrincipal([]);
     ids.owned = (await createBrandingClient(user.userId)).id;
@@ -88,7 +88,7 @@ describe("GET /v1/admin/branding", () => {
     });
   });
 
-  it("lists every branded client and the default for a branding.admin", async () => {
+  it("lists every branded client and the default for a tereo.branding.admin", async () => {
     const res = await fetchJson("GET", BRANDING_URL, admin.token);
     expect(res.status).toBe(200);
     expect(res.body.default).toEqual({
@@ -120,12 +120,12 @@ describe("GET /v1/admin/branding", () => {
     );
   });
 
-  it("offers nothing to a caller without branding.write", async () => {
+  it("offers nothing to a caller without tereo.branding.write", async () => {
     const res = await fetchJson("GET", BRANDING_URL, user.token);
     expect(res.body.brandable).toEqual([]);
   });
 
-  it("offers a branding.admin every unbranded client", async () => {
+  it("offers a tereo.branding.admin every unbranded client", async () => {
     const res = await fetchJson("GET", BRANDING_URL, admin.token);
     const offered = res.body.brandable.map((c: { id: string }) => c.id);
     expect(offered).toEqual(

@@ -204,7 +204,7 @@ describe("LOGIN audit", () => {
     const { user } = await signIn();
     const token = await getTestPrincipalToken({
       organizationId: null,
-      permissions: ["audit-logs.admin"],
+      permissions: ["tereo.audit.admin"],
     });
     const res = await fetch(
       `${BASE_URL}/v1/audit/entries?${new URLSearchParams({
@@ -221,7 +221,7 @@ describe("LOGIN audit", () => {
 
   it("cannot be written by a service through the audit API", async () => {
     const token = await getTestPrincipalToken({
-      permissions: ["audit-logs.write"],
+      permissions: ["tereo.audit.write"],
     });
     const { user } = await signIn();
     const res = await fetch(`${BASE_URL}/v1/audit/entries`, {

@@ -22,7 +22,7 @@ let admin: string;
 
 beforeAll(async () => {
   await ensureDefaultOrganization();
-  admin = await getTestPrincipalToken({ permissions: ["groups.admin"] });
+  admin = await getTestPrincipalToken({ permissions: ["tereo.groups.admin"] });
 });
 
 const orgAdminToken = async (organizationId: string) => {
@@ -135,7 +135,7 @@ describe("GET /v1/admin/groups/:id/scim/skipped-members", () => {
     expect(res.status).toBe(404);
   });
 
-  it("returns 404 for a missing group to a groups.read holder", async () => {
+  it("returns 404 for a missing group to a tereo.groups.read holder", async () => {
     const res = await adminApi("GET", listPath(NON_EXISTENT_UUID), admin);
     expect(res.status).toBe(404);
   });

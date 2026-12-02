@@ -26,10 +26,7 @@ describe("bucket grants", () => {
 
     describe("Permission-based access control", () => {
       const ORG = "permissions-acl-org";
-      const ROLE = [
-        "file-service.objects.delete",
-        "file-service.buckets.delete",
-      ];
+      const ROLE = ["tereo.files.objects.delete", "tereo.files.buckets.delete"];
       let bucketName: string;
       let objectId: string;
       let readerToken: string;
@@ -37,7 +34,7 @@ describe("bucket grants", () => {
       beforeAll(async () => {
         const creator = await getTestPrincipalToken({
           organizationId: ORG,
-          permissions: [...ROLE, "file-service.permissions.write"],
+          permissions: [...ROLE, "tereo.files.permissions.write"],
         });
         bucketName = (await createTestBucket(creator)).name;
         objectId = (
@@ -94,13 +91,13 @@ describe("bucket grants", () => {
   });
 
   describe("Bucket access", () => {
-    // Everything a bucket creator does here, but no `file-service.admin`: object
+    // Everything a bucket creator does here, but no `tereo.files.admin`: object
     // access has to come from the creator's grant.
     const MEMBER = [
-      "file-service.buckets.delete",
-      "file-service.objects.delete",
-      "file-service.permissions.delete",
-      "file-service.shares.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.objects.delete",
+      "tereo.files.permissions.delete",
+      "tereo.files.shares.delete",
     ];
 
     const ORG = "bucket-access-org";

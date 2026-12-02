@@ -336,7 +336,7 @@ describe("initializeWebSocket", () => {
           method: "PATCH",
           headers: {
             Authorization: `Bearer ${await getTestPrincipalToken({
-              permissions: ["users.write"],
+              permissions: ["tereo.users.write"],
             })}`,
             "Content-Type": "application/json",
           },
@@ -364,7 +364,7 @@ describe("initializeWebSocket", () => {
             method: "DELETE",
             headers: {
               Authorization: `Bearer ${await getTestPrincipalToken({
-                permissions: ["users.delete"],
+                permissions: ["tereo.users.delete"],
               })}`,
               "Content-Type": "application/json",
             },
@@ -453,7 +453,7 @@ describe("initializeWebSocket", () => {
             method: "DELETE",
             headers: {
               Authorization: `Bearer ${await getTestPrincipalToken({
-                permissions: ["organizations.write"],
+                permissions: ["tereo.organizations.write"],
               })}`,
             },
           }
@@ -486,7 +486,7 @@ describe("initializeWebSocket", () => {
             method: "PUT",
             headers: {
               Authorization: `Bearer ${await getTestPrincipalToken({
-                permissions: ["users.write"],
+                permissions: ["tereo.users.write"],
               })}`,
               "Content-Type": "application/json",
             },
@@ -512,7 +512,7 @@ describe("initializeWebSocket", () => {
             method: "POST",
             headers: {
               Authorization: `Bearer ${await getTestPrincipalToken({
-                permissions: ["organizations.write"],
+                permissions: ["tereo.organizations.write"],
               })}`,
               "Content-Type": "application/json",
             },
@@ -554,7 +554,7 @@ describe("initializeWebSocket", () => {
             method: "DELETE",
             headers: {
               Authorization: `Bearer ${await getTestPrincipalToken({
-                permissions: ["users.delete"],
+                permissions: ["tereo.users.delete"],
               })}`,
               "Content-Type": "application/json",
             },

@@ -114,7 +114,7 @@ const resetCoreBucket = async (definition: BucketDefinition) => {
   if (keepVersioning) {
     logger.warn(
       { bucketName: definition.bucketName },
-      "A core bucket has object history, so its versioning stays on; old versions are kept. A file-service.admin can purge them (POST /v1/files/buckets/:name/objects/purge-non-current-versions), and the next start turns versioning off"
+      "A core bucket has object history, so its versioning stays on; old versions are kept. A tereo.files.admin can purge them (POST /v1/files/buckets/:name/objects/purge-non-current-versions), and the next start turns versioning off"
     );
   }
 };

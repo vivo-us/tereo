@@ -445,7 +445,7 @@ describe("POST /oauth/check-permission and /oauth/check-permission/batch", () =>
         },
         body: JSON.stringify({
           user_id: FIXTURE_USER_IDS[0],
-          permission: "users.read",
+          permission: "tereo.users.read",
           organization_id: VARIANT_ZERO_ID,
         }),
       });

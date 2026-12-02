@@ -7,6 +7,10 @@ const identitiesRouter = Router({ mergeParams: true });
 
 identitiesRouter.use("/:identityId", identityRouter);
 
-identitiesRouter.get("/", requirePermission("users.read"), listUserIdentities);
+identitiesRouter.get(
+  "/",
+  requirePermission("tereo.users.read"),
+  listUserIdentities
+);
 
 export default identitiesRouter;

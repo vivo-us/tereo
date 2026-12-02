@@ -6,7 +6,7 @@ const identityRouter = Router({ mergeParams: true });
 
 identityRouter.delete(
   "/",
-  requirePermission("users.write"),
+  requirePermission("tereo.users.write"),
   unlinkUserIdentity
 );
 

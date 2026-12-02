@@ -7,7 +7,7 @@ const clientsRouter = Router();
 
 clientsRouter.use("/:id", clientRouter);
 
-clientsRouter.get("/", requirePermission("clients.read"), listClients);
-clientsRouter.post("/", requirePermission("clients.write"), createClient);
+clientsRouter.get("/", requirePermission("tereo.clients.read"), listClients);
+clientsRouter.post("/", requirePermission("tereo.clients.write"), createClient);
 
 export default clientsRouter;

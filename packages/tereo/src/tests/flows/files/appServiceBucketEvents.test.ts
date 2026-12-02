@@ -67,7 +67,7 @@ describe("events of an org-less bucket", () => {
     await getTestPrincipalToken({
       userId: account.userId,
       organizationId: null,
-      permissions: ["file-service.objects.read"],
+      permissions: ["tereo.files.objects.read"],
     });
     const bucket = await prisma.bucket.create({
       data: {

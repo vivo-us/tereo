@@ -16,7 +16,7 @@ describe("/v1/admin/branding/default", () => {
   let admin: Awaited<ReturnType<typeof brandingPrincipal>>;
 
   beforeAll(async () => {
-    admin = await brandingPrincipal(["branding.admin"]);
+    admin = await brandingPrincipal(["tereo.branding.admin"]);
     await clearDefaultProfile();
   });
 
@@ -24,7 +24,7 @@ describe("/v1/admin/branding/default", () => {
     await deleteDefaultProfile();
   });
 
-  it("lets a branding.admin save, read and delete the default", async () => {
+  it("lets a tereo.branding.admin save, read and delete the default", async () => {
     const put = await fetchJson("PUT", url, admin.token, {
       appName: "Everyone",
     });
@@ -53,9 +53,9 @@ describe("/v1/admin/branding/default", () => {
   });
 
   it.each(["GET", "PUT", "DELETE"])(
-    "refuses %s to a caller with branding.write alone",
+    "refuses %s to a caller with tereo.branding.write alone",
     async (method) => {
-      const writer = await brandingPrincipal(["branding.write"]);
+      const writer = await brandingPrincipal(["tereo.branding.write"]);
       const res = await fetchJson(
         method,
         url,

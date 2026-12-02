@@ -21,13 +21,13 @@ import {
 
 describe("GET /v1/files/buckets/:name and /v1/files/buckets/:name/my-permissions", () => {
   describe("Bucket access", () => {
-    // Everything a bucket creator does here, but no `file-service.admin`: object
+    // Everything a bucket creator does here, but no `tereo.files.admin`: object
     // access has to come from the creator's grant.
     const MEMBER = [
-      "file-service.buckets.delete",
-      "file-service.objects.delete",
-      "file-service.permissions.delete",
-      "file-service.shares.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.objects.delete",
+      "tereo.files.permissions.delete",
+      "tereo.files.shares.delete",
     ];
 
     const ORG = "bucket-access-org";
@@ -133,7 +133,7 @@ describe("GET /v1/files/buckets/:name and /v1/files/buckets/:name/my-permissions
         const token = await getTestPrincipalToken({
           userId,
           organizationId: ORG,
-          permissions: ["file-service.objects.read"],
+          permissions: ["tereo.files.objects.read"],
         });
         await grantInOrg(creatorToken, bucket.name, userId, {
           canRead: true,
@@ -284,12 +284,12 @@ describe("GET /v1/files/buckets/:name and /v1/files/buckets/:name/my-permissions
   });
 
   describe("Share links and the access of whoever made them", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const MEMBER = [
-      "file-service.buckets.delete",
-      "file-service.objects.delete",
-      "file-service.permissions.delete",
-      "file-service.shares.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.objects.delete",
+      "tereo.files.permissions.delete",
+      "tereo.files.shares.delete",
     ];
 
     const ORG = "share-creator-access-org";
@@ -314,7 +314,7 @@ describe("GET /v1/files/buckets/:name and /v1/files/buckets/:name/my-permissions
     beforeAll(async () => {
       adminToken = await getTestPrincipalToken({
         organizationId: ORG,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
     });
 

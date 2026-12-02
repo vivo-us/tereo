@@ -411,7 +411,7 @@ describe("POST /oauth/token", () => {
       client = await createTestClient();
       clientRecord = await db.clients.getByClientId(client.clientId);
       adminToken = await getTestPrincipalToken({
-        permissions: ["organizations.write", "organizations.read"],
+        permissions: ["tereo.organizations.write", "tereo.organizations.read"],
       });
     });
 

@@ -7,6 +7,6 @@ const usersRouter = Router({ mergeParams: true });
 
 usersRouter.use("/:userId", userRouter);
 
-usersRouter.get("/", requirePermission("roles.read"), getRoleUsers);
+usersRouter.get("/", requirePermission("tereo.roles.read"), getRoleUsers);
 
 export default usersRouter;

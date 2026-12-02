@@ -26,8 +26,8 @@ describe("/v1/admin/branding/clients/:id/grants", () => {
 
   beforeAll(async () => {
     [owner, grantee] = await Promise.all([
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
     ]);
   });
 
@@ -116,7 +116,7 @@ describe("/v1/admin/branding/clients/:id/grants", () => {
 
   it("answers 400 user_inactive for a deactivated user", async () => {
     const client = await newClient();
-    const inactive = await brandingPrincipal(["branding.write"]);
+    const inactive = await brandingPrincipal(["tereo.branding.write"]);
     await prisma.user.update({
       where: { id: inactive.userId },
       data: { isActive: false },

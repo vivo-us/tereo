@@ -34,7 +34,7 @@ export const connectionPayload = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-/** Creates a connection through the admin API; `adminToken` holds `notifications.admin`. */
+/** Creates a connection through the admin API; `adminToken` holds `tereo.notifications.admin`. */
 export const createConnection = async (
   adminToken: string,
   over: Record<string, unknown> = {}

@@ -213,9 +213,9 @@ describe("webhook endpoint events and audit URLs", () => {
 describe("who may redirect an endpoint's file events", () => {
   const org = `file-redirect-${randomUUID()}`;
   const filePermissions = [
-    "webhooks.read",
-    "webhooks.write",
-    "file-service.objects.read",
+    "tereo.webhooks.read",
+    "tereo.webhooks.write",
+    "tereo.files.objects.read",
   ];
   let creator: string;
   let editor: string;
@@ -249,7 +249,7 @@ describe("who may redirect an endpoint's file events", () => {
       await createTestBucket(
         await getTestPrincipalToken({
           organizationId: org,
-          permissions: ["file-service.admin"],
+          permissions: ["tereo.files.admin"],
         }),
         { policy: "public" }
       )
@@ -288,13 +288,13 @@ describe("who may redirect an endpoint's file events", () => {
     );
   });
 
-  it("lets the creator and webhooks.admin redirect it", async () => {
+  it("lets the creator and tereo.webhooks.admin redirect it", async () => {
     expect(
       (await patch(creator, { url: "https://example.com/by-creator" })).status
     ).toBe(HTTP_STATUS.OK);
     const admin = await getTestPrincipalToken({
       organizationId: org,
-      permissions: ["webhooks.admin", "file-service.objects.read"],
+      permissions: ["tereo.webhooks.admin", "tereo.files.objects.read"],
     });
     expect(
       (await patch(admin, { url: "https://example.com/by-admin" })).status

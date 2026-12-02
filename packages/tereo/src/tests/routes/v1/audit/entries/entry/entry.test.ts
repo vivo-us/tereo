@@ -203,7 +203,7 @@ describe("GET /v1/audit/entries/:id", () => {
       const org2Admin = await getTestAccessToken(USER_2, ORG_2);
       org1Reader = await getTestPrincipalToken({
         organizationId: ORG_1,
-        permissions: ["audit-logs.read"],
+        permissions: ["tereo.audit.read"],
       });
 
       const write = async (
@@ -246,7 +246,7 @@ describe("GET /v1/audit/entries/:id", () => {
         expect(res.status).toBe(HTTP_STATUS.NOT_FOUND);
       });
 
-      it("lets audit-logs.admin read it with the filter", async () => {
+      it("lets tereo.audit.admin read it with the filter", async () => {
         const res = await axios.get(`${BASE_URL}/entries/${ids.org2}`, {
           params: { "filter[organizationId]": ORG_2 },
           ...auth(org1Admin),
@@ -256,7 +256,7 @@ describe("GET /v1/audit/entries/:id", () => {
         expect(res.data.user).toMatchObject({ id: USER_2 });
       });
 
-      it('lets audit-logs.admin read a system-wide entry with "none"', async () => {
+      it('lets tereo.audit.admin read a system-wide entry with "none"', async () => {
         const res = await axios.get(`${BASE_URL}/entries/${ids.systemWide}`, {
           params: { "filter[organizationId]": "none" },
           ...auth(org1Admin),
@@ -277,7 +277,7 @@ describe("GET /v1/audit/entries/:id", () => {
 
   describe("Audit reads scoped to the calling service", () => {
     // A service reads the audit entries it wrote, under its own slug, across every
-    // organization, with only audit-logs.read (audit_reader) or audit-logs.write
+    // organization, with only tereo.audit.read (audit_reader) or tereo.audit.write
     // (audit_writer), and writes entries only under its own slug.
 
     const api = axios.create({ validateStatus: () => true });

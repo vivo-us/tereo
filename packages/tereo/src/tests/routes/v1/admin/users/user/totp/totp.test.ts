@@ -96,7 +96,9 @@ describe("POST /v1/admin/users/:id/totp/reset", () => {
     const admin = await createAdminUser();
     adminUserId = admin.id;
     serviceAdminToken = await getAccessTokenForUser(admin, serviceClient);
-    writerToken = await getTestPrincipalToken({ permissions: ["users.write"] });
+    writerToken = await getTestPrincipalToken({
+      permissions: ["tereo.users.write"],
+    });
   });
 
   const resetTotp = (token: string, id: string) =>
@@ -148,9 +150,9 @@ describe("POST /v1/admin/users/:id/totp/reset", () => {
     return user;
   };
 
-  it("resets TOTP for an admin with only users.write, returning no codes", async () => {
+  it("resets TOTP for an admin with only tereo.users.write, returning no codes", async () => {
     const writerToken = await getTestPrincipalToken({
-      permissions: ["users.write"],
+      permissions: ["tereo.users.write"],
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
@@ -361,7 +363,7 @@ describe("POST /v1/admin/users/:id/totp/reset", () => {
     });
 
     it.each([["globally", () => globalAdmin]])(
-      "refuses a users.write caller a two-factor reset of an admin %s",
+      "refuses a tereo.users.write caller a two-factor reset of an admin %s",
       async (_scope, target) => {
         await enrolTotp(target().id);
         const response = await resetTotp(writerToken, target().id);

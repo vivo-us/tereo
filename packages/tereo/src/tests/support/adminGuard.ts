@@ -13,7 +13,7 @@ export const setAsideAdmins = async (): Promise<() => Promise<void>> => {
     archivedAt: null,
     retiredAt: null,
     rolePermissions: {
-      some: { permission: { name: "admin", retiredAt: null } },
+      some: { permission: { name: "tereo.admin", retiredAt: null } },
     },
   } satisfies Prisma.RoleWhereInput;
   const direct = await prisma.userRole.findMany({

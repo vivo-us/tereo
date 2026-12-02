@@ -36,10 +36,10 @@ export const assertOrgAssignableRoles = async (
 
   // Org-scoped assignment only requires the caller to be an org admin, not a
   // platform permission. System roles carry platform-wide permissions (e.g.
-  // the `admin` wildcard, per-service `*.admin`) that getUserPermissions
+  // the `tereo.admin` wildcard, per-service `*.admin`) that getUserPermissions
   // merges into the global permission set when the user authenticates under
   // this org, so attaching one is a path to full platform admin. Only
-  // platform admins (roles.write) may manage system-role assignment, via
+  // platform admins (tereo.roles.write) may manage system-role assignment, via
   // /admin/users.
   const systemRoles = roles.filter((r) => r.serviceId !== null);
   if (systemRoles.length > 0) {

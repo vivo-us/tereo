@@ -52,13 +52,13 @@ export const verifyAudience = async (
 export const assertMayChangeAudience = (
   user: ReturnType<typeof validateUser>
 ) => {
-  if (!hasPermission(user.permissions, "services.approve")) {
+  if (!hasPermission(user.permissions, "tereo.services.access.write")) {
     throw new ForbiddenError(
-      "Setting a client's audience requires services.approve"
+      "Setting a client's audience requires tereo.services.access.write"
     );
   }
 };
 
-/** A clients.admin manages every client; anyone else only those they own. */
+/** A tereo.clients.admin manages every client; anyone else only those they own. */
 export const canManageAllClients = (user: ReturnType<typeof validateUser>) =>
   hasPermission(user.permissions, PERMISSIONS.CLIENTS.ADMIN);

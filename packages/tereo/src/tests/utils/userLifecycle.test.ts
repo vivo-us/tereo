@@ -80,7 +80,7 @@ describe("deactivateUser", () => {
             userId: { not: admin.id },
             role: {
               rolePermissions: {
-                some: { permission: { name: "admin", retiredAt: null } },
+                some: { permission: { name: "tereo.admin", retiredAt: null } },
               },
             },
           },
@@ -94,7 +94,9 @@ describe("deactivateUser", () => {
               some: {
                 role: {
                   rolePermissions: {
-                    some: { permission: { name: "admin", retiredAt: null } },
+                    some: {
+                      permission: { name: "tereo.admin", retiredAt: null },
+                    },
                   },
                 },
               },

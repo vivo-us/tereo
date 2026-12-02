@@ -832,11 +832,11 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
       org1Admin = await getTestAccessToken(USER_1, ORG_1);
       org1Reader = await getTestPrincipalToken({
         organizationId: ORG_1,
-        permissions: ["audit-logs.read"],
+        permissions: ["tereo.audit.read"],
       });
       const otherWriter = await getTestPrincipalToken({
         organizationId: ORG_1,
-        permissions: ["audit-logs.write"],
+        permissions: ["tereo.audit.write"],
       });
       const org2Admin = await getTestAccessToken(USER_2, ORG_2);
 
@@ -1121,7 +1121,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         expect(bad.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
-      it("follows the organization filter for audit-logs.admin", async () => {
+      it("follows the organization filter for tereo.audit.admin", async () => {
         const org2 = await facets(org1Admin, ORG_2);
         expect(org2.data.metadataKeys).toContain(keyOrg2);
         expect(org2.data.metadataKeys).not.toContain(keyA);

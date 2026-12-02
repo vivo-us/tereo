@@ -65,7 +65,7 @@ describe("db.roles guest permission floor", () => {
   it("guest holds a guest-assignable role's permissions", async () => {
     const organizationId = await newOrg();
     const role = await roleWith([
-      "file-service.objects.read",
+      "tereo.files.objects.read",
       await appPermission(),
     ]);
     const { user } = await createTestGuest({
@@ -74,22 +74,22 @@ describe("db.roles guest permission floor", () => {
     });
 
     expect(await db.roles.getUserPermissions(user.id, organizationId)).toEqual(
-      [APP_PERMISSION, "file-service.objects.read"].sort()
+      [APP_PERMISSION, "tereo.files.objects.read"].sort()
     );
     expect(await db.roles.getUserPermissionsAnywhere(user.id)).toEqual(
-      [APP_PERMISSION, "file-service.objects.read"].sort()
+      [APP_PERMISSION, "tereo.files.objects.read"].sort()
     );
   });
 
   it("core permissions outside the floor are dropped", async () => {
     const organizationId = await newOrg();
-    // `users.read` is global-only; the others are org-assignable but not
+    // `tereo.users.read` is global-only; the others are org-assignable but not
     // guest permissions, so only the floor keeps them out.
     const role = await roleWith([
-      "file-service.objects.read",
-      "file-service.objects.delete",
-      "webhooks.read",
-      "users.read",
+      "tereo.files.objects.read",
+      "tereo.files.objects.delete",
+      "tereo.webhooks.read",
+      "tereo.users.read",
       await appPermission(),
     ]);
     const { user } = await createTestGuest({
@@ -97,7 +97,7 @@ describe("db.roles guest permission floor", () => {
       roleIds: [role.id],
     });
 
-    const expected = [APP_PERMISSION, "file-service.objects.read"].sort();
+    const expected = [APP_PERMISSION, "tereo.files.objects.read"].sort();
     expect(await db.roles.getUserPermissions(user.id, organizationId)).toEqual(
       expected
     );
@@ -109,8 +109,8 @@ describe("db.roles guest permission floor", () => {
   it("unflagging a role makes it inert for guests", async () => {
     const organizationId = await newOrg();
     const role = await roleWith([
-      "file-service.objects.read",
-      "file-service.objects.write",
+      "tereo.files.objects.read",
+      "tereo.files.objects.write",
     ]);
     const { user } = await createTestGuest({
       organizationId,
@@ -172,8 +172,8 @@ describe("db.roles guest permission floor", () => {
 
     await setGuestAssignable(role.id, true);
     expect(await db.roles.getUserPermissions(user.id, organizationId)).toEqual([
-      "file-service.objects.read",
-      "file-service.objects.write",
+      "tereo.files.objects.read",
+      "tereo.files.objects.write",
     ]);
     expect(await myPermissions()).toStrictEqual({
       canRead: true,
@@ -188,7 +188,7 @@ describe("db.roles guest permission floor", () => {
   it("global assignments do not count for guests", async () => {
     const organizationId = await newOrg();
     const role = await roleWith([
-      "file-service.objects.read",
+      "tereo.files.objects.read",
       await appPermission(),
     ]);
     const { user } = await createTestGuest({ organizationId });
@@ -210,10 +210,10 @@ describe("db.roles guest permission floor", () => {
       data: { organizationId, userId: user.id },
     });
     const orgRole = await roleWith(
-      ["file-service.objects.delete", "webhooks.read"],
+      ["tereo.files.objects.delete", "tereo.webhooks.read"],
       { guestAssignable: false }
     );
-    const globalRole = await roleWith(["users.read"], {
+    const globalRole = await roleWith(["tereo.users.read"], {
       guestAssignable: false,
     });
     await prisma.userRole.createMany({
@@ -224,9 +224,9 @@ describe("db.roles guest permission floor", () => {
     });
 
     expect(await db.roles.getUserPermissions(user.id, organizationId)).toEqual([
-      "file-service.objects.delete",
-      "users.read",
-      "webhooks.read",
+      "tereo.files.objects.delete",
+      "tereo.users.read",
+      "tereo.webhooks.read",
     ]);
   });
 

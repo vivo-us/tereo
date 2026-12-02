@@ -60,7 +60,7 @@ describe("PATCH /v1/admin/users/:id and email verification", () => {
   beforeAll(async () => {
     await ensureDefaultOrganization();
     writer = await getTestPrincipalToken({
-      permissions: ["users.write", "users.admin"],
+      permissions: ["tereo.users.write", "users.admin"],
     });
     env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS = true;
     smtp = await startFakeSmtpServer();
@@ -250,7 +250,7 @@ describe("PATCH /v1/admin/users/:id and email verification", () => {
       const target = await createTestUser();
       const role = await createTestRole();
       const { id: permissionId } = await prisma.permission.findUniqueOrThrow({
-        where: { name: "admin" },
+        where: { name: "tereo.admin" },
       });
       await prisma.rolePermission.create({
         data: { roleId: role.id, permissionId },
@@ -299,7 +299,7 @@ describe("PATCH /v1/admin/users/:id on a SCIM-managed user", () => {
 
   beforeAll(async () => {
     writer = await getTestPrincipalToken({
-      permissions: ["users.read", "users.write"],
+      permissions: ["tereo.users.read", "tereo.users.write"],
     });
   });
 

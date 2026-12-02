@@ -51,7 +51,7 @@ const race = <A, B>(i: number, a: () => Promise<A>, b: () => Promise<B>) => {
 let adminToken: string;
 
 beforeAll(async () => {
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 describe("PATCH and DELETE /v1/admin/organizations/:id/members/:userId", () => {

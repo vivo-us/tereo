@@ -6,10 +6,14 @@ const signingKeysRouter = Router();
 
 signingKeysRouter.post(
   "/rotate",
-  requirePermission("settings.write"),
+  requirePermission("tereo.settings.write"),
   rotateSigningKeys
 );
 
-signingKeysRouter.get("/", requirePermission("settings.read"), listSigningKeys);
+signingKeysRouter.get(
+  "/",
+  requirePermission("tereo.settings.read"),
+  listSigningKeys
+);
 
 export default signingKeysRouter;

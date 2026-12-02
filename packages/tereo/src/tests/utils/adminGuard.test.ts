@@ -47,7 +47,7 @@ describe("assertAdminRemains", () => {
     archivedAt: null,
     retiredAt: null,
     rolePermissions: {
-      some: { permission: { name: "admin", retiredAt: null } },
+      some: { permission: { name: "tereo.admin", retiredAt: null } },
     },
   };
 
@@ -144,7 +144,9 @@ describe("assertAdminRemains", () => {
     // removeMembers emits events, which name the default organization.
     await ensureDefaultOrganization();
     adminPermissionId = (
-      await prisma.permission.findUniqueOrThrow({ where: { name: "admin" } })
+      await prisma.permission.findUniqueOrThrow({
+        where: { name: "tereo.admin" },
+      })
     ).id;
     // Holds admin, since stripping an admin's roles needs every permission
     // they hold, but as a service account: it is not an administrator the
@@ -152,7 +154,7 @@ describe("assertAdminRemains", () => {
     const callerId = randomUUID();
     callerToken = await getTestPrincipalToken({
       userId: callerId,
-      permissions: ["admin"],
+      permissions: ["tereo.admin"],
     });
     await prisma.user.update({
       where: { id: callerId },
@@ -447,7 +449,7 @@ describe("assertAdminRemains", () => {
   it("provisioning refuses to take admin from the role the last administrator holds, and takes it while another remains", async () => {
     const role = await provisionedRole([adminPermissionId]);
     await holds((await user()).id, role.id);
-    const stripped = [roleEntry(role.name, ["roles.read"])];
+    const stripped = [roleEntry(role.name, ["tereo.roles.read"])];
     await asSoleAdmins((tx) =>
       refusal(applyRoles(tx, stripped, { roles: [] }))
     );
@@ -470,7 +472,10 @@ describe("assertAdminRemains", () => {
     await asSoleAdmins(async (tx) => {
       await applyRoles(
         tx,
-        [roleEntry(from.name, ["roles.read"]), roleEntry(to.name, ["admin"])],
+        [
+          roleEntry(from.name, ["tereo.roles.read"]),
+          roleEntry(to.name, ["tereo.admin"]),
+        ],
         { roles: [] }
       );
       expect(await db.roles.getAdminRoleIds([from.id, to.id], tx)).toEqual([

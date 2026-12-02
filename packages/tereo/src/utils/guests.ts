@@ -60,11 +60,11 @@ export const getGuest = async (id: string, tx?: Tx): Promise<UserRow> => {
 type GuestManager = Pick<AuthContext, "userId" | "permissions">;
 
 const managesAllGuests = (auth: GuestManager) =>
-  hasPermission(auth.permissions, "organizations.write");
+  hasPermission(auth.permissions, "tereo.organizations.write");
 
 /**
  * A guest the caller may manage. The scope is checked before the user is
- * looked at: without organizations.write, a user who is not a guest, does
+ * looked at: without tereo.organizations.write, a user who is not a guest, does
  * not exist, or is a guest outside the caller's organizations (or in none)
  * is the same 404 `not_a_guest`, so the answer reveals nothing about them.
  */
@@ -89,7 +89,7 @@ export const getManagedGuest = async (
 /**
  * The guest endpoints (users.guests.*) reach only an organization the caller
  * acts in: as a member, or as a service account whose client belongs to it.
- * organizations.write acts in every organization.
+ * tereo.organizations.write acts in every organization.
  */
 export const assertMayManageGuestsIn = (
   auth: GuestManager,
@@ -409,14 +409,14 @@ const recordMemberRolesChanged = async (
 
 /**
  * An invite refused because of the account the email names. A caller who
- * cannot read users (`users.read`) gets one `409 email_unavailable` whatever
+ * cannot read users (`tereo.users.read`) gets one `409 email_unavailable` whatever
  * the reason, so an invite is not an oracle for which emails have accounts.
  */
 const refuseEmail = (
   auth: Pick<AuthContext, "permissions">,
   detailed: AppError
 ): AppError =>
-  hasPermission(auth.permissions, "users.read")
+  hasPermission(auth.permissions, "tereo.users.read")
     ? detailed
     : new ConflictError(
         "This email cannot be invited as a guest",

@@ -25,7 +25,7 @@ const permissionRequired = (permission: string) =>
 /**
  * The caller's role as an admin or owner of `organizationId`, for acting on
  * its groups without `groups.<need>`: null for a holder of
- * `organizations.write`, whose platform authority covers every organization.
+ * `tereo.organizations.write`, whose platform authority covers every organization.
  * As `requireOrgRole("admin")`, except that an inactive (not archived)
  * organization's admins may still read its groups. Any refusal is the 403 a missing group
  * gets, so it tells nothing of the organization or the caller's place in it.
@@ -44,8 +44,11 @@ export const requireGroupOrgAdmin = async (
     );
   }
   const auth = validateUser(req);
-  if (hasPermission(auth.permissions, "organizations.write")) return null;
-  if (auth.ceiling && !hasPermission(auth.ceiling, "organizations.write")) {
+  if (hasPermission(auth.permissions, "tereo.organizations.write")) return null;
+  if (
+    auth.ceiling &&
+    !hasPermission(auth.ceiling, "tereo.organizations.write")
+  ) {
     throw refused;
   }
   const membership = await db.organizations.getMembership(
@@ -64,7 +67,7 @@ export const requireGroupOrgAdmin = async (
  * Who may act on a group: a holder of `groups.<need>`, or, for an
  * organization's group, an admin or owner of that organization (for reading
  * too, since a group's members are the org's membership) or a holder of
- * `organizations.write`. A global group needs the platform permission.
+ * `tereo.organizations.write`. A global group needs the platform permission.
  */
 export const authorizeGroup = async (
   req: Request,

@@ -1,3 +1,4 @@
+import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
 import { CORE_SERVICE_ID } from "../../definitions/index.js";
 import { ROLES } from "../../definitions/roles.js";
 import type { CustomRoleEntry } from "./schema.js";
@@ -41,7 +42,7 @@ const CORE_ROLES = new Map(ROLES.map((r) => [r.name, r.permissions]));
  * Problems with the roles an integration or a group names, against the set
  * and core: a bare name is the set's custom role when declared, else core's;
  * `<slug>/<name>` a service's system role. Org-bound, only org-assignable
- * custom roles of the set; never a role carrying `admin`. Each problem starts
+ * custom roles of the set; never a role carrying `tereo.admin`. Each problem starts
  * with `${label}: roles "<name>"`.
  */
 export const roleTargetProblems = ({
@@ -61,7 +62,7 @@ export const roleTargetProblems = ({
     Pick<CustomRoleEntry, "orgAssignable" | "permissions">
   >;
   services: { service: ResolvedService }[];
-  /** Who can't hold `admin`, plural: "integrations". */
+  /** Who can't hold `tereo.admin`, plural: "integrations". */
   holders: string;
   /** Who holds only org-assignable custom roles: "an org-bound integration". */
   orgHolder: string;
@@ -81,7 +82,7 @@ export const roleTargetProblems = ({
     const where = `${label}: roles "${role}"`;
     const custom = customRoles.get(role);
     const system = custom ? undefined : systemRolePermissions(role);
-    if ((custom?.permissions ?? system ?? []).includes("admin")) {
+    if ((custom?.permissions ?? system ?? []).includes(SUPERUSER_PERMISSION)) {
       problems.push(
         `${where} carries the admin permission; ${holders} can't hold it`
       );

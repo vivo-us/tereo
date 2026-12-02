@@ -247,13 +247,13 @@ describe("authenticateClient", () => {
       await expectInvalidClient(
         await post(client, "/oauth/check-permission", {
           user_id: userId,
-          permission: "webhooks.read",
+          permission: "tereo.webhooks.read",
         })
       );
       await expectInvalidClient(
         await post(client, "/oauth/check-permission/batch", {
           user_id: userId,
-          permissions: ["webhooks.read"],
+          permissions: ["tereo.webhooks.read"],
         })
       );
     });
@@ -289,7 +289,10 @@ describe("authenticateClient", () => {
       const res = await fetch(`${BASE_URL}/oauth/check-permission`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: user.id, permission: "users.read" }),
+        body: JSON.stringify({
+          user_id: user.id,
+          permission: "tereo.users.read",
+        }),
       });
       expect(res.status).toBe(401);
       expect(res.headers.get("www-authenticate")).toMatch(/^Basic /);

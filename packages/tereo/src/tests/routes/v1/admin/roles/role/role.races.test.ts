@@ -67,7 +67,7 @@ const whileLocked = async (
 let adminToken: string;
 
 beforeAll(async () => {
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 /**
@@ -294,7 +294,7 @@ describe("role grant bounds against a concurrent permission change", () => {
       data: { roleId: role.id, permissionId: permission.id },
     });
     const writer = await getTestPrincipalToken({
-      permissions: ["roles.write"],
+      permissions: ["tereo.roles.write"],
     });
 
     const res = await whileLocked(
@@ -316,7 +316,7 @@ describe("role grant bounds against a concurrent permission change", () => {
     const role = await createTestRole();
     const permission = await createTestPermission();
     const deleter = await getTestPrincipalToken({
-      permissions: ["roles.delete"],
+      permissions: ["tereo.roles.delete"],
     });
 
     const res = await whileLocked(

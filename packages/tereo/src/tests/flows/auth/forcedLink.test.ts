@@ -253,7 +253,7 @@ const expectLoginError = (res: Response, error: string, restart = true) => {
 
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   client = await createTestClient();
   fake = await startFakeOidcProvider();

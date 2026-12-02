@@ -310,7 +310,7 @@ describe("GET /v1/audit/entries/entity/:entityType/:entityId", () => {
       const org2Admin = await getTestAccessToken(USER_2, ORG_2);
       org1Reader = await getTestPrincipalToken({
         organizationId: ORG_1,
-        permissions: ["audit-logs.read"],
+        permissions: ["tereo.audit.read"],
       });
 
       const write = async (
@@ -362,7 +362,7 @@ describe("GET /v1/audit/entries/entity/:entityType/:entityId", () => {
         expect(res.data.data[0].user).toMatchObject({ id: USER_1 });
       });
 
-      it("lets audit-logs.admin read another organization and system-wide", async () => {
+      it("lets tereo.audit.admin read another organization and system-wide", async () => {
         const org2 = await history(org1Admin, ORG_2);
         expect(org2.data.data.map((e: { id: string }) => e.id)).toEqual([
           ids.org2,
@@ -383,7 +383,7 @@ describe("GET /v1/audit/entries/entity/:entityType/:entityId", () => {
 
   describe("Audit reads scoped to the calling service", () => {
     // A service reads the audit entries it wrote, under its own slug, across every
-    // organization, with only audit-logs.read (audit_reader) or audit-logs.write
+    // organization, with only tereo.audit.read (audit_reader) or tereo.audit.write
     // (audit_writer), and writes entries only under its own slug.
 
     const api = axios.create({ validateStatus: () => true });

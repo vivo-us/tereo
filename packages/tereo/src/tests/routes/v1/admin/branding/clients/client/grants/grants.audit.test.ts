@@ -25,8 +25,8 @@ describe("/v1/admin/branding/clients/:id/grants side effects", () => {
 
   beforeAll(async () => {
     [owner, grantee] = await Promise.all([
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
     ]);
     clientUuid = (await createBrandingClient(owner.userId)).id;
     endpointId = (

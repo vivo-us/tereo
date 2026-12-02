@@ -227,7 +227,7 @@ describe("processNotificationDelivery", () => {
     it("delivers an accepted send, records the reply and rolls up", async () => {
       const connection = await createConnection();
       const token = await getTestPrincipalToken({
-        permissions: ["notifications.send"],
+        permissions: ["tereo.notifications.write"],
       });
       const res = await fetch(`${CORE_URL}/v1/notifications`, {
         method: "POST",

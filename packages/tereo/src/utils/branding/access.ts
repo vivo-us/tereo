@@ -15,7 +15,7 @@ export const isBrandingAdmin = (user: BrandingUser) =>
 
 /**
  * The caller's standing on a client's branding, before the read/write
- * permission check. The console client's profile is branding.admin's alone.
+ * permission check. The console client's profile is tereo.branding.admin's alone.
  */
 export const brandingRole = async (
   user: BrandingUser,
@@ -30,7 +30,7 @@ export const brandingRole = async (
 
 const refuse = (action: string) =>
   new ForbiddenError(
-    `Only the client's owner, a user it granted branding to, or a branding.admin can ${action} its branding`
+    `Only the client's owner, a user it granted branding to, or a tereo.branding.admin can ${action} its branding`
   );
 
 const assertMay = async (
@@ -61,7 +61,7 @@ export const assertMayEditClientBranding = (
 
 /**
  * Whether the caller may list, add and revoke the client's grants. Nobody
- * holds grants on the console client: its branding is branding.admin's alone.
+ * holds grants on the console client: its branding is tereo.branding.admin's alone.
  */
 export const mayManageGrants = (user: BrandingUser, client: BrandingClient) =>
   client.clientId !== CONSOLE_CLIENT_ID &&
@@ -75,7 +75,7 @@ export const assertMayManageGrants = (
     throw new ForbiddenError(
       client.clientId === CONSOLE_CLIENT_ID
         ? "The console client's branding takes no grants"
-        : "Only the client's owner or a branding.admin can manage its branding grants"
+        : "Only the client's owner or a tereo.branding.admin can manage its branding grants"
     );
   }
 };
@@ -97,7 +97,7 @@ export const assertMayEditSomeBranding = async (user: BrandingUser) => {
     return;
   }
   throw new ForbiddenError(
-    "Only a branding.admin, or the owner of or a user granted branding on a client, can upload branding images"
+    "Only a tereo.branding.admin, or the owner of or a user granted branding on a client, can upload branding images"
   );
 };
 

@@ -44,7 +44,9 @@ let skippingCore: { id: string; clientId: string };
 let loginRedirectUri = "";
 
 const createSkippingClient = async (scopes: string[] = ["openid"]) => {
-  const token = await getTestPrincipalToken({ permissions: ["clients.write"] });
+  const token = await getTestPrincipalToken({
+    permissions: ["tereo.clients.write"],
+  });
   const res = await fetch(`${BASE_URL}/v1/admin/clients`, {
     method: "POST",
     headers: {
@@ -309,7 +311,10 @@ describe("trusted core scopes", () => {
 
   it("answers prompt=none with a code for a trusted core scope, and the token keeps its ceiling", async () => {
     const { user, jar } = await signIn(trustingClientId, TRUSTING_REDIRECT);
-    await getTestPrincipalToken({ userId: user.id, permissions: ["admin"] });
+    await getTestPrincipalToken({
+      userId: user.id,
+      permissions: ["tereo.admin"],
+    });
 
     const { pkce, response } = authorize(
       jar,

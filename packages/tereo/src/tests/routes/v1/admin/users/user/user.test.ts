@@ -175,7 +175,7 @@ describe("PATCH /v1/admin/users/:id", () => {
 
   it("lower-cases a new email and refuses one taken in another case", async () => {
     const writer = await getTestPrincipalToken({
-      permissions: ["users.write"],
+      permissions: ["tereo.users.write"],
     });
     const target = await createTestUser();
     const patch = (email: string) =>
@@ -600,7 +600,9 @@ describe("PATCH /v1/admin/users/:id with a password", () => {
 
   beforeAll(async () => {
     testClient = await createTestClient();
-    writerToken = await getTestPrincipalToken({ permissions: ["users.write"] });
+    writerToken = await getTestPrincipalToken({
+      permissions: ["tereo.users.write"],
+    });
   });
 
   const patchUser = (token: string, id: string, body: object) =>

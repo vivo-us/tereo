@@ -15,7 +15,7 @@ describe("ensureLoginClient", () => {
 
     beforeAll(async () => {
       adminToken = await getTestPrincipalToken({
-        permissions: ["clients.admin"],
+        permissions: ["tereo.clients.admin"],
       });
       loginClientId = (
         await prisma.oAuthClient.findUniqueOrThrow({

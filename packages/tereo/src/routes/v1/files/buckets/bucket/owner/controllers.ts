@@ -25,7 +25,7 @@ import {
 } from "../../../../../../utils/outbox.js";
 
 /**
- * Transfer a bucket's ownership (`file-service.admin` only)
+ * Transfer a bucket's ownership (`tereo.files.admin` only)
  * PUT /buckets/:name/owner
  */
 export const transferBucketOwnership = async (req: Request, res: Response) => {

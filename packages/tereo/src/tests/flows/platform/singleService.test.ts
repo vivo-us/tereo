@@ -52,7 +52,7 @@ describe("Single service", () => {
       { name: `test_role_${randomUUID().slice(0, 8)}`, displayName: "Test" },
       {
         headers: {
-          Authorization: `Bearer ${await adminToken(["roles.write"])}`,
+          Authorization: `Bearer ${await adminToken(["tereo.roles.write"])}`,
         },
       }
     );
@@ -74,7 +74,7 @@ describe("Single service", () => {
       { eventTypes: ["auth.role.updated"] }
     );
 
-    const token = await adminToken(["roles.write", "roles.read"]);
+    const token = await adminToken(["tereo.roles.write", "tereo.roles.read"]);
     const role = await axios.post(
       `${BASE_URL}/v1/admin/roles`,
       { name: `test_role_${randomUUID().slice(0, 8)}`, displayName: "Before" },

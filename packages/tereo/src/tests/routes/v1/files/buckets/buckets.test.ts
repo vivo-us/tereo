@@ -270,8 +270,8 @@ describe("GET and POST /v1/files/buckets", () => {
         const owner = await getTestPrincipalToken({
           organizationId: `bucket-paging-${generateUniqueId()}`,
           permissions: [
-            "file-service.buckets.write",
-            "file-service.objects.write",
+            "tereo.files.buckets.write",
+            "tereo.files.objects.write",
           ],
         });
         const described = await createTestBucket(owner, { description: "b" });
@@ -305,15 +305,15 @@ describe("GET and POST /v1/files/buckets", () => {
         const orgOwner = await getTestPrincipalToken({
           organizationId: `bucket-paging-${generateUniqueId()}`,
           permissions: [
-            "file-service.buckets.write",
-            "file-service.permissions.write",
+            "tereo.files.buckets.write",
+            "tereo.files.permissions.write",
           ],
         });
         const orgless = randomUUID();
         const orglessToken = await getTestPrincipalToken({
           userId: orgless,
           organizationId: null,
-          permissions: ["file-service.buckets.write"],
+          permissions: ["tereo.files.buckets.write"],
         });
         const orgBucket = await createTestBucket(orgOwner);
         // The API refuses this grant; one made before the user left the
@@ -363,7 +363,7 @@ describe("GET and POST /v1/files/buckets", () => {
     beforeAll(async () => {
       token = await getTestPrincipalToken({
         organizationId: ORG_ID,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(ORG_ID),

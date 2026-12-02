@@ -4,7 +4,11 @@ import { Router } from "express";
 
 const settingsRouter = Router();
 
-settingsRouter.get("/", requirePermission("settings.read"), getSettings);
-settingsRouter.patch("/", requirePermission("settings.write"), updateSettings);
+settingsRouter.get("/", requirePermission("tereo.settings.read"), getSettings);
+settingsRouter.patch(
+  "/",
+  requirePermission("tereo.settings.write"),
+  updateSettings
+);
 
 export default settingsRouter;
