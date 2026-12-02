@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authMock, sentIfMatch } from "@/testing/authMock";
 import { ScimPanel } from "./ScimPanel";
-import { IF_ABSENT } from "@/lib/etag";
 import { toast } from "react-toastify";
 
 vi.mock("react-toastify", () => ({
@@ -126,8 +125,8 @@ describe("ScimPanel", () => {
       expect(authMock.axios.put).toHaveBeenCalledWith(
         "/v1/admin/identity-providers/p1/scim",
         { isActive: true },
-        // Nothing to match: the provider had no connection.
-        sentIfMatch(IF_ABSENT)
+        // Nothing to match: create only while the provider has none.
+        { headers: { "If-None-Match": "*" } }
       )
     );
   });

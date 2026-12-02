@@ -45,18 +45,22 @@ export const sameVersion = (a: unknown, b: unknown): boolean => {
 };
 
 /**
- * The `If-Match` of an update that creates what it found absent (a `PUT` of a
- * lifecycle policy or SCIM connection that has none). It
- * matches no version, so the write is refused with `412` if one appeared since.
+ * The "version" of something that isn't there yet (a lifecycle policy or SCIM
+ * connection a `PUT` creates): `ifMatch` sends `If-None-Match: *`, so core
+ * creates it only while it is still absent and answers `412` if one appeared
+ * since.
  */
-export const IF_ABSENT = '"absent"';
+export const IF_ABSENT = Symbol("absent");
 
 /**
  * The request config sending `If-Match` with the ETag of the version being
  * edited. Without one the update is a bug: development throws, production
  * sends none and core refuses it with `428`.
  */
-export const ifMatch = (etag: string | undefined): AxiosRequestConfig => {
+export const ifMatch = (
+  etag: string | typeof IF_ABSENT | undefined
+): AxiosRequestConfig => {
+  if (etag === IF_ABSENT) return { headers: { "If-None-Match": "*" } };
   if (etag) return { headers: { "If-Match": etag } };
   if (import.meta.env.DEV) {
     throw new Error(

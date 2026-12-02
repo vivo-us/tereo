@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ifMatch, isConflict } from "@/lib/etag";
+import { type IF_ABSENT, ifMatch, isConflict } from "@/lib/etag";
 import type { ScimGroupsTarget } from "./types";
 import { identityErrorMessage } from "./errors";
 import { toast } from "react-toastify";
@@ -14,9 +14,9 @@ const useSetScimConnection = () => {
       providerId: string;
       /**
        * The ETag of the connection as shown, or `IF_ABSENT` when the
-       * provider has none.
+       * provider has none (sent as `If-None-Match: *`).
        */
-      etag: string | undefined;
+      etag: string | typeof IF_ABSENT | undefined;
       isActive?: boolean;
       groupsTarget?: ScimGroupsTarget;
     }) => {

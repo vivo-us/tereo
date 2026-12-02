@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   etagOf,
   ifMatch,
+  IF_ABSENT,
   installConflictHandler,
   isConflict,
   sameVersion,
@@ -29,6 +30,10 @@ describe("versioned reads", () => {
 describe("ifMatch", () => {
   it("sends the ETag it is given", () => {
     expect(ifMatch('"v1"')).toEqual({ headers: { "If-Match": '"v1"' } });
+  });
+
+  it("creates only while absent with If-None-Match: *", () => {
+    expect(ifMatch(IF_ABSENT)).toEqual({ headers: { "If-None-Match": "*" } });
   });
 
   it("refuses an update without one in development", () => {
