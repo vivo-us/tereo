@@ -66,6 +66,25 @@ const formatConnection = async (connectionId: string) => {
   };
 };
 
+/**
+ * What the connection's ETag covers: not its usage, which an IdP's sync
+ * changes (`lastUsedAt`, the managed counts), so an admin's edit during a
+ * sync isn't refused as stale.
+ */
+export const scimConnectionVersion = (representation: unknown): unknown => {
+  const {
+    lastUsedAt: _lastUsedAt,
+    managedUserCount: _managedUserCount,
+    managedGroupCount: _managedGroupCount,
+    tokens,
+    ...rest
+  } = representation as Awaited<ReturnType<typeof formatConnection>>;
+  return {
+    ...rest,
+    tokens: tokens.map(({ lastUsedAt: _tokenLastUsedAt, ...token }) => token),
+  };
+};
+
 export const getScimConnection = async (req: Request, res: Response) => {
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
   const connection = await db.scim.getConnectionByProvider(id);

@@ -5,15 +5,51 @@ import { etagOf, requireIfMatch } from "../utils/etag.js";
 import { logger } from "../utils/logger.js";
 import env from "../env.js";
 
-/** Sends a resource GET's `200` with the ETag of the JSON it returns. */
-export function withEtag(_req: Request, res: Response, next: NextFunction) {
-  const json = res.json.bind(res);
-  res.json = (body: unknown) => {
-    if (res.statusCode === 200) res.setHeader("ETag", etagOf(body));
-    return json(body);
+/**
+ * What a resource's ETag is computed over, from the representation its `GET`
+ * returns: all of it by default. A resource may leave out fields that change
+ * without anyone editing it (a sync's counters), or add a child set its `GET`
+ * doesn't show but an update of it changes (a user's roles). Database reads
+ * here run on the update's transaction during its check.
+ */
+export type VersionOf = (representation: unknown, req: Request) => unknown;
+
+const whole: VersionOf = (representation) => representation;
+
+/** The ETag of `representation` as `version` sees it. */
+const etagFor = async (
+  version: VersionOf,
+  representation: unknown,
+  req: Request
+): Promise<string> => etagOf(await version(representation, req));
+
+/**
+ * Sends a resource GET's `200` with the ETag of `version` of the JSON it
+ * returns; give the resource's updates' `ifMatch` the same `version`.
+ */
+export const withEtagOf = (version: VersionOf): RequestHandler =>
+  function withEtag(req, res, next) {
+    const json = res.json.bind(res);
+    res.json = (body: unknown) => {
+      res.json = json;
+      if (res.statusCode !== 200) return json(body);
+      etagFor(version, body, req).then(
+        (etag) => {
+          res.setHeader("ETag", etag);
+          json(body);
+        },
+        (err: unknown) => {
+          logger.error({ err }, "Could not compute an ETag");
+          json(body);
+        }
+      );
+      return res;
+    };
+    next();
   };
-  next();
-}
+
+/** Sends a resource GET's `200` with the ETag of the JSON it returns. */
+export const withEtag = withEtagOf(whole);
 
 /**
  * What `read` would send for this request, without sending it: the
@@ -42,6 +78,7 @@ const representation = (read: RequestHandler, req: Request): Promise<unknown> =>
 interface Precondition {
   header: string | undefined;
   read: RequestHandler;
+  version: VersionOf;
   checked: boolean;
 }
 
@@ -56,10 +93,18 @@ const preconditions = new WeakMap<Request, Precondition>();
  * inside its transaction with the row locked. The response carries the new
  * ETag.
  */
-export const ifMatch = (read: RequestHandler): RequestHandler =>
+export const ifMatch = (
+  read: RequestHandler,
+  version: VersionOf = whole
+): RequestHandler =>
   function requireCurrentEtag(req, res, next) {
     const header = req.header("If-Match");
-    const precondition: Precondition = { header, read, checked: false };
+    const precondition: Precondition = {
+      header,
+      read,
+      version,
+      checked: false,
+    };
     preconditions.set(req, precondition);
     const json = res.json.bind(res);
     res.json = (body: unknown) => {
@@ -74,13 +119,15 @@ export const ifMatch = (read: RequestHandler): RequestHandler =>
           return json({ error: "if_match_not_checked" });
         }
       }
-      representation(read, req).then(
-        (current) => {
-          res.setHeader("ETag", etagOf(current));
-          json(body);
-        },
-        () => json(body)
-      );
+      representation(read, req)
+        .then((current) => etagFor(version, current, req))
+        .then(
+          (etag) => {
+            res.setHeader("ETag", etag);
+            json(body);
+          },
+          () => json(body)
+        );
       return res;
     };
     next();
@@ -114,16 +161,19 @@ export const assertIfMatch = async <T>(
     throw new PreconditionRequiredError();
   }
   const locked = await lock();
-  const current = await withDbClient(tx, () =>
-    representation(precondition.read, req)
-  ).catch((err: unknown) => {
-    const status = (err as { statusCode?: number }).statusCode;
-    if (status === 404 || status === 403) return NOT_FOUND;
-    throw err;
+  const current = await withDbClient(tx, async () => {
+    const shown = await representation(precondition.read, req).catch(
+      (err: unknown) => {
+        const status = (err as { statusCode?: number }).statusCode;
+        if (status === 404 || status === 403) return NOT_FOUND;
+        throw err;
+      }
+    );
+    return shown === NOT_FOUND
+      ? NOT_FOUND
+      : etagFor(precondition.version, shown, req);
   });
-  if (current !== NOT_FOUND) {
-    requireIfMatch(precondition.header, etagOf(current));
-  }
+  if (current !== NOT_FOUND) requireIfMatch(precondition.header, current);
   precondition.checked = true;
   return locked;
 };
