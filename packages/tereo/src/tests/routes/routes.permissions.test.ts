@@ -74,20 +74,36 @@ describe("route table", () => {
   it("finds every route", () => {
     expect(routes.length).toBeGreaterThan(150);
     expect(routes).toEqual(
-      expect.arrayContaining([
-        // Router mounted at a literal path, then a :param folder.
-        { method: "patch", path: "/v1/admin/users/:id" },
-        // Router mounted after body-parser middleware.
-        { method: "post", path: "/oauth/token" },
-        // Wildcard mount under nested :param mounts.
-        {
-          method: "get",
-          path: "/v1/files/buckets/:name/objects/by-key/*objectKey",
-        },
-        // Router mounted after path-less auth middleware.
-        { method: "get", path: "/v1/files/buckets" },
-      ])
+      expect.arrayContaining(
+        [
+          // Router mounted at a literal path, then a :param folder.
+          { method: "patch", path: "/v1/admin/users/:id" },
+          // Router mounted after body-parser middleware.
+          { method: "post", path: "/oauth/token" },
+          // Wildcard mount under nested :param mounts.
+          {
+            method: "get",
+            path: "/v1/files/buckets/:name/objects/by-key/*objectKey",
+          },
+          // Router mounted after path-less auth middleware.
+          { method: "get", path: "/v1/files/buckets" },
+        ].map((route) => expect.objectContaining(route))
+      )
     );
+  });
+
+  it("reports the permission each route requires", () => {
+    const find = (method: string, path: string) =>
+      routes.find((r) => r.method === method && r.path === path);
+    expect(find("patch", "/v1/admin/roles/:id")?.permission).toBe(
+      "roles.write"
+    );
+    expect(find("get", "/v1/admin/roles")?.permission).toBe("roles.read");
+    for (const route of routes) {
+      expect([typeof route.permission]).toContain(
+        route.permission === null ? "object" : "string"
+      );
+    }
   });
 
   it("lists only routes that exist", () => {

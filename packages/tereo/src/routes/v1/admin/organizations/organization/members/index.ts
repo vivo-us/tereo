@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { listMembers, addMember } from "./controllers.js";
 import memberRouter from "./member/index.js";
@@ -14,6 +15,7 @@ membersRouter.get("/", listMembers);
 membersRouter.post(
   "/",
   requirePermission("tereo.organizations.write"),
+  idempotent,
   addMember
 );
 

@@ -7,8 +7,8 @@ import { logAuditTx, PermanentDispatchError } from "./outbox.js";
 import { RESERVED_EVENT_TYPES } from "../definitions/index.js";
 import type { DeliveryRef } from "./db/webhookDeliveries.js";
 import { createRecipientCheck } from "./webhookAccess.js";
-import { canonicalJson } from "./uploadIdempotency.js";
 import { getRedisClient, redisKey } from "./redis.js";
+import { canonicalJson } from "./idempotency.js";
 import { pgJson, pgText } from "./pgInput.js";
 import type { Prisma } from "./db/prisma.js";
 import { prisma } from "./db/prisma.js";
@@ -20,7 +20,7 @@ import {
   AppError,
   BadRequestError,
   IdempotencyInProgressError,
-  UnprocessableEntityError,
+  IdempotencyKeyReusedError,
 } from "./errors.js";
 
 type EmitEventInput = z.infer<typeof emitEventSchema>;
@@ -324,8 +324,7 @@ const parseStoredEmit = (
 };
 
 const keyReusedError = () =>
-  new UnprocessableEntityError(
-    "idempotency_key_conflict",
+  new IdempotencyKeyReusedError(
     "This idempotency key was already used with a different event"
   );
 
@@ -391,9 +390,9 @@ export async function emitWithIdempotency(
  * - a key whose earlier request finished returns that cached result and
  *   writes nothing, while the rest of the batch is processed;
  * - a key used before with a different event (anything but the key differs)
- *   fails the whole batch with `422 idempotency_key_conflict`;
+ *   fails the whole batch with `409 idempotency_key_reused`;
  * - a key whose earlier request is still processing fails the whole batch
- *   with `409 idempotency_request_in_progress`, and the keys this batch claimed are
+ *   with `409 idempotency_key_in_progress`, and the keys this batch claimed are
  *   released;
  * - the same key twice in one batch is a `400 duplicate_idempotency_key`.
  */

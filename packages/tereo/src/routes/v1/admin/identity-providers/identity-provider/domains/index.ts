@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { createDomain, listDomains } from "./controllers.js";
 import domainRouter from "./domain/index.js";
@@ -15,6 +16,7 @@ domainsRouter.get(
 domainsRouter.post(
   "/",
   requirePermission("tereo.identity-providers.write"),
+  idempotent,
   createDomain
 );
 

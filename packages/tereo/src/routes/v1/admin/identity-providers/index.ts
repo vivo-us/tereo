@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import identityProviderRouter from "./identity-provider/index.js";
 import { Router } from "express";
@@ -18,6 +19,7 @@ identityProvidersRouter.get(
 identityProvidersRouter.post(
   "/",
   requirePermission("tereo.identity-providers.write"),
+  idempotent,
   createIdentityProvider
 );
 

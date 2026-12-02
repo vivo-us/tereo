@@ -727,7 +727,7 @@ describe("complete still in progress", () => {
   it("a 409 with another code aborts without retrying", async () => {
     const err = new RequestError("FS_0103", "conflict", {
       httpStatus: 409,
-      coreCode: "idempotency_key_conflict",
+      coreCode: "idempotency_key_reused",
     });
     mockRequests.files.completeMultipart.mockRejectedValue(err);
 

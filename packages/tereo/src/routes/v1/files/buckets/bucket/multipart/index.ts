@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
+import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { initiateMultipart } from "./controllers.js";
 import uploadRouter from "./upload/index.js";
@@ -21,6 +22,7 @@ multipartRouter.post(
   "/",
   requirePermission(PERMISSIONS.objects.write),
   express.json({ limit: "1mb" }),
+  idempotent,
   initiateMultipart
 );
 

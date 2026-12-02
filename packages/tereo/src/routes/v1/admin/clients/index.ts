@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import { createClient, listClients } from "./controllers.js";
 import clientRouter from "./client/index.js";
@@ -8,6 +9,11 @@ const clientsRouter = Router();
 clientsRouter.use("/:id", clientRouter);
 
 clientsRouter.get("/", requirePermission("tereo.clients.read"), listClients);
-clientsRouter.post("/", requirePermission("tereo.clients.write"), createClient);
+clientsRouter.post(
+  "/",
+  requirePermission("tereo.clients.write"),
+  idempotent,
+  createClient
+);
 
 export default clientsRouter;

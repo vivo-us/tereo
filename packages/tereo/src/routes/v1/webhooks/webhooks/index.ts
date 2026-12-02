@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
+import { idempotent } from "../../../../middleware/idempotency.js";
 import * as controllers from "./controllers.js";
 import webhookRouter from "./webhook/index.js";
 import { Router } from "express";
@@ -21,6 +22,7 @@ webhooksRouter.get(
 webhooksRouter.post(
   "/",
   requireWebhookPermission(PERMISSIONS.WEBHOOKS.WRITE),
+  idempotent,
   controllers.createWebhookEndpoint
 );
 

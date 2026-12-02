@@ -190,19 +190,25 @@ export const validateUser = (req: Request): AuthContext => {
   return req.auth;
 };
 
-export const requirePermission =
-  (permission: string) =>
-  (req: Request, _res: Response, next: NextFunction) => {
-    const user = validateUser(req);
+/**
+ * The handler carries `.permission`, so the conventions tests can check each
+ * route against its OpenAPI operation.
+ */
+export const requirePermission = (permission: string) =>
+  Object.assign(
+    (req: Request, _res: Response, next: NextFunction) => {
+      const user = validateUser(req);
 
-    setRequiredPermission(permission);
+      setRequiredPermission(permission);
 
-    const hasRequiredPermission = hasPermission(user.permissions, permission);
-    if (!hasRequiredPermission) {
-      throw new ForbiddenError(
-        `The following permission is required: ${permission}`
-      );
-    }
+      const hasRequiredPermission = hasPermission(user.permissions, permission);
+      if (!hasRequiredPermission) {
+        throw new ForbiddenError(
+          `The following permission is required: ${permission}`
+        );
+      }
 
-    next();
-  };
+      next();
+    },
+    { permission }
+  );

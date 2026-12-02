@@ -16,7 +16,7 @@ import {
   isClaimHeld,
   withExclusiveClaim,
   withIdempotency,
-} from "../../utils/uploadIdempotency.js";
+} from "../../utils/idempotency.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -130,8 +130,8 @@ describe("withIdempotency", () => {
       expect(first.status).toBe(HTTP_STATUS.CREATED);
 
       const second = await putObject(token, bucket.name, objectKey, "v2", key);
-      expect(second.status).toBe(422);
-      expect(second.data.error).toBe("idempotency_key_conflict");
+      expect(second.status).toBe(409);
+      expect(second.data.error).toBe("idempotency_key_reused");
     });
 
     it("returns 422 when the same key and bytes are reused with another content type", async () => {
@@ -156,8 +156,8 @@ describe("withIdempotency", () => {
         key,
         "application/json"
       );
-      expect(second.status).toBe(422);
-      expect(second.data.error).toBe("idempotency_key_conflict");
+      expect(second.status).toBe(409);
+      expect(second.data.error).toBe("idempotency_key_reused");
     });
 
     it("does not dedupe across different idempotency keys", async () => {
@@ -185,7 +185,7 @@ describe("withIdempotency", () => {
       expect(b.headers["idempotency-replay"]).toBeUndefined();
     });
 
-    it("answers a concurrent call with 409 idempotency_request_in_progress", async () => {
+    it("answers a concurrent call with 409 idempotency_key_in_progress", async () => {
       const input = {
         scope: `test:in-progress:${Date.now()}`,
         key: testIdempotencyKey(),
@@ -209,7 +209,7 @@ describe("withIdempotency", () => {
         withIdempotency(input, async () => ({ status: 201, body: {} }))
       ).rejects.toMatchObject({
         statusCode: 409,
-        code: "idempotency_request_in_progress",
+        code: "idempotency_key_in_progress",
       });
 
       release();

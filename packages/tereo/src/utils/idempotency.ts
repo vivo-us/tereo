@@ -6,7 +6,7 @@ import { logger } from "./logger.js";
 import {
   BadRequestError,
   IdempotencyInProgressError,
-  UnprocessableEntityError,
+  IdempotencyKeyReusedError,
 } from "./errors.js";
 
 const PENDING_PREFIX = "file-service:idempotency:";
@@ -109,8 +109,7 @@ function replayOrConflict<T>(
   requestHash: string
 ): IdempotencyResult<T> {
   if (existing.requestHash !== requestHash) {
-    throw new UnprocessableEntityError(
-      "idempotency_key_conflict",
+    throw new IdempotencyKeyReusedError(
       `This idempotency key was first used at ${existing.createdAt.toISOString()} with a different request payload`
     );
   }
@@ -131,8 +130,8 @@ export type PersistIdempotentResult<T> = (
  *
  * - First call for (scope, key): runs handler, persists response to Postgres, returns with replayed=false.
  * - Replay with same requestHash: returns the cached response with replayed=true.
- * - Replay with different requestHash: throws UnprocessableEntityError "idempotency_key_conflict" (422).
- * - Concurrent call with same key: throws 409 `idempotency_request_in_progress`.
+ * - Replay with different requestHash: throws IdempotencyKeyReusedError (409 `idempotency_key_reused`).
+ * - Concurrent call with same key: throws 409 `idempotency_key_in_progress`.
  * - On handler error: releases the Redis claim and propagates.
  *
  * A handler that writes calls `persist` inside its own transaction, so the

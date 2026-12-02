@@ -1558,7 +1558,7 @@ model IdempotencyRecord {
   @@unique([scope, key])
   @@index([expiresAt])
   @@map("idempotency_records")
-  @@schema("files")
+  @@schema("core")
 }
 
 enum BucketPolicy {

@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
+import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { listPermissions, grantPermission } from "./controllers.js";
 import permissionRouter from "./permission/index.js";
@@ -16,6 +17,7 @@ permissionsRouter.get(
 permissionsRouter.post(
   "/",
   requirePermission(PERMISSIONS.permissions.write),
+  idempotent,
   grantPermission
 );
 

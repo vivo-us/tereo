@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
+import { idempotent } from "../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import { listBuckets, createBucket } from "./controllers.js";
 import bucketRouter from "./bucket/index.js";
@@ -16,6 +17,7 @@ bucketsRouter.get(
 bucketsRouter.post(
   "/",
   requirePermission(PERMISSIONS.buckets.write),
+  idempotent,
   createBucket
 );
 

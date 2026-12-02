@@ -24,6 +24,9 @@ export const resolveWebhookCaller = async (
  * `requirePermission`, except for an integration on its own endpoints, which
  * needs none: each route still finds only endpoints it owns.
  */
-export const requireWebhookPermission =
-  (permission: string) => (req: Request, res: Response, next: NextFunction) =>
-    req.webhookOwner ? next() : requirePermission(permission)(req, res, next);
+export const requireWebhookPermission = (permission: string) =>
+  Object.assign(
+    (req: Request, res: Response, next: NextFunction) =>
+      req.webhookOwner ? next() : requirePermission(permission)(req, res, next),
+    { permission }
+  );

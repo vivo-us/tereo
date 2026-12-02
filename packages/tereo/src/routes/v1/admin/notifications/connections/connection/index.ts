@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
+import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { Router } from "express";
 import {
@@ -13,8 +14,13 @@ const { READ, ADMIN } = PERMISSIONS.NOTIFICATIONS;
 
 const router = Router({ mergeParams: true });
 
-router.post("/default", requirePermission(ADMIN), setDefaultConnection);
-router.post("/test", requirePermission(ADMIN), testConnection);
+router.post(
+  "/default",
+  requirePermission(ADMIN),
+  idempotent,
+  setDefaultConnection
+);
+router.post("/test", requirePermission(ADMIN), idempotent, testConnection);
 
 router.get("/", requirePermission(READ), getConnection);
 router.patch("/", requirePermission(ADMIN), updateConnection);

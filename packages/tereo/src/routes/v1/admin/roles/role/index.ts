@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { guardArchivedRole } from "./middleware.js";
 import usersRouter from "./users/index.js";
@@ -26,18 +27,21 @@ router.post(
   "/duplicate",
   requirePermission("tereo.roles.write"),
   guardArchivedRole,
+  idempotent,
   duplicateRole
 );
 router.post(
   "/archive",
   requirePermission("tereo.roles.archive"),
   guardArchivedRole,
+  idempotent,
   archiveRole
 );
 router.post(
   "/restore",
   requirePermission("tereo.roles.archive"),
   guardArchivedRole,
+  idempotent,
   restoreRole
 );
 

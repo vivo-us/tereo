@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import membersRouter from "./members/index.js";
 import rolesRouter from "./roles/index.js";
 import scimRouter from "./scim/index.js";
@@ -15,8 +16,8 @@ const groupRouter = Router({ mergeParams: true });
 groupRouter.use("/members", membersRouter);
 groupRouter.use("/roles", rolesRouter);
 groupRouter.use("/scim", scimRouter);
-groupRouter.post("/archive", archiveGroup);
-groupRouter.post("/restore", restoreGroup);
+groupRouter.post("/archive", idempotent, archiveGroup);
+groupRouter.post("/restore", idempotent, restoreGroup);
 
 groupRouter.get("/", getGroup);
 groupRouter.patch("/", updateGroup);

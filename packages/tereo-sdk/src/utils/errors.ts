@@ -25,7 +25,7 @@ export class RequestError extends Error {
   public readonly statusCode: number;
   /** The HTTP status core answered with; undefined when no response came (network failure). */
   public readonly httpStatus?: number;
-  /** Core's `error` code from the response body, e.g. `not_found` or `idempotency_key_conflict`. */
+  /** Core's `error` code from the response body, e.g. `not_found` or `idempotency_key_reused`. */
   public readonly coreCode?: string;
   public readonly metadata?: RequestErrorMetadata;
 

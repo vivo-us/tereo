@@ -1,5 +1,6 @@
 import { bucketRateLimit } from "../../../../../../middleware/bucketRateLimit.js";
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
+import { idempotent } from "../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { bucketCors } from "../../../../../../middleware/bucketCors.js";
 import objectRouter from "./object/index.js";
@@ -45,11 +46,13 @@ objectsRouter.get("/prefixes", listObjectPrefixes);
 objectsRouter.post(
   "/bulk-delete",
   requirePermission(PERMISSIONS.objects.delete),
+  idempotent,
   bulkDeleteObjects
 );
 objectsRouter.post(
   "/purge-non-current-versions",
   requirePermission(PERMISSIONS.objects.delete),
+  idempotent,
   purgeNonCurrentVersions
 );
 

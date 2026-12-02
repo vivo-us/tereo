@@ -12,15 +12,15 @@ import db from "../../../../../../../utils/db/index.js";
 import { emitObjectWrittenTx } from "../events.js";
 import { createHash } from "crypto";
 import {
+  discardScratchFile,
+  openScratchRead,
+} from "../../../../../../../utils/scratchFiles.js";
+import {
   canonicalJson,
   hasStoredResult,
   requireIdempotencyKey,
   withIdempotency,
-} from "../../../../../../../utils/uploadIdempotency.js";
-import {
-  discardScratchFile,
-  openScratchRead,
-} from "../../../../../../../utils/scratchFiles.js";
+} from "../../../../../../../utils/idempotency.js";
 import {
   validateHeaders,
   validateParams,

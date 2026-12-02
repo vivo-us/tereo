@@ -148,8 +148,18 @@ export class IdempotencyInProgressError extends AppError {
   constructor(
     message = "A request with this idempotency key is already being processed"
   ) {
-    super(409, "idempotency_request_in_progress", message);
+    super(409, "idempotency_key_in_progress", message);
     this.name = "IdempotencyInProgressError";
+  }
+}
+
+/** An idempotency key sent again with a different request. */
+export class IdempotencyKeyReusedError extends AppError {
+  constructor(
+    message = "This idempotency key was already used with a different request"
+  ) {
+    super(409, "idempotency_key_reused", message);
+    this.name = "IdempotencyKeyReusedError";
   }
 }
 
@@ -245,6 +255,16 @@ export class PreconditionFailedError extends AppError {
   constructor(message: string, code = "precondition_failed") {
     super(412, code, message);
     this.name = "PreconditionFailedError";
+  }
+}
+
+/** An update sent without the `If-Match` it requires. */
+export class PreconditionRequiredError extends AppError {
+  constructor(
+    message = "This update requires an If-Match header with the resource's current ETag"
+  ) {
+    super(428, "precondition_required", message);
+    this.name = "PreconditionRequiredError";
   }
 }
 

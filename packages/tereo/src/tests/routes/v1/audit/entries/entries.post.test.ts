@@ -302,8 +302,8 @@ describe("POST /v1/audit/entries and /v1/audit/entries/batch", () => {
           ...entryBody(`order-${uniqueId}-different`),
           idempotencyKey,
         });
-        expect(second.status).toBe(422);
-        expect(second.data.error).toBe("idempotency_key_conflict");
+        expect(second.status).toBe(409);
+        expect(second.data.error).toBe("idempotency_key_reused");
       });
 
       it("replays a batch for the same key and body, and refuses a different one", async () => {
@@ -329,8 +329,8 @@ describe("POST /v1/audit/entries and /v1/audit/entries/batch", () => {
           ],
           idempotencyKey,
         });
-        expect(different.status).toBe(422);
-        expect(different.data.error).toBe("idempotency_key_conflict");
+        expect(different.status).toBe(409);
+        expect(different.data.error).toBe("idempotency_key_reused");
 
         const history = await axios.get(`${BASE_URL}/entries`, {
           params: { "filter[entityId]": `order-${uniqueId}-1` },

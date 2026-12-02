@@ -557,3 +557,59 @@ export const RESOURCE_SCOPED: Allowlist = [
     "requireOrgMember: tereo.organizations.read bypasses it, otherwise the caller must be a member of :id",
   ],
 ];
+
+/**
+ * Endpoints of a published protocol. Their requests and responses follow the
+ * RFC, not core's own conventions: no `Idempotency-Key`, no required
+ * `If-Match`, no change to their error bodies (vivo-coding-standards 5.15,
+ * "Standard protocols"). Every convention test skips them through this list.
+ */
+export const PROTOCOL: Allowlist = [
+  ["get", "/.well-known/oauth-authorization-server", "RFC 8414 §3"],
+  ["get", "/.well-known/openid-configuration", "OpenID Connect Discovery §4"],
+  ["get", "/.well-known/jwks.json", "RFC 7517 §5"],
+  ["get", "/oauth/authorize", "RFC 6749 §3.1"],
+  ["post", "/oauth/authorize", "RFC 6749 §3.1"],
+  ["post", "/oauth/token", "RFC 6749 §3.2"],
+  ["post", "/oauth/introspect", "RFC 7662 §2"],
+  ["post", "/oauth/revoke", "RFC 7009 §2"],
+  ["get", "/oauth/userinfo", "OpenID Connect Core §5.3"],
+  ["post", "/oauth/userinfo", "OpenID Connect Core §5.3"],
+  ["get", "/oauth/end-session", "OpenID Connect RP-Initiated Logout §2"],
+  ["post", "/oauth/end-session", "OpenID Connect RP-Initiated Logout §2"],
+  ["get", "/scim/v2/ServiceProviderConfig", "RFC 7644 §4"],
+  ["get", "/scim/v2/ResourceTypes", "RFC 7644 §4"],
+  ["get", "/scim/v2/Schemas", "RFC 7644 §4"],
+  ["get", "/scim/v2/Users", "RFC 7644 §3.4.2"],
+  ["post", "/scim/v2/Users", "RFC 7644 §3.3"],
+  ["get", "/scim/v2/Users/:id", "RFC 7644 §3.4.1"],
+  ["put", "/scim/v2/Users/:id", "RFC 7644 §3.5.1"],
+  ["patch", "/scim/v2/Users/:id", "RFC 7644 §3.5.2"],
+  ["delete", "/scim/v2/Users/:id", "RFC 7644 §3.6"],
+  ["get", "/scim/v2/Groups", "RFC 7644 §3.4.2"],
+  ["post", "/scim/v2/Groups", "RFC 7644 §3.3"],
+  ["get", "/scim/v2/Groups/:id", "RFC 7644 §3.4.1"],
+  ["put", "/scim/v2/Groups/:id", "RFC 7644 §3.5.1"],
+  ["patch", "/scim/v2/Groups/:id", "RFC 7644 §3.5.2"],
+  ["delete", "/scim/v2/Groups/:id", "RFC 7644 §3.6"],
+];
+
+/** Signed-in POSTs that don't run the `idempotent` middleware, and why. */
+export const IDEMPOTENCY_EXEMPT: Allowlist = [
+  [
+    "post",
+    "/v1/files/buckets/:name/multipart/:uploadId/complete",
+    "Requires its own Idempotency-Key and stores the result in the completing transaction",
+  ],
+  [
+    "post",
+    "/v1/account/photo",
+    "A multipart file upload: the middleware hashes JSON bodies, not files",
+  ],
+];
+
+/**
+ * Resource reads and updates outside the ETag / required `If-Match`
+ * convention, and why.
+ */
+export const ETAG_EXEMPT: Allowlist = [];

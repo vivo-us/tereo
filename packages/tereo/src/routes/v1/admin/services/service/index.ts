@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { Router } from "express";
 import {
@@ -14,21 +15,25 @@ const router = Router({ mergeParams: true });
 router.post(
   "/regenerate-secret",
   requirePermission("tereo.services.write"),
+  idempotent,
   regenerateSecret
 );
 router.post(
   "/revoke-previous-secret",
   requirePermission("tereo.services.write"),
+  idempotent,
   revokePreviousSecret
 );
 router.post(
   "/access/approve",
   requirePermission("tereo.services.access.write"),
+  idempotent,
   approveAccess
 );
 router.post(
   "/access/revoke",
   requirePermission("tereo.services.access.write"),
+  idempotent,
   revokeAccess
 );
 

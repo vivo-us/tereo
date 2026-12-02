@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../definitions/permissions.js";
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { createConnection, listConnections } from "./controllers.js";
 import connectionRouter from "./connection/index.js";
@@ -11,6 +12,11 @@ const connectionsRouter = Router();
 connectionsRouter.use("/:id", connectionRouter);
 
 connectionsRouter.get("/", requirePermission(READ), listConnections);
-connectionsRouter.post("/", requirePermission(ADMIN), createConnection);
+connectionsRouter.post(
+  "/",
+  requirePermission(ADMIN),
+  idempotent,
+  createConnection
+);
 
 export default connectionsRouter;

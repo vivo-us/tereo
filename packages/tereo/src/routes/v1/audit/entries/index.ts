@@ -1,5 +1,6 @@
 import { resolveAuditOrganizationId } from "../../../../middleware/organizationId.js";
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
+import { idempotent } from "../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../middleware/auth.js";
 import * as controllers from "./controllers.js";
 import entityRouter from "./entity/index.js";
@@ -13,6 +14,7 @@ router.use("/entity", entityRouter);
 router.post(
   "/batch",
   requirePermission(PERMISSIONS.AUDIT_LOGS.WRITE),
+  idempotent,
   controllers.createBatch
 );
 
@@ -28,6 +30,7 @@ router.use("/:id", entryRouter);
 router.post(
   "/",
   requirePermission(PERMISSIONS.AUDIT_LOGS.WRITE),
+  idempotent,
   controllers.createEntry
 );
 

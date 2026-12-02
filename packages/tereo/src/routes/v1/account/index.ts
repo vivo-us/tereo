@@ -1,4 +1,5 @@
 import emailVerificationRouter from "./email-verification/index.js";
+import { idempotent } from "../../../middleware/idempotency.js";
 import { createRequireAuth } from "../../../middleware/auth.js";
 import { getProfile, changePassword } from "./controllers.js";
 import organizationsRouter from "./organizations/index.js";
@@ -29,6 +30,6 @@ accountRouter.use("/email-verification", emailVerificationRouter);
 accountRouter.use("/service", serviceRouter);
 
 accountRouter.get("/me", getProfile);
-accountRouter.post("/password", changePassword);
+accountRouter.post("/password", idempotent, changePassword);
 
 export default accountRouter;

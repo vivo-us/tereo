@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../../../../../../definitions/permissions.js";
+import { idempotent } from "../../../../../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../../../../../middleware/auth.js";
 import { Router } from "express";
 import {
@@ -17,6 +18,7 @@ const versionRouter = Router({ mergeParams: true });
 versionRouter.post(
   "/restore",
   requirePermission(PERMISSIONS.objects.write),
+  idempotent,
   restoreObjectVersionById
 );
 // `/download` must be declared BEFORE `/` so the literal segment isn't

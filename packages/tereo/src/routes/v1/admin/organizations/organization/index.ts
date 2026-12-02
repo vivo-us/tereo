@@ -1,4 +1,5 @@
 import { guardArchivedOrganization, requireOrgMember } from "./middleware.js";
+import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import membersRouter from "./members/index.js";
 import { Router } from "express";
@@ -21,11 +22,13 @@ router.use("/members", membersRouter);
 router.post(
   "/archive",
   requirePermission("tereo.organizations.archive"),
+  idempotent,
   archiveOrganization
 );
 router.post(
   "/restore",
   requirePermission("tereo.organizations.archive"),
+  idempotent,
   restoreOrganization
 );
 

@@ -1,3 +1,4 @@
+import { idempotent } from "../../../../middleware/idempotency.js";
 import { createGroup, listGroups } from "./controllers.js";
 import groupRouter from "./group/index.js";
 import { Router } from "express";
@@ -9,6 +10,6 @@ const groupsRouter = Router();
 groupsRouter.use("/:id", groupRouter);
 
 groupsRouter.get("/", listGroups);
-groupsRouter.post("/", createGroup);
+groupsRouter.post("/", idempotent, createGroup);
 
 export default groupsRouter;
