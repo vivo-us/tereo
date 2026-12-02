@@ -59,8 +59,8 @@
     "singleQuote": false
   },
   "scripts": {
-    "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,js,jsx,css}\" scripts",
-    "format:check": "prettier --check \"packages/*/src/**/*.{ts,tsx,js,jsx,css}\" scripts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "eslint packages/ scripts/ && npm run lint --workspaces --if-present",
     "sort-imports": "node scripts/sort-imports.ts",
     "sort-imports:check": "node scripts/sort-imports.ts --check",
