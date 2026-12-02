@@ -6,11 +6,11 @@ UnauthorizedResponse:
   description: Unauthorized - missing, invalid, expired or revoked access token; a token whose session (refresh token) was revoked, rotated or superseded, or whose client was deleted (both also clear the `trt_{client_id}` / `tsi_{client_id}` cookies); an inactive user; or a token issued to a client other than core's UI or a service, without core API scopes (not for core's API — see `BearerAuth`)
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -30,11 +30,11 @@ ForbiddenResponse:
   description: Forbidden - insufficient permissions (`forbidden`), or a delegated token whose core API scopes do not reach this area (`insufficient_scope`, with a `WWW-Authenticate` challenge naming the scopes that would)
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -54,11 +54,11 @@ NotFoundResponse:
   description: Not found
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -77,11 +77,11 @@ ServerErrorResponse:
   description: Internal server error
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -100,13 +100,13 @@ RateLimitResponse:
   description: Too many requests
   headers:
     Retry-After:
-      $ref: './headers.yaml#/Retry-After'
+      $ref: "./headers.yaml#/Retry-After"
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -133,7 +133,7 @@ ServiceUnavailableResponse:
     than counted nowhere. Retry later.
   headers:
     Retry-After:
-      $ref: './headers.yaml#/Retry-After'
+      $ref: "./headers.yaml#/Retry-After"
   content:
     application/json:
       schema:
@@ -151,21 +151,21 @@ NoContentResponse:
   description: Successfully deleted (no content)
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
 
 BadRequestResponse:
   description: Invalid request - validation error
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -194,11 +194,11 @@ ConflictResponse:
   description: Conflict - resource already exists
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -217,11 +217,11 @@ NotArchivedResponse:
   description: Conflict - the resource is not archived, so there is nothing to restore
   headers:
     X-RateLimit-Limit:
-      $ref: './headers.yaml#/X-RateLimit-Limit'
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: './headers.yaml#/X-RateLimit-Remaining'
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: './headers.yaml#/X-RateLimit-Reset'
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:

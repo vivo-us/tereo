@@ -48,43 +48,43 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/audit/schemas.yaml#/CreateAuditLogEntryRequest'
+            $ref: "../../components/audit/schemas.yaml#/CreateAuditLogEntryRequest"
     responses:
-      '201':
+      "201":
         description: Audit log entry created successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/audit/schemas.yaml#/AuditLogEntry'
-      '400':
-        $ref: '../../components/audit/responses.yaml#/AuditBadRequestResponse'
-      '401':
-        $ref: '../../components/audit/responses.yaml#/AuditUnauthorizedResponse'
-      '403':
-        $ref: '../../components/audit/responses.yaml#/AuditForbiddenResponse'
-      '409':
-        $ref: '../../components/audit/responses.yaml#/AuditConflictResponse'
-      '422':
-        $ref: '../../components/audit/responses.yaml#/AuditWriteUnprocessableResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '503':
+              $ref: "../../components/audit/schemas.yaml#/AuditLogEntry"
+      "400":
+        $ref: "../../components/audit/responses.yaml#/AuditBadRequestResponse"
+      "401":
+        $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
+      "403":
+        $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "409":
+        $ref: "../../components/audit/responses.yaml#/AuditConflictResponse"
+      "422":
+        $ref: "../../components/audit/responses.yaml#/AuditWriteUnprocessableResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "503":
         description: |
           The request carries an `idempotencyKey` and Redis, which holds the keys,
           is unreachable: the request is refused, and nothing is written, rather
           than risk a duplicate. Retry after `Retry-After` seconds.
         headers:
           Retry-After:
-            $ref: '../../components/headers.yaml#/Retry-After'
+            $ref: "../../components/headers.yaml#/Retry-After"
         content:
           application/json:
             schema:
@@ -166,38 +166,38 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../components/audit/parameters.yaml#/AuditSortParam'
-      - $ref: '../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../components/audit/parameters.yaml#/OrganizationFilterParam'
-      - $ref: '../../components/audit/parameters.yaml#/SearchParam'
-      - $ref: '../../components/audit/parameters.yaml#/AuditFilterValueParam'
-      - $ref: '../../components/audit/parameters.yaml#/AuditFilterOperatorParam'
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/audit/parameters.yaml#/AuditSortParam"
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
+      - $ref: "../../components/audit/parameters.yaml#/SearchParam"
+      - $ref: "../../components/audit/parameters.yaml#/AuditFilterValueParam"
+      - $ref: "../../components/audit/parameters.yaml#/AuditFilterOperatorParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of audit log entries
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/audit/schemas.yaml#/ListAuditLogEntriesResponse'
-      '400':
-        $ref: '../../components/audit/responses.yaml#/AuditBadRequestResponse'
-      '401':
-        $ref: '../../components/audit/responses.yaml#/AuditUnauthorizedResponse'
-      '403':
-        $ref: '../../components/audit/responses.yaml#/AuditForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/audit/schemas.yaml#/ListAuditLogEntriesResponse"
+      "400":
+        $ref: "../../components/audit/responses.yaml#/AuditBadRequestResponse"
+      "401":
+        $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
+      "403":
+        $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /audit/v1/entries/batch:
   post:
@@ -234,43 +234,43 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/audit/schemas.yaml#/CreateBatchRequest'
+            $ref: "../../components/audit/schemas.yaml#/CreateBatchRequest"
     responses:
-      '201':
+      "201":
         description: Batch of audit log entries created successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/audit/schemas.yaml#/CreateBatchResponse'
-      '400':
-        $ref: '../../components/audit/responses.yaml#/AuditBadRequestResponse'
-      '401':
-        $ref: '../../components/audit/responses.yaml#/AuditUnauthorizedResponse'
-      '403':
-        $ref: '../../components/audit/responses.yaml#/AuditForbiddenResponse'
-      '409':
-        $ref: '../../components/audit/responses.yaml#/AuditConflictResponse'
-      '422':
-        $ref: '../../components/audit/responses.yaml#/AuditWriteUnprocessableResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '503':
+              $ref: "../../components/audit/schemas.yaml#/CreateBatchResponse"
+      "400":
+        $ref: "../../components/audit/responses.yaml#/AuditBadRequestResponse"
+      "401":
+        $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
+      "403":
+        $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "409":
+        $ref: "../../components/audit/responses.yaml#/AuditConflictResponse"
+      "422":
+        $ref: "../../components/audit/responses.yaml#/AuditWriteUnprocessableResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "503":
         description: |
           The request carries an `idempotencyKey` and Redis, which holds the keys,
           is unreachable: the request is refused, and nothing is written, rather
           than risk a duplicate. Retry after `Retry-After` seconds.
         headers:
           Retry-After:
-            $ref: '../../components/headers.yaml#/Retry-After'
+            $ref: "../../components/headers.yaml#/Retry-After"
         content:
           application/json:
             schema:
@@ -304,7 +304,7 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/audit/parameters.yaml#/OrganizationFilterParam'
+      - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
       - name: filter[createdAt_gte]
         in: query
         required: false
@@ -320,29 +320,29 @@
           type: string
           format: date-time
     responses:
-      '200':
+      "200":
         description: Distinct sources, entity types and metadata keys
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/audit/schemas.yaml#/AuditLogFacets'
-      '400':
-        $ref: '../../components/audit/responses.yaml#/AuditBadRequestResponse'
-      '401':
-        $ref: '../../components/audit/responses.yaml#/AuditUnauthorizedResponse'
-      '403':
-        $ref: '../../components/audit/responses.yaml#/AuditForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/audit/schemas.yaml#/AuditLogFacets"
+      "400":
+        $ref: "../../components/audit/responses.yaml#/AuditBadRequestResponse"
+      "401":
+        $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
+      "403":
+        $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /audit/v1/entries/{id}:
   get:
@@ -362,34 +362,34 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/audit/parameters.yaml#/AuditIdParam'
-      - $ref: '../../components/audit/parameters.yaml#/OrganizationFilterParam'
+      - $ref: "../../components/audit/parameters.yaml#/AuditIdParam"
+      - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
     responses:
-      '200':
+      "200":
         description: Audit log entry details
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/audit/schemas.yaml#/AuditLogEntryWithNames'
-      '400':
-        $ref: '../../components/audit/responses.yaml#/AuditBadRequestResponse'
-      '401':
-        $ref: '../../components/audit/responses.yaml#/AuditUnauthorizedResponse'
-      '403':
-        $ref: '../../components/audit/responses.yaml#/AuditForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/audit/schemas.yaml#/AuditLogEntryWithNames"
+      "400":
+        $ref: "../../components/audit/responses.yaml#/AuditBadRequestResponse"
+      "401":
+        $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
+      "403":
+        $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /audit/v1/entries/entity/{entityType}/{entityId}:
   get:
@@ -426,36 +426,36 @@
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/audit/parameters.yaml#/EntityTypeParam'
-      - $ref: '../../components/audit/parameters.yaml#/EntityIdParam'
-      - $ref: '../../components/audit/parameters.yaml#/EntityHistoryLimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../components/audit/parameters.yaml#/AuditSortParam'
-      - $ref: '../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../components/audit/parameters.yaml#/OrganizationFilterParam'
-      - $ref: '../../components/audit/parameters.yaml#/AuditFilterValueParam'
-      - $ref: '../../components/audit/parameters.yaml#/AuditFilterOperatorParam'
+      - $ref: "../../components/audit/parameters.yaml#/EntityTypeParam"
+      - $ref: "../../components/audit/parameters.yaml#/EntityIdParam"
+      - $ref: "../../components/audit/parameters.yaml#/EntityHistoryLimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/audit/parameters.yaml#/AuditSortParam"
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
+      - $ref: "../../components/audit/parameters.yaml#/AuditFilterValueParam"
+      - $ref: "../../components/audit/parameters.yaml#/AuditFilterOperatorParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of audit log entries for the entity
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/audit/schemas.yaml#/ListAuditLogEntriesResponse'
-      '400':
-        $ref: '../../components/audit/responses.yaml#/AuditBadRequestResponse'
-      '401':
-        $ref: '../../components/audit/responses.yaml#/AuditUnauthorizedResponse'
-      '403':
-        $ref: '../../components/audit/responses.yaml#/AuditForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/audit/schemas.yaml#/ListAuditLogEntriesResponse"
+      "400":
+        $ref: "../../components/audit/responses.yaml#/AuditBadRequestResponse"
+      "401":
+        $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
+      "403":
+        $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

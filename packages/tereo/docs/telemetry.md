@@ -19,15 +19,15 @@ shutdownOtel(): Promise<void>
 
 The entry file does **not** import this as a side effect. Instead, the SDK boots via Node's `--import` hook, set per launch context:
 
-| Context | How `register` is loaded |
-|---|---|
-| `npm start` | `NODE_OPTIONS='--import ./dist/telemetry/register.js'` |
-| `npm run dev` | `tsx watch --import ./src/telemetry/register.ts` |
-| Docker | `ENV NODE_OPTIONS="--import ./dist/telemetry/register.js"` in `docker/Dockerfile` |
+| Context       | How `register` is loaded                                                          |
+| ------------- | --------------------------------------------------------------------------------- |
+| `npm start`   | `NODE_OPTIONS='--import ./dist/telemetry/register.js'`                            |
+| `npm run dev` | `tsx watch --import ./src/telemetry/register.ts`                                  |
+| Docker        | `ENV NODE_OPTIONS="--import ./dist/telemetry/register.js"` in `docker/Dockerfile` |
 
 The hook loads `register` before the entry module's first line runs, which is the only window in which auto-instrumentation can patch `http`, `express`, `ioredis`, `@prisma/client`, and `pino`.
 
-**Why not in `.env`?** `.env` is loaded inside the app via `import "dotenv/config"` — *after* Node has already started, which is too late for `--import` to fire. NODE_OPTIONS must be in the process env at Node startup, not loaded by the app at runtime.
+**Why not in `.env`?** `.env` is loaded inside the app via `import "dotenv/config"` — _after_ Node has already started, which is too late for `--import` to fire. NODE_OPTIONS must be in the process env at Node startup, not loaded by the app at runtime.
 
 Service identity: `OTEL_SERVICE_NAME` if set, otherwise `tereo`.
 
@@ -57,11 +57,11 @@ defaults to `none` in that case); metrics also need `OTEL_METRICS_EXPORTER=otlp`
 
 ## Files
 
-| File | Use |
-|---|---|
-| `telemetry/index.ts` | API surface — `src/index.ts` imports `shutdownOtel` from here |
-| `telemetry/register.ts` | Side-effect entry — loaded via `--import` |
-| `telemetry/redact.ts` | Strips credentials from HTTP URL and Redis statement attributes. Outbound `fetch` spans (instrumentation-undici: webhook deliveries, OIDC) keep only the URL's origin, since a webhook URL often carries its secret in the path; `url.path` and a non-empty `url.query` read `[redacted]`. `redactUrl` (query dropped, `/shared/<token>` → `/shared/:token`) also shapes the paths the error handler, the rate limiters and the files access log write |
+| File                    | Use                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `telemetry/index.ts`    | API surface — `src/index.ts` imports `shutdownOtel` from here                                                                                                                                                                                                                                                                                                                                                                                          |
+| `telemetry/register.ts` | Side-effect entry — loaded via `--import`                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `telemetry/redact.ts`   | Strips credentials from HTTP URL and Redis statement attributes. Outbound `fetch` spans (instrumentation-undici: webhook deliveries, OIDC) keep only the URL's origin, since a webhook URL often carries its secret in the path; `url.path` and a non-empty `url.query` read `[redacted]`. `redactUrl` (query dropped, `/shared/<token>` → `/shared/:token`) also shapes the paths the error handler, the rate limiters and the files access log write |
 
 ## Instrumentations
 
@@ -108,24 +108,24 @@ There is no default endpoint: unset, the SDK does not start.
 
 ## Environment Variables
 
-| Variable | Required | Default | Purpose |
-|---|---|---|---|
-| `NODE_OPTIONS` | Yes (set in `package.json` scripts + Dockerfile ENV) | — | Must include `--import ./dist/telemetry/register.js` to boot the SDK |
-| `OTEL_SERVICE_NAME` | No | `tereo` | Resource `service.name` |
-| `OTEL_SERVICE_VERSION` | No | `package.json` walk-up | Resource `service.version` |
-| `DEPLOY_ENV` | No | falls back to `NODE_ENV` | Resource `deployment.environment.name` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | To export | — | Base URL of OTLP HTTP receiver (read by exporter). Unset with the two below, the SDK does not start |
-| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | No | — | Full traces URL (overrides base; read by exporter) |
-| `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | No | — | Full metrics URL; needs `OTEL_METRICS_EXPORTER=otlp` |
-| `OTEL_SDK_DISABLED` | No | — | `true` skips the SDK even with an endpoint |
-| `OTEL_LOGS_EXPORTER` / `OTEL_METRICS_EXPORTER` | No | `none` (set by `register.ts`) | Traces only, unless set |
-| `OTEL_EXPORTER_OTLP_HEADERS` / `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | No | — | Auth tokens (read by exporter) |
-| `OTEL_EXPORTER_OTLP_COMPRESSION` / `OTEL_EXPORTER_OTLP_TRACES_COMPRESSION` | No | `gzip` | OTLP compression — `gzip` or `none` |
-| `OTEL_TRACES_SAMPLER` | No | (uses ParentBased+TraceIdRatio) | Standard OTel sampler name |
-| `OTEL_TRACES_SAMPLER_ARG` | No | `1.0` | Sampling ratio 0.0–1.0 |
-| `OTEL_LOG_LEVEL` | No | `warn` | SDK internal diag verbosity |
-| `OTEL_RESOURCE_ATTRIBUTES` | No | — | Extra resource attributes (env detector merges in) |
-| `NODE_ENV` | No | `development` | `test` short-circuits init |
+| Variable                                                                   | Required                                             | Default                         | Purpose                                                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `NODE_OPTIONS`                                                             | Yes (set in `package.json` scripts + Dockerfile ENV) | —                               | Must include `--import ./dist/telemetry/register.js` to boot the SDK                                |
+| `OTEL_SERVICE_NAME`                                                        | No                                                   | `tereo`                         | Resource `service.name`                                                                             |
+| `OTEL_SERVICE_VERSION`                                                     | No                                                   | `package.json` walk-up          | Resource `service.version`                                                                          |
+| `DEPLOY_ENV`                                                               | No                                                   | falls back to `NODE_ENV`        | Resource `deployment.environment.name`                                                              |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`                                              | To export                                            | —                               | Base URL of OTLP HTTP receiver (read by exporter). Unset with the two below, the SDK does not start |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`                                       | No                                                   | —                               | Full traces URL (overrides base; read by exporter)                                                  |
+| `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`                                      | No                                                   | —                               | Full metrics URL; needs `OTEL_METRICS_EXPORTER=otlp`                                                |
+| `OTEL_SDK_DISABLED`                                                        | No                                                   | —                               | `true` skips the SDK even with an endpoint                                                          |
+| `OTEL_LOGS_EXPORTER` / `OTEL_METRICS_EXPORTER`                             | No                                                   | `none` (set by `register.ts`)   | Traces only, unless set                                                                             |
+| `OTEL_EXPORTER_OTLP_HEADERS` / `OTEL_EXPORTER_OTLP_TRACES_HEADERS`         | No                                                   | —                               | Auth tokens (read by exporter)                                                                      |
+| `OTEL_EXPORTER_OTLP_COMPRESSION` / `OTEL_EXPORTER_OTLP_TRACES_COMPRESSION` | No                                                   | `gzip`                          | OTLP compression — `gzip` or `none`                                                                 |
+| `OTEL_TRACES_SAMPLER`                                                      | No                                                   | (uses ParentBased+TraceIdRatio) | Standard OTel sampler name                                                                          |
+| `OTEL_TRACES_SAMPLER_ARG`                                                  | No                                                   | `1.0`                           | Sampling ratio 0.0–1.0                                                                              |
+| `OTEL_LOG_LEVEL`                                                           | No                                                   | `warn`                          | SDK internal diag verbosity                                                                         |
+| `OTEL_RESOURCE_ATTRIBUTES`                                                 | No                                                   | —                               | Extra resource attributes (env detector merges in)                                                  |
+| `NODE_ENV`                                                                 | No                                                   | `development`                   | `test` short-circuits init                                                                          |
 
 ## Commands
 

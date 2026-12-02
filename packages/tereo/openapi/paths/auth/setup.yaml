@@ -9,23 +9,23 @@
     operationId: getSetupStatus
     security: []
     responses:
-      '200':
+      "200":
         description: Setup status
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/SetupStatusResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/SetupStatusResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /setup:
   post:
@@ -56,37 +56,37 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/CompleteSetupRequest'
+            $ref: "../../components/auth/schemas.yaml#/CompleteSetupRequest"
     responses:
-      '201':
+      "201":
         description: Setup complete
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/CompleteSetupResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../components/auth/schemas.yaml#/CompleteSetupResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
         description: Invalid body, including a password that fails the password policy (`invalid_request`)
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
         description: Invalid or expired setup token (`unauthorized`)
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Setup is already complete
-      '409':
-        $ref: '../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
         description: A user with this email, or an organization with this slug or code, already exists
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: Rate limit exceeded, or too many failed setup attempts
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

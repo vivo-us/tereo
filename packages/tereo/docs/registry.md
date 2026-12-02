@@ -19,8 +19,10 @@ POST /v1/admin/services
 ```jsonc
 // 201
 {
-  "id": "…", "slug": "product-service", "namespace": "product",
-  "credentials": { "clientId": "…", "clientSecret": "…" }   // shown once, stored hashed
+  "id": "…",
+  "slug": "product-service",
+  "namespace": "product",
+  "credentials": { "clientId": "…", "clientSecret": "…" }, // shown once, stored hashed
 }
 ```
 
@@ -37,17 +39,16 @@ POST /v1/admin/services
 - A hand-made service has no permissions, roles, buckets or event types of its own, and no access
   until an admin approves some (below).
 
-| Route | Permission | Does |
-|-------|------------|------|
-| `GET /v1/admin/services` | `services.read` | List |
-| `GET /v1/admin/services/access` | `services.read` | Access rows across every service, each with its `service` (`id`, `slug`, `name`). Filter `status`, `kind`, `serviceId`, `target` (`?filter[status]=approved`); sort `requestedAt` (default, newest first) or `id` |
-| `GET /v1/admin/services/:id` | `services.read` | One service with everything it declared (retired included), its access, and `settings` |
-| `PATCH /v1/admin/services/:id` `{ name?, isActive? }` | `services.write` | Rename; deactivate (its tokens are revoked in the same transaction, counted in the audit entry's `accessTokensRevoked`) or reactivate |
-| `POST /v1/admin/services/:id/regenerate-secret` | `services.write`, and every permission the service's account holds | New secret, shown once. The old one keeps working for `SERVICE_SECRET_OVERLAP_HOURS` (24). Access tokens already minted with either secret are not revoked |
-| `POST /v1/admin/services/:id/revoke-previous-secret` | `services.write`, and every permission the service's account holds | End that overlap now. The secret is retired: provisioning never accepts it again. It mints no more tokens, but those it already minted stay valid until they expire (`JWT_ACCESS_TOKEN_TTL`, an hour by default); deactivating the service revokes them |
-| `POST /v1/admin/services/:id/access/approve` `{ ids }` | `services.approve` | Grant access rows, such as one an admin revoked |
-| `POST /v1/admin/services/:id/access/revoke` `{ ids }` | `services.approve` | Take them away; the service's tokens are revoked in the same transaction (`accessTokensRevoked` in the audit entry) |
-
+| Route                                                  | Permission                                                         | Does                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/admin/services`                               | `services.read`                                                    | List                                                                                                                                                                                                                                                    |
+| `GET /v1/admin/services/access`                        | `services.read`                                                    | Access rows across every service, each with its `service` (`id`, `slug`, `name`). Filter `status`, `kind`, `serviceId`, `target` (`?filter[status]=approved`); sort `requestedAt` (default, newest first) or `id`                                       |
+| `GET /v1/admin/services/:id`                           | `services.read`                                                    | One service with everything it declared (retired included), its access, and `settings`                                                                                                                                                                  |
+| `PATCH /v1/admin/services/:id` `{ name?, isActive? }`  | `services.write`                                                   | Rename; deactivate (its tokens are revoked in the same transaction, counted in the audit entry's `accessTokensRevoked`) or reactivate                                                                                                                   |
+| `POST /v1/admin/services/:id/regenerate-secret`        | `services.write`, and every permission the service's account holds | New secret, shown once. The old one keeps working for `SERVICE_SECRET_OVERLAP_HOURS` (24). Access tokens already minted with either secret are not revoked                                                                                              |
+| `POST /v1/admin/services/:id/revoke-previous-secret`   | `services.write`, and every permission the service's account holds | End that overlap now. The secret is retired: provisioning never accepts it again. It mints no more tokens, but those it already minted stay valid until they expire (`JWT_ACCESS_TOKEN_TTL`, an hour by default); deactivating the service revokes them |
+| `POST /v1/admin/services/:id/access/approve` `{ ids }` | `services.approve`                                                 | Grant access rows, such as one an admin revoked                                                                                                                                                                                                         |
+| `POST /v1/admin/services/:id/access/revoke` `{ ids }`  | `services.approve`                                                 | Take them away; the service's tokens are revoked in the same transaction (`accessTokensRevoked` in the audit entry)                                                                                                                                     |
 
 Services are never deleted. Core's own row is not managed through this API.
 
@@ -90,11 +91,11 @@ A service's document carries its declaration (`permissions`, `systemRoles`, `buc
 
 The declaring service owns a bucket's name and existence; admins tune the rest.
 
-| Who | May |
-|-----|-----|
+| Who                                                 | May                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `file-service.admin` (or anything that includes it) | Change policy, quota, versioning, thumbnails, CORS and rate limit; grant and revoke other users' access |
-| The service (the bucket's creator and owner) | The same, through its own token, while it holds its grant |
-| Anyone | Not delete it while it is declared: `409 bucket_declared` |
+| The service (the bucket's creator and owner)        | The same, through its own token, while it holds its grant                                               |
+| Anyone                                              | Not delete it while it is declared: `409 bucket_declared`                                               |
 
 Two edits are refused with `409 bucket_declared` because the next apply would undo them:
 changing the description, and revoking the service's own grant. Transferring its ownership
@@ -140,17 +141,17 @@ therefore needs a role in `access.roles` that grants the event's `readPermission
 Core's own roles are requestable by their bare name only; any other core role (`admin`,
 `platform_admin`, `*_admin`) or a `core/<name>` spelling is refused at load.
 
-| Role | Grants |
-|------|--------|
-| `file_user` | `file-service.buckets.read` and `file-service.objects.read/write/delete` — on buckets the service holds a grant on (its own) |
-| `webhook_publisher` | `webhooks.emit` — only for event types the service declares |
-| `audit_writer` | `audit-logs.write` — under the service's slug as `source`; covers reading its own entries |
-| `audit_reader` | `audit-logs.read` — only the entries the service wrote ([audit.md](audit.md#organization-scope)) |
-| `notification_sender` | `notifications.send` |
-| `guest_inviter` | `users.guests.read`, `users.guests.write` — invite and manage guests |
-| `tenant_resolver` | `organizations.read` — read any organization |
-| `user_resolver` | `users.read` — read any user, the groups a user belongs to, and who reports to a user |
-| `group_resolver` | `groups.read` — read-only, and global like the other resolver roles: in every organization and among global groups, list and search groups (archived ones too) and read each one, its roles, its members with their names, emails and active flag, and its SCIM skipped members (names, emails); the service's provisioned webhooks receive `auth.group.*` events (group fields, member user ids, role ids). It tells a missing group (`404`) from one that exists, which a service without it cannot (`403` for both) |
+| Role                  | Grants                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file_user`           | `file-service.buckets.read` and `file-service.objects.read/write/delete` — on buckets the service holds a grant on (its own)                                                                                                                                                                                                                                                                                                                                                                                           |
+| `webhook_publisher`   | `webhooks.emit` — only for event types the service declares                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `audit_writer`        | `audit-logs.write` — under the service's slug as `source`; covers reading its own entries                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `audit_reader`        | `audit-logs.read` — only the entries the service wrote ([audit.md](audit.md#organization-scope))                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `notification_sender` | `notifications.send`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `guest_inviter`       | `users.guests.read`, `users.guests.write` — invite and manage guests                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `tenant_resolver`     | `organizations.read` — read any organization                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `user_resolver`       | `users.read` — read any user, the groups a user belongs to, and who reports to a user                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `group_resolver`      | `groups.read` — read-only, and global like the other resolver roles: in every organization and among global groups, list and search groups (archived ones too) and read each one, its roles, its members with their names, emails and active flag, and its SCIM skipped members (names, emails); the service's provisioned webhooks receive `auth.group.*` events (group fields, member user ids, role ids). It tells a missing group (`404`) from one that exists, which a service without it cannot (`403` for both) |
 
 Core's roles change only with core's code, so a granted core role gives whatever core's current
 version gives it.
@@ -164,12 +165,12 @@ An item a service's document stops declaring gets `missingSince`; declaring it a
 A declaration is applied whole whenever its hash differs from the stored one. Give every release
 that changes its declaration a new `version`, so the stored version tells which release applied it.
 
-| Retired | Effect |
-|---------|--------|
-| Permission | Grants nothing. Stays on custom roles, flagged `retired` |
-| System role | Grants nothing; cannot be assigned or requested |
-| Event type | New events are refused (`400 event_type_retired`); endpoints still subscribed list it in `retiredEventTypes`; new subscriptions are refused |
-| Bucket | Read-only: uploads, copies, multipart and new versions get `409 bucket_retired`. Reads, downloads, shares and deletes still work, and the bucket itself can now be deleted. No data is touched |
+| Retired     | Effect                                                                                                                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Permission  | Grants nothing. Stays on custom roles, flagged `retired`                                                                                                                                       |
+| System role | Grants nothing; cannot be assigned or requested                                                                                                                                                |
+| Event type  | New events are refused (`400 event_type_retired`); endpoints still subscribed list it in `retiredEventTypes`; new subscriptions are refused                                                    |
+| Bucket      | Read-only: uploads, copies, multipart and new versions get `409 bucket_retired`. Reads, downloads, shares and deletes still work, and the bucket itself can now be deleted. No data is touched |
 
 Nothing is deleted. Re-declaring an item brings it back, unless an admin deleted the bucket.
 

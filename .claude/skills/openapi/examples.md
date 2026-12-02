@@ -12,19 +12,19 @@ path file:
 paths:
   # Auth
   /v1/admin/roles:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles"
   /v1/admin/roles/{id}:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}"
   /v1/admin/roles/{id}/archive:
-    $ref: './paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1archive'
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1archive"
   # …
   # Webhooks
   /v1/webhooks/webhooks:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks"
   /v1/webhooks/webhooks/{id}:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}"
   /v1/webhooks/webhooks/{id}/archive:
-    $ref: './paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1archive'
+    $ref: "./paths/webhooks/webhooks.yaml#/~1webhooks~1v1~1webhooks~1{id}~1archive"
   # …
 ```
 
@@ -55,24 +55,24 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
     security:
       - BearerAuth: [roles.archive]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
-      '204':
+      "204":
         description: Role archived
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.archive permission, or the role is a system role
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role not found
       # …
 ```
@@ -100,26 +100,26 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/webhooks/parameters.yaml#/WebhooksIdParam'
+      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
-      '200':
+      "200":
         description: Webhook endpoint archived successfully
         content:
           application/json:
             schema:
-              $ref: '../../components/webhooks/schemas.yaml#/WebhookEndpoint'
-      '401':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/webhooks/responses.yaml#/WebhooksConflictResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/webhooks/schemas.yaml#/WebhookEndpoint"
+      "401":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 ```
 
 ## Path File — Cursor-Paginated Read (paths/audit/entries.yaml)
@@ -141,21 +141,21 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
     security:
       - BearerAuth: []
     parameters:
-      - $ref: '../../components/audit/parameters.yaml#/EntityTypeParam'
-      - $ref: '../../components/audit/parameters.yaml#/EntityIdParam'
-      - $ref: '../../components/audit/parameters.yaml#/EntityHistoryLimitParam'
-      - $ref: '../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../components/audit/parameters.yaml#/AuditSortParam'
-      - $ref: '../../components/parameters.yaml#/SortDirParam'
+      - $ref: "../../components/audit/parameters.yaml#/EntityTypeParam"
+      - $ref: "../../components/audit/parameters.yaml#/EntityIdParam"
+      - $ref: "../../components/audit/parameters.yaml#/EntityHistoryLimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/audit/parameters.yaml#/AuditSortParam"
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of audit log entries for the entity
         content:
           application/json:
             schema:
-              $ref: '../../components/audit/schemas.yaml#/ListAuditLogEntriesResponse'
-      '401':
-        $ref: '../../components/audit/responses.yaml#/AuditUnauthorizedResponse'
+              $ref: "../../components/audit/schemas.yaml#/ListAuditLogEntriesResponse"
+      "401":
+        $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
       # …
 ```
 
@@ -179,18 +179,18 @@ apply on top of the system permission:
     security:
       - BearerAuth: [file-service.permissions.delete]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
-      - $ref: '../../components/files/parameters.yaml#/FilesUserIdParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: "../../components/files/parameters.yaml#/FilesUserIdParam"
     responses:
-      '204':
-        $ref: '../../components/responses.yaml#/NoContentResponse'
-      '401':
-        $ref: '../../components/files/responses.yaml#/FilesUnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+      "204":
+        $ref: "../../components/responses.yaml#/NoContentResponse"
+      "401":
+        $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing file-service.permissions.delete permission or no bucket access
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Bucket, user, or permission not found
       # …
 ```
@@ -215,18 +215,18 @@ WebhookEndpoint:
         Tenant identifier — an `Organization.id` (UUIDv7).
         Bootstrap-time endpoints register under the default organization.
     description:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Optional description of the webhook endpoint
       maxLength: 500
     status:
-      $ref: '#/WebhookEndpointStatus'
+      $ref: "#/WebhookEndpointStatus"
     customHeaders:
-      type: [object, 'null']
+      type: [object, "null"]
       additionalProperties:
         type: string
       description: Custom HTTP headers to include in webhook deliveries
     archivedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: Archive (retirement) timestamp; null for active endpoints. Archived endpoints never receive deliveries.
       examples:
@@ -237,11 +237,11 @@ WebhookEndpoint:
 A nullable ref (`components/files/schemas.yaml`, `Bucket`):
 
 ```yaml
-    corsConfig:
-      description: Optional per-bucket CORS override. Null when unset.
-      oneOf:
-        - $ref: '#/CorsConfig'
-        - type: 'null'
+corsConfig:
+  description: Optional per-bucket CORS override. Null when unset.
+  oneOf:
+    - $ref: "#/CorsConfig"
+    - type: "null"
 ```
 
 ## Schema — Cursor-Paginated List Response
@@ -254,7 +254,7 @@ ListWebhookEndpointsResponse:
     data:
       type: array
       items:
-        $ref: '#/WebhookEndpoint'
+        $ref: "#/WebhookEndpoint"
     hasMore:
       type: boolean
       description: Whether there are more records beyond the current page
@@ -262,7 +262,7 @@ ListWebhookEndpointsResponse:
       type: integer
       description: The page size requested (echoed back from the request)
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Opaque, HMAC-signed cursor for fetching the next page. `null` when
         `hasMore` is `false`. Pass back as the `cursor` query parameter on the
@@ -283,17 +283,17 @@ auth.role.archived:
     description: Fired when a role is archived.
     operationId: webhookRoleArchived
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -310,7 +310,7 @@ auth.role.archived:
                       name:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 ```
 
@@ -339,9 +339,9 @@ WebhookTimestampHeader:
     string. Part of the signed input.
   schema:
     type: string
-    pattern: '^[0-9]+$'
+    pattern: "^[0-9]+$"
     examples:
-      - '1767225600'
+      - "1767225600"
 
 WebhookSignatureHeader:
   name: X-Webhook-Signature
@@ -356,7 +356,7 @@ WebhookSignatureHeader:
     (`sha256=<new>,sha256=<old>`); accept the request if any value matches.
   schema:
     type: string
-    pattern: '^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$'
+    pattern: "^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$"
 # … WebhookEventHeader
 ```
 
@@ -372,26 +372,26 @@ WebhookSignatureHeader:
     security:
       - BearerAuth: [file-service.objects.read]
     parameters:
-      - $ref: '../../components/files/parameters.yaml#/BucketNameParam'
-      - $ref: '../../components/files/parameters.yaml#/ObjectIdParam'
-      - $ref: '../../components/files/parameters.yaml#/VersionIdParam'
+      - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
+      - $ref: "../../components/files/parameters.yaml#/VersionIdParam"
     responses:
-      '200':
+      "200":
         description: |
           Version content. `Content-Type` reflects the stored version's MIME
           type (falls back to `application/octet-stream`).
         headers:
           Content-Type:
-            $ref: '../../components/files/headers.yaml#/Content-Type'
+            $ref: "../../components/files/headers.yaml#/Content-Type"
           Content-Length:
-            $ref: '../../components/files/headers.yaml#/Content-Length'
+            $ref: "../../components/files/headers.yaml#/Content-Length"
           ETag:
-            $ref: '../../components/files/headers.yaml#/ETag'
+            $ref: "../../components/files/headers.yaml#/ETag"
           X-Content-Type-Options:
-            $ref: '../../components/files/headers.yaml#/X-Content-Type-Options'
+            $ref: "../../components/files/headers.yaml#/X-Content-Type-Options"
           # … Cache-Control, X-RateLimit-*
         content:
-          '*/*':
+          "*/*":
             schema:
               type: string
               format: binary
@@ -422,5 +422,5 @@ file, rule and JSON pointer — today only `operation-2xx-response` for the redi
 ```yaml
 openapi/paths/auth/oauth.yaml:
   operation-2xx-response:
-    - '#/~1oauth~1authorize/get/responses'
+    - "#/~1oauth~1authorize/get/responses"
 ```

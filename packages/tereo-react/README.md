@@ -48,19 +48,19 @@ export const App = () => (
 
 The config is read once, at mount. Only `onEvent` follows later renders.
 
-| Option | |
-|--------|---|
-| `coreUrl`, `clientId`, `redirectUri`, `apis`, `loadUser` | Required |
-| `scopes` | Default `openid profile email offline_access` |
-| `basePath` | Where the app is served, without a trailing slash. Default `""` |
-| `isPublicPath(routePath)` | Routes that need no session. Added to the redirect path and `signedOutPath`, which are always public. Paths are route paths, without `basePath` |
-| `signedOutPath` | Where a signed-out visitor lands. Public. Default `/` |
-| `storagePrefix` | Default `tereo_${clientId}` |
-| `tokenExpirationBuffer` | Milliseconds before expiry at which a token is renewed. Default 30000 |
-| `requestTimeoutMs` | Default 15000 |
-| `live`, `wsPath` | Open core's socket for live updates (default `true`), at `/ws` |
-| `onEvent(event)` | Called for every event from core's socket, `session-revoked` included. Reads the latest `config.onEvent` |
-| `debug` | Log internals to the console |
+| Option                                                   |                                                                                                                                                 |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `coreUrl`, `clientId`, `redirectUri`, `apis`, `loadUser` | Required                                                                                                                                        |
+| `scopes`                                                 | Default `openid profile email offline_access`                                                                                                   |
+| `basePath`                                               | Where the app is served, without a trailing slash. Default `""`                                                                                 |
+| `isPublicPath(routePath)`                                | Routes that need no session. Added to the redirect path and `signedOutPath`, which are always public. Paths are route paths, without `basePath` |
+| `signedOutPath`                                          | Where a signed-out visitor lands. Public. Default `/`                                                                                           |
+| `storagePrefix`                                          | Default `tereo_${clientId}`                                                                                                                     |
+| `tokenExpirationBuffer`                                  | Milliseconds before expiry at which a token is renewed. Default 30000                                                                           |
+| `requestTimeoutMs`                                       | Default 15000                                                                                                                                   |
+| `live`, `wsPath`                                         | Open core's socket for live updates (default `true`), at `/ws`                                                                                  |
+| `onEvent(event)`                                         | Called for every event from core's socket, `session-revoked` included. Reads the latest `config.onEvent`                                        |
+| `debug`                                                  | Log internals to the console                                                                                                                    |
 
 A visitor with no session on a path that is not public is sent to `${basePath}${signedOutPath}`.
 If a silent session restore fails transiently (offline, a 5xx), the page stays signed out but is
@@ -139,7 +139,7 @@ route drops the entry first, or it would answer with the permissions from before
 import express from "express";
 import { createCoreClient } from "@tereo-io/sdk";
 
-const core = createCoreClient({ /* ... */ });
+const core = createCoreClient({/* ... */});
 await core.start();
 
 const app = express();
@@ -154,7 +154,11 @@ app.get(
   core.auth.requireAuth,
   (req, res) => {
     const auth = core.auth.validateUser(req);
-    res.json({ id: auth.userId, name: auth.name, permissions: auth.permissions });
+    res.json({
+      id: auth.userId,
+      name: auth.name,
+      permissions: auth.permissions,
+    });
   }
 );
 

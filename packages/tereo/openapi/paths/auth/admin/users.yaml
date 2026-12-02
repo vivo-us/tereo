@@ -32,37 +32,37 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../../components/parameters.yaml#/SortParam'
-      - $ref: '../../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../../components/parameters.yaml#/FilterOperatorParam'
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/SortParam"
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of users
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/PaginatedUsersResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/PaginatedUsersResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - Admin - Users
@@ -96,35 +96,35 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/CreateUserRequest'
+            $ref: "../../../components/auth/schemas.yaml#/CreateUserRequest"
     responses:
-      '201':
+      "201":
         description: User created successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AdminUser'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AdminUser"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.write permission
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: A user with this email already exists
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}:
   get:
     tags:
@@ -135,35 +135,35 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: User details
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AdminUserDetail'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AdminUserDetail"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid user id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   patch:
     tags:
       - Admin - Users
@@ -224,43 +224,43 @@
     security:
       - BearerAuth: [users.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/UpdateUserRequest'
+            $ref: "../../../components/auth/schemas.yaml#/UpdateUserRequest"
     responses:
-      '200':
+      "200":
         description: User updated successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AdminUser'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AdminUser"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid body or user id (`invalid_request`), the target is the system user (`system_user`), or the caller is deactivating their own account (`self_deactivation`)
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.write permission, the user is a service's service account, or a password reset or email change of a user holding a permission the caller does not
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/AdminUserConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/AdminUserConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/groups:
   get:
     tags:
@@ -274,35 +274,35 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
-      - $ref: '../../../components/parameters.yaml#/IncludeArchivedParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
     responses:
-      '200':
+      "200":
         description: The user's groups
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/UserGroupsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/UserGroupsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/reports:
   get:
     tags:
@@ -320,38 +320,38 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: transitive
         in: query
         required: false
-        description: '`true` lists everyone below the user; `false` (default) only direct reports.'
+        description: "`true` lists everyone below the user; `false` (default) only direct reports."
         schema:
           type: boolean
           default: false
     responses:
-      '200':
+      "200":
         description: The users below the user
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/UserReportsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/UserReportsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '422':
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "422":
         description: |
           `reports_limit_exceeded`: more than 10,000 users or 64 levels are below the user, so the answer
           would be partial. Nothing is returned.
@@ -365,10 +365,10 @@
                   const: reports_limit_exceeded
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/reports-to:
   put:
     tags:
@@ -398,37 +398,37 @@
     security:
       - BearerAuth: [users.reports.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/SetReportsToRequest'
+            $ref: "../../../components/auth/schemas.yaml#/SetReportsToRequest"
     responses:
-      '200':
+      "200":
         description: The user's reporting line after the change
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/UserReportsTo'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/UserReportsTo"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.reports.write, or the caller lacks permissions held by the user or anyone below them (the error names them)
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '422':
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "422":
         description: |
           `reports_limit_exceeded`: more than 10,000 users or 64 levels are below the user, so the answer
           would be partial. Nothing is returned.
@@ -442,10 +442,10 @@
                   const: reports_limit_exceeded
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Admin - Users
@@ -457,31 +457,31 @@
     security:
       - BearerAuth: [users.reports.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '204':
+      "204":
         description: Cleared
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-        description: '`system_user` (the user is the system user), or an id that is not a UUID'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "`system_user` (the user is the system user), or an id that is not a UUID"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.reports.write permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/users/{id}/roles:
   get:
@@ -502,35 +502,35 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: User roles
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/UserRolesResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/UserRolesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid user id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   put:
     tags:
       - Admin - User Permissions
@@ -567,45 +567,45 @@
     security:
       - BearerAuth: [users.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/SetUserRolesRequest'
+            $ref: "../../../components/auth/schemas.yaml#/SetUserRolesRequest"
     responses:
-      '200':
+      "200":
         description: User roles updated
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/UserRolesResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/UserRolesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid request body or user id, a role id that names no role or an archived or retired one (`unknown_role`), or the target is the system user (`system_user`)
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.write permission, the user is a service's service account, or a new role grants a permission the caller does not hold
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: User not found
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The change would leave no active administrator
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/permissions:
   get:
     tags:
@@ -616,35 +616,35 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: User permissions
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/UserPermissionsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/UserPermissionsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid user id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/sessions:
   get:
     tags:
@@ -657,35 +657,35 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: User sessions
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/UserSessionsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/UserSessionsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid user id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Admin - User Sessions
@@ -710,37 +710,37 @@
     security:
       - BearerAuth: [users.delete]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/RevokeSessionRequest'
+            $ref: "../../../components/auth/schemas.yaml#/RevokeSessionRequest"
     responses:
-      '204':
+      "204":
         description: Session revoked successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.delete permission, or the user holds permissions the caller does not (or is an organization owner or admin and the caller lacks organizations.write)
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: User not found, or no active session with this id for the user
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/sessions/all:
   delete:
     tags:
@@ -768,7 +768,7 @@
     security:
       - BearerAuth: [users.delete]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
       content:
         application/json:
@@ -779,15 +779,15 @@
                 type: boolean
                 default: false
     responses:
-      '200':
+      "200":
         description: Sessions revoked
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -802,19 +802,19 @@
                 currentSessionRevoked:
                   type: boolean
                   description: "Whether the session the calling token belongs to was among those revoked (only when admins target their own account with `includeCurrentSession: true`)"
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.delete permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/totp:
   get:
     tags:
@@ -825,35 +825,35 @@
     security:
       - BearerAuth: [users.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: TOTP status
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AdminUserTotpStatusResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AdminUserTotpStatusResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid user id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/users/{id}/totp/reset:
   post:
     tags:
@@ -883,17 +883,17 @@
     security:
       - BearerAuth: [users.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: TOTP reset
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -906,20 +906,20 @@
                   type: boolean
                 message:
                   type: string
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: TOTP is not enabled for this user (`totp_not_enabled`), the target is the system user (`system_user`), or invalid user id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing users.write permission, the user is a service's service account, or the user holds a permission the caller does not
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 # ============================================
 # WEBHOOK EVENTS
@@ -934,17 +934,17 @@ auth.user.totp-reset:
     operationId: webhookUserTotpReset
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -961,7 +961,7 @@ auth.user.totp-reset:
                       email:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.updated:
@@ -973,17 +973,17 @@ auth.user.updated:
     operationId: webhookUserUpdated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -991,9 +991,9 @@ auth.user.updated:
                   entityType:
                     const: User
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/User'
+                    $ref: "../../../components/auth/schemas.yaml#/User"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.roles-changed:
@@ -1005,17 +1005,17 @@ auth.user.roles-changed:
     operationId: webhookUserRolesChanged
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1038,7 +1038,7 @@ auth.user.roles-changed:
                           format: uuid
                         description: The user's role ids after the change
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.reports-to-changed:
@@ -1050,17 +1050,17 @@ auth.user.reports-to-changed:
     operationId: webhookUserReportsToChanged
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1077,15 +1077,15 @@ auth.user.reports-to-changed:
                       email:
                         type: string
                       reportsToId:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: uuid
                         description: Who the user reports to after the change, or `null`
                       previousReportsToId:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: uuid
                         description: Who the user reported to before, or `null`
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.rate-limit-changed:
@@ -1097,17 +1097,17 @@ auth.user.rate-limit-changed:
     operationId: webhookUserRateLimitChanged
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1122,10 +1122,10 @@ auth.user.rate-limit-changed:
                         type: string
                         format: uuid
                       rateLimitPerSecond:
-                        type: [integer, 'null']
+                        type: [integer, "null"]
                         description: The override after the change; `null` means the tier default
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.created:
@@ -1137,17 +1137,17 @@ auth.user.created:
     operationId: webhookUserCreated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1156,7 +1156,17 @@ auth.user.created:
                     const: User
                   data:
                     type: object
-                    required: [id, email, name, isActive, userType, hasPassword, createdAt, updatedAt]
+                    required:
+                      [
+                        id,
+                        email,
+                        name,
+                        isActive,
+                        userType,
+                        hasPassword,
+                        createdAt,
+                        updatedAt,
+                      ]
                     properties:
                       id:
                         type: string
@@ -1164,7 +1174,7 @@ auth.user.created:
                       email:
                         type: string
                       name:
-                        type: [string, 'null']
+                        type: [string, "null"]
                       isActive:
                         type: boolean
                       userType:
@@ -1179,7 +1189,7 @@ auth.user.created:
                         type: string
                         format: date-time
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 /admin/users/{id}/promote:
@@ -1214,32 +1224,32 @@ auth.user.created:
     security:
       - BearerAuth: [users.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '200':
+      "200":
         description: Guest promoted
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/AdminUser'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+              $ref: "../../../components/auth/schemas.yaml#/AdminUser"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No such user, or `not_a_guest`
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
-        description: '`password_not_user_set`'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: "`password_not_user_set`"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"

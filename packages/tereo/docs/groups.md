@@ -6,21 +6,21 @@ away the same way. Groups are visible to app services (SDK, events, the userinfo
 and can be declared, with roles but without members, in [provisioning documents](provisioning.md#groups).
 
 Admin API under `/v1/admin/groups`; in the admin UI under Groups, on a user's page (Groups, and each
-role marked *direct* or *via group*) and on an organization's page (Groups tab).
+role marked _direct_ or _via group_) and on an organization's page (Groups tab).
 
 ## Model
 
 Tables in the `auth` schema: `groups`, `group_members`, `group_roles`.
 
-| Field | Notes |
-|---|---|
-| `organizationId` | Null = a **global** group; otherwise an **organization** group. Fixed once created. The organization must exist and not be archived (400 `unknown_organization`) |
-| `slug` | `[a-z0-9-]`, 1-100. Unique within its scope (globally, or within the organization). An archived group keeps its slug, so a new group cannot reuse it (409 `group_slug_taken`) |
-| `name`, `description` | max 255, max 500 (nullable) |
-| `definitionSource` | `local` (made by an admin), `provisioned` (made by a provisioning document) or `scim` (pushed by an identity provider, [below](#scim)) |
-| `membershipSource` | `local` (managed through the admin API) or `scim` (the identity provider decides who is in the group) |
-| `unprovisionedAt` | Set while a provisioned group is missing from the documents |
-| `archivedAt` | Groups are archived and restored, never deleted |
+| Field                 | Notes                                                                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `organizationId`      | Null = a **global** group; otherwise an **organization** group. Fixed once created. The organization must exist and not be archived (400 `unknown_organization`)              |
+| `slug`                | `[a-z0-9-]`, 1-100. Unique within its scope (globally, or within the organization). An archived group keeps its slug, so a new group cannot reuse it (409 `group_slug_taken`) |
+| `name`, `description` | max 255, max 500 (nullable)                                                                                                                                                   |
+| `definitionSource`    | `local` (made by an admin), `provisioned` (made by a provisioning document) or `scim` (pushed by an identity provider, [below](#scim))                                        |
+| `membershipSource`    | `local` (managed through the admin API) or `scim` (the identity provider decides who is in the group)                                                                         |
+| `unprovisionedAt`     | Set while a provisioned group is missing from the documents                                                                                                                   |
+| `archivedAt`          | Groups are archived and restored, never deleted                                                                                                                               |
 
 Members are users; `group_members` records who added them. Roles are held through `group_roles`.
 
@@ -84,11 +84,11 @@ Core declares `groups.read`, `groups.write`, `groups.archive` and `groups.admin`
 `write` includes `read`, `archive` includes `write`, `admin` includes all; not org-assignable;
 global roles only). A caller needs:
 
-| Action | Permission |
-|---|---|
-| List, read, list members and roles | `groups.read` |
-| Create, edit, add or remove members, set roles | `groups.write` |
-| Archive, restore | `groups.archive` |
+| Action                                         | Permission       |
+| ---------------------------------------------- | ---------------- |
+| List, read, list members and roles             | `groups.read`    |
+| Create, edit, add or remove members, set roles | `groups.write`   |
+| Archive, restore                               | `groups.archive` |
 
 An app service reads groups by requesting the core role `group_resolver` (`groups.read`) in its
 provisioning document's `access.roles` ([registry](registry.md#access)). Like any holder of
@@ -142,24 +142,24 @@ the step-up.
 
 All under `/v1/admin`. Lists are cursor-paginated (`limit` 1-100, default 50; `nextCursor`).
 
-| Route | Purpose |
-|---|---|
-| `GET /groups` | List. Filters: `organizationId` (a UUID or `global`), `definitionSource` (`local`, `provisioned` or `scim`), `includeArchived` (archived groups are left out unless `true`), `q`. Every group response, this list and `GET /users/:id/groups` included, carries `managedBy` and `skippedMemberCount` ([SCIM](#scim)) |
-| `POST /groups` | Create. Body: `slug`, `name`, `description?`, `organizationId?`, `roleIds?` (max 100). 201 |
-| `GET /groups/:id` | Read, with `memberCount` |
-| `PATCH /groups/:id` | Edit `slug`, `name`, `description`. Not on an archived group; `name` not on a pushed group (repeating its current `name` is accepted and changes nothing) |
-| `POST /groups/:id/archive`, `POST /groups/:id/restore` | Archive keeps members and roles |
-| `GET /groups/:id/members` | `{ data: [{ userId, email, name, isActive, addedAt }], hasMore, nextCursor }` |
-| `POST /groups/:id/members` | `{ userIds }` (1-500). Returns `{ added }`: users already in the group are skipped. `409 managed_by_scim` on a pushed group |
-| `DELETE /groups/:id/members/:userId` | Remove. 204; 404 if not a member. `409 managed_by_scim` on a pushed group |
-| `GET /groups/:id/scim/skipped-members` | `{ data: [{ userId, email, name, reason, skippedAt }], limit, hasMore, nextCursor }` for a pushed group; readable by whoever may read the group (`nextCursor` is opaque). 404 when the group is not pushed |
-| `DELETE /groups/:id/scim` | Unlink a pushed group: it becomes local, keeping members, roles and archive state. 204; 404 when not pushed. Needs what editing the group needs |
-| `GET /groups/:id/roles` | The group's roles |
-| `PUT /groups/:id/roles` | `{ roleIds }` replaces the set (max 100). Returns `{ roles, added, removed }` |
-| `GET /roles/:id/users` | `{ roleId, users, groups }`: `users` are the role's **direct** holders (each `via: { kind: "direct" }`); `groups` are the unarchived groups holding it, each with `organization` and `memberCount` (list their members through `GET /groups/:id/members`) |
-| `GET /users/:id/groups` | A user's groups, global and organization, each with `organization: { id, name }` (null for a global group) (`users.read`; `?includeArchived`) |
-| `GET`/`PUT /organizations/:id/members/:userId/roles` | The same shape for one organization: `roles` are the member's **direct** roles there (each `via: { kind: "direct" }`); `groupRoles` the roles held through that **organization's** groups (not global ones'), each with `group`. They are listed only to a caller who may read the organization's groups (platform `groups.read`, an organization admin or owner, `organizations.write`) or who asks about themselves; anyone else gets an empty list. They are also empty while the organization is inactive or archived, as its groups' roles count for nothing then (`roles` still lists the direct ones). The role editor lists them apart; `PUT` replaces the direct ones only |
-| `GET`/`PUT /users/:id/roles` | Return `{ roles, groupRoles, orgGroupRoles }`: `roles` are the **direct** assignments (each `via: { kind: "direct" }`); `groupRoles` are the roles held through **global** groups, each with `group: { id, slug, name }`; `orgGroupRoles` those held through **organizations'** groups, each also with `organization: { id, name }`, listed only while the user is a member of a live organization (as they count only there) |
+| Route                                                  | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /groups`                                          | List. Filters: `organizationId` (a UUID or `global`), `definitionSource` (`local`, `provisioned` or `scim`), `includeArchived` (archived groups are left out unless `true`), `q`. Every group response, this list and `GET /users/:id/groups` included, carries `managedBy` and `skippedMemberCount` ([SCIM](#scim))                                                                                                                                                                                                                                                                                                                                                                |
+| `POST /groups`                                         | Create. Body: `slug`, `name`, `description?`, `organizationId?`, `roleIds?` (max 100). 201                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `GET /groups/:id`                                      | Read, with `memberCount`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `PATCH /groups/:id`                                    | Edit `slug`, `name`, `description`. Not on an archived group; `name` not on a pushed group (repeating its current `name` is accepted and changes nothing)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `POST /groups/:id/archive`, `POST /groups/:id/restore` | Archive keeps members and roles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `GET /groups/:id/members`                              | `{ data: [{ userId, email, name, isActive, addedAt }], hasMore, nextCursor }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `POST /groups/:id/members`                             | `{ userIds }` (1-500). Returns `{ added }`: users already in the group are skipped. `409 managed_by_scim` on a pushed group                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `DELETE /groups/:id/members/:userId`                   | Remove. 204; 404 if not a member. `409 managed_by_scim` on a pushed group                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `GET /groups/:id/scim/skipped-members`                 | `{ data: [{ userId, email, name, reason, skippedAt }], limit, hasMore, nextCursor }` for a pushed group; readable by whoever may read the group (`nextCursor` is opaque). 404 when the group is not pushed                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `DELETE /groups/:id/scim`                              | Unlink a pushed group: it becomes local, keeping members, roles and archive state. 204; 404 when not pushed. Needs what editing the group needs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `GET /groups/:id/roles`                                | The group's roles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `PUT /groups/:id/roles`                                | `{ roleIds }` replaces the set (max 100). Returns `{ roles, added, removed }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `GET /roles/:id/users`                                 | `{ roleId, users, groups }`: `users` are the role's **direct** holders (each `via: { kind: "direct" }`); `groups` are the unarchived groups holding it, each with `organization` and `memberCount` (list their members through `GET /groups/:id/members`)                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `GET /users/:id/groups`                                | A user's groups, global and organization, each with `organization: { id, name }` (null for a global group) (`users.read`; `?includeArchived`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `GET`/`PUT /organizations/:id/members/:userId/roles`   | The same shape for one organization: `roles` are the member's **direct** roles there (each `via: { kind: "direct" }`); `groupRoles` the roles held through that **organization's** groups (not global ones'), each with `group`. They are listed only to a caller who may read the organization's groups (platform `groups.read`, an organization admin or owner, `organizations.write`) or who asks about themselves; anyone else gets an empty list. They are also empty while the organization is inactive or archived, as its groups' roles count for nothing then (`roles` still lists the direct ones). The role editor lists them apart; `PUT` replaces the direct ones only |
+| `GET`/`PUT /users/:id/roles`                           | Return `{ roles, groupRoles, orgGroupRoles }`: `roles` are the **direct** assignments (each `via: { kind: "direct" }`); `groupRoles` are the roles held through **global** groups, each with `group: { id, slug, name }`; `orgGroupRoles` those held through **organizations'** groups, each also with `organization: { id, name }`, listed only while the user is a member of a live organization (as they count only there)                                                                                                                                                                                                                                                       |
 
 Bodies are strict: a key a route does not know is a 400, not ignored. Who may read or change an
 inactive organization's groups is under [Authorization](#authorization).
@@ -206,11 +206,11 @@ organization's admins and owners (and `organizations.write` holders) may subscri
 in that organization and are sent its own groups' events, never a global group's or another
 organization's ([webhooks](webhooks.md)).
 
-| Event | `data` |
-|---|---|
+| Event                                                   | `data`                                                                                                                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth.group.created`, `updated`, `archived`, `restored` | `id`, `slug`, `name`, `organizationId`, `definitionSource`, `membershipSource` (`local` or `scim`; `definitionSource` can also be `provisioned`), `unprovisionedAt` |
-| `auth.group.members-added`, `members-removed` | `groupId`, `organizationId`, `userIds`; one event per operation, in chunks of 1,000 ids |
-| `auth.group.roles-changed` | `groupId`, `organizationId`, `roleIds`, `added`, `removed` |
+| `auth.group.members-added`, `members-removed`           | `groupId`, `organizationId`, `userIds`; one event per operation, in chunks of 1,000 ids                                                                             |
+| `auth.group.roles-changed`                              | `groupId`, `organizationId`, `roleIds`, `added`, `removed`                                                                                                          |
 
 Deleting a role (`DELETE /v1/admin/roles/:id`) takes it from every group holding it, archived ones
 included: each gets the `roles_changed` audit entry (with `reason: "role_deleted"`) and the
@@ -254,10 +254,10 @@ An identity provider's SCIM connection can push groups and their members ([scim.
 A pushed group is an ordinary group with `definitionSource` and `membershipSource` both `scim`, created
 in the scope the connection's groups target names (global or one organization) with no roles.
 
-| | Directory | Admin API |
-|---|---|---|
-| Name, members | Yes | `409 managed_by_scim` |
-| Roles, slug, description, archive, restore, unlink | No | Yes |
+|                                                    | Directory | Admin API             |
+| -------------------------------------------------- | --------- | --------------------- |
+| Name, members                                      | Yes       | `409 managed_by_scim` |
+| Roles, slug, description, archive, restore, unlink | No        | Yes                   |
 
 The directory's `DELETE /Groups/{id}` is how a pushed group's existence ends (it archives and unlinks it).
 

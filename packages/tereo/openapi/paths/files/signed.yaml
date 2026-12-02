@@ -15,14 +15,14 @@
       schema:
         type: string
         format: uuid
-    - $ref: '../../components/files/parameters.yaml#/SignedOpParam'
-    - $ref: '../../components/files/parameters.yaml#/SignedExpiresParam'
-    - $ref: '../../components/files/parameters.yaml#/SignedNonceParam'
-    - $ref: '../../components/files/parameters.yaml#/SignedKeyVersionParam'
-    - $ref: '../../components/files/parameters.yaml#/SignedSigParam'
-    - $ref: '../../components/files/parameters.yaml#/SignedShareParam'
-    - $ref: '../../components/files/parameters.yaml#/SignedByParam'
-    - $ref: '../../components/files/parameters.yaml#/SignedVersionParam'
+    - $ref: "../../components/files/parameters.yaml#/SignedOpParam"
+    - $ref: "../../components/files/parameters.yaml#/SignedExpiresParam"
+    - $ref: "../../components/files/parameters.yaml#/SignedNonceParam"
+    - $ref: "../../components/files/parameters.yaml#/SignedKeyVersionParam"
+    - $ref: "../../components/files/parameters.yaml#/SignedSigParam"
+    - $ref: "../../components/files/parameters.yaml#/SignedShareParam"
+    - $ref: "../../components/files/parameters.yaml#/SignedByParam"
+    - $ref: "../../components/files/parameters.yaml#/SignedVersionParam"
 
   head:
     tags:
@@ -41,21 +41,21 @@
       - name: disposition
         in: query
         required: false
-        description: 'Only `attachment` is honored; it forces `Content-Disposition: attachment`.'
+        description: "Only `attachment` is honored; it forces `Content-Disposition: attachment`."
         schema:
           type: string
           enum: [attachment]
-      - $ref: '../../components/files/parameters.yaml#/SignedFilenameParam'
+      - $ref: "../../components/files/parameters.yaml#/SignedFilenameParam"
     responses:
-      '200':
+      "200":
         description: The object would be served. No body.
-      '400':
+      "400":
         description: A missing or malformed query parameter. No body (HEAD).
-      '403':
+      "403":
         description: As for `GET`. No body (HEAD).
-      '404':
+      "404":
         description: As for `GET`. No body (HEAD).
-      '429':
+      "429":
         description: Rate limit exceeded. No body (HEAD).
 
   get:
@@ -109,66 +109,66 @@
       - name: disposition
         in: query
         required: false
-        description: 'Only `attachment` is honored; it forces `Content-Disposition: attachment`.'
+        description: "Only `attachment` is honored; it forces `Content-Disposition: attachment`."
         schema:
           type: string
           enum: [attachment]
-      - $ref: '../../components/files/parameters.yaml#/SignedFilenameParam'
-      - $ref: '../../components/files/parameters.yaml#/RangeHeaderParam'
-      - $ref: '../../components/files/parameters.yaml#/IfRangeHeaderParam'
+      - $ref: "../../components/files/parameters.yaml#/SignedFilenameParam"
+      - $ref: "../../components/files/parameters.yaml#/RangeHeaderParam"
+      - $ref: "../../components/files/parameters.yaml#/IfRangeHeaderParam"
     responses:
-      '200':
+      "200":
         description: The object's bytes.
         headers:
           Content-Type:
-            $ref: '../../components/files/headers.yaml#/Content-Type'
+            $ref: "../../components/files/headers.yaml#/Content-Type"
           Content-Length:
-            $ref: '../../components/files/headers.yaml#/Content-Length'
+            $ref: "../../components/files/headers.yaml#/Content-Length"
           Accept-Ranges:
-            $ref: '../../components/files/headers.yaml#/Accept-Ranges'
+            $ref: "../../components/files/headers.yaml#/Accept-Ranges"
           ETag:
-            $ref: '../../components/files/headers.yaml#/ETag'
+            $ref: "../../components/files/headers.yaml#/ETag"
           Last-Modified:
             schema:
               type: string
           Content-Disposition:
-            description: '`inline` or `attachment`, with an ASCII `filename` (other characters become `_`) and the real name in RFC 5987 `filename*`.'
+            description: "`inline` or `attachment`, with an ASCII `filename` (other characters become `_`) and the real name in RFC 5987 `filename*`."
             schema:
               type: string
           Cache-Control:
             schema:
               type: string
-              enum: ['private, max-age=60']
+              enum: ["private, max-age=60"]
           X-Content-Type-Options:
-            $ref: '../../components/files/headers.yaml#/X-Content-Type-Options'
+            $ref: "../../components/files/headers.yaml#/X-Content-Type-Options"
           Content-Security-Policy:
-            $ref: '../../components/files/headers.yaml#/Content-Security-Policy'
+            $ref: "../../components/files/headers.yaml#/Content-Security-Policy"
         content:
           application/octet-stream:
             schema:
               type: string
               format: binary
-      '206':
-        $ref: '../../components/files/responses.yaml#/PartialContentResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '403':
-        $ref: '../../components/files/responses.yaml#/SignatureRejectedResponse'
-      '404':
+      "206":
+        $ref: "../../components/files/responses.yaml#/PartialContentResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "403":
+        $ref: "../../components/files/responses.yaml#/SignatureRejectedResponse"
+      "404":
         description: Bucket or object not found, or the object has no current content (or the pinned version is a delete marker or gone). Also a URL minted from a share while its bucket's organization is deactivated or archived.
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ErrorResponse'
-      '416':
-        $ref: '../../components/files/responses.yaml#/RangeNotSatisfiableResponse'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-        description: '`temporarily_unavailable` - the URL is a capped share''s single-use URL and Redis, which records it, is unreachable. Nothing is spent; retry after `Retry-After`.'
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "416":
+        $ref: "../../components/files/responses.yaml#/RangeNotSatisfiableResponse"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+        description: "`temporarily_unavailable` - the URL is a capped share's single-use URL and Redis, which records it, is unreachable. Nothing is spent; retry after `Retry-After`."
 
   put:
     tags:
@@ -212,41 +212,41 @@
           schema:
             type: string
             format: binary
-        '*/*':
+        "*/*":
           schema:
             type: string
             format: binary
     responses:
-      '200':
+      "200":
         description: Object content replaced.
         headers:
           ETag:
-            $ref: '../../components/files/headers.yaml#/ETag'
+            $ref: "../../components/files/headers.yaml#/ETag"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ObjectResponse'
-      '201':
+              $ref: "../../components/files/schemas.yaml#/ObjectResponse"
+      "201":
         description: Object content written for the first time.
         headers:
           ETag:
-            $ref: '../../components/files/headers.yaml#/ETag'
+            $ref: "../../components/files/headers.yaml#/ETag"
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ObjectResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-        description: '`invalid_request` - a missing signature parameter; `invalid_content_type`, `blocked_file_type`, `unrecognized_text_file_type`; `reserved_object_key` - the object is stored under a reserved key (`prefixes`, or starting with `by-id/`, `by-key/` or `.thumbnails/`)'
-      '403':
-        $ref: '../../components/files/responses.yaml#/SignatureRejectedResponse'
-      '404':
+              $ref: "../../components/files/schemas.yaml#/ObjectResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+        description: "`invalid_request` - a missing signature parameter; `invalid_content_type`, `blocked_file_type`, `unrecognized_text_file_type`; `reserved_object_key` - the object is stored under a reserved key (`prefixes`, or starting with `by-id/`, `by-key/` or `.thumbnails/`)"
+      "403":
+        $ref: "../../components/files/responses.yaml#/SignatureRejectedResponse"
+      "404":
         description: Bucket or object not found, including an object deleted while the body uploaded.
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ErrorResponse'
-      '409':
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "409":
         description: |
           The bucket is retired (`bucket_retired`) and read-only, or a
           concurrent write conflicted (`conflict` / `version_conflict`).
@@ -255,15 +255,15 @@
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ErrorResponse'
-      '413':
-        $ref: '../../components/files/responses.yaml#/PayloadTooLargeResponse'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '507':
-        $ref: '../../components/files/responses.yaml#/InsufficientStorageResponse'
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "413":
+        $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "507":
+        $ref: "../../components/files/responses.yaml#/InsufficientStorageResponse"
 
 /files/signed/archives/{id}:
   get:
@@ -309,27 +309,27 @@
         schema:
           type: string
           format: uuid
-      - $ref: '../../components/files/parameters.yaml#/SignedOpParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedExpiresParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedNonceParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedKeyVersionParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedSigParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedShareParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedByParam'
+      - $ref: "../../components/files/parameters.yaml#/SignedOpParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedExpiresParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedNonceParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedKeyVersionParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedSigParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedShareParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedByParam"
     responses:
-      '200':
+      "200":
         description: The archive stream.
         headers:
           Content-Disposition:
-            description: '`attachment` with an ASCII `filename` (other characters become `_`) and the real archive filename in RFC 5987 `filename*`.'
+            description: "`attachment` with an ASCII `filename` (other characters become `_`) and the real archive filename in RFC 5987 `filename*`."
             schema:
               type: string
           Cache-Control:
             schema:
               type: string
-              enum: ['private, no-store']
+              enum: ["private, no-store"]
           Content-Security-Policy:
-            $ref: '../../components/files/headers.yaml#/Content-Security-Policy'
+            $ref: "../../components/files/headers.yaml#/Content-Security-Policy"
         content:
           application/zip:
             schema:
@@ -339,12 +339,12 @@
             schema:
               type: string
               format: binary
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-        description: '`invalid_request` - a missing signature parameter; `archive_too_large` - the entries still served exceed `FILE_SERVICE_MAX_ARCHIVE_TOTAL_BYTES` (checked again at download)'
-      '403':
-        $ref: '../../components/files/responses.yaml#/SignatureRejectedResponse'
-      '404':
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+        description: "`invalid_request` - a missing signature parameter; `archive_too_large` - the entries still served exceed `FILE_SERVICE_MAX_ARCHIVE_TOTAL_BYTES` (checked again at download)"
+      "403":
+        $ref: "../../components/files/responses.yaml#/SignatureRejectedResponse"
+      "404":
         description: |
           The `id` is not a UUID, or the URL was minted from a share whose
           bucket's organization is deactivated or archived. A well-formed id
@@ -353,20 +353,20 @@
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ErrorResponse'
-      '410':
-        description: '`archive_gone` - no entry of the archive still has the content it was archived with.'
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "410":
+        description: "`archive_gone` - no entry of the archive still has the content it was archived with."
         content:
           application/json:
             schema:
-              $ref: '../../components/files/schemas.yaml#/ErrorResponse'
-      '429':
-        $ref: '../../components/files/responses.yaml#/FilesRateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-        description: '`temporarily_unavailable` - the URL is a capped share''s single-use URL and Redis, which records it, is unreachable. Nothing is spent; retry after `Retry-After`.'
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "429":
+        $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+        description: "`temporarily_unavailable` - the URL is a capped share's single-use URL and Redis, which records it, is unreachable. Nothing is spent; retry after `Retry-After`."
   head:
     tags:
       - Files - Signed URLs
@@ -387,23 +387,23 @@
         schema:
           type: string
           format: uuid
-      - $ref: '../../components/files/parameters.yaml#/SignedOpParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedExpiresParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedNonceParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedKeyVersionParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedSigParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedShareParam'
-      - $ref: '../../components/files/parameters.yaml#/SignedByParam'
+      - $ref: "../../components/files/parameters.yaml#/SignedOpParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedExpiresParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedNonceParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedKeyVersionParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedSigParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedShareParam"
+      - $ref: "../../components/files/parameters.yaml#/SignedByParam"
     responses:
-      '200':
+      "200":
         description: The archive would be served. No body.
-      '400':
+      "400":
         description: A missing signature parameter, or `archive_too_large`. No body (HEAD).
-      '403':
+      "403":
         description: As for `GET`. No body (HEAD).
-      '404':
+      "404":
         description: The `id` is not a UUID. No body (HEAD).
-      '410':
+      "410":
         description: As for `GET`. No body (HEAD).
-      '429':
+      "429":
         description: Rate limit exceeded. No body (HEAD).

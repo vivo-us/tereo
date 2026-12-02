@@ -14,17 +14,17 @@ file-service.bucket.created:
     operationId: webhookFilesBucketCreated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -68,17 +68,17 @@ file-service.bucket.updated:
     operationId: webhookFilesBucketUpdated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -104,7 +104,6 @@ file-service.bucket.updated:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
 
 file-service.bucket.owner-changed:
-
   post:
     tags:
       - Files - Buckets
@@ -119,17 +118,17 @@ file-service.bucket.owner-changed:
     operationId: webhookFilesBucketOwnerChanged
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -172,17 +171,17 @@ file-service.bucket.deleted:
     operationId: webhookFilesBucketDeleted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -219,17 +218,17 @@ file-service.object.created:
     operationId: webhookFilesObjectCreated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -266,7 +265,7 @@ file-service.object.created:
                           - direct
                           - presigned
                           - multipart
-                        description: '`direct` is `PUT /v1/files/buckets/{name}/objects/{objectKey}`, `presigned` is `PUT /v1/files/signed/objects/{bucket}/by-id/{id}`, `multipart` is `POST /v1/files/buckets/{name}/multipart/{uploadId}/complete`.'
+                        description: "`direct` is `PUT /v1/files/buckets/{name}/objects/{objectKey}`, `presigned` is `PUT /v1/files/signed/objects/{bucket}/by-id/{id}`, `multipart` is `POST /v1/files/buckets/{name}/multipart/{uploadId}/complete`."
                     required:
                       - bucketName
                       - objectKey
@@ -294,17 +293,17 @@ file-service.object.updated:
     operationId: webhookFilesObjectUpdated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -343,7 +342,7 @@ file-service.object.updated:
                               - direct
                               - presigned
                               - multipart
-                            description: '`direct` is `PUT /v1/files/buckets/{name}/objects/{objectKey}`, `presigned` is `PUT /v1/files/signed/objects/{bucket}/by-id/{id}`, `multipart` is `POST /v1/files/buckets/{name}/multipart/{uploadId}/complete`.'
+                            description: "`direct` is `PUT /v1/files/buckets/{name}/objects/{objectKey}`, `presigned` is `PUT /v1/files/signed/objects/{bucket}/by-id/{id}`, `multipart` is `POST /v1/files/buckets/{name}/multipart/{uploadId}/complete`."
                         required:
                           - bucketName
                           - objectKey
@@ -353,7 +352,7 @@ file-service.object.updated:
                           - tags
                           - via
                       - type: object
-                        description: '`PATCH /v1/files/buckets/{name}/objects/by-id/{id}` — rename, metadata/tags/content-type change, or a `deleteAfter`-only change.'
+                        description: "`PATCH /v1/files/buckets/{name}/objects/by-id/{id}` — rename, metadata/tags/content-type change, or a `deleteAfter`-only change."
                         properties:
                           bucketName:
                             type: string
@@ -374,7 +373,7 @@ file-service.object.updated:
                                 required:
                                   - previousKey
                                   - newKey
-                              - type: 'null'
+                              - type: "null"
                             description: Set when the PATCH renamed the object.
                           branchedVersion:
                             type: boolean
@@ -386,7 +385,7 @@ file-service.object.updated:
                           - renamed
                           - branchedVersion
                       - type: object
-                        description: '`POST /v1/files/buckets/{name}/objects/by-id/{id}/versions/{versionId}/restore` that undeleted the object — its restored content.'
+                        description: "`POST /v1/files/buckets/{name}/objects/by-id/{id}/versions/{versionId}/restore` that undeleted the object — its restored content."
                         properties:
                           bucketName:
                             type: string
@@ -445,17 +444,17 @@ file-service.object.deleted:
     operationId: webhookFilesObjectDeleted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -501,17 +500,17 @@ file-service.objects.bulk-deleted:
     operationId: webhookFilesObjectsBulkDeleted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -603,17 +602,17 @@ file-service.object.version.created:
     operationId: webhookFilesObjectVersionCreated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -640,17 +639,17 @@ file-service.object.version.created:
                       contentType:
                         type:
                           - string
-                          - 'null'
+                          - "null"
                       sizeBytes:
                         type:
                           - string
-                          - 'null'
+                          - "null"
                         pattern: ^[0-9]+$
                         description: Plaintext size in bytes, as a decimal string.
                       etag:
                         type:
                           - string
-                          - 'null'
+                          - "null"
                       via:
                         type: string
                         enum:
@@ -685,17 +684,17 @@ file-service.object.version.restored:
     operationId: webhookFilesObjectVersionRestored
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -746,17 +745,17 @@ file-service.object.version.deleted:
     operationId: webhookFilesObjectVersionDeleted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -798,17 +797,17 @@ file-service.objects.versions.purged:
     operationId: webhookFilesObjectsVersionsPurged
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -865,17 +864,17 @@ file-service.permission.granted:
     operationId: webhookFilesPermissionGranted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -928,17 +927,17 @@ file-service.permission.revoked:
     operationId: webhookFilesPermissionRevoked
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -982,17 +981,17 @@ file-service.multipart.initiated:
     operationId: webhookFilesMultipartInitiated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1038,17 +1037,17 @@ file-service.multipart.completed:
     operationId: webhookFilesMultipartCompleted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1102,17 +1101,17 @@ file-service.multipart.aborted:
     operationId: webhookFilesMultipartAborted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1135,7 +1134,7 @@ file-service.multipart.aborted:
                         enum:
                           - aborted
                           - expired
-                        description: '`aborted` for the explicit DELETE, `expired` for the sweep.'
+                        description: "`aborted` for the explicit DELETE, `expired` for the sweep."
                     required:
                       - bucketName
                       - objectKey
@@ -1157,17 +1156,17 @@ file-service.lifecycle.policy.updated:
     operationId: webhookFilesLifecyclePolicyUpdated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1187,11 +1186,11 @@ file-service.lifecycle.policy.updated:
                       bucketName:
                         type: string
                       expireObjectsAfterDays:
-                        type: [integer, 'null']
+                        type: [integer, "null"]
                       expireVersionsAfterDays:
-                        type: [integer, 'null']
+                        type: [integer, "null"]
                       purgeSoftDeletedAfterDays:
-                        type: [integer, 'null']
+                        type: [integer, "null"]
                       enabled:
                         type: boolean
                     required:
@@ -1218,17 +1217,17 @@ file-service.lifecycle.policy.deleted:
     operationId: webhookFilesLifecyclePolicyDeleted
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1267,17 +1266,17 @@ file-service.lifecycle.policy.applied:
     operationId: webhookFilesLifecyclePolicyApplied
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1345,17 +1344,17 @@ file-service.share.created:
     operationId: webhookFilesShareCreated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1379,13 +1378,13 @@ file-service.share.created:
                       objectId:
                         type:
                           - string
-                          - 'null'
+                          - "null"
                         format: uuid
                         description: Set for OBJECT shares.
                       archiveRequestId:
                         type:
                           - string
-                          - 'null'
+                          - "null"
                         format: uuid
                         description: Set for ARCHIVE shares.
                     required:
@@ -1410,17 +1409,17 @@ file-service.share.updated:
     operationId: webhookFilesShareUpdated
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1461,17 +1460,17 @@ file-service.share.revoked:
     operationId: webhookFilesShareRevoked
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1512,17 +1511,17 @@ file-service.share.accessed:
     operationId: webhookFilesShareAccessed
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:

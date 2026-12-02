@@ -22,38 +22,38 @@
     security:
       - BearerAuth: [organizations.read]
     parameters:
-      - $ref: '../../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../../components/parameters.yaml#/SortParam'
-      - $ref: '../../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../../components/parameters.yaml#/FilterOperatorParam'
-      - $ref: '../../../components/parameters.yaml#/IncludeArchivedParam'
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/SortParam"
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of organizations
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/PaginatedOrganizationsResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/PaginatedOrganizationsResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing organizations.read permission
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - Admin - Organizations
@@ -73,35 +73,35 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/CreateOrganizationRequest'
+            $ref: "../../../components/auth/schemas.yaml#/CreateOrganizationRequest"
     responses:
-      '201':
+      "201":
         description: Organization created successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Organization'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Organization"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing organizations.write permission
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: An organization with this slug (`slug_taken`) or code (`code_taken`) already exists (possibly archived)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/organizations/default:
   get:
@@ -118,31 +118,31 @@
     security:
       - BearerAuth: [organizations.read]
     responses:
-      '200':
+      "200":
         description: Default organization
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Organization'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Organization"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing organizations.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No default organization configured
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/organizations/{id}:
   get:
@@ -158,35 +158,35 @@
     security:
       - BearerAuth: [organizations.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
-      '200':
+      "200":
         description: Organization details
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Organization'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Organization"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid organization id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   patch:
     tags:
       - Admin - Organizations
@@ -214,46 +214,46 @@
     security:
       - BearerAuth: [organizations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/UpdateOrganizationRequest'
+            $ref: "../../../components/auth/schemas.yaml#/UpdateOrganizationRequest"
     responses:
-      '200':
+      "200":
         description: Organization updated successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Organization'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Organization"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid body or id (`invalid_request`), or deactivating the default organization (`default_organization`)
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither organizations.write nor the owner role in the organization, an owner changing `isActive`, or a member of an inactive organization
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
         description: Slug already in use (`slug_taken`), or the organization is archived (`resource_archived`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -264,10 +264,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/organizations/{id}/archive:
   post:
@@ -295,37 +295,37 @@
     security:
       - BearerAuth: [organizations.archive]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
-      '204':
+      "204":
         description: Organization archived
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: The default organization cannot be archived (`default_organization`), or invalid organization id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing organizations.archive permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found
-      '409':
+      "409":
         description: The organization is still active (`conflict`), or already archived (`already_archived`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -336,10 +336,10 @@
                   enum: [conflict, already_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/organizations/{id}/restore:
   post:
@@ -366,38 +366,38 @@
     security:
       - BearerAuth: [organizations.archive]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
-      '200':
+      "200":
         description: Organization restored
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/Organization'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/Organization"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid organization id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing organizations.archive permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found
-      '409':
-        $ref: '../../../components/responses.yaml#/NotArchivedResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/NotArchivedResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/organizations/{id}/members:
   get:
@@ -413,35 +413,35 @@
     security:
       - BearerAuth: [organizations.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
-      '200':
+      "200":
         description: List of organization members
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/OrganizationMembersResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/OrganizationMembersResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid organization id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - Admin - Organization Members
@@ -469,47 +469,47 @@
     security:
       - BearerAuth: [organizations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/AddOrganizationMemberRequest'
+            $ref: "../../../components/auth/schemas.yaml#/AddOrganizationMemberRequest"
     responses:
-      '201':
+      "201":
         description: Member added successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/OrganizationMember'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/OrganizationMember"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid body (`invalid_request`), a `userId` that names no user (`unknown_user`), or the user is the system user, a service account or inactive, or a guest already in an organization (`user_not_addable`), or a guest given a tier above `member` (`guest_tier`)
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - the caller lacks the platform permission organizations.write (an organization owner or admin included)
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found
-      '409':
+      "409":
         description: User is already a member of this organization (`conflict`), or the organization is archived (`resource_archived`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -520,10 +520,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/organizations/{id}/members/{userId}:
   patch:
@@ -550,7 +550,7 @@
     security:
       - BearerAuth: [organizations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
         in: path
         required: true
@@ -562,40 +562,40 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/UpdateMemberRoleRequest'
+            $ref: "../../../components/auth/schemas.yaml#/UpdateMemberRoleRequest"
     responses:
-      '200':
+      "200":
         description: Member role updated successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/OrganizationMember'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/OrganizationMember"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither organizations.write nor the admin role in the organization, or an org admin targeting an owner or making someone an owner
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
-      '409':
+      "409":
         description: The change would leave the organization without an owner (`conflict`), or the organization is archived (`resource_archived`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -606,10 +606,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Admin - Organization Members
@@ -642,44 +642,44 @@
     security:
       - BearerAuth: [organizations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
         in: path
         required: true
         schema:
           type: string
           format: uuid
-      - $ref: '../../../components/files/parameters.yaml#/RevokeSharesParam'
+      - $ref: "../../../components/files/parameters.yaml#/RevokeSharesParam"
     responses:
-      '204':
+      "204":
         description: Member removed successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid organization or user id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither organizations.write nor the admin role in the organization, or an org admin targeting an owner
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
-      '409':
+      "409":
         description: The user is the organization's last owner (`conflict`), or the organization is archived (`resource_archived`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -690,10 +690,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/organizations/{id}/members/{userId}/roles:
   get:
@@ -721,7 +721,7 @@
     security:
       - BearerAuth: [organizations.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
         in: path
         required: true
@@ -729,34 +729,34 @@
           type: string
           format: uuid
     responses:
-      '200':
+      "200":
         description: Member's org-scoped roles
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/OrganizationMemberRolesResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/OrganizationMemberRolesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid id
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   put:
     tags:
       - Admin - Organization Member Roles
@@ -802,7 +802,7 @@
     security:
       - BearerAuth: [organizations.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/OrganizationIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
         in: path
         required: true
@@ -814,39 +814,39 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/SetMemberRolesRequest'
+            $ref: "../../../components/auth/schemas.yaml#/SetMemberRolesRequest"
     responses:
-      '200':
+      "200":
         description: Member's org-scoped roles updated
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/OrganizationMemberRolesResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/OrganizationMemberRolesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Invalid body (`invalid_request`), a role id that names no role, or an archived or retired one (`unknown_role`), or a new role carries a permission that is not org-assignable (`not_org_assignable`)
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - neither organizations.write nor the admin role in the organization, a member of an inactive organization, an org admin changing an owner's roles, a system role was requested, or a new role grants a permission the caller does not hold in this organization
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/ArchivedResponse'
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/ArchivedResponse"
         description: The organization is archived (`resource_archived`)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 # ============================================
 # WEBHOOK EVENTS
@@ -861,17 +861,17 @@ auth.organization.created:
     operationId: webhookOrganizationCreated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -879,9 +879,9 @@ auth.organization.created:
                   entityType:
                     const: Organization
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/Organization'
+                    $ref: "../../../components/auth/schemas.yaml#/Organization"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.updated:
@@ -893,17 +893,17 @@ auth.organization.updated:
     operationId: webhookOrganizationUpdated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -911,9 +911,9 @@ auth.organization.updated:
                   entityType:
                     const: Organization
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/Organization'
+                    $ref: "../../../components/auth/schemas.yaml#/Organization"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.archived:
@@ -925,17 +925,17 @@ auth.organization.archived:
     operationId: webhookOrganizationArchived
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -943,9 +943,9 @@ auth.organization.archived:
                   entityType:
                     const: Organization
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/Organization'
+                    $ref: "../../../components/auth/schemas.yaml#/Organization"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.restored:
@@ -957,17 +957,17 @@ auth.organization.restored:
     operationId: webhookOrganizationRestored
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -975,9 +975,9 @@ auth.organization.restored:
                   entityType:
                     const: Organization
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/Organization'
+                    $ref: "../../../components/auth/schemas.yaml#/Organization"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.member-added:
@@ -989,17 +989,17 @@ auth.organization.member-added:
     operationId: webhookOrganizationMemberAdded
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1022,7 +1022,7 @@ auth.organization.member-added:
                         type: string
                         enum: [owner, admin, member]
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.member-updated:
@@ -1034,17 +1034,17 @@ auth.organization.member-updated:
     operationId: webhookOrganizationMemberUpdated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1053,7 +1053,14 @@ auth.organization.member-updated:
                     const: OrganizationMember
                   data:
                     type: object
-                    required: [organizationId, userId, email, memberRole, previousMemberRole]
+                    required:
+                      [
+                        organizationId,
+                        userId,
+                        email,
+                        memberRole,
+                        previousMemberRole,
+                      ]
                     properties:
                       organizationId:
                         type: string
@@ -1070,7 +1077,7 @@ auth.organization.member-updated:
                         type: string
                         enum: [owner, admin, member]
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.member-removed:
@@ -1082,17 +1089,17 @@ auth.organization.member-removed:
     operationId: webhookOrganizationMemberRemoved
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1116,7 +1123,7 @@ auth.organization.member-removed:
                         enum: [owner, admin, member]
                         description: The role the member held
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.member-roles-changed:
@@ -1128,17 +1135,17 @@ auth.organization.member-roles-changed:
     operationId: webhookOrganizationMemberRolesChanged
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1164,7 +1171,7 @@ auth.organization.member-roles-changed:
                           format: uuid
                         description: The member's org-scoped role ids after the change
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.organization.support-access:
@@ -1176,17 +1183,17 @@ auth.organization.support-access:
     operationId: webhookOrganizationSupportAccess
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1207,5 +1214,5 @@ auth.organization.support-access:
                         type: string
                         description: The OAuth client the code was issued to
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

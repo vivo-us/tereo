@@ -31,25 +31,25 @@
           minLength: 1
           maxLength: 128
     responses:
-      '200':
+      "200":
         description: Organization selection details for display
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/OrgSelectResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/OrgSelectResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /oauth/org-select/submit:
   post:
@@ -81,9 +81,9 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/OrgSelectSubmitRequest'
+            $ref: "../../components/auth/schemas.yaml#/OrgSelectSubmitRequest"
     responses:
-      '200':
+      "200":
         description: Organization selection accepted; consent redirect URL returned
         headers:
           Set-Cookie:
@@ -91,11 +91,11 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -107,11 +107,11 @@
                   type: string
                   format: uri
                   description: URL to redirect the user to the consent screen
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

@@ -8,7 +8,7 @@ Security problems go through [SECURITY.md](SECURITY.md), not an issue.
 
 ## Getting set up
 
-[README.md](README.md) covers running core and the admin UI locally (*Develop locally*) and running
+[README.md](README.md) covers running core and the admin UI locally (_Develop locally_) and running
 the test suite. The per-area notes in [packages/tereo/docs](packages/tereo/docs) explain how each
 part of core works, and [CLAUDE.md](CLAUDE.md) lists the conventions the code follows.
 

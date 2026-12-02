@@ -33,7 +33,7 @@ WebhookEndpoint:
       examples:
         - "550e8400-e29b-41d4-a716-446655440000"
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: |
         Tenant identifier — an `Organization.id` (UUIDv7).
@@ -50,7 +50,7 @@ WebhookEndpoint:
         rotating its secret here is `409 managed_by_provisioning`; a
         status-only update (to re-enable it) is allowed.
     ownerServiceId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: The service that owns the endpoint; `null` for endpoints made through the API.
     ownerService:
@@ -72,9 +72,9 @@ WebhookEndpoint:
               description: |
                 `integration` for an endpoint an integration manages itself
                 through this API.
-        - type: 'null'
+        - type: "null"
     provisioningKey:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Identifies the endpoint in its document: `<service slug>:<key>`, plus
         `:<organization id>` when the document lists organizations. `null`
@@ -89,7 +89,7 @@ WebhookEndpoint:
       examples:
         - "https://example.com/webhooks"
     description:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Optional description of the webhook endpoint
       maxLength: 500
       examples:
@@ -104,7 +104,7 @@ WebhookEndpoint:
       examples:
         - "3f9a1c7e..."
     status:
-      $ref: '#/WebhookEndpointStatus'
+      $ref: "#/WebhookEndpointStatus"
     eventTypes:
       type: array
       items:
@@ -138,9 +138,9 @@ WebhookEndpoint:
         - "019dd4c2-e0b3-778e-b8db-a52e61927416"
     creator:
       description: The user `createdBy` names.
-      $ref: '../schemas.yaml#/UserRef'
+      $ref: "../schemas.yaml#/UserRef"
     customHeaders:
-      type: [object, 'null']
+      type: [object, "null"]
       additionalProperties:
         type: string
       description: |
@@ -151,7 +151,7 @@ WebhookEndpoint:
       examples:
         - { "X-Custom-Auth": "********", "X-Tenant-Id": "********" }
     archivedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: Archive (retirement) timestamp; null for active endpoints. Archived endpoints never receive deliveries.
       examples:
@@ -169,7 +169,7 @@ WebhookEndpoint:
       examples:
         - "2025-01-15T10:30:00.000Z"
     previousSecretExpiresAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: |
         When the signing secret replaced by the last rotation stops signing
@@ -282,7 +282,7 @@ UpdateWebhookEndpointRequest:
       examples:
         - "https://example.com/webhooks/v2"
     description:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 500
       description: Optional description (set to null to clear)
       examples:
@@ -310,7 +310,7 @@ UpdateWebhookEndpointRequest:
         re-enables a `DISABLED` (or `PAUSED`) endpoint and resets its
         `consecutiveFailures` to 0.
     customHeaders:
-      type: [object, 'null']
+      type: [object, "null"]
       maxProperties: 10
       patternProperties:
         "^[a-zA-Z0-9-]{1,100}$":
@@ -347,7 +347,7 @@ ListWebhookEndpointsResponse:
     data:
       type: array
       items:
-        $ref: '#/WebhookEndpoint'
+        $ref: "#/WebhookEndpoint"
     hasMore:
       type: boolean
       description: Whether there are more records beyond the current page
@@ -359,7 +359,7 @@ ListWebhookEndpointsResponse:
       examples:
         - 25
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Opaque, HMAC-signed cursor for fetching the next page. `null` when
         `hasMore` is `false`. Pass back as the `cursor` query parameter on the
@@ -398,7 +398,7 @@ WebhookDelivery:
       examples:
         - "order.created"
     payload:
-      type: [object, 'null']
+      type: [object, "null"]
       description: |
         The event envelope delivered to the endpoint (see `WebhookEvent`),
         stored so retries resend it unchanged. `null` when the caller could
@@ -412,7 +412,7 @@ WebhookDelivery:
         event, read access to its bucket — the check the endpoint itself is
         sent the event under.
     status:
-      $ref: '#/WebhookDeliveryStatus'
+      $ref: "#/WebhookDeliveryStatus"
     attempts:
       type: integer
       description: Number of delivery attempts made
@@ -420,24 +420,24 @@ WebhookDelivery:
       examples:
         - 1
     lastAttemptAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: Timestamp of the last delivery attempt
       examples:
         - "2025-01-15T10:30:05.000Z"
     httpStatus:
-      type: [integer, 'null']
+      type: [integer, "null"]
       description: HTTP status code from the last delivery attempt
       examples:
         - 200
     responseBody:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Response body from the last delivery attempt (truncated to 4096 chars); `null` when `payloadRedacted`, since a receiver may echo the payload
       maxLength: 4096
       examples:
         - '{"received": true}'
     errorMessage:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Why the last delivery attempt failed: `HTTP <status>` for a non-2xx
         response; without one, a category — `Target resolves to a private or
@@ -447,7 +447,7 @@ WebhookDelivery:
       examples:
         - "Connection failed"
     completedAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: Timestamp when the delivery was completed (success or final failure)
       examples:
@@ -486,7 +486,7 @@ ListWebhookDeliveriesResponse:
     data:
       type: array
       items:
-        $ref: '#/WebhookDelivery'
+        $ref: "#/WebhookDelivery"
     hasMore:
       type: boolean
       description: Whether there are more records beyond the current page
@@ -498,7 +498,7 @@ ListWebhookDeliveriesResponse:
       examples:
         - 25
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Opaque, HMAC-signed cursor for fetching the next page. `null` when
         `hasMore` is `false`. Pass back as the `cursor` query parameter on the
@@ -530,7 +530,7 @@ EventType:
       examples:
         - "order.created"
     description:
-      type: [string, 'null']
+      type: [string, "null"]
       description: Human-readable description of the event type
       examples:
         - "Fired when a new order is created"
@@ -553,13 +553,13 @@ EventType:
       examples:
         - "tereo"
     missingSince:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the event type was first absent from its service's declaration; null while declared
       examples:
         - "2025-01-15T10:30:00.000Z"
     retiredAt:
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
       description: When the event type was retired; null while active
       examples:
@@ -587,7 +587,7 @@ ListEventTypesResponse:
     data:
       type: array
       items:
-        $ref: '#/EventType'
+        $ref: "#/EventType"
     hasMore:
       type: boolean
       description: Whether there are more records beyond the current page
@@ -599,7 +599,7 @@ ListEventTypesResponse:
       examples:
         - 50
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Opaque, HMAC-signed cursor for fetching the next page. `null` when
         `hasMore` is `false`. Pass back as the `cursor` query parameter on the
@@ -720,7 +720,7 @@ BatchEmitEventRequest:
     events:
       type: array
       items:
-        $ref: '#/EmitEventRequest'
+        $ref: "#/EmitEventRequest"
       minItems: 1
       maxItems: 100
       description: Array of events to emit (1-100)
@@ -930,7 +930,7 @@ WebhookEndpointEventData:
         - string
         - "null"
     status:
-      $ref: '#/WebhookEndpointStatus'
+      $ref: "#/WebhookEndpointStatus"
     eventTypes:
       type: array
       items:

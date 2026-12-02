@@ -76,12 +76,12 @@ Both write endpoints check each entry's `organizationId` with `assertAuditWriteS
 (`src/middleware/organizationId.ts`), after validation and before the existence check, so a
 refused caller can't probe which organizations exist:
 
-| Caller                                  | May write `organizationId`              |
-| --------------------------------------- | --------------------------------------- |
-| `audit-logs.admin`                      | any organization, or none (system-wide) |
-| token with `org_id`                     | that organization only                  |
-| app service, token without `org_id`     | any organization, or none               |
-| anyone else, token without `org_id`     | nothing                                 |
+| Caller                              | May write `organizationId`              |
+| ----------------------------------- | --------------------------------------- |
+| `audit-logs.admin`                  | any organization, or none (system-wide) |
+| token with `org_id`                 | that organization only                  |
+| app service, token without `org_id` | any organization, or none               |
+| anyone else, token without `org_id` | nothing                                 |
 
 Anything else is `403 forbidden`. For an organization-bound writer, a missing or `null`
 `organizationId` is refused too: a system-wide entry lies outside its organization, as it does
@@ -129,7 +129,7 @@ on top-level metadata keys. Entity history takes `source`, `userId`, `writerUser
 (`src/utils/parseQueryString.ts`). A `metadata[...]` param of another form, or repeated, is a
 `400` rather than ignored; a metadata key is at most 100 characters, its value at most 500, and a
 request takes at most 20 metadata filters. Every list's filter values share the bounds in the
-OpenAPI spec's *Filtering* section (500 characters, 100 `in` values, 20 per field). A written
+OpenAPI spec's _Filtering_ section (500 characters, 100 `in` values, 20 per field). A written
 entry's `changes` and `metadata` are each at most 64 KiB as JSON.
 
 Postgres can store neither a NUL character in text nor a `\u0000` escape in `jsonb`, so the

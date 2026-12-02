@@ -5,10 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const source = path.resolve(
-  uiRoot,
-  "../tereo/openapi/bundled-openapi.yaml"
-);
+const source = path.resolve(uiRoot, "../tereo/openapi/bundled-openapi.yaml");
 const target = path.join(uiRoot, "public/openapi/tereo.yaml");
 
 if (existsSync(source)) {

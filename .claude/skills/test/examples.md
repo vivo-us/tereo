@@ -137,7 +137,9 @@ it("records auth's audit entries in the same transaction", async () => {
   const response = await axios.post(
     `${CORE_URL}/v1/admin/roles`,
     { name: `test_role_${randomUUID().slice(0, 8)}`, displayName: "Test" },
-    { headers: { Authorization: `Bearer ${await adminToken(["roles.write"])}` } }
+    {
+      headers: { Authorization: `Bearer ${await adminToken(["roles.write"])}` },
+    }
   );
   expect(response.status).toBe(201);
 
@@ -174,7 +176,10 @@ it("fans an auth event out to subscribed webhook endpoints", async () => {
   await waitFor(
     async () =>
       (await prisma.webhookDelivery.count({
-        where: { webhookEndpointId: endpoint.id, eventType: "auth.role.updated" },
+        where: {
+          webhookEndpointId: endpoint.id,
+          eventType: "auth.role.updated",
+        },
       })) > 0,
     10_000
   );
@@ -251,7 +256,9 @@ export async function createTestEventType(
 export async function cleanupTestEntities() {
   if (testWebhookEndpointIds.length > 0) {
     await prisma.webhookDelivery
-      .deleteMany({ where: { webhookEndpointId: { in: testWebhookEndpointIds } } })
+      .deleteMany({
+        where: { webhookEndpointId: { in: testWebhookEndpointIds } },
+      })
       .catch(() => {});
     await prisma.webhookEndpoint
       .deleteMany({ where: { id: { in: testWebhookEndpointIds } } })

@@ -35,7 +35,7 @@ AuditLogEntry:
       maxLength: 100
       description: The service that generated this entry (e.g., "inventory-service"); self-reported by the writer
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: Tenant identifier
     userId:
@@ -43,11 +43,11 @@ AuditLogEntry:
       format: uuid
       description: The user who performed the action; self-reported by the writer
     userEmail:
-      type: [string, 'null']
+      type: [string, "null"]
       format: email
       description: Email of the user who performed the action
     action:
-      $ref: '#/Action'
+      $ref: "#/Action"
     entityType:
       type: string
       maxLength: 100
@@ -56,11 +56,11 @@ AuditLogEntry:
       type: string
       description: The unique identifier of the affected entity
     entityName:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 500
       description: Human-readable name of the affected entity
     changes:
-      type: [object, 'null']
+      type: [object, "null"]
       description: Field-level changes (for UPDATE actions)
       additionalProperties:
         type: object
@@ -70,15 +70,15 @@ AuditLogEntry:
           new:
             description: New value
     metadata:
-      type: [object, 'null']
+      type: [object, "null"]
       description: Additional context about the operation
       additionalProperties: true
     ipAddress:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 45
       description: IP address of the user who performed the action (IPv4 or IPv6)
     correlationId:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 255
       description: Correlation ID for tracing related operations
     writerUserId:
@@ -110,27 +110,27 @@ AuditLogEntry:
     - createdAt
 
 AuditLogActor:
-  $ref: '../schemas.yaml#/UserRef'
+  $ref: "../schemas.yaml#/UserRef"
 
 AuditLogOrganization:
-  $ref: '../schemas.yaml#/OrgRef'
+  $ref: "../schemas.yaml#/OrgRef"
 
 AuditLogEntryWithNames:
   description: An audit log entry as the read endpoints return it, with its users and organization named
   allOf:
-    - $ref: '#/AuditLogEntry'
+    - $ref: "#/AuditLogEntry"
     - type: object
       properties:
         user:
-          $ref: '#/AuditLogActor'
+          $ref: "#/AuditLogActor"
           description: The user `userId` names
         writer:
-          $ref: '#/AuditLogActor'
+          $ref: "#/AuditLogActor"
           description: The user `writerUserId` names
         organization:
           oneOf:
-            - $ref: '#/AuditLogOrganization'
-            - type: 'null'
+            - $ref: "#/AuditLogOrganization"
+            - type: "null"
           description: The organization `organizationId` names; `null` for a system-wide entry
       required:
         - user
@@ -150,7 +150,7 @@ AuditLogEntryFields:
       maxLength: 100
       description: The service generating this entry
     organizationId:
-      type: [string, 'null']
+      type: [string, "null"]
       format: uuid
       description: |
         Tenant identifier; must name an existing organization (`400 unknown_organization`).
@@ -162,11 +162,11 @@ AuditLogEntryFields:
       format: uuid
       description: The user performing the action; must name an existing user (`400 unknown_user`)
     userEmail:
-      type: [string, 'null']
+      type: [string, "null"]
       format: email
       description: Email of the user; stored lower-cased
     action:
-      $ref: '#/WritableAction'
+      $ref: "#/WritableAction"
     entityType:
       type: string
       minLength: 1
@@ -196,7 +196,7 @@ AuditLogEntryFields:
       description: Additional context, at most 64 KiB as JSON
       additionalProperties: true
     ipAddress:
-      type: [string, 'null']
+      type: [string, "null"]
       maxLength: 45
       description: |
         IP address of the user: an IPv4 or IPv6 address, including an
@@ -214,7 +214,7 @@ AuditLogEntryFields:
 
 CreateAuditLogEntryRequest:
   allOf:
-    - $ref: '#/AuditLogEntryFields'
+    - $ref: "#/AuditLogEntryFields"
     - type: object
       properties:
         idempotencyKey:
@@ -230,7 +230,7 @@ CreateBatchRequest:
       type: array
       items:
         allOf:
-          - $ref: '#/AuditLogEntryFields'
+          - $ref: "#/AuditLogEntryFields"
         unevaluatedProperties: false
       minItems: 1
       maxItems: 1000
@@ -262,7 +262,7 @@ ListAuditLogEntriesResponse:
     data:
       type: array
       items:
-        $ref: '#/AuditLogEntryWithNames'
+        $ref: "#/AuditLogEntryWithNames"
     hasMore:
       type: boolean
       description: Whether there are more entries beyond the current page
@@ -270,7 +270,7 @@ ListAuditLogEntriesResponse:
       type: integer
       description: The page size requested (echoed back from the request)
     nextCursor:
-      type: [string, 'null']
+      type: [string, "null"]
       description: |
         Opaque, HMAC-signed cursor for fetching the next page. `null` when
         `hasMore` is `false`. Pass back as the `cursor` query parameter on

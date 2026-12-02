@@ -23,39 +23,39 @@
     security:
       - BearerAuth: [roles.read]
     parameters:
-      - $ref: '../../../components/parameters.yaml#/LimitParam'
-      - $ref: '../../../components/parameters.yaml#/CursorParam'
-      - $ref: '../../../components/parameters.yaml#/SortParam'
-      - $ref: '../../../components/parameters.yaml#/SortDirParam'
-      - $ref: '../../../components/parameters.yaml#/FilterValueParam'
-      - $ref: '../../../components/parameters.yaml#/FilterOperatorParam'
-      - $ref: '../../../components/parameters.yaml#/IncludeArchivedParam'
-      - $ref: '../../../components/auth/parameters.yaml#/IncludeRetiredParam'
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/SortParam"
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
+      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
+      - $ref: "../../../components/auth/parameters.yaml#/IncludeRetiredParam"
     responses:
-      '200':
+      "200":
         description: Paginated list of roles
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/PaginatedRolesResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/PaginatedRolesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.read permission
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - Admin - Roles
@@ -81,35 +81,35 @@
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/CreateRoleRequest'
+            $ref: "../../../components/auth/schemas.yaml#/CreateRoleRequest"
     responses:
-      '201':
+      "201":
         description: Role created successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.write permission
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: A custom role with this name already exists, archived ones included (`name_taken`)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/roles/{id}:
   get:
     tags:
@@ -122,34 +122,34 @@
     security:
       - BearerAuth: [roles.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
-      '200':
+      "200":
         description: Role details
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   patch:
     tags:
       - Admin - Roles
@@ -192,45 +192,45 @@
     security:
       - BearerAuth: [roles.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/UpdateRoleRequest'
+            $ref: "../../../components/auth/schemas.yaml#/UpdateRoleRequest"
     responses:
-      '200':
+      "200":
         description: Role updated successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.write permission, a field other than `requires2fa` was sent for a system role, or `requires2fa` was changed by a caller not holding every permission the role grants
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
         description: A custom role with the new name already exists (`name_taken`), or the deactivation would leave no active administrator (`conflict`), or the role is archived (`resource_archived`), or the role is declared in the provisioning documents (`managed_by_provisioning`; change it there)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -241,10 +241,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
   delete:
     tags:
       - Admin - Roles
@@ -271,33 +271,33 @@
     security:
       - BearerAuth: [roles.delete]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
-      '204':
+      "204":
         description: Role permanently deleted
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.delete permission, or the role is a system role
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/responses.yaml#/ConflictResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The deletion would leave no active administrator (`conflict`), or the role is declared in the provisioning documents (`managed_by_provisioning`; change it there)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/roles/{id}/duplicate:
   post:
     tags:
@@ -319,45 +319,45 @@
     security:
       - BearerAuth: [roles.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/DuplicateRoleRequest'
+            $ref: "../../../components/auth/schemas.yaml#/DuplicateRoleRequest"
     responses:
-      '201':
+      "201":
         description: Role created
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.write permission, or the source grants a permission the caller does not hold
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
         description: The source role is archived (`resource_archived`), or a custom role with this name exists (`name_taken`)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -368,10 +368,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/roles/{id}/archive:
   post:
@@ -396,36 +396,36 @@
     security:
       - BearerAuth: [roles.archive]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
-      '204':
+      "204":
         description: Role archived
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.archive permission, or the role is a system role
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role not found
-      '409':
+      "409":
         description: The role is still active (`conflict`; deactivate it first), or already archived (`already_archived`), or the role is declared in the provisioning documents (`managed_by_provisioning`; change it there)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -436,10 +436,10 @@
                   enum: [conflict, already_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/roles/{id}/restore:
   post:
     tags:
@@ -457,38 +457,38 @@
     security:
       - BearerAuth: [roles.archive]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
-      '200':
+      "200":
         description: Role restored
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.archive permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role not found
-      '409':
-        $ref: '../../../components/responses.yaml#/NotArchivedResponse'
+      "409":
+        $ref: "../../../components/responses.yaml#/NotArchivedResponse"
         description: The role is not archived (`not_archived`), or it is declared in the provisioning documents (`managed_by_provisioning`; change it there)
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/roles/{id}/permissions:
   put:
     tags:
@@ -525,46 +525,46 @@
     security:
       - BearerAuth: [roles.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/SetPermissionsRequest'
+            $ref: "../../../components/auth/schemas.yaml#/SetPermissionsRequest"
     responses:
-      '200':
+      "200":
         description: Role permissions updated
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Validation error, or a permission id that does not exist (or is retired and not already on the role)
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.write permission, the role is a system role, or an added permission is one the caller does not hold
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
         description: The change would leave no active administrator (`conflict`), the role is archived (`resource_archived`; restore it first), or it is assigned within an organization and a permission added is not org-assignable (`role_assigned_in_org`), or the role is declared in the provisioning documents (`managed_by_provisioning`; change it there)
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -575,10 +575,10 @@
                   enum: [conflict, resource_archived, role_assigned_in_org]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/roles/{id}/users:
   get:
     tags:
@@ -595,34 +595,34 @@
     security:
       - BearerAuth: [roles.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
-      '200':
+      "200":
         description: Users with this role
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/RoleUsersResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../../components/auth/schemas.yaml#/RoleUsersResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.read permission
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 /admin/roles/{id}/users/{userId}:
   delete:
     tags:
@@ -660,7 +660,7 @@
     security:
       - BearerAuth: [roles.delete]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/RoleIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - name: userId
         in: path
         required: true
@@ -675,34 +675,34 @@
           type: string
           format: uuid
     responses:
-      '204':
+      "204":
         description: Role removed from user successfully
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing roles.delete permission, the user is a service's service account, or (with `organizationId`) the caller has no authority over the organization or does not hold there every permission the role grants
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role or user not found, or the user holds no assignment of the role in that scope
-      '409':
+      "409":
         description: The removal would leave no active administrator (`conflict`), or the role or (with `organizationId`) the organization is archived (`resource_archived`); restore it first
         headers:
           X-RateLimit-Limit:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -713,10 +713,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 # ============================================
 # WEBHOOK EVENTS
@@ -734,17 +734,17 @@ auth.role.created:
     operationId: webhookRoleCreated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -753,7 +753,7 @@ auth.role.created:
                     const: Role
                   data:
                     allOf:
-                      - $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
+                      - $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
                       - type: object
                         properties:
                           duplicatedFrom:
@@ -761,7 +761,7 @@ auth.role.created:
                             format: uuid
                             description: Id of the role this one was duplicated from. Absent for a plain create.
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.role.updated:
@@ -776,17 +776,17 @@ auth.role.updated:
     operationId: webhookRoleUpdated
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -794,9 +794,9 @@ auth.role.updated:
                   entityType:
                     const: Role
                   data:
-                    $ref: '../../../components/auth/schemas.yaml#/RoleWithPermissions'
+                    $ref: "../../../components/auth/schemas.yaml#/RoleWithPermissions"
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.role.archived:
@@ -808,17 +808,17 @@ auth.role.archived:
     operationId: webhookRoleArchived
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -835,7 +835,7 @@ auth.role.archived:
                       name:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.role.restored:
@@ -847,17 +847,17 @@ auth.role.restored:
     operationId: webhookRoleRestored
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -874,7 +874,7 @@ auth.role.restored:
                       name:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.role.deleted:
@@ -886,17 +886,17 @@ auth.role.deleted:
     operationId: webhookRoleDeleted
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -913,7 +913,7 @@ auth.role.deleted:
                       name:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.role.permissions-changed:
@@ -925,17 +925,17 @@ auth.role.permissions-changed:
     operationId: webhookRolePermissionsChanged
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -958,7 +958,7 @@ auth.role.permissions-changed:
                           format: uuid
                         description: The permission ids sent in the request
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.role.user-removed:
@@ -970,17 +970,17 @@ auth.role.user-removed:
     operationId: webhookRoleUserRemoved
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -998,13 +998,13 @@ auth.role.user-removed:
                         type: string
                         format: uuid
                       organizationId:
-                        type: [string, 'null']
+                        type: [string, "null"]
                         format: uuid
                         description: The organization the removed assignment was scoped to; null for a global one.
                       roleName:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.role.guest-assignable-changed:
@@ -1016,17 +1016,17 @@ auth.role.guest-assignable-changed:
     operationId: webhookRoleGuestAssignableChanged
     security: []
     parameters:
-      - $ref: '../../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1045,5 +1045,5 @@ auth.role.guest-assignable-changed:
                       guestAssignable:
                         type: boolean
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

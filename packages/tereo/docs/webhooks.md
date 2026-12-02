@@ -7,11 +7,11 @@ via BullMQ, exponential backoff retry (10 attempts), and a daily-partitioned del
 
 ## Permissions
 
-| Permission | Covers |
-|------------|--------|
-| `webhooks.read/write/archive/delete/admin` | Endpoint CRUD, archive/restore, hard delete, delivery viewing and retry, test sends, secret rotation |
-| `webhooks.event-types.read` | Reading event types. They are declared by their services ([registry.md](registry.md)); there is no write API |
-| `webhooks.emit` | Event emission. Core's `webhook_publisher` role grants it; a service may emit only the event types it declares, and none that are retired. Any other caller also needs `webhooks.admin`, and core's own event types (`auth.*`, `file-service.*`, `core.service.*`, `webhook.endpoint.*`, …) are never emitted over HTTP — core emits them in-process |
+| Permission                                 | Covers                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `webhooks.read/write/archive/delete/admin` | Endpoint CRUD, archive/restore, hard delete, delivery viewing and retry, test sends, secret rotation                                                                                                                                                                                                                                                 |
+| `webhooks.event-types.read`                | Reading event types. They are declared by their services ([registry.md](registry.md)); there is no write API                                                                                                                                                                                                                                         |
+| `webhooks.emit`                            | Event emission. Core's `webhook_publisher` role grants it; a service may emit only the event types it declares, and none that are retired. Any other caller also needs `webhooks.admin`, and core's own event types (`auth.*`, `file-service.*`, `core.service.*`, `webhook.endpoint.*`, …) are never emitted over HTTP — core emits them in-process |
 
 `archivedAt` is an additive lifecycle marker, **independent of `status`** (ACTIVE/PAUSED/DISABLED
 all stay operational). Archive (`POST /v1/webhooks/webhooks/:id/archive`, `webhooks.archive`) retires an
@@ -24,23 +24,23 @@ revoke-previous-secret, test and delivery retries 409) until restored.
 
 Paths are under `/v1/webhooks`.
 
-| Resource | Path | Methods | Permission |
-|----------|------|---------|------------|
-| Event types | `/v1/webhooks/event-types` | GET | `webhooks.event-types.read` |
-| Event type | `/v1/webhooks/event-types/:eventType` | GET | `webhooks.event-types.read` |
-| Endpoints | `/v1/webhooks/webhooks` | GET, POST | `webhooks.read` / `webhooks.write` |
-| Endpoint | `/v1/webhooks/webhooks/:id` | GET, PATCH, DELETE (hard) | `webhooks.read` / `webhooks.write` / `webhooks.delete` |
-| Archive / restore | `/v1/webhooks/webhooks/:id/archive` · `/restore` | POST | `webhooks.archive` |
-| Rotate secret | `/v1/webhooks/webhooks/:id/rotate-secret` | POST | `webhooks.admin` |
-| End rotation overlap | `/v1/webhooks/webhooks/:id/revoke-previous-secret` | POST | `webhooks.admin` |
-| Test send | `/v1/webhooks/webhooks/:id/test` | POST | `webhooks.write` |
-| Stats | `/v1/webhooks/webhooks/:id/stats` | GET | `webhooks.read` |
-| Deliveries | `/v1/webhooks/webhooks/:id/deliveries` | GET | `webhooks.read` |
-| Bulk retry | `/v1/webhooks/webhooks/:id/deliveries/retry` | POST | `webhooks.write` |
-| Delivery | `/v1/webhooks/webhooks/:id/deliveries/:deliveryId` | GET | `webhooks.read` |
-| Retry one | `/v1/webhooks/webhooks/:id/deliveries/:deliveryId/retry` | POST | `webhooks.write` |
-| Emit | `/v1/webhooks/events` | POST | `webhooks.emit` |
-| Emit batch | `/v1/webhooks/events/batch` | POST (max 100 events) | `webhooks.emit` |
+| Resource             | Path                                                     | Methods                   | Permission                                             |
+| -------------------- | -------------------------------------------------------- | ------------------------- | ------------------------------------------------------ |
+| Event types          | `/v1/webhooks/event-types`                               | GET                       | `webhooks.event-types.read`                            |
+| Event type           | `/v1/webhooks/event-types/:eventType`                    | GET                       | `webhooks.event-types.read`                            |
+| Endpoints            | `/v1/webhooks/webhooks`                                  | GET, POST                 | `webhooks.read` / `webhooks.write`                     |
+| Endpoint             | `/v1/webhooks/webhooks/:id`                              | GET, PATCH, DELETE (hard) | `webhooks.read` / `webhooks.write` / `webhooks.delete` |
+| Archive / restore    | `/v1/webhooks/webhooks/:id/archive` · `/restore`         | POST                      | `webhooks.archive`                                     |
+| Rotate secret        | `/v1/webhooks/webhooks/:id/rotate-secret`                | POST                      | `webhooks.admin`                                       |
+| End rotation overlap | `/v1/webhooks/webhooks/:id/revoke-previous-secret`       | POST                      | `webhooks.admin`                                       |
+| Test send            | `/v1/webhooks/webhooks/:id/test`                         | POST                      | `webhooks.write`                                       |
+| Stats                | `/v1/webhooks/webhooks/:id/stats`                        | GET                       | `webhooks.read`                                        |
+| Deliveries           | `/v1/webhooks/webhooks/:id/deliveries`                   | GET                       | `webhooks.read`                                        |
+| Bulk retry           | `/v1/webhooks/webhooks/:id/deliveries/retry`             | POST                      | `webhooks.write`                                       |
+| Delivery             | `/v1/webhooks/webhooks/:id/deliveries/:deliveryId`       | GET                       | `webhooks.read`                                        |
+| Retry one            | `/v1/webhooks/webhooks/:id/deliveries/:deliveryId/retry` | POST                      | `webhooks.write`                                       |
+| Emit                 | `/v1/webhooks/events`                                    | POST                      | `webhooks.emit`                                        |
+| Emit batch           | `/v1/webhooks/events/batch`                              | POST (max 100 events)     | `webhooks.emit`                                        |
 
 - **Test send** — only for an `ACTIVE` endpoint. Creates a `webhook.test` delivery to that endpoint
   alone and returns `202 { deliveryId }`. This is the only way `webhook.test` is sent: it is
@@ -173,11 +173,11 @@ events to the service. They are ordinary endpoints with an owner:
 `filter[field]=value` with `filter[field_op]=operator` (default `equals`); `contains` is
 case-insensitive.
 
-| List | Filters |
-|------|---------|
-| `GET /v1/webhooks/webhooks` | `status` (`equals`, `in`), `url` (`contains`), `description` (`contains`), `eventType` (`equals`, `contains` — endpoints subscribed to a matching event type), `archived` (`true` / `false`; takes precedence over the older `includeArchived`) |
-| `GET /v1/webhooks/webhooks/:id/deliveries` | `status` (`equals`, `in`), `eventType` (`equals`), `createdAt_gte` / `createdAt_lte` (ISO 8601; the bulk retry's `createdAfter` / `createdBefore` window) |
-| `GET /v1/webhooks/event-types` | `source` (`equals`), `eventType` (`contains`), `retired` (`true` / `false`; omitted lists both) |
+| List                                       | Filters                                                                                                                                                                                                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/webhooks/webhooks`                | `status` (`equals`, `in`), `url` (`contains`), `description` (`contains`), `eventType` (`equals`, `contains` — endpoints subscribed to a matching event type), `archived` (`true` / `false`; takes precedence over the older `includeArchived`) |
+| `GET /v1/webhooks/webhooks/:id/deliveries` | `status` (`equals`, `in`), `eventType` (`equals`), `createdAt_gte` / `createdAt_lte` (ISO 8601; the bulk retry's `createdAfter` / `createdBefore` window)                                                                                       |
+| `GET /v1/webhooks/event-types`             | `source` (`equals`), `eventType` (`contains`), `retired` (`true` / `false`; omitted lists both)                                                                                                                                                 |
 
 An endpoint subscribes to at most 100 event types (create and PATCH).
 
@@ -355,12 +355,12 @@ Payload envelope (stored with the delivery, so retries resend it unchanged; `web
 Delivery headers (`src/jobs/webhookDelivery.ts`), set after the endpoint's custom headers so those
 cannot override them:
 
-| Header | Value |
-|--------|-------|
-| `Content-Type` | `application/json` |
-| `X-Webhook-Id` | The **delivery** id (`WebhookDelivery.id`), stable across retries — not the body's `id` |
-| `X-Webhook-Event` | The event type |
-| `X-Webhook-Timestamp` | Unix time in **seconds** at signing; each attempt is re-signed with a fresh one |
+| Header                | Value                                                                                                                                                                                                                                                                                           |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Content-Type`        | `application/json`                                                                                                                                                                                                                                                                              |
+| `X-Webhook-Id`        | The **delivery** id (`WebhookDelivery.id`), stable across retries — not the body's `id`                                                                                                                                                                                                         |
+| `X-Webhook-Event`     | The event type                                                                                                                                                                                                                                                                                  |
+| `X-Webhook-Timestamp` | Unix time in **seconds** at signing; each attempt is re-signed with a fresh one                                                                                                                                                                                                                 |
 | `X-Webhook-Signature` | `sha256=` + lowercase hex `HMAC-SHA256(signingSecret, "${timestamp}.${rawBody}")`. During a rotation overlap, two comma-separated values — current secret first: `sha256=<new>,sha256=<old>`. Receivers should accept the request if any value matches (the SDK's `createWebhookVerifier` does) |
 
 **Receivers should deduplicate on `X-Webhook-Id`.** Delivery is at least once: a delivery is sent
@@ -402,12 +402,13 @@ Run by the worker (`ROLE=worker` or `all`):
   is resolved, every address checked, and the connection pinned to those addresses, so DNS
   rebinding cannot redirect it; redirects are never followed.
   An attempt that gets no response records a category, not the cause — `Target resolves to a
-  private or reserved address`, `Target host could not be resolved`, `Request timed out` or
+private or reserved address`, `Target host could not be resolved`, `Request timed out` or
   `Connection failed` — since the endpoint's managers read it; the detail (addresses, resolver
   errors) is logged as `Webhook delivery attempt failed`. A response records `HTTP <status>`.
   Each delivery has at most one live job: the job id is the delivery id, and enqueueing while a
   job waits, backs off or runs is a no-op (`enqueueWebhookDelivery`, `jobs/webhookQueues.ts`). A
   finished job kept for inspection is replaced, so a retried delivery runs again.
+
 - **stale-delivery-sweep** (every minute, `jobs/staleDeliverySweep.ts`) — a delivery is queued
   after its transaction commits, so one written while Redis was down stays `PENDING` with no job.
   The sweep looks at `PENDING` deliveries of any age, in every partition through its `status`
@@ -432,11 +433,11 @@ Run by the worker (`ROLE=worker` or `all`):
 
 Tables live in the `webhooks` schema.
 
-| Model | Purpose |
-|-------|---------|
-| `EventType` | Event type registry (PK: `eventType` string), owned by the declaring service |
-| `WebhookEndpoint` | Per-organization endpoints with signing secrets + event subscriptions |
-| `WebhookDelivery` | Delivery records; **range-partitioned by day** (`webhook_deliveries_YYYY_MM_DD`) |
+| Model                 | Purpose                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `EventType`           | Event type registry (PK: `eventType` string), owned by the declaring service                            |
+| `WebhookEndpoint`     | Per-organization endpoints with signing secrets + event subscriptions                                   |
+| `WebhookDelivery`     | Delivery records; **range-partitioned by day** (`webhook_deliveries_YYYY_MM_DD`)                        |
 | `WebhookOutboxFanout` | `outbox_fanouts`: the outbox events already fanned out (PK: `outbox_id`), written with their deliveries |
 
 Partitioned by `created_at`, the table's primary key is `(id, created_at)`. A delivery's

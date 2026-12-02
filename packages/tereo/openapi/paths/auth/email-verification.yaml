@@ -16,34 +16,34 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/EmailVerificationTokenRequest'
+            $ref: "../../components/auth/schemas.yaml#/EmailVerificationTokenRequest"
     responses:
-      '200':
+      "200":
         description: The link's address and expiry
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/EmailVerificationInspectResponse'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+              $ref: "../../components/auth/schemas.yaml#/EmailVerificationInspectResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: A browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`. Refused before any limit is counted; a request with no `Origin` header is not checked
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /email-verification:
   post:
@@ -62,30 +62,30 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/EmailVerificationTokenRequest'
+            $ref: "../../components/auth/schemas.yaml#/EmailVerificationTokenRequest"
     responses:
-      '204':
+      "204":
         description: Address verified
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: A browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`. Refused before any limit is counted; a request with no `Origin` header is not checked
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /account/email-verification:
   post:
@@ -104,26 +104,26 @@
     security:
       - BearerAuth: []
     responses:
-      '202':
+      "202":
         description: Accepted; the email is queued
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '409':
-        $ref: '../../components/responses.yaml#/ConflictResponse'
-        description: '`already_verified`, `user_not_verifiable` or `email_not_configured`'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: "`already_verified`, `user_not_verifiable` or `email_not_configured`"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/users/{id}/email-verification:
   post:
@@ -146,32 +146,32 @@
     security:
       - BearerAuth: [users.write]
     parameters:
-      - $ref: '../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '202':
+      "202":
         description: Accepted; the email is queued
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../components/responses.yaml#/ConflictResponse'
-        description: '`already_verified`, `user_not_verifiable` or `email_not_configured`'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: "`already_verified`, `user_not_verifiable` or `email_not_configured`"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 auth.user.email-verification-sent:
   post:
@@ -182,17 +182,17 @@ auth.user.email-verification-sent:
     operationId: webhookUserEmailVerificationSent
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -212,7 +212,7 @@ auth.user.email-verification-sent:
                         type: string
                         format: date-time
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
 auth.user.email-verified:
@@ -224,17 +224,17 @@ auth.user.email-verified:
     operationId: webhookUserEmailVerified
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -254,5 +254,5 @@ auth.user.email-verified:
                         type: string
                         enum: [link, password_link, provider, setup]
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

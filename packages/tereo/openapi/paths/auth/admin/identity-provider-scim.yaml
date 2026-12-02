@@ -13,26 +13,26 @@
     security:
       - BearerAuth: [identity-providers.read]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IdentityProviderIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
-      '200':
+      "200":
         description: The SCIM connection
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/ScimConnection'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/ScimConnection"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
   put:
     tags:
@@ -60,40 +60,40 @@
     security:
       - BearerAuth: [identity-providers.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IdentityProviderIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '../../../components/auth/schemas.yaml#/PutScimConnectionRequest'
+            $ref: "../../../components/auth/schemas.yaml#/PutScimConnectionRequest"
     responses:
-      '200':
+      "200":
         description: The existing connection, updated
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/ScimConnection'
-      '201':
+              $ref: "../../../components/auth/schemas.yaml#/ScimConnection"
+      "201":
         description: The connection was created
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/ScimConnection'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/ScimConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/ScimConnection"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/ScimConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
   delete:
     tags:
@@ -111,24 +111,24 @@
     security:
       - BearerAuth: [identity-providers.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IdentityProviderIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
-      '204':
-        $ref: '../../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/ScimConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/ScimConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/identity-providers/{id}/scim/tokens:
   post:
@@ -148,28 +148,28 @@
     security:
       - BearerAuth: [identity-providers.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IdentityProviderIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
-      '201':
+      "201":
         description: The token, shown once
         content:
           application/json:
             schema:
-              $ref: '../../../components/auth/schemas.yaml#/CreatedScimToken'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '409':
-        $ref: '../../../components/auth/responses.yaml#/ScimConflictResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../../components/auth/schemas.yaml#/CreatedScimToken"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../../components/auth/responses.yaml#/ScimConflictResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/identity-providers/{id}/scim/tokens/{tokenId}:
   delete:
@@ -185,7 +185,7 @@
     security:
       - BearerAuth: [identity-providers.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/IdentityProviderIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - name: tokenId
         in: path
         required: true
@@ -193,20 +193,20 @@
           type: string
           format: uuid
     responses:
-      '204':
-        $ref: '../../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/users/{id}/scim:
   delete:
@@ -229,22 +229,22 @@
     security:
       - BearerAuth: [users.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '204':
-        $ref: '../../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/users/{id}/scim/release:
   put:
@@ -263,19 +263,19 @@
     security:
       - BearerAuth: [users.write]
     parameters:
-      - $ref: '../../../components/auth/parameters.yaml#/UserIdParam'
+      - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
-      '204':
-        $ref: '../../../components/responses.yaml#/NoContentResponse'
-      '400':
-        $ref: '../../../components/responses.yaml#/BadRequestResponse'
-      '401':
-        $ref: '../../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../../components/responses.yaml#/ForbiddenResponse'
-      '404':
-        $ref: '../../../components/responses.yaml#/NotFoundResponse'
-      '429':
-        $ref: '../../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../../components/responses.yaml#/ServerErrorResponse'
+      "204":
+        $ref: "../../../components/responses.yaml#/NoContentResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"

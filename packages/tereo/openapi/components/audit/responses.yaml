@@ -26,11 +26,11 @@ AuditForbiddenResponse:
     not include `core:audit` or `core:audit.read`
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -52,11 +52,11 @@ AuditConflictResponse:
     `idempotencyKey` and body is still being processed; retry shortly.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -83,11 +83,11 @@ AuditWriteUnprocessableResponse:
     Nothing is written; retrying the same body never succeeds.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -112,11 +112,11 @@ AuditBadRequestResponse:
     `unknown_user`, `unknown_organization`).
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:

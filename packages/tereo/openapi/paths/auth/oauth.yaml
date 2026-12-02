@@ -131,7 +131,7 @@
           type: string
           minLength: 43
           maxLength: 43
-          pattern: '^[A-Za-z0-9_-]+$'
+          pattern: "^[A-Za-z0-9_-]+$"
       - name: code_challenge_method
         in: query
         required: true
@@ -202,7 +202,7 @@
           type: string
           format: uuid
     responses:
-      '302':
+      "302":
         description: Redirect to the login page, the consent page, or `redirect_uri` with an error (see the description)
         headers:
           Location:
@@ -215,17 +215,17 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
   post:
     tags:
@@ -313,9 +313,9 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/AuthorizeSubmitRequest'
+            $ref: "../../components/auth/schemas.yaml#/AuthorizeSubmitRequest"
     responses:
-      '200':
+      "200":
         description: Authentication successful, redirect URL provided
         headers:
           Set-Cookie:
@@ -323,11 +323,11 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -339,11 +339,11 @@
                   type: string
                   format: uri
                   description: URL to send the user to next (see the description)
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
         description: |
           `sso_required` for a correct password on an SSO-only domain (see
           the description), or `access_denied` for a cross-origin request
@@ -364,12 +364,12 @@
                 provider:
                   type: string
                   description: With `sso_required`, the slug of the provider to sign in with
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/consent:
   get:
     tags:
@@ -392,25 +392,25 @@
           minLength: 1
           maxLength: 64
     responses:
-      '200':
+      "200":
         description: Consent details for display
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/ConsentDetailsResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/ConsentDetailsResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - OAuth2/OIDC - Authorization
@@ -440,9 +440,9 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/ConsentSubmitRequest'
+            $ref: "../../components/auth/schemas.yaml#/ConsentSubmitRequest"
     responses:
-      '200':
+      "200":
         description: Consent decision processed successfully
         headers:
           Set-Cookie:
@@ -450,11 +450,11 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -466,14 +466,14 @@
                   type: string
                   format: uri
                   description: URL to redirect the user to (with authorization code or error)
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/token:
   post:
     tags:
@@ -577,13 +577,13 @@
         application/x-www-form-urlencoded:
           schema:
             oneOf:
-              - $ref: '../../components/auth/schemas.yaml#/AuthorizationCodeTokenRequest'
-              - $ref: '../../components/auth/schemas.yaml#/ClientCredentialsTokenRequest'
-              - $ref: '../../components/auth/schemas.yaml#/RefreshTokenRequest'
+              - $ref: "../../components/auth/schemas.yaml#/AuthorizationCodeTokenRequest"
+              - $ref: "../../components/auth/schemas.yaml#/ClientCredentialsTokenRequest"
+              - $ref: "../../components/auth/schemas.yaml#/RefreshTokenRequest"
             discriminator:
               propertyName: grant_type
     responses:
-      '200':
+      "200":
         description: Token issued successfully
         headers:
           Set-Cookie:
@@ -591,25 +591,25 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/TokenResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/TokenResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/introspect:
   post:
     tags:
@@ -648,31 +648,31 @@
       content:
         application/x-www-form-urlencoded:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/IntrospectRequest'
+            $ref: "../../components/auth/schemas.yaml#/IntrospectRequest"
     responses:
-      '200':
+      "200":
         description: Token introspection result
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/IntrospectResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/IntrospectResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/revoke:
   post:
     tags:
@@ -722,9 +722,9 @@
       content:
         application/x-www-form-urlencoded:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/RevokeRequest'
+            $ref: "../../components/auth/schemas.yaml#/RevokeRequest"
     responses:
-      '200':
+      "200":
         description: Token revoked, or not a live token of this client's (an empty body either way)
         headers:
           Set-Cookie:
@@ -732,21 +732,21 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/userinfo:
   get:
     tags:
@@ -782,27 +782,27 @@
     security:
       - BearerAuth: []
     responses:
-      '200':
+      "200":
         description: User information
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/UserInfoResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/UserInfoResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - OAuth2/OIDC - User Info
@@ -815,27 +815,27 @@
     security:
       - BearerAuth: []
     responses:
-      '200':
+      "200":
         description: User information
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/UserInfoResponse'
-      '401':
-        $ref: '../../components/responses.yaml#/UnauthorizedResponse'
-      '403':
-        $ref: '../../components/responses.yaml#/ForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/UserInfoResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/end-session:
   get:
     tags:
@@ -955,7 +955,7 @@
           type: string
           maxLength: 64
     responses:
-      '200':
+      "200":
         description: Never for a GET, which is a navigation; see POST
         headers:
           Set-Cookie:
@@ -963,11 +963,11 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -977,7 +977,7 @@
               properties:
                 success:
                   type: boolean
-      '302':
+      "302":
         description: |
           With a valid id_token_hint: logged out, redirected to
           post_logout_redirect_uri, or without one to the client's sign-in.
@@ -985,7 +985,7 @@
           confirmation page.
         headers:
           Location:
-            description: '`post_logout_redirect_uri` with `state` when given, else the client''s sign-in URL; without a usable hint, `{UI}/logout?client_id=…&confirm_token=…` (with `post_logout_redirect_uri` and `state` when given)'
+            description: "`post_logout_redirect_uri` with `state` when given, else the client's sign-in URL; without a usable hint, `{UI}/logout?client_id=…&confirm_token=…` (with `post_logout_redirect_uri` and `state` when given)"
             schema:
               type: string
               format: uri
@@ -994,17 +994,17 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - OAuth2/OIDC - Session
@@ -1021,12 +1021,12 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/EndSessionRequest'
+            $ref: "../../components/auth/schemas.yaml#/EndSessionRequest"
         application/x-www-form-urlencoded:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/EndSessionRequest'
+            $ref: "../../components/auth/schemas.yaml#/EndSessionRequest"
     responses:
-      '200':
+      "200":
         description: Logout successful (with a valid id_token_hint and no post_logout_redirect_uri)
         headers:
           Set-Cookie:
@@ -1034,11 +1034,11 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -1048,11 +1048,11 @@
               properties:
                 success:
                   type: boolean
-      '302':
+      "302":
         description: As for GET — logged out and redirected with a hint; without one, nothing ended and redirected to the UI's sign-out confirmation page
         headers:
           Location:
-            description: '`post_logout_redirect_uri` with `state` when given; without a hint, `{UI}/logout?client_id=…&confirm_token=…` (with `post_logout_redirect_uri` and `state` when given)'
+            description: "`post_logout_redirect_uri` with `state` when given; without a hint, `{UI}/logout?client_id=…&confirm_token=…` (with `post_logout_redirect_uri` and `state` when given)"
             schema:
               type: string
               format: uri
@@ -1061,19 +1061,19 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/end-session/confirm:
   get:
     tags:
@@ -1106,25 +1106,25 @@
           minLength: 1
           maxLength: 64
     responses:
-      '200':
+      "200":
         description: The confirmation's client
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/EndSessionConfirmDetails'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/EndSessionConfirmDetails"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
   post:
     tags:
       - OAuth2/OIDC - Session
@@ -1154,12 +1154,12 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/EndSessionConfirmRequest'
+            $ref: "../../components/auth/schemas.yaml#/EndSessionConfirmRequest"
         application/x-www-form-urlencoded:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/EndSessionConfirmRequest'
+            $ref: "../../components/auth/schemas.yaml#/EndSessionConfirmRequest"
     responses:
-      '200':
+      "200":
         description: Signed out
         headers:
           Set-Cookie:
@@ -1167,23 +1167,23 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/EndSessionConfirmResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/EndSessionConfirmResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/check-permission:
   post:
     tags:
@@ -1220,31 +1220,31 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/CheckPermissionRequest'
+            $ref: "../../components/auth/schemas.yaml#/CheckPermissionRequest"
     responses:
-      '200':
+      "200":
         description: Permission check result
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/CheckPermissionResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CheckPermissionForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/CheckPermissionResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CheckPermissionForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/check-permission/batch:
   post:
     tags:
@@ -1261,31 +1261,31 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/CheckPermissionsBatchRequest'
+            $ref: "../../components/auth/schemas.yaml#/CheckPermissionsBatchRequest"
     responses:
-      '200':
+      "200":
         description: Permission check results
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/CheckPermissionsBatchResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CheckPermissionForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/CheckPermissionsBatchResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CheckPermissionForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/totp/verify:
   post:
     tags:
@@ -1337,9 +1337,9 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/TotpVerifyRequest'
+            $ref: "../../components/auth/schemas.yaml#/TotpVerifyRequest"
     responses:
-      '200':
+      "200":
         description: TOTP verification successful
         headers:
           Set-Cookie:
@@ -1347,11 +1347,11 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -1363,18 +1363,18 @@
                   type: string
                   format: uri
                   description: URL of the consent screen or the organization picker
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/totp/recovery:
   post:
     tags:
@@ -1398,9 +1398,9 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/TotpRecoveryRequest'
+            $ref: "../../components/auth/schemas.yaml#/TotpRecoveryRequest"
     responses:
-      '200':
+      "200":
         description: Recovery code accepted
         headers:
           Set-Cookie:
@@ -1408,11 +1408,11 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
@@ -1424,18 +1424,18 @@
                   type: string
                   format: uri
                   description: URL of the consent screen or the organization picker
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/CrossOriginRefusedResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/totp/setup:
   post:
     tags:
@@ -1461,9 +1461,9 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/TotpSetupInitiateRequest'
+            $ref: "../../components/auth/schemas.yaml#/TotpSetupInitiateRequest"
     responses:
-      '200':
+      "200":
         description: TOTP setup initiated
         headers:
           Set-Cookie:
@@ -1471,23 +1471,23 @@
             schema:
               type: string
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/TotpSetupResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/LoginTotpSetupForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/TotpSetupResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/LoginTotpSetupForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 /oauth/password-change:
   post:
     tags:
@@ -1517,26 +1517,26 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/PasswordChangeRequest'
+            $ref: "../../components/auth/schemas.yaml#/PasswordChangeRequest"
     responses:
-      '204':
+      "204":
         description: Password changed
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
-      '400':
-        $ref: '../../components/responses.yaml#/BadRequestResponse'
-        description: '`invalid_request` (with `issues`, e.g. the password rules), `password_unchanged`, `invalid_change_grant` or `change_expired`'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+        description: "`invalid_request` (with `issues`, e.g. the password rules), `password_unchanged`, `invalid_change_grant` or `change_expired`"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /oauth/totp/setup/verify:
   post:
@@ -1565,33 +1565,33 @@
       content:
         application/json:
           schema:
-            $ref: '../../components/auth/schemas.yaml#/TotpSetupVerifyRequest'
+            $ref: "../../components/auth/schemas.yaml#/TotpSetupVerifyRequest"
     responses:
-      '200':
+      "200":
         description: TOTP setup completed
         headers:
           X-RateLimit-Limit:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Limit'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
           X-RateLimit-Remaining:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Remaining'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
-            $ref: '../../components/headers.yaml#/X-RateLimit-Reset'
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
         content:
           application/json:
             schema:
-              $ref: '../../components/auth/schemas.yaml#/TotpSetupVerifyResponse'
-      '400':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '401':
-        $ref: '../../components/auth/responses.yaml#/OAuth2ErrorResponse'
-      '403':
-        $ref: '../../components/auth/responses.yaml#/LoginTotpSetupForbiddenResponse'
-      '429':
-        $ref: '../../components/responses.yaml#/RateLimitResponse'
-      '503':
-        $ref: '../../components/responses.yaml#/ServiceUnavailableResponse'
-      '500':
-        $ref: '../../components/responses.yaml#/ServerErrorResponse'
+              $ref: "../../components/auth/schemas.yaml#/TotpSetupVerifyResponse"
+      "400":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "401":
+        $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
+      "403":
+        $ref: "../../components/auth/responses.yaml#/LoginTotpSetupForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 # ============================================
 # WEBHOOK EVENTS
@@ -1606,17 +1606,17 @@ auth.user.totp-enabled:
     operationId: webhookUserTotpEnabled
     security: []
     parameters:
-      - $ref: '../../components/parameters.yaml#/WebhookIdHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookEventHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookTimestampHeader'
-      - $ref: '../../components/parameters.yaml#/WebhookSignatureHeader'
+      - $ref: "../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../components/parameters.yaml#/WebhookSignatureHeader"
     requestBody:
       required: true
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '../../components/webhook-schemas.yaml#/OrganizationWebhookEvent'
+              - $ref: "../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
               - type: object
                 properties:
                   eventType:
@@ -1633,5 +1633,5 @@ auth.user.totp-enabled:
                       email:
                         type: string
     responses:
-      '2XX':
+      "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.

@@ -14,12 +14,12 @@ helm install core oci://ghcr.io/vivo-us/charts/tereo --version 0.8.4 -f values.y
 
 Create the Secret core reads. Every key becomes an environment variable:
 
-| Key | |
-|-----|-|
-| `DATABASE_URL` | Postgres connection string |
-| `CORE_KEK` | `openssl rand -base64 32`. Encrypts the keys core stores; without it they cannot be read, so keep a copy outside the cluster |
-| `REDIS_URL` | Redis, e.g. `redis://:password@redis:6379` |
-| `REDIS_PASSWORD` | Instead of `REDIS_URL`, with `redis.sentinels` and `redis.masterName` set |
+| Key              |                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`   | Postgres connection string                                                                                                   |
+| `CORE_KEK`       | `openssl rand -base64 32`. Encrypts the keys core stores; without it they cannot be read, so keep a copy outside the cluster |
+| `REDIS_URL`      | Redis, e.g. `redis://:password@redis:6379`                                                                                   |
+| `REDIS_PASSWORD` | Instead of `REDIS_URL`, with `redis.sentinels` and `redis.masterName` set                                                    |
 
 To share one Redis between several cores, give each its own `redis.keyPrefix` (e.g. `app1:`), and
 optionally its own `redis.db` (0–15, overriding a database in `REDIS_URL`'s path). Pub/sub channels
@@ -41,8 +41,8 @@ build it from your store.
 The ones every install sets:
 
 ```yaml
-publicUrl: https://core.example.com   # core's https:// URL
-trustProxy: "1"                        # the proxies in front of core
+publicUrl: https://core.example.com # core's https:// URL
+trustProxy: "1" # the proxies in front of core
 secrets:
   existingSecret: tereo-secrets
 ingress:
@@ -124,7 +124,7 @@ is a complete example.
 Core keeps no session in memory: rate limits, socket.io's cross-pod messages and the job queues are
 in Redis, and each scheduled job runs once however many pods there are. Two things need setting:
 
-- **A `ReadWriteMany` files volume**, shared by every pod (see *Files* above).
+- **A `ReadWriteMany` files volume**, shared by every pod (see _Files_ above).
 - **Sticky sessions for socket.io's long-polling fallback.** Clients connect by WebSocket first, which
   needs nothing. A client that cannot falls back to long-polling, and every request of that session
   must reach the pod that opened it; without stickiness most of them reach another pod and fail with

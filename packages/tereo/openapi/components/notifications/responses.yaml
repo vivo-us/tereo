@@ -5,11 +5,11 @@ NotificationsInvalidConfigResponse:
     `security: "none"` is refused unless core runs with `ALLOW_PLAINTEXT_SMTP=true`.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -42,11 +42,11 @@ NotificationsConflictResponse:
     and the channel has other connections; make another one the default first.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -70,11 +70,11 @@ NotificationsSendBadRequestResponse:
     is a delete marker), `attachments_too_large`.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -107,11 +107,11 @@ NotificationsSendForbiddenResponse:
     token is delegated; only core's UI and services may send.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -130,11 +130,11 @@ NotificationsSendConflictResponse:
     a request with the same `idempotencyKey` and body is still being processed; retry shortly.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -168,11 +168,11 @@ NotificationsIdempotencyKeyConflictResponse:
     body.
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:
@@ -189,11 +189,11 @@ NotificationsNothingToRetryResponse:
   description: Conflict. `nothing_to_retry` (the notification has no failed delivery) or `content_redacted` (a sensitive notification, whose content is not kept, cannot be retried).
   headers:
     X-RateLimit-Limit:
-      $ref: '../headers.yaml#/X-RateLimit-Limit'
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
     X-RateLimit-Remaining:
-      $ref: '../headers.yaml#/X-RateLimit-Remaining'
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
     X-RateLimit-Reset:
-      $ref: '../headers.yaml#/X-RateLimit-Reset'
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
   content:
     application/json:
       schema:

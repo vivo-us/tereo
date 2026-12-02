@@ -50,8 +50,8 @@ IncludeArchivedParam:
   required: false
   schema:
     type: string
-    enum: ['true', 'false']
-    default: 'false'
+    enum: ["true", "false"]
+    default: "false"
 
 FilterValueParam:
   name: filter[field]
@@ -107,9 +107,9 @@ WebhookTimestampHeader:
     string. Part of the signed input.
   schema:
     type: string
-    pattern: '^[0-9]+$'
+    pattern: "^[0-9]+$"
     examples:
-      - '1767225600'
+      - "1767225600"
 
 WebhookSignatureHeader:
   name: X-Webhook-Signature
@@ -124,4 +124,4 @@ WebhookSignatureHeader:
     (`sha256=<new>,sha256=<old>`); accept the request if any value matches.
   schema:
     type: string
-    pattern: '^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$'
+    pattern: "^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$"
