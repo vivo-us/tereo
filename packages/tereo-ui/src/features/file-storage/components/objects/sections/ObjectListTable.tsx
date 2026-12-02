@@ -90,11 +90,11 @@ const ObjectListTable = ({
   } | null>(null);
 
   const canDelete =
-    hasPermission("file-service.objects.delete") && !!permissions?.canDelete;
+    hasPermission("tereo.files.objects.delete") && !!permissions?.canDelete;
   // A retired bucket answers writes (rename, metadata edits) with 409;
   // reads, downloads, shares and deletes still work.
   const canWrite =
-    hasPermission("file-service.objects.write") &&
+    hasPermission("tereo.files.objects.write") &&
     !!permissions?.canWrite &&
     !isBucketRetired(bucket);
   const versioningEnabled = bucket?.versioningEnabled;
@@ -118,7 +118,7 @@ const ObjectListTable = ({
 
   // Core refuses new shares on its own buckets.
   const canShare =
-    hasPermission("file-service.shares.write") && !permissions?.coreManaged;
+    hasPermission("tereo.files.shares.write") && !permissions?.coreManaged;
 
   // InfiniteScroll fires this on every select/deselect. Memoized because the
   // component re-runs its onRowSelect effect on every data update and would

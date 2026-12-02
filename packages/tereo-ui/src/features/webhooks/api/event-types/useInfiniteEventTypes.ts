@@ -22,7 +22,7 @@ const useInfiniteEventTypes = (): UseInfiniteReturn<EventTypeRow> => {
 
   const query = useInfiniteQuery<CursorPage<EventType>, Error>({
     queryKey: ["webhook-event-types", "infinite", queryString],
-    enabled: hasPermission("webhooks.event-types.read"),
+    enabled: hasPermission("tereo.webhooks.event-types.read"),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) =>
       last.hasMore && last.nextCursor ? last.nextCursor : undefined,

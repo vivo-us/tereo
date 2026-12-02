@@ -6,12 +6,12 @@ const reportsToRouter = Router({ mergeParams: true });
 
 reportsToRouter.put(
   "/",
-  requirePermission("users.reports.write"),
+  requirePermission("tereo.users.reports.write"),
   putReportsTo
 );
 reportsToRouter.delete(
   "/",
-  requirePermission("users.reports.write"),
+  requirePermission("tereo.users.reports.write"),
   deleteReportsTo
 );
 

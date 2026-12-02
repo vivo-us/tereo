@@ -6,7 +6,7 @@ const identityInviteRouter = Router({ mergeParams: true });
 
 identityInviteRouter.delete(
   "/",
-  requirePermission("users.write"),
+  requirePermission("tereo.users.write"),
   withdrawIdentityInvite
 );
 

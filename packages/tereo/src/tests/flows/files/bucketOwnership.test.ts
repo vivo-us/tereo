@@ -25,8 +25,8 @@ import {
 describe("bucket ownership", () => {
   describe("Bucket ownership", () => {
     const MANAGER = [
-      "file-service.buckets.delete",
-      "file-service.permissions.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.permissions.delete",
     ];
 
     const as = (token: string) => ({
@@ -129,7 +129,9 @@ describe("bucket ownership", () => {
       });
 
       it("lets the bare admin permission manage it too", async () => {
-        const token = await getTestPrincipalToken({ permissions: ["admin"] });
+        const token = await getTestPrincipalToken({
+          permissions: ["tereo.admin"],
+        });
         const res = await axios.put(
           url,
           { storageQuotaBytes: "2097152" },
@@ -266,7 +268,7 @@ describe("bucket ownership", () => {
   });
 
   describe("Bucket ownership and active grants", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const { ORG, as, member, grant } = bucketOwnerAccess;
 
     const revoke = (token: string, bucketName: string, userId: string) =>
@@ -306,7 +308,7 @@ describe("bucket ownership", () => {
     beforeAll(async () => {
       adminToken = await getTestPrincipalToken({
         organizationId: ORG,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
     });
 

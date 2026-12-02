@@ -91,7 +91,7 @@ describe("notifyOrgMembershipChanged, notifyOrgRolesChanged and notifyOrgDeactiv
         method,
         headers: {
           Authorization: `Bearer ${await getTestPrincipalToken({
-            permissions: ["organizations.write"],
+            permissions: ["tereo.organizations.write"],
           })}`,
           "Content-Type": "application/json",
         },

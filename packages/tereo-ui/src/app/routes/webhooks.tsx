@@ -28,7 +28,7 @@ export const webhooksRoute: RouteObject = {
           path: "endpoints",
           handle: { title: "Webhook Endpoints" },
           element: requires(
-            "webhooks.read",
+            "tereo.webhooks.read",
             namedLazy(
               () =>
                 import("@/features/webhooks/components/endpoints/WebhookEndpointList"),
@@ -39,7 +39,7 @@ export const webhooksRoute: RouteObject = {
         {
           path: "endpoints/:endpointId",
           element: requires(
-            "webhooks.read",
+            "tereo.webhooks.read",
             namedLazy(
               () =>
                 import("@/features/webhooks/components/endpoints/WebhookEndpointDetail"),
@@ -53,7 +53,7 @@ export const webhooksRoute: RouteObject = {
       path: "event-types",
       handle: { title: "Event Types" },
       element: requires(
-        "webhooks.event-types.read",
+        "tereo.webhooks.event-types.read",
         namedLazy(
           () =>
             import("@/features/webhooks/components/event-types/EventTypeList"),

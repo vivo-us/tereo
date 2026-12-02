@@ -21,7 +21,7 @@ import {
  *   emits them in-process, so one arriving here is forged;
  * - a registered service: only the event types it declares;
  * - an integration: none, as it declares nothing;
- * - any other caller: only with `webhooks.admin`, which may emit any
+ * - any other caller: only with `tereo.webhooks.admin`, which may emit any
  *   service's event types.
  * Unregistered event types pass here and are refused with a 400 later.
  */
@@ -60,7 +60,7 @@ const assertMayEmit = async (auth: AuthContext, eventTypes: string[]) => {
 
   if (!hasPermission(auth.permissions, PERMISSIONS.WEBHOOKS.ADMIN)) {
     throw new ForbiddenError(
-      "Only the service that declares an event type, or webhooks.admin, may emit it"
+      "Only the service that declares an event type, or tereo.webhooks.admin, may emit it"
     );
   }
 };

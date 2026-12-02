@@ -37,7 +37,7 @@ const set = (withGroup: boolean): ProvisioningSet => ({
           orgAssignable: false,
           requires2fa: false,
           guestAssignable: false,
-          permissions: ["roles.read"],
+          permissions: ["tereo.roles.read"],
         },
       ],
       ...(withGroup && {
@@ -75,14 +75,14 @@ describe("provisioned groups", () => {
     });
 
     const adminToken = await getTestPrincipalToken({
-      permissions: ["groups.write", "roles.read"],
+      permissions: ["tereo.groups.write", "tereo.roles.read"],
     });
     const memberId = randomUUID();
     const memberToken = await getTestPrincipalToken({
       userId: memberId,
       permissions: [],
     });
-    expect(await permissionsOf(memberToken)).not.toContain("roles.read");
+    expect(await permissionsOf(memberToken)).not.toContain("tereo.roles.read");
 
     const added = await adminApi(
       "POST",
@@ -91,12 +91,12 @@ describe("provisioned groups", () => {
       { userIds: [memberId] }
     );
     expect(added.status, JSON.stringify(added.body)).toBe(200);
-    expect(await permissionsOf(memberToken)).toContain("roles.read");
+    expect(await permissionsOf(memberToken)).toContain("tereo.roles.read");
 
     const now = new Date();
     await applyProvisioning(set(false), now);
     // Within the grace, the group still grants.
-    expect(await permissionsOf(memberToken)).toContain("roles.read");
+    expect(await permissionsOf(memberToken)).toContain("tereo.roles.read");
 
     const grace = env.REGISTRY_RETIREMENT_GRACE_HOURS * HOUR;
     const retired = await deprovisionMissing(
@@ -107,7 +107,7 @@ describe("provisioned groups", () => {
       where: { id: group.id },
     });
     expect(archived.archivedAt).not.toBeNull();
-    expect(await permissionsOf(memberToken)).not.toContain("roles.read");
+    expect(await permissionsOf(memberToken)).not.toContain("tereo.roles.read");
 
     const back = await applyProvisioning(set(true));
     expect(back.groups).toEqual([`group:${slug}`]);
@@ -118,6 +118,6 @@ describe("provisioned groups", () => {
     expect(restored.archivedAt).toBeNull();
     expect(restored.unprovisionedAt).toBeNull();
     expect(restored.members).toEqual([{ userId: memberId }]);
-    expect(await permissionsOf(memberToken)).toContain("roles.read");
+    expect(await permissionsOf(memberToken)).toContain("tereo.roles.read");
   });
 });

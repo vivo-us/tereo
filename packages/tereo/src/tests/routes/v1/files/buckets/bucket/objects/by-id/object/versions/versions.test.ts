@@ -29,13 +29,13 @@ describe("GET /v1/files/buckets/:name/objects/by-id/:id/versions", () => {
   });
 
   describe("a private bucket's versioning setting", () => {
-    // Everything a bucket creator does here, but no `file-service.admin`: object
+    // Everything a bucket creator does here, but no `tereo.files.admin`: object
     // access has to come from the creator's grant.
     const MEMBER = [
-      "file-service.buckets.delete",
-      "file-service.objects.delete",
-      "file-service.permissions.delete",
-      "file-service.shares.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.objects.delete",
+      "tereo.files.permissions.delete",
+      "tereo.files.shares.delete",
     ];
     const ORG = "bucket-access-org";
 
@@ -90,7 +90,7 @@ describe("GET /v1/files/buckets/:name/objects/by-id/:id/versions", () => {
       );
 
       const otherToken = await getTestPrincipalToken({
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
       const otherUserId = JSON.parse(
         Buffer.from(otherToken.split(".")[1], "base64url").toString()

@@ -4,8 +4,16 @@ import { Router } from "express";
 
 const router = Router({ mergeParams: true });
 
-router.get("/", requirePermission("identity-providers.read"), getDomain);
-router.patch("/", requirePermission("identity-providers.write"), updateDomain);
-router.delete("/", requirePermission("identity-providers.write"), deleteDomain);
+router.get("/", requirePermission("tereo.identity-providers.read"), getDomain);
+router.patch(
+  "/",
+  requirePermission("tereo.identity-providers.write"),
+  updateDomain
+);
+router.delete(
+  "/",
+  requirePermission("tereo.identity-providers.write"),
+  deleteDomain
+);
 
 export default router;

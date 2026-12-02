@@ -10,7 +10,7 @@ interface RotateSecretButtonProps {
   endpoint: WebhookEndpoint;
 }
 
-/** Requires `webhooks.admin`; core rejects it on archived endpoints. */
+/** Requires `tereo.webhooks.admin`; core rejects it on archived endpoints. */
 const RotateSecretButton = ({ endpoint }: RotateSecretButtonProps) => {
   const { hasPermission } = useAuth();
   const [showConfirm, setShowConfirm] = useState(false);
@@ -18,7 +18,8 @@ const RotateSecretButton = ({ endpoint }: RotateSecretButtonProps) => {
 
   const rotateMutation = useRotateWebhookSecret();
 
-  if (!hasPermission("webhooks.admin") || endpoint.archivedAt) return null;
+  if (!hasPermission("tereo.webhooks.admin") || endpoint.archivedAt)
+    return null;
 
   const handleRotate = () => {
     rotateMutation.mutate(endpoint.id, {

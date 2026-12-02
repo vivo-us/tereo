@@ -4,8 +4,12 @@ import { Router } from "express";
 
 const totpRouter = Router({ mergeParams: true });
 
-totpRouter.post("/reset", requirePermission("users.write"), adminResetUserTotp);
+totpRouter.post(
+  "/reset",
+  requirePermission("tereo.users.write"),
+  adminResetUserTotp
+);
 
-totpRouter.get("/", requirePermission("users.read"), getUserTotpStatus);
+totpRouter.get("/", requirePermission("tereo.users.read"), getUserTotpStatus);
 
 export default totpRouter;

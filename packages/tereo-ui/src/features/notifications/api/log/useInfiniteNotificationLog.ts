@@ -53,7 +53,7 @@ const useInfiniteNotificationLog = (
 
   return useInfiniteQuery<LogPage, Error>({
     queryKey: [LOG_KEY, "list", filters, order],
-    enabled: hasPermission("notifications.read"),
+    enabled: hasPermission("tereo.notifications.deliveries.read"),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) =>
       last.hasMore && last.nextCursor ? last.nextCursor : undefined,

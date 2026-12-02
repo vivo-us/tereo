@@ -217,7 +217,7 @@ describe("guest expiry", () => {
         guestAssignable: true,
         rolePermissions: {
           create: {
-            permission: { connect: { name: "file-service.objects.read" } },
+            permission: { connect: { name: "tereo.files.objects.read" } },
           },
         },
       },

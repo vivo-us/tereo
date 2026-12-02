@@ -33,7 +33,7 @@ const reportsToIdOf = async (id: string) =>
 
 beforeAll(async () => {
   writer = await getTestPrincipalToken({
-    permissions: ["users.reports.write"],
+    permissions: ["tereo.users.reports.write"],
   });
 });
 
@@ -169,10 +169,10 @@ describe("/v1/admin/users/:id/reports-to", () => {
     expect(await reportsToIdOf(managed.id)).toBe(b);
   });
 
-  it("users.write alone is 403", async () => {
+  it("tereo.users.write alone is 403", async () => {
     const [a, b] = [await user(), await user()];
     const usersWriter = await getTestPrincipalToken({
-      permissions: ["users.write"],
+      permissions: ["tereo.users.write"],
     });
     expect((await put(a, b, usersWriter)).status).toBe(HTTP_STATUS.FORBIDDEN);
     expect((await del(a, usersWriter)).status).toBe(HTTP_STATUS.FORBIDDEN);

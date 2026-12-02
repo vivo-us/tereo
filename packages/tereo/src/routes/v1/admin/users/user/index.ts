@@ -34,25 +34,29 @@ userRouter.use("/reports", reportsRouter);
 
 userRouter.delete(
   "/sessions/all",
-  requirePermission("users.delete"),
+  requirePermission("tereo.users.delete"),
   revokeAllUserSessions
 );
-userRouter.get("/sessions", requirePermission("users.read"), getUserSessions);
+userRouter.get(
+  "/sessions",
+  requirePermission("tereo.users.read"),
+  getUserSessions
+);
 userRouter.delete(
   "/sessions",
-  requirePermission("users.delete"),
+  requirePermission("tereo.users.delete"),
   revokeUserSession
 );
 
 userRouter.get(
   "/permissions",
-  requirePermission("users.read"),
+  requirePermission("tereo.users.read"),
   getUserPermissions
 );
-userRouter.get("/roles", requirePermission("users.read"), getUserRoles);
-userRouter.put("/roles", requirePermission("users.write"), setUserRoles);
+userRouter.get("/roles", requirePermission("tereo.users.read"), getUserRoles);
+userRouter.put("/roles", requirePermission("tereo.users.write"), setUserRoles);
 
-userRouter.get("/", requirePermission("users.read"), getUser);
-userRouter.patch("/", requirePermission("users.write"), updateUser);
+userRouter.get("/", requirePermission("tereo.users.read"), getUser);
+userRouter.patch("/", requirePermission("tereo.users.write"), updateUser);
 
 export default userRouter;

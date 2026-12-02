@@ -14,12 +14,12 @@ router.use("/tokens", tokensRouter);
 router.get("/", getScimConnection);
 router.put(
   "/",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   putScimConnection
 );
 router.delete(
   "/",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   deleteScimConnection
 );
 

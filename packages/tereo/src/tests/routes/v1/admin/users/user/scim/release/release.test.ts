@@ -20,11 +20,11 @@ let writer: string;
 let reader: string;
 
 beforeAll(async () => {
-  admin = await getTestPrincipalToken({ permissions: ["admin"] });
+  admin = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   writer = await getTestPrincipalToken({
-    permissions: ["users.read", "users.write"],
+    permissions: ["tereo.users.read", "tereo.users.write"],
   });
-  reader = await getTestPrincipalToken({ permissions: ["users.read"] });
+  reader = await getTestPrincipalToken({ permissions: ["tereo.users.read"] });
 });
 
 const excludedUser = async () => {
@@ -66,7 +66,7 @@ describe("PUT /v1/admin/users/:id/scim/release", () => {
     expect(await rows(managed.id)).toBe(1);
   });
 
-  it("needs a global admin on top of users.write", async () => {
+  it("needs a global admin on top of tereo.users.write", async () => {
     const { user } = await excludedUser();
     expect((await release(user.id, reader)).status).toBe(403);
     expect((await release(user.id, writer)).status).toBe(403);

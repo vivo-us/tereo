@@ -7,7 +7,7 @@ import {
 } from "../../../../../utils/guestRoles.js";
 
 /**
- * What an inviter needs without roles.read: the custom roles a guest may be
+ * What an inviter needs without tereo.roles.read: the custom roles a guest may be
  * given now, the defaults among them, and the longest expiry allowed.
  */
 export const getGuestOptions = async (_req: Request, res: Response) => {

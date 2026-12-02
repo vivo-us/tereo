@@ -84,7 +84,7 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
         otherEndpoint = await createTestWebhookEndpoint(otherToken);
       });
 
-      it("lets webhooks.admin read another organization's endpoints", async () => {
+      it("lets tereo.webhooks.admin read another organization's endpoints", async () => {
         const res = await listEndpoints("", token, {
           "X-Organization-ID": otherOrg,
         });
@@ -109,10 +109,10 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
         expect(one.status).toBe(HTTP_STATUS.OK);
       });
 
-      it("is ignored for callers without webhooks.admin", async () => {
+      it("is ignored for callers without tereo.webhooks.admin", async () => {
         const writer = await getTestPrincipalToken({
           organizationId: getTestOrgId(),
-          permissions: ["webhooks.write"],
+          permissions: ["tereo.webhooks.write"],
         });
 
         const res = await listEndpoints("", writer, {

@@ -102,7 +102,7 @@ describe("runProvisionCli", () => {
         where: { id: CORE_SERVICE_ID },
       });
       const permission = await prisma.permission.findUniqueOrThrow({
-        where: { name: "roles.read" },
+        where: { name: "tereo.roles.read" },
       });
       await prisma.service.update({
         where: { id: CORE_SERVICE_ID },
@@ -120,7 +120,9 @@ describe("runProvisionCli", () => {
           path.join(dir, "roles.json"),
           JSON.stringify({
             version: "1.0.0",
-            roles: [{ name, displayName: name, permissions: ["roles.read"] }],
+            roles: [
+              { name, displayName: name, permissions: ["tereo.roles.read"] },
+            ],
           })
         );
         const res = cli(["provision", "--path", dir]);
@@ -208,7 +210,7 @@ describe("runProvisionCli", () => {
             roles: [{ name, displayName: name, permissions }],
           })
         );
-      writeRole("1.0.0", ["roles.read"]);
+      writeRole("1.0.0", ["tereo.roles.read"]);
       const first = cli(["provision", "--path", dir]);
       expect(first.status, first.stderr).toBe(0);
 
@@ -234,7 +236,7 @@ describe("runProvisionCli", () => {
       });
       try {
         await connected;
-        writeRole("1.0.1", ["roles.read", "roles.write"]);
+        writeRole("1.0.1", ["tereo.roles.read", "tereo.roles.write"]);
         const res = cli(["provision", "--path", dir]);
         expect(res.status, res.stderr).toBe(0);
         expect(JSON.parse(res.stdout).roles).toContain(`role:${name}`);

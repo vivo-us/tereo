@@ -111,7 +111,7 @@ beforeAll(async () => {
 describe("a third-party client's token without core scopes", () => {
   it("is refused with 401 invalid_token on /admin and /account", async () => {
     const user = await createTestUser();
-    await grantPermissions(user.id, ["admin"]);
+    await grantPermissions(user.id, ["tereo.admin"]);
     const token = await loginToken(thirdParty, user, "openid profile email");
     expect(decodeJwt(token).aud).toBeUndefined();
 
@@ -129,7 +129,7 @@ describe("a third-party client's token without core scopes", () => {
 
   it("still reaches /oauth/userinfo, without roles or permissions", async () => {
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.read"]);
+    await grantPermissions(user.id, ["tereo.users.read"]);
     const token = await loginToken(thirdParty, user, "openid email");
     const info = await userinfo(token);
     expect(info.sub).toBe(user.id);
@@ -141,7 +141,7 @@ describe("a third-party client's token without core scopes", () => {
 
 describe("roles and permissions at /oauth/userinfo", () => {
   const expectAuthorization = (info: Record<string, unknown>) => {
-    expect(info.permissions).toContain("users.read");
+    expect(info.permissions).toContain("tereo.users.read");
     expect(Array.isArray(info.roles)).toBe(true);
     expect((info.roles as string[]).length).toBeGreaterThan(0);
   };
@@ -149,7 +149,7 @@ describe("roles and permissions at /oauth/userinfo", () => {
   it("are reported to core's UI", async () => {
     const user = await createTestUser();
     expectAuthorization(
-      await userinfo(await grantPermissions(user.id, ["users.read"]))
+      await userinfo(await grantPermissions(user.id, ["tereo.users.read"]))
     );
   });
 
@@ -157,7 +157,7 @@ describe("roles and permissions at /oauth/userinfo", () => {
     const client = await createTestClient();
     await makeServiceOf(client.id);
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.read"]);
+    await grantPermissions(user.id, ["tereo.users.read"]);
     const token = await loginToken(client, user, "openid");
     const info = await userinfo(token);
     expect(info.sub).toBe(user.id);
@@ -172,12 +172,12 @@ describe("roles and permissions at /oauth/userinfo", () => {
 
   it("are cut down to a delegated token's ceiling, without roles", async () => {
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.write"]);
+    await grantPermissions(user.id, ["tereo.users.write"]);
     const info = await userinfo(
       await loginToken(thirdParty, user, "openid core:admin.read")
     );
-    expect(info.permissions).toContain("users.read");
-    expect(info.permissions).not.toContain("users.write");
+    expect(info.permissions).toContain("tereo.users.read");
+    expect(info.permissions).not.toContain("tereo.users.write");
     expect(info.roles).toEqual([]);
     // core:admin.read does not reach the account's organizations.
     expect(info.organizations).toEqual([]);
@@ -194,14 +194,14 @@ describe("roles and permissions at /oauth/userinfo", () => {
 describe("core's UI token", () => {
   it("acts with the user's full rights, without any scope", async () => {
     const user = await createTestUser();
-    const token = await grantPermissions(user.id, ["users.write"]);
+    const token = await grantPermissions(user.id, ["tereo.users.write"]);
     expect((await call(token, "/v1/admin/users")).status).toBe(HTTP_STATUS.OK);
     expect((await call(token, "/v1/account/me")).status).toBe(HTTP_STATUS.OK);
   });
 
   it("works from a real login through the UI's client", async () => {
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.read"]);
+    await grantPermissions(user.id, ["tereo.users.read"]);
     const ui = await prisma.oAuthClient.findUniqueOrThrow({
       where: { clientId: "tereo-ui" },
     });
@@ -226,7 +226,7 @@ describe("a service's token", () => {
     const account = await prisma.user.findFirstOrThrow({
       where: { oauthClientId: client.id },
     });
-    await grantPermissions(account.id, ["users.read"]);
+    await grantPermissions(account.id, ["tereo.users.read"]);
 
     const res = await fetch(`${BASE_URL}/oauth/token`, {
       method: "POST",
@@ -261,10 +261,10 @@ describe("a third-party token with core scopes", () => {
 
   it("gets no more than its scopes' ceiling", async () => {
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.write", "file-service.admin"]);
+    await grantPermissions(user.id, ["tereo.users.write", "tereo.files.admin"]);
     const token = await loginToken(thirdParty, user, "openid core:admin.read");
 
-    // users.write is the user's; core:admin.read caps it at users.read.
+    // tereo.users.write is the user's; core:admin.read caps it at tereo.users.read.
     expect((await call(token, "/v1/admin/users")).status).toBe(HTTP_STATUS.OK);
     const write = await call(token, "/v1/admin/users", {
       method: "POST",
@@ -286,7 +286,7 @@ describe("a third-party token with core scopes", () => {
 
   it("never exceeds the user's own permissions", async () => {
     const user = await createTestUser();
-    await grantPermissions(user.id, ["roles.read"]);
+    await grantPermissions(user.id, ["tereo.roles.read"]);
     const token = await loginToken(thirdParty, user, "openid core:admin");
     expect((await call(token, "/v1/admin/roles")).status).toBe(HTTP_STATUS.OK);
     expect((await call(token, "/v1/admin/users")).status).toBe(
@@ -296,7 +296,7 @@ describe("a third-party token with core scopes", () => {
 
   it("cuts an administrator down to the scope's reads", async () => {
     const user = await createTestUser();
-    await grantPermissions(user.id, ["admin"]);
+    await grantPermissions(user.id, ["tereo.admin"]);
     const token = await loginToken(thirdParty, user, "openid core:files.read");
 
     expect((await call(token, "/v1/files/buckets")).status).toBe(
@@ -315,8 +315,8 @@ describe("a third-party token with core scopes", () => {
   it("reports a bucket grant no wider than core:files.read", async () => {
     const user = await createTestUser();
     const full = await grantPermissions(user.id, [
-      "file-service.buckets.write",
-      "file-service.objects.delete",
+      "tereo.files.buckets.write",
+      "tereo.files.objects.delete",
     ]);
     const name = `ceiling-grant-${Date.now()}`;
     const create = await call(full, "/v1/files/buckets", {
@@ -364,7 +364,7 @@ describe("a third-party token with core scopes", () => {
       scopes: ["openid", "profile", "email", ...ALL_CORE_SCOPES],
     });
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.write"]);
+    await grantPermissions(user.id, ["tereo.users.write"]);
     const token = await loginToken(
       confidential,
       user,
@@ -376,8 +376,8 @@ describe("a third-party token with core scopes", () => {
       permissions: string[];
     };
     expect(body.active).toBe(true);
-    expect(body.permissions).toContain("users.read");
-    expect(body.permissions).not.toContain("users.write");
+    expect(body.permissions).toContain("tereo.users.read");
+    expect(body.permissions).not.toContain("tereo.users.write");
   });
 
   it("is not introspected by a public client, which cannot authenticate", async () => {
@@ -396,7 +396,7 @@ describe("introspecting a third-party token without core scopes", () => {
       scopes: ["openid", "profile", "email"],
     });
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.write"]);
+    await grantPermissions(user.id, ["tereo.users.write"]);
     const token = await loginToken(confidential, user, "openid email");
     const body = (await (await introspect(confidential, token)).json()) as {
       active: boolean;
@@ -420,13 +420,13 @@ describe("introspecting a third-party token without core scopes", () => {
       data: { audience: [slug] },
     });
     const user = await createTestUser();
-    await grantPermissions(user.id, ["users.write"]);
+    await grantPermissions(user.id, ["tereo.users.write"]);
     const token = await loginToken(login, user, "openid");
     const body = (await (await introspect(service, token)).json()) as {
       active: boolean;
       permissions?: string[];
     };
     expect(body.active).toBe(true);
-    expect(body.permissions).toContain("users.write");
+    expect(body.permissions).toContain("tereo.users.write");
   });
 });

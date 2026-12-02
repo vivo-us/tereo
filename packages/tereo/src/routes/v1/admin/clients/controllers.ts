@@ -81,7 +81,7 @@ export const createClient = async (req: Request, res: Response) => {
   res.status(201).json(formatClient(created, !isPublic, plainSecret));
 };
 
-/** All clients for a clients.admin; anyone else sees the ones they own. */
+/** All clients for a tereo.clients.admin; anyone else sees the ones they own. */
 export const listClients = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const query = validateQuery(ListClientsQuerySchema, req);

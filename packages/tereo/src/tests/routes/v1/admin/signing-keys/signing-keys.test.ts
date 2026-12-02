@@ -118,13 +118,13 @@ describe("/v1/admin/signing-keys", () => {
       );
       endpointId = endpoint.id;
       adminToken = await getTestPrincipalToken({
-        permissions: ["settings.write"],
+        permissions: ["tereo.settings.write"],
       });
       globalAdminToken = await getTestPrincipalToken({
-        permissions: ["admin"],
+        permissions: ["tereo.admin"],
       });
       readerToken = await getTestPrincipalToken({
-        permissions: ["settings.read"],
+        permissions: ["tereo.settings.read"],
       });
       oldKid = getJwtHeader(adminToken).kid!;
       // The key adminToken was signed with, kept for re-signing after the
@@ -141,7 +141,7 @@ describe("/v1/admin/signing-keys", () => {
       expect(keys[0]).toMatchObject({ kid: oldKid, active: true });
     });
 
-    it("refuses rotation without settings.write", async () => {
+    it("refuses rotation without tereo.settings.write", async () => {
       const response = await fetch(`${BASE_URL}/v1/admin/signing-keys/rotate`, {
         method: "POST",
         headers: auth(readerToken),
@@ -149,7 +149,7 @@ describe("/v1/admin/signing-keys", () => {
       expect(response.status).toBe(HTTP_STATUS.FORBIDDEN);
     });
 
-    it("refuses immediate: true to settings.write without a global admin", async () => {
+    it("refuses immediate: true to tereo.settings.write without a global admin", async () => {
       const response = await fetch(`${BASE_URL}/v1/admin/signing-keys/rotate`, {
         method: "POST",
         headers: { ...auth(adminToken), "Content-Type": "application/json" },

@@ -155,7 +155,7 @@ AuditLogEntryFields:
       description: |
         Tenant identifier; must name an existing organization (`400 unknown_organization`).
         Null or absent for a system-wide entry. A token with an `org_id` and without
-        `audit-logs.admin` may give only its own organization (`403` otherwise, including for
+        `tereo.audit.admin` may give only its own organization (`403` otherwise, including for
         null or absent).
     userId:
       type: string

@@ -162,13 +162,13 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "services.read",
-      "services.write",
-      "services.approve",
-      "clients.read",
-      "clients.write",
-      "clients.delete",
-      "clients.admin",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.clients.read",
+      "tereo.clients.write",
+      "tereo.clients.delete",
+      "tereo.clients.admin",
     ],
   });
 });
@@ -558,14 +558,14 @@ describe("applyProvisioning", () => {
       fetchJson(
         method,
         `${CORE_URL}${path}`,
-        await getTestPrincipalToken({ permissions: ["admin"] }),
+        await getTestPrincipalToken({ permissions: ["tereo.admin"] }),
         body
       );
 
     it("refuses admin edits with 409 managed_by_provisioning, but still assigns the role", async () => {
       const owner = ownerDoc();
       const role = roleSpec([
-        "roles.read",
+        "tereo.roles.read",
         `${owner.service.namespace}.items.read`,
       ]);
       await apply(owner, rolesDoc(role));
@@ -646,12 +646,12 @@ describe("applyProvisioning", () => {
 
     const grantsAdmin = async (name: string) =>
       (await roleRow(name)).rolePermissions.some(
-        (rp) => rp.permission.name === "admin"
+        (rp) => rp.permission.name === "tereo.admin"
       );
 
     it("refuses to give admin to a role a hand-made integration holds, and applies nothing", async () => {
-      const role = roleSpec(["roles.read"]);
-      const other = roleSpec(["roles.read"]);
+      const role = roleSpec(["tereo.roles.read"]);
+      const other = roleSpec(["tereo.roles.read"]);
       await apply(rolesDoc(role, other));
       const slug = await integrationHolding((await roleRow(role.name)).id);
 
@@ -659,7 +659,7 @@ describe("applyProvisioning", () => {
         apply(
           rolesDoc(
             { ...other, displayName: "Changed" },
-            { ...role, permissions: ["roles.read", "admin"] }
+            { ...role, permissions: ["tereo.roles.read", "tereo.admin"] }
           )
         )
       ).rejects.toThrow(
@@ -672,13 +672,13 @@ describe("applyProvisioning", () => {
     });
 
     it("refuses to bring back a role carrying admin that a hand-made integration holds", async () => {
-      const role = roleSpec(["roles.read"]);
+      const role = roleSpec(["tereo.roles.read"]);
       await apply(rolesDoc(role));
       const row = await roleRow(role.name);
       await integrationHolding(row.id);
       // Archived carrying admin, as a role dropped from the documents is.
       const admin = await prisma.permission.findUniqueOrThrow({
-        where: { name: "admin" },
+        where: { name: "tereo.admin" },
       });
       await prisma.rolePermission.create({
         data: { roleId: row.id, permissionId: admin.id },
@@ -689,15 +689,22 @@ describe("applyProvisioning", () => {
       });
 
       await expect(
-        apply(rolesDoc({ ...role, permissions: ["roles.read", "admin"] }))
+        apply(
+          rolesDoc({
+            ...role,
+            permissions: ["tereo.roles.read", "tereo.admin"],
+          })
+        )
       ).rejects.toThrow(/integrations can't hold a role carrying the admin/);
       expect((await roleRow(role.name)).archivedAt).not.toBe(null);
     });
 
     it("gives admin to a role no integration holds", async () => {
-      const role = roleSpec(["roles.read"]);
+      const role = roleSpec(["tereo.roles.read"]);
       await apply(rolesDoc(role));
-      await apply(rolesDoc({ ...role, permissions: ["roles.read", "admin"] }));
+      await apply(
+        rolesDoc({ ...role, permissions: ["tereo.roles.read", "tereo.admin"] })
+      );
       expect(await grantsAdmin(role.name)).toBe(true);
     });
   });

@@ -35,11 +35,11 @@ describe("/v1/admin/branding/clients/:id access", () => {
 
   beforeAll(async () => {
     [owner, stranger, grantee, revoked, admin] = await Promise.all([
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.admin"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.admin"]),
     ]);
     const client = await createBrandingClient(owner.userId);
     const provisioned = await createBrandingClient(owner.userId);
@@ -63,7 +63,7 @@ describe("/v1/admin/branding/clients/:id access", () => {
     ).id;
     // The API refuses grants on the console client; one in the database
     // must still give nothing.
-    consoleGrantee = await brandingPrincipal(["branding.write"]);
+    consoleGrantee = await brandingPrincipal(["tereo.branding.write"]);
     await grantBranding(consoleUuid, consoleGrantee.userId);
     ownsConsoleProfile = !(await prisma.brandingProfile.findUnique({
       where: { clientId: consoleUuid },
@@ -89,10 +89,10 @@ describe("/v1/admin/branding/clients/:id access", () => {
 
   it.each([
     ["the owner", () => owner, 200],
-    ["a stranger with branding.write", () => stranger, 403],
+    ["a stranger with tereo.branding.write", () => stranger, 403],
     ["an active grantee", () => grantee, 200],
     ["a revoked grantee", () => revoked, 403],
-    ["a branding.admin who does not own it", () => admin, 200],
+    ["a tereo.branding.admin who does not own it", () => admin, 200],
   ])("PUT by %s answers %s", async (_who, principal, status) => {
     const res = await put(clientUuid, principal().token);
     expect(res.status).toBe(status);
@@ -104,8 +104,8 @@ describe("/v1/admin/branding/clients/:id access", () => {
     expect(res.status).toBe(403);
   });
 
-  it("an owner holding only branding.read cannot edit", async () => {
-    const reader = await brandingPrincipal(["branding.read"]);
+  it("an owner holding only tereo.branding.read cannot edit", async () => {
+    const reader = await brandingPrincipal(["tereo.branding.read"]);
     const own = await createBrandingClient(reader.userId);
     clientIds.push(own.id);
     expect((await fetchJson("GET", url(own.id), reader.token)).status).toBe(
@@ -114,8 +114,8 @@ describe("/v1/admin/branding/clients/:id access", () => {
     expect((await put(own.id, reader.token)).status).toBe(403);
   });
 
-  it("lets an owner holding only branding.read list grants but not manage them", async () => {
-    const reader = await brandingPrincipal(["branding.read"]);
+  it("lets an owner holding only tereo.branding.read list grants but not manage them", async () => {
+    const reader = await brandingPrincipal(["tereo.branding.read"]);
     const own = await createBrandingClient(reader.userId);
     clientIds.push(own.id);
     const res = await fetchJson("GET", url(own.id), reader.token);
@@ -133,13 +133,13 @@ describe("/v1/admin/branding/clients/:id access", () => {
     expect(grants.status).toBe(200);
   });
 
-  it("refuses a branding.admin on a provisioned profile with 409", async () => {
+  it("refuses a tereo.branding.admin on a provisioned profile with 409", async () => {
     const res = await put(provisionedUuid, admin.token);
     expect(res.status).toBe(409);
     expect(res.body.error).toBe("managed_by_provisioning");
   });
 
-  it("refuses the console client to anyone without branding.admin", async () => {
+  it("refuses the console client to anyone without tereo.branding.admin", async () => {
     for (const principal of [owner, grantee, consoleGrantee]) {
       expect(
         (await fetchJson("GET", url(consoleUuid), principal.token)).status
@@ -159,7 +159,7 @@ describe("/v1/admin/branding/clients/:id access", () => {
     );
   });
 
-  it("lets a branding.admin read the console client", async () => {
+  it("lets a tereo.branding.admin read the console client", async () => {
     const res = await fetchJson("GET", url(consoleUuid), admin.token);
     expect(res.status).toBe(200);
     expect(res.body.canManageGrants).toBe(false);
@@ -177,7 +177,7 @@ describe("/v1/admin/branding/clients/:id access", () => {
       { canEdit: true, canManageGrants: false, canViewGrants: false },
     ],
     [
-      "a branding.admin",
+      "a tereo.branding.admin",
       () => admin,
       { canEdit: true, canManageGrants: true, canViewGrants: true },
     ],

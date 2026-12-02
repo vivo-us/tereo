@@ -56,14 +56,14 @@ beforeAll(async () => {
   senderId = randomUUID();
   senderToken = await getTestPrincipalToken({
     userId: senderId,
-    permissions: ["notifications.send", "file-service.objects.read"],
+    permissions: ["tereo.notifications.write", "tereo.files.objects.read"],
   });
   otherSenderToken = await getTestPrincipalToken({
-    permissions: ["notifications.send"],
+    permissions: ["tereo.notifications.write"],
   });
 
   noPermToken = await getTestPrincipalToken({
-    permissions: ["audit-logs.read"],
+    permissions: ["tereo.audit.read"],
   });
 
   const connection = await createNotificationConnection({ isDefault: true });
@@ -88,7 +88,7 @@ afterAll(async () => {
 
 describe("POST /v1/notifications", () => {
   describe("authorization", () => {
-    it("refuses a caller without notifications.send", async () => {
+    it("refuses a caller without tereo.notifications.write", async () => {
       expectError(await send(message(), noPermToken), 403, "forbidden");
     });
   });
@@ -169,22 +169,22 @@ describe("POST /v1/notifications", () => {
       orgB = await ensureTestOrganization("notif-scope-b");
       orgAToken = await getTestPrincipalToken({
         organizationId: orgA,
-        permissions: ["notifications.send"],
+        permissions: ["tereo.notifications.write"],
       });
       noOrgPersonToken = await getTestPrincipalToken({
         organizationId: null,
-        permissions: ["notifications.send"],
+        permissions: ["tereo.notifications.write"],
       });
       const { userId: serviceUserId } =
         await createAppServiceAccount("notif-scope-svc");
       serviceToken = await getTestPrincipalToken({
         userId: serviceUserId,
         organizationId: null,
-        permissions: ["notifications.send"],
+        permissions: ["tereo.notifications.write"],
       });
       adminToken = await getTestPrincipalToken({
         organizationId: null,
-        permissions: ["notifications.send", "notifications.admin"],
+        permissions: ["tereo.notifications.write", "tereo.notifications.admin"],
       });
     });
 
@@ -219,7 +219,7 @@ describe("POST /v1/notifications", () => {
       expect(res.status, JSON.stringify(res.body)).toBe(202);
     });
 
-    it("lets notifications.admin name any organization", async () => {
+    it("lets tereo.notifications.admin name any organization", async () => {
       const res = await send(message({ organizationId: orgB }), adminToken);
       expect(res.status, JSON.stringify(res.body)).toBe(202);
     });

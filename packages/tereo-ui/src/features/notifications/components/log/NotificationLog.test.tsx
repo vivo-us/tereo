@@ -35,7 +35,7 @@ const urls = () =>
 
 describe("NotificationLog", () => {
   beforeEach(() => {
-    authMock.permissions = ["notifications.read"];
+    authMock.permissions = ["tereo.notifications.deliveries.read"];
     authMock.axios.get.mockReset();
     authMock.axios.get.mockImplementation(async (url: string) => {
       if (url.includes("cursor=c2"))

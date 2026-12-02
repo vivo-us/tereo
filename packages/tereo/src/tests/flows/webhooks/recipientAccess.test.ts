@@ -91,11 +91,11 @@ describe("webhook recipients act as the endpoint's creator", () => {
   describe("platform events", () => {
     it("refuses to subscribe without the event type's read permission", async () => {
       const { token } = await orgScopedUser(DEFAULT_ORGANIZATION_ID, [
-        "webhooks.write",
+        "tereo.webhooks.write",
       ]);
       const res = await subscribe(token, ["auth.user.created"]);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.data.error_description).toContain("users.read");
+      expect(res.data.error_description).toContain("tereo.users.read");
     });
 
     it("sends them only while the creator still holds the read permission", async () => {
@@ -103,7 +103,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       const token = await getTestPrincipalToken({
         userId,
         organizationId: DEFAULT_ORGANIZATION_ID,
-        permissions: ["webhooks.write", "users.read"],
+        permissions: ["tereo.webhooks.write", "tereo.users.read"],
       });
       const created = await subscribe(token, ["auth.user.created"]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
@@ -113,12 +113,12 @@ describe("webhook recipients act as the endpoint's creator", () => {
       };
       expect(await fanOut(created.data.id, event)).toBe(1);
 
-      // Down to webhooks.write alone: user events are no longer theirs.
+      // Down to tereo.webhooks.write alone: user events are no longer theirs.
       await prisma.userRole.deleteMany({ where: { userId } });
       await getTestPrincipalToken({
         userId,
         organizationId: DEFAULT_ORGANIZATION_ID,
-        permissions: ["webhooks.write"],
+        permissions: ["tereo.webhooks.write"],
       });
       expect(await fanOut(created.data.id, event)).toBe(0);
     });
@@ -126,13 +126,13 @@ describe("webhook recipients act as the endpoint's creator", () => {
     it("refuses a PATCH by someone who can't read what the endpoint is sent", async () => {
       const owner = await getTestPrincipalToken({
         organizationId: DEFAULT_ORGANIZATION_ID,
-        permissions: ["webhooks.write", "users.read"],
+        permissions: ["tereo.webhooks.write", "tereo.users.read"],
       });
       const created = await subscribe(owner, ["auth.user.created"]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
 
       const { token: other } = await orgScopedUser(DEFAULT_ORGANIZATION_ID, [
-        "webhooks.write",
+        "tereo.webhooks.write",
       ]);
       const res = await api.patch(
         `${BASE_URL}/webhooks/${created.data.id}`,
@@ -147,7 +147,9 @@ describe("webhook recipients act as the endpoint's creator", () => {
     it("is sent nothing once deactivated", async () => {
       const orgId = testOrgId(`recipient-inactive-${randomUUID()}`);
       const eventType = (await createTestEventType()).eventType;
-      const { userId, token } = await orgScopedUser(orgId, ["webhooks.write"]);
+      const { userId, token } = await orgScopedUser(orgId, [
+        "tereo.webhooks.write",
+      ]);
       const created = await subscribe(token, [eventType]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
       expect(
@@ -167,7 +169,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       const orgId = testOrgId(`recipient-revoked-${randomUUID()}`);
       const eventType = (await createTestEventType()).eventType;
       const { token, assignmentId } = await orgScopedUser(orgId, [
-        "webhooks.write",
+        "tereo.webhooks.write",
       ]);
       const created = await subscribe(token, [eventType]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
@@ -190,7 +192,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       orgId = testOrgId(orgLabel);
       ownerToken = await getTestPrincipalToken({
         organizationId: orgLabel,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
       bucketName = (await createTestBucket(ownerToken, { policy: "private" }))
         .name;
@@ -198,8 +200,8 @@ describe("webhook recipients act as the endpoint's creator", () => {
 
     it("are sent only to a creator who can read the bucket", async () => {
       const { userId, token } = await orgScopedUser(orgLabel, [
-        "webhooks.write",
-        "file-service.objects.read",
+        "tereo.webhooks.write",
+        "tereo.files.objects.read",
       ]);
       const created = await subscribe(token, ["file-service.object.created"]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);
@@ -217,14 +219,14 @@ describe("webhook recipients act as the endpoint's creator", () => {
     });
 
     it("refuse a subscription without the object read permission", async () => {
-      const { token } = await orgScopedUser(orgLabel, ["webhooks.write"]);
+      const { token } = await orgScopedUser(orgLabel, ["tereo.webhooks.write"]);
       const res = await subscribe(token, ["file-service.object.created"]);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
     });
   });
 
   describe("group events", () => {
-    const WEBHOOKS = ["webhooks.read", "webhooks.write"];
+    const WEBHOOKS = ["tereo.webhooks.read", "tereo.webhooks.write"];
     const EVENT = "auth.group.members-added";
 
     /** An org-scoped webhooks user holding `memberRole` in a fresh org. */
@@ -266,7 +268,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       const { token } = await orgAdmin("member");
       const res = await subscribe(token, [EVENT]);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.data.error_description).toContain("groups.read");
+      expect(res.data.error_description).toContain("tereo.groups.read");
     });
 
     it("an org admin is sent no group event of another organization, and nothing once demoted", async () => {
@@ -371,7 +373,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       expect((await retry()).status).toBe(202);
     });
 
-    it("a delegated token acts as an org admin elsewhere only if its scopes allow organizations.write", async () => {
+    it("a delegated token acts as an org admin elsewhere only if its scopes allow tereo.organizations.write", async () => {
       const { token, orgId } = await orgAdmin("admin");
       const created = await subscribe(token, [EVENT]);
       // Another organization's group event on an endpoint the viewer sees.
@@ -391,7 +393,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       const viewer = randomUUID();
       const full = await getTestPrincipalToken({
         userId: viewer,
-        permissions: ["organizations.write", "webhooks.admin"],
+        permissions: ["tereo.organizations.write", "tereo.webhooks.admin"],
       });
       const view = async (viewerToken: string) => {
         const res = await api.get(
@@ -431,10 +433,10 @@ describe("webhook recipients act as the endpoint's creator", () => {
       }
     });
 
-    it("a holder of groups.read is sent global and org group events as before", async () => {
+    it("a holder of tereo.groups.read is sent global and org group events as before", async () => {
       const token = await getTestPrincipalToken({
         organizationId: DEFAULT_ORGANIZATION_ID,
-        permissions: [...WEBHOOKS, "groups.read"],
+        permissions: [...WEBHOOKS, "tereo.groups.read"],
       });
       const created = await subscribe(token, [EVENT]);
       expect(created.status).toBe(HTTP_STATUS.CREATED);

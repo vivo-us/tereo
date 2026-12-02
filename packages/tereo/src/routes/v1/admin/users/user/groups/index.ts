@@ -4,6 +4,6 @@ import { Router } from "express";
 
 const groupsRouter = Router({ mergeParams: true });
 
-groupsRouter.get("/", requirePermission("users.read"), listUserGroups);
+groupsRouter.get("/", requirePermission("tereo.users.read"), listUserGroups);
 
 export default groupsRouter;

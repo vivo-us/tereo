@@ -105,7 +105,7 @@ OrganizationFilterParam:
   description: |
     Which organization's entries to read: an organization id, or `none` for
     system-wide entries (those with no organization). Without it, reads are
-    scoped to the token's `org_id`. Only `audit-logs.admin` may name another
+    scoped to the token's `org_id`. Only `tereo.audit.admin` may name another
     organization or `none`; anyone else naming one gets `403`.
   schema:
     anyOf:

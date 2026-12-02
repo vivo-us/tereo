@@ -8,7 +8,7 @@ CLI. Nothing registers over HTTP. Core declares its own items in-process.
 ## Adding a service
 
 A service normally comes from a [provisioning document](provisioning.md), which also declares what
-it owns. An admin with `services.write` can add one by hand, a service with a client and account that
+it owns. An admin with `tereo.services.write` can add one by hand, a service with a client and account that
 declares nothing:
 
 ```http
@@ -39,16 +39,16 @@ POST /v1/admin/services
 - A hand-made service has no permissions, roles, buckets or event types of its own, and no access
   until an admin approves some (below).
 
-| Route                                                  | Permission                                                         | Does                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /v1/admin/services`                               | `services.read`                                                    | List                                                                                                                                                                                                                                                    |
-| `GET /v1/admin/services/access`                        | `services.read`                                                    | Access rows across every service, each with its `service` (`id`, `slug`, `name`). Filter `status`, `kind`, `serviceId`, `target` (`?filter[status]=approved`); sort `requestedAt` (default, newest first) or `id`                                       |
-| `GET /v1/admin/services/:id`                           | `services.read`                                                    | One service with everything it declared (retired included), its access, and `settings`                                                                                                                                                                  |
-| `PATCH /v1/admin/services/:id` `{ name?, isActive? }`  | `services.write`                                                   | Rename; deactivate (its tokens are revoked in the same transaction, counted in the audit entry's `accessTokensRevoked`) or reactivate                                                                                                                   |
-| `POST /v1/admin/services/:id/regenerate-secret`        | `services.write`, and every permission the service's account holds | New secret, shown once. The old one keeps working for `SERVICE_SECRET_OVERLAP_HOURS` (24). Access tokens already minted with either secret are not revoked                                                                                              |
-| `POST /v1/admin/services/:id/revoke-previous-secret`   | `services.write`, and every permission the service's account holds | End that overlap now. The secret is retired: provisioning never accepts it again. It mints no more tokens, but those it already minted stay valid until they expire (`JWT_ACCESS_TOKEN_TTL`, an hour by default); deactivating the service revokes them |
-| `POST /v1/admin/services/:id/access/approve` `{ ids }` | `services.approve`                                                 | Grant access rows, such as one an admin revoked                                                                                                                                                                                                         |
-| `POST /v1/admin/services/:id/access/revoke` `{ ids }`  | `services.approve`                                                 | Take them away; the service's tokens are revoked in the same transaction (`accessTokensRevoked` in the audit entry)                                                                                                                                     |
+| Route                                                  | Permission                                                               | Does                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/admin/services`                               | `tereo.services.read`                                                    | List                                                                                                                                                                                                                                                    |
+| `GET /v1/admin/services/access`                        | `tereo.services.read`                                                    | Access rows across every service, each with its `service` (`id`, `slug`, `name`). Filter `status`, `kind`, `serviceId`, `target` (`?filter[status]=approved`); sort `requestedAt` (default, newest first) or `id`                                       |
+| `GET /v1/admin/services/:id`                           | `tereo.services.read`                                                    | One service with everything it declared (retired included), its access, and `settings`                                                                                                                                                                  |
+| `PATCH /v1/admin/services/:id` `{ name?, isActive? }`  | `tereo.services.write`                                                   | Rename; deactivate (its tokens are revoked in the same transaction, counted in the audit entry's `accessTokensRevoked`) or reactivate                                                                                                                   |
+| `POST /v1/admin/services/:id/regenerate-secret`        | `tereo.services.write`, and every permission the service's account holds | New secret, shown once. The old one keeps working for `SERVICE_SECRET_OVERLAP_HOURS` (24). Access tokens already minted with either secret are not revoked                                                                                              |
+| `POST /v1/admin/services/:id/revoke-previous-secret`   | `tereo.services.write`, and every permission the service's account holds | End that overlap now. The secret is retired: provisioning never accepts it again. It mints no more tokens, but those it already minted stay valid until they expire (`JWT_ACCESS_TOKEN_TTL`, an hour by default); deactivating the service revokes them |
+| `POST /v1/admin/services/:id/access/approve` `{ ids }` | `tereo.services.access.write`                                            | Grant access rows, such as one an admin revoked                                                                                                                                                                                                         |
+| `POST /v1/admin/services/:id/access/revoke` `{ ids }`  | `tereo.services.access.write`                                            | Take them away; the service's tokens are revoked in the same transaction (`accessTokensRevoked` in the audit entry)                                                                                                                                     |
 
 Services are never deleted. Core's own row is not managed through this API.
 
@@ -91,11 +91,11 @@ A service's document carries its declaration (`permissions`, `systemRoles`, `buc
 
 The declaring service owns a bucket's name and existence; admins tune the rest.
 
-| Who                                                 | May                                                                                                     |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `file-service.admin` (or anything that includes it) | Change policy, quota, versioning, thumbnails, CORS and rate limit; grant and revoke other users' access |
-| The service (the bucket's creator and owner)        | The same, through its own token, while it holds its grant                                               |
-| Anyone                                              | Not delete it while it is declared: `409 bucket_declared`                                               |
+| Who                                                | May                                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `tereo.files.admin` (or anything that includes it) | Change policy, quota, versioning, thumbnails, CORS and rate limit; grant and revoke other users' access |
+| The service (the bucket's creator and owner)       | The same, through its own token, while it holds its grant                                               |
+| Anyone                                             | Not delete it while it is declared: `409 bucket_declared`                                               |
 
 Two edits are refused with `409 bucket_declared` because the next apply would undo them:
 changing the description, and revoking the service's own grant. Transferring its ownership
@@ -124,7 +124,7 @@ an audience is added to the client's `audience`, which appears in tokens issued 
 then the service's calls that need it get `403`.
 
 Access removed from the document is revoked at the next apply, and granted again if listed again.
-An admin with `services.approve` can still revoke a row, which stays revoked while the document lists
+An admin with `tereo.services.access.write` can still revoke a row, which stays revoked while the document lists
 it, and approve it again ([provisioning](provisioning.md#applying)).
 
 ### Another service's role
@@ -141,17 +141,17 @@ therefore needs a role in `access.roles` that grants the event's `readPermission
 Core's own roles are requestable by their bare name only; any other core role (`admin`,
 `platform_admin`, `*_admin`) or a `core/<name>` spelling is refused at load.
 
-| Role                  | Grants                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `file_user`           | `file-service.buckets.read` and `file-service.objects.read/write/delete` — on buckets the service holds a grant on (its own)                                                                                                                                                                                                                                                                                                                                                                                           |
-| `webhook_publisher`   | `webhooks.emit` — only for event types the service declares                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `audit_writer`        | `audit-logs.write` — under the service's slug as `source`; covers reading its own entries                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `audit_reader`        | `audit-logs.read` — only the entries the service wrote ([audit.md](audit.md#organization-scope))                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `notification_sender` | `notifications.send`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `guest_inviter`       | `users.guests.read`, `users.guests.write` — invite and manage guests                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `tenant_resolver`     | `organizations.read` — read any organization                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `user_resolver`       | `users.read` — read any user, the groups a user belongs to, and who reports to a user                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `group_resolver`      | `groups.read` — read-only, and global like the other resolver roles: in every organization and among global groups, list and search groups (archived ones too) and read each one, its roles, its members with their names, emails and active flag, and its SCIM skipped members (names, emails); the service's provisioned webhooks receive `auth.group.*` events (group fields, member user ids, role ids). It tells a missing group (`404`) from one that exists, which a service without it cannot (`403` for both) |
+| Role                  | Grants                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file_user`           | `tereo.files.buckets.read` and `tereo.files.objects.read/write/delete` — on buckets the service holds a grant on (its own)                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `webhook_publisher`   | `tereo.webhooks.events.write` — only for event types the service declares                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `audit_writer`        | `tereo.audit.write` — under the service's slug as `source`; covers reading its own entries                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `audit_reader`        | `tereo.audit.read` — only the entries the service wrote ([audit.md](audit.md#organization-scope))                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `notification_sender` | `tereo.notifications.write`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `guest_inviter`       | `tereo.users.guests.read`, `tereo.users.guests.write` — invite and manage guests                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `tenant_resolver`     | `tereo.organizations.read` — read any organization                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `user_resolver`       | `tereo.users.read` — read any user, the groups a user belongs to, and who reports to a user                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `group_resolver`      | `tereo.groups.read` — read-only, and global like the other resolver roles: in every organization and among global groups, list and search groups (archived ones too) and read each one, its roles, its members with their names, emails and active flag, and its SCIM skipped members (names, emails); the service's provisioned webhooks receive `auth.group.*` events (group fields, member user ids, role ids). It tells a missing group (`404`) from one that exists, which a service without it cannot (`403` for both) |
 
 Core's roles change only with core's code, so a granted core role gives whatever core's current
 version gives it.
@@ -195,9 +195,92 @@ deleted or archived.
 
 Core's declaration is `CORE_DECLARATION` (`definitions/declaration.ts`), versioned with core's
 `package.json`, registered on every start by `registerCore()` before the server listens, as the
-system user. Its names keep their historical
-prefixes, all reserved for it, and its roles are exempt from the `<namespace>_` rule. To add a permission, role, bucket or event type to core, add it under
+system user. Its permissions are `tereo.<area>.<level>` (see [Renamed permissions](#renamed-permissions));
+its event types and buckets keep their historical prefixes. Those prefixes and `tereo` are reserved for
+it, and its roles are exempt from the `<namespace>_` rule. To add a permission, role, bucket or event type to core, add it under
 `definitions/`; to remove one, delete it there and it retires a day after the deploy.
+
+### Renamed permissions
+
+Tereo 0.9.0 renamed core's permissions to `tereo.<area>.<level>`. Its migration renames the rows in
+place, so every role keeps its grants; no old name is accepted after it. A provisioning document
+that still grants an old name fails validation with the new one named. An action that had no level
+(`services.approve`, `webhooks.emit`, `notifications.send`, `organizations.support-access`) became a
+sub-area of its own, so exactly the same holders have it. `permissions` and `audit-logs` are no longer
+reserved namespaces. The table is `RENAMED_PERMISSIONS` in `definitions/renamedPermissions.ts`.
+
+Rolling back past 0.9.0 needs the names renamed back by hand: the older core knows only the old ones.
+
+| Before 0.9.0                      | From 0.9.0                            |
+| --------------------------------- | ------------------------------------- |
+| `admin`                           | `tereo.admin`                         |
+| `users.read`                      | `tereo.users.read`                    |
+| `users.write`                     | `tereo.users.write`                   |
+| `users.delete`                    | `tereo.users.delete`                  |
+| `users.guests.read`               | `tereo.users.guests.read`             |
+| `users.guests.write`              | `tereo.users.guests.write`            |
+| `users.reports.write`             | `tereo.users.reports.write`           |
+| `roles.read`                      | `tereo.roles.read`                    |
+| `roles.write`                     | `tereo.roles.write`                   |
+| `roles.archive`                   | `tereo.roles.archive`                 |
+| `roles.delete`                    | `tereo.roles.delete`                  |
+| `permissions.read`                | `tereo.permissions.read`              |
+| `clients.read`                    | `tereo.clients.read`                  |
+| `clients.write`                   | `tereo.clients.write`                 |
+| `clients.delete`                  | `tereo.clients.delete`                |
+| `clients.admin`                   | `tereo.clients.admin`                 |
+| `settings.read`                   | `tereo.settings.read`                 |
+| `settings.write`                  | `tereo.settings.write`                |
+| `organizations.read`              | `tereo.organizations.read`            |
+| `organizations.write`             | `tereo.organizations.write`           |
+| `organizations.archive`           | `tereo.organizations.archive`         |
+| `organizations.support-access`    | `tereo.organizations.support.write`   |
+| `identity-providers.read`         | `tereo.identity-providers.read`       |
+| `identity-providers.write`        | `tereo.identity-providers.write`      |
+| `groups.read`                     | `tereo.groups.read`                   |
+| `groups.write`                    | `tereo.groups.write`                  |
+| `groups.archive`                  | `tereo.groups.archive`                |
+| `groups.admin`                    | `tereo.groups.admin`                  |
+| `services.read`                   | `tereo.services.read`                 |
+| `services.write`                  | `tereo.services.write`                |
+| `services.approve`                | `tereo.services.access.write`         |
+| `integrations.read`               | `tereo.integrations.read`             |
+| `integrations.write`              | `tereo.integrations.write`            |
+| `integrations.admin`              | `tereo.integrations.admin`            |
+| `branding.read`                   | `tereo.branding.read`                 |
+| `branding.write`                  | `tereo.branding.write`                |
+| `branding.admin`                  | `tereo.branding.admin`                |
+| `file-service.admin`              | `tereo.files.admin`                   |
+| `file-service.buckets.read`       | `tereo.files.buckets.read`            |
+| `file-service.buckets.write`      | `tereo.files.buckets.write`           |
+| `file-service.buckets.delete`     | `tereo.files.buckets.delete`          |
+| `file-service.buckets.admin`      | `tereo.files.buckets.admin`           |
+| `file-service.objects.read`       | `tereo.files.objects.read`            |
+| `file-service.objects.write`      | `tereo.files.objects.write`           |
+| `file-service.objects.delete`     | `tereo.files.objects.delete`          |
+| `file-service.objects.admin`      | `tereo.files.objects.admin`           |
+| `file-service.permissions.read`   | `tereo.files.permissions.read`        |
+| `file-service.permissions.write`  | `tereo.files.permissions.write`       |
+| `file-service.permissions.delete` | `tereo.files.permissions.delete`      |
+| `file-service.permissions.admin`  | `tereo.files.permissions.admin`       |
+| `file-service.shares.read`        | `tereo.files.shares.read`             |
+| `file-service.shares.write`       | `tereo.files.shares.write`            |
+| `file-service.shares.delete`      | `tereo.files.shares.delete`           |
+| `file-service.shares.admin`       | `tereo.files.shares.admin`            |
+| `webhooks.admin`                  | `tereo.webhooks.admin`                |
+| `webhooks.read`                   | `tereo.webhooks.read`                 |
+| `webhooks.write`                  | `tereo.webhooks.write`                |
+| `webhooks.archive`                | `tereo.webhooks.archive`              |
+| `webhooks.delete`                 | `tereo.webhooks.delete`               |
+| `webhooks.emit`                   | `tereo.webhooks.events.write`         |
+| `webhooks.event-types.read`       | `tereo.webhooks.event-types.read`     |
+| `audit-logs.admin`                | `tereo.audit.admin`                   |
+| `audit-logs.read`                 | `tereo.audit.read`                    |
+| `audit-logs.write`                | `tereo.audit.write`                   |
+| `audit-logs.delete`               | `tereo.audit.delete`                  |
+| `notifications.send`              | `tereo.notifications.write`           |
+| `notifications.read`              | `tereo.notifications.deliveries.read` |
+| `notifications.admin`             | `tereo.notifications.admin`           |
 
 ### Rolling core back
 

@@ -7,7 +7,7 @@ import {
   type CoreError,
 } from "@/features/webhooks/api/errorMessage";
 
-/** `POST /webhooks/:id/archive` (`webhooks.archive`). */
+/** `POST /webhooks/:id/archive` (`tereo.webhooks.archive`). */
 const useArchiveWebhookEndpoint = () => {
   const queryClient = useQueryClient();
   const axios = useWebhooksAxios();

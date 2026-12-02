@@ -34,13 +34,16 @@ let orgId: string;
 beforeAll(async () => {
   fake = await startFakeOidcProvider();
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write", "organizations.write"],
+    permissions: [
+      "tereo.identity-providers.write",
+      "tereo.organizations.write",
+    ],
   });
   readToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.read"],
+    permissions: ["tereo.identity-providers.read"],
   });
   // SSO-only changes and moving such a provider need a global admin.
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   orgId = await ensureTestOrganization(`idp-org-${generateUniqueId()}`);
 });
 
@@ -87,12 +90,12 @@ describe("PATCH and DELETE /v1/admin/identity-providers/:id/domains/:domainId", 
       ...body,
     });
 
-  it("turns auto-accept on, or moves an auto-accept domain, only for organizations.write or an admin of the organization", async () => {
+  it("turns auto-accept on, or moves an auto-accept domain, only for tereo.organizations.write or an admin of the organization", async () => {
     const provider = await newProvider();
     const userId = randomUUID();
     const token = await getTestPrincipalToken({
       userId,
-      permissions: ["identity-providers.write"],
+      permissions: ["tereo.identity-providers.write"],
     });
     const otherOrgId = await ensureTestOrganization(
       `idp-org-${generateUniqueId()}`

@@ -42,12 +42,12 @@ beforeAll(async () => {
 });
 
 describe("PATCH /v1/admin/roles/:id", () => {
-  it("refuses a roles.write caller without admin changing core's admin role's requires2fa", async () => {
+  it("refuses a tereo.roles.write caller without admin changing core's admin role's requires2fa", async () => {
     const adminRole = await prisma.role.findFirstOrThrow({
       where: { name: "admin", serviceId: CORE_SERVICE_ID },
     });
     const writer = await getTestPrincipalToken({
-      permissions: ["roles.write"],
+      permissions: ["tereo.roles.write"],
     });
     try {
       const response = await fetch(
@@ -108,7 +108,7 @@ describe("PATCH /v1/admin/roles/:id", () => {
       });
 
     const writer = await getTestPrincipalToken({
-      permissions: ["roles.write"],
+      permissions: ["tereo.roles.write"],
     });
     const refused = await flag(writer, true);
     expect(refused.status).toBe(HTTP_STATUS.FORBIDDEN);
@@ -122,7 +122,7 @@ describe("PATCH /v1/admin/roles/:id", () => {
     ).toBe(false);
 
     const holder = await getTestPrincipalToken({
-      permissions: ["roles.write", name],
+      permissions: ["tereo.roles.write", name],
     });
     expect((await flag(holder, true)).status).toBe(HTTP_STATUS.OK);
     // Already flagged: sending the flag again grants nothing new.
@@ -130,14 +130,14 @@ describe("PATCH /v1/admin/roles/:id", () => {
   });
 
   describe("permission checks come before the archive state", () => {
-    it("answers 403, not 409, to a roles.read caller on an archived role", async () => {
+    it("answers 403, not 409, to a tereo.roles.read caller on an archived role", async () => {
       const role = await createTestRole();
       await prisma.role.update({
         where: { id: role.id },
         data: { isActive: false, archivedAt: new Date() },
       });
       const readOnly = await getTestPrincipalToken({
-        permissions: ["roles.read"],
+        permissions: ["tereo.roles.read"],
       });
 
       const response = await fetch(`${BASE_URL}/v1/admin/roles/${role.id}`, {
@@ -264,7 +264,7 @@ describe("PATCH /v1/admin/roles/:id, PUT /v1/admin/roles/:id/permissions and POS
     const body = await copy.json();
     expect(body.isSystem).toBe(false);
     expect(body.permissions.map((p: { name: string }) => p.name)).toEqual([
-      "webhooks.emit",
+      "tereo.webhooks.events.write",
     ]);
   });
 });

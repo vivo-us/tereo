@@ -34,7 +34,11 @@ const directReportsOf = async (id: string) =>
 
 beforeAll(async () => {
   admin = await getTestPrincipalToken({
-    permissions: ["users.read", "users.write", "users.reports.write"],
+    permissions: [
+      "tereo.users.read",
+      "tereo.users.write",
+      "tereo.users.reports.write",
+    ],
   });
 });
 

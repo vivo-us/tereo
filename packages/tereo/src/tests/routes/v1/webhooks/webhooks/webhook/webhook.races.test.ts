@@ -46,7 +46,7 @@ describe("PATCH /v1/webhooks/webhooks/:id", () => {
         auth: {
           userId: getTestUserId(),
           email: null,
-          permissions: ["webhooks.admin"],
+          permissions: ["tereo.webhooks.admin"],
         },
         organizationId: getTestOrgId(),
         params: { id: ep.id },

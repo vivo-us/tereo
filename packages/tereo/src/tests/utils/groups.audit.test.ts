@@ -94,7 +94,7 @@ beforeAll(async () => {
   // Events are emitted in-process, under the default organization.
   await ensureDefaultOrganization();
   await ensureGroupPermission();
-  actor = await adminActor(["groups.admin", GROUP_PERMISSION]);
+  actor = await adminActor(["tereo.groups.admin", GROUP_PERMISSION]);
 });
 
 afterAll(async () => {

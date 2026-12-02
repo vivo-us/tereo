@@ -13,8 +13,8 @@ import {
 const router = Router({ mergeParams: true });
 
 // Reading is the floor for everything below; routes that change something
-// ask for identity-providers.write on top.
-router.use(requirePermission("identity-providers.read"));
+// ask for tereo.identity-providers.write on top.
+router.use(requirePermission("tereo.identity-providers.read"));
 router.use(requireProvider);
 
 router.use("/domains", domainsRouter);
@@ -22,19 +22,19 @@ router.use("/scim", scimRouter);
 
 router.post(
   "/deactivate",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   deactivateIdentityProvider
 );
 router.post(
   "/activate",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   activateIdentityProvider
 );
 
 router.get("/", getIdentityProvider);
 router.patch(
   "/",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   updateIdentityProvider
 );
 

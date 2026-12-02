@@ -20,7 +20,7 @@
       other value is a `400`).
     operationId: getAdminOrganizations
     security:
-      - BearerAuth: [organizations.read]
+      - BearerAuth: [tereo.organizations.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -49,7 +49,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing organizations.read permission
+        description: Forbidden - missing tereo.organizations.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -67,7 +67,7 @@
       An `auth.organization.created` webhook event is emitted.
     operationId: postAdminOrganizations
     security:
-      - BearerAuth: [organizations.write]
+      - BearerAuth: [tereo.organizations.write]
     requestBody:
       required: true
       content:
@@ -94,7 +94,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing organizations.write permission
+        description: Forbidden - missing tereo.organizations.write permission
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: An organization with this slug (`slug_taken`) or code (`code_taken`) already exists (possibly archived)
@@ -111,12 +111,12 @@
     description: |
       Returns the platform's configured default organization.
 
-      **Authorization:** Requires the platform-level permission `organizations.read`.
+      **Authorization:** Requires the platform-level permission `tereo.organizations.read`.
 
       Returns a 404 if no default organization is configured.
     operationId: getAdminOrganizationsDefault
     security:
-      - BearerAuth: [organizations.read]
+      - BearerAuth: [tereo.organizations.read]
     responses:
       "200":
         description: Default organization
@@ -135,7 +135,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing organizations.read permission
+        description: Forbidden - missing tereo.organizations.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No default organization configured
@@ -153,10 +153,10 @@
       Returns a single organization by UUID id. Archived organizations stay
       viewable.
 
-      **Authorization:** Either the platform-level permission `organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
+      **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
     operationId: getAdminOrganization
     security:
-      - BearerAuth: [organizations.read]
+      - BearerAuth: [tereo.organizations.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
@@ -180,7 +180,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
+        description: Forbidden - neither tereo.organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -193,7 +193,7 @@
     summary: Update organization
     description: |
       Updates an organization. Changing `isActive` needs the platform
-      permission `organizations.write`; an owner may rename the organization
+      permission `tereo.organizations.write`; an owner may rename the organization
       but not deactivate or reactivate it (`403`). Deactivating it
       (`isActive: false`) revokes every token and session scoped to it; the
       default organization cannot be deactivated (`400 default_organization`). A slug used by another
@@ -202,17 +202,17 @@
 
       On an archived organization every mutation answers
       `409 resource_archived` once the caller passes the member-tier check
-      (a member, or `organizations.read`) and before the route's own role
+      (a member, or `tereo.organizations.read`) and before the route's own role
       check, so a member without the required role may see `409` rather
       than `403`. A caller who is neither gets `403`.
 
-      **Authorization:** Either the platform-level permission `organizations.write` OR the org role `owner` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. On an inactive organization the org role is not enough: only `organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `owner` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
       An audit log entry is created for this action.
       An `auth.organization.updated` webhook event is emitted.
     operationId: patchAdminOrganization
     security:
-      - BearerAuth: [organizations.write]
+      - BearerAuth: [tereo.organizations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     requestBody:
@@ -242,7 +242,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither organizations.write nor the owner role in the organization, an owner changing `isActive`, or a member of an inactive organization
+        description: Forbidden - neither tereo.organizations.write nor the owner role in the organization, an owner changing `isActive`, or a member of an inactive organization
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -287,13 +287,13 @@
       archive requires the organization to already be deactivated, and
       deactivation is what revoked them.
 
-      **Authorization:** Requires the platform-level permission `organizations.archive`. Org membership roles do not grant access to this operation.
+      **Authorization:** Requires the platform-level permission `tereo.organizations.archive`. Org membership roles do not grant access to this operation.
 
       An audit log entry is created for this action.
       An `auth.organization.archived` webhook event is emitted.
     operationId: archiveAdminOrganization
     security:
-      - BearerAuth: [organizations.archive]
+      - BearerAuth: [tereo.organizations.archive]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
@@ -313,7 +313,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing organizations.archive permission
+        description: Forbidden - missing tereo.organizations.archive permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found
@@ -358,13 +358,13 @@
       grants in it, each audited and emitted as
       `auth.organization.member-removed`.
 
-      **Authorization:** Requires the platform-level permission `organizations.archive`. Org membership roles do not grant access to this operation.
+      **Authorization:** Requires the platform-level permission `tereo.organizations.archive`. Org membership roles do not grant access to this operation.
 
       An audit log entry is created for this action.
       An `auth.organization.restored` webhook event is emitted.
     operationId: restoreAdminOrganization
     security:
-      - BearerAuth: [organizations.archive]
+      - BearerAuth: [tereo.organizations.archive]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
@@ -388,7 +388,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing organizations.archive permission
+        description: Forbidden - missing tereo.organizations.archive permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found
@@ -408,10 +408,10 @@
       Returns the members of the organization, ordered by email. Not
       paginated. Archived organizations' members stay viewable.
 
-      **Authorization:** Either the platform-level permission `organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
+      **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
     operationId: getAdminOrganizationMembers
     security:
-      - BearerAuth: [organizations.read]
+      - BearerAuth: [tereo.organizations.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     responses:
@@ -435,7 +435,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
+        description: Forbidden - neither tereo.organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -457,17 +457,17 @@
 
       On an archived organization every mutation answers
       `409 resource_archived` once the caller passes the member-tier check
-      (a member, or `organizations.read`) and before the route's own
-      permission check, so a member without `organizations.write` may see
+      (a member, or `tereo.organizations.read`) and before the route's own
+      permission check, so a member without `tereo.organizations.write` may see
       `409` rather than `403`. A caller who is neither gets `403`.
 
       An audit log entry is created for this action.
       An `auth.organization.member-added` webhook event is emitted.
 
-      **Authorization:** The platform-level permission `organizations.write`. No organization member role is enough: the organization's owners and admins get `403`, though they keep managing member tiers and roles and removing members.
+      **Authorization:** The platform-level permission `tereo.organizations.write`. No organization member role is enough: the organization's owners and admins get `403`, though they keep managing member tiers and roles and removing members.
     operationId: postAdminOrganizationMember
     security:
-      - BearerAuth: [organizations.write]
+      - BearerAuth: [tereo.organizations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
     requestBody:
@@ -497,7 +497,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - the caller lacks the platform permission organizations.write (an organization owner or admin included)
+        description: Forbidden - the caller lacks the platform permission tereo.organizations.write (an organization owner or admin included)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found
@@ -538,17 +538,17 @@
 
       On an archived organization every mutation answers
       `409 resource_archived` once the caller passes the member-tier check
-      (a member, or `organizations.read`) and before the route's own role
+      (a member, or `tereo.organizations.read`) and before the route's own role
       check, so a member without the required role may see `409` rather
       than `403`. A caller who is neither gets `403`.
 
       An audit log entry is created for this action.
       An `auth.organization.member-updated` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
     operationId: patchAdminOrganizationMember
     security:
-      - BearerAuth: [organizations.write]
+      - BearerAuth: [tereo.organizations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
@@ -583,7 +583,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither organizations.write nor the admin role in the organization, or an org admin targeting an owner or making someone an owner
+        description: Forbidden - neither tereo.organizations.write nor the admin role in the organization, or an org admin targeting an owner or making someone an owner
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
@@ -630,17 +630,17 @@
 
       On an archived organization every mutation answers
       `409 resource_archived` once the caller passes the member-tier check
-      (a member, or `organizations.read`) and before the route's own role
+      (a member, or `tereo.organizations.read`) and before the route's own role
       check, so a member without the required role may see `409` rather
       than `403`. A caller who is neither gets `403`.
 
       An audit log entry is created for this action.
       An `auth.organization.member-removed` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
     operationId: deleteAdminOrganizationMember
     security:
-      - BearerAuth: [organizations.write]
+      - BearerAuth: [tereo.organizations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
@@ -667,7 +667,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither organizations.write nor the admin role in the organization, or an org admin targeting an owner
+        description: Forbidden - neither tereo.organizations.write nor the admin role in the organization, or an org admin targeting an owner
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
@@ -710,16 +710,16 @@
       group, with the group; a global group's roles are not listed here (see
       `GET /v1/admin/users/{id}/roles`). A role held both ways appears in
       each list. `groupRoles` is returned only when the caller may read the
-      organization's groups (platform `groups.read`, an organization admin or
-      owner, or `organizations.write`) or asks about themselves; otherwise it
+      organization's groups (platform `tereo.groups.read`, an organization admin or
+      owner, or `tereo.organizations.write`) or asks about themselves; otherwise it
       is an empty list. It is also empty while the organization is inactive
       or archived, since its groups' roles count for nothing then (`roles`
       still lists the direct ones).
 
-      **Authorization:** Either the platform-level permission `organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
+      **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
     operationId: getAdminOrganizationMemberRoles
     security:
-      - BearerAuth: [organizations.read]
+      - BearerAuth: [tereo.organizations.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
@@ -749,7 +749,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
+        description: Forbidden - neither tereo.organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
@@ -781,12 +781,12 @@
       A role left out is taken away only if the caller holds, the same way,
       every permission it grants; otherwise `403` naming those lacking.
       An org admin may not change an owner's roles (`403`); an owner or a
-      caller with `organizations.write` may.
+      caller with `tereo.organizations.write` may.
       Refused on an archived organization (`409 resource_archived`).
 
       On an archived organization every mutation answers
       `409 resource_archived` once the caller passes the member-tier check
-      (a member, or `organizations.read`) and before the route's own role
+      (a member, or `tereo.organizations.read`) and before the route's own role
       check, so a member without the required role may see `409` rather
       than `403`. A caller who is neither gets `403`.
 
@@ -797,10 +797,10 @@
       An audit log entry is created for this action.
       An `auth.organization.member-roles-changed` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
     operationId: putAdminOrganizationMemberRoles
     security:
-      - BearerAuth: [organizations.write]
+      - BearerAuth: [tereo.organizations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: userId
@@ -836,7 +836,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither organizations.write nor the admin role in the organization, a member of an inactive organization, an org admin changing an owner's roles, a system role was requested, or a new role grants a permission the caller does not hold in this organization
+        description: Forbidden - neither tereo.organizations.write nor the admin role in the organization, a member of an inactive organization, an org admin changing an owner's roles, a system role was requested, or a new role grants a permission the caller does not hold in this organization
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
@@ -1179,7 +1179,7 @@ auth.organization.support-access:
     tags:
       - Admin - Organizations
     summary: Organization entered through support access
-    description: Fired when a holder of `organizations.support-access` who is not a member selects the organization at login (`org_id` switch, org picker or post-login hint) and an authorization code is issued for it. Not fired on refresh. An audit entry with `metadata.action` `support_access` is written with it.
+    description: Fired when a holder of `tereo.organizations.support.write` who is not a member selects the organization at login (`org_id` switch, org picker or post-login hint) and an authorization code is issued for it. Not fired on refresh. An audit entry with `metadata.action` `support_access` is written with it.
     operationId: webhookOrganizationSupportAccess
     security: []
     parameters:

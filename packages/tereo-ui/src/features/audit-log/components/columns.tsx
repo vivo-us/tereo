@@ -110,7 +110,7 @@ export const auditLogColumns = (
   user,
 ];
 
-/** The full audit log for audit-logs.admin, who can read across organizations. */
+/** The full audit log for tereo.audit.admin, who can read across organizations. */
 export const adminAuditLogColumns = (
   entryLink: (entry: AuditLogEntry) => To
 ): TableColumn<AuditLogEntry>[] => [

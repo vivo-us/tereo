@@ -44,7 +44,7 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   await ensureGroupPermission();
   admin = await getTestPrincipalToken({
-    permissions: ["groups.admin", GROUP_PERMISSION],
+    permissions: ["tereo.groups.admin", GROUP_PERMISSION],
   });
 });
 
@@ -142,7 +142,7 @@ describe("POST /v1/admin/groups/:id/members", () => {
     const role = await roleGranting();
     const group = track(await postGroup(admin, { roleIds: [role.id] }));
     const narrow = await getTestPrincipalToken({
-      permissions: ["groups.write"],
+      permissions: ["tereo.groups.write"],
     });
     const res = await adminApi("POST", `/groups/${group.id}/members`, narrow, {
       userIds: [await newUser()],

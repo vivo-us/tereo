@@ -1,10 +1,12 @@
+import { SUPERUSER_PERMISSION } from "../definitions/permissions.js";
+
 const ADMIN_LEVEL = 5;
 
 export const hasPermission = (
   userPermissions: string[],
   requiredPermission: string
 ): boolean => {
-  if (userPermissions.includes("admin")) return true;
+  if (userPermissions.includes(SUPERUSER_PERMISSION)) return true;
   if (userPermissions.includes(requiredPermission)) return true;
 
   for (const userPerm of userPermissions) {
@@ -56,8 +58,9 @@ const hasPermissionLevel = (
 
   const userLevel = getPermissionLevel(userPermission);
   const requiredLevel = getPermissionLevel(requiredPermission);
-  // An action outside the ladder (`webhooks.emit`, `services.approve`) is
-  // granted only by itself or an `admin` above it, never by `x.read`.
+  // A name whose last part is outside the ladder is granted only by itself or
+  // an `admin` above it, never by `x.read`. Core has none: its old non-ladder
+  // actions are sub-areas now (`tereo.webhooks.events.write`).
   if (userLevel === 0 || requiredLevel === 0) return false;
   return userLevel >= requiredLevel;
 };

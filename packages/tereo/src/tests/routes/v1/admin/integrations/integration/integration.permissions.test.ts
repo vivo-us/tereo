@@ -54,13 +54,13 @@ const createIntegration = async (
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "integrations.read",
-      "integrations.write",
-      "organizations.write",
-      "services.read",
-      "services.write",
-      "services.approve",
-      "webhooks.read",
+      "tereo.integrations.read",
+      "tereo.integrations.write",
+      "tereo.organizations.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.webhooks.read",
     ],
   });
   orgId = await ensureTestOrganization("integrations-org");
@@ -81,7 +81,7 @@ describe("/v1/admin/integrations/:id", () => {
   describe("roles", () => {
     it("refuses a role whose permissions the approver lacks", async () => {
       const created = await createIntegration({ organizationId: orgId });
-      const roleId = await customRole(["webhooks.write"], createdRoleIds);
+      const roleId = await customRole(["tereo.webhooks.write"], createdRoleIds);
       const res = await api(
         "PUT",
         `/v1/admin/integrations/${created.id}/roles`,
@@ -92,7 +92,7 @@ describe("/v1/admin/integrations/:id", () => {
       expect(res.status).toBe(403);
 
       const platform = await createIntegration();
-      const globalRole = await customRole(["users.read"], createdRoleIds);
+      const globalRole = await customRole(["tereo.users.read"], createdRoleIds);
       const refused = await api(
         "PUT",
         `/v1/admin/integrations/${platform.id}/roles`,
@@ -103,10 +103,10 @@ describe("/v1/admin/integrations/:id", () => {
   });
 
   describe("audiences", () => {
-    it("requires services.approve", async () => {
+    it("requires tereo.services.access.write", async () => {
       const created = await createIntegration();
       const writer = await getTestPrincipalToken({
-        permissions: ["integrations.read", "integrations.write"],
+        permissions: ["tereo.integrations.read", "tereo.integrations.write"],
       });
       const res = await api(
         "PUT",
@@ -115,7 +115,9 @@ describe("/v1/admin/integrations/:id", () => {
         writer
       );
       expect(res.status).toBe(403);
-      expect(res.body.error_description).toContain("services.approve");
+      expect(res.body.error_description).toContain(
+        "tereo.services.access.write"
+      );
     });
   });
 
@@ -129,7 +131,7 @@ describe("/v1/admin/integrations/:id", () => {
       await prisma.userRole.create({
         data: {
           userId: row.client!.serviceAccountUser!.id,
-          roleId: await customRole(["users.read"], createdRoleIds),
+          roleId: await customRole(["tereo.users.read"], createdRoleIds),
         },
       });
       const before = await prisma.oAuthClient.findUniqueOrThrow({
@@ -142,7 +144,7 @@ describe("/v1/admin/integrations/:id", () => {
           `/v1/admin/integrations/${created.id}/${action}`
         );
         expect(res.status, action).toBe(403);
-        expect(res.body.error_description).toContain("users.read");
+        expect(res.body.error_description).toContain("tereo.users.read");
       }
       const after = await prisma.oAuthClient.findUniqueOrThrow({
         where: { clientId: created.credentials.clientId },
@@ -150,7 +152,7 @@ describe("/v1/admin/integrations/:id", () => {
       expect(after.clientSecret).toBe(before.clientSecret);
 
       const holder = await getTestPrincipalToken({
-        permissions: ["integrations.write", "users.read"],
+        permissions: ["tereo.integrations.write", "tereo.users.read"],
       });
       const res = await api(
         "POST",
@@ -163,10 +165,10 @@ describe("/v1/admin/integrations/:id", () => {
   });
 
   describe("rateLimitPerSecond", () => {
-    it("needs integrations.write to change and integrations.read only to see", async () => {
+    it("needs tereo.integrations.write to change and tereo.integrations.read only to see", async () => {
       const created = await createIntegration();
       const reader = await getTestPrincipalToken({
-        permissions: ["integrations.read"],
+        permissions: ["tereo.integrations.read"],
       });
       const refused = await api(
         "PATCH",

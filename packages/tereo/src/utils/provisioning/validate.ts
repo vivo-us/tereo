@@ -6,6 +6,10 @@ import { hasPermission } from "../permissions.js";
 import { checkBrandingSet } from "./branding.js";
 import { roleTargetProblems } from "./roles.js";
 import {
+  RENAMED_IN,
+  RENAMED_PERMISSIONS,
+} from "../../definitions/renamedPermissions.js";
+import {
   CORE_DECLARATION,
   CORE_RESERVED_NAMESPACES,
   CORE_RESERVED_SLUGS,
@@ -350,10 +354,15 @@ const checkCustomRoles = (
       const owner = services.find(({ service }) =>
         permission.startsWith(`${service.namespace}.`)
       );
+      const renamedTo = Object.hasOwn(RENAMED_PERMISSIONS, permission)
+        ? RENAMED_PERMISSIONS[permission]
+        : undefined;
       problems.push(
         owner
           ? `${filesOf(doc.file, owner.file)}: ${where}: permission "${permission}" is not declared by ${owner.service.slug} (${owner.file}, version ${owner.version})`
-          : `${doc.file}: ${where}: permission "${permission}" is declared by no service in the set nor by core`
+          : renamedTo
+            ? `${doc.file}: ${where}: permission "${permission}" was renamed to "${renamedTo}" in tereo ${RENAMED_IN}`
+            : `${doc.file}: ${where}: permission "${permission}" is declared by no service in the set nor by core`
       );
     }
 
@@ -418,7 +427,7 @@ const checkGuests = (set: ProvisioningSet, problems: string[]) => {
  * An integration's roles and audiences, against the set and core. Org-bound,
  * it holds only org-assignable custom roles; a platform one also core's roles
  * and services' system roles (`<slug>/<name>`). Neither holds a role carrying
- * `admin`.
+ * `tereo.admin`.
  */
 const checkIntegration = (
   set: ProvisioningSet,
@@ -456,6 +465,35 @@ const checkIntegration = (
  * concerned. Needs no database: references resolve within the set or against
  * core's declaration. Empty when the set may be applied.
  */
+/**
+ * A custom role granting a name core used before its permissions were
+ * renamed, which an app service in the set now declares. It is valid (the
+ * grant is that service's permission), but a document written for core's old
+ * permission would now grant something else, so the operator is told.
+ */
+export const renamedPermissionWarnings = (set: ProvisioningSet): string[] => {
+  const declaredBy = new Map<string, string>();
+  for (const doc of set.documents)
+    for (const permission of doc.service?.permissions ?? [])
+      declaredBy.set(permission.name, doc.service!.slug);
+
+  const warnings: string[] = [];
+  for (const doc of set.documents)
+    for (const role of doc.roles)
+      for (const permission of role.permissions) {
+        const slug = declaredBy.get(permission);
+        if (
+          slug === undefined ||
+          !Object.hasOwn(RENAMED_PERMISSIONS, permission)
+        )
+          continue;
+        warnings.push(
+          `${doc.file}: roles[${role.name}]: permission "${permission}" is ${slug}'s; core's permission of that name was renamed to "${RENAMED_PERMISSIONS[permission]}" in tereo ${RENAMED_IN}`
+        );
+      }
+  return warnings;
+};
+
 export const validateSet = (set: ProvisioningSet): string[] => {
   const problems: string[] = [];
   const services = servicesOf(set);

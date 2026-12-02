@@ -16,7 +16,7 @@ import { prisma } from "../../../utils/db/prisma.js";
 import { CORE_URL } from "../../support/coreUrl.js";
 
 // Core's own buckets are written only by core's modules: through the files
-// API every write is `409 bucket_managed_by_core`, `file-service.admin`
+// API every write is `409 bucket_managed_by_core`, `tereo.files.admin`
 // included, while reads go on.
 
 const PHOTOS = "auth-service-user-photos";
@@ -303,7 +303,7 @@ describe("a core bucket through the files API", () => {
   it("answers 403 before 409 for a caller without access", async () => {
     const token = await getTestPrincipalToken({
       userId: randomUUID(),
-      permissions: ["file-service.objects.delete"],
+      permissions: ["tereo.files.objects.delete"],
     });
     const res = await fetch(
       `${BASE_URL}/buckets/${BRANDING_BUCKET}/objects/by-id/${objectId}`,
@@ -352,7 +352,7 @@ describe("purging old versions of a core bucket", () => {
     await resetCoreBuckets();
   });
 
-  it("lets file-service.admin purge, after which the reset turns versioning off", async () => {
+  it("lets tereo.files.admin purge, after which the reset turns versioning off", async () => {
     const { version } = await seedHistory();
     await resetCoreBuckets();
     const before = await prisma.bucket.findFirstOrThrow({
@@ -380,7 +380,7 @@ describe("purging old versions of a core bucket", () => {
     expect(after.versioningEnabled).toBe(false);
   });
 
-  it("refuses a caller with a delete grant who isn't file-service.admin", async () => {
+  it("refuses a caller with a delete grant who isn't tereo.files.admin", async () => {
     const { bucket, version } = await seedHistory();
     const user = await createTestUser();
     await prisma.bucketPermission.create({
@@ -395,7 +395,7 @@ describe("purging old versions of a core bucket", () => {
     });
     const token = await getTestPrincipalToken({
       userId: user.id,
-      permissions: ["file-service.objects.delete"],
+      permissions: ["tereo.files.objects.delete"],
     });
     const mine = await fetch(`${BASE_URL}/buckets/${PHOTOS}/my-permissions`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -455,8 +455,8 @@ describe("core's own writers", () => {
 
   it("still store a branding image", async () => {
     const { token } = await brandingPrincipal([
-      "branding.admin",
-      "branding.write",
+      "tereo.branding.admin",
+      "tereo.branding.write",
     ]);
     const form = new FormData();
     form.append("slot", "logo");

@@ -15,7 +15,7 @@ const useChannels = () => {
   return useQuery({
     queryKey: ["notification-channels"],
     queryFn,
-    enabled: hasPermission("notifications.read"),
+    enabled: hasPermission("tereo.notifications.deliveries.read"),
     staleTime: Infinity,
   });
 };

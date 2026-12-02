@@ -28,11 +28,11 @@ describe("/v1/admin/branding/clients/:id/grants access", () => {
 
   beforeAll(async () => {
     [owner, grantee, stranger, target, admin] = await Promise.all([
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.write"]),
-      brandingPrincipal(["branding.admin"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.write"]),
+      brandingPrincipal(["tereo.branding.admin"]),
     ]);
     clientUuid = (await createBrandingClient(owner.userId)).id;
     await grantBranding(clientUuid, grantee.userId);
@@ -63,14 +63,14 @@ describe("/v1/admin/branding/clients/:id/grants access", () => {
     expect([list.status, add.status, revoke.status]).toEqual([403, 403, 403]);
   });
 
-  it("a stranger with branding.write is refused", async () => {
+  it("a stranger with tereo.branding.write is refused", async () => {
     const res = await fetchJson("GET", grantsUrl(clientUuid), stranger.token);
     expect(res.status).toBe(403);
     expect(res.body.error).toBe("forbidden");
   });
 
-  it("an owner holding only branding.read cannot add a grant", async () => {
-    const reader = await brandingPrincipal(["branding.read"]);
+  it("an owner holding only tereo.branding.read cannot add a grant", async () => {
+    const reader = await brandingPrincipal(["tereo.branding.read"]);
     const own = await createBrandingClient(reader.userId);
     try {
       expect(
@@ -85,7 +85,7 @@ describe("/v1/admin/branding/clients/:id/grants access", () => {
     }
   });
 
-  it("a branding.admin who does not own the client can grant and revoke", async () => {
+  it("a tereo.branding.admin who does not own the client can grant and revoke", async () => {
     const add = await fetchJson("POST", grantsUrl(clientUuid), admin.token, {
       userId: target.userId,
     });
@@ -98,7 +98,7 @@ describe("/v1/admin/branding/clients/:id/grants access", () => {
     expect(revoke.status).toBe(204);
   });
 
-  it("refuses grants on the console client for everyone, branding.admin included", async () => {
+  it("refuses grants on the console client for everyone, tereo.branding.admin included", async () => {
     for (const who of [owner, admin]) {
       const add = await fetchJson("POST", grantsUrl(consoleUuid), who.token, {
         userId: target.userId,

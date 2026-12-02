@@ -32,7 +32,7 @@ export const listBuckets = async (req: Request, res: Response) => {
   const result = await db.buckets.getPaginated({
     userId: auth.userId,
     organizationId: auth.organizationId ?? undefined,
-    isAdmin: hasPermission(auth.permissions, "file-service.admin"),
+    isAdmin: hasPermission(auth.permissions, "tereo.files.admin"),
     take: query.limit,
     orderBy,
     where,

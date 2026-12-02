@@ -4,6 +4,6 @@ import { Router } from "express";
 
 const router = Router({ mergeParams: true });
 
-router.delete("/", requirePermission("branding.write"), revokeGrant);
+router.delete("/", requirePermission("tereo.branding.write"), revokeGrant);
 
 export default router;

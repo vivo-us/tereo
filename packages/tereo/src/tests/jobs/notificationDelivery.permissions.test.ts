@@ -176,7 +176,10 @@ describe("processNotificationDelivery", () => {
         senderId = randomUUID();
         senderToken = await getTestPrincipalToken({
           userId: senderId,
-          permissions: ["notifications.send", "file-service.objects.read"],
+          permissions: [
+            "tereo.notifications.write",
+            "tereo.files.objects.read",
+          ],
         });
       });
 
@@ -333,7 +336,10 @@ describe("processNotificationDelivery", () => {
         const token = await getTestPrincipalToken({
           userId,
           organizationId,
-          permissions: ["notifications.send", "file-service.objects.read"],
+          permissions: [
+            "tereo.notifications.write",
+            "tereo.files.objects.read",
+          ],
         });
         await grantTestPermission(await getTestAccessToken(), bucket, userId, {
           canRead: true,
@@ -348,7 +354,7 @@ describe("processNotificationDelivery", () => {
         // of the sender here, reading the bucket as a guest may, so that the
         // expiry alone is what stops the send.
         const read = await prisma.permission.findUniqueOrThrow({
-          where: { name: "file-service.objects.read" },
+          where: { name: "tereo.files.objects.read" },
         });
         const role = await prisma.role.create({
           data: {

@@ -185,7 +185,7 @@ Bucket:
       description: |
         User id of the owner, who manages the bucket while holding an active
         grant on it. Starts as `createdBy`; changes only by
-        `PUT /v1/files/buckets/{name}/owner` (`file-service.admin`).
+        `PUT /v1/files/buckets/{name}/owner` (`tereo.files.admin`).
       type: string
       format: uuid
     owner:
@@ -224,7 +224,7 @@ Bucket:
         `auth-service-branding`). Through this API it is read-only for everyone:
         writes, shares, grants and settings changes get
         `409 bucket_managed_by_core`; reads and revoking grants and shares go
-        on, and a `file-service.admin` holder may purge non-current versions.
+        on, and a `tereo.files.admin` holder may purge non-current versions.
       type: boolean
     createdAt:
       description: Bucket creation timestamp
@@ -410,9 +410,9 @@ BucketPermissions:
   type: object
   description: |
     What the caller may do in the bucket — their effective access. All three
-    are `true` for a `file-service.admin` holder; otherwise each is the
+    are `true` for a `tereo.files.admin` holder; otherwise each is the
     caller's active grant flag (`false` without one) AND the matching role
-    permission (`file-service.objects.read` / `.write` / `.delete`, cut to a
+    permission (`tereo.files.objects.read` / `.write` / `.delete`, cut to a
     delegated token's ceiling), and `canRead` is also `true` on a public
     bucket. Being the bucket's creator or owner adds nothing beyond their
     grant. Never `null`.
@@ -435,10 +435,10 @@ BucketPermissions:
     canRevokeShares:
       description: |
         Whether the caller may revoke a share someone else created: `true`
-        for a `file-service.admin` holder, otherwise the grant's delete flag
-        AND `file-service.objects.delete`. Revoking any share, their own
+        for a `tereo.files.admin` holder, otherwise the grant's delete flag
+        AND `tereo.files.objects.delete`. Revoking any share, their own
         included, also takes read access other than through the bucket being
-        public (an active grant that reads, and `file-service.objects.read`).
+        public (an active grant that reads, and `tereo.files.objects.read`).
         Unlike `canDelete`, it stays `true` on a core bucket, where revoking
         goes on.
       type: boolean
@@ -449,7 +449,7 @@ BucketPermissions:
         Whether the caller may purge the bucket's non-current versions
         (`POST .../objects/purge-non-current-versions`): as `canDelete`,
         except that on a core bucket it stays `true` for a
-        `file-service.admin` holder, the one write core takes there.
+        `tereo.files.admin` holder, the one write core takes there.
       type: boolean
       examples:
         - false

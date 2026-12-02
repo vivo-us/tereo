@@ -49,7 +49,7 @@ const get = (path: string, token?: string) =>
 describe("GET /v1/admin/permissions", () => {
   it("lists permissions, core's among them, with their owner", async () => {
     const response = await get(
-      "?filter[name]=users.read&filter[name_op]=equals",
+      "?filter[name]=tereo.users.read&filter[name_op]=equals",
       adminToken
     );
     const data = (await response.json()) as PermissionsListResponse;

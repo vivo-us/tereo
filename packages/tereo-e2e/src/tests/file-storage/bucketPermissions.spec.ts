@@ -26,8 +26,8 @@ test("an admin grants a member read access to a bucket, then revokes it", async 
     displayName: `Reader ${uid("r")}`,
   });
   await api.setRolePermissions(role.id, [
-    "file-service.buckets.read",
-    "file-service.objects.read",
+    "tereo.files.buckets.read",
+    "tereo.files.objects.read",
   ]);
   const user = await api.createUser({ email: `${uid("reader")}@e2e.test` });
   await api.setUserRoles(user.id, [role.id]);

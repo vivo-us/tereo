@@ -35,7 +35,7 @@ export const getUserTotpStatus = async (req: Request, res: Response) => {
  * Resets a user's two-factor authentication: TOTP off and recovery codes
  * deleted, so the user enrols again, and every session ended in the same
  * transaction. The admin never sees a code — handing them out would let
- * anyone with users.write sign in past the user's MFA.
+ * anyone with tereo.users.write sign in past the user's MFA.
  */
 export const adminResetUserTotp = async (req: Request, res: Response) => {
   const auth = validateUser(req);

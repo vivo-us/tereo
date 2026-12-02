@@ -40,10 +40,10 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
   // bucket no share is edited, but revoking goes on.
   const me = user?.sub;
   const mayEdit =
-    hasPermission("file-service.shares.write") && !grant?.coreManaged;
-  const mayRevoke = hasPermission("file-service.shares.delete");
+    hasPermission("tereo.files.shares.write") && !grant?.coreManaged;
+  const mayRevoke = hasPermission("tereo.files.shares.delete");
   const bucketWrite =
-    hasPermission("file-service.objects.write") && !!grant?.canWrite;
+    hasPermission("tereo.files.objects.write") && !!grant?.canWrite;
   const bucketDelete = !!grant?.canRevokeShares;
 
   const copyLink = async (url: string | null) => {
@@ -206,7 +206,7 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
     []
   );
 
-  if (!hasPermission("file-service.shares.read")) return null;
+  if (!hasPermission("tereo.files.shares.read")) return null;
 
   return (
     <div className="t-share-manager">

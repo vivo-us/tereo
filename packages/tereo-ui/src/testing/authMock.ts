@@ -23,7 +23,7 @@ export const mockAuthModule = () => ({
   useAuth: () => ({
     hasPermission: (p: string) =>
       authMock.permissions.includes(p) ||
-      authMock.permissions.includes("admin"),
+      authMock.permissions.includes("tereo.admin"),
     organizations: authMock.organizations,
   }),
   useAxios: () => authMock.axios,

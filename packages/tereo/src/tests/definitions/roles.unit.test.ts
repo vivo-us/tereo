@@ -8,9 +8,9 @@ const permissionsOf = (name: string) =>
   ROLES.find((r) => r.name === name)?.permissions;
 
 describe("core roles", () => {
-  it("lets a service request group_resolver, which grants exactly groups.read", () => {
+  it("lets a service request group_resolver, which grants exactly tereo.groups.read", () => {
     expect(isRequestableCoreRole("group_resolver")).toBe(true);
-    expect(permissionsOf("group_resolver")).toEqual(["groups.read"]);
+    expect(permissionsOf("group_resolver")).toEqual(["tereo.groups.read"]);
   });
 
   it("gives each resolver role one read permission core declares, not org-assignable", () => {

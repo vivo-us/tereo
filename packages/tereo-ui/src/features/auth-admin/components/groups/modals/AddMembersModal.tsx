@@ -26,9 +26,9 @@ const AddMembersModal = ({
 }: AddMembersModalProps) => {
   const { hasPermission } = useAuth();
   const { mutate: addMembers, isPending } = useAddGroupMembers(groupId);
-  // Searching users is `/v1/admin/users`, which needs users.read. An
+  // Searching users is `/v1/admin/users`, which needs tereo.users.read. An
   // organization admin without it enters ids; core checks them.
-  const canSearchUsers = hasPermission("users.read");
+  const canSearchUsers = hasPermission("tereo.users.read");
   const [picked, setPicked] = useState<{ id: string; label: string }[]>([]);
   const [manualUserId, setManualUserId] = useState("");
   const [selected, setSelected] = useState<UserListItem | null>(null);

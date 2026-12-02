@@ -4,6 +4,6 @@ import { Router } from "express";
 
 const reportsRouter = Router({ mergeParams: true });
 
-reportsRouter.get("/", requirePermission("users.read"), listUserReports);
+reportsRouter.get("/", requirePermission("tereo.users.read"), listUserReports);
 
 export default reportsRouter;

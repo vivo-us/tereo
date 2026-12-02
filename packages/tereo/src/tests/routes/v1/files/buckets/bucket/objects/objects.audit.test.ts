@@ -86,7 +86,7 @@ describe("POST /v1/files/buckets/:name/objects/bulk-delete", () => {
     const orgId = FIXTURE_ORGANIZATION_IDS[1];
     const orgToken = await getTestPrincipalToken({
       organizationId: orgId,
-      permissions: ["file-service.admin"],
+      permissions: ["tereo.files.admin"],
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),

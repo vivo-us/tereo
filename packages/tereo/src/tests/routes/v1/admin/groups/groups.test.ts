@@ -40,7 +40,7 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   await ensureGroupPermission();
   admin = await getTestPrincipalToken({
-    permissions: ["groups.admin", GROUP_PERMISSION],
+    permissions: ["tereo.groups.admin", GROUP_PERMISSION],
   });
 });
 
@@ -137,7 +137,7 @@ describe("POST /v1/admin/groups", () => {
 
   it("returns 403 for a role whose permissions the caller does not hold", async () => {
     const narrow = await getTestPrincipalToken({
-      permissions: ["groups.write"],
+      permissions: ["tereo.groups.write"],
     });
     const role = await roleGranting();
     const res = await adminApi("POST", "/groups", narrow, {
@@ -218,7 +218,7 @@ describe("GET /v1/admin/groups", () => {
     expect(unarchived.body.data.map((g: ApiGroup) => g.id)).toEqual([live.id]);
   });
 
-  it("lets an org admin without groups.read list only their organization's groups", async () => {
+  it("lets an org admin without tereo.groups.read list only their organization's groups", async () => {
     const orgId = await newOrg();
     const group = track(await postGroup(admin, { organizationId: orgId }));
     const userId = randomUUID();

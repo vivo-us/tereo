@@ -7,7 +7,7 @@ import {
   type CoreError,
 } from "@/features/webhooks/api/errorMessage";
 
-/** `POST /webhooks/:id/restore` (`webhooks.archive`). Status is untouched. */
+/** `POST /webhooks/:id/restore` (`tereo.webhooks.archive`). Status is untouched. */
 const useRestoreWebhookEndpoint = () => {
   const queryClient = useQueryClient();
   const axios = useWebhooksAxios();

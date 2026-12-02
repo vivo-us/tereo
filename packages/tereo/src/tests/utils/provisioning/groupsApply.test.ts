@@ -118,7 +118,7 @@ afterAll(async () => {
 
 describe("applyGroups", () => {
   it("creates a global group holding a set role and a core role", async () => {
-    const role = customRole(["roles.read"]);
+    const role = customRole(["tereo.roles.read"]);
     const group = groupSpec({
       description: "Front-line",
       roles: [role.name, "webhook_publisher"],
@@ -142,7 +142,7 @@ describe("applyGroups", () => {
   });
 
   it("creates an organization's group with an org-assignable custom role", async () => {
-    const role = customRole(["file-service.objects.read"], {
+    const role = customRole(["tereo.files.objects.read"], {
       orgAssignable: true,
     });
     const group = groupSpec({ organizationId: orgId, roles: [role.name] });
@@ -152,8 +152,8 @@ describe("applyGroups", () => {
   });
 
   it("updates name, description and roles, leaving members alone", async () => {
-    const first = customRole(["roles.read"]);
-    const second = customRole(["users.read"]);
+    const first = customRole(["tereo.roles.read"]);
+    const second = customRole(["tereo.users.read"]);
     const group = groupSpec({ description: "Old", roles: [first.name] });
     await applyProvisioning(setOf([first, second], [group]));
     const { id } = await groupRow(group.slug);
@@ -184,7 +184,7 @@ describe("applyGroups", () => {
   });
 
   it("re-applies an unchanged group without touching it or locking its members", async () => {
-    const role = customRole(["roles.read"]);
+    const role = customRole(["tereo.roles.read"]);
     const group = groupSpec({ roles: [role.name] });
     await applyProvisioning(setOf([role], [group]));
     const before = await groupRow(group.slug);
@@ -360,10 +360,10 @@ describe("applyGroups", () => {
 
   it("changes roles and restores a group whose organization was archived", async () => {
     const org = await ensureTestOrganization(testOrgId(`gone-${rand()}`));
-    const first = customRole(["file-service.objects.read"], {
+    const first = customRole(["tereo.files.objects.read"], {
       orgAssignable: true,
     });
-    const second = customRole(["file-service.objects.read"], {
+    const second = customRole(["tereo.files.objects.read"], {
       orgAssignable: true,
     });
     const group = groupSpec({ organizationId: org, roles: [first.name] });
@@ -430,7 +430,7 @@ describe("applyGroups", () => {
 
 describe("deprovisionMissing", () => {
   it("archives each dropped group in a transaction of its own", async () => {
-    const role = customRole(["roles.read"]);
+    const role = customRole(["tereo.roles.read"]);
     const group = groupSpec();
     await applyProvisioning(setOf([role], [group]));
     const now = new Date();
@@ -533,8 +533,8 @@ const spyLocks = () => {
 
 describe("lock order across groups", () => {
   it("locks every member's authority, ascending, before any group row", async () => {
-    const first = customRole(["roles.read"]);
-    const second = customRole(["users.read"]);
+    const first = customRole(["tereo.roles.read"]);
+    const second = customRole(["tereo.users.read"]);
     const { lo, hi, g1, g2, groupIds } = await crossedGroups(first);
     await prisma.group.update({
       where: { id: groupIds[0] },
@@ -563,8 +563,8 @@ describe("lock order across groups", () => {
     // Per group, the higher id's guard lock would be held while waiting on
     // the lower id's row, against a role deletion holding that row and
     // queued on the guard.
-    const first = customRole(["roles.read"]);
-    const second = customRole(["users.read"]);
+    const first = customRole(["tereo.roles.read"]);
+    const second = customRole(["tereo.users.read"]);
     const g1 = groupSpec({ roles: [first.name] });
     const g2 = groupSpec({ roles: [first.name] });
     await applyProvisioning(setOf([first, second], [g1, g2]));
@@ -600,7 +600,7 @@ describe("lock order across groups", () => {
   });
 
   it("archives each due group in its own transaction, its members locked before its row", async () => {
-    const first = customRole(["roles.read"]);
+    const first = customRole(["tereo.roles.read"]);
     const { lo, hi, groupIds } = await crossedGroups(first);
     const [withHi, withLo] = groupIds;
     await prisma.group.updateMany({

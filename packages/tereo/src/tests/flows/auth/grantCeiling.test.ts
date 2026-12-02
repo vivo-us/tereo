@@ -47,7 +47,7 @@ const roleWith = async (
 let adminToken: string;
 
 beforeAll(async () => {
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 describe("only grant what you hold", () => {
@@ -59,14 +59,14 @@ describe("only grant what you hold", () => {
       callerId = (await createTestUser()).id;
       callerToken = await getTestPrincipalToken({
         userId: callerId,
-        permissions: ["users.write"],
+        permissions: ["tereo.users.write"],
       });
     });
 
     const setRoles = (userId: string, roleIds: string[], token = callerToken) =>
       call("PUT", `/v1/admin/users/${userId}/roles`, token, { roleIds });
 
-    it("refuses users.write giving itself admin", async () => {
+    it("refuses tereo.users.write giving itself admin", async () => {
       const admin = await prisma.role.findFirstOrThrow({
         where: { name: "admin", serviceId: CORE_SERVICE_ID },
       });
@@ -88,26 +88,26 @@ describe("only grant what you hold", () => {
 
     it("refuses a role granting a permission the caller lacks", async () => {
       const target = await createTestUser();
-      const role = await roleWith(["settings.write"]);
+      const role = await roleWith(["tereo.settings.write"]);
       const res = await setRoles(target.id, [role.id]);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body.error_description).toContain("settings.write");
+      expect(res.body.error_description).toContain("tereo.settings.write");
     });
 
     it("allows a role whose permissions the caller holds", async () => {
       const target = await createTestUser();
-      const role = await roleWith(["users.read"]);
+      const role = await roleWith(["tereo.users.read"]);
       const res = await setRoles(target.id, [role.id]);
       expect(res.status).toBe(HTTP_STATUS.OK);
     });
 
     it("keeps a role the user already holds without checking it", async () => {
       const target = await createTestUser();
-      const held = await roleWith(["settings.write"]);
+      const held = await roleWith(["tereo.settings.write"]);
       expect((await setRoles(target.id, [held.id], adminToken)).status).toBe(
         HTTP_STATUS.OK
       );
-      const added = await roleWith(["users.read"]);
+      const added = await roleWith(["tereo.users.read"]);
       const res = await setRoles(target.id, [held.id, added.id]);
       expect(res.status).toBe(HTTP_STATUS.OK);
       expect(res.body.roles.map((r: { id: string }) => r.id).sort()).toEqual(
@@ -117,7 +117,10 @@ describe("only grant what you hold", () => {
 
     it("lets admin grant anything", async () => {
       const target = await createTestUser();
-      const role = await roleWith(["settings.write", "clients.admin"]);
+      const role = await roleWith([
+        "tereo.settings.write",
+        "tereo.clients.admin",
+      ]);
       const res = await setRoles(target.id, [role.id], adminToken);
       expect(res.status).toBe(HTTP_STATUS.OK);
     });
@@ -128,7 +131,7 @@ describe("only grant what you hold", () => {
 
     beforeAll(async () => {
       callerToken = await getTestPrincipalToken({
-        permissions: ["roles.write"],
+        permissions: ["tereo.roles.write"],
       });
     });
 
@@ -141,7 +144,7 @@ describe("only grant what you hold", () => {
 
     it("refuses adding a permission the caller lacks", async () => {
       const role = await createTestRole();
-      const res = await setPermissions(role.id, ["admin"], callerToken);
+      const res = await setPermissions(role.id, ["tereo.admin"], callerToken);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
       expect(
         await prisma.rolePermission.count({ where: { roleId: role.id } })
@@ -150,26 +153,34 @@ describe("only grant what you hold", () => {
 
     it("allows a permission the caller holds", async () => {
       const role = await createTestRole();
-      const res = await setPermissions(role.id, ["roles.read"], callerToken);
+      const res = await setPermissions(
+        role.id,
+        ["tereo.roles.read"],
+        callerToken
+      );
       expect(res.status).toBe(HTTP_STATUS.OK);
     });
 
     it("keeps permissions already on the role without checking them", async () => {
-      const role = await roleWith(["settings.write"]);
+      const role = await roleWith(["tereo.settings.write"]);
       const res = await setPermissions(
         role.id,
-        ["settings.write", "roles.read"],
+        ["tereo.settings.write", "tereo.roles.read"],
         callerToken
       );
       expect(res.status).toBe(HTTP_STATUS.OK);
       expect(
         res.body.permissions.map((p: { name: string }) => p.name).sort()
-      ).toEqual(["roles.read", "settings.write"]);
+      ).toEqual(["tereo.roles.read", "tereo.settings.write"]);
     });
 
     it("lets admin add anything", async () => {
       const role = await createTestRole();
-      const res = await setPermissions(role.id, ["settings.write"], adminToken);
+      const res = await setPermissions(
+        role.id,
+        ["tereo.settings.write"],
+        adminToken
+      );
       expect(res.status).toBe(HTTP_STATUS.OK);
     });
 
@@ -178,7 +189,7 @@ describe("only grant what you hold", () => {
         const org = await createTestOrganization(adminToken);
         const user = await createTestUser();
         await addTestOrgMember(adminToken, org.id, user.id);
-        const role = await roleWith(["webhooks.read"]);
+        const role = await roleWith(["tereo.webhooks.read"]);
         await prisma.userRole.create({
           data: { userId: user.id, roleId: role.id, organizationId: org.id },
         });
@@ -189,13 +200,13 @@ describe("only grant what you hold", () => {
         const { org, role } = await assignedInOrg();
         const res = await setPermissions(
           role.id,
-          ["webhooks.read", "settings.write"],
+          ["tereo.webhooks.read", "tereo.settings.write"],
           adminToken
         );
         expect(res.status).toBe(409);
         expect(res.body.error).toBe("role_assigned_in_org");
         expect(res.body.error_description).toContain(org.id);
-        expect(res.body.error_description).toContain("settings.write");
+        expect(res.body.error_description).toContain("tereo.settings.write");
         expect(
           await prisma.rolePermission.count({ where: { roleId: role.id } })
         ).toBe(1);
@@ -207,25 +218,26 @@ describe("only grant what you hold", () => {
           (
             await setPermissions(
               role.id,
-              ["webhooks.read", "webhooks.write"],
+              ["tereo.webhooks.read", "tereo.webhooks.write"],
               adminToken
             )
           ).status
         ).toBe(HTTP_STATUS.OK);
         expect(
-          (await setPermissions(role.id, ["webhooks.write"], adminToken)).status
+          (await setPermissions(role.id, ["tereo.webhooks.write"], adminToken))
+            .status
         ).toBe(HTTP_STATUS.OK);
       });
 
       it("allows any once only global assignments remain", async () => {
-        const role = await roleWith(["webhooks.read"]);
+        const role = await roleWith(["tereo.webhooks.read"]);
         const user = await createTestUser();
         await prisma.userRole.create({
           data: { userId: user.id, roleId: role.id },
         });
         const res = await setPermissions(
           role.id,
-          ["webhooks.read", "settings.write"],
+          ["tereo.webhooks.read", "tereo.settings.write"],
           adminToken
         );
         expect(res.status).toBe(HTTP_STATUS.OK);
@@ -238,7 +250,7 @@ describe("only grant what you hold", () => {
 
     beforeAll(async () => {
       callerToken = await getTestPrincipalToken({
-        permissions: ["roles.write"],
+        permissions: ["tereo.roles.write"],
       });
     });
 
@@ -248,20 +260,23 @@ describe("only grant what you hold", () => {
       });
 
     it("refuses a source granting what the caller lacks", async () => {
-      const source = await roleWith(["roles.read", "settings.write"]);
+      const source = await roleWith([
+        "tereo.roles.read",
+        "tereo.settings.write",
+      ]);
       const res = await duplicate(source.id, callerToken);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body.error_description).toContain("settings.write");
+      expect(res.body.error_description).toContain("tereo.settings.write");
     });
 
     it("duplicates a role whose permissions the caller holds", async () => {
-      const source = await roleWith(["roles.read"]);
+      const source = await roleWith(["tereo.roles.read"]);
       const res = await duplicate(source.id, callerToken);
       expect(res.status).toBe(HTTP_STATUS.CREATED);
     });
 
     it("lets admin duplicate anything", async () => {
-      const source = await roleWith(["settings.write"]);
+      const source = await roleWith(["tereo.settings.write"]);
       const res = await duplicate(source.id, adminToken);
       expect(res.status).toBe(HTTP_STATUS.CREATED);
     });
@@ -272,7 +287,7 @@ describe("only grant what you hold", () => {
 
     beforeAll(async () => {
       callerToken = await getTestPrincipalToken({
-        permissions: ["roles.write"],
+        permissions: ["tereo.roles.write"],
       });
     });
 
@@ -289,10 +304,10 @@ describe("only grant what you hold", () => {
       call("PATCH", `/v1/admin/roles/${roleId}`, token, { isActive: true });
 
     it("refuses a role granting what the caller lacks", async () => {
-      const role = await inactiveRoleWith(["settings.write"]);
+      const role = await inactiveRoleWith(["tereo.settings.write"]);
       const res = await reactivate(role.id, callerToken);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body.error_description).toContain("settings.write");
+      expect(res.body.error_description).toContain("tereo.settings.write");
       expect(
         (await prisma.role.findUniqueOrThrow({ where: { id: role.id } }))
           .isActive
@@ -300,13 +315,13 @@ describe("only grant what you hold", () => {
     });
 
     it("reactivates a role whose permissions the caller holds", async () => {
-      const role = await inactiveRoleWith(["roles.read"]);
+      const role = await inactiveRoleWith(["tereo.roles.read"]);
       const res = await reactivate(role.id, callerToken);
       expect(res.status).toBe(HTTP_STATUS.OK);
     });
 
     it("lets admin reactivate anything", async () => {
-      const role = await inactiveRoleWith(["settings.write"]);
+      const role = await inactiveRoleWith(["tereo.settings.write"]);
       const res = await reactivate(role.id, adminToken);
       expect(res.status).toBe(HTTP_STATUS.OK);
     });
@@ -314,13 +329,13 @@ describe("only grant what you hold", () => {
 });
 
 describe("global grants count only global permissions", () => {
-  // webhooks.read is org-assignable: held through an org-scoped role, it is
+  // tereo.webhooks.read is org-assignable: held through an org-scoped role, it is
   // in an org token's permissions but reaches only that organization.
   const callerIn = async (globalPermissions: string[]) => {
     const org = await createTestOrganization(adminToken);
     const caller = await createTestUser();
     await addTestOrgMember(adminToken, org.id, caller.id);
-    const orgRole = await roleWith(["webhooks.read"]);
+    const orgRole = await roleWith(["tereo.webhooks.read"]);
     await prisma.userRole.create({
       data: { userId: caller.id, roleId: orgRole.id, organizationId: org.id },
     });
@@ -330,39 +345,39 @@ describe("global grants count only global permissions", () => {
       permissions: globalPermissions,
     });
     const me = await call("GET", "/v1/account/me", token);
-    expect(me.body.permissions).toContain("webhooks.read");
+    expect(me.body.permissions).toContain("tereo.webhooks.read");
     return token;
   };
 
   it("refuses adding an org-held permission to a global role", async () => {
-    const token = await callerIn(["roles.write"]);
+    const token = await callerIn(["tereo.roles.write"]);
     const role = await createTestRole();
     const res = await call(
       "PUT",
       `/v1/admin/roles/${role.id}/permissions`,
       token,
       {
-        permissionIds: [await permissionId("webhooks.read")],
+        permissionIds: [await permissionId("tereo.webhooks.read")],
       }
     );
     expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-    expect(res.body.error_description).toContain("webhooks.read");
+    expect(res.body.error_description).toContain("tereo.webhooks.read");
   });
 
   it("refuses granting a global role carrying an org-held permission", async () => {
-    const token = await callerIn(["users.write"]);
+    const token = await callerIn(["tereo.users.write"]);
     const target = await createTestUser();
-    const role = await roleWith(["webhooks.read"]);
+    const role = await roleWith(["tereo.webhooks.read"]);
     const res = await call("PUT", `/v1/admin/users/${target.id}/roles`, token, {
       roleIds: [role.id],
     });
     expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-    expect(res.body.error_description).toContain("webhooks.read");
+    expect(res.body.error_description).toContain("tereo.webhooks.read");
   });
 
   it("refuses duplicating a role carrying an org-held permission", async () => {
-    const token = await callerIn(["roles.write"]);
-    const source = await roleWith(["webhooks.read"]);
+    const token = await callerIn(["tereo.roles.write"]);
+    const source = await roleWith(["tereo.webhooks.read"]);
     const res = await call(
       "POST",
       `/v1/admin/roles/${source.id}/duplicate`,
@@ -376,9 +391,9 @@ describe("global grants count only global permissions", () => {
 
   it("allows both with the permission held globally", async () => {
     const token = await callerIn([
-      "roles.write",
-      "users.write",
-      "webhooks.read",
+      "tereo.roles.write",
+      "tereo.users.write",
+      "tereo.webhooks.read",
     ]);
     const role = await createTestRole();
     const set = await call(
@@ -386,7 +401,7 @@ describe("global grants count only global permissions", () => {
       `/v1/admin/roles/${role.id}/permissions`,
       token,
       {
-        permissionIds: [await permissionId("webhooks.read")],
+        permissionIds: [await permissionId("tereo.webhooks.read")],
       }
     );
     expect(set.status).toBe(HTTP_STATUS.OK);
@@ -408,7 +423,7 @@ describe("taking power away needs the target's permissions", () => {
 
   beforeAll(async () => {
     callerToken = await getTestPrincipalToken({
-      permissions: ["users.write", "users.delete"],
+      permissions: ["tereo.users.write", "tereo.users.delete"],
     });
   });
 
@@ -422,19 +437,19 @@ describe("taking power away needs the target's permissions", () => {
   };
 
   it("refuses deactivating a stronger user", async () => {
-    const { user } = await userWith(["roles.write"]);
+    const { user } = await userWith(["tereo.roles.write"]);
     const res = await call("PATCH", `/v1/admin/users/${user.id}`, callerToken, {
       isActive: false,
     });
     expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-    expect(res.body.error_description).toContain("roles.write");
+    expect(res.body.error_description).toContain("tereo.roles.write");
     expect(
       (await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).isActive
     ).toBe(true);
   });
 
   it("refuses removing roles from a stronger user", async () => {
-    const { user, role } = await userWith(["roles.write"]);
+    const { user, role } = await userWith(["tereo.roles.write"]);
     const res = await call(
       "PUT",
       `/v1/admin/users/${user.id}/roles`,
@@ -455,7 +470,7 @@ describe("taking power away needs the target's permissions", () => {
     const org = await createTestOrganization(adminToken);
     const user = await createTestUser();
     await addTestOrgMember(adminToken, org.id, user.id);
-    const orgRole = await roleWith(["webhooks.read"]);
+    const orgRole = await roleWith(["tereo.webhooks.read"]);
     await prisma.userRole.create({
       data: { userId: user.id, roleId: orgRole.id, organizationId: org.id },
     });
@@ -465,11 +480,11 @@ describe("taking power away needs the target's permissions", () => {
       callerToken
     );
     expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-    expect(res.body.error_description).toContain("webhooks.read");
+    expect(res.body.error_description).toContain("tereo.webhooks.read");
   });
 
   it("refuses ending all sessions of a stronger user", async () => {
-    const { user } = await userWith(["roles.write"]);
+    const { user } = await userWith(["tereo.roles.write"]);
     const res = await call(
       "DELETE",
       `/v1/admin/users/${user.id}/sessions/all`,
@@ -489,7 +504,7 @@ describe("taking power away needs the target's permissions", () => {
   };
 
   it("refuses ending one session of a stronger user", async () => {
-    const { user } = await userWith(["roles.write"]);
+    const { user } = await userWith(["tereo.roles.write"]);
     const sessionId = await sessionOf(user);
     const res = await call(
       "DELETE",
@@ -498,7 +513,7 @@ describe("taking power away needs the target's permissions", () => {
       { sessionId }
     );
     expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-    expect(res.body.error_description).toContain("roles.write");
+    expect(res.body.error_description).toContain("tereo.roles.write");
     expect(
       (
         await prisma.refreshToken.findUniqueOrThrow({
@@ -509,7 +524,7 @@ describe("taking power away needs the target's permissions", () => {
   });
 
   it("allows ending one session of a weaker user", async () => {
-    const { user } = await userWith(["users.read"]);
+    const { user } = await userWith(["tereo.users.read"]);
     const sessionId = await sessionOf(user);
     const res = await call(
       "DELETE",
@@ -537,12 +552,12 @@ describe("taking power away needs the target's permissions", () => {
 
     it("refuses removing a global role from a stronger user", async () => {
       const rolesOnly = await getTestPrincipalToken({
-        permissions: ["roles.delete"],
+        permissions: ["tereo.roles.delete"],
       });
-      const { user, role } = await userWith(["webhooks.write"]);
+      const { user, role } = await userWith(["tereo.webhooks.write"]);
       const res = await remove(rolesOnly, role.id, user.id);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body.error_description).toContain("webhooks.write");
+      expect(res.body.error_description).toContain("tereo.webhooks.write");
       expect(
         await prisma.userRole.count({
           where: { userId: user.id, roleId: role.id },
@@ -552,7 +567,7 @@ describe("taking power away needs the target's permissions", () => {
 
     it("refuses removing core's admin role from an administrator", async () => {
       const rolesOnly = await getTestPrincipalToken({
-        permissions: ["roles.delete"],
+        permissions: ["tereo.roles.delete"],
       });
       const adminRole = await prisma.role.findFirstOrThrow({
         where: { name: "admin", serviceId: CORE_SERVICE_ID },
@@ -568,9 +583,9 @@ describe("taking power away needs the target's permissions", () => {
 
     it("allows removing a global role from a weaker user", async () => {
       const caller = await getTestPrincipalToken({
-        permissions: ["roles.delete", "users.read"],
+        permissions: ["tereo.roles.delete", "tereo.users.read"],
       });
-      const { user, role } = await userWith(["users.read"]);
+      const { user, role } = await userWith(["tereo.users.read"]);
       expect((await remove(caller, role.id, user.id)).status).toBe(
         HTTP_STATUS.NO_CONTENT
       );
@@ -594,7 +609,7 @@ describe("taking power away needs the target's permissions", () => {
       await addTestOrgMember(adminToken, org.id, orgAdmin.id, "admin");
       const token = await getTestPrincipalToken({
         userId: orgAdmin.id,
-        permissions: ["roles.delete"],
+        permissions: ["tereo.roles.delete"],
       });
 
       const res = await remove(token, role.id, owner.id, org.id);
@@ -616,22 +631,22 @@ describe("taking power away needs the target's permissions", () => {
 
     beforeAll(async () => {
       rolesWrite = await getTestPrincipalToken({
-        permissions: ["roles.write"],
+        permissions: ["tereo.roles.write"],
       });
       rolesDelete = await getTestPrincipalToken({
-        permissions: ["roles.delete"],
+        permissions: ["tereo.roles.delete"],
       });
     });
 
     it("refuses deleting a role granting what the caller lacks", async () => {
-      const { user, role } = await userWith(["webhooks.write"]);
+      const { user, role } = await userWith(["tereo.webhooks.write"]);
       const res = await call(
         "DELETE",
         `/v1/admin/roles/${role.id}`,
         rolesDelete
       );
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body.error_description).toContain("webhooks.write");
+      expect(res.body.error_description).toContain("tereo.webhooks.write");
       expect(
         await prisma.userRole.count({
           where: { userId: user.id, roleId: role.id },
@@ -640,7 +655,7 @@ describe("taking power away needs the target's permissions", () => {
     });
 
     it("refuses deleting a custom role through which a user holds admin", async () => {
-      const { role } = await userWith(["admin"]);
+      const { role } = await userWith(["tereo.admin"]);
       const res = await call(
         "DELETE",
         `/v1/admin/roles/${role.id}`,
@@ -652,15 +667,15 @@ describe("taking power away needs the target's permissions", () => {
 
     it("deletes a role whose permissions the caller holds", async () => {
       const caller = await getTestPrincipalToken({
-        permissions: ["roles.delete", "users.read"],
+        permissions: ["tereo.roles.delete", "tereo.users.read"],
       });
-      const { role } = await userWith(["users.read"]);
+      const { role } = await userWith(["tereo.users.read"]);
       const res = await call("DELETE", `/v1/admin/roles/${role.id}`, caller);
       expect(res.status).toBe(HTTP_STATUS.NO_CONTENT);
     });
 
     it("refuses deactivating a role granting what the caller lacks", async () => {
-      const { role } = await userWith(["admin"]);
+      const { role } = await userWith(["tereo.admin"]);
       const res = await call(
         "PATCH",
         `/v1/admin/roles/${role.id}`,
@@ -677,7 +692,7 @@ describe("taking power away needs the target's permissions", () => {
     });
 
     it("deactivates a role whose permissions the caller holds", async () => {
-      const { role } = await userWith(["roles.read"]);
+      const { role } = await userWith(["tereo.roles.read"]);
       const res = await call(
         "PATCH",
         `/v1/admin/roles/${role.id}`,
@@ -690,7 +705,7 @@ describe("taking power away needs the target's permissions", () => {
     });
 
     it("refuses dropping a permission the caller lacks from a role", async () => {
-      const { role } = await userWith(["admin"]);
+      const { role } = await userWith(["tereo.admin"]);
       const res = await call(
         "PUT",
         `/v1/admin/roles/${role.id}/permissions`,
@@ -705,19 +720,22 @@ describe("taking power away needs the target's permissions", () => {
     });
 
     it("drops a permission the caller holds and keeps one it lacks", async () => {
-      const { role } = await userWith(["settings.write", "roles.read"]);
+      const { role } = await userWith([
+        "tereo.settings.write",
+        "tereo.roles.read",
+      ]);
       const res = await call(
         "PUT",
         `/v1/admin/roles/${role.id}/permissions`,
         rolesWrite,
-        { permissionIds: [await permissionId("settings.write")] }
+        { permissionIds: [await permissionId("tereo.settings.write")] }
       );
       expect(res.status).toBe(HTTP_STATUS.OK);
     });
   });
 
   it("allows all three against a weaker user", async () => {
-    const { user } = await userWith(["users.read"]);
+    const { user } = await userWith(["tereo.users.read"]);
     expect(
       (
         await call(
@@ -734,7 +752,7 @@ describe("taking power away needs the target's permissions", () => {
         })
       ).status
     ).toBe(HTTP_STATUS.OK);
-    const weaker = await userWith(["users.read"]);
+    const weaker = await userWith(["tereo.users.read"]);
     expect(
       (
         await call("PATCH", `/v1/admin/users/${weaker.user.id}`, callerToken, {
@@ -745,7 +763,7 @@ describe("taking power away needs the target's permissions", () => {
   });
 
   it("lets admin act on anyone", async () => {
-    const { user } = await userWith(["roles.write"]);
+    const { user } = await userWith(["tereo.roles.write"]);
     const res = await call("PATCH", `/v1/admin/users/${user.id}`, adminToken, {
       isActive: false,
     });

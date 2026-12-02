@@ -24,7 +24,7 @@ beforeAll(async () => {
   legit = await startFakeOidcProvider();
   attacker = await startFakeOidcProvider();
   delegated = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
 });
 

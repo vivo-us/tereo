@@ -106,7 +106,7 @@ const renderEditor = (data: BrandingProfile) => {
 };
 
 beforeEach(() => {
-  authMock.permissions = ["branding.read", "branding.write"];
+  authMock.permissions = ["tereo.branding.read", "tereo.branding.write"];
   authMock.axios.get.mockReset();
   authMock.axios.put.mockReset();
   authMock.axios.delete.mockReset();
@@ -326,7 +326,7 @@ describe("BrandingEditor", () => {
 
   describe("the default profile's console toggle", () => {
     const renderDefault = (listedClients: { clientId: string }[]) => {
-      authMock.permissions = ["branding.admin"];
+      authMock.permissions = ["tereo.branding.admin"];
       authMock.axios.get.mockImplementation(async (url: string) =>
         url === "/v1/admin/branding"
           ? {

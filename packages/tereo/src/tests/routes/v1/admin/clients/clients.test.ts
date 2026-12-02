@@ -80,7 +80,7 @@ describe("GET /v1/admin/clients", () => {
     const owner = await createTestUser();
     const ownerToken = await getTestPrincipalToken({
       userId: owner.id,
-      permissions: ["clients.read"],
+      permissions: ["tereo.clients.read"],
     });
     const own = await createTestClient({ ownerId: owner.id });
 
@@ -352,10 +352,14 @@ describe("POST /v1/admin/clients: audience", () => {
 
   beforeAll(async () => {
     approver = await getTestPrincipalToken({
-      permissions: ["clients.write", "clients.read", "services.approve"],
+      permissions: [
+        "tereo.clients.write",
+        "tereo.clients.read",
+        "tereo.services.access.write",
+      ],
     });
     writer = await getTestPrincipalToken({
-      permissions: ["clients.write", "clients.read"],
+      permissions: ["tereo.clients.write", "tereo.clients.read"],
     });
     slugA = await makeServiceOf((await createTestClient()).id);
     slugB = await makeServiceOf((await createTestClient()).id);
@@ -402,7 +406,7 @@ describe("POST /v1/admin/clients: audience", () => {
     expect(empty.status).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
-  it("requires services.approve to set or change an audience", async () => {
+  it("requires tereo.services.access.write to set or change an audience", async () => {
     const refused = await send(
       writer,
       "POST",

@@ -15,7 +15,7 @@ const withOrganization = (
 
 /**
  * The webhooks axios instance, sending `X-Organization-ID` when a
- * webhooks.admin has picked another organization. A proxy rather than a new
+ * tereo.webhooks.admin has picked another organization. A proxy rather than a new
  * instance, which would lose the shared instance's auth interceptors; the
  * header stays off every other area's requests.
  */

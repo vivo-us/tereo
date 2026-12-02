@@ -112,35 +112,35 @@ origin can load them), the type from the extension, and for an SVG
 
 ## Who may edit
 
-Permissions `branding.read`, `branding.write` and `branding.admin` are global (no organization holds
+Permissions `tereo.branding.read`, `tereo.branding.write` and `tereo.branding.admin` are global (no organization holds
 them); `admin` includes the other two.
 
-| Target               | Read                                                             | Edit (`PUT`, `DELETE`, uploads)                                   |
-| -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| A client's profile   | `branding.read` and (owner, active grantee, or `branding.admin`) | `branding.write` and (owner, active grantee, or `branding.admin`) |
-| `tereo-ui`'s profile | `branding.admin`                                                 | `branding.admin`                                                  |
-| Default profile      | `branding.admin`                                                 | `branding.admin`                                                  |
-| A client's grants    | `branding.read` (list) and (owner or `branding.admin`)           | `branding.write` (add, revoke) and (owner or `branding.admin`)    |
+| Target               | Read                                                                         | Edit (`PUT`, `DELETE`, uploads)                                               |
+| -------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| A client's profile   | `tereo.branding.read` and (owner, active grantee, or `tereo.branding.admin`) | `tereo.branding.write` and (owner, active grantee, or `tereo.branding.admin`) |
+| `tereo-ui`'s profile | `tereo.branding.admin`                                                       | `tereo.branding.admin`                                                        |
+| Default profile      | `tereo.branding.admin`                                                       | `tereo.branding.admin`                                                        |
+| A client's grants    | `tereo.branding.read` (list) and (owner or `tereo.branding.admin`)           | `tereo.branding.write` (add, revoke) and (owner or `tereo.branding.admin`)    |
 
-Uploading needs `branding.write` and the right to edit at least one profile (`branding.admin`, or
+Uploading needs `tereo.branding.write` and the right to edit at least one profile (`tereo.branding.admin`, or
 owner of or active grantee on a client other than the console client), else `403`; the image
 belongs to nothing until a profile the caller may edit references it. A new image writes a
-`CREATE object` audit entry. `GET /v1/admin/branding` lists the default (for `branding.admin`), the clients
+`CREATE object` audit entry. `GET /v1/admin/branding` lists the default (for `tereo.branding.admin`), the clients
 with a profile the caller may read, and `brandable`: the clients with no profile yet that the caller
-may start one on (owned or actively granted with `branding.write`; every one for `branding.admin`).
-`tereo-ui` is listed only for `branding.admin`. A profile's `GET` says what the caller may do:
-`canEdit`, `canManageGrants` (owner or `branding.admin`, holding `branding.write`) and
-`canViewGrants` (owner or `branding.admin`: may list the grants).
+may start one on (owned or actively granted with `tereo.branding.write`; every one for `tereo.branding.admin`).
+`tereo-ui` is listed only for `tereo.branding.admin`. A profile's `GET` says what the caller may do:
+`canEdit`, `canManageGrants` (owner or `tereo.branding.admin`, holding `tereo.branding.write`) and
+`canViewGrants` (owner or `tereo.branding.admin`: may list the grants).
 
 A provisioned profile refuses `PUT` and `DELETE` with `409 managed_by_provisioning` and the
-document's file name as `provisionedFrom`, for everyone, `branding.admin` included; so does
+document's file name as `provisionedFrom`, for everyone, `tereo.branding.admin` included; so does
 deleting its client (`DELETE /v1/admin/clients/:id`), which would leave the documents branding a
 client that no longer exists. Writes are
 last-write-wins. Each mutation writes an audit entry and emits `auth.branding.updated` (with the
 slots changed) or `auth.branding.deleted`; a profile released from provisioning emits
 `auth.branding.updated` with `changedSlots: []` and `released: true`. Grants emit `auth.branding.grant-added` and
-`auth.branding.grant-revoked`. Reading the grant events needs `branding.admin`
-(they name who may edit which client); `updated` and `deleted` need `branding.read`.
+`auth.branding.grant-revoked`. Reading the grant events needs `tereo.branding.admin`
+(they name who may edit which client); `updated` and `deleted` need `tereo.branding.read`.
 
 ## Grants
 
@@ -149,10 +149,10 @@ reaches the client's settings, the default profile or `tereo-ui`'s profile.
 
 - `POST /v1/admin/branding/clients/:id/grants` with `{ userId }`; `GET` lists the active grants;
   `DELETE …/grants/:userId` revokes (recording who and when).
-- Only the client's **owner** or a `branding.admin` manages them; a grantee cannot grant. The grantee
-  still needs `branding.write` to use it.
-- **`tereo-ui` takes no grants**, for anyone: `403`, `branding.admin` included. Its branding is
-  `branding.admin`'s alone; give the person `branding.admin` instead.
+- Only the client's **owner** or a `tereo.branding.admin` manages them; a grantee cannot grant. The grantee
+  still needs `tereo.branding.write` to use it.
+- **`tereo-ui` takes no grants**, for anyone: `403`, `tereo.branding.admin` included. Its branding is
+  `tereo.branding.admin`'s alone; give the person `tereo.branding.admin` instead.
 - A deactivated user cannot be granted (`400 user_inactive`); an existing active grant is
   `409 conflict`. Deleting a client deletes its profile and revokes its grants in the same
   transaction, each audited (`reason: "client_deleted"`) and emitted as above, releases the

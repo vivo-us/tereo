@@ -8,7 +8,7 @@ export const FileStorageSidebar = () => {
 
   return (
     <Sidebar>
-      {hasPermission("file-service.buckets.read") && (
+      {hasPermission("tereo.files.buckets.read") && (
         <SidebarNavLink as={NavLink} to="/file-storage/buckets" icon={faFolder}>
           Buckets
         </SidebarNavLink>

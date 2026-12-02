@@ -15,7 +15,7 @@ import {
 
 /**
  * The caller's active memberships; with `search`, those that match — or, for
- * a holder of `organizations.support-access` through this token, every active
+ * a holder of `tereo.organizations.support.write` through this token, every active
  * organization that matches.
  */
 export const listAccountOrganizations = async (req: Request, res: Response) => {

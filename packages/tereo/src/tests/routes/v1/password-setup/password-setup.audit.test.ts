@@ -184,7 +184,7 @@ describe("password setup", () => {
         },
       });
       const token = await getTestPrincipalToken({
-        permissions: ["notifications.read"],
+        permissions: ["tereo.notifications.deliveries.read"],
       });
 
       const res = await axios.get(

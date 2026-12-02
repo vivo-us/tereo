@@ -1,3 +1,5 @@
+import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
+import { renamedPermissionWarnings, validateSet } from "./validate.js";
 import { getDefaultOrganizationId } from "../defaultOrganization.js";
 import { computeChanges, emitTx, logAuditTx } from "../outbox.js";
 import { broadcastBucketInvalidate } from "../cacheBroadcast.js";
@@ -14,7 +16,6 @@ import { assertAdminRemains } from "../adminGuard.js";
 import { resolveProvisionedRole } from "./roles.js";
 import type { CustomRoleEntry } from "./schema.js";
 import { afterGroupChange } from "../groups.js";
-import { validateSet } from "./validate.js";
 import { logger } from "../logger.js";
 import db from "../db/index.js";
 import env from "../../env.js";
@@ -940,7 +941,7 @@ export const applyRoles = async (
     select: { id: true, name: true },
   });
   const idOf = new Map(permissions.map((perm) => [perm.name, perm.id]));
-  const adminId = idOf.get("admin");
+  const adminId = idOf.get(SUPERUSER_PERMISSION);
   const problems: string[] = [];
 
   // Before a role is written: the admin guard's lock comes before row locks.
@@ -949,12 +950,12 @@ export const applyRoles = async (
       serviceId: null,
       name: {
         in: roles
-          .filter((e) => !e.role.permissions.includes("admin"))
+          .filter((e) => !e.role.permissions.includes(SUPERUSER_PERMISSION))
           .map((e) => e.role.name),
       },
       isActive: true,
       archivedAt: null,
-      rolePermissions: { some: { permission: { name: "admin" } } },
+      rolePermissions: { some: { permission: { name: SUPERUSER_PERMISSION } } },
     },
     select: { name: true },
   });
@@ -1053,7 +1054,7 @@ export const applyRoles = async (
 
     const grantedAdmin =
       !reactivated && adminId !== undefined && held.includes(adminId);
-    if (spec.permissions.includes("admin") && !grantedAdmin) {
+    if (spec.permissions.includes(SUPERUSER_PERMISSION) && !grantedAdmin) {
       // The lock an integration taking the role waits on (lockRoles).
       await db.roles.lockRoles([existing.id], "update", tx);
       const holders = await db.roles.integrationHolderSlugs(existing.id, tx);
@@ -1644,6 +1645,11 @@ export const applyProvisioning = async (
 ): Promise<ProvisioningResult> => {
   const invalid = validateSet(set);
   if (invalid.length > 0) throw new ProvisioningError(invalid);
+  for (const warning of renamedPermissionWarnings(set))
+    logger.warn(
+      { warning },
+      "Provisioning: a role grants a renamed core permission's old name"
+    );
   const p = entriesOf(set);
   // Checked before images are stored, so a refused set stores none. Refused,
   // it is reported with the problems the transaction would find, which do not

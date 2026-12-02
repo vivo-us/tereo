@@ -186,13 +186,13 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "services.read",
-      "services.write",
-      "services.approve",
-      "clients.read",
-      "clients.write",
-      "clients.delete",
-      "clients.admin",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.clients.read",
+      "tereo.clients.write",
+      "tereo.clients.delete",
+      "tereo.clients.admin",
     ],
   });
 });
@@ -535,7 +535,7 @@ describe("applyProvisioning", () => {
       });
       await apply(d);
       const token = await getTestPrincipalToken({
-        permissions: ["file-service.admin", "file-service.buckets.delete"],
+        permissions: ["tereo.files.admin", "tereo.files.buckets.delete"],
       });
       const del = () =>
         fetchJson(
@@ -779,7 +779,10 @@ describe("applyProvisioning", () => {
               eventType: `${ns}.item.created`,
               readPermission: `${ns}.items.read`,
             },
-            { eventType: `${ns}.user.linked`, readPermission: "users.read" },
+            {
+              eventType: `${ns}.user.linked`,
+              readPermission: "tereo.users.read",
+            },
             { eventType: `${ns}.item.pinged` },
           ],
         },
@@ -792,7 +795,7 @@ describe("applyProvisioning", () => {
       expect(rows.map((r) => [r.eventType, r.readPermission])).toEqual([
         [`${ns}.item.created`, `${ns}.items.read`],
         [`${ns}.item.pinged`, null],
-        [`${ns}.user.linked`, "users.read"],
+        [`${ns}.user.linked`, "tereo.users.read"],
       ]);
     });
   });
@@ -893,7 +896,7 @@ describe("applyProvisioning", () => {
     it("creates a custom role over core and service permissions", async () => {
       const owner = ownerDoc();
       const ns = owner.service.namespace;
-      const role = roleSpec(["roles.read", `${ns}.items.read`]);
+      const role = roleSpec(["tereo.roles.read", `${ns}.items.read`]);
       const result = await apply(owner, rolesDoc(role));
       expect(result.roles).toEqual([`role:${role.name}`]);
 
@@ -902,7 +905,7 @@ describe("applyProvisioning", () => {
       expect(row.provisioned).toBe(true);
       expect(row.displayName).toBe(role.displayName);
       expect(await permissionsOf(role.name)).toEqual(
-        ["roles.read", `${ns}.items.read`].sort()
+        ["tereo.roles.read", `${ns}.items.read`].sort()
       );
       const audit = await prisma.auditLogEntry.findFirst({
         where: { entityId: row.id, action: "CREATE" },
@@ -917,7 +920,7 @@ describe("applyProvisioning", () => {
     it("replaces a custom role's permissions, auditing it once", async () => {
       const owner = ownerDoc();
       const ns = owner.service.namespace;
-      const role = roleSpec(["roles.read"]);
+      const role = roleSpec(["tereo.roles.read"]);
       await apply(owner, rolesDoc(role));
       const row = await roleRow(role.name);
 
@@ -942,7 +945,7 @@ describe("applyProvisioning", () => {
     });
 
     it("applies requires2fa on create and on update", async () => {
-      const role = roleSpec(["roles.read"], { requires2fa: true });
+      const role = roleSpec(["tereo.roles.read"], { requires2fa: true });
       await apply(rolesDoc(role));
       expect((await roleRow(role.name)).requires2fa).toBe(true);
 
@@ -952,7 +955,7 @@ describe("applyProvisioning", () => {
     });
 
     it("reactivates a provisioned role left inactive when the set lists it", async () => {
-      const role = roleSpec(["roles.read"]);
+      const role = roleSpec(["tereo.roles.read"]);
       await apply(rolesDoc(role));
       await prisma.role.update({
         where: { id: (await roleRow(role.name)).id },
@@ -968,7 +971,7 @@ describe("applyProvisioning", () => {
       const grace = env.REGISTRY_RETIREMENT_GRACE_HOURS * HOUR;
 
       it("archives a role missing from the set after the grace, and restores it when it returns", async () => {
-        const role = roleSpec(["roles.read"]);
+        const role = roleSpec(["tereo.roles.read"]);
         await apply(rolesDoc(role));
 
         const now = new Date();
@@ -1301,7 +1304,11 @@ describe("applyProvisioning", () => {
       // Events are written in this process, outside the server.
       await ensureDefaultOrganization();
       adminToken = await getTestPrincipalToken({
-        permissions: ["integrations.read", "integrations.write", "admin"],
+        permissions: [
+          "tereo.integrations.read",
+          "tereo.integrations.write",
+          "tereo.admin",
+        ],
       });
       orgId = await ensureTestOrganization("integrations-prov-org");
     });
@@ -1313,7 +1320,7 @@ describe("applyProvisioning", () => {
 
     it("creates an org-bound integration with its roles and audiences, read-only in the admin API", async () => {
       const service = serviceSpec();
-      const role = roleEntry(["webhooks.read"]);
+      const role = roleEntry(["tereo.webhooks.read"]);
       const spec = integrationSpec({
         organizationId: orgId,
         roles: [role.name],
@@ -1341,7 +1348,7 @@ describe("applyProvisioning", () => {
       const claims = await tokenClaims(spec.clientId, plainSecret);
       expect(claims.org_id).toBe(orgId);
       expect(await tokenPermissions(spec.clientId, plainSecret)).toContain(
-        "webhooks.read"
+        "tereo.webhooks.read"
       );
       expect([claims.aud].flat()).toContain(service.slug);
 
@@ -1420,12 +1427,12 @@ describe("applyProvisioning", () => {
       expect(claims.org_id).toBeUndefined();
       expect(
         await tokenPermissions(integration.clientId, plainSecret)
-      ).toContain("users.read");
+      ).toContain("tereo.users.read");
     });
 
     it("resolves a core role's name to core's role, never an admin-made custom role", async () => {
       const permission = await prisma.permission.findUniqueOrThrow({
-        where: { name: "webhooks.read" },
+        where: { name: "tereo.webhooks.read" },
       });
       await prisma.role.create({
         data: {
@@ -1445,8 +1452,8 @@ describe("applyProvisioning", () => {
           integration.clientId,
           plainSecret
         );
-        expect(permissions).toContain("users.read");
-        expect(permissions).not.toContain("webhooks.read");
+        expect(permissions).toContain("tereo.users.read");
+        expect(permissions).not.toContain("tereo.webhooks.read");
       } finally {
         await removeRoles(["user_resolver"]);
       }
@@ -1465,11 +1472,11 @@ describe("applyProvisioning", () => {
       expect(changed.access).toContain(`integration:${integration.slug} roles`);
       expect(
         await tokenPermissions(integration.clientId, plainSecret)
-      ).not.toContain("users.read");
+      ).not.toContain("tereo.users.read");
 
       const now = new Date();
       const dropped = await applyProvisioning(
-        { documents: [doc({ roles: [roleEntry(["webhooks.read"])] })] },
+        { documents: [doc({ roles: [roleEntry(["tereo.webhooks.read"])] })] },
         now
       );
       expect(dropped.unprovisioned).toContain(
@@ -1496,7 +1503,7 @@ describe("applyProvisioning guest documents", () => {
       orgAssignable: true,
       requires2fa: false,
       guestAssignable: true,
-      permissions: ["file-service.objects.read"],
+      permissions: ["tereo.files.objects.read"],
     };
   };
 

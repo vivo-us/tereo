@@ -44,7 +44,7 @@ const ManageMemberOrgRolesButton = ({
     showModal
   );
   const { hasPermission } = useAuth();
-  const mayListRoles = hasPermission("roles.read");
+  const mayListRoles = hasPermission("tereo.roles.read");
   const {
     data: roles,
     isLoading: rolesLoading,

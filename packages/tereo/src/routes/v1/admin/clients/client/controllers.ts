@@ -117,7 +117,7 @@ const assertOwnerOrAdmin = (
 ) => {
   if (ownerId !== user.userId && !canManageAllClients(user)) {
     throw new ForbiddenError(
-      `Only the client's owner or a clients.admin can ${action} it`
+      `Only the client's owner or a tereo.clients.admin can ${action} it`
     );
   }
 };

@@ -55,7 +55,7 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   await ensureGroupPermission();
   admin = await getTestPrincipalToken({
-    permissions: ["groups.admin", GROUP_PERMISSION],
+    permissions: ["tereo.groups.admin", GROUP_PERMISSION],
   });
 });
 
@@ -71,7 +71,7 @@ describe("GET /v1/admin/groups/:id", () => {
     expect(res.body).toEqual(group);
   });
 
-  it("returns 404 for a missing group to a groups.read holder", async () => {
+  it("returns 404 for a missing group to a tereo.groups.read holder", async () => {
     const res = await adminApi("GET", `/groups/${NON_EXISTENT_UUID}`, admin);
     expect(res.status).toBe(HTTP_STATUS.NOT_FOUND);
   });
@@ -156,9 +156,9 @@ describe("POST /v1/admin/groups/:id/archive and /restore", () => {
     expect(res.body.error).toBe("managed_by_provisioning");
   });
 
-  it("needs groups.archive, not only groups.write", async () => {
+  it("needs tereo.groups.archive, not only tereo.groups.write", async () => {
     const writer = await getTestPrincipalToken({
-      permissions: ["groups.write"],
+      permissions: ["tereo.groups.write"],
     });
     const group = track(await postGroup(admin));
     const res = await adminApi("POST", `/groups/${group.id}/archive`, writer);
@@ -204,7 +204,7 @@ describe("admin edits of a SCIM-pushed group", () => {
     expect(ok.body.managedBy).not.toBeNull();
   });
 
-  it("lets a groups.admin set roles on, archive and restore a pushed group", async () => {
+  it("lets a tereo.groups.admin set roles on, archive and restore a pushed group", async () => {
     const c = await orgConnection();
     const { id } = await pushedGroup(c, []);
     const role = await roleGranting();

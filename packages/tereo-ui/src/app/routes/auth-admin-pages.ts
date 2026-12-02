@@ -25,10 +25,10 @@ export interface AuthAdminPage {
 // The dashboard counts users, roles, permissions and clients; any one of
 // them is worth showing, and it hides the cards the user can't read.
 const DASHBOARD_PERMISSIONS = [
-  "users.read",
-  "roles.read",
-  "permissions.read",
-  "clients.read",
+  "tereo.users.read",
+  "tereo.roles.read",
+  "tereo.permissions.read",
+  "tereo.clients.read",
 ];
 
 /** Sidebar order. */
@@ -43,56 +43,61 @@ export const AUTH_ADMIN_PAGES: AuthAdminPage[] = [
     path: "organizations",
     label: "Organizations",
     icon: faBuilding,
-    permission: "organizations.read",
+    permission: "tereo.organizations.read",
   },
-  { path: "users", label: "Users", icon: faUsers, permission: "users.read" },
+  {
+    path: "users",
+    label: "Users",
+    icon: faUsers,
+    permission: "tereo.users.read",
+  },
   {
     path: "groups",
     label: "Groups",
     icon: faUserGroup,
-    permission: "groups.read",
+    permission: "tereo.groups.read",
   },
   {
     path: "guests",
     label: "Guests",
     icon: faUserClock,
-    permission: "users.guests.read",
+    permission: "tereo.users.guests.read",
   },
   {
     path: "roles",
     label: "Roles",
     icon: faUserShield,
-    permission: "roles.read",
+    permission: "tereo.roles.read",
   },
   {
     path: "permissions",
     label: "Permissions",
     icon: faKey,
-    permission: "permissions.read",
+    permission: "tereo.permissions.read",
   },
   {
     path: "oauth-clients",
     label: "OAuth Clients",
     icon: faServer,
-    permission: "clients.read",
+    permission: "tereo.clients.read",
   },
   {
     path: "identity-providers",
     label: "Identity Providers",
     icon: faIdBadge,
-    permission: "identity-providers.read",
+    permission: "tereo.identity-providers.read",
   },
   {
     path: "branding",
     label: "Branding",
     icon: faPalette,
-    permission: "branding.read",
+    permission: "tereo.branding.read",
   },
   {
     path: "settings",
     label: "Settings",
     icon: faCog,
-    permission: "settings.read",
+    permission: "tereo.settings.read",
   },
 ];
 

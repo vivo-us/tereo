@@ -27,7 +27,7 @@ describe("/v1/admin/branding/clients/:id", () => {
   const url = (id: string) => `${BRANDING_URL}/clients/${id}`;
 
   beforeAll(async () => {
-    owner = await brandingPrincipal(["branding.write"]);
+    owner = await brandingPrincipal(["tereo.branding.write"]);
   });
 
   afterAll(async () => {

@@ -15,16 +15,16 @@ const ROLE_LEVEL: Record<OrgMemberRole, number> = {
 };
 
 const PERMISSION_MAP: Record<MinOrgRole, string> = {
-  member: "organizations.read",
-  admin: "organizations.write",
-  owner: "organizations.write",
+  member: "tereo.organizations.read",
+  admin: "tereo.organizations.write",
+  owner: "tereo.organizations.write",
 };
 
 /**
  * Dual authorization check for organization endpoints.
  *
  * Allows access if the user either:
- * 1. Has the corresponding platform permission (organizations.read/write), OR
+ * 1. Has the corresponding platform permission (tereo.organizations.read/write), OR
  * 2. Is a member of the target org with at least the required memberRole,
  *    and, for anything above "member", the org is active. A guest's
  *    membership never counts.
@@ -76,7 +76,7 @@ export async function requireOrgRole(
   }
 
   // A deactivated organization is frozen for its members: they may still
-  // read it, but only the platform (organizations.write) changes it.
+  // read it, but only the platform (tereo.organizations.write) changes it.
   if (minRole !== "member") {
     const org = await db.organizations.getAny(orgId);
     if (!org.isActive) {
@@ -90,7 +90,7 @@ export async function requireOrgRole(
 }
 
 /**
- * Passes for organizations.write, which acts in every organization, and for
+ * Passes for tereo.organizations.write, which acts in every organization, and for
  * an organization the caller acts in: as a member, or as a service account
  * whose client belongs to it. Otherwise 403 `organization_not_permitted`
  * with `message` — also for an organization that does not exist.
@@ -100,7 +100,7 @@ export const assertActsInOrganization = async (
   organizationId: string | null,
   message: string
 ): Promise<void> => {
-  if (hasPermission(auth.permissions, "organizations.write")) return;
+  if (hasPermission(auth.permissions, "tereo.organizations.write")) return;
   if (
     organizationId !== null &&
     (await canActInOrganization(auth.userId, organizationId))
@@ -111,7 +111,7 @@ export const assertActsInOrganization = async (
 };
 
 /**
- * Passes for organizations.write and for an admin or owner of an active
+ * Passes for tereo.organizations.write and for an admin or owner of an active
  * organization, the tier that manages its members. Otherwise 403
  * `organization_not_permitted` with `message` — also for an organization that
  * does not exist.
@@ -121,10 +121,10 @@ export const assertAdministersOrganization = async (
   organizationId: string,
   message: string
 ): Promise<void> => {
-  if (hasPermission(auth.permissions, "organizations.write")) return;
+  if (hasPermission(auth.permissions, "tereo.organizations.write")) return;
   // A delegated token's scopes cap the member role's authority.
   const capped =
-    auth.ceiling && !hasPermission(auth.ceiling, "organizations.write");
+    auth.ceiling && !hasPermission(auth.ceiling, "tereo.organizations.write");
   const membership = capped
     ? null
     : await db.organizations.getMembership(organizationId, auth.userId);

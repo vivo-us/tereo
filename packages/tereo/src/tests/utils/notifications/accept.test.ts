@@ -26,7 +26,7 @@ describe("validateNotification", () => {
     await cleanNotifications();
     token = await getTestPrincipalToken({
       userId: randomUUID(),
-      permissions: ["notifications.send"],
+      permissions: ["tereo.notifications.write"],
     });
     connectionSlug = (await createNotificationConnection({ isDefault: true }))
       .slug;

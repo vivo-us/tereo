@@ -113,9 +113,9 @@ describe("delivery payloads are shown only to who could read the event", () => {
       });
     });
 
-    it("is hidden from a viewer without users.read, in one and in the list", async () => {
+    it("is hidden from a viewer without tereo.users.read, in one and in the list", async () => {
       const { token } = await orgScopedViewer(DEFAULT_ORGANIZATION_ID, [
-        "webhooks.read",
+        "tereo.webhooks.read",
       ]);
       const [one, list] = await views(token, endpointId, deliveryId);
       expect(one.status).toBe(HTTP_STATUS.OK);
@@ -127,10 +127,10 @@ describe("delivery payloads are shown only to who could read the event", () => {
       expect(JSON.stringify(list.data)).not.toContain(email);
     });
 
-    it("is shown to a viewer holding users.read", async () => {
+    it("is shown to a viewer holding tereo.users.read", async () => {
       const token = await getTestPrincipalToken({
         organizationId: DEFAULT_ORGANIZATION_ID,
-        permissions: ["webhooks.read", "users.read"],
+        permissions: ["tereo.webhooks.read", "tereo.users.read"],
       });
       const [one, list] = await views(token, endpointId, deliveryId);
       expect(one.data.payload.data.email).toBe(email);
@@ -138,13 +138,13 @@ describe("delivery payloads are shown only to who could read the event", () => {
       expect(JSON.stringify(list.data)).toContain(email);
     });
 
-    it("is hidden in a retry's response from a caller without users.read", async () => {
+    it("is hidden in a retry's response from a caller without tereo.users.read", async () => {
       await prisma.webhookDelivery.updateMany({
         where: { id: deliveryId },
         data: { status: "FAILED", completedAt: new Date() },
       });
       const { token } = await orgScopedViewer(DEFAULT_ORGANIZATION_ID, [
-        "webhooks.write",
+        "tereo.webhooks.write",
       ]);
       const res = await api.post(
         `${BASE_URL}/webhooks/${endpointId}/deliveries/${deliveryId}/retry`,
@@ -192,7 +192,7 @@ describe("delivery payloads are shown only to who could read the event", () => {
     beforeAll(async () => {
       const owner = await getTestPrincipalToken({
         organizationId: org,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
       bucketName = (await createTestBucket(owner, { policy: "private" })).name;
       const endpoint = await createTestWebhookEndpoint(
@@ -209,8 +209,8 @@ describe("delivery payloads are shown only to who could read the event", () => {
 
     it("is hidden from a viewer without read access to the bucket", async () => {
       const { userId, token } = await orgScopedViewer(org, [
-        "webhooks.read",
-        "file-service.objects.read",
+        "tereo.webhooks.read",
+        "tereo.files.objects.read",
       ]);
       const [one, list] = await views(token, endpointId, deliveryId);
       expect(one.status).toBe(HTTP_STATUS.OK);

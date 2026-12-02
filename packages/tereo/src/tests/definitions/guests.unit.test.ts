@@ -12,23 +12,24 @@ import {
 describe("guest definitions", () => {
   it("allows exactly the two object permissions, both org-assignable", () => {
     expect([...GUEST_CORE_PERMISSIONS]).toEqual([
-      "file-service.objects.read",
-      "file-service.objects.write",
+      "tereo.files.objects.read",
+      "tereo.files.objects.write",
     ]);
     for (const name of GUEST_CORE_PERMISSIONS) {
       const def = PERMISSION_CATALOG.find((p) => p.name === name);
       expect(def?.orgAssignable).toBe(true);
     }
-    expect(isGuestAllowedCorePermission("file-service.objects.read")).toBe(
-      true
-    );
-    expect(isGuestAllowedCorePermission("file-service.objects.delete")).toBe(
+    expect(isGuestAllowedCorePermission("tereo.files.objects.read")).toBe(true);
+    expect(isGuestAllowedCorePermission("tereo.files.objects.delete")).toBe(
       false
     );
   });
 
   it("declares global-only guest permissions", () => {
-    for (const name of ["users.guests.read", "users.guests.write"]) {
+    for (const name of [
+      "tereo.users.guests.read",
+      "tereo.users.guests.write",
+    ]) {
       const def = PERMISSION_CATALOG.find((p) => p.name === name);
       expect(def).toBeDefined();
       expect(def?.orgAssignable).toBeFalsy();
@@ -38,19 +39,19 @@ describe("guest definitions", () => {
   it("declares guest_inviter as a requestable role", () => {
     expect(isRequestableCoreRole("guest_inviter")).toBe(true);
     expect(ROLES.find((r) => r.name === "guest_inviter")?.permissions).toEqual([
-      "users.guests.read",
-      "users.guests.write",
+      "tereo.users.guests.read",
+      "tereo.users.guests.write",
     ]);
   });
 
   it("declares the guest event types with read permissions", () => {
     const expected: Record<string, string> = {
-      "auth.guest.invited": "users.guests.read",
-      "auth.guest.extended": "users.guests.read",
-      "auth.guest.promoted": "users.guests.read",
-      "auth.user.password-setup-link-issued": "users.read",
-      "auth.user.password-set": "users.read",
-      "auth.role.guest-assignable-changed": "roles.read",
+      "auth.guest.invited": "tereo.users.guests.read",
+      "auth.guest.extended": "tereo.users.guests.read",
+      "auth.guest.promoted": "tereo.users.guests.read",
+      "auth.user.password-setup-link-issued": "tereo.users.read",
+      "auth.user.password-set": "tereo.users.read",
+      "auth.role.guest-assignable-changed": "tereo.roles.read",
     };
     for (const [eventType, readPermission] of Object.entries(expected)) {
       const def = EVENT_TYPES.find((e) => e.eventType === eventType);

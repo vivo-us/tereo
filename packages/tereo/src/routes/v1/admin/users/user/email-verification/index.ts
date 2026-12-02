@@ -6,7 +6,7 @@ const emailVerificationRouter = Router({ mergeParams: true });
 
 emailVerificationRouter.post(
   "/",
-  requirePermission("users.write"),
+  requirePermission("tereo.users.write"),
   sendEmailVerification
 );
 

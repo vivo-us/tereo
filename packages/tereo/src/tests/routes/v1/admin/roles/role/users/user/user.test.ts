@@ -178,7 +178,7 @@ describe("DELETE /v1/admin/roles/:id/users/:userId?organizationId", () => {
   it("needs organization authority for an org-scoped row, not for the global one", async () => {
     const { user, org, role } = await setUp();
     const rolesOnly = await getTestPrincipalToken({
-      permissions: ["roles.delete"],
+      permissions: ["tereo.roles.delete"],
     });
 
     const res = await remove(rolesOnly, role.id, user.id, org.id);
@@ -196,7 +196,7 @@ describe("DELETE /v1/admin/roles/:id/users/:userId?organizationId", () => {
       data: { roleId: role.id, permissionId: permission.id },
     });
     const platform = await getTestPrincipalToken({
-      permissions: ["roles.delete", "organizations.write"],
+      permissions: ["tereo.roles.delete", "tereo.organizations.write"],
     });
 
     const res = await remove(platform, role.id, user.id, org.id);
@@ -207,7 +207,11 @@ describe("DELETE /v1/admin/roles/:id/users/:userId?organizationId", () => {
     expect(await scopes(user.id, role.id)).toContain(org.id);
 
     const holder = await getTestPrincipalToken({
-      permissions: ["roles.delete", "organizations.write", permission.name],
+      permissions: [
+        "tereo.roles.delete",
+        "tereo.organizations.write",
+        permission.name,
+      ],
     });
     expect((await remove(holder, role.id, user.id, org.id)).status).toBe(
       HTTP_STATUS.NO_CONTENT

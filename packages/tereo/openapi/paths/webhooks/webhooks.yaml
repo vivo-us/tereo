@@ -9,7 +9,7 @@
       Returns a paginated list of the organization's webhook endpoints.
       Signing secrets and custom header values are masked in the response.
 
-      **Integrations:** an integration's token needs no `webhooks.*`
+      **Integrations:** an integration's token needs no `tereo.webhooks.*`
       permission on these routes and acts only on the endpoints it owns:
       this list shows only those, every other id is a 404, and its token's
       organization and `X-Organization-ID` play no part. An endpoint it
@@ -18,11 +18,11 @@
       type needs its own read permission (`403` otherwise).
 
       The organization is the token's `org_id`, or the `X-Organization-ID`
-      header for a `webhooks.admin` caller (400 when malformed, 404 when no
+      header for a `tereo.webhooks.admin` caller (400 when malformed, 404 when no
       such organization; 403 when neither is present).
 
       **Required permissions:**
-      - `webhooks.read`
+      - `tereo.webhooks.read`
 
       **Filter fields and operators:**
       - `status`: `equals`, `in`
@@ -104,14 +104,14 @@
       while they are active and could read it — the event type's read
       permission, and for a file event, read access to its bucket. Create
       refuses (`403`) an event type the caller could not read. An
-      `auth.group.*` type is also allowed, without `groups.read`, to an
+      `auth.group.*` type is also allowed, without `tereo.groups.read`, to an
       `admin` or `owner` of the endpoint's organization (a delegated token
-      only if its scopes allow `organizations.write`) and to an
-      `organizations.write` holder; such an endpoint is sent only the events
+      only if its scopes allow `tereo.organizations.write`) and to an
+      `tereo.organizations.write` holder; such an endpoint is sent only the events
       of that organization's own groups, never a global group's.
 
       **Required permissions:**
-      - `webhooks.write`
+      - `tereo.webhooks.write`
 
       An audit log entry is created for this action.
     operationId: createWebhookEndpoint
@@ -143,7 +143,7 @@
         $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: "An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint's organization, or an `organizations.write` holder, who receive only that organization's own group events)"
+        description: "An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint's organization, or an `tereo.organizations.write` holder, who receive only that organization's own group events)"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -163,7 +163,7 @@
       The signing secret and custom header values are masked in the response.
 
       **Required permissions:**
-      - `webhooks.read`
+      - `tereo.webhooks.read`
     operationId: getWebhookEndpoint
     security:
       - BearerAuth: []
@@ -219,19 +219,19 @@
       pausing it included.
 
       File events are sent by the endpoint creator's bucket access, so only
-      its creator or a `webhooks.admin` holder may change where they go: a
+      its creator or a `tereo.webhooks.admin` holder may change where they go: a
       new `url` or `customHeaders` on an endpoint subscribed (before or after
       the change) to a `file-service.*` event type, or a `file-service.*`
       event type it was not subscribed to, is `403` for anyone else.
 
       An endpoint an integration owns is visible to anyone but that
-      integration only with `webhooks.admin` (others: absent from lists, 404).
+      integration only with `tereo.webhooks.admin` (others: absent from lists, 404).
       Such an admin may PATCH `{status}` only; any other field is
       `409 managed_by_integration`, as are rotate-secret,
       revoke-previous-secret, test sends and retries.
 
       **Required permissions:**
-      - `webhooks.write`
+      - `tereo.webhooks.write`
 
       An audit log entry is created for this action, with custom header
       values masked and the URL as its origin only. A change
@@ -267,7 +267,7 @@
         $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: "An event type the caller could not read (with create's `auth.group.*` exception), or a file-event change by someone other than the creator or a `webhooks.admin` holder"
+        description: "An event type the caller could not read (with create's `auth.group.*` exception), or a file-event change by someone other than the creator or a `tereo.webhooks.admin` holder"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -291,7 +291,7 @@
       `409 managed_by_provisioning`.
 
       **Required permissions:**
-      - `webhooks.delete`
+      - `tereo.webhooks.delete`
 
       An audit log entry is created for this action.
     operationId: deleteWebhookEndpoint
@@ -334,7 +334,7 @@
       refused with `409 managed_by_provisioning`.
 
       **Required permissions:**
-      - `webhooks.archive`
+      - `tereo.webhooks.archive`
 
       An audit log entry is created for this action.
     operationId: archiveWebhookEndpoint
@@ -384,7 +384,7 @@
       when archived. Returns `409 not_archived` if the endpoint is not archived.
 
       **Required permissions:**
-      - `webhooks.archive`
+      - `tereo.webhooks.archive`
 
       An audit log entry is created for this action.
     operationId: restoreWebhookEndpoint
@@ -445,7 +445,7 @@
       webhook event is emitted.
 
       **Required permissions:**
-      - `webhooks.admin`
+      - `tereo.webhooks.admin`
 
       An audit log entry is created for this action.
     operationId: rotateWebhookSecret
@@ -497,7 +497,7 @@
       ones too (`409 managed_by_provisioning`). No webhook event is emitted.
 
       **Required permissions:**
-      - `webhooks.admin`
+      - `tereo.webhooks.admin`
 
       An audit log entry is created for this action.
     operationId: revokePreviousWebhookSecret
@@ -554,7 +554,7 @@
       regular deliveries (up to 10 attempts with exponential backoff).
 
       **Required permissions:**
-      - `webhooks.write`
+      - `tereo.webhooks.write`
 
       An audit log entry is created for this action.
     operationId: testWebhookEndpoint
@@ -606,7 +606,7 @@
       the daily delivery partitions however long retention keeps them.
 
       **Required permissions:**
-      - `webhooks.read`
+      - `tereo.webhooks.read`
     operationId: getEndpointStats
     security:
       - BearerAuth: []
@@ -650,7 +650,7 @@
       Returns a paginated list of delivery attempts for a specific webhook endpoint.
 
       **Required permissions:**
-      - `webhooks.read`
+      - `tereo.webhooks.read`
 
       **Filter fields and operators:**
       - `status`: `equals`, `in`
@@ -728,7 +728,7 @@
       inclusive), event type, and a limit on the number of deliveries to retry
       (default 100, max 1000).
 
-      Anyone but the endpoint's creator or a `webhooks.admin` holder retries
+      Anyone but the endpoint's creator or a `tereo.webhooks.admin` holder retries
       only its non-file deliveries: `file-service.*` ones are left as they
       are (and naming one in `eventType` is `403`), since the endpoint's URL
       may have changed since its creator's bucket access let them through.
@@ -737,7 +737,7 @@
       An audit log entry is created for this action when any delivery is reset.
 
       **Required permissions:**
-      - `webhooks.write`
+      - `tereo.webhooks.write`
     operationId: bulkRetryDeliveries
     security:
       - BearerAuth: []
@@ -790,7 +790,7 @@
       payload, delivery status, HTTP response details, and error information.
 
       **Required permissions:**
-      - `webhooks.read`
+      - `tereo.webhooks.read`
     operationId: getWebhookDelivery
     security:
       - BearerAuth: []
@@ -840,7 +840,7 @@
       rejected (`409 resource_archived`), and so is an endpoint that is not
       `ACTIVE` (`400 invalid_endpoint_status`; re-enable it first). A
       `file-service.*` delivery of an endpoint that is not provisioned is
-      retried only by the endpoint's creator or a `webhooks.admin` holder
+      retried only by the endpoint's creator or a `tereo.webhooks.admin` holder
       (`403` otherwise). A delivery whose event the endpoint's creator may no
       longer receive is not sent again (`403`).
 
@@ -849,7 +849,7 @@
 
 
       **Required permissions:**
-      - `webhooks.write`
+      - `tereo.webhooks.write`
     operationId: retryWebhookDelivery
     security:
       - BearerAuth: []
@@ -997,7 +997,7 @@ webhook.endpoint.created:
     description: |-
       Fired by `POST /v1/webhooks/webhooks`. `entityId` is the endpoint's id.
 
-      Sent to subscribers holding `webhooks.read`. The payload never carries the signing secret
+      Sent to subscribers holding `tereo.webhooks.read`. The payload never carries the signing secret
       or custom header values (only their names), and its `url` is its origin only.
       An endpoint of all organizations has a null `organizationId`: its events go to endpoints of all
       organizations and to those of the service that owns it.
@@ -1036,7 +1036,7 @@ webhook.endpoint.updated:
     description: |-
       Fired by `PATCH /v1/webhooks/webhooks/{id}` when it changed something; `data.changedFields` names what. `entityId` is the endpoint's id.
 
-      Sent to subscribers holding `webhooks.read`. The payload never carries the signing secret
+      Sent to subscribers holding `tereo.webhooks.read`. The payload never carries the signing secret
       or custom header values (only their names), and its `url` is its origin only.
       An endpoint of all organizations has a null `organizationId`: its events go to endpoints of all
       organizations and to those of the service that owns it.
@@ -1075,7 +1075,7 @@ webhook.endpoint.archived:
     description: |-
       Fired by `POST /v1/webhooks/webhooks/{id}/archive`. `entityId` is the endpoint's id.
 
-      Sent to subscribers holding `webhooks.read`. The payload never carries the signing secret
+      Sent to subscribers holding `tereo.webhooks.read`. The payload never carries the signing secret
       or custom header values (only their names), and its `url` is its origin only.
       An endpoint of all organizations has a null `organizationId`: its events go to endpoints of all
       organizations and to those of the service that owns it.
@@ -1114,7 +1114,7 @@ webhook.endpoint.restored:
     description: |-
       Fired by `POST /v1/webhooks/webhooks/{id}/restore`. `entityId` is the endpoint's id.
 
-      Sent to subscribers holding `webhooks.read`. The payload never carries the signing secret
+      Sent to subscribers holding `tereo.webhooks.read`. The payload never carries the signing secret
       or custom header values (only their names), and its `url` is its origin only.
       An endpoint of all organizations has a null `organizationId`: its events go to endpoints of all
       organizations and to those of the service that owns it.
@@ -1153,7 +1153,7 @@ webhook.endpoint.deleted:
     description: |-
       Fired by `DELETE /v1/webhooks/webhooks/{id}`; `data` is the endpoint as it was. `entityId` is the endpoint's id.
 
-      Sent to subscribers holding `webhooks.read`. The payload never carries the signing secret
+      Sent to subscribers holding `tereo.webhooks.read`. The payload never carries the signing secret
       or custom header values (only their names), and its `url` is its origin only.
       An endpoint of all organizations has a null `organizationId`: its events go to endpoints of all
       organizations and to those of the service that owns it.
@@ -1192,7 +1192,7 @@ webhook.endpoint.secret-rotated:
     description: |-
       Fired by `POST /v1/webhooks/webhooks/{id}/rotate-secret`; `data.previousSecretExpiresAt` is when the replaced secret stops signing. `entityId` is the endpoint's id.
 
-      Sent to subscribers holding `webhooks.read`. The payload never carries the signing secret
+      Sent to subscribers holding `tereo.webhooks.read`. The payload never carries the signing secret
       or custom header values (only their names), and its `url` is its origin only.
       An endpoint of all organizations has a null `organizationId`: its events go to endpoints of all
       organizations and to those of the service that owns it.
@@ -1231,7 +1231,7 @@ webhook.endpoint.previous-secret-revoked:
     description: |-
       Fired by `POST /v1/webhooks/webhooks/{id}/revoke-previous-secret`. `entityId` is the endpoint's id.
 
-      Sent to subscribers holding `webhooks.read`. The payload never carries the signing secret
+      Sent to subscribers holding `tereo.webhooks.read`. The payload never carries the signing secret
       or custom header values (only their names), and its `url` is its origin only.
       An endpoint of all organizations has a null `organizationId`: its events go to endpoints of all
       organizations and to those of the service that owns it.

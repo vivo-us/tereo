@@ -57,7 +57,7 @@ describe("Provider-only users, identities and invites", () => {
       method: "POST",
       headers: {
         Authorization: `Bearer ${await getTestPrincipalToken({
-          permissions: ["identity-providers.write"],
+          permissions: ["tereo.identity-providers.write"],
         })}`,
         "Content-Type": "application/json",
       },
@@ -102,7 +102,7 @@ describe("Provider-only users, identities and invites", () => {
     provider = await createProvider();
     client = await createTestClient();
     adminToken = await getTestPrincipalToken({
-      permissions: ["users.read", "users.write"],
+      permissions: ["tereo.users.read", "tereo.users.write"],
     });
   });
 
@@ -373,7 +373,7 @@ describe("Provider-only users, identities and invites", () => {
     ).toBe(1);
   });
 
-  it("needs users.read to list identities and users.write to invite", async () => {
+  it("needs tereo.users.read to list identities and tereo.users.write to invite", async () => {
     const user = await createUser();
     const none = await getTestPrincipalToken({ permissions: [] });
     const list = await fetch(
@@ -384,7 +384,7 @@ describe("Provider-only users, identities and invites", () => {
     );
     expect(list.status).toBe(HTTP_STATUS.FORBIDDEN);
     const readOnly = await getTestPrincipalToken({
-      permissions: ["users.read"],
+      permissions: ["tereo.users.read"],
     });
     const invite = await fetch(
       `${BASE_URL}/v1/admin/users/${user.id}/identity-invites`,

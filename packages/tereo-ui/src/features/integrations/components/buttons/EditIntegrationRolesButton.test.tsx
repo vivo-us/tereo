@@ -49,9 +49,12 @@ describe("EditIntegrationRolesButton", () => {
     authMock.axios.get.mockResolvedValue({
       data: {
         data: [
-          role("core-admin", "Administrator", ["admin"]),
-          role("custom-admin", "Everything", ["users.read", "admin"]),
-          role("reader", "User reader", ["users.read"]),
+          role("core-admin", "Administrator", ["tereo.admin"]),
+          role("custom-admin", "Everything", [
+            "tereo.users.read",
+            "tereo.admin",
+          ]),
+          role("reader", "User reader", ["tereo.users.read"]),
         ],
         hasMore: false,
         nextCursor: null,

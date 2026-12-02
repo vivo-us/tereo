@@ -1,4 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
+import { SUPERUSER_PERMISSION } from "../../../../../definitions/permissions.js";
 import { assertGuestAssignable } from "../../../../../utils/guestRoles.js";
 import { assertAdminRemains } from "../../../../../utils/adminGuard.js";
 import { DuplicateRoleSchema, RoleIdParamSchema } from "../schemas.js";
@@ -131,7 +132,7 @@ export const updateRole = async (req: Request, res: Response) => {
       ) {
         assertCanGrant(await globalGrantablePermissions(auth, tx), granted);
       }
-      if (reactivated && granted.includes("admin")) {
+      if (reactivated && granted.includes(SUPERUSER_PERMISSION)) {
         await refuseAdminForIntegrations(params.id, tx);
       }
       if (body.guestAssignable === true) {
@@ -471,7 +472,11 @@ export const setRolePermissions = async (req: Request, res: Response) => {
 
   const { role, revokedJtis } = await db.$transaction(async (tx) => {
     const keepsAdmin = await tx.permission.count({
-      where: { id: { in: body.permissionIds }, name: "admin", retiredAt: null },
+      where: {
+        id: { in: body.permissionIds },
+        name: SUPERUSER_PERMISSION,
+        retiredAt: null,
+      },
     });
     // The admin guard's advisory lock comes before any role row lock, as in
     // updateRole, deleteRole and setUserRoles; the opposite order deadlocks

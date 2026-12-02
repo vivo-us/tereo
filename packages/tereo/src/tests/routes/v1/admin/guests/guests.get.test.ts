@@ -52,13 +52,13 @@ describe("GET /v1/admin/guests", () => {
     ).toBe("active");
   });
 
-  it("shows a caller without organizations.write only their organizations' guests", async () => {
+  it("shows a caller without tereo.organizations.write only their organizations' guests", async () => {
     const mine = await createTestGuest({ organizationId: orgId });
     const theirs = await createTestGuest({ organizationId: otherOrgId });
     const userId = randomUUID();
     const token = await getTestPrincipalToken({
       userId,
-      permissions: ["users.guests.read"],
+      permissions: ["tereo.users.guests.read"],
     });
     await prisma.organizationMember.create({
       data: { organizationId: orgId, userId, memberRole: "member" },

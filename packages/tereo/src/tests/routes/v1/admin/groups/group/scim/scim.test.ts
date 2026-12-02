@@ -27,7 +27,7 @@ let admin: string;
 
 beforeAll(async () => {
   await ensureDefaultOrganization();
-  admin = await getTestPrincipalToken({ permissions: ["groups.admin"] });
+  admin = await getTestPrincipalToken({ permissions: ["tereo.groups.admin"] });
 });
 
 const unlink = (id: string, token = admin) =>
@@ -84,7 +84,7 @@ describe("DELETE /v1/admin/groups/:id/scim", () => {
       id,
       await getTestPrincipalToken({
         userId: adminId,
-        permissions: ["groups.admin"],
+        permissions: ["tereo.groups.admin"],
       })
     );
 
@@ -107,7 +107,7 @@ describe("DELETE /v1/admin/groups/:id/scim", () => {
     await deleteGroups([local.id]);
   });
 
-  it("returns 404 for a missing group to a groups.write holder", async () => {
+  it("returns 404 for a missing group to a tereo.groups.write holder", async () => {
     expect((await unlink(NON_EXISTENT_UUID)).status).toBe(404);
   });
 

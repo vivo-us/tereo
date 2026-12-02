@@ -168,7 +168,7 @@ export const RoleList = () => {
     [services]
   );
 
-  if (!hasPermission("roles.read")) return null;
+  if (!hasPermission("tereo.roles.read")) return null;
 
   return (
     <Page fillHeight maxWidth="none">
@@ -181,7 +181,7 @@ export const RoleList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("roles.write")
+          hasPermission("tereo.roles.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

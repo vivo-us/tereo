@@ -135,11 +135,10 @@ describe("PATCH /v1/admin/clients/:id", () => {
   });
 
   beforeAll(async () => {
-    approver = await getTestPrincipalToken({
-      permissions: ["clients.write", "clients.read", "services.approve"],
-    });
+    const permissions = ["tereo.clients.write", "tereo.services.access.write"];
+    approver = await getTestPrincipalToken({ permissions });
     clientsAdmin = await getTestPrincipalToken({
-      permissions: ["clients.admin"],
+      permissions: ["tereo.clients.admin"],
     });
     slugA = await makeServiceOf((await createTestClient()).id);
     slugB = await makeServiceOf((await createTestClient()).id);
@@ -484,7 +483,7 @@ describe("PATCH /v1/admin/clients/:id", () => {
     ]);
   });
 
-  it("requires services.approve to set or change an audience (PATCH /v1/admin/clients/:id)", async () => {
+  it("requires tereo.services.access.write to set or change an audience (PATCH /v1/admin/clients/:id)", async () => {
     const created = await send(
       approver,
       "POST",
@@ -493,7 +492,7 @@ describe("PATCH /v1/admin/clients/:id", () => {
     );
     const client = (await created.json()) as ClientResponse;
     const owned = await getTestPrincipalToken({
-      permissions: ["clients.admin"],
+      permissions: ["tereo.clients.admin"],
     });
 
     const change = await send(owned, "PATCH", `/${client.id}`, {

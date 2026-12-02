@@ -18,7 +18,7 @@ const ShareObjectButton = ({ bucketName, object }: ShareObjectButtonProps) => {
   const { hasPermission } = useAuth();
   const [show, setShow] = useState(false);
 
-  if (!hasPermission("file-service.shares.write")) return null;
+  if (!hasPermission("tereo.files.shares.write")) return null;
 
   return (
     <>

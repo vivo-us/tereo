@@ -24,9 +24,9 @@ const CreateGroupModal = ({
 }: CreateGroupModalProps) => {
   const { hasPermission } = useAuth();
   const createMutation = useCreateGroup();
-  // Only a holder of groups.write may create a global group, and the
+  // Only a holder of tereo.groups.write may create a global group, and the
   // picker lists organizations only to a reader of them.
-  const canPick = !organizationId && hasPermission("organizations.read");
+  const canPick = !organizationId && hasPermission("tereo.organizations.read");
   const { data: organizations } = useAllOrganizations({
     enabled: show && canPick,
   });

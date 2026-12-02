@@ -37,7 +37,8 @@ interface AddedService {
   credentials: Credentials;
 }
 
-const superAdmin = () => getTestPrincipalToken({ permissions: ["admin"] });
+const superAdmin = () =>
+  getTestPrincipalToken({ permissions: ["tereo.admin"] });
 
 const addService = async (adminToken: string): Promise<AddedService> => {
   const id = rand();
@@ -79,16 +80,16 @@ const decide = (
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "services.read",
-      "services.write",
-      "services.approve",
-      "roles.read",
-      "roles.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.roles.read",
+      "tereo.roles.write",
       // What the roles approved below grant: an approver grants only what
       // they hold.
-      "webhooks.emit",
-      "file-service.buckets.read",
-      "file-service.objects.delete",
+      "tereo.webhooks.events.write",
+      "tereo.files.buckets.read",
+      "tereo.files.objects.delete",
     ],
   });
 });
@@ -209,7 +210,7 @@ describe("/v1/admin/services/:id", () => {
       expect(access.status).toBe("approved");
       const userId = await accountUserId(service.id);
       expect(await db.roles.getUserPermissions(userId)).toContain(
-        "notifications.send"
+        "tereo.notifications.write"
       );
 
       const role = await prisma.role.findFirstOrThrow({
@@ -240,7 +241,7 @@ describe("/v1/admin/services/:id", () => {
       });
       expect(row.status).toBe("revoked");
       expect(await db.roles.getUserPermissions(userId)).not.toContain(
-        "notifications.send"
+        "tereo.notifications.write"
       );
     });
   });

@@ -11,7 +11,7 @@ const granted = vi.hoisted(() => ({ all: true }));
 vi.mock("@/lib/auth", async () => ({
   ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({
-    hasPermission: (p: string) => granted.all || !p.startsWith("groups."),
+    hasPermission: (p: string) => granted.all || !p.startsWith("tereo.groups."),
     organizations: [],
   }),
 }));

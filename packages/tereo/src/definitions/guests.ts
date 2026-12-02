@@ -2,8 +2,8 @@ import { PERMISSION_CATALOG } from "./permissions.js";
 
 // The only core permissions a guest-assignable role may hold.
 export const GUEST_CORE_PERMISSIONS: readonly string[] = [
-  "file-service.objects.read",
-  "file-service.objects.write",
+  "tereo.files.objects.read",
+  "tereo.files.objects.write",
 ];
 
 const CORE_PERMISSION_NAMES = new Set(PERMISSION_CATALOG.map((p) => p.name));

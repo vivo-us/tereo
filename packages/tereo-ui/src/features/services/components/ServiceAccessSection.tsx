@@ -29,7 +29,7 @@ export const ServiceAccessSection = ({
   readOnly,
 }: ServiceAccessSectionProps) => {
   const { hasPermission } = useAuth();
-  const canDecide = !readOnly && hasPermission("services.approve");
+  const canDecide = !readOnly && hasPermission("tereo.services.access.write");
   const approve = useDecideServiceAccess("approve");
   const revoke = useDecideServiceAccess("revoke");
   const busy = approve.isPending || revoke.isPending;

@@ -46,7 +46,7 @@ const visibleGroupRoles = async (
   const auth = validateUser(req);
   const mayRead =
     userId === auth.userId ||
-    hasPermission(auth.permissions, "groups.read") ||
+    hasPermission(auth.permissions, "tereo.groups.read") ||
     (await requireGroupOrgAdmin(req, orgId, "read").then(
       () => true,
       (err: unknown) => {

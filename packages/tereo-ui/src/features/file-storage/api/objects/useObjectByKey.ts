@@ -23,7 +23,7 @@ const useObjectByKey = (
     queryKey: ["object-by-key", bucketName, objectKey],
     enabled:
       (options?.enabled ?? true) &&
-      hasPermission("file-service.objects.read") &&
+      hasPermission("tereo.files.objects.read") &&
       !!bucketName &&
       !!objectKey,
     queryFn: async () => {

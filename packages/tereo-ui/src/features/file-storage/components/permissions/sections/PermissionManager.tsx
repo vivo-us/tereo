@@ -102,7 +102,7 @@ export const PermissionManager = ({
         align: "center",
         cellElement: (permission) => {
           if (!canManage) return null;
-          if (!hasPermission("file-service.permissions.delete")) return null;
+          if (!hasPermission("tereo.files.permissions.delete")) return null;
           if (isDeclaringServiceGrant(bucket, permission.userId)) return null;
           return (
             <RevokePermissionButton
@@ -172,7 +172,7 @@ export const PermissionManager = ({
     [bucketName]
   );
 
-  if (!hasPermission("file-service.permissions.read")) return null;
+  if (!hasPermission("tereo.files.permissions.read")) return null;
   return (
     <div className="v-tab-fill">
       <InfiniteScroll<BucketPermission>
@@ -186,7 +186,7 @@ export const PermissionManager = ({
         onAddNew={
           canManage &&
           !bucket.coreManaged &&
-          hasPermission("file-service.permissions.write")
+          hasPermission("tereo.files.permissions.write")
             ? () => setShowGrantModal(true)
             : undefined
         }

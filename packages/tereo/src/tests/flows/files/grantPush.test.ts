@@ -11,7 +11,7 @@ import {
 } from "../../support/files.js";
 
 describe("grant changes pushed over the websocket", () => {
-  // Everything a bucket owner does, but no `file-service.admin`.
+  // Everything a bucket owner does, but no `tereo.files.admin`.
   const { as, member, grant } = bucketOwnerAccess;
 
   const revoke = (token: string, bucketName: string, userId: string) =>

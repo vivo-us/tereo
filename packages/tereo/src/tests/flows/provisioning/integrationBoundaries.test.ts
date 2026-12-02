@@ -71,13 +71,13 @@ const claimsOf = (token: string) =>
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "integrations.read",
-      "integrations.write",
-      "organizations.write",
-      "services.read",
-      "services.write",
-      "services.approve",
-      "webhooks.read",
+      "tereo.integrations.read",
+      "tereo.integrations.write",
+      "tereo.organizations.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.webhooks.read",
     ],
   });
   orgId = await ensureTestOrganization("integrations-org");
@@ -101,9 +101,9 @@ describe("organization member routes", () => {
       .body.serviceAccountUserId as string;
     const orgAdmin = await getTestPrincipalToken({
       permissions: [
-        "organizations.read",
-        "organizations.write",
-        "webhooks.read",
+        "tereo.organizations.read",
+        "tereo.organizations.write",
+        "tereo.webhooks.read",
       ],
     });
     const base = `/v1/admin/organizations/${orgId}/members/${userId}`;
@@ -126,9 +126,13 @@ describe("other admin routes", () => {
       include: { client: { include: { serviceAccountUser: true } } },
     });
     const userId = row.client!.serviceAccountUser!.id;
-    const roleId = await customRole(["webhooks.read"], createdRoleIds);
+    const roleId = await customRole(["tereo.webhooks.read"], createdRoleIds);
     const admin = await getTestPrincipalToken({
-      permissions: ["users.write", "clients.write", "roles.delete"],
+      permissions: [
+        "tereo.users.write",
+        "tereo.clients.write",
+        "tereo.roles.delete",
+      ],
     });
     for (const [method, path, body] of [
       ["PATCH", `/v1/admin/users/${userId}`, { isActive: false }],
@@ -147,12 +151,16 @@ describe("other admin routes", () => {
     // for, which is refused before the emit permission is checked.
     const created = await createIntegration({ organizationId: orgId });
     const granter = await getTestPrincipalToken({
-      permissions: ["integrations.write", "webhooks.emit"],
+      permissions: ["tereo.integrations.write", "tereo.webhooks.events.write"],
     });
     const granted = await api(
       "PUT",
       `/v1/admin/integrations/${created.id}/roles`,
-      { roleIds: [await customRole(["webhooks.emit"], createdRoleIds)] },
+      {
+        roleIds: [
+          await customRole(["tereo.webhooks.events.write"], createdRoleIds),
+        ],
+      },
       granter
     );
     expect(granted.status).toBe(200);

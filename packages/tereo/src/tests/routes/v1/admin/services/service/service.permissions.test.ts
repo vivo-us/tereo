@@ -42,16 +42,16 @@ const decide = (
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "services.read",
-      "services.write",
-      "services.approve",
-      "roles.read",
-      "roles.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.roles.read",
+      "tereo.roles.write",
       // What the roles approved below grant: an approver grants only what
       // they hold.
-      "webhooks.emit",
-      "file-service.buckets.read",
-      "file-service.objects.delete",
+      "tereo.webhooks.events.write",
+      "tereo.files.buckets.read",
+      "tereo.files.objects.delete",
     ],
   });
 });
@@ -83,13 +83,15 @@ describe("/v1/admin/services/:id", () => {
 
     it("refuses a role granting what the approver does not hold", async () => {
       const approver = await getTestPrincipalToken({
-        permissions: ["services.approve"],
+        permissions: ["tereo.services.access.write"],
       });
       const { service, ids } = await revokedAccess(["webhook_publisher"]);
 
       const res = await decide(service.id, "approve", ids, approver);
       expect(res.status).toBe(403);
-      expect(res.body.error_description).toContain("webhooks.emit");
+      expect(res.body.error_description).toContain(
+        "tereo.webhooks.events.write"
+      );
 
       const access = await accessOf(service.id);
       expect(access.map((a) => a.status)).toEqual(["revoked"]);
@@ -98,7 +100,10 @@ describe("/v1/admin/services/:id", () => {
 
     it("approves a role whose permissions the approver holds", async () => {
       const approver = await getTestPrincipalToken({
-        permissions: ["services.approve", "webhooks.emit"],
+        permissions: [
+          "tereo.services.access.write",
+          "tereo.webhooks.events.write",
+        ],
       });
       const { service, ids } = await revokedAccess(["webhook_publisher"]);
 
@@ -111,7 +116,7 @@ describe("/v1/admin/services/:id", () => {
 
     it("does not check a role the account already holds", async () => {
       const approver = await getTestPrincipalToken({
-        permissions: ["services.approve"],
+        permissions: ["tereo.services.access.write"],
       });
       const { service, ids } = await revokedAccess(["webhook_publisher"]);
       const { userId } = await accountRoles(service.id);
@@ -138,7 +143,7 @@ describe("/v1/admin/services/:id", () => {
         data: { userId: account.id, roleId: publisher.id },
       });
       const writer = await getTestPrincipalToken({
-        permissions: ["services.read", "services.write"],
+        permissions: ["tereo.services.read", "tereo.services.write"],
       });
 
       for (const action of ["regenerate-secret", "revoke-previous-secret"]) {
@@ -148,7 +153,9 @@ describe("/v1/admin/services/:id", () => {
           writer
         );
         expect(res.status, action).toBe(403);
-        expect(res.body.error_description).toContain("webhooks.emit");
+        expect(res.body.error_description).toContain(
+          "tereo.webhooks.events.write"
+        );
       }
       expect((await clientCredentialsToken(service.credentials)).status).toBe(
         200
@@ -164,10 +171,10 @@ describe("/v1/admin/services/:id", () => {
   });
 
   describe("rateLimitPerSecond", () => {
-    it("needs services.write to change and services.read only to see", async () => {
+    it("needs tereo.services.write to change and tereo.services.read only to see", async () => {
       const service = await addService(adminToken);
       const reader = await getTestPrincipalToken({
-        permissions: ["services.read"],
+        permissions: ["tereo.services.read"],
       });
       const refused = await api(
         "PATCH",

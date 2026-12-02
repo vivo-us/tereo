@@ -15,7 +15,7 @@ import type {
  *   /audit-log/entries?action=UPDATE,DELETE&entityType=bucket&from=2026-10-01T00:00:00Z
  *   /audit-log/entries?q=invoice&metaKey=requestId&metaOp=contains&metaValue=abc
  *
- * `organizationId` (an org id or `none`) is audit-logs.admin only; without it
+ * `organizationId` (an org id or `none`) is tereo.audit.admin only; without it
  * core scopes to the token's organization.
  *
  * Each key maps to one of core's `listQuerySchema` filters, except the

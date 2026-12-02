@@ -75,7 +75,7 @@ describe("POST /v1/admin/signing-keys/rotate", () => {
       );
       endpointId = endpoint.id;
       // An immediate rotation needs a global admin.
-      token = await getTestPrincipalToken({ permissions: ["admin"] });
+      token = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
       signingKid = getJwtHeader(token).kid!;
       localToken = generateAccessToken({
         subject: "immediate-rotation-test",

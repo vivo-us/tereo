@@ -17,7 +17,7 @@ export const GLOBAL_ROLES_WARNING =
   "This integration is not bound to an organization, so the roles you pick here are global roles: they apply in every organization.";
 
 const carriesAdmin = (role: Role) =>
-  (role.permissions ?? []).some((p) => p.name === "admin" && !p.retired);
+  (role.permissions ?? []).some((p) => p.name === "tereo.admin" && !p.retired);
 
 /**
  * Org-bound integrations get custom roles whose permissions are all

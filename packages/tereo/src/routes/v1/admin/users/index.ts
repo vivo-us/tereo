@@ -7,7 +7,7 @@ const usersRouter = Router();
 
 usersRouter.use("/:id", userRouter);
 
-usersRouter.get("/", requirePermission("users.read"), listUsers);
-usersRouter.post("/", requirePermission("users.write"), createUser);
+usersRouter.get("/", requirePermission("tereo.users.read"), listUsers);
+usersRouter.post("/", requirePermission("tereo.users.write"), createUser);
 
 export default usersRouter;

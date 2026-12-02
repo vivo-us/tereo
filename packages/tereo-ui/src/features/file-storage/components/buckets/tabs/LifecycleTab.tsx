@@ -64,11 +64,11 @@ const LifecycleTab = ({
     }
   }, [policy]);
 
-  if (!hasPermission("file-service.buckets.read")) return null;
+  if (!hasPermission("tereo.files.buckets.read")) return null;
   if (isLoading) return <Spinner />;
 
   const effectivelyWrite =
-    canWrite && hasPermission("file-service.buckets.write");
+    canWrite && hasPermission("tereo.files.buckets.write");
 
   // Refuse to write a no-op policy. toOptionalInt already rejects
   // non-positive / empty inputs, so a null value here means "no rule".
@@ -102,7 +102,7 @@ const LifecycleTab = ({
             )}
             {policy &&
               canDelete &&
-              hasPermission("file-service.buckets.delete") && (
+              hasPermission("tereo.files.buckets.delete") && (
                 <Button
                   size="sm"
                   variant="danger"

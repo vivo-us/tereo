@@ -1,5 +1,6 @@
 import { assertSlugUnreserved, serviceAccountEmail } from "./services.js";
 import { assertCanGrant, globalGrantablePermissions } from "./grants.js";
+import { SUPERUSER_PERMISSION } from "../definitions/permissions.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { UserType } from "../../prisma/generated/client/index.js";
 import { assertOrgAssignableRoles } from "./orgRoleAssignment.js";
@@ -260,7 +261,7 @@ const isApprover = (
  * org-bound (org-assignable custom roles only), global roles otherwise. An
  * approver must hold what is newly granted; a plain actor (provisioning, as
  * the system user) is not checked for that. Its tokens are revoked when the
- * roles change. Returns whether they did. No role carrying `admin`, ever.
+ * roles change. Returns whether they did. No role carrying `tereo.admin`, ever.
  */
 export const setIntegrationRolesTx = async (
   tx: Tx,
@@ -280,11 +281,11 @@ export const setIntegrationRolesTx = async (
   const held = new Set(heldIds);
   const added = wanted.filter((id) => !held.has(id));
 
-  // Shared: a role gaining `admin` locks it exclusively and checks for
+  // Shared: a role gaining `tereo.admin` locks it exclusively and checks for
   // integration holders, so one of the two sees the other.
   await db.roles.lockRoles(wanted, "share", tx);
   const carryingAdmin = (await db.roles.getByIds(wanted, tx)).filter((role) =>
-    db.roles.grantedPermissionNames([role]).includes("admin")
+    db.roles.grantedPermissionNames([role]).includes(SUPERUSER_PERMISSION)
   );
   if (carryingAdmin.length > 0) {
     throw new RoleNotAllowedForIntegrationError(
@@ -298,7 +299,11 @@ export const setIntegrationRolesTx = async (
     // Provisioning grants as one holding everything; the other rules stand.
     const approver = isApprover(actor)
       ? actor
-      : { ...actor, permissions: ["admin"], organizationId: orgId };
+      : {
+          ...actor,
+          permissions: [SUPERUSER_PERMISSION],
+          organizationId: orgId,
+        };
     await assertOrgAssignableRoles(approver, orgId, wanted, held, tx);
   } else {
     const roles = await db.roles.getByIds(added, tx);

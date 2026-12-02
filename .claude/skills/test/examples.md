@@ -138,7 +138,9 @@ it("records auth's audit entries in the same transaction", async () => {
     `${CORE_URL}/v1/admin/roles`,
     { name: `test_role_${randomUUID().slice(0, 8)}`, displayName: "Test" },
     {
-      headers: { Authorization: `Bearer ${await adminToken(["roles.write"])}` },
+      headers: {
+        Authorization: `Bearer ${await adminToken(["tereo.roles.write"])}`,
+      },
     }
   );
   expect(response.status).toBe(201);
@@ -160,7 +162,7 @@ it("fans an auth event out to subscribed webhook endpoints", async () => {
     { eventTypes: ["auth.role.updated"] }
   );
 
-  const token = await adminToken(["roles.write", "roles.read"]);
+  const token = await adminToken(["tereo.roles.write", "tereo.roles.read"]);
   const role = await axios.post(
     `${CORE_URL}/v1/admin/roles`,
     { name: `test_role_${randomUUID().slice(0, 8)}`, displayName: "Before" },
@@ -214,7 +216,7 @@ export function generateUniqueId(): string {
 }
 
 /**
- * A real access token for a test user holding `webhooks.admin`, scoped to
+ * A real access token for a test user holding `tereo.webhooks.admin`, scoped to
  * `orgId` — webhook routes resolve the organization from the token. `null`
  * gives a token with no organization.
  */
@@ -225,7 +227,7 @@ export function getTestAccessToken(
   return getTestPrincipalToken({
     userId,
     organizationId: orgId,
-    permissions: ["webhooks.admin"],
+    permissions: ["tereo.webhooks.admin"],
   });
 }
 

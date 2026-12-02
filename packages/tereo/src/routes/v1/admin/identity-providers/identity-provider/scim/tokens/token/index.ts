@@ -6,7 +6,7 @@ const router = Router({ mergeParams: true });
 
 router.delete(
   "/",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   revokeScimToken
 );
 

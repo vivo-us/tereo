@@ -35,10 +35,10 @@ const countLabel = (page?: { data: unknown[]; hasMore: boolean }) =>
 
 export const Dashboard = () => {
   const { user, hasPermission } = useAuth();
-  const canReadUsers = hasPermission("users.read");
-  const canReadClients = hasPermission("clients.read");
-  // Without clients.admin, core lists only the clients the caller owns.
-  const clientsLabel = hasPermission("clients.admin")
+  const canReadUsers = hasPermission("tereo.users.read");
+  const canReadClients = hasPermission("tereo.clients.read");
+  // Without tereo.clients.admin, core lists only the clients the caller owns.
+  const clientsLabel = hasPermission("tereo.clients.admin")
     ? "OAuth Clients"
     : "Your OAuth Clients";
 
@@ -64,7 +64,7 @@ export const Dashboard = () => {
       count: countLabel(usersData),
       icon: faUsers,
       link: "/auth-admin/users",
-      permission: "users.read",
+      permission: "tereo.users.read",
       iconVariant: "primary",
     },
     {
@@ -72,7 +72,7 @@ export const Dashboard = () => {
       count: countLabel(rolesData),
       icon: faUserShield,
       link: "/auth-admin/roles",
-      permission: "roles.read",
+      permission: "tereo.roles.read",
       iconVariant: "success",
     },
     {
@@ -80,7 +80,7 @@ export const Dashboard = () => {
       count: countLabel(permissionsData),
       icon: faKey,
       link: "/auth-admin/permissions",
-      permission: "permissions.read",
+      permission: "tereo.permissions.read",
       iconVariant: "warning",
     },
     {
@@ -89,7 +89,7 @@ export const Dashboard = () => {
       count: countLabel(clientsData),
       icon: faServer,
       link: "/auth-admin/oauth-clients",
-      permission: "clients.read",
+      permission: "tereo.clients.read",
       iconVariant: "danger",
     },
   ];

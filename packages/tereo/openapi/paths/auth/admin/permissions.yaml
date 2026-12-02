@@ -21,7 +21,7 @@
       excluded by default; pass `includeRetired=true` to include them.
     operationId: getAdminPermissions
     security:
-      - BearerAuth: [permissions.read]
+      - BearerAuth: [tereo.permissions.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -50,7 +50,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing permissions.read permission
+        description: Forbidden - missing tereo.permissions.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -65,7 +65,7 @@
       may still list them.
     operationId: getAdminPermission
     security:
-      - BearerAuth: [permissions.read]
+      - BearerAuth: [tereo.permissions.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/PermissionIdParam"
     responses:
@@ -88,7 +88,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing permissions.read permission
+        description: Forbidden - missing tereo.permissions.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":

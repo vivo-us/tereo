@@ -60,15 +60,15 @@ const roleGranting = async (permission: string) => {
 let adminToken: string;
 
 beforeAll(async () => {
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 describe("PUT /v1/admin/users/:id/roles", () => {
   it("is not put back by a caller who could not grant it, globally", async () => {
     const callerToken = await getTestPrincipalToken({
-      permissions: ["users.write"],
+      permissions: ["tereo.users.write"],
     });
-    const role = await roleGranting("webhooks.write");
+    const role = await roleGranting("tereo.webhooks.write");
     const user = await createTestUser();
 
     let regranted = 0;
@@ -103,8 +103,8 @@ describe("PUT /v1/admin/users/:id/roles", () => {
   it("decides whether an added role grants admin under the admin guard's lock", async () => {
     // A role loses admin only under that lock, so a grant read before it
     // could skip the guard on a role no longer granting admin.
-    const kept = await roleGranting("admin");
-    const added = await roleGranting("admin");
+    const kept = await roleGranting("tereo.admin");
+    const added = await roleGranting("tereo.admin");
     const user = await createTestUser();
     await prisma.userRole.create({
       data: { userId: user.id, roleId: kept.id },
@@ -211,13 +211,16 @@ describe("PUT /v1/admin/users/:id/roles and PATCH /v1/admin/users/:id", () => {
 
   it("is refused once a stronger role has been granted", async () => {
     const adminId = randomUUID();
-    await getTestPrincipalToken({ userId: adminId, permissions: ["admin"] });
+    await getTestPrincipalToken({
+      userId: adminId,
+      permissions: ["tereo.admin"],
+    });
     const resetterId = randomUUID();
     await getTestPrincipalToken({
       userId: resetterId,
-      permissions: ["users.write"],
+      permissions: ["tereo.users.write"],
     });
-    const role = await roleGranting("webhooks.write");
+    const role = await roleGranting("tereo.webhooks.write");
     const target = await createTestUser();
 
     // The grant pauses after writing, its transaction still open.

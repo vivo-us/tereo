@@ -302,7 +302,11 @@ let groupToken: string;
 
 beforeAll(async () => {
   groupToken = await getTestPrincipalToken({
-    permissions: ["groups.admin", "organizations.admin", GROUP_PERMISSION],
+    permissions: [
+      "tereo.groups.admin",
+      "tereo.organizations.admin",
+      GROUP_PERMISSION,
+    ],
   });
 });
 
@@ -399,17 +403,19 @@ describe("member roles of an organization, with group roles", () => {
 
     // A plain member sees the other members' direct roles, not their groups.
     expect(await read(await callerIn("member"))).toEqual([]);
-    // Nor does organizations.read, which reads no groups.
-    expect(await read(await callerIn(null, ["organizations.read"]))).toEqual(
-      []
-    );
+    // Nor does tereo.organizations.read, which reads no groups.
+    expect(
+      await read(await callerIn(null, ["tereo.organizations.read"]))
+    ).toEqual([]);
     expect(await read(await callerIn("admin"))).toEqual([row]);
     expect(
-      await read(await callerIn(null, ["organizations.read", "groups.read"]))
+      await read(
+        await callerIn(null, ["tereo.organizations.read", "tereo.groups.read"])
+      )
     ).toEqual([row]);
-    expect(await read(await callerIn(null, ["organizations.write"]))).toEqual([
-      row,
-    ]);
+    expect(
+      await read(await callerIn(null, ["tereo.organizations.write"]))
+    ).toEqual([row]);
     // The member themselves.
     const self = await getTestPrincipalToken({
       userId: user.id,

@@ -5,7 +5,7 @@ import type { NextFunction, Request, Response } from "express";
 import db from "../../../../../utils/db/index.js";
 import { OrgIdParamSchema } from "../schemas.js";
 
-// Weakest tier this router serves (org member OR organizations.read),
+// Weakest tier this router serves (org member OR tereo.organizations.read),
 // checked before the archived guard so unauthorized callers get a uniform 403
 // and can't use 403-vs-archived to probe archive state. Routes still apply
 // their own, stricter checks.

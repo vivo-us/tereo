@@ -25,7 +25,7 @@ interface ProviderDomainsProps {
 /** The email domains a provider serves, and what signing in from one does. */
 export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
   const { hasPermission } = useAuth();
-  const canWrite = hasPermission("identity-providers.write");
+  const canWrite = hasPermission("tereo.identity-providers.write");
   const { data: domains, isLoading } = useProviderDomains(providerId);
   const deleteMutation = useDeleteProviderDomain();
   const [adding, setAdding] = useState(false);

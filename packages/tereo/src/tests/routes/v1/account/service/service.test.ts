@@ -108,7 +108,7 @@ describe("GET /v1/account/service", () => {
 
   it("is 404 for an integration", async () => {
     const adminToken = await getTestPrincipalToken({
-      permissions: ["integrations.read", "integrations.write"],
+      permissions: ["tereo.integrations.read", "tereo.integrations.write"],
     });
     const integration = await createIntegration(adminToken);
     const response = await get(await integrationToken(integration));

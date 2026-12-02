@@ -65,7 +65,7 @@ beforeAll(async () => {
   loginClient = await createTestClient({ clientType: "confidential" });
 
   // Org roles grant only org-assignable permissions.
-  const perm = await ensurePermission("webhooks.read");
+  const perm = await ensurePermission("tereo.webhooks.read");
   permission = perm.name;
   const role = await createTestRole();
   await prisma.rolePermission.create({
@@ -156,7 +156,7 @@ describe("POST /oauth/check-permission: a deactivated user or an inactive organi
       where: { id: client.id },
       data: { organizationId: org },
     });
-    const perm = await ensurePermission("webhooks.read");
+    const perm = await ensurePermission("tereo.webhooks.read");
     const role = await createTestRole();
     await prisma.rolePermission.create({
       data: { roleId: role.id, permissionId: perm.id },

@@ -7,10 +7,10 @@
       Lists the channels core can send through, with a JSON Schema of the `settings` and the
       `secrets` a connection to each takes. An admin UI can build its connection form from it.
 
-      **Required permission:** `notifications.read`
+      **Required permission:** `tereo.notifications.deliveries.read`
     operationId: listNotificationChannels
     security:
-      - BearerAuth: [notifications.read]
+      - BearerAuth: [tereo.notifications.deliveries.read]
     responses:
       "200":
         description: The channels
@@ -29,7 +29,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.read permission
+        description: Forbidden - missing tereo.notifications.deliveries.read permission
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -43,10 +43,10 @@
     description: |
       Lists connections, optionally of one channel. Secrets are never returned.
 
-      **Required permission:** `notifications.read`
+      **Required permission:** `tereo.notifications.deliveries.read`
     operationId: listNotificationConnections
     security:
-      - BearerAuth: [notifications.read]
+      - BearerAuth: [tereo.notifications.deliveries.read]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationChannelFilterParam"
     responses:
@@ -69,7 +69,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.read permission
+        description: Forbidden - missing tereo.notifications.deliveries.read permission
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -87,10 +87,10 @@
       An audit log entry is created for this action.
       A `notification.connection.created` webhook event is emitted.
 
-      **Required permission:** `notifications.admin`
+      **Required permission:** `tereo.notifications.admin`
     operationId: createNotificationConnection
     security:
-      - BearerAuth: [notifications.admin]
+      - BearerAuth: [tereo.notifications.admin]
     requestBody:
       required: true
       content:
@@ -117,7 +117,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.admin permission
+        description: Forbidden - missing tereo.notifications.admin permission
       "409":
         $ref: "../../components/notifications/responses.yaml#/NotificationsConflictResponse"
       "429":
@@ -131,10 +131,10 @@
       - Admin - Notifications
     summary: Get a notification connection
     description: |
-      **Required permission:** `notifications.read`
+      **Required permission:** `tereo.notifications.deliveries.read`
     operationId: getNotificationConnection
     security:
-      - BearerAuth: [notifications.read]
+      - BearerAuth: [tereo.notifications.deliveries.read]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     responses:
@@ -157,7 +157,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.read permission
+        description: Forbidden - missing tereo.notifications.deliveries.read permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -182,10 +182,10 @@
       An audit log entry is created for this action.
       A `notification.connection.updated` webhook event is emitted.
 
-      **Required permission:** `notifications.admin`
+      **Required permission:** `tereo.notifications.admin`
     operationId: updateNotificationConnection
     security:
-      - BearerAuth: [notifications.admin]
+      - BearerAuth: [tereo.notifications.admin]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     requestBody:
@@ -214,7 +214,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.admin permission
+        description: Forbidden - missing tereo.notifications.admin permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -234,10 +234,10 @@
       An audit log entry is created for this action.
       A `notification.connection.deleted` webhook event is emitted.
 
-      **Required permission:** `notifications.admin`
+      **Required permission:** `tereo.notifications.admin`
     operationId: deleteNotificationConnection
     security:
-      - BearerAuth: [notifications.admin]
+      - BearerAuth: [tereo.notifications.admin]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     responses:
@@ -249,7 +249,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.admin permission
+        description: Forbidden - missing tereo.notifications.admin permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -271,10 +271,10 @@
       An audit log entry is created for each connection that changes.
       A `notification.connection.updated` webhook event is emitted for each.
 
-      **Required permission:** `notifications.admin`
+      **Required permission:** `tereo.notifications.admin`
     operationId: setDefaultNotificationConnection
     security:
-      - BearerAuth: [notifications.admin]
+      - BearerAuth: [tereo.notifications.admin]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     responses:
@@ -297,7 +297,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.admin permission
+        description: Forbidden - missing tereo.notifications.admin permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -318,10 +318,10 @@
 
       An audit log entry is created for this action, before the message is sent.
 
-      **Required permission:** `notifications.admin`
+      **Required permission:** `tereo.notifications.admin`
     operationId: testNotificationConnection
     security:
-      - BearerAuth: [notifications.admin]
+      - BearerAuth: [tereo.notifications.admin]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     requestBody:
@@ -350,7 +350,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.admin permission
+        description: Forbidden - missing tereo.notifications.admin permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":

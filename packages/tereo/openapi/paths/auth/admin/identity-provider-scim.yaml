@@ -11,7 +11,7 @@
       The SCIM protocol endpoints under `baseUrl` are described in `docs/scim.md`.
     operationId: getAdminScimConnection
     security:
-      - BearerAuth: [identity-providers.read]
+      - BearerAuth: [tereo.identity-providers.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -58,7 +58,7 @@
       An audit log entry is created for a change (`ScimConnection`). No webhook event is emitted.
     operationId: putAdminScimConnection
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     requestBody:
@@ -109,7 +109,7 @@
       An audit log entry is created for this action.
     operationId: deleteAdminScimConnection
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -146,7 +146,7 @@
       An audit log entry is created for this action (`ScimToken`).
     operationId: createAdminScimToken
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -183,7 +183,7 @@
       An audit log entry is created for this action (`ScimToken`).
     operationId: revokeAdminScimToken
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - name: tokenId
@@ -227,7 +227,7 @@
       An audit log entry is created for this action (`metadata.action` `scim_unlinked`).
     operationId: unlinkAdminUserScim
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -255,13 +255,13 @@
       Deletes the exclusion an unlink left. The provider's next SCIM write naming the
       user adopts them under the normal adoption rules, which gives its sign-in power
       over the account back, so this needs `admin` through a global role on top of
-      `users.write` (403 otherwise). 404 when the user has no exclusion.
+      `tereo.users.write` (403 otherwise). 404 when the user has no exclusion.
 
       An audit log entry is created for this action (`metadata.action` `scim_released`,
       with `scimConnectionId` and `providerId`).
     operationId: releaseAdminUserScim
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:

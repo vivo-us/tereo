@@ -27,12 +27,14 @@ let usersReadToken: string;
 beforeAll(async () => {
   fake = await startFakeOidcProvider();
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write"],
+    permissions: ["tereo.identity-providers.write"],
   });
   readToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.read"],
+    permissions: ["tereo.identity-providers.read"],
   });
-  usersReadToken = await getTestPrincipalToken({ permissions: ["users.read"] });
+  usersReadToken = await getTestPrincipalToken({
+    permissions: ["tereo.users.read"],
+  });
 });
 
 afterAll(async () => {
@@ -69,7 +71,7 @@ const newProvider = async () => {
 };
 
 describe("GET /v1/admin/identity-providers and POST /v1/admin/identity-providers", () => {
-  it("refuses a token without identity-providers.read", async () => {
+  it("refuses a token without tereo.identity-providers.read", async () => {
     expect((await call(usersReadToken, "GET", "")).status).toBe(403);
   });
 

@@ -22,17 +22,17 @@ import {
 } from "./schemas.js";
 
 /**
- * Lists groups. A caller without `groups.read` names one organization they
- * administer (or hold `organizations.write` over), and sees only its groups.
+ * Lists groups. A caller without `tereo.groups.read` names one organization they
+ * administer (or hold `tereo.organizations.write` over), and sees only its groups.
  */
 export const listGroups = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const query = validateQuery(ListGroupsQuerySchema, req);
   const filters = validateQuery(ListGroupsFiltersSchema, req);
-  if (!hasPermission(auth.permissions, "groups.read")) {
+  if (!hasPermission(auth.permissions, "tereo.groups.read")) {
     if (!filters.organizationId || filters.organizationId === "global") {
       throw new ForbiddenError(
-        "The following permission is required: groups.read"
+        "The following permission is required: tereo.groups.read"
       );
     }
     await requireGroupOrgAdmin(req, filters.organizationId, "read");

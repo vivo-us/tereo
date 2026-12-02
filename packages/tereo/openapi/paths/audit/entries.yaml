@@ -11,11 +11,11 @@
       (`400 unknown_user` / `400 unknown_organization`). The entry's `writerUserId` is the
       authenticated caller.
 
-      **Organization:** a caller without `audit-logs.admin` whose token has an `org_id` may
+      **Organization:** a caller without `tereo.audit.admin` whose token has an `org_id` may
       write only for that organization; another `organizationId`, or none (a system-wide entry),
       is `403 forbidden`. An app service's client's token without an `org_id` may write for
       any organization or none; anyone else's token without one (a person's, an
-      integration's) may not write at all (`403`). `audit-logs.admin` may write for any organization or none. The
+      integration's) may not write at all (`403`). `tereo.audit.admin` may write for any organization or none. The
       check runs before `unknown_organization`, so a refused caller learns nothing about which
       organizations exist.
 
@@ -39,7 +39,7 @@
 
       **Errors (`422`):** `idempotency_key_conflict`, `source_mismatch`, `source_reserved`.
 
-      **Required permission:** `audit-logs.write`
+      **Required permission:** `tereo.audit.write`
     operationId: createEntry
     security:
       - BearerAuth: []
@@ -104,17 +104,17 @@
     description: |
       Returns a paginated list of audit log entries with optional filtering and sorting.
 
-      **Required permission:** `audit-logs.read`
+      **Required permission:** `tereo.audit.read`
 
       Results are scoped to the organization in the bearer token's `org_id`. An
-      `audit-logs.admin` token may read another organization, or system-wide entries, with
+      `tereo.audit.admin` token may read another organization, or system-wide entries, with
       `filter[organizationId]=<id>|none`; without the filter, an admin token that has no `org_id`
       reads across organizations.
 
-      An app service's client (its token has no `org_id`) without `audit-logs.admin` reads the
+      An app service's client (its token has no `org_id`) without `tereo.audit.admin` reads the
       entries it wrote — `source` its slug and `writerUserId` its service account — in every
       organization and system-wide, and may narrow them with `filter[organizationId]=<id>|none`.
-      `audit-logs.read` (core role `audit_reader`) or `audit-logs.write` (`audit_writer`) is
+      `tereo.audit.read` (core role `audit_reader`) or `tereo.audit.write` (`audit_writer`) is
       enough. Its own filters apply within that scope: `filter[source]` naming another source
       gives an empty page. Any other token without an `org_id` — a person's, an integration's —
       is refused (`403`).
@@ -160,7 +160,7 @@
       **Errors (`400`):** `invalid_request` (validation, or a malformed `filter[organizationId]`),
       `invalid_cursor`, `search_window_too_large` (`filter[q]` over more than 31 days).
 
-      The permission is checked before the organization: a token without `audit-logs.read`
+      The permission is checked before the organization: a token without `tereo.audit.read`
       gets `403` whatever `filter[organizationId]` says.
     operationId: listEntries
     security:
@@ -225,7 +225,7 @@
 
       **Errors (`422`):** `idempotency_key_conflict`, `source_mismatch`, `source_reserved`.
 
-      **Required permission:** `audit-logs.write`
+      **Required permission:** `tereo.audit.write`
     operationId: createBatch
     security:
       - BearerAuth: []
@@ -299,7 +299,7 @@
       `filter[createdAt_gte]` the window starts 90 days before its end (`filter[createdAt_lte]`,
       or now). Other query parameters are ignored.
 
-      **Required permission:** `audit-logs.read`
+      **Required permission:** `tereo.audit.read`
     operationId: getEntryFacets
     security:
       - BearerAuth: []
@@ -353,11 +353,11 @@
       Returns a single audit log entry by its unique identifier, naming its `user`, `writer` and
       `organization`. An entry outside the token's organization — or outside the one
       `filter[organizationId]` names, as for `GET /v1/audit/entries` — is reported as not found. An
-      `audit-logs.admin` token with no `org_id` and no filter can read an entry of any
+      `tereo.audit.admin` token with no `org_id` and no filter can read an entry of any
       organization. An app service's client reads only an entry it wrote; any other is not
       found. The permission is checked before the organization (`403` first).
 
-      **Required permission:** `audit-logs.read`
+      **Required permission:** `tereo.audit.read`
     operationId: getEntry
     security:
       - BearerAuth: []
@@ -400,7 +400,7 @@
       Returns a paginated list of audit log entries for a specific entity, ordered by most recent first.
       Useful for viewing the complete change history of an entity.
 
-      **Required permission:** `audit-logs.read`
+      **Required permission:** `tereo.audit.read`
 
       Scoped to the token's organization, and to `filter[organizationId]`, as for
       `GET /v1/audit/entries`; an app service's client sees only the entries it wrote.

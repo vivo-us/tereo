@@ -9,7 +9,7 @@ identityInvitesRouter.use("/:providerId", identityInviteRouter);
 
 identityInvitesRouter.post(
   "/",
-  requirePermission("users.write"),
+  requirePermission("tereo.users.write"),
   createIdentityInvite
 );
 

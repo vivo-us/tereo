@@ -20,12 +20,12 @@ router.use("/members", membersRouter);
 // history (audit entries, buckets, webhooks) references organizations.
 router.post(
   "/archive",
-  requirePermission("organizations.archive"),
+  requirePermission("tereo.organizations.archive"),
   archiveOrganization
 );
 router.post(
   "/restore",
-  requirePermission("organizations.archive"),
+  requirePermission("tereo.organizations.archive"),
   restoreOrganization
 );
 

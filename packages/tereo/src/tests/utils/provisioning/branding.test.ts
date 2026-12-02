@@ -89,7 +89,7 @@ describe("provisioned branding", () => {
     await ensureDefaultOrganization();
     dir = await mkdtemp(join(tmpdir(), "provisioning-branding-"));
     await mkdir(join(dir, "branding"));
-    admin = await brandingPrincipal(["branding.admin"]);
+    admin = await brandingPrincipal(["tereo.branding.admin"]);
     endpointId = (
       await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),

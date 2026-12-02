@@ -1,3 +1,4 @@
+import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { orgRefSelect, serviceRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
@@ -1024,7 +1025,7 @@ const grantsAdmin = {
   archivedAt: null,
   retiredAt: null,
   rolePermissions: {
-    some: { permission: { name: "admin", retiredAt: null } },
+    some: { permission: { name: SUPERUSER_PERMISSION, retiredAt: null } },
   },
 } satisfies Prisma.RoleWhereInput;
 
@@ -1132,7 +1133,7 @@ const groupAdminWhere = (
 };
 
 /**
- * Whether an active human holds the `admin` permission globally — through a
+ * Whether an active human holds the `tereo.admin` permission globally — through a
  * live, unexpired direct assignment of an active role, or the same role held
  * by an unarchived global group they belong to — once `removal` is taken
  * away. Org-scoped assignments and org groups grant nothing outside their
@@ -1155,7 +1156,7 @@ export const adminExists = async (
   return viaGroup !== null;
 };
 
-/** Of these roles, the ids of the ones granting `admin`. */
+/** Of these roles, the ids of the ones granting `tereo.admin`. */
 export const getAdminRoleIds = async (
   roleIds: string[],
   tx?: Prisma.TransactionClient
@@ -1170,7 +1171,7 @@ export const getAdminRoleIds = async (
 
 /**
  * Row-locks the roles for the rest of `tx`, shared or (`update`) exclusive:
- * a role gaining `admin` holds them exclusively while it checks who holds
+ * a role gaining `tereo.admin` holds them exclusively while it checks who holds
  * it, and an integration taking roles holds them shared while it checks
  * they carry none.
  */

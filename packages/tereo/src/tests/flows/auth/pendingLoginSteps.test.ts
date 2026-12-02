@@ -119,7 +119,9 @@ describe("a 2FA setup grant pending at an admin password reset", () => {
     const attacker = await loginToTotpSetup(user, client);
 
     // An admin resets the password, signing the user out everywhere.
-    const admin = await getTestPrincipalToken({ permissions: ["users.write"] });
+    const admin = await getTestPrincipalToken({
+      permissions: ["tereo.users.write"],
+    });
     const reset = await fetch(`${BASE_URL}/v1/admin/users/${user.id}`, {
       method: "PATCH",
       headers: {

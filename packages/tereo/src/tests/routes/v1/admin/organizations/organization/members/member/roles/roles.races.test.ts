@@ -52,7 +52,7 @@ const roleGranting = async (permission: string) => {
 let adminToken: string;
 
 beforeAll(async () => {
-  adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+  adminToken = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
@@ -64,7 +64,7 @@ describe("PUT /v1/admin/organizations/:id/members/:userId/roles", () => {
       userId: orgAdmin.id,
       permissions: [],
     });
-    const role = await roleGranting("webhooks.write");
+    const role = await roleGranting("tereo.webhooks.write");
     const user = await createTestUser();
     await addTestOrgMember(adminToken, org.id, user.id);
     const scoped = { userId: user.id, roleId: role.id, organizationId: org.id };

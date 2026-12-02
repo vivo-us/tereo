@@ -13,7 +13,7 @@
       **Sort fields:** `id` (default), `slug`, `name`, `createdAt`
     operationId: listAdminServices
     security:
-      - BearerAuth: [services.read]
+      - BearerAuth: [tereo.services.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -41,7 +41,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.read permission
+        description: Forbidden - missing tereo.services.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -68,7 +68,7 @@
       A `core.service.created` webhook event is emitted.
     operationId: createAdminService
     security:
-      - BearerAuth: [services.write]
+      - BearerAuth: [tereo.services.write]
     requestBody:
       required: true
       content:
@@ -96,7 +96,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.write permission
+        description: Forbidden - missing tereo.services.write permission
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: Slug, namespace or service-account email already taken
@@ -127,7 +127,7 @@
       Example: `GET /v1/admin/services/access?filter[status]=revoked`
     operationId: listAdminServiceAccess
     security:
-      - BearerAuth: [services.read]
+      - BearerAuth: [tereo.services.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -155,7 +155,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.read permission
+        description: Forbidden - missing tereo.services.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -176,7 +176,7 @@
       dropped declared item retires, as this deployment is configured.
     operationId: getAdminService
     security:
-      - BearerAuth: [services.read]
+      - BearerAuth: [tereo.services.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     responses:
@@ -199,7 +199,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.read permission
+        description: Forbidden - missing tereo.services.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -228,7 +228,7 @@
       A `core.service.updated` webhook event is emitted.
     operationId: updateAdminService
     security:
-      - BearerAuth: [services.write]
+      - BearerAuth: [tereo.services.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     requestBody:
@@ -258,7 +258,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.write permission, or the service is core
+        description: Forbidden - missing tereo.services.write permission, or the service is core
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -290,7 +290,7 @@
       A `core.service.secret-regenerated` webhook event is emitted.
     operationId: regenerateAdminServiceSecret
     security:
-      - BearerAuth: [services.write]
+      - BearerAuth: [tereo.services.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     responses:
@@ -313,7 +313,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.write permission, or the service is core
+        description: Forbidden - missing tereo.services.write permission, or the service is core
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -342,7 +342,7 @@
       A `core.service.previous-secret-revoked` webhook event is emitted.
     operationId: revokeAdminServicePreviousSecret
     security:
-      - BearerAuth: [services.write]
+      - BearerAuth: [tereo.services.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     responses:
@@ -365,7 +365,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.write permission, or the service is core
+        description: Forbidden - missing tereo.services.write permission, or the service is core
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -401,7 +401,7 @@
       `core.service.access-approved` webhook event is emitted.
     operationId: approveAdminServiceAccess
     security:
-      - BearerAuth: [services.approve]
+      - BearerAuth: [tereo.services.access.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     requestBody:
@@ -430,7 +430,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.approve permission, the service is core, or a role grants a permission the approver does not hold
+        description: Forbidden - missing tereo.services.access.write permission, the service is core, or a role grants a permission the approver does not hold
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Service not found, or an access id is not this service's
@@ -461,7 +461,7 @@
       `core.service.access-revoked` webhook event is emitted.
     operationId: revokeAdminServiceAccess
     security:
-      - BearerAuth: [services.approve]
+      - BearerAuth: [tereo.services.access.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     requestBody:
@@ -490,7 +490,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing services.approve permission, or the service is core
+        description: Forbidden - missing tereo.services.access.write permission, or the service is core
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Service not found, or an access id is not this service's

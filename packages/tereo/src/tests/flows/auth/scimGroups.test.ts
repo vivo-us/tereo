@@ -21,7 +21,9 @@ interface Userinfo {
 
 describe("SCIM groups", () => {
   it("a directory group grants and withdraws a role", async () => {
-    const globalAdmin = await getTestPrincipalToken({ permissions: ["admin"] });
+    const globalAdmin = await getTestPrincipalToken({
+      permissions: ["tereo.admin"],
+    });
     const c = await createScimConnection();
     const member = await managedUser(c);
     const memberToken = await getTestPrincipalToken({
@@ -59,13 +61,13 @@ describe("SCIM groups", () => {
 
     expect((await gated(memberToken)).status).toBe(403);
 
-    const role = await roleGranting(["webhooks.event-types.read"]);
+    const role = await roleGranting(["tereo.webhooks.event-types.read"]);
     const orgAdmin = await createTestUser();
     await joinOrg(c.organizationId, orgAdmin.id, "admin");
     const orgAdminToken = await getTestPrincipalToken({
       userId: orgAdmin.id,
       organizationId: c.organizationId,
-      permissions: ["webhooks.event-types.read"],
+      permissions: ["tereo.webhooks.event-types.read"],
     });
     const attached = await adminApi(
       "PUT",

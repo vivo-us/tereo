@@ -8,8 +8,12 @@ import {
 
 const router = Router();
 
-router.get("/", requirePermission("branding.admin"), getDefaultBranding);
-router.put("/", requirePermission("branding.admin"), putDefaultBranding);
-router.delete("/", requirePermission("branding.admin"), deleteDefaultBranding);
+router.get("/", requirePermission("tereo.branding.admin"), getDefaultBranding);
+router.put("/", requirePermission("tereo.branding.admin"), putDefaultBranding);
+router.delete(
+  "/",
+  requirePermission("tereo.branding.admin"),
+  deleteDefaultBranding
+);
 
 export default router;

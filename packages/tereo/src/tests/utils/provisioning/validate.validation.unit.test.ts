@@ -74,7 +74,7 @@ describe("guest-assignable provisioned roles", () => {
           {
             roles: [
               role("guest-reader", {
-                permissions: ["alpha.items.read", "file-service.objects.read"],
+                permissions: ["alpha.items.read", "tereo.files.objects.read"],
               }),
             ],
             guests: { defaultRoles: ["guest-reader"] },
@@ -106,16 +106,16 @@ describe("guest-assignable provisioned roles", () => {
   it("rejects a core permission outside the guest floor", () => {
     const problems = validate(
       doc("a.json", {
-        roles: [role("r", { permissions: ["users.read"] })],
+        roles: [role("r", { permissions: ["tereo.users.read"] })],
       })
     );
-    expect(problems.join("\n")).toContain('"users.read"');
+    expect(problems.join("\n")).toContain('"tereo.users.read"');
   });
 
   it("rejects guests declared in two documents", () => {
     const problems = validate(
       doc("a.json", {
-        roles: [role("r", { permissions: ["file-service.objects.read"] })],
+        roles: [role("r", { permissions: ["tereo.files.objects.read"] })],
         guests: { defaultRoles: ["r"] },
       }),
       doc("b.json", { guests: { defaultRoles: [] } })
@@ -129,7 +129,7 @@ describe("guest-assignable provisioned roles", () => {
         roles: [
           role("plain", {
             guestAssignable: false,
-            permissions: ["file-service.objects.read"],
+            permissions: ["tereo.files.objects.read"],
           }),
         ],
         guests: { defaultRoles: ["plain", "missing"] },

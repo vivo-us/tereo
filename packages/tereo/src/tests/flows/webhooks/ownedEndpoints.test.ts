@@ -161,7 +161,7 @@ beforeAll(async () => {
   publisherToken = await serviceToken(publisher);
   adminToken = await getTestPrincipalToken({
     organizationId: orgA,
-    permissions: ["webhooks.admin", "services.approve"],
+    permissions: ["tereo.webhooks.admin", "tereo.services.access.write"],
   });
 });
 
@@ -377,7 +377,7 @@ describe("internalHost", () => {
 describe("API", () => {
   const url = () => `${BASE_URL}/webhooks/${endpointId}`;
 
-  it("lets webhooks.admin read an all-organization endpoint and its deliveries, retry and test it", async () => {
+  it("lets tereo.webhooks.admin read an all-organization endpoint and its deliveries, retry and test it", async () => {
     const got = await api.get(url(), { headers: auth(adminToken) });
     expect(got.status, JSON.stringify(got.data)).toBe(HTTP_STATUS.OK);
     expect(got.data).toMatchObject({
@@ -442,7 +442,7 @@ describe("API", () => {
   });
 
   it("redacts another organization's payloads by what the viewer may read there", async () => {
-    // webhooks.admin everywhere; the event's read permission only in org A.
+    // tereo.webhooks.admin everywhere; the event's read permission only in org A.
     const userId = randomUUID();
     await ensureTestMembership(userId, orgA);
     const readItems = await prisma.permission.findUniqueOrThrow({
@@ -461,7 +461,7 @@ describe("API", () => {
     const token = await getTestPrincipalToken({
       userId,
       organizationId: orgA,
-      permissions: ["webhooks.admin"],
+      permissions: ["tereo.webhooks.admin"],
     });
 
     try {
@@ -489,10 +489,10 @@ describe("API", () => {
     }
   });
 
-  it("hides it from a caller without webhooks.admin", async () => {
+  it("hides it from a caller without tereo.webhooks.admin", async () => {
     const token = await getTestPrincipalToken({
       organizationId: orgA,
-      permissions: ["webhooks.write"],
+      permissions: ["tereo.webhooks.write"],
     });
     const got = await api.get(url(), { headers: auth(token) });
     expect(got.status).toBe(HTTP_STATUS.NOT_FOUND);

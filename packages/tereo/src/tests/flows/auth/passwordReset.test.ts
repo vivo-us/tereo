@@ -217,7 +217,7 @@ describe("password reset, end to end", () => {
 
   it("an admin email change retires a reset link; the new address's own link verifies it", async () => {
     const admin = await getTestPrincipalToken({
-      permissions: ["users.write", "users.admin"],
+      permissions: ["tereo.users.write", "tereo.users.admin"],
     });
     const user = await createTestUser();
     const resetToken = await requestResetToken(user.email);

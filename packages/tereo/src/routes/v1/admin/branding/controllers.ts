@@ -9,7 +9,7 @@ import {
 } from "../../../../utils/branding/access.js";
 
 /**
- * The default (branding.admin only), the branded clients the caller may read,
+ * The default (tereo.branding.admin only), the branded clients the caller may read,
  * and `brandable`: the clients without a profile the caller may start one on.
  */
 export const listBranding = async (req: Request, res: Response) => {

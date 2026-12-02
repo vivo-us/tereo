@@ -102,7 +102,7 @@ const useCursorInfinite = (
     queryKey,
     orgId: currentOrganization?.id ?? null,
     initialLimit: 25,
-    enabled: enabled && hasPermission("audit-logs.read"),
+    enabled: enabled && hasPermission("tereo.audit.read"),
   });
 
   const { onQueryChange: baseOnQueryChange } = result;

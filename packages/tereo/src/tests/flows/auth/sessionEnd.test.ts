@@ -44,7 +44,7 @@ describe("ending sessions", () => {
       client = await createTestClient();
       fake = await startFakeOidcProvider();
       const providerAdmin = await getTestPrincipalToken({
-        permissions: ["identity-providers.write"],
+        permissions: ["tereo.identity-providers.write"],
       });
       providerSlug = `leftover-${generateUniqueId().toLowerCase()}`.slice(
         0,
@@ -91,7 +91,7 @@ describe("ending sessions", () => {
 
     const adminResetPassword = async (userId: string) => {
       const admin = await getTestPrincipalToken({
-        permissions: ["users.write"],
+        permissions: ["tereo.users.write"],
       });
       const res = await fetch(`${BASE_URL}/v1/admin/users/${userId}`, {
         method: "PATCH",
@@ -393,7 +393,7 @@ describe("ending sessions", () => {
     it("stay revoked after the user is deactivated and reactivated", async () => {
       const { user, sessionless } = await setup();
       const admin = await getTestPrincipalToken({
-        permissions: ["users.write"],
+        permissions: ["tereo.users.write"],
       });
       const setActive = async (isActive: boolean) =>
         (

@@ -96,13 +96,13 @@ const isRevoked = async (token: string) =>
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "integrations.read",
-      "integrations.write",
-      "organizations.write",
-      "services.read",
-      "services.write",
-      "services.approve",
-      "webhooks.read",
+      "tereo.integrations.read",
+      "tereo.integrations.write",
+      "tereo.organizations.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.webhooks.read",
     ],
   });
   orgId = await ensureTestOrganization("integrations-org");
@@ -123,7 +123,7 @@ describe("/v1/admin/integrations/:id", () => {
   describe("roles", () => {
     it("refuses an org-bound integration a role with a global-only permission", async () => {
       const created = await createIntegration({ organizationId: orgId });
-      const roleId = await customRole(["users.read"], createdRoleIds);
+      const roleId = await customRole(["tereo.users.read"], createdRoleIds);
       const res = await api(
         "PUT",
         `/v1/admin/integrations/${created.id}/roles`,
@@ -137,7 +137,7 @@ describe("/v1/admin/integrations/:id", () => {
     it("grants org roles to an org-bound integration, in its tokens, revoking the old ones", async () => {
       const created = await createIntegration({ organizationId: orgId });
       const before = await tokenOf(created);
-      const roleId = await customRole(["webhooks.read"], createdRoleIds);
+      const roleId = await customRole(["tereo.webhooks.read"], createdRoleIds);
       const res = await api(
         "PUT",
         `/v1/admin/integrations/${created.id}/roles`,
@@ -149,7 +149,7 @@ describe("/v1/admin/integrations/:id", () => {
       expect(res.body.roles.map((r: { id: string }) => r.id)).toEqual([roleId]);
       expect(await isRevoked(before)).toBe(true);
 
-      expect(await permissionsOf(created)).toContain("webhooks.read");
+      expect(await permissionsOf(created)).toContain("tereo.webhooks.read");
 
       const row = await prisma.service.findUniqueOrThrow({
         where: { id: created.id },
@@ -168,9 +168,9 @@ describe("/v1/admin/integrations/:id", () => {
       { tags: ["security"] },
       async () => {
         const created = await createIntegration();
-        const roleId = await customRole(["admin"], createdRoleIds);
+        const roleId = await customRole(["tereo.admin"], createdRoleIds);
         const granter = await getTestPrincipalToken({
-          permissions: ["integrations.write", "admin"],
+          permissions: ["tereo.integrations.write", "tereo.admin"],
         });
         const res = await api(
           "PUT",
@@ -190,9 +190,9 @@ describe("/v1/admin/integrations/:id", () => {
       { tags: ["security"] },
       async () => {
         const created = await createIntegration();
-        const roleId = await customRole(["users.read"], createdRoleIds);
+        const roleId = await customRole(["tereo.users.read"], createdRoleIds);
         const granter = await getTestPrincipalToken({
-          permissions: ["integrations.write", "users.read"],
+          permissions: ["tereo.integrations.write", "tereo.users.read"],
         });
         const granted = await api(
           "PUT",
@@ -203,13 +203,13 @@ describe("/v1/admin/integrations/:id", () => {
         expect(granted.status).toBe(200);
 
         const roleAdmin = await getTestPrincipalToken({
-          permissions: ["admin"],
+          permissions: ["tereo.admin"],
         });
         const permissionIds = [
-          (await ensurePermission("users.read")).id,
+          (await ensurePermission("tereo.users.read")).id,
           (
             await prisma.permission.findFirstOrThrow({
-              where: { name: "admin", retiredAt: null },
+              where: { name: "tereo.admin", retiredAt: null },
             })
           ).id,
         ];
@@ -222,7 +222,7 @@ describe("/v1/admin/integrations/:id", () => {
         expect(res.status).toBe(403);
         expect(res.body.error).toBe("role_not_allowed_for_integration");
         expect(res.body.error_description).toContain(created.slug);
-        expect(await permissionsOf(created)).not.toContain("admin");
+        expect(await permissionsOf(created)).not.toContain("tereo.admin");
       }
     );
 
@@ -234,7 +234,7 @@ describe("/v1/admin/integrations/:id", () => {
         const userId = (
           await api("GET", `/v1/admin/integrations/${created.id}`)
         ).body.serviceAccountUserId as string;
-        const roleId = await customRole(["admin"], createdRoleIds);
+        const roleId = await customRole(["tereo.admin"], createdRoleIds);
         await prisma.role.update({
           where: { id: roleId },
           data: { isActive: false },
@@ -243,7 +243,7 @@ describe("/v1/admin/integrations/:id", () => {
         await prisma.userRole.create({ data: { userId, roleId } });
 
         const roleAdmin = await getTestPrincipalToken({
-          permissions: ["admin"],
+          permissions: ["tereo.admin"],
         });
         const res = await api(
           "PATCH",
@@ -262,9 +262,9 @@ describe("/v1/admin/integrations/:id", () => {
 
     it("grants global roles to a platform integration", async () => {
       const created = await createIntegration();
-      const roleId = await customRole(["users.read"], createdRoleIds);
+      const roleId = await customRole(["tereo.users.read"], createdRoleIds);
       const granter = await getTestPrincipalToken({
-        permissions: ["integrations.write", "users.read"],
+        permissions: ["tereo.integrations.write", "tereo.users.read"],
       });
       const res = await api(
         "PUT",
@@ -273,7 +273,7 @@ describe("/v1/admin/integrations/:id", () => {
         granter
       );
       expect(res.status).toBe(200);
-      expect(await permissionsOf(created)).toContain("users.read");
+      expect(await permissionsOf(created)).toContain("tereo.users.read");
       const got = await api("GET", `/v1/admin/integrations/${created.id}`);
       expect(got.body.roles).toEqual([
         expect.objectContaining({

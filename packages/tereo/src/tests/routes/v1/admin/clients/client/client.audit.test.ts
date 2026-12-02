@@ -31,8 +31,8 @@ describe("DELETE /v1/admin/clients/:id branding side effects", () => {
 
   beforeAll(async () => {
     [owner, grantee] = await Promise.all([
-      brandingPrincipal(["branding.write", "clients.delete"]),
-      brandingPrincipal(["branding.write"]),
+      brandingPrincipal(["tereo.branding.write", "tereo.clients.delete"]),
+      brandingPrincipal(["tereo.branding.write"]),
     ]);
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),

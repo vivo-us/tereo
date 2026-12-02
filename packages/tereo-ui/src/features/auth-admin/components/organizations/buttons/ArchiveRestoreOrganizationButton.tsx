@@ -27,7 +27,7 @@ const ArchiveRestoreOrganizationButton = ({
   const isArchived = organization.archivedAt !== null;
   const isPending = archiveMutation.isPending || restoreMutation.isPending;
 
-  if (!hasPermission("organizations.archive")) return null;
+  if (!hasPermission("tereo.organizations.archive")) return null;
   // Archiving requires the org to be deactivated first — nothing to show while
   // it is still active and not yet archived.
   if (!isArchived && organization.isActive) return null;

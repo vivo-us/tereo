@@ -71,7 +71,7 @@ OrganizationIdHeader:
   required: false
   description: |
     Act on another organization's webhook endpoints. Honoured only for callers
-    with `webhooks.admin`, and ignored for anyone else (their token's `org_id`
+    with `tereo.webhooks.admin`, and ignored for anyone else (their token's `org_id`
     applies). Must be an existing organization's id: a malformed value is a
     400, an unknown one a 404.
   schema:

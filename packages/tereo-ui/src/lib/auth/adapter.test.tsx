@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 const USERINFO = {
   sub: "u1",
   email: "ada@example.com",
-  permissions: ["users.write"],
+  permissions: ["tereo.users.write"],
   org_id: "o2",
   organizations: [
     { id: "o1", name: "One", slug: "one", memberRole: "member" },
@@ -75,8 +75,8 @@ describe("core's auth adapter", () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
 
     await waitFor(() => expect(result.current.user).not.toBeNull());
-    expect(result.current.hasPermission("users.read")).toBe(true);
-    expect(result.current.hasPermission("users.delete")).toBe(false);
+    expect(result.current.hasPermission("tereo.users.read")).toBe(true);
+    expect(result.current.hasPermission("tereo.users.delete")).toBe(false);
   });
 
   it("points each service's client at its part of core", () => {

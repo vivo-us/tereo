@@ -13,10 +13,10 @@
       takes several), `filter[senderUserId]`, `filter[recipient]` (matches any delivery's
       address, ignoring case) and `filter[createdAt_gte]` / `filter[createdAt_lte]`.
 
-      **Required permission:** `notifications.read`
+      **Required permission:** `tereo.notifications.deliveries.read`
     operationId: listNotificationLog
     security:
-      - BearerAuth: [notifications.read]
+      - BearerAuth: [tereo.notifications.deliveries.read]
     parameters:
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -100,7 +100,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.read permission
+        description: Forbidden - missing tereo.notifications.deliveries.read permission
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -116,10 +116,10 @@
       metadata. `content` is included while any delivery is unsent, so a failed delivery can be
       retried, and is `null` once every delivery is sent. Connection secrets are never returned.
 
-      **Required permission:** `notifications.read`
+      **Required permission:** `tereo.notifications.deliveries.read`
     operationId: getNotificationLogEntry
     security:
-      - BearerAuth: [notifications.read]
+      - BearerAuth: [tereo.notifications.deliveries.read]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
@@ -142,7 +142,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.read permission
+        description: Forbidden - missing tereo.notifications.deliveries.read permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -163,10 +163,10 @@
 
       An audit log entry is created for this action.
 
-      **Required permission:** `notifications.admin`
+      **Required permission:** `tereo.notifications.admin`
     operationId: retryNotification
     security:
-      - BearerAuth: [notifications.admin]
+      - BearerAuth: [tereo.notifications.admin]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
@@ -189,7 +189,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing notifications.admin permission
+        description: Forbidden - missing tereo.notifications.admin permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "409":

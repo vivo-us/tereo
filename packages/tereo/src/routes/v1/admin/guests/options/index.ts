@@ -6,7 +6,7 @@ const optionsRouter = Router();
 
 optionsRouter.get(
   "/",
-  requirePermission("users.guests.write"),
+  requirePermission("tereo.users.guests.write"),
   getGuestOptions
 );
 

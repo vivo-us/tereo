@@ -1,3 +1,4 @@
+import { SUPERUSER_PERMISSION } from "../definitions/permissions.js";
 import type { AuthContext } from "../middleware/auth.js";
 import { hasPermission } from "./permissions.js";
 import { capToCeiling } from "./coreAccess.js";
@@ -12,7 +13,7 @@ const notHeld = (callerPermissions: string[], names: Iterable<string>) =>
 
 /**
  * Only grant what you hold: a caller may give a user, a role or a service
- * only permissions their own token carries (`admin` carries all). What a
+ * only permissions their own token carries (`tereo.admin` carries all). What a
  * target already has is the caller's to keep, not to grant, so callers pass
  * only what is new.
  */
@@ -62,7 +63,7 @@ export const globalGrantablePermissions = async (
   );
 
 /**
- * Refuses a caller without a global `admin` (capped by a delegated token's
+ * Refuses a caller without a global `tereo.admin` (capped by a delegated token's
  * ceiling, as `globalGrantablePermissions` is): for a change that weakens a
  * protection every account relies on, which no narrower permission is
  * bounded by.
@@ -72,7 +73,12 @@ export const assertGlobalAdmin = async (
   refusal: string,
   tx?: Prisma.TransactionClient
 ): Promise<void> => {
-  if (!hasPermission(await globalGrantablePermissions(auth, tx), "admin")) {
+  if (
+    !hasPermission(
+      await globalGrantablePermissions(auth, tx),
+      SUPERUSER_PERMISSION
+    )
+  ) {
     throw new ForbiddenError(refusal);
   }
 };

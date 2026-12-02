@@ -4,7 +4,7 @@ import { useAuth, useAxios } from "@/lib/auth";
 
 /**
  * `GET /v1/audit/entries/:id` — one entry. 404 outside the caller's org, or
- * outside `organizationFilter` (an org id or `none`, audit-logs.admin only).
+ * outside `organizationFilter` (an org id or `none`, tereo.audit.admin only).
  */
 const useAuditLogEntry = (
   id: string | null | undefined,
@@ -31,7 +31,7 @@ const useAuditLogEntry = (
       );
       return res.data;
     },
-    enabled: !!id && hasPermission("audit-logs.read"),
+    enabled: !!id && hasPermission("tereo.audit.read"),
     retry: false,
   });
 };

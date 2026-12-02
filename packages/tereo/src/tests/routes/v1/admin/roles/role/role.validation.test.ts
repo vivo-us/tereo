@@ -115,17 +115,17 @@ describe("guestAssignable on a custom role", () => {
   });
 
   it("refused when a permission is not org-assignable", async () => {
-    await ensurePermission("users.read");
-    const { role } = await roleWith(["users.read"]);
+    await ensurePermission("tereo.users.read");
+    const { role } = await roleWith(["tereo.users.read"]);
     const response = await patch(role.id, { guestAssignable: true });
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
     const body = (await response.json()) as { code?: string; error?: string };
     expect(JSON.stringify(body)).toContain("role_not_guest_assignable");
-    expect(JSON.stringify(body)).toContain("users.read");
+    expect(JSON.stringify(body)).toContain("tereo.users.read");
   });
 
   it("refused when a core permission is outside the floor", async () => {
-    const { role } = await roleWith(["file-service.buckets.read"]);
+    const { role } = await roleWith(["tereo.files.buckets.read"]);
     const response = await patch(role.id, { guestAssignable: true });
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
     expect(JSON.stringify(await response.json())).toContain(
@@ -153,7 +153,7 @@ describe("guestAssignable on a custom role", () => {
       HTTP_STATUS.OK
     );
     const bucketsRead = await prisma.permission.findUniqueOrThrow({
-      where: { name: "file-service.buckets.read" },
+      where: { name: "tereo.files.buckets.read" },
     });
     const response = await call("PUT", `/${role.id}/permissions`, {
       permissionIds: [permission.id, bucketsRead.id],

@@ -70,17 +70,17 @@ const claimsOf = (token: string) =>
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "integrations.read",
-      "integrations.write",
-      "organizations.write",
-      "services.read",
-      "services.write",
-      "services.approve",
-      "webhooks.read",
+      "tereo.integrations.read",
+      "tereo.integrations.write",
+      "tereo.organizations.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.webhooks.read",
     ],
   });
   readerToken = await getTestPrincipalToken({
-    permissions: ["services.read"],
+    permissions: ["tereo.services.read"],
   });
   orgId = await ensureTestOrganization("integrations-org");
 });
@@ -151,11 +151,11 @@ describe("POST /v1/admin/integrations and GET /v1/admin/integrations", () => {
       expect(res.body.error).toBe("unknown_organization");
     });
 
-    it("binds to an organization only for organizations.write or an admin of it", async () => {
+    it("binds to an organization only for tereo.organizations.write or an admin of it", async () => {
       const memberId = randomUUID();
       const writerToken = await getTestPrincipalToken({
         userId: memberId,
-        permissions: ["integrations.write"],
+        permissions: ["tereo.integrations.write"],
       });
       const bind = (organizationId: string) => {
         const slug = `int-${rand()}`;
@@ -197,12 +197,14 @@ describe("POST /v1/admin/integrations and GET /v1/admin/integrations", () => {
           name: "Platform",
           slug: createdSlugs[createdSlugs.push(`int-${rand()}`) - 1],
         },
-        await getTestPrincipalToken({ permissions: ["integrations.write"] })
+        await getTestPrincipalToken({
+          permissions: ["tereo.integrations.write"],
+        })
       );
       expect(unbound.status).toBe(201);
     });
 
-    it("requires integrations.read and integrations.write", async () => {
+    it("requires tereo.integrations.read and tereo.integrations.write", async () => {
       expect(
         (await api("GET", "/v1/admin/integrations", undefined, readerToken))
           .status

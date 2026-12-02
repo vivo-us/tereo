@@ -29,7 +29,7 @@ const renderPanel = () =>
   );
 
 beforeEach(() => {
-  authMock.permissions = ["branding.admin"];
+  authMock.permissions = ["tereo.branding.admin"];
   authMock.axios.get.mockReset();
   authMock.axios.post.mockReset();
   authMock.axios.delete.mockReset();
@@ -112,7 +112,7 @@ describe("GrantsPanel", () => {
   });
 
   it("offers the user picker when the viewer can search users", async () => {
-    authMock.permissions = ["branding.admin", "users.read"];
+    authMock.permissions = ["tereo.branding.admin", "tereo.users.read"];
     renderPanel();
     await screen.findByText("pat@example.com");
     expect(screen.queryByLabelText("User ID")).toBeNull();

@@ -525,7 +525,7 @@ describe("GET and HEAD /v1/files/shared/:token, POST /v1/files/shared/:token/unl
   });
 
   describe("Bucket ownership and active grants", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const { as, member, grant } = bucketOwnerAccess;
 
     afterAll(async () => {

@@ -31,7 +31,7 @@ import {
 } from "../../support/webhooks.js";
 
 /**
- * A holder of `organizations.support-access` may select any active,
+ * A holder of `tereo.organizations.support.write` may select any active,
  * unarchived organization without being a member, acting there with their
  * global roles only; each such selection is audited and emitted under that
  * organization.
@@ -56,7 +56,7 @@ const newOrg = () =>
 const grantSupportAccess = (userId: string) =>
   getTestPrincipalToken({
     userId,
-    permissions: ["organizations.support-access"],
+    permissions: ["tereo.organizations.support.write"],
   });
 
 const signIn = async () => {

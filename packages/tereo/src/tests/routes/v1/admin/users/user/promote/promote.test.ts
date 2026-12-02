@@ -65,7 +65,7 @@ describe("POST /v1/admin/users/:id/promote", () => {
     });
     // Core's admin does not cover a service's permissions.
     const holder = await getTestPrincipalToken({
-      permissions: ["admin", permission.name],
+      permissions: ["tereo.admin", permission.name],
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),
@@ -126,7 +126,9 @@ describe("POST /v1/admin/users/:id/promote", () => {
       organizationId: orgId,
       roleIds: [role.id],
     });
-    const token = await getTestPrincipalToken({ permissions: ["users.write"] });
+    const token = await getTestPrincipalToken({
+      permissions: ["tereo.users.write"],
+    });
 
     const res = await promote(user.id, token);
 

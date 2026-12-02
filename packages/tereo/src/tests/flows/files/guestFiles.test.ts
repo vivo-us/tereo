@@ -39,7 +39,7 @@ describe("a guest's file access", () => {
     const permissions = await prisma.permission.findMany({
       where: {
         name: {
-          in: ["file-service.objects.read", "file-service.objects.write"],
+          in: ["tereo.files.objects.read", "tereo.files.objects.write"],
         },
       },
       select: { id: true },
@@ -66,7 +66,7 @@ describe("a guest's file access", () => {
 
     const creator = await getTestPrincipalToken({
       organizationId: ORG,
-      permissions: ["file-service.admin"],
+      permissions: ["tereo.files.admin"],
     });
     granted = (await createTestBucket(creator)).name;
     other = (await createTestBucket(creator)).name;

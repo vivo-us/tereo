@@ -9,7 +9,11 @@ const guestsRouter = Router();
 guestsRouter.use("/options", optionsRouter);
 guestsRouter.use("/:id", guestRouter);
 
-guestsRouter.get("/", requirePermission("users.guests.read"), listGuests);
-guestsRouter.post("/", requirePermission("users.guests.write"), inviteGuest);
+guestsRouter.get("/", requirePermission("tereo.users.guests.read"), listGuests);
+guestsRouter.post(
+  "/",
+  requirePermission("tereo.users.guests.write"),
+  inviteGuest
+);
 
 export default guestsRouter;

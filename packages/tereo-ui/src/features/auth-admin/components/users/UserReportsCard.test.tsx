@@ -76,7 +76,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   reports = [];
   toastError.mockReset();
-  authMock.permissions = ["users.reports.write"];
+  authMock.permissions = ["tereo.users.reports.write"];
   authMock.axios.get.mockReset();
   authMock.axios.put.mockReset();
   authMock.axios.delete.mockReset();
@@ -133,8 +133,8 @@ describe("UserReportsCard", () => {
     expect(screen.getByRole("link", { name: "two@example.com" })).toBeVisible();
   });
 
-  it("hides Change and Clear without users.reports.write", async () => {
-    authMock.permissions = ["users.read"];
+  it("hides Change and Clear without tereo.users.reports.write", async () => {
+    authMock.permissions = ["tereo.users.read"];
     renderCard({ ...person, reportsTo: boss });
 
     await screen.findByText("Reporting line");

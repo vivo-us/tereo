@@ -216,7 +216,7 @@ export async function grantTestPermission(
 }
 
 /**
- * A real access token for a test user holding `file-service.admin`.
+ * A real access token for a test user holding `tereo.files.admin`.
  * See `support/principals.ts`.
  */
 export function getTestAccessToken(
@@ -224,7 +224,7 @@ export function getTestAccessToken(
 ): Promise<string> {
   return getTestPrincipalToken({
     userId,
-    permissions: ["file-service.admin"],
+    permissions: ["tereo.files.admin"],
   });
 }
 
@@ -351,10 +351,10 @@ export async function waitFor(
 }
 
 const MEMBER = [
-  "file-service.buckets.delete",
-  "file-service.objects.delete",
-  "file-service.permissions.delete",
-  "file-service.shares.delete",
+  "tereo.files.buckets.delete",
+  "tereo.files.objects.delete",
+  "tereo.files.permissions.delete",
+  "tereo.files.shares.delete",
 ];
 
 const ORG = "bucket-owner-access-org";

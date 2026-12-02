@@ -251,7 +251,7 @@ describe("POST /v1/files/buckets/:name/objects/by-id/:id/versions/:versionId/res
           return token;
         };
 
-        const reader = await principal(["file-service.objects.read"], {
+        const reader = await principal(["tereo.files.objects.read"], {
           canRead: true,
           canWrite: true,
         });
@@ -259,7 +259,7 @@ describe("POST /v1/files/buckets/:name/objects/by-id/:id/versions/:versionId/res
           HTTP_STATUS.FORBIDDEN
         );
 
-        const noGrant = await principal(["file-service.objects.write"], {
+        const noGrant = await principal(["tereo.files.objects.write"], {
           canRead: true,
         });
         expect(
@@ -271,7 +271,7 @@ describe("POST /v1/files/buckets/:name/objects/by-id/:id/versions/:versionId/res
           (await prisma.object.findUniqueOrThrow({ where: { id } })).deletedAt
         ).not.toBeNull();
 
-        const writer = await principal(["file-service.objects.write"], {
+        const writer = await principal(["tereo.files.objects.write"], {
           canRead: true,
           canWrite: true,
         });
@@ -543,7 +543,7 @@ describe("POST /v1/files/buckets/:name/objects/by-id/:id/versions/:versionId/res
     beforeAll(async () => {
       token = await getTestPrincipalToken({
         organizationId: ORG_ID,
-        permissions: ["file-service.admin"],
+        permissions: ["tereo.files.admin"],
       });
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(ORG_ID),

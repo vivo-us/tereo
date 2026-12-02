@@ -22,7 +22,7 @@ const coreRow = () =>
   prisma.service.findUniqueOrThrow({ where: { id: CORE_SERVICE_ID } });
 
 const permission = () =>
-  prisma.permission.findUniqueOrThrow({ where: { name: "roles.read" } });
+  prisma.permission.findUniqueOrThrow({ where: { name: "tereo.roles.read" } });
 
 describe("register-core", () => {
   it("exits 1 with usage on an unknown argument", () => {
@@ -40,7 +40,7 @@ describe("register-core", () => {
       data: { declarationHash: "0".repeat(64), declarationVersion: "999.0.0" },
     });
     await prisma.permission.update({
-      where: { name: "roles.read" },
+      where: { name: "tereo.roles.read" },
       data: { missingSince: new Date() },
     });
     try {
@@ -82,7 +82,7 @@ describe("register-core", () => {
         },
       });
       await prisma.permission.update({
-        where: { name: "roles.read" },
+        where: { name: "tereo.roles.read" },
         data: { missingSince: null },
       });
     }

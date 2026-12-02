@@ -360,7 +360,7 @@ export class FileServiceClient {
     await this.cache.del(`bucket:${name}`);
   }
 
-  /** `file-service.admin` only. The new owner gets a full grant if they hold none. */
+  /** `tereo.files.admin` only. The new owner gets a full grant if they hold none. */
   async transferBucketOwnership(name: string, userId: string): Promise<Bucket> {
     if (this.testMode) {
       return { ...this.makeMockBucket(name), ownerId: userId };

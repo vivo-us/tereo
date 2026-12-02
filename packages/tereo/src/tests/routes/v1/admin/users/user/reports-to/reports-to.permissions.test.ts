@@ -36,9 +36,9 @@ const link = (id: string, reportsToId: string) =>
 
 beforeAll(async () => {
   reportsWriter = await getTestPrincipalToken({
-    permissions: ["users.reports.write"],
+    permissions: ["tereo.users.reports.write"],
   });
-  admin = await getTestPrincipalToken({ permissions: ["admin"] });
+  admin = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
 });
 
 afterAll(async () => {
@@ -54,7 +54,7 @@ describe("PUT /v1/admin/users/:id/reports-to", () => {
     const res = await put(subject, manager, reportsWriter);
     expect(res.status).toBe(403);
     expect(res.body.error_description).toBe(
-      "You cannot place under another user a user, or someone reporting to them, holding permissions you do not: admin"
+      "You cannot place under another user a user, or someone reporting to them, holding permissions you do not: tereo.admin"
     );
     expect(
       (await prisma.user.findUniqueOrThrow({ where: { id: subject } }))
@@ -73,10 +73,10 @@ describe("PUT /v1/admin/users/:id/reports-to", () => {
     await link(below, middle);
     const res = await put(subject, manager, reportsWriter);
     expect(res.status).toBe(403);
-    expect(res.body.error_description).toMatch(/: admin$/);
+    expect(res.body.error_description).toMatch(/: tereo\.admin$/);
   });
 
-  it("refuses placing an organization owner without organizations.write", async () => {
+  it("refuses placing an organization owner without tereo.organizations.write", async () => {
     const [subject, manager] = [await user(), await user()];
     const orgId = await ensureTestOrganization("reports-to-owner");
     await prisma.organizationMember.create({
@@ -85,7 +85,7 @@ describe("PUT /v1/admin/users/:id/reports-to", () => {
     const res = await put(subject, manager, reportsWriter);
     expect(res.status).toBe(403);
     expect(res.body.error_description).toBe(
-      "You cannot place under another user an organization owner or admin, or someone reporting to them, without organizations.write"
+      "You cannot place under another user an organization owner or admin, or someone reporting to them, without tereo.organizations.write"
     );
   });
 

@@ -25,7 +25,7 @@ const useAuditLogFacets = (organizationFilter?: string | null) => {
       });
       return res.data;
     },
-    enabled: hasPermission("audit-logs.read"),
+    enabled: hasPermission("tereo.audit.read"),
     staleTime: 60_000,
     placeholderData: keepPreviousData,
   });

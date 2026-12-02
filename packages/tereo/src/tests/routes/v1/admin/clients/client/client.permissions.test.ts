@@ -25,12 +25,16 @@ beforeAll(async () => {
   managedClient = await createTestClient({ clientType: "confidential" });
 });
 
-describe("GET, PATCH and DELETE /v1/admin/clients/:id and POST /v1/admin/clients/:id/regenerate-secret for a caller who neither owns the client nor holds clients.admin", () => {
+describe("GET, PATCH and DELETE /v1/admin/clients/:id and POST /v1/admin/clients/:id/regenerate-secret for a caller who neither owns the client nor holds tereo.clients.admin", () => {
   let token: string;
 
   beforeAll(async () => {
     token = await getTestPrincipalToken({
-      permissions: ["clients.read", "clients.write", "clients.delete"],
+      permissions: [
+        "tereo.clients.read",
+        "tereo.clients.write",
+        "tereo.clients.delete",
+      ],
     });
   });
 
@@ -63,7 +67,7 @@ describe("GET, PATCH and DELETE /v1/admin/clients/:id and POST /v1/admin/clients
 describe("PATCH /v1/admin/clients/:id on the admin UI's login client", () => {
   it("refuses a post-logout URI off the UI's origin", async () => {
     const clientsAdmin = await getTestPrincipalToken({
-      permissions: ["clients.admin"],
+      permissions: ["tereo.clients.admin"],
     });
     const loginClient = await prisma.oAuthClient.findUniqueOrThrow({
       where: { clientId: LOGIN_CLIENT.clientId },

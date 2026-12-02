@@ -52,7 +52,7 @@ describe("db.groups", () => {
     actorId = await ensureTestUser(randomUUID());
     orgA = await ensureTestOrganization(`groups-a-${run}`);
     orgB = await ensureTestOrganization(`groups-b-${run}`);
-    await ensurePermission("groups.read");
+    await ensurePermission("tereo.groups.read");
   });
 
   it("create refuses a duplicate slug in the same org with group_slug_taken", async () => {

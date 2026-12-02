@@ -20,7 +20,7 @@ const useInfiniteWebhookEndpoints = () => {
     queryKey: "webhook-endpoints",
     orgId: organizationId,
     initialLimit: 25,
-    enabled: hasPermission("webhooks.read"),
+    enabled: hasPermission("tereo.webhooks.read"),
   });
 };
 

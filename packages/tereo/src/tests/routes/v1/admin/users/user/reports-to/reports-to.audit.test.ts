@@ -31,7 +31,7 @@ const entries = (id: string) =>
 
 beforeAll(async () => {
   writer = await getTestPrincipalToken({
-    permissions: ["users.reports.write"],
+    permissions: ["tereo.users.reports.write"],
   });
 });
 

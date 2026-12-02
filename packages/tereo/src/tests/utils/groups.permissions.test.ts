@@ -296,7 +296,7 @@ describe("scim mode and the last administrator", () => {
 
   it("scim remove of the last administrator is refused", async () => {
     const adminPermission = await prisma.permission.findUniqueOrThrow({
-      where: { name: "admin" },
+      where: { name: "tereo.admin" },
     });
     const adminRole = await prisma.role.create({
       data: {
@@ -329,7 +329,7 @@ describe("admin mode on a pushed group", () => {
     const group = await pushedGroup(c);
     const user = await orgUser(c);
     await run((tx) => addMembers(scimActor(c), group.id, [user.id], tx));
-    const admin = await adminActor(["groups.admin", GROUP_PERMISSION]);
+    const admin = await adminActor(["tereo.groups.admin", GROUP_PERMISSION]);
 
     const add = await refusal(() =>
       run((tx) => addMembers(admin, group.id, [user.id], tx))

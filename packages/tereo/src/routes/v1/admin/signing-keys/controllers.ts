@@ -19,7 +19,7 @@ export const listSigningKeys = async (_req: Request, res: Response) => {
  * the previous one signs until then, and keeps verifying, and stays in the
  * JWKS, until tokens it signed have expired. With `immediate` the new key
  * signs at once and every older one is deleted; that needs a global `admin`
- * on top of the route's settings.write. Audited, and
+ * on top of the route's tereo.settings.write. Audited, and
  * `core.signing-key.rotated` is emitted.
  */
 export const rotateSigningKeys = async (req: Request, res: Response) => {

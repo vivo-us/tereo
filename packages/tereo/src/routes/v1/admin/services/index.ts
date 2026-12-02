@@ -11,13 +11,17 @@ const servicesRouter = Router();
 
 servicesRouter.get(
   "/access",
-  requirePermission("services.read"),
+  requirePermission("tereo.services.read"),
   listServiceAccess
 );
 
 servicesRouter.use("/:id", serviceRouter);
 
-servicesRouter.get("/", requirePermission("services.read"), listServices);
-servicesRouter.post("/", requirePermission("services.write"), createService);
+servicesRouter.get("/", requirePermission("tereo.services.read"), listServices);
+servicesRouter.post(
+  "/",
+  requirePermission("tereo.services.write"),
+  createService
+);
 
 export default servicesRouter;

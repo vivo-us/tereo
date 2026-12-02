@@ -41,10 +41,10 @@ export const RoleDetail = () => {
 
   const id = roleId ?? "";
   const { hasPermission } = useAuth();
-  // PATCH and PUT permissions need roles.write; removing a user needs
-  // roles.delete. Duplicate, archive and delete check their own.
-  const canWrite = hasPermission("roles.write");
-  const canRemoveUsers = hasPermission("roles.delete");
+  // PATCH and PUT permissions need tereo.roles.write; removing a user needs
+  // tereo.roles.delete. Duplicate, archive and delete check their own.
+  const canWrite = hasPermission("tereo.roles.write");
+  const canRemoveUsers = hasPermission("tereo.roles.delete");
 
   const { data: role, isLoading } = useRole(id);
   const { data: usersData } = useRoleUsers(id);

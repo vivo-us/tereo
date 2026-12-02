@@ -5,11 +5,11 @@
     summary: List buckets
     description: |
       Returns a paginated list of the buckets the caller created or holds an
-      active grant on (every bucket for a `file-service.admin` holder). Buckets
+      active grant on (every bucket for a `tereo.files.admin` holder). Buckets
       of another organization are left out.
 
       **Required permissions:**
-      - System: `file-service.buckets.read`
+      - System: `tereo.files.buckets.read`
 
       **Filter operators:**
       - name: `contains`, `equals`
@@ -29,7 +29,7 @@
       - `?sort=name&sortDir=asc`
     operationId: listBuckets
     security:
-      - BearerAuth: [file-service.buckets.read]
+      - BearerAuth: [tereo.files.buckets.read]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/FilesLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -58,7 +58,7 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.buckets.read permission
+        description: Forbidden - missing tereo.files.buckets.read permission
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -73,7 +73,7 @@
       — those names are reserved for declared buckets.
 
       **Required permissions:**
-      - System: `file-service.buckets.write`
+      - System: `tereo.files.buckets.write`
 
       **Requirements:**
       - Bucket name: 3-63 characters, lowercase alphanumeric with hyphens
@@ -86,7 +86,7 @@
       object access (`canRead`, `canWrite`, `canDelete`) — an ordinary grant,
       listed under `GET /v1/files/buckets/{name}/permissions` and revocable
       like any other; once an admin revokes it, the owner neither manages the
-      bucket nor reaches its objects until a `file-service.admin` holder
+      bucket nor reaches its objects until a `tereo.files.admin` holder
       grants it again.
 
       Audit log entries are created for the bucket and for the grant and, for
@@ -94,7 +94,7 @@
       `file-service.permission.granted` webhook events are emitted.
     operationId: createBucket
     security:
-      - BearerAuth: [file-service.buckets.write]
+      - BearerAuth: [tereo.files.buckets.write]
     requestBody:
       required: true
       content:
@@ -121,7 +121,7 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.buckets.write permission
+        description: Forbidden - missing tereo.files.buckets.write permission
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: Conflict - a bucket with this name already exists, or the name is in a reserved namespace
@@ -140,10 +140,10 @@
       is included for versioning-enabled buckets.
 
       **Required permissions:**
-      - System: `file-service.buckets.read` AND (`file-service.admin`, or an active bucket grant, from the bucket's organization)
+      - System: `tereo.files.buckets.read` AND (`tereo.files.admin`, or an active bucket grant, from the bucket's organization)
     operationId: getBucket
     security:
-      - BearerAuth: [file-service.buckets.read]
+      - BearerAuth: [tereo.files.buckets.read]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -167,10 +167,10 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.buckets.read permission, no access to the bucket, a token for another organization, or no such bucket
+        description: Forbidden - missing tereo.files.buckets.read permission, no access to the bucket, a token for another organization, or no such bucket
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket
+        description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -183,7 +183,7 @@
       Updates bucket properties.
 
       **Required permissions:**
-      - System: `file-service.buckets.write` AND (`file-service.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
+      - System: `tereo.files.buckets.write` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
       **Updatable fields:**
       - description
@@ -203,7 +203,7 @@
       is emitted; a call that changes nothing writes neither.
     operationId: updateBucket
     security:
-      - BearerAuth: [file-service.buckets.write]
+      - BearerAuth: [tereo.files.buckets.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     requestBody:
@@ -232,10 +232,10 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.buckets.write permission, not the bucket's owner with an active grant (or `file-service.admin`), or no such bucket
+        description: Forbidden - missing tereo.files.buckets.write permission, not the bucket's owner with an active grant (or `tereo.files.admin`), or no such bucket
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket
+        description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_declared` - the description of a declared bucket is set by its service; `version_conflict` - concurrent update; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -251,7 +251,7 @@
       Deletes a bucket and all its contents (soft delete).
 
       **Required permissions:**
-      - System: `file-service.buckets.delete` AND (`file-service.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
+      - System: `tereo.files.buckets.delete` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
       A bucket a service declared (`serviceId` set) exists for as long as the service declares it:
       no one can delete it (`409 bucket_declared`) until it is retired or its service is
@@ -263,7 +263,7 @@
       `file-service.bucket.deleted` webhook event is emitted.
     operationId: deleteBucket
     security:
-      - BearerAuth: [file-service.buckets.delete]
+      - BearerAuth: [tereo.files.buckets.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -276,10 +276,10 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.buckets.delete permission, not the bucket's owner with an active grant (or `file-service.admin`), or no such bucket
+        description: Forbidden - missing tereo.files.buckets.delete permission, not the bucket's owner with an active grant (or `tereo.files.admin`), or no such bucket
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket. Also the answer to the loser of two deletes racing
+        description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket. Also the answer to the loser of two deletes racing
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_declared` - a bucket its active service still declares cannot be deleted; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -298,7 +298,7 @@
       active grant on it. `createdBy` is unchanged.
 
       **Required permissions:**
-      - System: `file-service.admin`
+      - System: `tereo.files.admin`
 
       **Notes:**
       - The user must exist (`400 unknown_user`), be active (`400 user_inactive`)
@@ -316,7 +316,7 @@
       webhook event is emitted.
     operationId: transferBucketOwnership
     security:
-      - BearerAuth: [file-service.admin]
+      - BearerAuth: [tereo.files.admin]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     requestBody:
@@ -346,7 +346,7 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing `file-service.admin`
+        description: Forbidden - missing `tereo.files.admin`
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Bucket not found
@@ -365,9 +365,9 @@
     summary: Get my bucket permissions
     description: |
       Returns what the caller can do in a specific bucket: all `true` for a
-      `file-service.admin` holder, otherwise each flag of the caller's active
+      `tereo.files.admin` holder, otherwise each flag of the caller's active
       grant AND the role permission the object routes require with it
-      (`file-service.objects.read` / `.write` / `.delete`) — the caller's
+      (`tereo.files.objects.read` / `.write` / `.delete`) — the caller's
       effective access. A delegated token's permissions are already cut to its
       scopes' ceiling, so a `core:files.read` token reports `canWrite` and
       `canDelete` as `false` whatever the grant. `canRead` is also `true` on a
@@ -383,7 +383,7 @@
 
       A missing bucket, one of another organization, and a private bucket the
       caller holds no active grant on are all refused with the same `403`, so
-      the answer can't confirm that a bucket exists (a `file-service.admin`
+      the answer can't confirm that a bucket exists (a `tereo.files.admin`
       holder gets `404` for a missing one).
 
       **Required permissions:**
@@ -417,7 +417,7 @@
         description: Forbidden - no such bucket, the bucket belongs to another organization, or it is private and the caller holds no active grant on it
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket
+        description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":

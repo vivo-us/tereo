@@ -90,7 +90,7 @@ describe("reserved object keys", () => {
   it("are refused only after the access check", async () => {
     // Role permissions to write, but no grant on the bucket.
     const outsider = await getTestPrincipalToken({
-      permissions: ["file-service.objects.write"],
+      permissions: ["tereo.files.objects.write"],
     });
     const headers = { Authorization: `Bearer ${outsider}` };
 

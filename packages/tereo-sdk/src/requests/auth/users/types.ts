@@ -86,7 +86,7 @@ export interface AuthServiceUserRolesResponse {
 /** Response shape of `GET /v1/admin/users/:id/permissions`. */
 export interface AuthServiceUserPermissionsResponse {
   userId: string;
-  /** Flat list of permission names, e.g. `"users.read"`. */
+  /** Flat list of permission names, e.g. `"tereo.users.read"`. */
   permissions: string[];
 }
 

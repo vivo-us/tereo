@@ -84,13 +84,13 @@ const endpointsOf = (deliveries: { webhookEndpointId: string }[]) =>
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "integrations.read",
-      "integrations.write",
-      "organizations.write",
+      "tereo.integrations.read",
+      "tereo.integrations.write",
+      "tereo.organizations.write",
     ],
   });
   emitterToken = await getTestPrincipalToken({
-    permissions: ["webhooks.admin"],
+    permissions: ["tereo.webhooks.admin"],
   });
   org = await ensureTestOrganization("addressed-events");
   readable = await readableEventType();
@@ -113,7 +113,7 @@ beforeAll(async () => {
   humanEndpoint = await createEndpoint(
     await getTestPrincipalToken({
       organizationId: org,
-      permissions: ["webhooks.write", readable.readPermission],
+      permissions: ["tereo.webhooks.write", readable.readPermission],
     }),
     [readable.eventType]
   );
@@ -210,7 +210,7 @@ describe("addressed events through the outbox", () => {
     const other = await createIntegration(adminToken);
     const endpoints: string[] = [];
     for (const integration of [reader, other]) {
-      await grant(integration, ["integrations.read"]);
+      await grant(integration, ["tereo.integrations.read"]);
       endpoints.push(
         await createEndpoint(await integrationToken(integration), [eventType])
       );

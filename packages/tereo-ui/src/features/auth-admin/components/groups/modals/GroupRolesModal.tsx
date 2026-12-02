@@ -38,7 +38,7 @@ const GroupRolesModal = ({
     currentRoles.map((r) => r.id)
   );
   const { hasPermission } = useAuth();
-  const mayListRoles = hasPermission("roles.read");
+  const mayListRoles = hasPermission("tereo.roles.read");
   const { data, isLoading, isError, error } = useAllRoles(mayListRoles);
   const mutation = useSetGroupRoles(groupId);
 

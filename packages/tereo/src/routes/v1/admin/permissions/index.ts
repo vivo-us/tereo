@@ -10,7 +10,7 @@ permissionsRouter.use("/:id", permissionRouter);
 
 permissionsRouter.get(
   "/",
-  requirePermission("permissions.read"),
+  requirePermission("tereo.permissions.read"),
   listPermissions
 );
 

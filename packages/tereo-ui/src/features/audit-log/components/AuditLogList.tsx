@@ -15,7 +15,7 @@ import {
 
 /**
  * `/audit-log/entries` — every entry in the caller's organization, newest
- * first; audit-logs.admin can switch to another organization or to
+ * first; tereo.audit.admin can switch to another organization or to
  * system-wide entries.
  *
  * Filters live in the URL (see `utils/urlFilters.ts`) so a view can be linked;
@@ -23,7 +23,7 @@ import {
  */
 export const AuditLogList = () => {
   const { hasPermission, organizations } = useAuth();
-  const isAdmin = hasPermission("audit-logs.admin");
+  const isAdmin = hasPermission("tereo.audit.admin");
   const [searchParams, setSearchParams] = useSearchParams();
   const entries = useInfiniteAuditLogEntries();
   const { data, hasMore, isLoading, onQueryChange, reload } = entries;
@@ -128,7 +128,7 @@ export const AuditLogList = () => {
     setSearchParams(next, { replace: true });
   };
 
-  if (!hasPermission("audit-logs.read")) return null;
+  if (!hasPermission("tereo.audit.read")) return null;
   return (
     <Page fillHeight maxWidth="none">
       <InfiniteScroll<AuditLogEntry>

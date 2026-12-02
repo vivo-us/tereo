@@ -36,7 +36,7 @@ const limitExceeded = (limits: ReportsLimits) =>
     `More than ${limits.maxUsers.toLocaleString("en-US")} users or ${limits.maxDepth} levels report to this user`
   );
 
-const MANAGES_ORGS = "organizations.write";
+const MANAGES_ORGS = "tereo.organizations.write";
 
 const notAllowed = (message: string) =>
   new BadRequestError("reports_to_not_allowed", message);
@@ -48,7 +48,7 @@ const notAllowed = (message: string) =>
  * someone hands that someone a view of their whole subtree. Counted as
  * `assertHoldsTargetPermissions` counts a target (guards.ts): every scope,
  * deactivated roles included, and an organization owner or admin membership
- * as `organizations.write`.
+ * as `tereo.organizations.write`.
  *
  * Takes no per-user authority locks, only the hierarchy's: the subtree may
  * hold up to 10,000 users, too many to lock one by one, so a grant to one of

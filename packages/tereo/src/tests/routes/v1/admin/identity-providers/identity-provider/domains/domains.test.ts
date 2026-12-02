@@ -35,10 +35,13 @@ let orgId: string;
 beforeAll(async () => {
   fake = await startFakeOidcProvider();
   writeToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.write", "organizations.write"],
+    permissions: [
+      "tereo.identity-providers.write",
+      "tereo.organizations.write",
+    ],
   });
   readToken = await getTestPrincipalToken({
-    permissions: ["identity-providers.read"],
+    permissions: ["tereo.identity-providers.read"],
   });
   orgId = await ensureTestOrganization(`idp-org-${generateUniqueId()}`);
 });
@@ -84,7 +87,7 @@ describe("GET and POST /v1/admin/identity-providers/:id/domains", () => {
     const permName = `idp.test.p${generateUniqueId().toLowerCase()}`;
     roleWithOrgPerm = await makeRole(permName, true);
     ownerToken = await getTestPrincipalToken({
-      permissions: ["identity-providers.write", permName],
+      permissions: ["tereo.identity-providers.write", permName],
     });
   });
 
@@ -110,12 +113,12 @@ describe("GET and POST /v1/admin/identity-providers/:id/domains", () => {
       ...body,
     });
 
-  it("binds an auto-accept domain only for organizations.write or an admin of the organization", async () => {
+  it("binds an auto-accept domain only for tereo.organizations.write or an admin of the organization", async () => {
     const provider = await newProvider();
     const userId = randomUUID();
     const token = await getTestPrincipalToken({
       userId,
-      permissions: ["identity-providers.write"],
+      permissions: ["tereo.identity-providers.write"],
     });
     const domain = () => `aa-${generateUniqueId().toLowerCase()}.com`;
 
@@ -250,7 +253,9 @@ describe("GET and POST /v1/admin/identity-providers/:id/domains", () => {
   });
 
   it("needs a global admin to add a domain to a provider with a SCIM connection", async () => {
-    const adminToken = await getTestPrincipalToken({ permissions: ["admin"] });
+    const adminToken = await getTestPrincipalToken({
+      permissions: ["tereo.admin"],
+    });
     const plain = await newProvider();
     const scim = await newProvider();
     await prisma.scimConnection.create({

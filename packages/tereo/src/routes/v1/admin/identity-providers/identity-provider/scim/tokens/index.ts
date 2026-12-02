@@ -9,7 +9,7 @@ router.use("/:tokenId", tokenRouter);
 
 router.post(
   "/",
-  requirePermission("identity-providers.write"),
+  requirePermission("tereo.identity-providers.write"),
   createScimToken
 );
 

@@ -42,7 +42,7 @@ const setOrgRoles = async (orgId: string, userId: string) => {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${await getTestPrincipalToken({
-          permissions: ["organizations.write"],
+          permissions: ["tereo.organizations.write"],
         })}`,
         "Content-Type": "application/json",
       },
@@ -57,7 +57,7 @@ const replaceRoles = async (userId: string) => {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${await getTestPrincipalToken({
-        permissions: ["users.write"],
+        permissions: ["tereo.users.write"],
       })}`,
       "Content-Type": "application/json",
     },
@@ -228,7 +228,7 @@ describe("a liveEvents client's token without core scopes", () => {
           method: "POST",
           headers: {
             Authorization: `Bearer ${await getTestPrincipalToken({
-              permissions: ["organizations.write"],
+              permissions: ["tereo.organizations.write"],
             })}`,
             "Content-Type": "application/json",
           },

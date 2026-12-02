@@ -23,7 +23,9 @@ describe("PATCH /v1/admin/users/:id", () => {
 
   beforeAll(async () => {
     await ensureDefaultOrganization();
-    writer = await getTestPrincipalToken({ permissions: ["users.write"] });
+    writer = await getTestPrincipalToken({
+      permissions: ["tereo.users.write"],
+    });
     endpointId = (
       await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),

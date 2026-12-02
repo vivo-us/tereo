@@ -166,7 +166,7 @@ webhook subscribes to.
       "displayName": "Support",
       "orgAssignable": false,
       "permissions": [
-        "users.read",
+        "tereo.users.read",
         "customer.customers.read",
         "product.items.read"
       ]
@@ -245,7 +245,7 @@ Login clients, as made in the admin UI.
 | `clientType`                             | `public` (default) has no secret (`secretFrom` is an error); `confidential` needs it                                                                                                                                                                         |
 | `redirectUris`, `postLogoutRedirectUris` | Safe URLs: `https`, or loopback `http`                                                                                                                                                                                                                       |
 | `scopes`, `grantTypes`                   | Default grant types `authorization_code` and `refresh_token`. Scopes and audience take effect as for clients made in the admin UI ([auth](auth.md))                                                                                                          |
-| `audience`                               | Services of the set its tokens may name. Unlike a hand-made client's audience, no `services.approve` is involved: the documents are the deploy's decision                                                                                                    |
+| `audience`                               | Services of the set its tokens may name. Unlike a hand-made client's audience, no `tereo.services.access.write` is involved: the documents are the deploy's decision                                                                                         |
 | `consentRequired`                        | Default `true`. `false` skips consent after a login (silent `prompt=none` included), unless the request asks for a `core:*` scope not in `trustedCoreScopes`. It grants no core API access beyond the scopes                                                 |
 | `trustedCoreScopes`                      | Default `[]`. Core scopes a first-party app gets without the consent screen when `consentRequired` is `false`. Each must be a core scope listed in `scopes`; `core:admin` and `core:admin.read` are refused. Settable only here: hand-made clients have none |
 | `liveEvents`                             | Default `false`. Users signed in through this client may open core's socket (`/ws`) and receive `auth:permissions:changed` and their own session's `auth:session:revoked`, without a core scope. Also settable in the admin UI and API for hand-made clients |
@@ -337,15 +337,15 @@ returns.
 Custom roles composed across services, for people (assigned to users and organization members by
 admins as usual):
 
-| Field                                       | Rule                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                                      | Lowercase letters, digits, `_` and `-`; unique across the set; may not equal a system role of core or of a service. Not namespaced                                                                                                                                                                                            |
-| `displayName`, `description`, `permissions` | A permission may be core's or any service's in the set                                                                                                                                                                                                                                                                        |
-| `orgAssignable`                             | Default `false`. `true` needs every permission to be org-assignable                                                                                                                                                                                                                                                           |
-| `requires2fa`                               | Default `false`. `true`: holders must sign in with 2FA, as for a hand-made role. A guest-assignable role that comes to require it revokes the password-only access tokens of the guests holding it                                                                                                                            |
-| `guestAssignable`                           | Default `false`. `true` lets [guest users](auth.md#guest-users) hold the role. Needs `orgAssignable: true` and no core permission besides `file-service.objects.read` and `file-service.objects.write`. Custom roles only: a service's `systemRoles` never are. Not editable in the admin API (`409 managed_by_provisioning`) |
+| Field                                       | Rule                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                                      | Lowercase letters, digits, `_` and `-`; unique across the set; may not equal a system role of core or of a service. Not namespaced                                                                                                                                                                                          |
+| `displayName`, `description`, `permissions` | A permission may be core's or any service's in the set                                                                                                                                                                                                                                                                      |
+| `orgAssignable`                             | Default `false`. `true` needs every permission to be org-assignable                                                                                                                                                                                                                                                         |
+| `requires2fa`                               | Default `false`. `true`: holders must sign in with 2FA, as for a hand-made role. A guest-assignable role that comes to require it revokes the password-only access tokens of the guests holding it                                                                                                                          |
+| `guestAssignable`                           | Default `false`. `true` lets [guest users](auth.md#guest-users) hold the role. Needs `orgAssignable: true` and no core permission besides `tereo.files.objects.read` and `tereo.files.objects.write`. Custom roles only: a service's `systemRoles` never are. Not editable in the admin API (`409 managed_by_provisioning`) |
 
-A role an integration holds, hand-made ones included, cannot gain `admin` or come back carrying it:
+A role an integration holds, hand-made ones included, cannot gain `tereo.admin` or come back carrying it:
 the apply is refused, naming the integrations, as the admin API refuses it
 ([integrations](integrations.md)). Take the role from them first.
 
@@ -361,10 +361,7 @@ refused, as the admin API refuses it ([auth](auth.md)). Grant `admin` to another
     {
       "name": "guest_files",
       "displayName": "Guest files",
-      "permissions": [
-        "file-service.objects.read",
-        "file-service.objects.write"
-      ],
+      "permissions": ["tereo.files.objects.read", "tereo.files.objects.write"],
       "orgAssignable": true,
       "guestAssignable": true
     }
@@ -523,7 +520,7 @@ created from its `key` (`<service slug>:<key>`, so reapplying is idempotent).
 | `organizations` | `"all"` (default): one endpoint receiving the events of every organization, present and future. Or a list of organization IDs: one endpoint per organization, same key |
 | `description`   | Optional                                                                                                                                                               |
 
-- The endpoint is created by the service's account. Delivery needs not `webhooks.read` but the
+- The endpoint is created by the service's account. Delivery needs not `tereo.webhooks.read` but the
   event's `readPermission` (and bucket access for `file-service.*` events) of that account, which
   `access` provides: see the rule under Validation.
 - Delivery history of an all-organization endpoint is shown per event's organization; payloads are

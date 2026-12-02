@@ -21,7 +21,7 @@ const useInfinitePermissions = (
   const [queryString, setQueryString] = useState("limit=10");
   const lastQueryRef = useRef(queryString);
 
-  const enabled = hasPermission("file-service.permissions.read");
+  const enabled = hasPermission("tereo.files.permissions.read");
 
   const query = useInfiniteQuery<PermissionListResponse, Error>({
     queryKey: [

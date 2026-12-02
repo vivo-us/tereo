@@ -31,21 +31,21 @@ describe("registerCore", () => {
           select: { name: true },
         })
       ).map((p) => p.name);
-      expect(assignable).toContain("file-service.objects.write");
-      expect(assignable).toContain("webhooks.write");
-      expect(assignable).toContain("audit-logs.read");
+      expect(assignable).toContain("tereo.files.objects.write");
+      expect(assignable).toContain("tereo.webhooks.write");
+      expect(assignable).toContain("tereo.audit.read");
       for (const global of [
-        "admin",
-        "users.read",
-        "roles.write",
-        "organizations.read",
-        "organizations.write",
-        "services.approve",
-        "settings.write",
-        "clients.write",
-        "file-service.admin",
-        "webhooks.admin",
-        "audit-logs.admin",
+        "tereo.admin",
+        "tereo.users.read",
+        "tereo.roles.write",
+        "tereo.organizations.read",
+        "tereo.organizations.write",
+        "tereo.services.access.write",
+        "tereo.settings.write",
+        "tereo.clients.write",
+        "tereo.files.admin",
+        "tereo.webhooks.admin",
+        "tereo.audit.admin",
       ]) {
         expect(assignable).not.toContain(global);
       }

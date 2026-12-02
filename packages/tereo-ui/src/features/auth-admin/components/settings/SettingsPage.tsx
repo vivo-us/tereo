@@ -35,7 +35,7 @@ export const SettingsPage = () => {
   const { data: settings, isLoading, error } = useSettings();
   const updateMutation = useUpdateSettings();
   const { hasPermission } = useAuth();
-  const canWrite = hasPermission("settings.write");
+  const canWrite = hasPermission("tereo.settings.write");
 
   const [totpPolicy, setTotpPolicy] = useState<TotpPolicy>("optional");
   const [recoveryCodeCount, setRecoveryCodeCount] = useState("10");

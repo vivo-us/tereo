@@ -18,7 +18,7 @@ let inviterToken: string;
 
 beforeAll(async () => {
   inviterToken = await getTestPrincipalToken({
-    permissions: ["users.guests.write"],
+    permissions: ["tereo.users.guests.write"],
   });
 });
 
@@ -60,7 +60,7 @@ const setDefaultRoles = (roleIds: string[]) =>
   });
 
 describe("GET /v1/admin/guests/options", () => {
-  it("lists only the roles a guest may be given now, for a caller without roles.read", async () => {
+  it("lists only the roles a guest may be given now, for a caller without tereo.roles.read", async () => {
     const assignable = await createRole();
     const unflagged = await createRole({ guestAssignable: false });
     const inactive = await createRole({ isActive: false });
@@ -97,9 +97,9 @@ describe("GET /v1/admin/guests/options", () => {
     expect(res.body.defaultRoleIds).toEqual([kept.id]);
   });
 
-  it("refuses a caller with only users.guests.read", async () => {
+  it("refuses a caller with only tereo.users.guests.read", async () => {
     const token = await getTestPrincipalToken({
-      permissions: ["users.guests.read"],
+      permissions: ["tereo.users.guests.read"],
     });
     const res = await fetchJson("GET", URL, token);
     expect(res.status).toBe(403);

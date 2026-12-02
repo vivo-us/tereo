@@ -77,9 +77,9 @@ const renderDetail = () =>
 
 beforeEach(() => {
   authMock.permissions = [
-    "file-service.admin",
-    "file-service.buckets.read",
-    "file-service.permissions.read",
+    "tereo.files.admin",
+    "tereo.files.buckets.read",
+    "tereo.files.permissions.read",
   ];
   authMock.axios.get.mockReset();
 });
@@ -95,8 +95,8 @@ describe("BucketDetail", () => {
 
   it("hides it on a core bucket from someone who doesn't manage it", async () => {
     authMock.permissions = [
-      "file-service.buckets.read",
-      "file-service.permissions.read",
+      "tereo.files.buckets.read",
+      "tereo.files.permissions.read",
     ];
     serve(true);
     renderDetail();

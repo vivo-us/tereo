@@ -51,7 +51,7 @@ export const BrandingList = () => {
   const [picking, setPicking] = useState(false);
   const [chosen, setChosen] = useState<string | undefined>();
 
-  if (!hasPermission("branding.read")) return null;
+  if (!hasPermission("tereo.branding.read")) return null;
 
   if (isLoading) {
     return (
@@ -89,14 +89,14 @@ export const BrandingList = () => {
         title="Branding"
         subtitle="Sign-in page branding for the default and for individual clients"
         actions={[
-          ...(hasPermission("branding.admin") && !data?.default
+          ...(hasPermission("tereo.branding.admin") && !data?.default
             ? [
                 <Link key="default" to="/auth-admin/branding/default">
                   Set default branding
                 </Link>,
               ]
             : []),
-          ...(hasPermission("branding.write")
+          ...(hasPermission("tereo.branding.write")
             ? [
                 <Button
                   key="brand"

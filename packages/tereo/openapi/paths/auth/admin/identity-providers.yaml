@@ -8,7 +8,7 @@
       client secret is never returned.
     operationId: listAdminIdentityProviders
     security:
-      - BearerAuth: [identity-providers.read]
+      - BearerAuth: [tereo.identity-providers.read]
     responses:
       "200":
         description: The identity providers
@@ -54,7 +54,7 @@
       An `auth.identity-provider.created` webhook event is emitted.
     operationId: createAdminIdentityProvider
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     requestBody:
       required: true
       content:
@@ -90,7 +90,7 @@
       Returns one identity provider. The client secret is never returned.
     operationId: getAdminIdentityProvider
     security:
-      - BearerAuth: [identity-providers.read]
+      - BearerAuth: [tereo.identity-providers.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -154,7 +154,7 @@
       An `auth.identity-provider.updated` webhook event is emitted.
     operationId: updateAdminIdentityProvider
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     requestBody:
@@ -209,7 +209,7 @@
       An `auth.identity-provider.deactivated` webhook event is emitted.
     operationId: deactivateAdminIdentityProvider
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -251,7 +251,7 @@
       An `auth.identity-provider.activated` webhook event is emitted.
     operationId: activateAdminIdentityProvider
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -283,7 +283,7 @@
       Returns the email domains claimed by the provider, ordered by domain, with their organization and default roles.
     operationId: listAdminIdentityProviderDomains
     security:
-      - BearerAuth: [identity-providers.read]
+      - BearerAuth: [tereo.identity-providers.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -320,7 +320,7 @@
       `roleIds`; `ssoOnly` refuses password sign-in for the domain's users. The two
       are independent. `domain` is lowercased and a leading `@` dropped.
       `autoAccept: true` puts users in the organization, so it needs
-      `organizations.write` or a caller who is an admin or owner of the
+      `tereo.organizations.write` or a caller who is an admin or owner of the
       organization, while it is active: otherwise 403
       `organization_not_permitted`, whether or not the organization exists.
       `ssoOnly: true` is refused with 409 `provider_inactive` while the provider
@@ -345,7 +345,7 @@
       `auth.identity-provider.domain-created` webhook event is emitted.
     operationId: createAdminIdentityProviderDomain
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     requestBody:
@@ -385,7 +385,7 @@
       Returns one domain of the provider.
     operationId: getAdminIdentityProviderDomain
     security:
-      - BearerAuth: [identity-providers.read]
+      - BearerAuth: [tereo.identity-providers.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
@@ -421,7 +421,7 @@
       to another `organizationId` grants its roles (those sent, or else its current
       ones) in that organization, so all of them are checked there. Turning
       `autoAccept` on, or moving a domain that auto-accepts, needs
-      `organizations.write` or an admin or owner of the organization it will add
+      `tereo.organizations.write` or an admin or owner of the organization it will add
       users to (403 `organization_not_permitted`), as on create. Errors are those
       of adding a domain, including 409 `provider_inactive` for `ssoOnly: true` on a
       deactivated provider. Turning `ssoOnly` on or off, or changing the `domain` of
@@ -436,7 +436,7 @@
       `auth.identity-provider.domain-updated` webhook event is emitted.
     operationId: updateAdminIdentityProviderDomain
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
@@ -481,7 +481,7 @@
     operationId: deleteAdminIdentityProviderDomain
 
     security:
-      - BearerAuth: [identity-providers.write]
+      - BearerAuth: [tereo.identity-providers.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"

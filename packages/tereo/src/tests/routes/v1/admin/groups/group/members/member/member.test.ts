@@ -36,7 +36,7 @@ beforeAll(async () => {
   await ensureDefaultOrganization();
   await ensureGroupPermission();
   admin = await getTestPrincipalToken({
-    permissions: ["groups.admin", GROUP_PERMISSION],
+    permissions: ["tereo.groups.admin", GROUP_PERMISSION],
   });
 });
 
@@ -80,7 +80,7 @@ describe("DELETE /v1/admin/groups/:id/members/:userId", () => {
   it("returns 404 for a non-member who holds more than the caller, and 403 once they are a member", async () => {
     const group = track(await postGroup(admin));
     const userId = randomUUID();
-    await getTestPrincipalToken({ userId, permissions: ["admin"] });
+    await getTestPrincipalToken({ userId, permissions: ["tereo.admin"] });
     const remove = () =>
       adminApi("DELETE", `/groups/${group.id}/members/${userId}`, admin);
 
@@ -144,7 +144,9 @@ describe("DELETE /v1/admin/groups/:id/members/:userId on a SCIM-pushed group", (
     await prisma.groupMember.create({
       data: { groupId: id, userId: user.id, addedBy: user.id },
     });
-    const weak = await getTestPrincipalToken({ permissions: ["groups.admin"] });
+    const weak = await getTestPrincipalToken({
+      permissions: ["tereo.groups.admin"],
+    });
 
     const res = await adminApi(
       "DELETE",

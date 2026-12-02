@@ -53,7 +53,7 @@ beforeAll(async () => {
   senderId = randomUUID();
   senderToken = await getTestPrincipalToken({
     userId: senderId,
-    permissions: ["notifications.send", "file-service.objects.read"],
+    permissions: ["tereo.notifications.write", "tereo.files.objects.read"],
   });
 
   const connection = await createNotificationConnection({ isDefault: true });

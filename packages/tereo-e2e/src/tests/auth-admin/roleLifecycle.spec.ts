@@ -36,7 +36,7 @@ test("an admin edits a role, then duplicates it with its permissions", async ({
   api,
   uid,
 }) => {
-  const role = await customRole(api, uid, ["webhooks.read"]);
+  const role = await customRole(api, uid, ["tereo.webhooks.read"]);
   const renamed = `Renamed ${uid("r")}`;
 
   await page.goto(`/auth-admin/roles/${role.id}`);

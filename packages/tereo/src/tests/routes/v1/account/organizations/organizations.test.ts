@@ -135,7 +135,7 @@ beforeAll(async () => {
 
 /**
  * GET /v1/account/organizations: the caller's active memberships, or, for a
- * holder of `organizations.support-access` searching, every active
+ * holder of `tereo.organizations.support.write` searching, every active
  * organization that matches. `core:organizations` opens it and nothing else.
  */
 
@@ -215,7 +215,7 @@ describe("GET /v1/account/organizations", () => {
     const f = await fixture();
     await getTestPrincipalToken({
       userId: f.user.id,
-      permissions: ["organizations.support-access"],
+      permissions: ["tereo.organizations.support.write"],
     });
     const token = await loginToken(f.user, "openid core:organizations");
     await f.joinAll();
@@ -263,7 +263,7 @@ describe("GET /v1/account/organizations", () => {
     const f = await fixture();
     await getTestPrincipalToken({
       userId: f.user.id,
-      permissions: ["organizations.support-access"],
+      permissions: ["tereo.organizations.support.write"],
     });
     const token = await loginToken(f.user, "openid core:account");
     await f.joinAll();

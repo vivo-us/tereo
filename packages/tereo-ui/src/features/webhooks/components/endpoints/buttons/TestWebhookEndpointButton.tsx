@@ -17,7 +17,8 @@ const TestWebhookEndpointButton = ({
   const { hasPermission } = useAuth();
   const testMutation = useTestWebhookEndpoint();
 
-  if (!hasPermission("webhooks.write") || endpoint.archivedAt) return null;
+  if (!hasPermission("tereo.webhooks.write") || endpoint.archivedAt)
+    return null;
 
   const isActive = endpoint.status === "ACTIVE";
 

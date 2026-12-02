@@ -39,7 +39,7 @@ export const NotificationDetailModal = ({
   const retry = useRetryNotification();
 
   const canRetry =
-    hasPermission("notifications.admin") &&
+    hasPermission("tereo.notifications.admin") &&
     !!data?.deliveries.some((d) => d.status === "failed");
 
   return (

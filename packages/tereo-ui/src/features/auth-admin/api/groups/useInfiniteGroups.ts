@@ -31,7 +31,7 @@ export const rewrite = (
 
 /**
  * Pass `organizationId` for one organization's groups (an organization
- * admin may read these without `groups.read`).
+ * admin may read these without `tereo.groups.read`).
  */
 const useInfiniteGroups = ({
   organizationId,
@@ -64,7 +64,8 @@ const useInfiniteGroups = ({
     endpoint: "/v1/admin/groups",
     queryKey: "groups",
     orgId: organizationId ?? null,
-    enabled: enabled ?? (!!organizationId || hasPermission("groups.read")),
+    enabled:
+      enabled ?? (!!organizationId || hasPermission("tereo.groups.read")),
   });
 };
 

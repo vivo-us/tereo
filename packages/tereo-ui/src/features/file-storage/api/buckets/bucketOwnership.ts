@@ -2,7 +2,7 @@ import type { Bucket } from "./types";
 
 /**
  * Whether core accepts bucket-management calls (PUT `/buckets/:name`, CORS,
- * rate limit, grant/revoke) from this user: a `file-service.admin` holder on
+ * rate limit, grant/revoke) from this user: a `tereo.files.admin` holder on
  * any bucket, otherwise only its owner, and only while they hold an active
  * grant on it (which this can't see: core answers 403 without one). On a
  * declared bucket core still refuses a changed description and revoking the

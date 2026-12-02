@@ -342,7 +342,7 @@ describe("guest actions outside the caller's organizations", () => {
     ["an unknown id", async () => randomUUID()],
   ])("GET and PATCH answer 404 not_a_guest for %s", async (_label, make) => {
     const id = await make();
-    const token = await scopedCaller(["users.guests.write"]);
+    const token = await scopedCaller(["tereo.users.guests.write"]);
 
     const got = await fetchJson(
       "GET",
@@ -364,7 +364,7 @@ describe("guest actions outside the caller's organizations", () => {
 
   it("PATCH leaves a guest outside the caller's organizations unchanged", async () => {
     const { user } = await createTestGuest({ organizationId: otherOrgId });
-    const token = await scopedCaller(["users.guests.write"]);
+    const token = await scopedCaller(["tereo.users.guests.write"]);
     await fetchJson("PATCH", `${BASE_URL}/v1/admin/guests/${user.id}`, token, {
       expiresAt: new Date(Date.now() + 30 * DAY_MS).toISOString(),
     });
@@ -376,7 +376,7 @@ describe("guest actions outside the caller's organizations", () => {
 
   it("GET returns a guest in the caller's organization", async () => {
     const { user } = await createTestGuest({ organizationId: orgId });
-    const token = await scopedCaller(["users.guests.read"]);
+    const token = await scopedCaller(["tereo.users.guests.read"]);
     const res = await fetchJson(
       "GET",
       `${BASE_URL}/v1/admin/guests/${user.id}`,
@@ -394,7 +394,7 @@ describe("guest actions outside the caller's organizations", () => {
     const userId = randomUUID();
     const token = await getTestPrincipalToken({
       userId,
-      permissions: ["users.guests.read"],
+      permissions: ["tereo.users.guests.read"],
     });
     await prisma.organizationMember.create({
       data: { organizationId: archived, userId, memberRole: "member" },

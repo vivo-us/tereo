@@ -52,7 +52,7 @@ const renderForm = (client?: OAuthClient) => {
 };
 
 beforeEach(() => {
-  authMock.permissions = ["services.read", "services.approve"];
+  authMock.permissions = ["tereo.services.read", "tereo.services.access.write"];
   authMock.axios.get.mockReset();
   authMock.axios.get.mockResolvedValue({
     data: { data: services, hasMore: false, nextCursor: null },
@@ -94,8 +94,8 @@ describe("ClientForm audience and consent", () => {
     });
   });
 
-  it("hides the audience control without services.approve", () => {
-    authMock.permissions = ["services.read"];
+  it("hides the audience control without tereo.services.access.write", () => {
+    authMock.permissions = ["tereo.services.read"];
     renderForm();
 
     expect(screen.queryByText("Audience")).not.toBeInTheDocument();
@@ -105,7 +105,7 @@ describe("ClientForm audience and consent", () => {
   });
 
   it("hides the audience control and sends none with approve but not read", async () => {
-    authMock.permissions = ["services.approve"];
+    authMock.permissions = ["tereo.services.access.write"];
     const user = userEvent.setup();
     const onSubmit = renderForm();
 
@@ -116,7 +116,7 @@ describe("ClientForm audience and consent", () => {
   });
 
   it("sends no audience on edit with approve but not read", async () => {
-    authMock.permissions = ["services.approve"];
+    authMock.permissions = ["tereo.services.access.write"];
     const user = userEvent.setup();
     const onSubmit = renderForm({ ...stored, audience: ["billing"] });
 

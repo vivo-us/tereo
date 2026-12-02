@@ -110,7 +110,7 @@ describe("requireAuth", () => {
 
     beforeAll(async () => {
       token = await getTestPrincipalToken({
-        permissions: ["webhooks.event-types.read"],
+        permissions: ["tereo.webhooks.event-types.read"],
       });
     });
 

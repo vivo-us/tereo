@@ -8,7 +8,7 @@ export const AuditLogSidebar = () => {
 
   return (
     <Sidebar>
-      {hasPermission("audit-logs.read") && (
+      {hasPermission("tereo.audit.read") && (
         <SidebarNavLink
           as={NavLink}
           to="/audit-log/entries"

@@ -58,7 +58,7 @@ export const IdentityProviderList = () => {
   const { data: providers, isLoading } = useIdentityProviders();
   const [showCreateModal, setShowCreateModal] = useState(false);
 
-  if (!hasPermission("identity-providers.read")) return null;
+  if (!hasPermission("tereo.identity-providers.read")) return null;
 
   return (
     <Page padded fillHeight>
@@ -67,7 +67,7 @@ export const IdentityProviderList = () => {
         title="Identity Providers"
         subtitle="Let people sign in with an account from another provider, such as Google."
         actions={
-          hasPermission("identity-providers.write") ? (
+          hasPermission("tereo.identity-providers.write") ? (
             <Button size="sm" onClick={() => setShowCreateModal(true)}>
               Add provider
             </Button>

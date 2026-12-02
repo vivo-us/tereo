@@ -314,38 +314,38 @@ info:
     Operations require permissions declared by core (`src/definitions/permissions.ts`), granted
     through roles. Permissions are **hierarchical and domain-specific**: `write` includes `read`,
     `delete` includes `write`, `admin` includes all levels, and a domain's admin permission
-    (`file-service.admin`, `webhooks.admin`, `audit-logs.admin`) covers every permission in that
+    (`tereo.files.admin`, `tereo.webhooks.admin`, `tereo.audit.admin`) covers every permission in that
     domain. Auth operations state their permission as the scope on `BearerAuth`; files, webhooks
     and audit operations list it in their description.
 
     ### Branding
 
-    - `branding.read` / `branding.write` / `branding.admin` - Sign-in page branding. Global only
+    - `tereo.branding.read` / `tereo.branding.write` / `tereo.branding.admin` - Sign-in page branding. Global only
       (no organization holds them). `read` and `write` also need standing on the client: its owner,
-      a user granted branding rights on it, or a `branding.admin` holder. The default profile,
-      `tereo-ui`'s profile and uploads that reference them are `branding.admin`'s alone, and only the
-      owner or `branding.admin` manages a client's grants (`tereo-ui` takes none). A provisioned
+      a user granted branding rights on it, or a `tereo.branding.admin` holder. The default profile,
+      `tereo-ui`'s profile and uploads that reference them are `tereo.branding.admin`'s alone, and only the
+      owner or `tereo.branding.admin` manages a client's grants (`tereo-ui` takes none). A provisioned
       profile is read-only for everyone (`409 managed_by_provisioning`)
 
     ### Files
 
-    - `file-service.buckets.read` / `.write` / `.delete` / `.admin` - Buckets
-    - `file-service.objects.read` / `.write` / `.delete` / `.admin` - Objects, versions, multipart, archives
-    - `file-service.permissions.read` / `.write` / `.delete` / `.admin` - Bucket-level grants
-    - `file-service.shares.read` / `.write` / `.delete` / `.admin` - Share links
-    - `file-service.admin` - Everything in the files area
+    - `tereo.files.buckets.read` / `.write` / `.delete` / `.admin` - Buckets
+    - `tereo.files.objects.read` / `.write` / `.delete` / `.admin` - Objects, versions, multipart, archives
+    - `tereo.files.permissions.read` / `.write` / `.delete` / `.admin` - Bucket-level grants
+    - `tereo.files.shares.read` / `.write` / `.delete` / `.admin` - Share links
+    - `tereo.files.admin` - Everything in the files area
 
     ### Webhooks
 
     | Domain | Permissions | Description |
     |---|---|---|
-    | Webhook Admin | `webhooks.admin` | All webhook operations; rotating a secret, ending its overlap, and naming another organization in `X-Organization-ID` need it |
-    | Webhook Endpoints | `webhooks.read` | List and view webhook endpoints, their stats and deliveries |
-    | Webhook Endpoints | `webhooks.write` | Create and update webhook endpoints, send test deliveries, retry deliveries |
-    | Webhook Endpoints | `webhooks.archive` | Archive and restore webhook endpoints |
-    | Webhook Endpoints | `webhooks.delete` | Permanently delete webhook endpoints |
-    | Event Types | `webhooks.event-types.read` | List and view event types |
-    | Event Emission | `webhooks.emit` | Emit events to webhook endpoints. Outside the read/write ladder: no other `webhooks.*` permission but `webhooks.admin` includes it |
+    | Webhook Admin | `tereo.webhooks.admin` | All webhook operations; rotating a secret, ending its overlap, and naming another organization in `X-Organization-ID` need it |
+    | Webhook Endpoints | `tereo.webhooks.read` | List and view webhook endpoints, their stats and deliveries |
+    | Webhook Endpoints | `tereo.webhooks.write` | Create and update webhook endpoints, send test deliveries, retry deliveries |
+    | Webhook Endpoints | `tereo.webhooks.archive` | Archive and restore webhook endpoints |
+    | Webhook Endpoints | `tereo.webhooks.delete` | Permanently delete webhook endpoints |
+    | Event Types | `tereo.webhooks.event-types.read` | List and view event types |
+    | Event Emission | `tereo.webhooks.events.write` | Emit events to webhook endpoints. Its own sub-area: no other `tereo.webhooks.*` permission but `tereo.webhooks.admin` includes it |
 
     There is no API for writing event types: core declares its own in code, and each app service
     its own in its provisioning document; one dropped from a declaration is retired a day later.
@@ -354,10 +354,10 @@ info:
 
     | Domain | Permissions | Description |
     |---|---|---|
-    | Audit Log Admin | `audit-logs.admin` | All audit log operations |
-    | Audit Log Read | `audit-logs.read` | Query and view audit log entries; an app service's client, its own (core role `audit_reader`) |
-    | Audit Log Write | `audit-logs.write` | Create audit log entries (service-to-service); includes `audit-logs.read` |
-    | Audit Log Delete | `audit-logs.delete` | Defined, but no endpoint uses it — entries cannot be deleted |
+    | Audit Log Admin | `tereo.audit.admin` | All audit log operations |
+    | Audit Log Read | `tereo.audit.read` | Query and view audit log entries; an app service's client, its own (core role `audit_reader`) |
+    | Audit Log Write | `tereo.audit.write` | Create audit log entries (service-to-service); includes `tereo.audit.read` |
+    | Audit Log Delete | `tereo.audit.delete` | Defined, but no endpoint uses it — entries cannot be deleted |
 
     ## Rate Limiting
 
@@ -687,49 +687,49 @@ info:
 
     Object operations (list, download, metadata, versions, upload, delete,
     multipart, archives, shares, lifecycle) check two things:
-    - the system permission in the token (`file-service.objects.*`), and
+    - the system permission in the token (`tereo.files.objects.*`), and
     - an active bucket-level grant (`canRead` / `canWrite` / `canDelete`) for
-      the caller, unless the caller holds `file-service.admin`.
+      the caller, unless the caller holds `tereo.files.admin`.
 
     - **Public buckets**: reads need no token and no grant
-    - **Private buckets**: reads need a token with `file-service.objects.read`
+    - **Private buckets**: reads need a token with `tereo.files.objects.read`
       AND a `canRead` grant. On the read routes admitted without a token, an
       anonymous read of a private (or missing) bucket is refused with
       `401 invalid_token`
     - Buckets of another organization are refused (`403`) unless the caller
-      holds `file-service.admin`. So a grant on an organization's bucket
+      holds `tereo.files.admin`. So a grant on an organization's bucket
       only goes to a user who can act in that organization (a member, or the
       service-account user of a client bound to it); anyone else is refused
       with `400 user_not_in_organization`
     - **Access is checked before anything about the bucket is revealed**: a
       caller without access gets the same `403` for a bucket that doesn't
       exist as for one they can't access; only callers who could see it
-      (`file-service.admin`) get `404`. Versioning and retired state
+      (`tereo.files.admin`) get `404`. Versioning and retired state
       (`versioning_disabled`, `409 bucket_retired`) are reported only after
       the permission check
     - Creating a bucket also grants its creator full object access
       (`canRead`, `canWrite`, `canDelete`) — an ordinary grant, listed under
       `/permissions`, audited, emitted as `file-service.permission.granted`
       and revocable
-    - Managing a bucket (settings, grants, deletion) takes `file-service.admin`
+    - Managing a bucket (settings, grants, deletion) takes `tereo.files.admin`
       or being its owner (`ownerId`, at first the creator) with an active
       grant on it; reading its settings takes any active grant. Once an admin
-      revokes the owner's grant, only `file-service.admin` can grant it back.
-      `PUT /v1/files/buckets/{name}/owner` (`file-service.admin`) transfers
+      revokes the owner's grant, only `tereo.files.admin` can grant it back.
+      `PUT /v1/files/buckets/{name}/owner` (`tereo.files.admin`) transfers
       ownership
-    - Managing shares takes an active `canRead` grant (or `file-service.admin`),
+    - Managing shares takes an active `canRead` grant (or `tereo.files.admin`),
       on a public bucket too
     - The lifecycle policy is a bucket setting: it takes the bucket-management
-      check (owner with an active grant, or `file-service.admin`), not the
+      check (owner with an active grant, or `tereo.files.admin`), not the
       object routes' role permissions
-    - `file-service.admin` may manage any bucket; a bucket a service declared cannot be deleted
+    - `tereo.files.admin` may manage any bucket; a bucket a service declared cannot be deleted
     - A retired bucket (its service no longer declares it) is read-only: writes
       return `409 bucket_retired`
     - A bucket core declares for itself (`auth-service-user-photos`,
       `auth-service-branding`) is written only by core: through this API every
       write, delete, share creation or edit, grant, owner transfer, lifecycle
       change and bucket update or delete returns `409 bucket_managed_by_core`,
-      `file-service.admin` included. Reads, and revoking grants and shares,
+      `tereo.files.admin` included. Reads, and revoking grants and shares,
       work as on any bucket
 
     ### Storage and Limits
@@ -799,19 +799,19 @@ info:
     ### Organization Scoping
 
     Reads are scoped to the organization in the token (`org_id`). A token holding
-    `audit-logs.admin` (or anything that covers it, such as `admin`) may instead name an
+    `tereo.audit.admin` (or anything that covers it, such as `tereo.admin`) may instead name an
     organization with `filter[organizationId]=<id>`, or read system-wide entries — those with
     no organization — with `filter[organizationId]=none`. Without the filter, an admin token
     that has no `org_id` reads across all organizations.
 
-    An app service's client has no `org_id`. Without `audit-logs.admin` it reads the entries
+    An app service's client has no `org_id`. Without `tereo.audit.admin` it reads the entries
     it wrote — `source` its slug, `writerUserId` its service account — across all
     organizations and system-wide, and may narrow them with `filter[organizationId]=<id>|none`;
-    an entry outside them is not found. `audit-logs.read` (core role `audit_reader`) or
-    `audit-logs.write` (`audit_writer`) is enough. Any other token naming a different
+    an entry outside them is not found. `tereo.audit.read` (core role `audit_reader`) or
+    `tereo.audit.write` (`audit_writer`) is enough. Any other token naming a different
     organization, or having no `org_id` — a person's, an integration's — is refused (`403`).
 
-    Writes follow the same rule. Without `audit-logs.admin`, a token with an `org_id` writes
+    Writes follow the same rule. Without `tereo.audit.admin`, a token with an `org_id` writes
     only entries for that organization: another organization, or a system-wide entry, is
     `403`, and one such entry refuses a whole batch. An app service's token without an
     `org_id` — its client writes for every tenant of its app — may write for any

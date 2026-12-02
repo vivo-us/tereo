@@ -6,6 +6,6 @@ import { Router } from "express";
 const scimRouter = Router({ mergeParams: true });
 
 scimRouter.use("/release", releaseRouter);
-scimRouter.delete("/", requirePermission("users.write"), unlinkUser);
+scimRouter.delete("/", requirePermission("tereo.users.write"), unlinkUser);
 
 export default scimRouter;

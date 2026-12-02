@@ -113,7 +113,7 @@ export const ServiceList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("services.write")
+          hasPermission("tereo.services.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

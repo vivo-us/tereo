@@ -121,7 +121,7 @@ export const PermissionList = () => {
     [services]
   );
 
-  if (!hasPermission("permissions.read")) return null;
+  if (!hasPermission("tereo.permissions.read")) return null;
 
   return (
     <Page fillHeight maxWidth="none">

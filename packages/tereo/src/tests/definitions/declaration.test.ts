@@ -5,9 +5,9 @@ import { prisma } from "../../utils/db/prisma.js";
 import { describe, expect, it } from "vitest";
 
 const NOTIFICATION_PERMISSIONS = [
-  "notifications.send",
-  "notifications.read",
-  "notifications.admin",
+  "tereo.notifications.write",
+  "tereo.notifications.deliveries.read",
+  "tereo.notifications.admin",
 ];
 
 describe("CORE_DECLARATION", () => {
@@ -22,13 +22,13 @@ describe("CORE_DECLARATION", () => {
       expect(rows.every((r) => !r.orgAssignable)).toBe(true);
     });
 
-    it("registers notification_sender holding exactly notifications.send", async () => {
+    it("registers notification_sender holding exactly tereo.notifications.write", async () => {
       const role = await prisma.role.findFirstOrThrow({
         where: { name: "notification_sender", retiredAt: null },
         include: { rolePermissions: { include: { permission: true } } },
       });
       expect(role.rolePermissions.map((rp) => rp.permission.name)).toEqual([
-        "notifications.send",
+        "tereo.notifications.write",
       ]);
     });
 

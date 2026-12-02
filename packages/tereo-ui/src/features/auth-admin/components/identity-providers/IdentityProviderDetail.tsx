@@ -53,7 +53,7 @@ export const IdentityProviderDetail = () => {
         title={provider.displayName}
         subtitle={`${provider.kind.toUpperCase()} provider`}
         actions={
-          hasPermission("identity-providers.write")
+          hasPermission("tereo.identity-providers.write")
             ? [
                 <EditIdentityProviderButton key="edit" provider={provider} />,
                 <ToggleProviderActiveButton key="toggle" provider={provider} />,

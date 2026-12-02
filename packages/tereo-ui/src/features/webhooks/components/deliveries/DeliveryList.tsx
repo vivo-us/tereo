@@ -34,7 +34,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
   const [showBulkRetry, setShowBulkRetry] = useState(false);
 
   const canRetry =
-    hasPermission("webhooks.write") &&
+    hasPermission("tereo.webhooks.write") &&
     !endpoint.archivedAt &&
     endpoint.status === "ACTIVE";
 

@@ -16,14 +16,14 @@
       system user) in the transaction that deletes it.
 
       The policy is a bucket setting, read like the bucket itself (no
-      `file-service.objects.*` permission or object grant, and a public
+      `tereo.files.objects.*` permission or object grant, and a public
       bucket's policy is not public).
 
       **Required permissions:**
-      - System: `file-service.buckets.read` AND (`file-service.admin`, or an active bucket grant, from the bucket's organization)
+      - System: `tereo.files.buckets.read` AND (`tereo.files.admin`, or an active bucket grant, from the bucket's organization)
     operationId: getLifecyclePolicy
     security:
-      - BearerAuth: [file-service.buckets.read]
+      - BearerAuth: [tereo.files.buckets.read]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -50,7 +50,7 @@
         description: Forbidden - missing the file-service.buckets permission, not allowed to manage the bucket (including with a token for another organization), or no such bucket
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: No lifecycle policy is configured for this bucket, or (for a `file-service.admin` holder only) no such bucket; anyone else gets `403` for a missing bucket.
+        description: No lifecycle policy is configured for this bucket, or (for a `tereo.files.admin` holder only) no such bucket; anyone else gets `403` for a missing bucket.
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -67,13 +67,13 @@
       The policy is a bucket setting, managed like the bucket itself.
 
       **Required permissions:**
-      - System: `file-service.buckets.write` AND (`file-service.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
+      - System: `tereo.files.buckets.write` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
       An audit log entry is written, and a `file-service.lifecycle.policy.updated`
       webhook event is emitted for a bucket that belongs to an organization.
     operationId: upsertLifecyclePolicy
     security:
-      - BearerAuth: [file-service.buckets.write]
+      - BearerAuth: [tereo.files.buckets.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     requestBody:
@@ -105,7 +105,7 @@
         description: Forbidden - missing the file-service.buckets permission, not allowed to manage the bucket (including with a token for another organization), or no such bucket
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket.
+        description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket.
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -124,7 +124,7 @@
       The policy is a bucket setting, managed like the bucket itself.
 
       **Required permissions:**
-      - System: `file-service.buckets.delete` AND (`file-service.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
+      - System: `tereo.files.buckets.delete` AND (`tereo.files.admin`, or the bucket's owner holding an active bucket grant, from the bucket's organization)
 
       When a policy was removed, an audit log entry is written and a
       `file-service.lifecycle.policy.deleted` webhook event is emitted for a
@@ -132,7 +132,7 @@
       records neither.
     operationId: deleteLifecyclePolicy
     security:
-      - BearerAuth: [file-service.buckets.delete]
+      - BearerAuth: [tereo.files.buckets.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -148,7 +148,7 @@
         description: Forbidden - missing the file-service.buckets permission, not allowed to manage the bucket (including with a token for another organization), or no such bucket
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Bucket not found — only for a `file-service.admin` holder; anyone else gets `403` for a missing bucket.
+        description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket.
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"

@@ -245,7 +245,7 @@ describe("POST, GET and DELETE /v1/files/buckets/:name/multipart/:uploadId", () 
       await grantTestPermission(token, bucketName, otherId, { canRead: true });
       const other = await getTestPrincipalToken({
         userId: otherId,
-        permissions: ["file-service.objects.read"],
+        permissions: ["tereo.files.objects.read"],
       });
 
       const url = `${BASE_URL}/buckets/${bucketName}/multipart/${uploadId}`;
@@ -459,13 +459,13 @@ describe("POST, GET and DELETE /v1/files/buckets/:name/multipart/:uploadId", () 
   });
 
   describe("Bucket access", () => {
-    // Everything a bucket creator does here, but no `file-service.admin`: object
+    // Everything a bucket creator does here, but no `tereo.files.admin`: object
     // access has to come from the creator's grant.
     const MEMBER = [
-      "file-service.buckets.delete",
-      "file-service.objects.delete",
-      "file-service.permissions.delete",
-      "file-service.shares.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.objects.delete",
+      "tereo.files.permissions.delete",
+      "tereo.files.shares.delete",
     ];
 
     const ORG = "bucket-access-org";

@@ -44,11 +44,11 @@ const serve = (grant: Record<string, boolean>) =>
 
 beforeEach(() => {
   authMock.permissions = [
-    "file-service.shares.read",
-    "file-service.shares.write",
-    "file-service.shares.delete",
-    "file-service.objects.write",
-    "file-service.objects.delete",
+    "tereo.files.shares.read",
+    "tereo.files.shares.write",
+    "tereo.files.shares.delete",
+    "tereo.files.objects.write",
+    "tereo.files.objects.delete",
   ];
   authMock.axios.get.mockReset();
 });

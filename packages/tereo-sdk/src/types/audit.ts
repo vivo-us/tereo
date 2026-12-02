@@ -59,7 +59,7 @@ export interface AuditLogQueryOptions {
   sortDir?: "asc" | "desc";
   filter?: {
     source?: { equals?: string; in?: string[] };
-    /** An organization id, or `"none"` for system-wide entries (audit-logs.admin). */
+    /** An organization id, or `"none"` for system-wide entries (tereo.audit.admin). */
     organizationId?: { equals?: string };
     userId?: { equals?: string };
     writerUserId?: { equals?: string };
@@ -91,7 +91,7 @@ export interface AuditLogEntityQueryOptions {
   /**
    * `filter[organizationId]`: an organization id, or `"none"` for system-wide
    * entries. Naming any organization but the token's own needs
-   * `audit-logs.admin` (otherwise core answers 403); without it, reads are
+   * `tereo.audit.admin` (otherwise core answers 403); without it, reads are
    * scoped to the token's `org_id`, and an admin token without one reads
    * every organization.
    */

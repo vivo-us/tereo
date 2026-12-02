@@ -42,7 +42,7 @@ const view = async (
     if (!(err instanceof ForbiddenError)) throw err;
     canEdit = false;
   }
-  // Listing grants needs only branding.read; adding and revoking need write.
+  // Listing grants needs only tereo.branding.read; adding and revoking need write.
   const canViewGrants = mayManageGrants(user, client);
   return await profileView(client, {
     canEdit,

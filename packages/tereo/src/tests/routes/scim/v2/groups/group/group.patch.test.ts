@@ -380,7 +380,7 @@ describe("PATCH /scim/v2/Groups/:id", () => {
     ).not.toContain(GROUP_PERMISSION);
 
     const admin = await getTestPrincipalToken({
-      permissions: ["groups.admin", GROUP_PERMISSION],
+      permissions: ["tereo.groups.admin", GROUP_PERMISSION],
     });
     const restored = await adminApi("POST", `/groups/${id}/restore`, admin);
     expect(restored.status, JSON.stringify(restored.body)).toBe(200);

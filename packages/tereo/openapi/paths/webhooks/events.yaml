@@ -25,15 +25,15 @@
       - Core's own event types (every type core declares: `auth.*`,
         `file-service.*`, `core.service.*`, `core.signing-key.*`) are never
         emitted over HTTP — core emits them itself — not even by
-        `webhooks.admin`.
+        `tereo.webhooks.admin`.
       - A caller that is a registered service may emit only the event types
-        it declares, even when it holds `webhooks.admin`.
-      - Any other caller needs `webhooks.admin`, which may emit any service's
+        it declares, even when it holds `tereo.webhooks.admin`.
+      - Any other caller needs `tereo.webhooks.admin`, which may emit any service's
         event types.
 
       **Organization:** a token with an `org_id` may emit only into that
       organization; an app service's token without one, or a
-      `webhooks.admin` caller, into any; anyone else's token without one (a
+      `tereo.webhooks.admin` caller, into any; anyone else's token without one (a
       person's, an integration's), into none (`403`). This is checked after the body and the reserved type and
       before `organizationId` is looked up, so a refused caller learns nothing
       about which organizations exist. `organizationId` must be a UUID (`400`
@@ -59,9 +59,9 @@
       one caller's key never answers, or blocks, another's.
 
       **Required permissions:**
-      - `webhooks.emit` — outside the read/write ladder: `webhooks.read`,
-        `webhooks.write` and `webhooks.delete` do not include it;
-        `webhooks.admin` does
+      - `tereo.webhooks.events.write` — its own sub-area: `tereo.webhooks.read`,
+        `tereo.webhooks.write` and `tereo.webhooks.delete` do not include it;
+        `tereo.webhooks.admin` does
     operationId: emitEvent
     security:
       - BearerAuth: []
@@ -196,8 +196,8 @@
         type) is `400 duplicate_idempotency_key`.
 
       **Required permissions:**
-      - `webhooks.emit` (not included in `webhooks.read` / `write` /
-        `delete`; `webhooks.admin` includes it)
+      - `tereo.webhooks.events.write` (not included in `tereo.webhooks.read` / `write` /
+        `delete`; `tereo.webhooks.admin` includes it)
     operationId: batchEmitEvents
     security:
       - BearerAuth: []

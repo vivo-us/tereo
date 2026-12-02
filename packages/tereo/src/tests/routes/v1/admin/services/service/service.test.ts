@@ -56,16 +56,16 @@ const decide = (
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "services.read",
-      "services.write",
-      "services.approve",
-      "roles.read",
-      "roles.write",
+      "tereo.services.read",
+      "tereo.services.write",
+      "tereo.services.access.write",
+      "tereo.roles.read",
+      "tereo.roles.write",
       // What the roles approved below grant: an approver grants only what
       // they hold.
-      "webhooks.emit",
-      "file-service.buckets.read",
-      "file-service.objects.delete",
+      "tereo.webhooks.events.write",
+      "tereo.files.buckets.read",
+      "tereo.files.objects.delete",
     ],
   });
 });

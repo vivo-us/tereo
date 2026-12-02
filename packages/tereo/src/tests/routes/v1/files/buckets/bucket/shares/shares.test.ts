@@ -385,7 +385,7 @@ describe("GET and POST /v1/files/buckets/:name/shares", () => {
   });
 
   describe("Bucket ownership and active grants", () => {
-    // Everything a bucket owner does, but no `file-service.admin`.
+    // Everything a bucket owner does, but no `tereo.files.admin`.
     const { as, member, grant } = bucketOwnerAccess;
 
     afterAll(async () => {
@@ -449,13 +449,13 @@ describe("GET and POST /v1/files/buckets/:name/shares", () => {
   });
 
   describe("Bucket access", () => {
-    // Everything a bucket creator does here, but no `file-service.admin`: object
+    // Everything a bucket creator does here, but no `tereo.files.admin`: object
     // access has to come from the creator's grant.
     const MEMBER = [
-      "file-service.buckets.delete",
-      "file-service.objects.delete",
-      "file-service.permissions.delete",
-      "file-service.shares.delete",
+      "tereo.files.buckets.delete",
+      "tereo.files.objects.delete",
+      "tereo.files.permissions.delete",
+      "tereo.files.shares.delete",
     ];
 
     const ORG = "bucket-access-org";

@@ -72,7 +72,7 @@ beforeAll(async () => {
   senderId = randomUUID();
   senderToken = await getTestPrincipalToken({
     userId: senderId,
-    permissions: ["notifications.send", "file-service.objects.read"],
+    permissions: ["tereo.notifications.write", "tereo.files.objects.read"],
   });
 
   const connection = await createNotificationConnection({ isDefault: true });
@@ -304,7 +304,7 @@ describe("POST /v1/notifications", () => {
       expect(row.sensitive).toBe(true);
 
       const adminToken = await getTestPrincipalToken({
-        permissions: ["notifications.admin"],
+        permissions: ["tereo.notifications.admin"],
       });
       const detail = await adminLog("GET", `/${id}`, adminToken);
       expect(detail.status, JSON.stringify(detail.body)).toBe(200);

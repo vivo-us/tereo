@@ -18,7 +18,7 @@ let writer: string;
 beforeAll(async () => {
   client = await createTestClient();
   writer = await getTestPrincipalToken({
-    permissions: ["users.read", "users.write"],
+    permissions: ["tereo.users.read", "tereo.users.write"],
   });
   const provider = await prisma.identityProvider.create({
     data: {

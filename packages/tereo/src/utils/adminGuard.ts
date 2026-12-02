@@ -4,7 +4,7 @@ import { ConflictError } from "./errors.js";
 import db from "./db/index.js";
 
 /**
- * Refuses a change that would leave no active human holding `admin`. Setup
+ * Refuses a change that would leave no active human holding `tereo.admin`. Setup
  * runs only once, so with no admin left nobody could manage core again.
  * `removal` is what the change takes away; null when it takes no admin away
  * and only needs to queue behind the lock. When no admin exists to begin

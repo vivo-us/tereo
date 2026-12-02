@@ -30,7 +30,7 @@ export function generateUniqueId(): string {
 }
 
 /**
- * A real access token for a test user holding `webhooks.admin`, scoped to
+ * A real access token for a test user holding `tereo.webhooks.admin`, scoped to
  * `orgId` — webhook routes resolve the organization from the token. `orgId`
  * may be a label ("other-org-1"); see `support/principals.ts`. `null`
  * gives a token with no organization.
@@ -42,7 +42,7 @@ export function getTestAccessToken(
   return getTestPrincipalToken({
     userId,
     organizationId: orgId,
-    permissions: ["webhooks.admin"],
+    permissions: ["tereo.webhooks.admin"],
   });
 }
 
@@ -50,7 +50,7 @@ const coreEventSubscriberId = randomUUID();
 
 /**
  * A token for creating an endpoint subscribed to core's own events. An
- * endpoint is sent only what its creator may read — `users.read` for user
+ * endpoint is sent only what its creator may read — `tereo.users.read` for user
  * events, access to the bucket for file events — so this user holds `admin`.
  */
 export function getCoreEventSubscriberToken(
@@ -59,7 +59,7 @@ export function getCoreEventSubscriberToken(
   return getTestPrincipalToken({
     userId: coreEventSubscriberId,
     organizationId: orgId,
-    permissions: ["admin"],
+    permissions: ["tereo.admin"],
   });
 }
 
@@ -353,7 +353,7 @@ export const request = (params: Record<string, string>, body: unknown = {}) =>
     auth: {
       userId: getTestUserId(),
       email: null,
-      permissions: ["webhooks.admin"],
+      permissions: ["tereo.webhooks.admin"],
     },
     organizationId: getTestOrgId(),
     params,

@@ -440,7 +440,7 @@ describe("POST /v1/admin/guests", () => {
     expect(res.body.user.organizationId).toBe(orgId);
   });
 
-  describe("a guest in no organization, invited without organizations.write", () => {
+  describe("a guest in no organization, invited without tereo.organizations.write", () => {
     const callerIn = async (permissions: string[]) => {
       const userId = randomUUID();
       const token = await getTestPrincipalToken({
@@ -463,7 +463,10 @@ describe("POST /v1/admin/guests", () => {
 
     it("is refused with guest_unassigned, joining nothing", async () => {
       const user = await unassignedGuest();
-      const token = await callerIn(["users.guests.write", "users.read"]);
+      const token = await callerIn([
+        "tereo.users.guests.write",
+        "tereo.users.read",
+      ]);
 
       const res = await invite({ email: user.email }, token);
 
@@ -474,23 +477,23 @@ describe("POST /v1/admin/guests", () => {
       ).toBe(0);
     });
 
-    it("is refused as email_unavailable without users.read", async () => {
+    it("is refused as email_unavailable without tereo.users.read", async () => {
       const user = await unassignedGuest();
-      const token = await callerIn(["users.guests.write"]);
+      const token = await callerIn(["tereo.users.guests.write"]);
       const res = await invite({ email: user.email }, token);
       expect(res.status).toBe(409);
       expect(res.body.error).toBe("email_unavailable");
     });
   });
 
-  describe("a caller without users.read", () => {
+  describe("a caller without tereo.users.read", () => {
     let token: string;
     beforeAll(async () => {
       const userId = randomUUID();
       token = await getTestPrincipalToken({
         userId,
         organizationId: orgId,
-        permissions: ["users.guests.write"],
+        permissions: ["tereo.users.guests.write"],
       });
       await prisma.organizationMember.create({
         data: { organizationId: orgId, userId, memberRole: "member" },
@@ -728,12 +731,12 @@ describe("POST /v1/admin/guests", () => {
     expect(res.body.error).toBe("invalid_request");
   });
 
-  it("allows a caller holding only users.guests.write to give guest roles it does not hold", async () => {
+  it("allows a caller holding only tereo.users.guests.write to give guest roles it does not hold", async () => {
     const userId = randomUUID();
     const token = await getTestPrincipalToken({
       userId,
       organizationId: orgId,
-      permissions: ["users.guests.write"],
+      permissions: ["tereo.users.guests.write"],
     });
     await prisma.organizationMember.create({
       data: { organizationId: orgId, userId, memberRole: "member" },
@@ -747,7 +750,7 @@ describe("POST /v1/admin/guests", () => {
   it("refuses a caller outside the target organization, creating nothing", async () => {
     const token = await getTestPrincipalToken({
       organizationId: orgId,
-      permissions: ["users.guests.write"],
+      permissions: ["tereo.users.guests.write"],
     });
     const email = uniqueEmail();
     const res = await invite({ email }, token);
@@ -760,7 +763,7 @@ describe("POST /v1/admin/guests", () => {
     const { user } = await createTestGuest({ organizationId: orgId });
     const token = await getTestPrincipalToken({
       organizationId: orgId,
-      permissions: ["users.guests.write"],
+      permissions: ["tereo.users.guests.write"],
     });
     const res = await invite({ email: user.email }, token);
     expect(res.status).toBe(403);
@@ -781,7 +784,7 @@ describe("POST /v1/admin/guests", () => {
     });
     const token = await getTestPrincipalToken({
       userId: account.id,
-      permissions: ["users.guests.write"],
+      permissions: ["tereo.users.guests.write"],
     });
     const res = await invite({ email: uniqueEmail() }, token);
     expect(res.status).toBe(201);

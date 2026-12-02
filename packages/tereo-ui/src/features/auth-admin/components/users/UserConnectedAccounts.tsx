@@ -28,10 +28,11 @@ export const UserConnectedAccounts = ({
   email,
 }: UserConnectedAccountsProps) => {
   const { hasPermission } = useAuth();
-  const canWrite = hasPermission("users.write");
+  const canWrite = hasPermission("tereo.users.write");
   // The identities route is part of core's users API; the provider list
-  // that invites choose from needs identity-providers.read.
-  const canPickProvider = canWrite && hasPermission("identity-providers.read");
+  // that invites choose from needs tereo.identity-providers.read.
+  const canPickProvider =
+    canWrite && hasPermission("tereo.identity-providers.read");
   const { data } = useUserIdentities(userId);
   const { data: providers } = useIdentityProviders();
   const unlink = useUnlinkUserIdentity();

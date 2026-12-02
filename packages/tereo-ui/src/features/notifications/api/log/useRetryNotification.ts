@@ -8,7 +8,7 @@ import {
 } from "@/features/notifications/api/errorMessage";
 
 /**
- * `POST /v1/admin/notifications/:id/retry` (`notifications.admin`) — requeues
+ * `POST /v1/admin/notifications/:id/retry` (`tereo.notifications.admin`) — requeues
  * the failed deliveries. With none failed core answers `409 nothing_to_retry`
  * (someone else may have retried first), so the log is refreshed and the
  * admin told, not shown an error.

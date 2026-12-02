@@ -97,11 +97,11 @@ beforeAll(async () => {
   senderA = randomUUID();
   senderB = randomUUID();
   readToken = await getTestPrincipalToken({
-    permissions: ["notifications.read"],
+    permissions: ["tereo.notifications.deliveries.read"],
   });
 
   sendToken = await getTestPrincipalToken({
-    permissions: ["notifications.send"],
+    permissions: ["tereo.notifications.write"],
   });
   await getTestPrincipalToken({ userId: senderA, permissions: [] });
   await getTestPrincipalToken({ userId: senderB, permissions: [] });
@@ -123,7 +123,7 @@ afterAll(async () => {
 
 describe("GET /v1/admin/notifications", () => {
   describe("notifications log", () => {
-    it("requires notifications.read", async () => {
+    it("requires tereo.notifications.deliveries.read", async () => {
       expect((await api("GET", "", null)).status).toBe(401);
       expect((await api("GET", "", sendToken)).status).toBe(403);
       expect((await api("GET", `/${randomUUID()}`, sendToken)).status).toBe(

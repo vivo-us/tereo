@@ -103,13 +103,13 @@ const emit = async (organizationId: string) => {
 beforeAll(async () => {
   adminToken = await getTestPrincipalToken({
     permissions: [
-      "integrations.read",
-      "integrations.write",
-      "organizations.write",
+      "tereo.integrations.read",
+      "tereo.integrations.write",
+      "tereo.organizations.write",
     ],
   });
   emitterToken = await getTestPrincipalToken({
-    permissions: ["webhooks.admin"],
+    permissions: ["tereo.webhooks.admin"],
   });
   orgA = await ensureTestOrganization("integration-endpoints-a");
   orgB = await ensureTestOrganization("integration-endpoints-b");
@@ -130,7 +130,7 @@ beforeAll(async () => {
 
   humanToken = await getTestPrincipalToken({
     organizationId: orgA,
-    permissions: ["webhooks.write", readable.readPermission],
+    permissions: ["tereo.webhooks.write", readable.readPermission],
   });
   humanEndpointId = (await createEndpoint(humanToken, [readable.eventType])).id;
   bEndpointId = (await createEndpoint(bToken, [readable.eventType])).id;
@@ -167,12 +167,14 @@ describe("creating", () => {
     expect(created.ownerService.id).toBe(platform.id);
   });
 
-  it("needs no webhooks.* permission", async () => {
+  it("needs no tereo.webhooks.* permission", async () => {
     const permissions = await db.roles.getUserPermissions(
       a.accountId,
       a.organizationId ?? undefined
     );
-    expect(permissions.filter((p) => p.startsWith("webhooks."))).toEqual([]);
+    expect(permissions.filter((p) => p.startsWith("tereo.webhooks."))).toEqual(
+      []
+    );
   });
 
   it("refuses an event type the integration may not read", async () => {
@@ -251,13 +253,13 @@ describe("isolation", () => {
     expect(untouched.description).not.toBe("mine now");
   });
 
-  it("hides an integration's endpoint from organization users without webhooks.admin", async () => {
+  it("hides an integration's endpoint from organization users without tereo.webhooks.admin", async () => {
     const own = await createEndpoint(aToken, [readable.eventType]);
     const member = await getTestPrincipalToken({
       organizationId: orgA,
       permissions: [
-        "webhooks.write",
-        "webhooks.delete",
+        "tereo.webhooks.write",
+        "tereo.webhooks.delete",
         readable.readPermission,
       ],
     });
@@ -276,7 +278,7 @@ describe("isolation", () => {
         ["GET", `/${own.id}/deliveries`],
         ["POST", `/${own.id}/test`],
       ];
-      // humanToken lacks webhooks.archive/delete: refused before any lookup.
+      // humanToken lacks tereo.webhooks.archive/delete: refused before any lookup.
       if (token === member) {
         attempts.push(["POST", `/${own.id}/archive`], ["DELETE", `/${own.id}`]);
       }
@@ -291,13 +293,13 @@ describe("isolation", () => {
     expect(untouched).toMatchObject({ url: own.url, status: "ACTIVE" });
   });
 
-  it("lets webhooks.admin see, pause, archive and delete it, but not change it", async () => {
+  it("lets tereo.webhooks.admin see, pause, archive and delete it, but not change it", async () => {
     const own = await createEndpoint(aToken, [readable.eventType]);
     const id = own.id;
     const delivery = await storedDelivery(id, "FAILED");
     const admin = await getTestPrincipalToken({
       organizationId: orgA,
-      permissions: ["webhooks.admin"],
+      permissions: ["tereo.webhooks.admin"],
     });
 
     const list = await call("GET", "?limit=100", admin);

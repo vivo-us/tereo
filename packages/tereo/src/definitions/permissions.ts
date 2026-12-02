@@ -1,19 +1,20 @@
 import type { PermissionDefinition } from "./types.js";
 
-// Core's permissions. Names are enforced by `requirePermission` calls and
-// stored in issued tokens. Event types and permissions themselves are
-// declared in code, so only their `read` permissions exist.
+// Core's permissions, named `tereo.<area>.<level>` (or
+// `tereo.<area>.<sub-area>.<level>`) with a level from `read < write < archive
+// < delete < admin`. Event types and permissions themselves are declared in
+// code, so only their `read` permissions exist.
 //
 // Org-assignable (`orgAssignable: true`) are the permissions whose every use
 // is confined to the token's organization: files' buckets, objects, grants
 // and shares; webhooks' endpoints, deliveries and emitting; reading and
 // writing audit entries. A role assigned within an organization grants only
 // these. Everything that reaches past one organization stays global-only:
-// `admin`; users, roles, permissions, clients, settings, services and
-// integrations, which are platform-wide; `organizations.*`, whose holders bypass organization
+// `tereo.admin`; users, roles, permissions, clients, settings, services and
+// integrations, which are platform-wide; `tereo.organizations.*`, whose holders bypass organization
 // membership (`requireOrgRole`); and the per-area administrators
-// `file-service.admin`, `webhooks.admin` and `audit-logs.admin`, which act on
-// any organization. `audit-logs.delete` has no route yet, so it stays out
+// `tereo.files.admin`, `tereo.webhooks.admin` and `tereo.audit.admin`, which act on
+// any organization. `tereo.audit.delete` has no route yet, so it stays out
 // until one shows its scope.
 
 type Action = "read" | "write" | "archive" | "delete" | "admin";
@@ -53,27 +54,32 @@ function adminPermission(
 
 const ALL_ACTIONS: Action[] = ["read", "write", "delete", "admin"];
 
-/** Everything. Held by the `admin` role. */
+/**
+ * The superuser: every permission of core and of every app service. Held by
+ * the `admin` role.
+ */
+export const SUPERUSER_PERMISSION = "tereo.admin";
+
 const ADMIN_PERMISSION: PermissionDefinition = {
-  name: "admin",
+  name: SUPERUSER_PERMISSION,
   displayName: "Administrator",
   description: "Full administrative access to all system features",
 };
 
 const SERVICE_PERMISSIONS: PermissionDefinition[] = [
   {
-    name: "services.read",
+    name: "tereo.services.read",
     displayName: "Read Services",
     description: "View services, their declarations and access",
   },
   {
-    name: "services.write",
+    name: "tereo.services.write",
     displayName: "Write Services",
     description:
       "Add, rename, deactivate services and regenerate their secrets",
   },
   {
-    name: "services.approve",
+    name: "tereo.services.access.write",
     displayName: "Approve Service Access",
     description: "Approve or revoke services' access",
   },
@@ -82,17 +88,17 @@ const SERVICE_PERMISSIONS: PermissionDefinition[] = [
 // Integrations are platform-wide, whatever organization one is bound to.
 const INTEGRATION_PERMISSIONS: PermissionDefinition[] = [
   adminPermission(
-    "integrations.read",
+    "tereo.integrations.read",
     "Read Integrations",
     "View integrations, their roles and audiences"
   ),
   adminPermission(
-    "integrations.write",
+    "tereo.integrations.write",
     "Write Integrations",
     "Add, rename, deactivate integrations, set their roles and audiences and regenerate their secrets"
   ),
   adminPermission(
-    "integrations.admin",
+    "tereo.integrations.admin",
     "Administer Integrations",
     "Full access to integrations"
   ),
@@ -101,17 +107,17 @@ const INTEGRATION_PERMISSIONS: PermissionDefinition[] = [
 // Branding is global: no organization can hold it.
 const BRANDING_PERMISSIONS: PermissionDefinition[] = [
   adminPermission(
-    "branding.read",
+    "tereo.branding.read",
     "Read Branding",
     "View sign-in page branding profiles"
   ),
   adminPermission(
-    "branding.write",
+    "tereo.branding.write",
     "Write Branding",
-    "Edit the sign-in branding of clients the user owns or holds a grant on, and manage their own clients' grants (the default needs branding.admin)"
+    "Edit the sign-in branding of clients the user owns or holds a grant on, and manage their own clients' grants (the default needs tereo.branding.admin)"
   ),
   adminPermission(
-    "branding.admin",
+    "tereo.branding.admin",
     "Administer Branding",
     "Full access to branding, including every client's profile, console branding and grants"
   ),
@@ -119,130 +125,154 @@ const BRANDING_PERMISSIONS: PermissionDefinition[] = [
 
 // Explicit set (not domainPermissions()) to preserve the exact names + action subsets the service enforces — settings is read/write only, no per-domain .admin wildcards.
 const AUTH_SERVICE_PERMISSIONS: PermissionDefinition[] = [
-  adminPermission("users.read", "Read Users", "View user accounts and details"),
   adminPermission(
-    "users.write",
+    "tereo.users.read",
+    "Read Users",
+    "View user accounts and details"
+  ),
+  adminPermission(
+    "tereo.users.write",
     "Write Users",
     "Create and modify user accounts"
   ),
   adminPermission(
-    "users.delete",
+    "tereo.users.delete",
     "Delete Users",
     "Delete user accounts and revoke sessions"
   ),
   adminPermission(
-    "users.guests.read",
+    "tereo.users.guests.read",
     "Read Guests",
     "View guest accounts and their expiry"
   ),
   adminPermission(
-    "users.guests.write",
+    "tereo.users.guests.write",
     "Write Guests",
     "Invite, extend and shorten guests, and issue their password setup links"
   ),
   adminPermission(
-    "users.reports.write",
+    "tereo.users.reports.write",
     "Write Reporting Lines",
     "Set and clear who each user reports to. Apps may let a user see the records of everyone who reports to them"
   ),
   adminPermission(
-    "roles.read",
+    "tereo.roles.read",
     "Read Roles",
     "View roles and their permissions"
   ),
-  adminPermission("roles.write", "Write Roles", "Create and modify roles"),
   adminPermission(
-    "roles.archive",
+    "tereo.roles.write",
+    "Write Roles",
+    "Create and modify roles"
+  ),
+  adminPermission(
+    "tereo.roles.archive",
     "Archive Roles",
     "Archive and restore roles"
   ),
   adminPermission(
-    "roles.delete",
+    "tereo.roles.delete",
     "Delete Roles",
     "Permanently delete roles and remove user assignments"
   ),
-  adminPermission("permissions.read", "Read Permissions", "View permissions"),
-  adminPermission("clients.read", "Read Clients", "View OAuth clients"),
   adminPermission(
-    "clients.write",
+    "tereo.permissions.read",
+    "Read Permissions",
+    "View permissions"
+  ),
+  adminPermission("tereo.clients.read", "Read Clients", "View OAuth clients"),
+  adminPermission(
+    "tereo.clients.write",
     "Write Clients",
     "Create and modify OAuth clients"
   ),
-  adminPermission("clients.delete", "Delete Clients", "Delete OAuth clients"),
   adminPermission(
-    "clients.admin",
+    "tereo.clients.delete",
+    "Delete Clients",
+    "Delete OAuth clients"
+  ),
+  adminPermission(
+    "tereo.clients.admin",
     "Administer Clients",
     "Manage OAuth clients owned by other users"
   ),
-  adminPermission("settings.read", "Read Settings", "View system settings"),
-  adminPermission("settings.write", "Write Settings", "Modify system settings"),
   adminPermission(
-    "organizations.read",
+    "tereo.settings.read",
+    "Read Settings",
+    "View system settings"
+  ),
+  adminPermission(
+    "tereo.settings.write",
+    "Write Settings",
+    "Modify system settings"
+  ),
+  adminPermission(
+    "tereo.organizations.read",
     "Read Organizations",
     "View organizations"
   ),
   adminPermission(
-    "organizations.write",
+    "tereo.organizations.write",
     "Write Organizations",
     "Create and modify organizations"
   ),
   adminPermission(
-    "organizations.archive",
+    "tereo.organizations.archive",
     "Archive Organizations",
     "Archive and restore organizations"
   ),
   adminPermission(
-    "organizations.support-access",
+    "tereo.organizations.support.write",
     "Support Organizations",
     "Find and enter any active organization as support, without membership"
   ),
   adminPermission(
-    "identity-providers.read",
+    "tereo.identity-providers.read",
     "Read Identity Providers",
     "View identity providers and their domains"
   ),
   adminPermission(
-    "identity-providers.write",
+    "tereo.identity-providers.write",
     "Write Identity Providers",
     "Create and modify identity providers, their domains and default roles"
   ),
-  ...domainPermissions("groups", "Groups", "Groups of users and their roles", [
-    "read",
-    "write",
-    "archive",
-    "admin",
-  ]),
+  ...domainPermissions(
+    "tereo.groups",
+    "Groups",
+    "Groups of users and their roles",
+    ["read", "write", "archive", "admin"]
+  ),
 ];
 
 const FILE_SERVICE_PERMISSIONS: PermissionDefinition[] = [
   adminPermission(
-    "file-service.admin",
+    "tereo.files.admin",
     "File Storage Administrator",
     "Full file storage access"
   ),
   ...domainPermissions(
-    "file-service.buckets",
+    "tereo.files.buckets",
     "File Storage Buckets",
     "File storage buckets",
     ALL_ACTIONS,
     true
   ),
   ...domainPermissions(
-    "file-service.objects",
+    "tereo.files.objects",
     "File Storage Objects",
     "File storage objects",
     ALL_ACTIONS,
     true
   ),
   ...domainPermissions(
-    "file-service.permissions",
+    "tereo.files.permissions",
     "File Storage Permissions",
     "File storage permissions",
     ALL_ACTIONS,
     true
   ),
   ...domainPermissions(
-    "file-service.shares",
+    "tereo.files.shares",
     "File Storage Shares",
     "Revocable, shareable file download links",
     ALL_ACTIONS,
@@ -252,42 +282,42 @@ const FILE_SERVICE_PERMISSIONS: PermissionDefinition[] = [
 
 const AUDIT_LOG_PERMISSIONS: PermissionDefinition[] = [
   adminPermission(
-    "audit-logs.admin",
+    "tereo.audit.admin",
     "Audit Logs Administrator",
     "Full audit log access"
   ),
   ...domainPermissions(
-    "audit-logs",
+    "tereo.audit",
     "Audit Logs",
     "audit logs",
     ["read", "write"],
     true
   ),
-  ...domainPermissions("audit-logs", "Audit Logs", "audit logs", ["delete"]),
+  ...domainPermissions("tereo.audit", "Audit Logs", "audit logs", ["delete"]),
 ];
 
 const WEBHOOK_PERMISSIONS: PermissionDefinition[] = [
   adminPermission(
-    "webhooks.admin",
+    "tereo.webhooks.admin",
     "Webhooks Administrator",
     "Full webhook access"
   ),
 
   ...domainPermissions(
-    "webhooks",
+    "tereo.webhooks",
     "Webhooks",
     "webhooks",
     ["read", "write", "archive", "delete"],
     true
   ),
   {
-    name: "webhooks.emit",
+    name: "tereo.webhooks.events.write",
     displayName: "Webhooks - Emit",
     description: "Emit webhook events",
     orgAssignable: true,
   },
   {
-    name: "webhooks.event-types.read",
+    name: "tereo.webhooks.event-types.read",
     displayName: "Webhook Event Types - Read",
     description: "View webhook event types",
     orgAssignable: true,
@@ -296,17 +326,17 @@ const WEBHOOK_PERMISSIONS: PermissionDefinition[] = [
 
 const NOTIFICATION_PERMISSIONS: PermissionDefinition[] = [
   {
-    name: "notifications.send",
+    name: "tereo.notifications.write",
     displayName: "Notifications - Send",
     description: "Send notifications",
   },
   {
-    name: "notifications.read",
+    name: "tereo.notifications.deliveries.read",
     displayName: "Notifications - Read",
     description: "View notification deliveries",
   },
   adminPermission(
-    "notifications.admin",
+    "tereo.notifications.admin",
     "Notifications Administrator",
     "Full notification access, including connections"
   ),
@@ -333,86 +363,88 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
  * (`canRead`/`canWrite`/`canDelete`) — see docs/files.md "Dual Permission Model".
  */
 export const PERMISSIONS = {
+  ADMIN: SUPERUSER_PERMISSION,
+
   // Buckets — bucket lifecycle & metadata
   buckets: {
-    read: "file-service.buckets.read",
-    write: "file-service.buckets.write",
-    delete: "file-service.buckets.delete",
-    admin: "file-service.buckets.admin",
+    read: "tereo.files.buckets.read",
+    write: "tereo.files.buckets.write",
+    delete: "tereo.files.buckets.delete",
+    admin: "tereo.files.buckets.admin",
   },
 
   // Objects — upload/download/list/delete
   objects: {
-    read: "file-service.objects.read",
-    write: "file-service.objects.write",
-    delete: "file-service.objects.delete",
-    admin: "file-service.objects.admin",
+    read: "tereo.files.objects.read",
+    write: "tereo.files.objects.write",
+    delete: "tereo.files.objects.delete",
+    admin: "tereo.files.objects.admin",
   },
 
   // Bucket permission grants (BucketPermission rows)
   permissions: {
-    read: "file-service.permissions.read",
-    write: "file-service.permissions.write",
-    delete: "file-service.permissions.delete",
-    admin: "file-service.permissions.admin",
+    read: "tereo.files.permissions.read",
+    write: "tereo.files.permissions.write",
+    delete: "tereo.files.permissions.delete",
+    admin: "tereo.files.permissions.admin",
   },
 
   // Revocable shareable download links
   shares: {
-    read: "file-service.shares.read",
-    write: "file-service.shares.write",
-    delete: "file-service.shares.delete",
-    admin: "file-service.shares.admin",
+    read: "tereo.files.shares.read",
+    write: "tereo.files.shares.write",
+    delete: "tereo.files.shares.delete",
+    admin: "tereo.files.shares.admin",
   },
 
   // Service-level admin (covers all of the above)
-  admin: "file-service.admin",
+  admin: "tereo.files.admin",
 
   WEBHOOKS: {
-    ADMIN: "webhooks.admin",
-    READ: "webhooks.read",
-    WRITE: "webhooks.write",
-    ARCHIVE: "webhooks.archive",
-    DELETE: "webhooks.delete",
-    EMIT: "webhooks.emit",
+    ADMIN: "tereo.webhooks.admin",
+    READ: "tereo.webhooks.read",
+    WRITE: "tereo.webhooks.write",
+    ARCHIVE: "tereo.webhooks.archive",
+    DELETE: "tereo.webhooks.delete",
+    EMIT: "tereo.webhooks.events.write",
     EVENT_TYPES: {
-      READ: "webhooks.event-types.read",
+      READ: "tereo.webhooks.event-types.read",
     },
   },
 
   CLIENTS: {
-    READ: "clients.read",
-    WRITE: "clients.write",
-    DELETE: "clients.delete",
-    ADMIN: "clients.admin",
+    READ: "tereo.clients.read",
+    WRITE: "tereo.clients.write",
+    DELETE: "tereo.clients.delete",
+    ADMIN: "tereo.clients.admin",
   },
 
   NOTIFICATIONS: {
-    SEND: "notifications.send",
-    READ: "notifications.read",
-    ADMIN: "notifications.admin",
+    SEND: "tereo.notifications.write",
+    READ: "tereo.notifications.deliveries.read",
+    ADMIN: "tereo.notifications.admin",
   },
 
   ORGANIZATIONS: {
-    SUPPORT_ACCESS: "organizations.support-access",
+    SUPPORT_ACCESS: "tereo.organizations.support.write",
   },
 
   INTEGRATIONS: {
-    READ: "integrations.read",
-    WRITE: "integrations.write",
-    ADMIN: "integrations.admin",
+    READ: "tereo.integrations.read",
+    WRITE: "tereo.integrations.write",
+    ADMIN: "tereo.integrations.admin",
   },
 
   BRANDING: {
-    READ: "branding.read",
-    WRITE: "branding.write",
-    ADMIN: "branding.admin",
+    READ: "tereo.branding.read",
+    WRITE: "tereo.branding.write",
+    ADMIN: "tereo.branding.admin",
   },
 
   AUDIT_LOGS: {
-    ADMIN: "audit-logs.admin",
-    READ: "audit-logs.read",
-    WRITE: "audit-logs.write",
-    DELETE: "audit-logs.delete",
+    ADMIN: "tereo.audit.admin",
+    READ: "tereo.audit.read",
+    WRITE: "tereo.audit.write",
+    DELETE: "tereo.audit.delete",
   },
 } as const;

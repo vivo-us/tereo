@@ -26,10 +26,10 @@ describe("GET, HEAD and PUT /v1/files/signed/objects/:bucket/by-id/:id", () => {
     const anyStatus = { validateStatus: () => true, maxRedirects: 0 };
 
     const MEMBER_PERMISSIONS = [
-      "file-service.objects.read",
-      "file-service.objects.write",
-      "file-service.shares.read",
-      "file-service.shares.write",
+      "tereo.files.objects.read",
+      "tereo.files.objects.write",
+      "tereo.files.shares.read",
+      "tereo.files.shares.write",
     ];
 
     let admin: string;
