@@ -2,7 +2,7 @@ import { validateQuery } from "../../../../utils/validateReq.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -16,7 +16,7 @@ import {
 export const listPermissions = async (req: Request, res: Response) => {
   const query = validateQuery(ListPermissionsQuerySchema, req);
 
-  const where = applyCursorToWhere(query);
+  const { where, orderBy, direction } = pageWindow(query);
 
   const { includeRetired } = validateQuery(
     listPermissionsExtraQuerySchema,
@@ -25,10 +25,10 @@ export const listPermissions = async (req: Request, res: Response) => {
 
   const result = await db.permissions.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
     includeRetired,
   });
 
-  res.json(buildCursorPageResponse(result, query));
+  res.json(buildCursorPageResponse(result, query, { direction }));
 };

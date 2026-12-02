@@ -8,7 +8,7 @@ import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 
@@ -49,14 +49,14 @@ export const createUser = async (req: Request, res: Response) => {
 export const listUsers = async (req: Request, res: Response) => {
   const query = validateQuery(ListUsersQuerySchema, req);
 
-  const where = applyCursorToWhere(query);
+  const { where, orderBy, direction } = pageWindow(query);
 
   const result = await db.users.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map((u) => formatAdminUser(u)) });
 };

@@ -13,7 +13,7 @@ import {
   UnprocessableEntityError,
 } from "../../../../utils/errors.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -195,14 +195,17 @@ export const list = async (req: Request, res: Response) => {
     ...(and.length > 0 && { AND: and }),
   };
 
-  const where = applyCursorToWhere({ ...query, where: baseFilter });
-  const page = { take: query.limit, orderBy: query.orderBy, where };
+  const { where, orderBy, direction } = pageWindow({
+    ...query,
+    where: baseFilter,
+  });
+  const page = { take: query.limit, orderBy, where };
 
   const result =
     q === undefined
       ? await db.auditLogEntries.getPaginated(page)
       : await db.auditLogEntries.searchPaginated({ ...page, q });
-  res.json(buildCursorPageResponse(result, query));
+  res.json(buildCursorPageResponse(result, query, { direction }));
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

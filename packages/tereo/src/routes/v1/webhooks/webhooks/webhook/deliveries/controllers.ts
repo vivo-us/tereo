@@ -22,7 +22,7 @@ import {
   ForbiddenError,
 } from "../../../../../../utils/errors.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../../../utils/cursor.js";
 import {
@@ -39,16 +39,18 @@ export const listDeliveries = async (req: Request, res: Response) => {
 
   await getVisibleEndpoint(id, auth, scope);
 
-  const where = applyCursorToWhere(query, { webhookEndpointId: id });
+  const { where, orderBy, direction } = pageWindow(query, {
+    webhookEndpointId: id,
+  });
 
   const result = await db.webhookDeliveries.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
   const data = await redactUnreadable(auth, scope, result.data);
-  res.json(buildCursorPageResponse({ ...result, data }, query));
+  res.json(buildCursorPageResponse({ ...result, data }, query, { direction }));
 };
 
 /**

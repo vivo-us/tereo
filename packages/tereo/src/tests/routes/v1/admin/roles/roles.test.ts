@@ -4,6 +4,7 @@
 import { BASE_URL, HTTP_STATUS } from "../../../../support/auth/constants.js";
 import { getAccessTokenForUser } from "../../../../support/auth/login.js";
 import { generateUniqueId } from "../../../../support/auth/crypto.js";
+import { pageGetter, walkPages } from "../../../../support/paging.js";
 import { LOGIN_CLIENT } from "../../../../../definitions/index.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import { describe, it, expect, beforeAll } from "vitest";
@@ -86,6 +87,55 @@ describe("GET /v1/admin/roles", () => {
     expect(await list(testRole.name, "false")).toEqual([]);
     expect(await list(inactive.name, "false")).toEqual([inactive.id]);
     expect(await list(inactive.name, "true")).toEqual([]);
+  });
+
+  describe("paging", () => {
+    const prefix = `paging-${generateUniqueId()}-`;
+    const query = {
+      "filter[name]": prefix,
+      "filter[name_op]": "contains",
+      limit: "3",
+    };
+    const url = `${BASE_URL}/v1/admin/roles`;
+
+    beforeAll(async () => {
+      // Seven roles with one createdAt: every page boundary is a tie.
+      const createdAt = new Date("2026-06-01T00:00:00Z");
+      for (let i = 0; i < 7; i++) {
+        const role = await createTestRole({ name: `${prefix}${i}` });
+        await prisma.role.update({
+          where: { id: role.id },
+          data: { createdAt },
+        });
+      }
+    });
+
+    it("reads the same pages backward by prevCursor as forward", async () => {
+      const { forward, backward, first } = await walkPages(
+        pageGetter(url, adminToken),
+        query
+      );
+      expect(first.prevCursor).toBeNull();
+      expect(forward.map((p) => p.length)).toEqual([3, 3, 1]);
+      expect(new Set(forward.flat()).size).toBe(7);
+      expect(backward).toEqual([...forward].reverse());
+    });
+
+    it("refuses a cursor read with other filters, not with another limit", async () => {
+      const first = await pageGetter(url, adminToken)(query);
+      const page2 = (extra: Record<string, string>) =>
+        fetch(
+          `${url}?${new URLSearchParams({ ...query, ...extra, cursor: first.nextCursor! })}`,
+          { headers: { Authorization: `Bearer ${adminToken}` } }
+        );
+
+      const refiltered = await page2({ includeArchived: "true" });
+      expect(refiltered.status).toBe(400);
+      expect(((await refiltered.json()) as ErrorResponse).error).toBe(
+        "invalid_cursor"
+      );
+      expect((await page2({ limit: "2" })).status).toBe(200);
+    });
   });
 });
 

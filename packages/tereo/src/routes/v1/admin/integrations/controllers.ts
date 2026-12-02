@@ -8,7 +8,7 @@ import { slugify } from "../../../../utils/services.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -70,11 +70,12 @@ export const createIntegration = async (req: Request, res: Response) => {
 
 export const listIntegrations = async (req: Request, res: Response) => {
   const query = validateQuery(ListIntegrationsQuerySchema, req);
+  const { where, orderBy, direction } = pageWindow(query);
   const result = await db.services.getIntegrationsPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
-    where: applyCursorToWhere(query),
+    orderBy,
+    where,
   });
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map(formatIntegration) });
 };

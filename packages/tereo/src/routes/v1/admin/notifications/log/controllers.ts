@@ -3,16 +3,17 @@ import { ListNotificationsQuerySchema } from "./schemas.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../../utils/cursor.js";
 
 export const listNotifications = async (req: Request, res: Response) => {
   const query = validateQuery(ListNotificationsQuerySchema, req);
+  const { where, orderBy, direction } = pageWindow(query);
   const result = await db.notifications.list({
     take: query.limit,
-    orderBy: query.orderBy,
-    where: applyCursorToWhere(query),
+    orderBy,
+    where,
   });
-  res.json(buildCursorPageResponse(result, query));
+  res.json(buildCursorPageResponse(result, query, { direction }));
 };

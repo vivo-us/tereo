@@ -5,7 +5,7 @@ import { validateUser } from "../../../../middleware/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -27,16 +27,17 @@ export const listAccountOrganizations = async (req: Request, res: Response) => {
     search !== undefined &&
     hasPermission(auth.permissions, PERMISSIONS.ORGANIZATIONS.SUPPORT_ACCESS);
 
+  const { where, orderBy, direction } = pageWindow(query);
   const result = await db.organizations.searchActive({
     userId: auth.userId,
     membersOnly: !supportSearch,
     search,
     take: query.limit,
-    orderBy: query.orderBy,
-    where: applyCursorToWhere(query),
+    orderBy,
+    where,
   });
 
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({
     ...page,
     data: page.data.map(({ id, name, slug, memberRole }) => ({

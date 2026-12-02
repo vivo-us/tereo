@@ -226,6 +226,11 @@ export const searchPaginated = async (
     throw new Error("Search sorts by createdAt only");
   }
   const dir = Prisma.raw(primary.createdAt === "asc" ? "ASC" : "DESC");
+  // A backward page (`pageWindow`) orders the tiebreaker descending.
+  const tie = orderBy[1];
+  const tieDir = Prisma.raw(
+    tie && "id" in tie && tie.id === "desc" ? "DESC" : "ASC"
+  );
   const pattern = `%${escapeLike(q)}%`;
   // `jsonb::text` is JSON: a `"`, `\` or control character in a value is
   // escaped there, so the value is also looked for in that form.
@@ -243,7 +248,7 @@ export const searchPaginated = async (
       AND ("entity_name" ILIKE ${pattern}
         OR ${inJson(Prisma.raw('"changes"'))}
         OR ${inJson(Prisma.raw('"metadata"'))})
-    ORDER BY "created_at" ${dir}, "id" ASC
+    ORDER BY "created_at" ${dir}, "id" ${tieDir}
     LIMIT ${take + 1}
   `;
   if (matches.length === 0) return { data: [], hasMore: false };

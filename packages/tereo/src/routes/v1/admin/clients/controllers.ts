@@ -7,7 +7,7 @@ import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -86,17 +86,17 @@ export const listClients = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const query = validateQuery(ListClientsQuerySchema, req);
 
-  const where = applyCursorToWhere(
+  const { where, orderBy, direction } = pageWindow(
     query,
     canManageAllClients(auth) ? {} : { ownerId: auth.userId }
   );
 
   const result = await db.clients.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map((c) => formatClient(c)) });
 };
