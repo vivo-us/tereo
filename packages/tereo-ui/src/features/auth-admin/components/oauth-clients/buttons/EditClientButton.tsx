@@ -1,8 +1,8 @@
+import { ClientSecretDisplay } from "@/features/auth-admin/components/oauth-clients/ClientSecretDisplay";
+import { ClientForm } from "@/features/auth-admin/components/oauth-clients/forms/ClientForm";
 import useUpdateClient from "@/features/auth-admin/api/oauth-clients/useUpdateClient";
 import { Button, IconButton, Modal } from "@kosmeo-ui/react";
-import { ClientSecretDisplay } from "../ClientSecretDisplay";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
-import { ClientForm } from "../forms/ClientForm";
 import { useState } from "react";
 import type {
   UpdateClientInput,

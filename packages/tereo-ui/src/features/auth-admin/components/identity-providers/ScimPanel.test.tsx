@@ -1,5 +1,5 @@
+import type { ScimGroupsTarget } from "@/features/auth-admin/api/identity-providers/types";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ScimGroupsTarget } from "../../api/identity-providers/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authMock } from "@/test/authMock";

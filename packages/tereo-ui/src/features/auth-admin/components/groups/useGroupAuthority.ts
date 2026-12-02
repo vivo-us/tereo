@@ -1,4 +1,4 @@
-import type { Group } from "../../api/groups/types";
+import type { Group } from "@/features/auth-admin/api/groups/types";
 import { useCallback, useMemo } from "react";
 import { useAuth } from "@/lib/auth";
 

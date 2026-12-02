@@ -1,6 +1,6 @@
+import { OrganizationForm } from "@/features/auth-admin/components/organizations/forms/OrganizationForm";
 import useCreateOrganization from "@/features/auth-admin/api/organizations/useCreateOrganization";
 import type { CreateOrganizationInput } from "@/features/auth-admin/api/organizations/types";
-import { OrganizationForm } from "../forms/OrganizationForm";
 import { Button, Modal } from "@kosmeo-ui/react";
 
 interface CreateOrganizationModalProps {

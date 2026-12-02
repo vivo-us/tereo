@@ -1,5 +1,5 @@
-import useTestWebhookEndpoint from "../../../api/endpoints/useTestWebhookEndpoint";
-import type { WebhookEndpoint } from "../../../api/types";
+import useTestWebhookEndpoint from "@/features/webhooks/api/endpoints/useTestWebhookEndpoint";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { Button } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 

@@ -1,6 +1,6 @@
+import { oauthErrorMessage } from "@/features/auth/api/oauthErrorMessage";
 import { Alert, Centered, Col, Spinner } from "@kosmeo-ui/react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { oauthErrorMessage } from "../api/oauthErrorMessage";
 import { BrandedAuthPage } from "@/features/auth/branding";
 import { useCompleteSignIn } from "@tereo-io/react";
 import { useEffect, useRef, useState } from "react";

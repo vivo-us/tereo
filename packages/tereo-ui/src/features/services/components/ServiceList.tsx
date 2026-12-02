@@ -1,11 +1,11 @@
+import useInfiniteServices from "@/features/services/api/useInfiniteServices";
+import type { ServiceListItem } from "@/features/services/api/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
-import useInfiniteServices from "../api/useInfiniteServices";
+import { CORE_SERVICE_ID } from "@/features/services/constants";
 import CreateServiceModal from "./modals/CreateServiceModal";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
-import type { ServiceListItem } from "../api/types";
-import { CORE_SERVICE_ID } from "../constants";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {

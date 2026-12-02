@@ -1,6 +1,6 @@
-import useClearReportsTo from "../../../api/users/useClearReportsTo";
+import useClearReportsTo from "@/features/auth-admin/api/users/useClearReportsTo";
+import type { UserDetail } from "@/features/auth-admin/api/users/types";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
-import type { UserDetail } from "../../../api/users/types";
 import { useState } from "react";
 
 interface ClearReportsToButtonProps {

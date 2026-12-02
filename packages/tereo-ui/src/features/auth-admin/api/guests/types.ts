@@ -1,4 +1,4 @@
-import type { UserDetail } from "../users/types";
+import type { UserDetail } from "@/features/auth-admin/api/users/types";
 
 export type InitialAccess =
   | { type: "password_setup_link"; notify?: boolean }

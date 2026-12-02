@@ -1,5 +1,5 @@
-import useUpdateWebhookEndpoint from "../../../api/endpoints/useUpdateWebhookEndpoint";
-import { WebhookEndpointForm } from "../forms/WebhookEndpointForm";
+import { WebhookEndpointForm } from "@/features/webhooks/components/endpoints/forms/WebhookEndpointForm";
+import useUpdateWebhookEndpoint from "@/features/webhooks/api/endpoints/useUpdateWebhookEndpoint";
 import { Button, IconButton, Modal } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "@/lib/auth";
@@ -7,7 +7,7 @@ import { useState } from "react";
 import type {
   UpdateWebhookEndpointInput,
   WebhookEndpoint,
-} from "../../../api/types";
+} from "@/features/webhooks/api/types";
 
 interface EditWebhookEndpointButtonProps {
   endpoint: WebhookEndpoint;

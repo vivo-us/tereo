@@ -1,15 +1,15 @@
-import useAllOrganizations from "../../api/organizations/useAllOrganizations";
-import SendPasswordLinkButton from "../users/buttons/SendPasswordLinkButton";
-import InviteGuestModal from "../organizations/modals/InviteGuestModal";
-import ExtendGuestButton from "../users/buttons/ExtendGuestButton";
-import { UserStatusBadge } from "../users/UserStatusBadge";
+import SendPasswordLinkButton from "@/features/auth-admin/components/users/buttons/SendPasswordLinkButton";
+import InviteGuestModal from "@/features/auth-admin/components/organizations/modals/InviteGuestModal";
+import ExtendGuestButton from "@/features/auth-admin/components/users/buttons/ExtendGuestButton";
+import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
+import { UserStatusBadge } from "@/features/auth-admin/components/users/UserStatusBadge";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import useInfiniteGuests, {
   type GuestRow,
-} from "../../api/guests/useInfiniteGuests";
+} from "@/features/auth-admin/api/guests/useInfiniteGuests";
 import {
   InfiniteScroll,
   Page,

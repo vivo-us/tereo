@@ -1,6 +1,6 @@
-import useRevokePreviousWebhookSecret from "../../../api/endpoints/useRevokePreviousWebhookSecret";
+import useRevokePreviousWebhookSecret from "@/features/webhooks/api/endpoints/useRevokePreviousWebhookSecret";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
-import type { WebhookEndpoint } from "../../../api/types";
 import { formatDateTime } from "@/utils/formatDate";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

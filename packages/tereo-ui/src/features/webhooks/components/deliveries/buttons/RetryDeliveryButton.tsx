@@ -1,8 +1,11 @@
-import type { WebhookDelivery, WebhookEndpoint } from "../../../api/types";
-import useRetryDelivery from "../../../api/deliveries/useRetryDelivery";
+import useRetryDelivery from "@/features/webhooks/api/deliveries/useRetryDelivery";
 import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { Button, IconButton } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
+import type {
+  WebhookDelivery,
+  WebhookEndpoint,
+} from "@/features/webhooks/api/types";
 
 interface RetryDeliveryButtonProps {
   endpoint: WebhookEndpoint;

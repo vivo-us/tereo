@@ -1,6 +1,6 @@
-import useRevokePreviousSecret from "../../api/useRevokePreviousSecret";
+import useRevokePreviousSecret from "@/features/services/api/useRevokePreviousSecret";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
-import type { Service } from "../../api/types";
+import type { Service } from "@/features/services/api/types";
 import { useState } from "react";
 
 const RevokePreviousSecretButton = ({ service }: { service: Service }) => {

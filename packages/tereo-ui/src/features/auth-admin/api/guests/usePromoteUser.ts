@@ -1,6 +1,6 @@
+import type { UserDetail } from "@/features/auth-admin/api/users/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { promoteGuestErrorMessage } from "./guestErrors";
-import type { UserDetail } from "../users/types";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
 

@@ -1,6 +1,6 @@
-import useRevokePreviousIntegrationSecret from "../../api/useRevokePreviousIntegrationSecret";
+import useRevokePreviousIntegrationSecret from "@/features/integrations/api/useRevokePreviousIntegrationSecret";
+import type { Integration } from "@/features/integrations/api/types";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
-import type { Integration } from "../../api/types";
 import { useState } from "react";
 
 const RevokePreviousIntegrationSecretButton = ({

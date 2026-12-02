@@ -1,9 +1,12 @@
-import type { WebhookDelivery, WebhookEndpoint } from "../../../api/types";
-import RetryDeliveryButton from "../buttons/RetryDeliveryButton";
-import useDelivery from "../../../api/deliveries/useDelivery";
+import RetryDeliveryButton from "@/features/webhooks/components/deliveries/buttons/RetryDeliveryButton";
+import { DeliveryStatusBadge } from "@/features/webhooks/components/badges";
+import useDelivery from "@/features/webhooks/api/deliveries/useDelivery";
 import { formatDateTime } from "@/utils/formatDate";
-import { DeliveryStatusBadge } from "../../badges";
-import "../../styles.css";
+import "@/features/webhooks/components/styles.css";
+import type {
+  WebhookDelivery,
+  WebhookEndpoint,
+} from "@/features/webhooks/api/types";
 import {
   Button,
   Centered,

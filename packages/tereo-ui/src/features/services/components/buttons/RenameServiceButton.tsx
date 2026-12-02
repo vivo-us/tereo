@@ -1,6 +1,6 @@
+import useUpdateService from "@/features/services/api/useUpdateService";
 import { Button, Form, Input, Modal } from "@kosmeo-ui/react";
-import useUpdateService from "../../api/useUpdateService";
-import type { Service } from "../../api/types";
+import type { Service } from "@/features/services/api/types";
 import { toast } from "react-toastify";
 import { useState } from "react";
 

@@ -1,9 +1,12 @@
+import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { errorMessage, type CoreError } from "../errorMessage";
+import type { BulkRetryInput } from "@/features/webhooks/api/types";
 import { deliveriesListKey } from "./useInfiniteDeliveries";
-import useWebhooksAxios from "../useWebhooksAxios";
-import type { BulkRetryInput } from "../types";
 import { toast } from "react-toastify";
+import {
+  errorMessage,
+  type CoreError,
+} from "@/features/webhooks/api/errorMessage";
 
 /**
  * `POST /webhooks/:id/deliveries/retry` (`webhooks.write`) — requeues the

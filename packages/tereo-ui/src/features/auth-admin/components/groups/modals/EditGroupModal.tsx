@@ -1,6 +1,9 @@
 import useUpdateGroup from "@/features/auth-admin/api/groups/useUpdateGroup";
-import { GroupForm, groupFormErrors } from "../forms/GroupForm";
 import { Button, Modal } from "@kosmeo-ui/react";
+import {
+  GroupForm,
+  groupFormErrors,
+} from "@/features/auth-admin/components/groups/forms/GroupForm";
 import type {
   Group,
   UpdateGroupInput,

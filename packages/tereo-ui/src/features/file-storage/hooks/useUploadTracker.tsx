@@ -1,4 +1,4 @@
-import { uploadObjectFn } from "../api/objects/uploadObjectFn";
+import { uploadObjectFn } from "@/features/file-storage/api/objects/uploadObjectFn";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import { useAxios } from "@/lib/auth";

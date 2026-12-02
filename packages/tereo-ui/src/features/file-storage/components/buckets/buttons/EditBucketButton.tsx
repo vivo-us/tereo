@@ -1,8 +1,8 @@
 import { isDeclaredBucket } from "@/features/file-storage/api/buckets/bucketOwnership";
 import useUpdateBucket from "@/features/file-storage/api/buckets/useUpdateBucket";
+import "@/features/file-storage/components/buckets/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { useState, useEffect } from "react";
-import "../styles.css";
 import type {
   Bucket,
   RateLimitConfig,

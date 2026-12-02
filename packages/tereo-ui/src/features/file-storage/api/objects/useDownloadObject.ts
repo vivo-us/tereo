@@ -1,4 +1,4 @@
-import triggerArchiveDownload from "../archives/triggerArchiveDownload";
+import triggerArchiveDownload from "@/features/file-storage/api/archives/triggerArchiveDownload";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";

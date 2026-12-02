@@ -1,4 +1,4 @@
-import useIdentityProvider from "../../api/identity-providers/useIdentityProvider";
+import useIdentityProvider from "@/features/auth-admin/api/identity-providers/useIdentityProvider";
 import ToggleProviderActiveButton from "./buttons/ToggleProviderActiveButton";
 import EditIdentityProviderButton from "./buttons/EditIdentityProviderButton";
 import useDocumentTitle from "@/hooks/useDocumentTitle";

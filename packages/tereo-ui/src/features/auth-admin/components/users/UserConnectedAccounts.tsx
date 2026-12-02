@@ -1,8 +1,8 @@
-import useIdentityProviders from "../../api/identity-providers/useIdentityProviders";
-import type { ConnectedIdentity } from "../../api/identity-providers/types";
-import useUserIdentityInvite from "../../api/users/useUserIdentityInvite";
-import useUnlinkUserIdentity from "../../api/users/useUnlinkUserIdentity";
-import useUserIdentities from "../../api/users/useUserIdentities";
+import useIdentityProviders from "@/features/auth-admin/api/identity-providers/useIdentityProviders";
+import type { ConnectedIdentity } from "@/features/auth-admin/api/identity-providers/types";
+import useUserIdentityInvite from "@/features/auth-admin/api/users/useUserIdentityInvite";
+import useUnlinkUserIdentity from "@/features/auth-admin/api/users/useUnlinkUserIdentity";
+import useUserIdentities from "@/features/auth-admin/api/users/useUserIdentities";
 import { formatDateTime } from "@/utils/formatDate";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

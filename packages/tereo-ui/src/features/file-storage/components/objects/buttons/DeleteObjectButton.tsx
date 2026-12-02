@@ -1,8 +1,8 @@
 import useDeleteObject from "@/features/file-storage/api/objects/useDeleteObject";
 import { Alert, IconButton, Modal, Button } from "@kosmeo-ui/react";
+import "@/features/file-storage/components/objects/styles.css";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import "../styles.css";
 
 interface DeleteObjectButtonProps {
   bucketName: string;

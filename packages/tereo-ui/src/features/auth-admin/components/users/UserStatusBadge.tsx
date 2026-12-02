@@ -1,4 +1,4 @@
-import type { User } from "../../api/users/types";
+import type { User } from "@/features/auth-admin/api/users/types";
 import { Badge } from "@kosmeo-ui/react";
 
 export const userTypeLabel = (type: User["userType"]) =>

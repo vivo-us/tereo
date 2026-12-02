@@ -1,14 +1,14 @@
-import useInfiniteWebhookEndpoints from "../../api/endpoints/useInfiniteWebhookEndpoints";
+import useInfiniteWebhookEndpoints from "@/features/webhooks/api/endpoints/useInfiniteWebhookEndpoints";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
 import CreateWebhookEndpointModal from "./modals/CreateWebhookEndpointModal";
-import useWebhooksOrganization from "../../hooks/useWebhooksOrganization";
+import { EndpointStatusBadges } from "@/features/webhooks/components/badges";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
-import type { WebhookEndpoint } from "../../api/types";
 import { Link, useNavigate } from "react-router-dom";
-import { EndpointStatusBadges } from "../badges";
+import "@/features/webhooks/components/styles.css";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import "../styles.css";
 import {
   InfiniteScroll,
   Page,

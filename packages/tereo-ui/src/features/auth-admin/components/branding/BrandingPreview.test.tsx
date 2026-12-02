@@ -1,6 +1,6 @@
+import { emptyDraft } from "@/features/auth-admin/api/branding/types";
 import type { EffectiveBranding } from "@/features/auth";
 import { render, screen } from "@testing-library/react";
-import { emptyDraft } from "../../api/branding/types";
 import { BrandingPreview } from "./BrandingPreview";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";

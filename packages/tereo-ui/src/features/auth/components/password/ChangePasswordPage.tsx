@@ -1,16 +1,16 @@
-import useForcedPasswordChange from "../../api/password/useForcedPasswordChange";
+import useForcedPasswordChange from "@/features/auth/api/password/useForcedPasswordChange";
+import { SessionExpired } from "@/features/auth/components/SessionExpired";
+import { pickOAuthParams } from "@/features/auth/api/oauthParams";
 import { Alert, Button, Col, Input } from "@kosmeo-ui/react";
+import { redirectTo } from "@/features/auth/api/redirectTo";
 import { BrandedAuthPage } from "@/features/auth/branding";
-import { pickOAuthParams } from "../../api/oauthParams";
 import { useSearchParams } from "react-router-dom";
-import { SessionExpired } from "../SessionExpired";
-import { redirectTo } from "../../api/redirectTo";
 import { useRef, useState } from "react";
 import env from "@/lib/env";
 import {
   isExpiredFlowError,
   oauthErrorMessage,
-} from "../../api/oauthErrorMessage";
+} from "@/features/auth/api/oauthErrorMessage";
 
 export const ChangePasswordPage = () => {
   const [searchParams] = useSearchParams();

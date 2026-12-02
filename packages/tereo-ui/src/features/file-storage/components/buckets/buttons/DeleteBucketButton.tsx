@@ -1,9 +1,9 @@
 import useDeleteBucket from "@/features/file-storage/api/buckets/useDeleteBucket";
 import type { Bucket } from "@/features/file-storage/api/buckets/types";
 import { Alert, Modal, Button, IconButton } from "@kosmeo-ui/react";
+import "@/features/file-storage/components/buckets/styles.css";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import "../styles.css";
 
 interface DeleteBucketButtonProps {
   bucket: Bucket;

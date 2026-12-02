@@ -1,4 +1,4 @@
-import type { TestConnectionResult } from "../types";
+import type { TestConnectionResult } from "@/features/notifications/api/types";
 import { useMutation } from "@tanstack/react-query";
 import { useAxios } from "@/lib/auth";
 

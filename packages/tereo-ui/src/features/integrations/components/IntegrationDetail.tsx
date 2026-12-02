@@ -2,10 +2,11 @@ import RevokePreviousIntegrationSecretButton from "./buttons/RevokePreviousInteg
 import RegenerateIntegrationSecretButton from "./buttons/RegenerateIntegrationSecretButton";
 import EditIntegrationAudiencesButton from "./buttons/EditIntegrationAudiencesButton";
 import ToggleIntegrationActiveButton from "./buttons/ToggleIntegrationActiveButton";
+import useUpdateIntegration from "@/features/integrations/api/useUpdateIntegration";
 import RenameIntegrationButton from "./buttons/RenameIntegrationButton";
+import useIntegration from "@/features/integrations/api/useIntegration";
 import { IntegrationStatusBadge, ScopeBadge } from "./StatusBadges";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
-import useUpdateIntegration from "../api/useUpdateIntegration";
 import { RateLimitField } from "@/components/RateLimitField";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { PageHeader } from "@/components/PageHeader";
@@ -13,7 +14,6 @@ import { userLabel, type UserRef } from "@/lib/refs";
 import { useSettings } from "@/features/auth-admin";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router-dom";
-import useIntegration from "../api/useIntegration";
 import { useAuth } from "@/lib/auth";
 import EditIntegrationRolesButton, {
   GLOBAL_ROLES_WARNING,

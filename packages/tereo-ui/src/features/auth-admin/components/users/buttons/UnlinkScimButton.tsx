@@ -1,4 +1,4 @@
-import useUnlinkUserScim from "../../../api/users/useUnlinkUserScim";
+import useUnlinkUserScim from "@/features/auth-admin/api/users/useUnlinkUserScim";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
 import { useState } from "react";
 

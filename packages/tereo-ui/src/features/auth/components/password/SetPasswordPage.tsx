@@ -1,8 +1,8 @@
-import useInspectPasswordSetup from "../../api/password/useInspectPasswordSetup";
+import useInspectPasswordSetup from "@/features/auth/api/password/useInspectPasswordSetup";
+import useSetPassword from "@/features/auth/api/password/useSetPassword";
 import { Alert, Button, Col, Input, Spinner } from "@kosmeo-ui/react";
 import { errorDescriptionOf, issuesOf } from "@/utils/apiErrors";
 import { useLocation, useSearchParams } from "react-router-dom";
-import useSetPassword from "../../api/password/useSetPassword";
 import { BrandedAuthPage } from "@/features/auth/branding";
 import { startLogin } from "@/lib/auth/pkce";
 import { useMemo, useState } from "react";

@@ -1,8 +1,8 @@
-import useDeleteWebhookEndpoint from "../../../api/endpoints/useDeleteWebhookEndpoint";
-import useWebhooksOrganization from "../../../hooks/useWebhooksOrganization";
+import useDeleteWebhookEndpoint from "@/features/webhooks/api/endpoints/useDeleteWebhookEndpoint";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
-import type { WebhookEndpoint } from "../../../api/types";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

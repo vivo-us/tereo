@@ -1,4 +1,4 @@
-import { AUTH_ADMIN_PAGES } from "../routes/auth-admin-pages";
+import { AUTH_ADMIN_PAGES } from "@/app/routes/auth-admin-pages";
 import { Sidebar, SidebarNavLink } from "@kosmeo-ui/react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/lib/auth";

@@ -1,4 +1,4 @@
-import useUnlinkGroupScim from "../../../api/groups/useUnlinkGroupScim";
+import useUnlinkGroupScim from "@/features/auth-admin/api/groups/useUnlinkGroupScim";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
 import { useState } from "react";
 

@@ -1,13 +1,16 @@
-import useInfiniteDeliveries from "../../api/deliveries/useInfiniteDeliveries";
+import useInfiniteDeliveries from "@/features/webhooks/api/deliveries/useInfiniteDeliveries";
+import { DeliveryStatusBadge } from "@/features/webhooks/components/badges";
 import BulkRetryDeliveriesModal from "./modals/BulkRetryDeliveriesModal";
-import type { WebhookDelivery, WebhookEndpoint } from "../../api/types";
 import RetryDeliveryButton from "./buttons/RetryDeliveryButton";
 import DeliveryDetailModal from "./modals/DeliveryDetailModal";
 import { formatDateTime } from "@/utils/formatDate";
-import { DeliveryStatusBadge } from "../badges";
+import "@/features/webhooks/components/styles.css";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import "../styles.css";
+import type {
+  WebhookDelivery,
+  WebhookEndpoint,
+} from "@/features/webhooks/api/types";
 import {
   Button,
   InfiniteScroll,

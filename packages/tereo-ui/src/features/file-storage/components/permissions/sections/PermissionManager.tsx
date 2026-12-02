@@ -1,10 +1,10 @@
+import RevokePermissionButton from "@/features/file-storage/components/permissions/buttons/RevokePermissionButton";
+import GrantPermissionModal from "@/features/file-storage/components/permissions/modals/GrantPermissionModal";
 import useInfinitePermissions from "@/features/file-storage/api/permissions/useInfinitePermissions";
 import { isDeclaringServiceGrant } from "@/features/file-storage/api/buckets/bucketOwnership";
 import type { BucketPermission } from "@/features/file-storage/api/permissions/types";
 import type { Bucket } from "@/features/file-storage/api/buckets/types";
-import RevokePermissionButton from "../buttons/RevokePermissionButton";
 import { faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
-import GrantPermissionModal from "../modals/GrantPermissionModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { formatDateTime } from "@/utils/formatDate";
 import { useMemo, useState } from "react";

@@ -1,5 +1,5 @@
+import type { ServiceAccess } from "@/features/services/api/types";
 import { formatDateTime } from "@/utils/formatDate";
-import type { ServiceAccess } from "../api/types";
 
 /** When an access row was decided and by whom; a dash while pending. */
 export const AccessDecision = ({ access }: { access: ServiceAccess }) => {

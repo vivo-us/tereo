@@ -1,13 +1,13 @@
 import { PermissionManager } from "@/features/file-storage/components/permissions/sections/PermissionManager";
+import useBucketPermissions from "@/features/file-storage/api/buckets/useBucketPermissions";
 import ShareManager from "@/features/file-storage/components/shares/sections/ShareManager";
 import ObjectTree from "@/features/file-storage/components/objects/sections/ObjectTree";
 import PurgeNonCurrentVersionsButton from "./buttons/PurgeNonCurrentVersionsButton";
-import useBucketPermissions from "../../api/buckets/useBucketPermissions";
+import useBucket from "@/features/file-storage/api/buckets/useBucket";
 import { useParams, useSearchParams } from "react-router-dom";
 import EditBucketButton from "./buttons/EditBucketButton";
 import BucketOriginBadges from "./BucketOriginBadges";
 import { formatDateTime } from "@/utils/formatDate";
-import useBucket from "../../api/buckets/useBucket";
 import LifecycleTab from "./tabs/LifecycleTab";
 import formatBytes from "@/utils/formatBytes";
 import { useEffect, useState } from "react";
@@ -18,7 +18,7 @@ import "./styles.css";
 import {
   canManageBucket,
   isBucketRetired,
-} from "../../api/buckets/bucketOwnership";
+} from "@/features/file-storage/api/buckets/bucketOwnership";
 import {
   Badge,
   Centered,

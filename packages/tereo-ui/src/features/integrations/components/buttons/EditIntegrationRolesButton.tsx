@@ -1,7 +1,7 @@
-import useSetIntegrationRoles from "../../api/useSetIntegrationRoles";
+import useSetIntegrationRoles from "@/features/integrations/api/useSetIntegrationRoles";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
+import type { Integration } from "@/features/integrations/api/types";
 import type { Role } from "@/features/auth-admin/api/roles/types";
-import type { Integration } from "../../api/types";
 import { useState } from "react";
 import {
   Alert,

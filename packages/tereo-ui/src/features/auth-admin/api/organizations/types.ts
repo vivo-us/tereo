@@ -1,4 +1,4 @@
-import type { UserGroupRole } from "../users/types";
+import type { UserGroupRole } from "@/features/auth-admin/api/users/types";
 
 export type MemberRole = "owner" | "admin" | "member";
 

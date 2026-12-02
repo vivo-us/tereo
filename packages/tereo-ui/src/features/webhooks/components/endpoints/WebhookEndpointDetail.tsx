@@ -1,23 +1,23 @@
+import useUpdateWebhookEndpoint from "@/features/webhooks/api/endpoints/useUpdateWebhookEndpoint";
 import ArchiveRestoreWebhookEndpointButton from "./buttons/ArchiveRestoreWebhookEndpointButton";
-import useUpdateWebhookEndpoint from "../../api/endpoints/useUpdateWebhookEndpoint";
-import useWebhookEndpointStats from "../../api/endpoints/useWebhookEndpointStats";
+import useWebhookEndpointStats from "@/features/webhooks/api/endpoints/useWebhookEndpointStats";
+import useWebhookEndpoint from "@/features/webhooks/api/endpoints/useWebhookEndpoint";
+import { DeliveryList } from "@/features/webhooks/components/deliveries/DeliveryList";
 import DeleteWebhookEndpointButton from "./buttons/DeleteWebhookEndpointButton";
 import RevokePreviousSecretButton from "./buttons/RevokePreviousSecretButton";
+import { EndpointStatusBadges } from "@/features/webhooks/components/badges";
 import TestWebhookEndpointButton from "./buttons/TestWebhookEndpointButton";
 import EditWebhookEndpointButton from "./buttons/EditWebhookEndpointButton";
-import useWebhookEndpoint from "../../api/endpoints/useWebhookEndpoint";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import RotateSecretButton from "./buttons/RotateSecretButton";
-import { DeliveryList } from "../deliveries/DeliveryList";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
-import type { WebhookEndpoint } from "../../api/types";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
-import { EndpointStatusBadges } from "../badges";
+import "@/features/webhooks/components/styles.css";
 import { userLabel } from "@/lib/refs";
 import { useAuth } from "@/lib/auth";
-import "../styles.css";
 import {
   Alert,
   Badge,

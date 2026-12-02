@@ -1,39 +1,39 @@
+import { useGroupAccess } from "@/features/auth-admin/components/groups/useGroupAuthority";
+import useUserPermissions from "@/features/auth-admin/api/users/useUserPermissions";
+import useUserTotpStatus from "@/features/auth-admin/api/users/useUserTotpStatus";
 import SendVerificationEmailButton from "./buttons/SendVerificationEmailButton";
+import useUserSessions from "@/features/auth-admin/api/users/useUserSessions";
+import useUserGroups from "@/features/auth-admin/api/groups/useUserGroups";
+import useUpdateUser from "@/features/auth-admin/api/users/useUpdateUser";
+import useSettings from "@/features/auth-admin/api/settings/useSettings";
 import RevokeAllSessionsButton from "./buttons/RevokeAllSessionsButton";
+import useUserRoles from "@/features/auth-admin/api/users/useUserRoles";
 import SendPasswordLinkButton from "./buttons/SendPasswordLinkButton";
-import useUserPermissions from "../../api/users/useUserPermissions";
 import { UserStatusBadge, userTypeLabel } from "./UserStatusBadge";
-import useUserTotpStatus from "../../api/users/useUserTotpStatus";
 import RevokeSessionButton from "./buttons/RevokeSessionButton";
 import { UserConnectedAccounts } from "./UserConnectedAccounts";
-import useUserSessions from "../../api/users/useUserSessions";
 import PromoteGuestButton from "./buttons/PromoteGuestButton";
+import useUser from "@/features/auth-admin/api/users/useUser";
 import { RateLimitField } from "@/components/RateLimitField";
-import { useGroupAccess } from "../groups/useGroupAuthority";
 import ManageRolesButton from "./buttons/ManageRolesButton";
 import ExtendGuestButton from "./buttons/ExtendGuestButton";
 import ReleaseScimButton from "./buttons/ReleaseScimButton";
-import useUserGroups from "../../api/groups/useUserGroups";
-import useUpdateUser from "../../api/users/useUpdateUser";
+import "@/features/auth-admin/components/groups/styles.css";
 import UnlinkScimButton from "./buttons/UnlinkScimButton";
-import useSettings from "../../api/settings/useSettings";
 import ResetTotpButton from "./buttons/ResetTotpButton";
-import useUserRoles from "../../api/users/useUserRoles";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import EditUserButton from "./buttons/EditUserButton";
 import { PageHeader } from "@/components/PageHeader";
 import { UserReportsCard } from "./UserReportsCard";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router-dom";
-import useUser from "../../api/users/useUser";
 import { useAuth } from "@/lib/auth";
-import "../groups/styles.css";
 import "./sessions.css";
 import type {
   ScimExclusion,
   UserDetail as UserDetailData,
   UserManager,
-} from "../../api/users/types";
+} from "@/features/auth-admin/api/users/types";
 import {
   Alert,
   Badge,

@@ -1,4 +1,4 @@
-import useSendVerificationEmail from "../../../api/users/useSendVerificationEmail";
+import useSendVerificationEmail from "@/features/auth-admin/api/users/useSendVerificationEmail";
 import { Button } from "@kosmeo-ui/react";
 
 const SendVerificationEmailButton = ({ userId }: { userId: string }) => {

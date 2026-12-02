@@ -1,8 +1,8 @@
+import { RolesReadRequired } from "@/features/auth-admin/components/roles/RolesReadRequired";
 import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignable";
 import useSetGroupRoles from "@/features/auth-admin/api/groups/useSetGroupRoles";
 import type { GroupRole } from "@/features/auth-admin/api/groups/types";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
-import { RolesReadRequired } from "../../roles/RolesReadRequired";
 import { errorDescriptionOf } from "@/utils/apiErrors";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

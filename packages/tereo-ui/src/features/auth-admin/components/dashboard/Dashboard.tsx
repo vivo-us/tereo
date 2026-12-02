@@ -1,9 +1,9 @@
+import usePermissions from "@/features/auth-admin/api/dashboard/usePermissions";
+import useClients from "@/features/auth-admin/api/dashboard/useClients";
+import useUsers from "@/features/auth-admin/api/dashboard/useUsers";
+import useRoles from "@/features/auth-admin/api/dashboard/useRoles";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import usePermissions from "../../api/dashboard/usePermissions";
-import useClients from "../../api/dashboard/useClients";
 import { PageHeader } from "@/components/PageHeader";
-import useUsers from "../../api/dashboard/useUsers";
-import useRoles from "../../api/dashboard/useRoles";
 import { formatDate } from "@/utils/formatDate";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";

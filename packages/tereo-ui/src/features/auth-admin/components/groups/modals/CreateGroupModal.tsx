@@ -1,9 +1,12 @@
 import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import type { CreateGroupInput } from "@/features/auth-admin/api/groups/types";
 import useCreateGroup from "@/features/auth-admin/api/groups/useCreateGroup";
-import { GroupForm, groupFormErrors } from "../forms/GroupForm";
 import { Button, Modal } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
+import {
+  GroupForm,
+  groupFormErrors,
+} from "@/features/auth-admin/components/groups/forms/GroupForm";
 
 interface CreateGroupModalProps {
   show: boolean;

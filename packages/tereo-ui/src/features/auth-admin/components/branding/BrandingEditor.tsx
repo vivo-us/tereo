@@ -1,14 +1,13 @@
-import useDeleteBrandingProfile from "../../api/branding/useDeleteBrandingProfile";
-import { TEXT_LIMITS, validateDraft } from "../../api/branding/brandingErrors";
-import useSaveBrandingProfile from "../../api/branding/useSaveBrandingProfile";
+import useDeleteBrandingProfile from "@/features/auth-admin/api/branding/useDeleteBrandingProfile";
+import useSaveBrandingProfile from "@/features/auth-admin/api/branding/useSaveBrandingProfile";
+import useBrandingProfile from "@/features/auth-admin/api/branding/useBrandingProfile";
+import useBrandingList from "@/features/auth-admin/api/branding/useBrandingList";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import useBrandingProfile from "../../api/branding/useBrandingProfile";
-import useBrandingList from "../../api/branding/useBrandingList";
+import { CORE_LOGIN_CLIENT_ID } from "@/features/auth-admin/constants";
+import { emptyDraft } from "@/features/auth-admin/api/branding/types";
 import { useBlocker, useNavigate } from "react-router-dom";
 import { ProvisionedDialog } from "./ProvisionedDialog";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
-import { CORE_LOGIN_CLIENT_ID } from "../../constants";
-import { emptyDraft } from "../../api/branding/types";
 import { FooterLinksField } from "./FooterLinksField";
 import { PageHeader } from "@/components/PageHeader";
 import { BrandingPreview } from "./BrandingPreview";
@@ -18,6 +17,10 @@ import { ColorFields } from "./ColorFields";
 import { ImageField } from "./ImageField";
 import { AxiosError } from "axios";
 import "./styles.css";
+import {
+  TEXT_LIMITS,
+  validateDraft,
+} from "@/features/auth-admin/api/branding/brandingErrors";
 import type {
   AdminProfileBody,
   BrandingDraft,
@@ -25,7 +28,7 @@ import type {
   BrandingProfile,
   BrandingTarget,
   BrandingTextSlot,
-} from "../../api/branding/types";
+} from "@/features/auth-admin/api/branding/types";
 import {
   Alert,
   Button,

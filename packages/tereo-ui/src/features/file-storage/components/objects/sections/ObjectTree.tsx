@@ -1,15 +1,15 @@
 import useInfiniteObjectPrefixes from "@/features/file-storage/api/objects/useInfiniteObjectPrefixes";
+import UploadObjectModal from "@/features/file-storage/components/objects/modals/UploadObjectModal";
+import ObjectSearchModal from "@/features/file-storage/components/objects/modals/ObjectSearchModal";
 import useBucketPermissions from "@/features/file-storage/api/buckets/useBucketPermissions";
 import { isBucketRetired } from "@/features/file-storage/api/buckets/bucketOwnership";
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
+import "@/features/file-storage/components/objects/styles.css";
 import { useParams, useSearchParams } from "react-router-dom";
-import UploadObjectModal from "../modals/UploadObjectModal";
-import ObjectSearchModal from "../modals/ObjectSearchModal";
 import DeletedObjectsTable from "./DeletedObjectsTable";
 import ObjectListTable from "./ObjectListTable";
 import { useAuth } from "@/lib/auth";
 import env from "@/lib/env";
-import "../styles.css";
 import {
   faFolderOpen,
   faMagnifyingGlass,

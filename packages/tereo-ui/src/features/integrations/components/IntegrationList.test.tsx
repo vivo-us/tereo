@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Integration } from "@/features/integrations/api/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { IntegrationList } from "./IntegrationList";
-import type { Integration } from "../api/types";
 import { MemoryRouter } from "react-router-dom";
 import { authMock } from "@/test/authMock";
 

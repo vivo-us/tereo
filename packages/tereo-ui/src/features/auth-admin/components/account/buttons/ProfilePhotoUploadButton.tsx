@@ -1,9 +1,9 @@
 import useUploadPhoto from "@/features/auth-admin/api/account/useUploadPhoto";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera } from "@fortawesome/free-solid-svg-icons";
+import "@/features/auth-admin/components/account/styles.css";
 import { useEffect, useState } from "react";
 import type { AxiosError } from "axios";
-import "../styles.css";
 import {
   Alert,
   Button,

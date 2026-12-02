@@ -1,4 +1,4 @@
-import type { UserIdentities } from "../identity-providers/types";
+import type { UserIdentities } from "@/features/auth-admin/api/identity-providers/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAxios } from "@/lib/auth";
 

@@ -1,10 +1,20 @@
-import { auditLogHref, entityHistoryHref } from "../utils/urlFilters";
-import useAuditLogEntry from "../api/useAuditLogEntry";
+import useAuditLogEntry from "@/features/audit-log/api/useAuditLogEntry";
+import type { AuditLogEntry } from "@/features/audit-log/types";
 import { formatTimestamp } from "@/utils/formatDate";
 import { Link, useNavigate } from "react-router-dom";
-import type { AuditLogEntry } from "../types";
 import type { ReactNode } from "react";
 import "./AuditLogDetailModal.css";
+import {
+  auditLogHref,
+  entityHistoryHref,
+} from "@/features/audit-log/utils/urlFilters";
+import {
+  actionVariant,
+  formatChangeValue,
+  formatEntityType,
+  formatOrganization,
+  formatUser,
+} from "@/features/audit-log/utils/format";
 import {
   Alert,
   Badge,
@@ -19,13 +29,6 @@ import {
   type TableColumn,
   type TableRow,
 } from "@kosmeo-ui/react";
-import {
-  actionVariant,
-  formatChangeValue,
-  formatEntityType,
-  formatOrganization,
-  formatUser,
-} from "../utils/format";
 
 interface AuditLogDetailModalProps {
   /** The entry to show; `null` closes the modal. */

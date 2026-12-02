@@ -1,11 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { UserDetail, UserReport } from "../../api/users/types";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { UserReportsCard } from "./UserReportsCard";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { authMock } from "@/test/authMock";
+import type {
+  UserDetail,
+  UserReport,
+} from "@/features/auth-admin/api/users/types";
 
 const toastError = vi.hoisted(() => vi.fn());
 

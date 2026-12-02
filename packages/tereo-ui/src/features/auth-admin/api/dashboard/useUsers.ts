@@ -1,6 +1,6 @@
+import type { User } from "@/features/auth-admin/api/users/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
-import type { User } from "../users/types";
 
 interface DashboardPage {
   data: User[];

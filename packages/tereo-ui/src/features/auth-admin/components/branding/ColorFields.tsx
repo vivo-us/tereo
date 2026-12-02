@@ -1,4 +1,4 @@
-import type { BrandingSource } from "../../api/branding/types";
+import type { BrandingSource } from "@/features/auth-admin/api/branding/types";
 import { BRANDING_COLOR_TOKENS } from "@/features/auth";
 import { Input } from "@kosmeo-ui/react";
 

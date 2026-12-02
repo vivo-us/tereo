@@ -1,7 +1,7 @@
 import { useInfiniteCursor, type UseInfiniteReturn } from "@kosmeo-ui/react";
-import { METADATA_FILTER } from "../utils/urlFilters";
+import { METADATA_FILTER } from "@/features/audit-log/utils/urlFilters";
+import type { AuditLogEntry } from "@/features/audit-log/types";
 import { useAuth, useAxios } from "@/lib/auth";
-import type { AuditLogEntry } from "../types";
 import { useCallback } from "react";
 
 /**

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import "./styles.css";
 import useObjectPrefixes, {
   type PrefixEntry,
-} from "../../api/objects/useObjectPrefixes";
+} from "@/features/file-storage/api/objects/useObjectPrefixes";
 import {
   faChevronDown,
   faChevronRight,

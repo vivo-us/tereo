@@ -1,7 +1,7 @@
+import { UserForm } from "@/features/auth-admin/components/users/forms/UserForm";
 import useUpdateUser from "@/features/auth-admin/api/users/useUpdateUser";
 import { Button, IconButton, Modal } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
-import { UserForm } from "../forms/UserForm";
 import { useState } from "react";
 import type {
   UpdateUserInput,

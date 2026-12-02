@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Group } from "@/features/auth-admin/api/groups/types";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Group } from "../../api/groups/types";
 import { GroupDetail } from "./GroupDetail";
 import { authMock } from "@/test/authMock";
 import { toast } from "react-toastify";

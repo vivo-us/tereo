@@ -1,6 +1,6 @@
 import useRegenerateClientSecret from "@/features/auth-admin/api/oauth-clients/useRegenerateClientSecret";
+import { ClientSecretDisplay } from "@/features/auth-admin/components/oauth-clients/ClientSecretDisplay";
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
-import { ClientSecretDisplay } from "../ClientSecretDisplay";
 import { Button, Modal } from "@kosmeo-ui/react";
 import { toast } from "react-toastify";
 import { useState } from "react";

@@ -1,7 +1,7 @@
+import useUserReports from "@/features/auth-admin/api/users/useUserReports";
+import type { UserDetail } from "@/features/auth-admin/api/users/types";
 import ChangeReportsToButton from "./buttons/ChangeReportsToButton";
 import ClearReportsToButton from "./buttons/ClearReportsToButton";
-import useUserReports from "../../api/users/useUserReports";
-import type { UserDetail } from "../../api/users/types";
 import { ListCard } from "@kosmeo-ui/react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";

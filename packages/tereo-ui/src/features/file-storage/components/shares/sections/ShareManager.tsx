@@ -1,15 +1,15 @@
+import RevokeShareButton from "@/features/file-storage/components/shares/buttons/RevokeShareButton";
+import EditShareModal from "@/features/file-storage/components/shares/modals/EditShareModal";
 import useBucketPermissions from "@/features/file-storage/api/buckets/useBucketPermissions";
 import useInfiniteShares from "@/features/file-storage/api/shares/useInfiniteShares";
 import type { Share } from "@/features/file-storage/api/shares/types";
 import { faCopy, faEdit } from "@fortawesome/free-solid-svg-icons";
-import RevokeShareButton from "../buttons/RevokeShareButton";
-import EditShareModal from "../modals/EditShareModal";
+import "@/features/file-storage/components/shares/styles.css";
 import { formatDateTime } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { userLabel } from "@/lib/refs";
 import { useAuth } from "@/lib/auth";
-import "../styles.css";
 import {
   Badge,
   IconButton,

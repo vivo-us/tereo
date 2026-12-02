@@ -1,9 +1,10 @@
+import useResendVerification from "@/features/auth-admin/api/account/useResendVerification";
+import useAccountSessions from "@/features/auth-admin/api/account/useAccountSessions";
 import RegenerateRecoveryCodesButton from "./buttons/RegenerateRecoveryCodesButton";
+import useAccountProfile from "@/features/auth-admin/api/account/useAccountProfile";
 import RevokeAllOtherSessionsButton from "./buttons/RevokeAllOtherSessionsButton";
-import useResendVerification from "../../api/account/useResendVerification";
-import useAccountSessions from "../../api/account/useAccountSessions";
-import useAccountProfile from "../../api/account/useAccountProfile";
 import ChangePasswordButton from "./buttons/ChangePasswordButton";
+import "@/features/auth-admin/components/users/sessions.css";
 import DisableTotpButton from "./buttons/DisableTotpButton";
 import EnableTotpButton from "./buttons/EnableTotpButton";
 import { ConnectedAccounts } from "./ConnectedAccounts";
@@ -12,7 +13,6 @@ import { formatDateTime } from "@/utils/formatDate";
 import RevokeButton from "./buttons/RevokeButton";
 import ProfilePhoto from "./ProfilePhoto";
 import { useState } from "react";
-import "../users/sessions.css";
 import "./styles.css";
 import {
   Alert,

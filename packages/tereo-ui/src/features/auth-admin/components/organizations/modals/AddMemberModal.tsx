@@ -1,7 +1,7 @@
+import UserTypeahead from "@/features/auth-admin/components/users/UserTypeahead";
 import useAddMember from "@/features/auth-admin/api/organizations/useAddMember";
 import { Button, Col, FormError, Input, Modal, Select } from "@kosmeo-ui/react";
 import type { UserListItem } from "@/features/auth-admin/types/user";
-import UserTypeahead from "../../users/UserTypeahead";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import type {

@@ -1,5 +1,8 @@
-import type { WebhookDeliveryStatus, WebhookEndpoint } from "../api/types";
 import { Badge, Row } from "@kosmeo-ui/react";
+import type {
+  WebhookDeliveryStatus,
+  WebhookEndpoint,
+} from "@/features/webhooks/api/types";
 
 const ENDPOINT_STATUS = {
   ACTIVE: { variant: "success", label: "Active" },

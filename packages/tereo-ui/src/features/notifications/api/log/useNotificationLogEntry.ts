@@ -1,5 +1,5 @@
+import type { NotificationLogDetail } from "@/features/notifications/api/types";
 import { LOG_KEY } from "./useInfiniteNotificationLog";
-import type { NotificationLogDetail } from "../types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
 

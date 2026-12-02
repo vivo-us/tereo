@@ -1,17 +1,17 @@
-import useInfiniteAuditLogEntries from "../api/useInfiniteAuditLogEntries";
+import useInfiniteAuditLogEntries from "@/features/audit-log/api/useInfiniteAuditLogEntries";
+import useAuditLogFacets from "@/features/audit-log/api/useAuditLogFacets";
 import { adminAuditLogColumns, auditLogColumns } from "./columns";
-import useAuditLogFacets from "../api/useAuditLogFacets";
+import type { AuditLogEntry } from "@/features/audit-log/types";
 import { InfiniteScroll, Page } from "@kosmeo-ui/react";
 import AuditLogDetailModal from "./AuditLogDetailModal";
 import { useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { AuditLogEntry } from "../types";
 import { useAuth } from "@/lib/auth";
 import {
   filterKey,
   menuFromSearchParams,
   searchParamsFromQuery,
-} from "../utils/urlFilters";
+} from "@/features/audit-log/utils/urlFilters";
 
 /**
  * `/audit-log/entries` — every entry in the caller's organization, newest

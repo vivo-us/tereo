@@ -1,5 +1,5 @@
+import type { IntegrationCredentials } from "@/features/integrations/api/types";
 import { Alert, Col, DetailField, SecretDisplay } from "@kosmeo-ui/react";
-import type { IntegrationCredentials } from "../api/types";
 import env from "@/lib/env";
 
 export const IntegrationCredentialsDisplay = ({

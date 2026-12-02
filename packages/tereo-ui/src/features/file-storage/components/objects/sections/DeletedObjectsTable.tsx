@@ -1,5 +1,5 @@
+import ObjectVersionsModal from "@/features/file-storage/components/objects/modals/ObjectVersionsModal";
 import { faClockRotateLeft } from "@fortawesome/free-solid-svg-icons";
-import ObjectVersionsModal from "../modals/ObjectVersionsModal";
 import { formatDateTime } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import useInfiniteDeletedObjects, {

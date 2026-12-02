@@ -1,4 +1,4 @@
-import type { Bucket } from "../../api/buckets/types";
+import type { Bucket } from "@/features/file-storage/api/buckets/types";
 import { Badge } from "@kosmeo-ui/react";
 
 /**

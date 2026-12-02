@@ -1,6 +1,6 @@
 import { Checkbox, Col, Form, Input, Select, TextArea } from "@kosmeo-ui/react";
+import "@/features/auth-admin/components/roles/styles.css";
 import { useState } from "react";
-import "../styles.css";
 import type {
   Role,
   CreateRoleInput,

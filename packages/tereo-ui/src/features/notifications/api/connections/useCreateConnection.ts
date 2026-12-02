@@ -1,9 +1,15 @@
-import type { CreateConnectionInput, NotificationConnection } from "../types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { errorMessage, type CoreError } from "../errorMessage";
 import { CONNECTIONS_KEY } from "./useConnections";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
+import {
+  errorMessage,
+  type CoreError,
+} from "@/features/notifications/api/errorMessage";
+import type {
+  CreateConnectionInput,
+  NotificationConnection,
+} from "@/features/notifications/api/types";
 
 /** `POST /v1/admin/notifications/connections` */
 const useCreateConnection = () => {

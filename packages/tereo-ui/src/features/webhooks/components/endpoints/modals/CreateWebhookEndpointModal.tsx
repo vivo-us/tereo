@@ -1,13 +1,13 @@
-import useCreateWebhookEndpoint from "../../../api/endpoints/useCreateWebhookEndpoint";
-import { WebhookEndpointForm } from "../forms/WebhookEndpointForm";
-import { WebhookSecretDisplay } from "../WebhookSecretDisplay";
+import { WebhookEndpointForm } from "@/features/webhooks/components/endpoints/forms/WebhookEndpointForm";
+import { WebhookSecretDisplay } from "@/features/webhooks/components/endpoints/WebhookSecretDisplay";
+import useCreateWebhookEndpoint from "@/features/webhooks/api/endpoints/useCreateWebhookEndpoint";
 import { Button, Modal } from "@kosmeo-ui/react";
 import { toast } from "react-toastify";
 import { useState } from "react";
 import type {
   CreateWebhookEndpointInput,
   WebhookEndpoint,
-} from "../../../api/types";
+} from "@/features/webhooks/api/types";
 
 interface CreateWebhookEndpointModalProps {
   show: boolean;

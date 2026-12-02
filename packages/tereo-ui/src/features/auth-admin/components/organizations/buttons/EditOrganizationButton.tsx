@@ -1,6 +1,6 @@
+import { OrganizationForm } from "@/features/auth-admin/components/organizations/forms/OrganizationForm";
 import useUpdateOrganization from "@/features/auth-admin/api/organizations/useUpdateOrganization";
 import { Button, IconButton, Modal } from "@kosmeo-ui/react";
-import { OrganizationForm } from "../forms/OrganizationForm";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import type {

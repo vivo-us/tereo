@@ -1,5 +1,5 @@
+import CreateShareModal from "@/features/file-storage/components/shares/modals/CreateShareModal";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
-import CreateShareModal from "../modals/CreateShareModal";
 import { IconButton } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";

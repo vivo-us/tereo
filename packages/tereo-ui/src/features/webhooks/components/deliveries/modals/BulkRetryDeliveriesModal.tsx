@@ -1,6 +1,9 @@
-import useBulkRetryDeliveries from "../../../api/deliveries/useBulkRetryDeliveries";
-import type { BulkRetryInput, WebhookEndpoint } from "../../../api/types";
+import useBulkRetryDeliveries from "@/features/webhooks/api/deliveries/useBulkRetryDeliveries";
 import { useState } from "react";
+import type {
+  BulkRetryInput,
+  WebhookEndpoint,
+} from "@/features/webhooks/api/types";
 import {
   Button,
   Col,

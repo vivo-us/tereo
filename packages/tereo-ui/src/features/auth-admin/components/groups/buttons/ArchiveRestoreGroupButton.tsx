@@ -1,9 +1,9 @@
+import { useGroupAuthority } from "@/features/auth-admin/components/groups/useGroupAuthority";
 import useRestoreGroup from "@/features/auth-admin/api/groups/useRestoreGroup";
 import useArchiveGroup from "@/features/auth-admin/api/groups/useArchiveGroup";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 import type { Group } from "@/features/auth-admin/api/groups/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
-import { useGroupAuthority } from "../useGroupAuthority";
 import { useState } from "react";
 
 interface ArchiveRestoreGroupButtonProps {

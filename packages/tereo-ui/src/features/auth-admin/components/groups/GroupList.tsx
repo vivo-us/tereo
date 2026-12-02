@@ -1,10 +1,10 @@
-import useAllOrganizations from "../../api/organizations/useAllOrganizations";
+import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
+import useInfiniteGroups from "@/features/auth-admin/api/groups/useInfiniteGroups";
 import ArchiveRestoreGroupButton from "./buttons/ArchiveRestoreGroupButton";
-import useInfiniteGroups from "../../api/groups/useInfiniteGroups";
+import type { Group } from "@/features/auth-admin/api/groups/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import CreateGroupModal from "./modals/CreateGroupModal";
 import { Link, useNavigate } from "react-router-dom";
-import type { Group } from "../../api/groups/types";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";

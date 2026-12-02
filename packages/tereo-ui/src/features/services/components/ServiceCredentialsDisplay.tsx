@@ -1,5 +1,5 @@
 import { Alert, Col, DetailField, SecretDisplay } from "@kosmeo-ui/react";
-import type { ServiceCredentials } from "../api/types";
+import type { ServiceCredentials } from "@/features/services/api/types";
 import env from "@/lib/env";
 
 interface ServiceCredentialsDisplayProps {

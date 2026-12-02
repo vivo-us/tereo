@@ -1,5 +1,5 @@
-import useInfinitePermissions from "../../api/permissions/useInfinitePermissions";
-import type { Permission } from "../../api/permissions/types";
+import useInfinitePermissions from "@/features/auth-admin/api/permissions/useInfinitePermissions";
+import type { Permission } from "@/features/auth-admin/api/permissions/types";
 import { useServices } from "@/features/services";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";

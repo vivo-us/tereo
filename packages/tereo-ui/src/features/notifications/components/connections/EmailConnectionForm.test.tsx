@@ -1,4 +1,4 @@
-import type { NotificationConnection } from "../../api/types";
+import type { NotificationConnection } from "@/features/notifications/api/types";
 import { EmailConnectionForm } from "./EmailConnectionForm";
 import { renderWithProviders } from "@/test/render";
 import userEvent from "@testing-library/user-event";

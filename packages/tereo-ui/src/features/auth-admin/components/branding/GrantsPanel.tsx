@@ -1,9 +1,9 @@
-import useRevokeBrandingGrant from "../../api/branding/useRevokeBrandingGrant";
-import useAddBrandingGrant from "../../api/branding/useAddBrandingGrant";
+import useRevokeBrandingGrant from "@/features/auth-admin/api/branding/useRevokeBrandingGrant";
+import useAddBrandingGrant from "@/features/auth-admin/api/branding/useAddBrandingGrant";
+import useBrandingGrants from "@/features/auth-admin/api/branding/useBrandingGrants";
+import UserTypeahead from "@/features/auth-admin/components/users/UserTypeahead";
 import { Button, EmptyState, Input, Spinner } from "@kosmeo-ui/react";
-import useBrandingGrants from "../../api/branding/useBrandingGrants";
 import type { UserListItem } from "@/features/auth-admin/types/user";
-import UserTypeahead from "../users/UserTypeahead";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 

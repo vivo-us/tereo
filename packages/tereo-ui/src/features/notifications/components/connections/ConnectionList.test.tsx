@@ -1,4 +1,4 @@
-import type { NotificationConnection } from "../../api/types";
+import type { NotificationConnection } from "@/features/notifications/api/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { ConnectionList } from "./ConnectionList";

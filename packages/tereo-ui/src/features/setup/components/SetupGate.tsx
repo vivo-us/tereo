@@ -1,5 +1,5 @@
+import useSetupStatus from "@/features/setup/api/useSetupStatus";
 import { Navigate, Outlet } from "react-router-dom";
-import useSetupStatus from "../api/useSetupStatus";
 import { LoadingOverlay } from "@kosmeo-ui/react";
 
 /**

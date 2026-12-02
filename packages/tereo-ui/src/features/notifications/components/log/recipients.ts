@@ -1,4 +1,4 @@
-import type { NotificationRecipient } from "../../api/types";
+import type { NotificationRecipient } from "@/features/notifications/api/types";
 
 /** Requested recipients as one line; a user recipient has no address until resolved. */
 export const recipientsText = (recipients: NotificationRecipient[]) =>

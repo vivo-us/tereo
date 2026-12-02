@@ -1,7 +1,7 @@
 import type { OrgSelectSubmitParams, OrgSelectSubmitResponse } from "./types";
+import { redirectTo } from "@/features/auth/api/redirectTo";
 import { useMutation } from "@tanstack/react-query";
 import { usePublicAxios } from "@/lib/auth";
-import { redirectTo } from "../redirectTo";
 
 const useSubmitOrgSelect = () => {
   const axios = usePublicAxios("auth");

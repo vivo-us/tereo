@@ -1,7 +1,7 @@
+import { ClientSecretDisplay } from "@/features/auth-admin/components/oauth-clients/ClientSecretDisplay";
+import { ClientForm } from "@/features/auth-admin/components/oauth-clients/forms/ClientForm";
 import useCreateClient from "@/features/auth-admin/api/oauth-clients/useCreateClient";
-import { ClientSecretDisplay } from "../ClientSecretDisplay";
 import { Button, Modal } from "@kosmeo-ui/react";
-import { ClientForm } from "../forms/ClientForm";
 import { toast } from "react-toastify";
 import { useState } from "react";
 import type {

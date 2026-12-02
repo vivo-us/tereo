@@ -1,12 +1,12 @@
-import useUploadBrandingImage from "../../api/branding/useUploadBrandingImage";
-import { brandingErrorMessage } from "../../api/branding/brandingErrors";
+import useUploadBrandingImage from "@/features/auth-admin/api/branding/useUploadBrandingImage";
+import { brandingErrorMessage } from "@/features/auth-admin/api/branding/brandingErrors";
 import { useEffect, useId, useRef, useState } from "react";
 import { brandingImageUrl } from "@/features/auth";
 import { Button } from "@kosmeo-ui/react";
 import type {
   BrandingImage,
   BrandingImageSlot,
-} from "../../api/branding/types";
+} from "@/features/auth-admin/api/branding/types";
 
 const ACCEPT: Record<BrandingImageSlot, string> = {
   logo: "image/png,image/jpeg,image/webp,image/svg+xml",

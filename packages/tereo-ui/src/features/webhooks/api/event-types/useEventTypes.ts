@@ -1,4 +1,4 @@
-import type { CursorPage, EventType } from "../types";
+import type { CursorPage, EventType } from "@/features/webhooks/api/types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
 

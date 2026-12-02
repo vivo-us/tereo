@@ -1,7 +1,7 @@
-import useWebhooksOrganization from "../../hooks/useWebhooksOrganization";
-import useWebhooksAxios from "../useWebhooksAxios";
+import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
+import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
+import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { useQuery } from "@tanstack/react-query";
-import type { WebhookEndpoint } from "../types";
 
 /** `GET /webhooks/:id` — the signing secret comes back masked. */
 const useWebhookEndpoint = (id: string) => {

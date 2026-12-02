@@ -1,6 +1,6 @@
+import type { AuditLogEntry } from "@/features/audit-log/types";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import useCursorInfinite from "./useCursorInfinite";
-import type { AuditLogEntry } from "../types";
 
 /**
  * `GET /v1/audit/entries/entity/:entityType/:entityId` — one entity's full

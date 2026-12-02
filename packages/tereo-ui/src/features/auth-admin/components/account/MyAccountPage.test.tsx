@@ -1,6 +1,6 @@
+import type { AccountProfile } from "@/features/auth-admin/api/account/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
-import type { AccountProfile } from "../../api/account/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";

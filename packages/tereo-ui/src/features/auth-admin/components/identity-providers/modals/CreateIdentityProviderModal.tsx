@@ -1,5 +1,5 @@
+import { IdentityProviderForm } from "@/features/auth-admin/components/identity-providers/forms/IdentityProviderForm";
 import useCreateIdentityProvider from "@/features/auth-admin/api/identity-providers/useCreateIdentityProvider";
-import { IdentityProviderForm } from "../forms/IdentityProviderForm";
 import { Button, Modal } from "@kosmeo-ui/react";
 import type {
   CreateIdentityProviderInput,

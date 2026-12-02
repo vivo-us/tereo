@@ -1,6 +1,6 @@
-import useUpdateSettings from "../../api/settings/useUpdateSettings";
-import type { TotpPolicy } from "../../api/settings/types";
-import useSettings from "../../api/settings/useSettings";
+import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSettings";
+import type { TotpPolicy } from "@/features/auth-admin/api/settings/types";
+import useSettings from "@/features/auth-admin/api/settings/useSettings";
 import { PageHeader } from "@/components/PageHeader";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";

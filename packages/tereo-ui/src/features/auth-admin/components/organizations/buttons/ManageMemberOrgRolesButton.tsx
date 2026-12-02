@@ -1,16 +1,16 @@
 import useSetMemberOrgRoles from "@/features/auth-admin/api/organizations/useSetMemberOrgRoles";
+import { RolesReadRequired } from "@/features/auth-admin/components/roles/RolesReadRequired";
+import { useGroupAccess } from "@/features/auth-admin/components/groups/useGroupAuthority";
 import useMemberOrgRoles from "@/features/auth-admin/api/organizations/useMemberOrgRoles";
 import type { OrganizationMember } from "@/features/auth-admin/api/organizations/types";
 import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignable";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
-import { RolesReadRequired } from "../../roles/RolesReadRequired";
 import { faUserShield } from "@fortawesome/free-solid-svg-icons";
-import { useGroupAccess } from "../../groups/useGroupAuthority";
+import "@/features/auth-admin/components/groups/styles.css";
 import { errorDescriptionOf } from "@/utils/apiErrors";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
-import "../../groups/styles.css";
 import {
   Alert,
   Badge,
