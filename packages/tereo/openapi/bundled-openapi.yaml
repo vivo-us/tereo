@@ -23440,10 +23440,10 @@ components:
           ceilings: `core:account` (`/v1/account`, `/ws`), `core:events` (`/ws` only),
           `core:organizations` (`GET /v1/account/organizations` only; ceiling
           `tereo.organizations.support.write`), `core:admin` /
-          `core:admin.read` (`/v1/admin`: `users`, `roles`, `permissions`, `clients`,
-          `settings`, `organizations`, `services` — `.admin` / `.read`),
+          `core:admin.read` (`/v1/admin`: `tereo.` + `users`, `roles`, `permissions`,
+          `clients`, `settings`, `organizations`, `services`, `groups` — `.admin` / `.read`),
           `core:files` / `core:files.read` (`tereo.files.admin` / the
-          `file-service.*.read` permissions), `core:audit` / `core:audit.read`
+          `tereo.files.*.read` permissions), `core:audit` / `core:audit.read`
           (`tereo.audit.admin` / `tereo.audit.read`), `core:webhooks` /
           `core:webhooks.read` (`tereo.webhooks.admin` / `tereo.webhooks.read`,
           `tereo.webhooks.event-types.read`). No scope opens `/v1/notifications`. An

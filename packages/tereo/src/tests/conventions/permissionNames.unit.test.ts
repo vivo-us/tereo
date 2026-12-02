@@ -30,6 +30,17 @@ const OLD_TEMPLATE = new RegExp(
   `\`(${OLD_AREAS.map(escape).join("|")})\\.\\$\\{`
 );
 
+// An old area as a wildcard or brace list: `tereo.files.*.read` was once
+// `file-service.*.read`, `tereo.groups.*` `groups.*`. A bare `file-service.*`
+// is left alone: that is core's file event types, not permissions.
+const OLD_WILDCARD = new RegExp(
+  [
+    String.raw`(?<![\w.$:/-])(file-service|audit-logs)\.\*\.(read|write|archive|delete|admin)\b`,
+    String.raw`(?<![\w.$:/-])file-service\.((buckets|objects|permissions|shares)\.[*{]|\{)`,
+    String.raw`(?<![\w.$:/-])(audit-logs|users|roles|groups|clients|organizations|integrations|branding|settings|services|identity-providers|notifications|webhooks|permissions)\.(\*(?!\*)|\{)`,
+  ].join("|")
+);
+
 // `"admin"` is also a role name and an org member role, so only the shapes
 // that test or grant it as a permission count.
 const OLD_SUPERUSER = new RegExp(
@@ -42,6 +53,20 @@ const OLD_SUPERUSER = new RegExp(
 );
 
 describe("permission names", () => {
+  it.each([
+    ["the four `file-service.*.read`", true],
+    ["`file-service.objects.*`", true],
+    ["`file-service.{buckets,objects}.*`", true],
+    ["`groups.*` permission", true],
+    ["`audit-logs.{read,write}`", true],
+    ["`file-service.*` events", false],
+    ["`tereo.files.*.read`", false],
+    ["`core.service.*`", false],
+    ["**Listing clients.**", false],
+  ])("finds old wildcard names: %s → %s", (line, found) => {
+    expect(OLD_WILDCARD.test(line)).toBe(found);
+  });
+
   // Scope names are stored by clients, consents, refresh tokens and
   // trustedCoreScopes, so renaming permissions must leave them alone.
   it("leaves core's scope names unchanged", () => {
@@ -71,6 +96,7 @@ describe("permission names", () => {
           if (
             OLD_LITERAL.test(line) ||
             OLD_TEMPLATE.test(line) ||
+            OLD_WILDCARD.test(line) ||
             OLD_SUPERUSER.test(line)
           ) {
             hits.push(`${rel}:${i + 1}: ${line.trim()}`);
@@ -126,7 +152,8 @@ describe("permission names", () => {
       readFileSync(path.join(repo, rel), "utf8")
         .split("\n")
         .forEach((line, i) => {
-          if (token.test(line)) hits.push(`${rel}:${i + 1}: ${line.trim()}`);
+          if (token.test(line) || OLD_WILDCARD.test(line))
+            hits.push(`${rel}:${i + 1}: ${line.trim()}`);
         });
     }
     expect(hits).toEqual([]);
