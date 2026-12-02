@@ -3,12 +3,14 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately, through GitHub's
-[private vulnerability reporting](https://github.com/vivo-us/tereo/security/advisories/new),
-not in a public issue, pull request or discussion.
+[private vulnerability reporting](https://github.com/vivo-us/tereo/security/advisories/new)
+(**Report a vulnerability** on the repository's Security tab). Never report one in a public issue,
+pull request or discussion.
 
 Include what you can of:
 
-- the affected package (`tereo`, the container image, or `@tereo-io/sdk`) and version
+- the affected package (`tereo`, the container image or Helm chart, `@tereo-io/sdk`,
+  `@tereo-io/mcp` or `@tereo-io/react`) and version
 - what an attacker can do, and what they need first (a signed-in user, an app service's
   credentials, network access to core)
 - the steps or a proof of concept that shows it
@@ -23,8 +25,10 @@ Tereo is before 1.0, so only the latest release gets security fixes:
 
 | Package | Supported |
 |---------|-----------|
-| `tereo` (`ghcr.io/vivo-us/tereo`) | The latest `0.x` release |
+| `tereo` (`ghcr.io/vivo-us/tereo`, with the admin UI, and the Helm chart) | The latest `0.x` release |
 | `@tereo-io/sdk` | The latest `0.x` release |
+| `@tereo-io/mcp` | The latest `0.x` release |
+| `@tereo-io/react` | The latest `0.x` release |
 
 ## Not vulnerabilities
 
