@@ -111,6 +111,10 @@ interface AdapterCause {
   table?: unknown;
 }
 
+/** True if Postgres cancelled the statement at `statement_timeout` (57014). */
+export const isQueryTimeoutError = (err: unknown): boolean =>
+  pgErrorCodes(err).includes("57014");
+
 /**
  * Every Postgres SQLSTATE or Prisma code found on `err`, its cause chain and
  * the driver adapter error Prisma wraps, which nest differently by version.

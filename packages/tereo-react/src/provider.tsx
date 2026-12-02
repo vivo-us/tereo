@@ -220,7 +220,9 @@ export const TereoAuthProvider = ({
         createSocket: (auth) => {
           const socket = io(new URL(resolved.coreUrl).origin, {
             path: resolved.wsPath,
-            transports: ["websocket", "polling"],
+            // Core serves the socket over WebSocket only, so a socket stays on
+            // the pod that accepted it without sticky sessions.
+            transports: ["websocket"],
             autoConnect: false,
             auth,
           });

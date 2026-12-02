@@ -6,7 +6,7 @@ import {
   disconnectTokenSockets,
   disconnectUserSockets,
   notifySessionsRevoked,
-} from "../websocket/emitters/index.js";
+} from "../utils/realtime.js";
 
 type StoredAccessToken = NonNullable<
   Awaited<ReturnType<typeof db.accessTokens.getByJti>>

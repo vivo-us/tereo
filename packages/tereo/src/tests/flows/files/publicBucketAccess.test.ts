@@ -3,6 +3,7 @@
 // @module-tag security
 import { getTestPrincipalToken } from "../../support/principals.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { withoutRequestId } from "../../support/http.js";
 import { prisma } from "../../../utils/db/prisma.js";
 import { randomUUID } from "crypto";
 import FormData from "form-data";
@@ -327,7 +328,9 @@ describe("public bucket access", () => {
           as()
         );
         expect(missing.status).toBe(HTTP_STATUS.UNAUTHORIZED);
-        expect(missing.data).toEqual(privRes.data);
+        expect(withoutRequestId(missing.data)).toEqual(
+          withoutRequestId(privRes.data)
+        );
 
         const pubRes = await axios.get(
           `${BASE_URL}/buckets/${pub.name}/objects`,

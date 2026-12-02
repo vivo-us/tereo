@@ -1,12 +1,15 @@
 import { closeRedisClient, createRedis, redisKey } from "../utils/redis.js";
 import { redisRetryStrategy } from "../utils/redisRetry.js";
+import { trackPublish } from "./emitters/publishTracker.js";
 import { authenticateSocket } from "./middleware/auth.js";
 import { limitMessages } from "./middleware/rateLimit.js";
 import { createAdapter } from "@socket.io/redis-adapter";
 import { setIO } from "./emitters/permissionEmitters.js";
+import { SOCKET_PATH } from "@tereo-io/sdk/realtime";
 import type { Server as HttpServer } from "http";
 import { logger } from "../utils/logger.js";
 import handlers from "./handlers/index.js";
+import { refusal } from "./refusal.js";
 import type { Redis } from "ioredis";
 import { Server } from "socket.io";
 import env from "../env.js";
@@ -45,6 +48,7 @@ let subClient: Redis | null = null;
 const createRedisClient = (role: "pub" | "sub"): Redis => {
   const client = createRedis({
     maxRetriesPerRequest: role === "pub" ? 3 : null,
+    ...(role === "sub" && { noCommandTimeout: true }),
     retryStrategy: (times: number) =>
       redisRetryStrategy(times, "WebSocket Redis"),
   });
@@ -70,18 +74,23 @@ type Command = (...args: unknown[]) => Promise<unknown>;
 /**
  * A rejection nobody handles ends the process in production (index.ts), so
  * one Redis blip during a permission push or revocation would take the node
- * down. Failures are logged here instead; a lost cross-node emit is no worse
- * than one sent while the other nodes were unreachable.
+ * down. Failures are logged here instead, and a failed publish is reported to
+ * `watchPublishes`, so the outbox row behind the broadcast is retried.
  */
 const catchDroppedCommands = (client: Redis, role: "pub" | "sub") => {
   const commands = client as unknown as Record<DroppedCommand, Command>;
   for (const command of DROPPED_COMMANDS) {
     const original = commands[command].bind(client);
+    const onError = (err: unknown) => {
+      logger.warn({ err, command }, `WebSocket Redis ${role} command failed`);
+    };
     commands[command] = (...args) =>
-      original(...args).catch((err: unknown) => {
-        logger.warn({ err, command }, `WebSocket Redis ${role} command failed`);
-        return undefined;
-      });
+      command === "publish"
+        ? trackPublish(original(...args), onError)
+        : original(...args).catch((err: unknown) => {
+            onError(err);
+            return undefined;
+          });
   }
 };
 
@@ -104,12 +113,12 @@ const claimSocketSlot = (
   const { userId } = socket.data;
   const held = socketsPerUser.get(userId) ?? 0;
   if (held >= MAX_SOCKETS_PER_USER) {
-    next(new Error("Too many connections"));
+    next(refusal("too_many_connections"));
     return;
   }
   // Closed while the handshake awaited the database: no close event is left.
   if (socket.conn.readyState !== "open") {
-    next(new Error("Connection closed"));
+    next(refusal("connection_closed"));
     return;
   }
   socketsPerUser.set(userId, held + 1);
@@ -200,8 +209,8 @@ export const initializeWebSocket = async (server: HttpServer) => {
     io = new Server(server, {
       // The token comes in `auth`, not a cookie: no credentialed CORS.
       cors: { origin: env.CORS_ALLOWED_ORIGINS },
-      transports: ["websocket", "polling"],
-      path: "/ws",
+      transports: ["websocket"],
+      path: SOCKET_PATH,
       // Clients send only `auth:ping`.
       maxHttpBufferSize: MAX_MESSAGE_BYTES,
     });
@@ -221,7 +230,7 @@ export const initializeWebSocket = async (server: HttpServer) => {
         next();
         return;
       }
-      next(new Error("Server is shutting down"));
+      next(refusal("shutting_down"));
     });
     io.use(authenticateSocket);
     // Last, so a refused handshake holds no slot.

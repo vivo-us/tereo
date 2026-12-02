@@ -1,3 +1,4 @@
+import { prisma, setStatementTimeout, type Prisma } from "../db/prisma.js";
 import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
 import { renamedPermissionWarnings, validateSet } from "./validate.js";
 import { getDefaultOrganizationId } from "../defaultOrganization.js";
@@ -11,7 +12,6 @@ import { invalidateAfterWrite } from "../branding/write.js";
 import { setRateLimitTx } from "../rateLimitOverride.js";
 import { openSigningSecret } from "../webhookSecrets.js";
 import { AppError, ConflictError } from "../errors.js";
-import { prisma, type Prisma } from "../db/prisma.js";
 import { assertAdminRemains } from "../adminGuard.js";
 import { resolveProvisionedRole } from "./roles.js";
 import type { CustomRoleEntry } from "./schema.js";
@@ -20,15 +20,15 @@ import { logger } from "../logger.js";
 import db from "../db/index.js";
 import env from "../../env.js";
 import {
+  emitEndpointEventTx,
+  redactWebhookUrl,
+} from "../webhookEndpointEvents.js";
+import {
   disconnectTokenSockets,
   notifyRoleDeleted,
   notifyRolePermissionsChanged,
   notifyRoleStatusChanged,
-} from "../../websocket/emitters/index.js";
-import {
-  emitEndpointEventTx,
-  redactWebhookUrl,
-} from "../webhookEndpointEvents.js";
+} from "../../utils/realtime.js";
 import {
   applyBranding,
   brandingClientProblems,
@@ -1671,6 +1671,9 @@ export const applyProvisioning = async (
   try {
     applied = await prisma.$transaction(
       async (tx) => {
+        // Waiting for another pod's apply to finish may take longer than one
+        // statement normally may.
+        await setStatementTimeout(tx, 120_000);
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${PROVISIONING_LOCK}, 0))`;
         const state = await loadState(tx, p);
         // Before any row is written: admin decisions take these first, then
@@ -1740,7 +1743,7 @@ export const applyProvisioning = async (
   }
   const { result, bucketNames, roleChanges, groupChanges } = applied;
   // The apply is committed, so a failure here is logged.
-  const after = async (what: string, step: () => Promise<unknown>) => {
+  const after = async (what: string, step: () => unknown) => {
     try {
       await step();
     } catch (err) {

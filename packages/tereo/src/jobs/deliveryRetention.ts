@@ -1,7 +1,7 @@
 import { ensureDailyPartitions } from "../utils/partitions.js";
 import { getDeliveryRetentionQueue } from "./webhookQueues.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
 import type { Worker } from "bullmq";
@@ -96,14 +96,12 @@ async function processDeliveryRetention(): Promise<void> {
 }
 
 export async function startDeliveryRetentionWorker(): Promise<void> {
-  const redis = getRedisClient();
-
   worker = new TrackedWorker(
     "webhooks-delivery-retention",
     async () => {
       await processDeliveryRetention();
     },
-    { connection: redis.duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

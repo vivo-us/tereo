@@ -1,24 +1,25 @@
 import { getIO } from "./permissionEmitters.js";
 import { logger } from "../../utils/logger.js";
+import {
+  orgRoom,
+  sessionRoom,
+  tokenRoom,
+  userAccountRoom,
+  userFilesRoom,
+  userOrgRoom,
+  userRoom,
+} from "@tereo-io/sdk/realtime";
 
-/** The room of the sockets connected with a session's (refresh token's) tokens. */
-export const sessionRoom = (sessionId: string) => `session:${sessionId}`;
-/** The room of the sockets connected with one access token. */
-export const tokenRoom = (jti: string) => `token:${jti}`;
-/** Every socket of a user. */
-export const userRoom = (userId: string) => `user:${userId}`;
-/**
- * A user's sockets whose token reaches their account: events naming their
- * sessions and organizations go here, not to `userRoom`.
- */
-export const userAccountRoom = (userId: string) => `user:${userId}:account`;
-/** A user's sockets whose token reaches core's files: bucket grant changes. */
-export const userFilesRoom = (userId: string) => `user:${userId}:files`;
-/** The sockets connected with tokens issued for an organization. */
-export const orgRoom = (orgId: string) => `org:${orgId}`;
-/** A user's sockets connected with tokens issued for an organization. */
-export const userOrgRoom = (userId: string, orgId: string) =>
-  `user:${userId}:org:${orgId}`;
+// The room names are the SDK's, which clients and app services share.
+export {
+  orgRoom,
+  sessionRoom,
+  tokenRoom,
+  userAccountRoom,
+  userFilesRoom,
+  userOrgRoom,
+  userRoom,
+};
 
 /**
  * Closes the user's sockets — those of tokens issued for `orgId` when it is

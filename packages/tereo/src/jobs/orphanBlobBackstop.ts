@@ -1,7 +1,7 @@
 import { createTimeBoxedLoop, isShuttingDown } from "./jobUtils.js";
 import { enqueueOrphanBlobCleanup } from "./orphanBlobCleanup.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
@@ -104,7 +104,7 @@ export async function startOrphanBlobBackstop(): Promise<void> {
     async (job) => {
       await processOrphanBlobBackstopJob(job);
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

@@ -1,6 +1,6 @@
 import type { DeliveryCursor } from "../utils/db/webhookDeliveries.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
@@ -81,7 +81,7 @@ export async function startStaleDeliverySweep(): Promise<void> {
     async () => {
       await processStaleDeliveries();
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

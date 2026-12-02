@@ -15,9 +15,11 @@ export const smallBodyParsers = [
 /**
  * JSON and form parsing for the webhooks, audit and notifications areas,
  * mounted after their rate limit and `requireAuth` so an anonymous caller
- * can't make core read a body. 1mb, unless a route needs more.
+ * can't make core read a body. 100kb, unless a route needs more: an audit
+ * entry (`before` and `after`, 64kb each) takes 256kb; the batch routes
+ * (audit entries, webhook events, notifications) 10mb.
  */
-export const apiBodyParsers = (limit: "1mb" | "10mb" = "1mb") => [
+export const apiBodyParsers = (limit: "100kb" | "256kb" | "10mb" = "100kb") => [
   express.json({ limit }),
   express.urlencoded({ extended: true, limit }),
 ];

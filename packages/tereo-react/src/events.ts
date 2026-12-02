@@ -1,5 +1,9 @@
 import { isRefreshRejected } from "./refresh.js";
 import type { TereoEvent } from "./config.js";
+import {
+  FINAL_CONNECT_REFUSALS,
+  TRANSIENT_CONNECT_REFUSALS,
+} from "@tereo-io/sdk/realtime";
 
 /** The slice of a socket.io client socket the live-updates loop uses. */
 export interface EventSocket {
@@ -40,16 +44,18 @@ export interface TereoEventsDeps {
   log?: (message: string, detail?: unknown) => void;
 }
 
-// Handshake refusals that say nothing about the token (core's
-// websocket/index.ts); any other refusal is about the token.
-const TRANSIENT_REFUSALS = new Set([
+// Handshake refusals that say nothing about the token; any other refusal is
+// about the token. Cores before refusal codes sent these sentences.
+const TRANSIENT_REFUSALS = new Set<string>([
+  ...TRANSIENT_CONNECT_REFUSALS,
   "Too many connections",
   "Server is shutting down",
 ]);
 
 // Refusals no new token can change: the login client is not admitted to
 // live events, or the token is a client's own.
-const FINAL_REFUSALS = new Set([
+const FINAL_REFUSALS = new Set<string>([
+  ...FINAL_CONNECT_REFUSALS,
   "This token is not issued for core's API",
   "Invalid token subject",
 ]);

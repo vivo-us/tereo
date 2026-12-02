@@ -1,7 +1,7 @@
 import { ensureDailyPartitions } from "../utils/partitions.js";
 import { getEntryRetentionQueue } from "./auditQueues.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
 import type { Worker } from "bullmq";
@@ -90,14 +90,12 @@ async function processEntryRetention(): Promise<void> {
 let worker: Worker | null = null;
 
 export async function startEntryRetentionWorker(): Promise<void> {
-  const redis = getRedisClient();
-
   worker = new TrackedWorker(
     "audit-entry-retention",
     async () => {
       await processEntryRetention();
     },
-    { connection: redis.duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

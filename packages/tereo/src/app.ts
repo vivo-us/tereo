@@ -29,9 +29,10 @@ const trustProxy = /^\d+$/.test(env.TRUST_PROXY)
       : env.TRUST_PROXY;
 app.set("trust proxy", trustProxy);
 
-// First: everything after it reads the URL.
-app.use(uriLength);
+// The request id first, so every error body and log line carries it; then
+// the path length, before anything else walks the URL.
 app.use(createRequestIdMiddleware());
+app.use(uriLength);
 app.use(requestDeadline());
 
 // Also the admin UI's policy, served from the root: its scripts are files (no

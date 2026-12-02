@@ -18,7 +18,7 @@ describe("root router errors", () => {
         validateStatus: () => true,
       });
       expect(res.status).toBe(400);
-      expect(res.data).toEqual({
+      expect(res.data).toMatchObject({
         error: "invalid_request",
         error_description: "The URL path is malformed",
       });

@@ -1,6 +1,10 @@
-import { probeDependenciesCached, readiness } from "../../utils/health.js";
 import type { Request, Response } from "express";
 import env from "../../env.js";
+import {
+  liveness,
+  probeDependenciesCached,
+  readiness,
+} from "../../utils/health.js";
 
 // Public, so it names no version; an admin finds core's on its service row.
 export const getHealth = async (_req: Request, res: Response) => {
@@ -13,6 +17,11 @@ export const getHealth = async (_req: Request, res: Response) => {
     ...(dbOk ? {} : { db: "fail" }),
     ...(redisOk ? {} : { redis: "fail" }),
   });
+};
+
+// The liveness probe: answers while the process can, whatever its dependencies.
+export const getLive = (_req: Request, res: Response) => {
+  res.json(liveness());
 };
 
 export const getReady = (_req: Request, res: Response) => {

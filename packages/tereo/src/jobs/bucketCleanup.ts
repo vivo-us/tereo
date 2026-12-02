@@ -1,8 +1,8 @@
 import { BUCKET_CLEANUP_QUEUE, getBucketCleanupQueue } from "./queues.js";
 import { enqueueOrphanBlobCleanup } from "./orphanBlobCleanup.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
@@ -214,7 +214,7 @@ export async function startBucketCleanup(): Promise<void> {
     },
     // Parallelism across buckets, but bounded so we don't saturate pg during
     // a burst of bucket deletes.
-    { connection: getRedisClient().duplicate(), concurrency: 2 }
+    { connection: blockingConnection(), concurrency: 2 }
   );
 
   worker.on("failed", (job, err) => {

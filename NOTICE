@@ -4,7 +4,8 @@ Copyright 2026 VIVO
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 The container image also bundles third-party software under its own licenses, among them libvips
-(LGPL-3.0, through sharp) and the Node.js runtime.
+(LGPL-3.0, through sharp) and the Node.js runtime. The migrate image (ghcr.io/vivo-us/tereo-migrate)
+also bundles the Prisma CLI (Apache-2.0) and its dependencies, elkjs (EPL-2.0) among them.
 
 Production dependencies under licenses outside the allowlist, approved in license-exceptions.json:
 

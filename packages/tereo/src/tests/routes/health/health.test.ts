@@ -9,6 +9,15 @@ import axios from "axios";
 
 const BASE_URL = CORE_URL;
 
+describe("GET /health/live", () => {
+  it("is ok while the process runs, and checks no dependency", async () => {
+    const response = await axios.get(`${BASE_URL}/health/live`);
+    expect(response.status).toBe(HTTP_STATUS.OK);
+    expect(response.data).toMatchObject({ status: "ok", service: "tereo" });
+    expect(response.data).not.toHaveProperty("db");
+  });
+});
+
 describe("GET /health/ready", () => {
   it("is ok while the server is up", async () => {
     const response = await axios.get(`${BASE_URL}/health/ready`, {

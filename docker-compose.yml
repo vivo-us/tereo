@@ -42,11 +42,11 @@ services:
 
   # Migrations and the idempotent seed, once per `up`, before core starts.
   migrate:
-    image: tereo:local
+    image: tereo-migrate:local
     build:
       context: .
       dockerfile: docker/Dockerfile
-    command: ["./migrate-and-seed.sh"]
+      target: migrate
     environment:
       # The image defaults to production, whose PUBLIC_URL, TRUST_PROXY and
       # CORS checks refuse a localhost stack.
@@ -61,6 +61,10 @@ services:
 
   core:
     image: tereo:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: runtime
     env_file:
       - path: packages/tereo/.env
         required: false

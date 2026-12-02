@@ -1,4 +1,4 @@
-import { userFilesRoom } from "./sessionEmitters.js";
+import { userFilesRoom, userRoom } from "./sessionEmitters.js";
 import { getRedisEmitter } from "./redisEmitter.js";
 import { logger } from "../../utils/logger.js";
 import db from "../../utils/db/index.js";
@@ -30,7 +30,7 @@ export const emitPermissionChangeToUser = (
   payload: PermissionChangePayload
 ) => {
   const ioInstance = getIO();
-  ioInstance.to(`user:${userId}`).emit("auth:permissions:changed", payload);
+  ioInstance.to(userRoom(userId)).emit("auth:permissions:changed", payload);
   logger.debug(
     {
       payload,
@@ -45,7 +45,7 @@ export const emitPermissionChangeToUsers = (
 ) => {
   const ioInstance = getIO();
   for (const userId of userIds) {
-    ioInstance.to(`user:${userId}`).emit("auth:permissions:changed", payload);
+    ioInstance.to(userRoom(userId)).emit("auth:permissions:changed", payload);
   }
   logger.debug(
     {

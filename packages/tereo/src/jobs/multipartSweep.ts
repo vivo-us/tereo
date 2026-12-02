@@ -4,8 +4,8 @@ import { createTimeBoxedLoop, isShuttingDown } from "./jobUtils.js";
 import { sweepStaleScratchFiles } from "../utils/scratchFiles.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blobStore } from "../utils/blobStore/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
@@ -154,7 +154,7 @@ export async function startMultipartSweep(): Promise<void> {
     async (job) => {
       await processMultipartSweepJob(job);
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

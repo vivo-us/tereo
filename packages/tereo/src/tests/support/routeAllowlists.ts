@@ -79,11 +79,8 @@ export const PUBLIC: Allowlist = [
     "/scim/v2/Groups/:id",
     "SCIM connection token, not a bearer access token",
   ],
-  [
-    "get",
-    "/health",
-    "Liveness probe; load balancers and orchestrators send no token",
-  ],
+  ["get", "/health", "Dependency health; monitors send no token"],
+  ["get", "/health/live", "Liveness probe; orchestrators send no token"],
   [
     "get",
     "/health/ready",

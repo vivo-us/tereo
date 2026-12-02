@@ -4,6 +4,7 @@ import { ensureDefaultOrganization } from "../../../../../../../../utils/default
 import { getTestPrincipalToken } from "../../../../../../../support/principals.js";
 import { NON_EXISTENT_UUID } from "../../../../../../../support/auth/constants.js";
 import { createTestUser } from "../../../../../../../support/auth/users.js";
+import { withoutRequestId } from "../../../../../../../support/http.js";
 import { prisma } from "../../../../../../../../utils/db/prisma.js";
 import { walkPages } from "../../../../../../../support/paging.js";
 import { describe, it, expect, beforeAll } from "vitest";
@@ -193,7 +194,7 @@ describe("GET /v1/admin/groups/:id/scim/skipped-members", () => {
       `/groups/${id}/members`,
       await orgAdminToken(other.organizationId)
     );
-    expect(res.body).toEqual(sibling.body);
+    expect(withoutRequestId(res.body)).toEqual(withoutRequestId(sibling.body));
   });
 
   it("gives an organization admin the uniform 403 on a global pushed group", async () => {
@@ -204,7 +205,7 @@ describe("GET /v1/admin/groups/:id/scim/skipped-members", () => {
     const res = await adminApi("GET", listPath(id), token);
     expect(res.status).toBe(403);
     const sibling = await adminApi("GET", `/groups/${id}/members`, token);
-    expect(res.body).toEqual(sibling.body);
+    expect(withoutRequestId(res.body)).toEqual(withoutRequestId(sibling.body));
   });
 
   it("lets an organization admin read their organization's group", async () => {

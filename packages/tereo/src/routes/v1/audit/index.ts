@@ -14,7 +14,7 @@ apiRouter.use(rateLimitPreAuth);
 apiRouter.use(createRequireAuth({ area: "audit" }));
 apiRouter.use(rateLimitGeneral);
 apiRouter.use("/entries/batch", ...apiBodyParsers("10mb"));
-apiRouter.use(...apiBodyParsers());
+apiRouter.use(...apiBodyParsers("256kb"));
 
 apiRouter.use("/entries", entriesRouter);
 

@@ -34,6 +34,10 @@ app.kubernetes.io/component: {{ .component }}
 {{- printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) }}
 {{- end }}
 
+{{- define "tereo.migrateImage" -}}
+{{- printf "%s:%s" .Values.migrations.image.repository (default .Chart.AppVersion .Values.migrations.image.tag) }}
+{{- end }}
+
 {{- define "tereo.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
 {{- default (include "tereo.fullname" .) .Values.serviceAccount.name }}
@@ -85,8 +89,19 @@ files: blobs live on the volume, so every core pod must share it.
 {{- if and .Values.networkPolicy.enabled (not .Values.networkPolicy.ingressFrom) }}
 {{- fail "networkPolicy.ingressFrom is required when networkPolicy.enabled: with no peer listed, nothing could reach core, the ingress included" }}
 {{- end }}
-{{- if not (regexMatch "^[0-9]+$" (toString .Values.preStopSleepSeconds)) }}
-{{- fail "preStopSleepSeconds must be a whole number of seconds, 0 or more" }}
+{{- range $old, $new := dict "replicaCount" "api.replicaCount" "resources" "api.resources" "preStopSleepSeconds" "api.preStopSleepSeconds" }}
+{{- if hasKey $.Values $old }}
+{{- fail (printf "%s moved to %s: the chart now runs separate api and worker Deployments (see the README's upgrade notes)" $old $new) }}
+{{- end }}
+{{- end }}
+{{- if hasKey .Values.worker "enabled" }}
+{{- fail "worker.enabled was removed: the chart always runs a worker Deployment (worker.replicaCount, default 2)" }}
+{{- end }}
+{{- if or (lt (int .Values.api.replicaCount) 1) (lt (int .Values.worker.replicaCount) 1) }}
+{{- fail "api.replicaCount and worker.replicaCount must each be at least 1: without a worker pod no job, webhook or websocket message runs" }}
+{{- end }}
+{{- if not (regexMatch "^[0-9]+$" (toString .Values.api.preStopSleepSeconds)) }}
+{{- fail "api.preStopSleepSeconds must be a whole number of seconds, 0 or more" }}
 {{- end }}
 {{- if and (not .Values.secrets.externalSecret.enabled) (not .Values.secrets.existingSecret) }}
 {{- fail "set secrets.existingSecret, or enable secrets.externalSecret, for DATABASE_URL, CORE_KEK and Redis" }}
@@ -97,14 +112,40 @@ files: blobs live on the volume, so every core pod must share it.
 {{- if ne (empty .Values.redis.sentinels) (empty .Values.redis.masterName) }}
 {{- fail "set both redis.sentinels and redis.masterName for Sentinel, or neither" }}
 {{- end }}
-{{- $pods := add (int .Values.replicaCount) (ternary (int .Values.worker.replicaCount) 0 .Values.worker.enabled) }}
-{{- if gt (int $pods) 1 }}
+{{- if not (has .Values.mode (list "split" "single")) }}
+{{- fail "mode must be split (api and worker Deployments) or single (one pod)" }}
+{{- end }}
+{{- if gt (int (include "tereo.podCount" .)) 1 }}
 {{- if not .Values.persistence.enabled }}
-{{- fail "more than one core pod (replicaCount above 1, or worker.enabled) needs persistence: core keeps files on the volume, which every pod must share" }}
+{{- fail "more than one core pod (the api and worker Deployments together) needs persistence: core keeps files on the volume, which every pod must share. For one pod, set mode: single" }}
 {{- end }}
-{{- if and (not .Values.persistence.existingClaim) (not (has "ReadWriteMany" .Values.persistence.accessModes)) }}
-{{- fail "more than one core pod (replicaCount above 1, or worker.enabled) needs persistence.accessModes to include ReadWriteMany: core keeps files on the volume" }}
+{{- $modes := include "tereo.accessModes" . | fromYamlArray }}
+{{- if and $modes (not (has "ReadWriteMany" $modes)) }}
+{{- fail "the files volume is ReadWriteOnce, but more than one core pod mounts it (the api and worker Deployments together): use a ReadWriteMany volume, or set mode: single to run one pod" }}
 {{- end }}
+{{- end }}
+{{- end }}
+
+{{/* Pods that mount the files volume: one in single mode. */}}
+{{- define "tereo.podCount" -}}
+{{- if eq .Values.mode "single" }}1{{ else }}{{ add (int .Values.api.replicaCount) (int .Values.worker.replicaCount) }}{{ end }}
+{{- end }}
+
+{{/*
+The files claim's access modes, as YAML: the live claim's when it exists (a
+claim's access modes cannot change, so an upgrade never templates new ones
+onto it), else persistence.accessModes. Empty for an existingClaim that
+cannot be looked up. `persistence.liveAccessModes` stands in for the lookup
+in `helm template`, which has no cluster to ask; it is for tests only.
+*/}}
+{{- define "tereo.accessModes" -}}
+{{- $live := lookup "v1" "PersistentVolumeClaim" .Release.Namespace (include "tereo.claimName" .) }}
+{{- if .Values.persistence.liveAccessModes }}
+{{- toYaml .Values.persistence.liveAccessModes }}
+{{- else if $live }}
+{{- toYaml $live.spec.accessModes }}
+{{- else if not .Values.persistence.existingClaim }}
+{{- toYaml .Values.persistence.accessModes }}
 {{- end }}
 {{- end }}
 

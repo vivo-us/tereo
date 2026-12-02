@@ -1,5 +1,5 @@
-import { notifyBucketAccessChanged } from "../../../../../../../websocket/emitters/index.js";
 import { revokeCreatorSharesTx } from "../../../../../../../utils/shareRevocation.js";
+import { notifyBucketAccessChanged } from "../../../../../../../utils/realtime.js";
 import { revokePermissionQuerySchema, userIdParamSchema } from "./schemas.js";
 import { setAccessLog } from "../../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../../middleware/auth.js";

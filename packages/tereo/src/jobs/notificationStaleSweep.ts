@@ -1,6 +1,6 @@
 import type { DeliveryRef } from "../utils/db/notifications.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
 import type { Worker } from "bullmq";
@@ -101,7 +101,7 @@ export async function startNotificationStaleSweep(): Promise<void> {
     async () => {
       await processStaleNotificationDeliveries();
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
   worker.on("failed", (job, err) => {
     logger.error(

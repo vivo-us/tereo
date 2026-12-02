@@ -150,8 +150,14 @@ only a warning when the source is missing. The page is lazy-loaded; Redoc stays 
 no person; the first admin comes from setup (`utils/setup.ts`). App services come from
 provisioning documents (nothing registers over HTTP); `POST /v1/admin/services` makes one that declares nothing.
 
-`@tereo-io/sdk` depends on the published `@dianemo/core` `^2.0.0`. Nothing in `tereo`
-depends on it.
+`@tereo-io/sdk` depends on the published `@dianemo/core` `^2.0.0`. `tereo` depends on the SDK
+only for `@tereo-io/sdk/realtime` (websocket events, rooms, refusal codes), which imports nothing;
+nothing in `tereo` uses `@dianemo/core`.
+
+**Health**: `/health/live` (liveness: the process answers), `/health/ready` (readiness: fails once
+shutdown starts, never for Postgres or Redis; core listens only after start-up), `/health` (dependencies). Websocket messages
+are sent by the worker after commit, through `core.outbox` (`utils/realtime.ts`); never emit from a
+route.
 
 ## What not to do
 

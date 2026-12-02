@@ -9,7 +9,7 @@ import type { Request, Response } from "express";
 import {
   disconnectTokenSockets,
   notifyUserRolesChanged,
-} from "../../../../../../websocket/emitters/index.js";
+} from "../../../../../../utils/realtime.js";
 
 export const promoteUser = async (req: Request, res: Response) => {
   const auth = validateUser(req);

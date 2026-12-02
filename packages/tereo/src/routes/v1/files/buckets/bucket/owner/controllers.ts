@@ -1,5 +1,5 @@
-import { notifyBucketAccessChanged } from "../../../../../../websocket/emitters/index.js";
 import { broadcastBucketInvalidate } from "../../../../../../utils/cacheBroadcast.js";
+import { notifyBucketAccessChanged } from "../../../../../../utils/realtime.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { canActInOrganization } from "../../../../../../utils/users.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";

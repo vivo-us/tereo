@@ -1,5 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
-import { disconnectTokenSockets } from "../../../../websocket/emitters/index.js";
+import { disconnectTokenSockets } from "../../../../utils/realtime.js";
 import type { TotpPolicy } from "../../../../utils/db/settings.js";
 import { assertGlobalAdmin } from "../../../../utils/grants.js";
 import { validateBody } from "../../../../utils/validateReq.js";

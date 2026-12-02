@@ -9,13 +9,13 @@ import { takeSendToken } from "../utils/notifications/rateLimit.js";
 import type { DeliveryRef } from "../utils/db/notifications.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blobStore } from "../utils/blobStore/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { capToCeiling } from "../utils/coreAccess.js";
 import { openBlobStream } from "../utils/storage.js";
 import { BadRequestError } from "../utils/errors.js";
 import { isUsableAccount } from "../utils/users.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import type { Prisma } from "../utils/db/prisma.js";
-import { getRedisClient } from "../utils/redis.js";
 import { DelayedError, type Job } from "bullmq";
 import { prisma } from "../utils/db/prisma.js";
 import { emitTx } from "../utils/outbox.js";
@@ -435,7 +435,7 @@ export async function startNotificationDeliveryWorker(): Promise<void> {
     const worker = new TrackedWorker<NotificationDeliveryJobData>(
       notificationQueueName(channel),
       (job, token) => processNotificationDelivery(job, token),
-      { connection: getRedisClient().duplicate(), concurrency: 10 }
+      { connection: blockingConnection(), concurrency: 10 }
     );
     worker.on("failed", (job, err) => {
       logger.error(

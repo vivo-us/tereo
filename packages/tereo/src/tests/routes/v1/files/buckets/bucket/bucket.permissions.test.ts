@@ -2,6 +2,7 @@
 // @module-tag files
 // @module-tag security
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { withoutRequestId } from "../../../../../support/http.js";
 import { prisma } from "../../../../../../utils/db/prisma.js";
 import { randomUUID } from "crypto";
 import axios from "axios";
@@ -210,7 +211,9 @@ describe("GET /v1/files/buckets/:name and /v1/files/buckets/:name/my-permissions
           as(otherOrg)
         );
         expect(missing.status).toBe(HTTP_STATUS.FORBIDDEN);
-        expect(missing.data).toEqual(other.data);
+        expect(withoutRequestId(missing.data)).toEqual(
+          withoutRequestId(other.data)
+        );
 
         const asAdmin = await axios.get(
           `${BASE_URL}/buckets/test-bucket-${generateUniqueId()}/my-permissions`,
@@ -336,7 +339,9 @@ describe("GET /v1/files/buckets/:name and /v1/files/buckets/:name/my-permissions
           as(outsider.token)
         );
         expect(mine.status).toBe(HTTP_STATUS.FORBIDDEN);
-        expect(mine.data).toEqual(missing.data);
+        expect(withoutRequestId(mine.data)).toEqual(
+          withoutRequestId(missing.data)
+        );
       });
 
       it("reports read access to a public bucket without a grant", async () => {

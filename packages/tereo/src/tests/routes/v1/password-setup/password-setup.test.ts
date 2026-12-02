@@ -10,6 +10,7 @@ import { createTestClient } from "../../../support/auth/clients.js";
 import { SYSTEM_USER_ID } from "../../../../definitions/index.js";
 import { emittedEvents } from "../../../support/outboxLog.js";
 import { hashKeyPart } from "../../../../utils/rateLimit.js";
+import { withoutRequestId } from "../../../support/http.js";
 import { normalizeEmail } from "../../../../utils/email.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { prisma } from "../../../../utils/db/prisma.js";
@@ -139,7 +140,7 @@ describe("password setup", () => {
         for (const send of [inspect, setPassword]) {
           const res = await send(token);
           expect(res.status).toBe(HTTP_STATUS.NOT_FOUND);
-          bodies.add(JSON.stringify(res.data));
+          bodies.add(JSON.stringify(withoutRequestId(res.data)));
         }
       }
       expect(bodies.size).toBe(1);

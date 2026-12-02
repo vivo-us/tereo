@@ -19,7 +19,7 @@ import env from "../env.js";
 import {
   disconnectTokenSockets,
   notifySessionsRevoked,
-} from "../websocket/emitters/index.js";
+} from "../utils/realtime.js";
 import {
   ForbiddenError,
   InvalidGrantError,

@@ -127,7 +127,7 @@ describe("TereoAuthProvider live events", () => {
       "https://core.example.com",
       expect.objectContaining({
         path: "/ws",
-        transports: ["websocket", "polling"],
+        transports: ["websocket"],
         autoConnect: false,
       })
     );

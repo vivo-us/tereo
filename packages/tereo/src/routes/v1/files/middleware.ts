@@ -13,7 +13,10 @@ const jsonParser = express.json({ limit: "1mb" });
 const formParser = express.urlencoded({ extended: true, limit: "1mb" });
 const largeJsonParser = express.json({ limit: "5mb" });
 
-/** JSON and form bodies: metadata, settings, id lists. */
+/**
+ * JSON and form bodies: metadata, settings, id lists. 1mb: an object's
+ * metadata (up to 100 values of up to 10,000 characters) can pass 100kb.
+ */
 export const parseBody: RequestHandler = (req, res, next) => {
   if (req.method === "PUT" && PART_UPLOAD.test(req.path)) return next();
   if (req.method === "POST" && MULTIPART_COMPLETE.test(req.path)) {

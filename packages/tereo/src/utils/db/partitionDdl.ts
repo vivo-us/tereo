@@ -1,5 +1,5 @@
+import { prisma, setStatementTimeout } from "./prisma.js";
 import { pgErrorCodes } from "../prismaErrors.js";
-import { prisma } from "./prisma.js";
 import env from "../../env.js";
 
 // Creating, detaching or dropping a partition takes ACCESS EXCLUSIVE on its
@@ -24,6 +24,7 @@ export const runPartitionDdl = async (
   try {
     await prisma.$transaction(
       async (tx) => {
+        await setStatementTimeout(tx, 60_000);
         await tx.$executeRawUnsafe(
           `SET LOCAL lock_timeout = ${env.PARTITION_DDL_LOCK_TIMEOUT_MS}`
         );

@@ -11,16 +11,16 @@ import db from "../../../../../utils/db/index.js";
 import { OrgIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
 import {
+  validateBody,
+  validateParams,
+} from "../../../../../utils/validateReq.js";
+import {
   disconnectOrganizationSockets,
   notifyBucketAccessChanged,
   notifyOrgDeactivated,
   notifyOrgMembershipChanged,
   notifySessionsRevoked,
-} from "../../../../../websocket/emitters/index.js";
-import {
-  validateBody,
-  validateParams,
-} from "../../../../../utils/validateReq.js";
+} from "../../../../../utils/realtime.js";
 import {
   BadRequestError,
   ConflictError,

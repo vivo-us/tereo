@@ -1,11 +1,15 @@
 import type { BlobListCursor } from "../utils/blobStore/index.js";
-import { getRedisClient, redisKey } from "../utils/redis.js";
 import { blobStore } from "../utils/blobStore/index.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
 import env from "../env.js";
+import {
+  blockingConnection,
+  getRedisClient,
+  redisKey,
+} from "../utils/redis.js";
 import {
   createTimeBoxedLoop,
   isShuttingDown,
@@ -350,7 +354,7 @@ export async function startDiskBlobReconciliation(): Promise<void> {
     async () => {
       await processDiskReconOrchestrator();
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
   orchestratorWorker.on("failed", (job, err) => {
     logger.error(
@@ -368,7 +372,7 @@ export async function startDiskBlobReconciliation(): Promise<void> {
       await processDiskReconShard(job);
     },
     // Disk IO-bound; two shards at a time is a good default.
-    { connection: getRedisClient().duplicate(), concurrency: 2 }
+    { connection: blockingConnection(), concurrency: 2 }
   );
   shardWorker.on("failed", (job, err) => {
     logger.error(

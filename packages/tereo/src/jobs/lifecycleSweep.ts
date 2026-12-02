@@ -1,9 +1,9 @@
 import { bucketEventScope, emitTx, logAuditTx } from "../utils/outbox.js";
 import { enqueueOrphanBlobCleanup } from "./orphanBlobCleanup.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import type { Prisma } from "../utils/db/prisma.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Worker } from "bullmq";
 import db from "../utils/db/index.js";
@@ -667,7 +667,7 @@ export async function startLifecycleSweep(): Promise<void> {
     async () => {
       await processLifecycleSweepOrchestrator();
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
   orchestratorWorker.on("failed", (job, err) => {
     logger.error(
@@ -685,7 +685,7 @@ export async function startLifecycleSweep(): Promise<void> {
       await processLifecycleSweepPolicy(job);
     },
     // 4 buckets at a time — meaningful parallelism without swamping pg.
-    { connection: getRedisClient().duplicate(), concurrency: 4 }
+    { connection: blockingConnection(), concurrency: 4 }
   );
   policyWorker.on("failed", (job, err) => {
     logger.error(
@@ -703,7 +703,7 @@ export async function startLifecycleSweep(): Promise<void> {
     async (job) => {
       await processLifecycleSweepPerObjectTtl(job);
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
   perObjectTtlWorker.on("failed", (job, err) => {
     logger.error(

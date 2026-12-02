@@ -2,7 +2,8 @@
 // @module-tag platform
 // @module-tag redis-outage
 import { startRedisProxy, withinMs } from "../support/redisOutage.js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { randomUUID } from "crypto";
 import env from "../../env.js";
 import {
   broadcastBucketInvalidate,
@@ -11,10 +12,13 @@ import {
 } from "../../utils/cacheBroadcast.js";
 import {
   acquireLock,
+  blockingConnection,
+  closeRedisClient,
   closeRedisConnection,
   getRedisClient,
   initializeRedis,
   redisCommand,
+  redisKey,
   releaseLock,
 } from "../../utils/redis.js";
 
@@ -100,21 +104,63 @@ describe("commands for a request during a Redis outage", () => {
     }
   }, 15_000);
 
-  describe("on a connection that stopped answering", () => {
-    afterEach(() => {
-      vi.useRealTimers();
-      vi.restoreAllMocks();
-    });
+  it("time out on a connection that stopped answering", async () => {
+    const proxy = await startRedisProxy();
 
-    it("give up after the deadline", async () => {
-      vi.spyOn(getRedisClient(), "set").mockReturnValue(
-        new Promise<never>(() => undefined)
+    await closeRedisConnection();
+    try {
+      await initializeRedis({ ...env, REDIS_URL: proxy.url });
+      proxy.stall();
+
+      const started = Date.now();
+      await expect(
+        withinMs(
+          redisCommand((redis) => redis.get("redis-stalled-test")),
+          env.REDIS_COMMAND_TIMEOUT_MS + 1_000,
+          "redisCommand"
+        )
+      ).rejects.toMatchObject(unavailable);
+      expect(Date.now() - started).toBeGreaterThanOrEqual(
+        env.REDIS_COMMAND_TIMEOUT_MS - 50
       );
-      vi.useFakeTimers();
-      const pending = acquireLock("redis-silent-test");
-      const outcome = expect(pending).rejects.toMatchObject(unavailable);
-      await vi.advanceTimersByTimeAsync(2_000);
-      await outcome;
-    });
+      // Not only requests: any command on the shared client gives up.
+      await expect(
+        withinMs(
+          getRedisClient().get("redis-stalled-test"),
+          env.REDIS_COMMAND_TIMEOUT_MS + 1_000,
+          "get"
+        )
+      ).rejects.toThrow("Command timed out");
+    } finally {
+      await withinMs(closeRedisConnection(), 3_000, "cleanup").catch(
+        () => undefined
+      );
+      await proxy.close();
+      await initializeRedis(env);
+    }
+  }, 15_000);
+});
+
+describe("blocking connections", () => {
+  it("have no command timeout, so a blocking read waits past it", async () => {
+    const connection = blockingConnection();
+    try {
+      expect(connection.options.commandTimeout).toBeUndefined();
+      const waitSeconds = env.REDIS_COMMAND_TIMEOUT_MS / 1000 + 1;
+      await expect(
+        connection.bzpopmin(
+          redisKey("blocking-test", randomUUID()),
+          waitSeconds
+        )
+      ).resolves.toBeNull();
+    } finally {
+      await closeRedisClient(connection);
+    }
+  }, 15_000);
+
+  it("are the only copies of the shared client without one", () => {
+    expect(getRedisClient().options.commandTimeout).toBe(
+      env.REDIS_COMMAND_TIMEOUT_MS
+    );
   });
 });

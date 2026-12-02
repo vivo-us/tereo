@@ -216,7 +216,13 @@ describe("startTereoEvents", () => {
     expect(t.socket().connects).toBe(3);
   });
 
-  it.each(["This token is not issued for core's API", "Invalid token subject"])(
+  it.each([
+    "not_core_token",
+    "invalid_subject",
+    // What cores before the refusal codes sent.
+    "This token is not issued for core's API",
+    "Invalid token subject",
+  ])(
     "stops at once, with no refresh, when core refuses: %s",
     async (reason) => {
       const t = setup();
@@ -232,20 +238,27 @@ describe("startTereoEvents", () => {
     }
   );
 
-  it("retries a transient refusal with backoff", async () => {
-    const t = setup();
-    await flush();
-    t.socket().active = false;
-    t.socket().emit("connect_error", new Error("Too many connections"));
-    expect(t.scheduled.map((s) => s.ms)).toEqual([1000]);
-    t.scheduled[0].fn();
-    await flush();
-    expect(t.socket().connects).toBe(2);
-    t.socket().active = false;
-    t.socket().emit("connect_error", new Error("Server is shutting down"));
-    expect(t.scheduled.map((s) => s.ms)).toEqual([1000, 2000]);
-    expect(t.deps.refresh).not.toHaveBeenCalled();
-  });
+  it.each([
+    ["too_many_connections", "shutting_down"],
+    // What cores before the refusal codes sent.
+    ["Too many connections", "Server is shutting down"],
+  ])(
+    "retries a transient refusal with backoff (%s, %s)",
+    async (first, second) => {
+      const t = setup();
+      await flush();
+      t.socket().active = false;
+      t.socket().emit("connect_error", new Error(first));
+      expect(t.scheduled.map((s) => s.ms)).toEqual([1000]);
+      t.scheduled[0].fn();
+      await flush();
+      expect(t.socket().connects).toBe(2);
+      t.socket().active = false;
+      t.socket().emit("connect_error", new Error(second));
+      expect(t.scheduled.map((s) => s.ms)).toEqual([1000, 2000]);
+      expect(t.deps.refresh).not.toHaveBeenCalled();
+    }
+  );
 
   it("caps the backoff at 60 seconds", async () => {
     const t = setup();

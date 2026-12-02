@@ -29,6 +29,13 @@ export const readiness = (): ReadinessReport => ({
   timestamp: new Date().toISOString(),
 });
 
+/** The process is up and serving: no dependency is checked. */
+export const liveness = () => ({
+  status: "ok" as const,
+  service: env.SERVICE_NAME,
+  timestamp: new Date().toISOString(),
+});
+
 const withTimeout = <T>(p: Promise<T>): Promise<T | "timeout"> => {
   let handle: NodeJS.Timeout | undefined;
   const timeout = new Promise<"timeout">((resolve) => {
@@ -115,16 +122,21 @@ const sendJson = (res: ServerResponse, ok: boolean, body: object) => {
 };
 
 /**
- * A worker process serves no API, so it answers `GET /health` and
- * `/health/ready` on its own port for the container and orchestrator probes
+ * A worker process serves no API, so it answers `GET /health`,
+ * `/health/live` and `/health/ready` on its own port for the container and orchestrator probes
  * (HEAD too: the image's `wget --spider` sends one). Anything else is a 404.
  */
 export async function startWorkerHealthServer(port: number): Promise<Server> {
   const server = createServer((req, res) => {
     const probe = req.method === "GET" || req.method === "HEAD";
     const path = req.url?.split("?")[0];
-    if (!probe || (path !== "/health" && path !== "/health/ready")) {
+    const known = ["/health", "/health/live", "/health/ready"];
+    if (!probe || !known.includes(path ?? "")) {
       res.writeHead(404).end();
+      return;
+    }
+    if (path === "/health/live") {
+      sendJson(res, true, liveness());
       return;
     }
     if (path === "/health/ready") {

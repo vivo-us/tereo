@@ -9,6 +9,11 @@ export type { CoreClient, CoreClientOptions } from "./coreClient.js";
 // The compact objects responses embed beside the ids they return.
 export type { OrgRef, RoleRef, ServiceRef, UserRef } from "./handler.js";
 
+// --- Realtime --------------------------------------------------------------
+// Also published alone as `@tereo-io/sdk/realtime`, which imports nothing.
+
+export * from "./realtime.js";
+
 // --- Outbox ----------------------------------------------------------------
 
 export { OutboxClient } from "./clients/outbox.js";

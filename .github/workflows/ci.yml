@@ -79,6 +79,8 @@ jobs:
           done
           charts/tereo/tests/provisioning.sh
           charts/tereo/tests/networkpolicy.sh
+          charts/tereo/tests/deployments.sh
+          charts/tereo/tests/modes.sh
 
       - name: Type check
         run: npx nx $NX_SCOPE -t check --parallel=4
@@ -121,8 +123,11 @@ jobs:
       - name: Smoke-test Docker image
         run: |
           docker compose -p smoke up -d --build --wait --wait-timeout 300 core
-          curl -sf http://localhost:4001/health
+          curl -sf http://localhost:4001/health/ready
           curl -sf -o /dev/null -H 'Accept: text/html' http://localhost:4001/setup
+          # Migrations run from the migrate image: the app image has no Prisma CLI.
+          docker run --rm --entrypoint sh tereo:local -c \
+            '! test -e node_modules/.bin/prisma && ! test -e /app/node_modules/.bin/prisma'
 
       - name: Show smoke-test logs
         if: failure()
@@ -202,6 +207,12 @@ jobs:
       - name: Generate Prisma client
         if: steps.affected.outputs.run == 'true'
         run: npx nx run-many -t generate --parallel=4
+
+      # The UI imports @tereo-io/sdk/realtime through @tereo-io/react, which
+      # resolves to the SDK's built output.
+      - name: Build SDK
+        if: steps.affected.outputs.run == 'true'
+        run: npx nx run @tereo-io/sdk:build
 
       - name: Read Playwright version
         if: steps.affected.outputs.run == 'true'

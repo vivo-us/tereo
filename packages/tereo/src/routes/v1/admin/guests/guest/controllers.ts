@@ -1,4 +1,4 @@
-import { disconnectTokenSockets } from "../../../../../websocket/emitters/index.js";
+import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
 import { formatAdminUser } from "../../../../../utils/transformers.js";
 import { GuestIdParamSchema, UpdateGuestSchema } from "./schemas.js";
 import { validateUser } from "../../../../../utils/auth.js";

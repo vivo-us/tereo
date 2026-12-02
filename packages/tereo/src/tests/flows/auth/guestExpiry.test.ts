@@ -7,6 +7,7 @@ import { createTestGuest } from "../../support/auth/guests.js";
 import { createTestUser } from "../../support/auth/users.js";
 import { makeServiceOf } from "../../support/testService.js";
 import { BASE_URL } from "../../support/auth/constants.js";
+import { withoutRequestId } from "../../support/http.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { decodeJwt } from "../../support/auth/tokens.js";
 import { prisma } from "../../../utils/db/prisma.js";
@@ -63,7 +64,7 @@ const me = async (accessToken: string) => {
   const res = await fetch(`${BASE_URL}/v1/account/me`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  return { status: res.status, body: await json(res) };
+  return { status: res.status, body: withoutRequestId(await json(res)) };
 };
 
 const refresh = (refreshToken: string) =>

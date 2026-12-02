@@ -5,6 +5,7 @@ import { ensureDefaultOrganization } from "../../../../../../utils/defaultOrgani
 import { HTTP_STATUS } from "../../../../../support/auth/constants.js";
 import { createTestUser } from "../../../../../support/auth/users.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { withoutRequestId } from "../../../../../support/http.js";
 import { prisma } from "../../../../../../utils/db/prisma.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -311,14 +312,18 @@ describe("/v1/admin/groups/:id authorization", () => {
         name: "Probe",
       });
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body).toEqual(missing.body);
+      expect(withoutRequestId(res.body)).toEqual(
+        withoutRequestId(missing.body)
+      );
     }
 
     const missingRead = await adminApi("GET", `/groups/${randomUUID()}`, token);
     for (const group of groups.slice(0, 2)) {
       const res = await adminApi("GET", `/groups/${group.id}`, token);
       expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body).toEqual(missingRead.body);
+      expect(withoutRequestId(res.body)).toEqual(
+        withoutRequestId(missingRead.body)
+      );
     }
     const otherList = await adminApi(
       "GET",
@@ -326,7 +331,9 @@ describe("/v1/admin/groups/:id authorization", () => {
       token
     );
     expect(otherList.status).toBe(HTTP_STATUS.FORBIDDEN);
-    expect(otherList.body).toEqual(missingRead.body);
+    expect(withoutRequestId(otherList.body)).toEqual(
+      withoutRequestId(missingRead.body)
+    );
   });
 
   it("an inactive organization's admin reads its groups but cannot change them", async () => {
@@ -383,7 +390,9 @@ describe("/v1/admin/groups/:id authorization", () => {
     ]) {
       const res = await adminApi("GET", path, token);
       expect(res.status, path).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(res.body, path).toEqual(missing.body);
+      expect(withoutRequestId(res.body), path).toEqual(
+        withoutRequestId(missing.body)
+      );
     }
   });
 

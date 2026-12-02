@@ -1,5 +1,5 @@
 import type { BucketPermission } from "../../../../../../../prisma/generated/client/index.js";
-import { notifyBucketAccessChanged } from "../../../../../../websocket/emitters/index.js";
+import { notifyBucketAccessChanged } from "../../../../../../utils/realtime.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import db from "../../../../../../utils/db/index.js";
