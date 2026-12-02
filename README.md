@@ -27,7 +27,7 @@ configuration is not.
 
 ## Getting started
 
-You need **Docker** (with Compose v2) for every path below, and **Node.js 22** with npm for local
+You need **Docker** (with Compose v2) for every path below, and **Node.js 26** with npm for local
 development. Clone the repo and work from its root.
 
 ### 1. Run it with Docker

@@ -8,7 +8,7 @@ audit over one set of credentials — the `client_id` and `client_secret` an adm
 npm install @tereo-io/sdk
 ```
 
-It is ESM only, built and tested on Node.js 22, and needs an `ioredis` client (`redis`, below).
+It is ESM only, built and tested on Node.js 26, and needs an `ioredis` client (`redis`, below).
 
 ```ts
 import { createCoreClient, requestIdMiddleware } from "@tereo-io/sdk";
