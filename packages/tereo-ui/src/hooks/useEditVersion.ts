@@ -10,6 +10,12 @@ interface VersionedQuery<T> {
 export interface EditVersion<T> {
   /** The version the form edits; undefined until the read lands. */
   data: T | undefined;
+  /**
+   * Whether that version has loaded. A form that starts from it stays
+   * disabled until then (`EditFieldset`): what it shows before is a
+   * placeholder its reset would overwrite.
+   */
+  ready: boolean;
   /** Its ETag, for the update's `If-Match`. */
   etag: string | undefined;
   /** Changes when the version is reloaded: key the form on it so it resets. */
@@ -51,6 +57,7 @@ export const useEditVersion = <T>(
 
   return {
     data: pinned?.data,
+    ready: pinned !== undefined,
     etag: etagOf(pinned?.data),
     key: pinned?.key ?? 0,
     reload,

@@ -2,6 +2,7 @@ import useSetIntegrationAudiences from "@/features/integrations/api/useSetIntegr
 import useIntegration from "@/features/integrations/api/useIntegration";
 import type { Integration } from "@/features/integrations/api/types";
 import { CORE_SERVICE_ID, useServices } from "@/features/services";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { isConflict } from "@/lib/etag";
 import { useState } from "react";
@@ -58,7 +59,7 @@ const EditIntegrationAudiencesButton = ({
           <Button
             key="save"
             isLoading={isPending}
-            disabled={isPending || isLoading || !version.data}
+            disabled={isPending || isLoading || !version.ready}
             onClick={() =>
               mutate(
                 { id: integration.id, etag: version.etag, slugs: values },
@@ -86,15 +87,17 @@ const EditIntegrationAudiencesButton = ({
           ) : options.length === 0 ? (
             <EmptyState>No services to choose from</EmptyState>
           ) : (
-            <CheckboxGroup
-              name={`integration-audiences-${integration.id}`}
-              options={options.map((s) => ({
-                value: s.slug,
-                label: `${s.name} (${s.slug})`,
-              }))}
-              values={values}
-              onChange={setSelected}
-            />
+            <EditFieldset ready={version.ready}>
+              <CheckboxGroup
+                name={`integration-audiences-${integration.id}`}
+                options={options.map((s) => ({
+                  value: s.slug,
+                  label: `${s.name} (${s.slug})`,
+                }))}
+                values={values}
+                onChange={setSelected}
+              />
+            </EditFieldset>
           )}
         </Col>
       </Modal>

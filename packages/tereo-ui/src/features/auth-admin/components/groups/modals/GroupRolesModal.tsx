@@ -3,6 +3,7 @@ import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignabl
 import useSetGroupRoles from "@/features/auth-admin/api/groups/useSetGroupRoles";
 import useGroupRoles from "@/features/auth-admin/api/groups/useGroupRoles";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { errorDescriptionOf } from "@/utils/apiErrors";
 import { useAuth } from "@/lib/auth";
@@ -83,7 +84,7 @@ const GroupRolesModal = ({
           key="save"
           onClick={save}
           isLoading={mutation.isPending}
-          disabled={!mayListRoles || isLoading || isError || !version.data}
+          disabled={!mayListRoles || isLoading || isError || !version.ready}
         >
           Save Roles
         </Button>,
@@ -105,17 +106,19 @@ const GroupRolesModal = ({
               hold these roles.
             </Alert>
           )}
-          <CheckboxGroup
-            name="group-roles"
-            options={assignable.map((role) => ({
-              value: role.id,
-              label: role.isSystem
-                ? `${role.displayName} (system)`
-                : role.displayName,
-            }))}
-            values={selected.filter((id) => assignableIds.has(id))}
-            onChange={setSelected}
-          />
+          <EditFieldset ready={version.ready}>
+            <CheckboxGroup
+              name="group-roles"
+              options={assignable.map((role) => ({
+                value: role.id,
+                label: role.isSystem
+                  ? `${role.displayName} (system)`
+                  : role.displayName,
+              }))}
+              values={selected.filter((id) => assignableIds.has(id))}
+              onChange={setSelected}
+            />
+          </EditFieldset>
           {locked.map((role) => (
             <Checkbox
               key={role.id}

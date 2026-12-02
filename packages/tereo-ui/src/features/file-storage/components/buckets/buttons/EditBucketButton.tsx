@@ -3,6 +3,7 @@ import useUpdateBucket from "@/features/file-storage/api/buckets/useUpdateBucket
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
 import "@/features/file-storage/components/buckets/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState, useEffect } from "react";
 import type {
@@ -106,7 +107,7 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
             key="save"
             onClick={handleSubmit}
             isLoading={isPending}
-            disabled={isPending || !edited}
+            disabled={isPending || !version.ready}
           >
             Save
           </Button>,
@@ -120,99 +121,101 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
           </Button>,
         ]}
       >
-        <Col>
-          <Input label="Bucket Name" value={bucket.name} disabled />
-          <TextArea
-            label={
-              isDeclaredBucket(bucket)
-                ? "Description (set by the declaring service)"
-                : "Description"
-            }
-            value={formData.description || ""}
-            onChange={(e) =>
-              setFormData({ ...formData, description: e.target.value })
-            }
-            placeholder="Optional description"
-            rows={3}
-            disabled={isDeclaredBucket(bucket)}
-          />
-          <Select
-            label="Policy"
-            value={formData.policy}
-            onChange={(value) =>
-              setFormData({
-                ...formData,
-                policy: value as "public" | "private",
-              })
-            }
-            options={[
-              { value: "private", label: "Private" },
-              { value: "public", label: "Public" },
-            ]}
-          />
-          <Switch
-            checked={formData.versioningEnabled ?? false}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                versioningEnabled: e.target.checked,
-              })
-            }
-            label="Versioning enabled"
-          />
-          <Switch
-            checked={formData.autoThumbnails ?? false}
-            onChange={(e) =>
-              setFormData({ ...formData, autoThumbnails: e.target.checked })
-            }
-            label="Auto-generate image thumbnails"
-          />
-          <Switch
-            checked={hasRateLimit}
-            onChange={(e) => setHasRateLimit(e.target.checked)}
-            label="Per-bucket rate limit"
-          />
-          {hasRateLimit && (
-            <Row>
-              <Input
-                label="Tokens per second"
-                type="number"
-                min={1}
-                value={String(rateLimit.tokensPerSecond)}
-                onChange={(e) =>
-                  setRateLimit({
-                    ...rateLimit,
-                    tokensPerSecond: Number(e.target.value) || 0,
-                  })
-                }
-              />
-              <Input
-                label="Burst (max tokens)"
-                type="number"
-                min={1}
-                value={String(rateLimit.maxTokens)}
-                onChange={(e) =>
-                  setRateLimit({
-                    ...rateLimit,
-                    maxTokens: Number(e.target.value) || 0,
-                  })
-                }
-              />
-              <Input
-                label="Tokens per request"
-                type="number"
-                min={1}
-                value={String(rateLimit.requestCost)}
-                onChange={(e) =>
-                  setRateLimit({
-                    ...rateLimit,
-                    requestCost: Number(e.target.value) || 1,
-                  })
-                }
-              />
-            </Row>
-          )}
-        </Col>
+        <EditFieldset ready={version.ready}>
+          <Col>
+            <Input label="Bucket Name" value={bucket.name} disabled />
+            <TextArea
+              label={
+                isDeclaredBucket(bucket)
+                  ? "Description (set by the declaring service)"
+                  : "Description"
+              }
+              value={formData.description || ""}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
+              placeholder="Optional description"
+              rows={3}
+              disabled={isDeclaredBucket(bucket)}
+            />
+            <Select
+              label="Policy"
+              value={formData.policy}
+              onChange={(value) =>
+                setFormData({
+                  ...formData,
+                  policy: value as "public" | "private",
+                })
+              }
+              options={[
+                { value: "private", label: "Private" },
+                { value: "public", label: "Public" },
+              ]}
+            />
+            <Switch
+              checked={formData.versioningEnabled ?? false}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  versioningEnabled: e.target.checked,
+                })
+              }
+              label="Versioning enabled"
+            />
+            <Switch
+              checked={formData.autoThumbnails ?? false}
+              onChange={(e) =>
+                setFormData({ ...formData, autoThumbnails: e.target.checked })
+              }
+              label="Auto-generate image thumbnails"
+            />
+            <Switch
+              checked={hasRateLimit}
+              onChange={(e) => setHasRateLimit(e.target.checked)}
+              label="Per-bucket rate limit"
+            />
+            {hasRateLimit && (
+              <Row>
+                <Input
+                  label="Tokens per second"
+                  type="number"
+                  min={1}
+                  value={String(rateLimit.tokensPerSecond)}
+                  onChange={(e) =>
+                    setRateLimit({
+                      ...rateLimit,
+                      tokensPerSecond: Number(e.target.value) || 0,
+                    })
+                  }
+                />
+                <Input
+                  label="Burst (max tokens)"
+                  type="number"
+                  min={1}
+                  value={String(rateLimit.maxTokens)}
+                  onChange={(e) =>
+                    setRateLimit({
+                      ...rateLimit,
+                      maxTokens: Number(e.target.value) || 0,
+                    })
+                  }
+                />
+                <Input
+                  label="Tokens per request"
+                  type="number"
+                  min={1}
+                  value={String(rateLimit.requestCost)}
+                  onChange={(e) =>
+                    setRateLimit({
+                      ...rateLimit,
+                      requestCost: Number(e.target.value) || 1,
+                    })
+                  }
+                />
+              </Row>
+            )}
+          </Col>
+        </EditFieldset>
       </Modal>
     </>
   );

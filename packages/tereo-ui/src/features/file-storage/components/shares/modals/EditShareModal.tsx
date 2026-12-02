@@ -1,6 +1,7 @@
 import useUpdateShare from "@/features/file-storage/api/shares/useUpdateShare";
 import useShare from "@/features/file-storage/api/shares/useShare";
 import "@/features/file-storage/components/shares/styles.css";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
 import type {
@@ -117,7 +118,7 @@ const EditShareModal = ({
           key="save"
           onClick={handleSubmit}
           isLoading={isPending}
-          disabled={isPending || !edited}
+          disabled={isPending || !version.ready}
         >
           Save
         </Button>,
@@ -131,104 +132,106 @@ const EditShareModal = ({
         </Button>,
       ]}
     >
-      <Col>
-        {share.url !== null && (
-          <Input label="Share URL" value={share.url} disabled />
-        )}
-
-        {share.status === "expired" && (
-          <Alert variant="warning">
-            This share is currently expired. Setting a future expiration date
-            below will reactivate it.
-          </Alert>
-        )}
-        {share.status === "exhausted" && (
-          <Alert variant="warning">
-            This share has hit its download cap ({share.downloadCount} /{" "}
-            {share.maxDownloads}). Raising the cap below will reactivate it.
-          </Alert>
-        )}
-
-        <Switch
-          checked={hasExpiry}
-          onChange={(e) => setHasExpiry(e.target.checked)}
-          label="Set expiration date"
-        />
-        {hasExpiry ? (
-          <DateTimeInput
-            label="Expires at"
-            value={expiresAt}
-            onChange={(iso) => setExpiresAt(iso)}
-          />
-        ) : (
-          <p className="t-share-hint">
-            Every share expires. Without a date, this one expires after the
-            maximum allowed lifetime (365 days unless the server sets another),
-            counted from when you save.
-          </p>
-        )}
-
-        <Switch
-          checked={hasMaxDownloads}
-          onChange={(e) => setHasMaxDownloads(e.target.checked)}
-          label="Cap downloads"
-        />
-        {hasMaxDownloads && (
-          <Input
-            label={`Max downloads (already used ${share.downloadCount})`}
-            type="number"
-            min={1}
-            value={String(maxDownloads)}
-            onChange={(e) => setMaxDownloads(Number(e.target.value) || 1)}
-          />
-        )}
-
-        <Input
-          label="URL filename (cosmetic)"
-          value={urlFilename}
-          onChange={(e) => setUrlFilename(e.target.value)}
-          placeholder="report.pdf"
-        />
-
-        <TextArea
-          label="Note (admin only)"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={2}
-        />
-
-        <div className="t-share-password-edit">
-          <label className="t-share-password-edit-label">
-            Password ({share.hasPassword ? "currently set" : "none"})
-          </label>
-          <Switch
-            checked={passwordMode !== "leave"}
-            onChange={(e) =>
-              setPasswordMode(e.target.checked ? "set" : "leave")
-            }
-            label="Change password"
-          />
-          {passwordMode !== "leave" && (
-            <>
-              <Input
-                label="New password"
-                type="password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setPasswordMode(e.target.value ? "set" : "clear");
-                }}
-                placeholder="Leave blank to remove password"
-              />
-              {!password && (
-                <Alert variant="warning">
-                  Saving with a blank password removes it.
-                </Alert>
-              )}
-            </>
+      <EditFieldset ready={version.ready}>
+        <Col>
+          {share.url !== null && (
+            <Input label="Share URL" value={share.url} disabled />
           )}
-        </div>
-      </Col>
+
+          {share.status === "expired" && (
+            <Alert variant="warning">
+              This share is currently expired. Setting a future expiration date
+              below will reactivate it.
+            </Alert>
+          )}
+          {share.status === "exhausted" && (
+            <Alert variant="warning">
+              This share has hit its download cap ({share.downloadCount} /{" "}
+              {share.maxDownloads}). Raising the cap below will reactivate it.
+            </Alert>
+          )}
+
+          <Switch
+            checked={hasExpiry}
+            onChange={(e) => setHasExpiry(e.target.checked)}
+            label="Set expiration date"
+          />
+          {hasExpiry ? (
+            <DateTimeInput
+              label="Expires at"
+              value={expiresAt}
+              onChange={(iso) => setExpiresAt(iso)}
+            />
+          ) : (
+            <p className="t-share-hint">
+              Every share expires. Without a date, this one expires after the
+              maximum allowed lifetime (365 days unless the server sets
+              another), counted from when you save.
+            </p>
+          )}
+
+          <Switch
+            checked={hasMaxDownloads}
+            onChange={(e) => setHasMaxDownloads(e.target.checked)}
+            label="Cap downloads"
+          />
+          {hasMaxDownloads && (
+            <Input
+              label={`Max downloads (already used ${share.downloadCount})`}
+              type="number"
+              min={1}
+              value={String(maxDownloads)}
+              onChange={(e) => setMaxDownloads(Number(e.target.value) || 1)}
+            />
+          )}
+
+          <Input
+            label="URL filename (cosmetic)"
+            value={urlFilename}
+            onChange={(e) => setUrlFilename(e.target.value)}
+            placeholder="report.pdf"
+          />
+
+          <TextArea
+            label="Note (admin only)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+          />
+
+          <div className="t-share-password-edit">
+            <label className="t-share-password-edit-label">
+              Password ({share.hasPassword ? "currently set" : "none"})
+            </label>
+            <Switch
+              checked={passwordMode !== "leave"}
+              onChange={(e) =>
+                setPasswordMode(e.target.checked ? "set" : "leave")
+              }
+              label="Change password"
+            />
+            {passwordMode !== "leave" && (
+              <>
+                <Input
+                  label="New password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordMode(e.target.value ? "set" : "clear");
+                  }}
+                  placeholder="Leave blank to remove password"
+                />
+                {!password && (
+                  <Alert variant="warning">
+                    Saving with a blank password removes it.
+                  </Alert>
+                )}
+              </>
+            )}
+          </div>
+        </Col>
+      </EditFieldset>
     </Modal>
   );
 };

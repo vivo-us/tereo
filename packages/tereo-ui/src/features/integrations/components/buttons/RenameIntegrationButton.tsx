@@ -2,6 +2,7 @@ import useUpdateIntegration from "@/features/integrations/api/useUpdateIntegrati
 import useIntegration from "@/features/integrations/api/useIntegration";
 import type { Integration } from "@/features/integrations/api/types";
 import { Button, Form, Input, Modal } from "@kosmeo-ui/react";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -72,24 +73,23 @@ const RenameIntegrationButton = ({
             type="submit"
             form={FORM_ID}
             isLoading={updateMutation.isPending}
-            disabled={!edited}
+            disabled={!version.ready}
           >
             Save
           </Button>,
         ]}
       >
         <Form id={FORM_ID} onSubmit={handleSubmit}>
-          <Input
-            label="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            // Until the version loads, which then sets the name: typing
-            // before it would be overwritten.
-            disabled={!edited}
-            helperText="The slug stays as it is."
-            required
-            autoFocus
-          />
+          <EditFieldset ready={version.ready}>
+            <Input
+              label="Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              helperText="The slug stays as it is."
+              required
+              autoFocus
+            />
+          </EditFieldset>
         </Form>
       </Modal>
     </>

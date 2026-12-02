@@ -3,6 +3,7 @@ import useIntegration from "@/features/integrations/api/useIntegration";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
 import type { Integration } from "@/features/integrations/api/types";
 import type { Role } from "@/features/auth-admin/api/roles/types";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { isConflict } from "@/lib/etag";
 import { useState } from "react";
@@ -102,7 +103,7 @@ const EditIntegrationRolesButton = ({
             key="save"
             onClick={handleSave}
             isLoading={isPending}
-            disabled={isPending || isLoading}
+            disabled={isPending || isLoading || !version.ready}
           >
             Save Roles
           </Button>,
@@ -126,15 +127,17 @@ const EditIntegrationRolesButton = ({
           ) : options.length === 0 ? (
             <EmptyState>No role can be granted to this integration</EmptyState>
           ) : (
-            <CheckboxGroup
-              name={`integration-roles-${integration.id}`}
-              options={options.map((role) => ({
-                value: role.id,
-                label: role.displayName,
-              }))}
-              values={values}
-              onChange={setSelected}
-            />
+            <EditFieldset ready={version.ready}>
+              <CheckboxGroup
+                name={`integration-roles-${integration.id}`}
+                options={options.map((role) => ({
+                  value: role.id,
+                  label: role.displayName,
+                }))}
+                values={values}
+                onChange={setSelected}
+              />
+            </EditFieldset>
           )}
         </Col>
       </Modal>

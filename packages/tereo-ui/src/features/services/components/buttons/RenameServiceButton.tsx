@@ -2,6 +2,7 @@ import useUpdateService from "@/features/services/api/useUpdateService";
 import { Button, Form, Input, Modal } from "@kosmeo-ui/react";
 import type { Service } from "@/features/services/api/types";
 import useService from "@/features/services/api/useService";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -68,24 +69,23 @@ const RenameServiceButton = ({ service }: { service: Service }) => {
             type="submit"
             form={FORM_ID}
             isLoading={updateMutation.isPending}
-            disabled={!edited}
+            disabled={!version.ready}
           >
             Save
           </Button>,
         ]}
       >
         <Form id={FORM_ID} onSubmit={handleSubmit}>
-          <Input
-            label="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            // Until the version loads, which then sets the name: typing
-            // before it would be overwritten.
-            disabled={!edited}
-            helperText="The slug and namespace stay as they are."
-            required
-            autoFocus
-          />
+          <EditFieldset ready={version.ready}>
+            <Input
+              label="Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              helperText="The slug and namespace stay as they are."
+              required
+              autoFocus
+            />
+          </EditFieldset>
         </Form>
       </Modal>
     </>

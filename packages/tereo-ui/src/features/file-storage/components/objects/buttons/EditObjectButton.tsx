@@ -1,6 +1,7 @@
 import useObject from "@/features/file-storage/api/objects/useObject";
 import "@/features/file-storage/components/objects/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
 import useUpdateObject, {
@@ -160,7 +161,7 @@ const EditObjectButton = ({
             key="save"
             onClick={handleSubmit}
             isLoading={isPending}
-            disabled={isPending || !full}
+            disabled={isPending || !version.ready}
           >
             Save
           </Button>,
@@ -174,55 +175,57 @@ const EditObjectButton = ({
           </Button>,
         ]}
       >
-        <Col>
-          <Input
-            label="Object key"
-            value={objectKey}
-            onChange={(e) => setObjectKey(e.target.value)}
-            placeholder="path/to/file.ext"
-          />
-          <Input
-            label="Content type"
-            value={contentType}
-            onChange={(e) => setContentType(e.target.value)}
-            placeholder="application/octet-stream"
-          />
-          <Input
-            label="Tags (comma-separated)"
-            value={tagsText}
-            onChange={(e) => setTagsText(e.target.value)}
-            placeholder="invoice, q1, customer-acme"
-            error={tagsValidation}
-            helperText={`Up to ${MAX_TAGS} tags of ${MAX_TAG_LENGTH} characters; a tag cannot contain a comma`}
-          />
-          <TextArea
-            label="Metadata (JSON)"
-            value={metadataText}
-            onChange={(e) => setMetadataText(e.target.value)}
-            placeholder='{"author": "alice"}'
-            rows={4}
-          />
-          {metadataError && <Alert variant="danger">{metadataError}</Alert>}
-          <Switch
-            checked={hasDeleteAfter}
-            onChange={(e) => setHasDeleteAfter(e.target.checked)}
-            label="Set per-object expiration (overrides bucket lifecycle policy)"
-          />
-          {hasDeleteAfter && (
-            <DateTimeInput
-              label="Delete after"
-              value={deleteAfter}
-              onChange={(iso) => setDeleteAfter(iso)}
+        <EditFieldset ready={version.ready}>
+          <Col>
+            <Input
+              label="Object key"
+              value={objectKey}
+              onChange={(e) => setObjectKey(e.target.value)}
+              placeholder="path/to/file.ext"
             />
-          )}
-          {versioningEnabled && (
+            <Input
+              label="Content type"
+              value={contentType}
+              onChange={(e) => setContentType(e.target.value)}
+              placeholder="application/octet-stream"
+            />
+            <Input
+              label="Tags (comma-separated)"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder="invoice, q1, customer-acme"
+              error={tagsValidation}
+              helperText={`Up to ${MAX_TAGS} tags of ${MAX_TAG_LENGTH} characters; a tag cannot contain a comma`}
+            />
+            <TextArea
+              label="Metadata (JSON)"
+              value={metadataText}
+              onChange={(e) => setMetadataText(e.target.value)}
+              placeholder='{"author": "alice"}'
+              rows={4}
+            />
+            {metadataError && <Alert variant="danger">{metadataError}</Alert>}
             <Switch
-              checked={createNewVersion}
-              onChange={(e) => setCreateNewVersion(e.target.checked)}
-              label="Branch a new version for this edit"
+              checked={hasDeleteAfter}
+              onChange={(e) => setHasDeleteAfter(e.target.checked)}
+              label="Set per-object expiration (overrides bucket lifecycle policy)"
             />
-          )}
-        </Col>
+            {hasDeleteAfter && (
+              <DateTimeInput
+                label="Delete after"
+                value={deleteAfter}
+                onChange={(iso) => setDeleteAfter(iso)}
+              />
+            )}
+            {versioningEnabled && (
+              <Switch
+                checked={createNewVersion}
+                onChange={(e) => setCreateNewVersion(e.target.checked)}
+                label="Branch a new version for this edit"
+              />
+            )}
+          </Col>
+        </EditFieldset>
       </Modal>
     </>
   );
