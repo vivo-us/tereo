@@ -3,7 +3,7 @@ import InviteGuestModal from "@/features/auth-admin/components/organizations/mod
 import ExtendGuestButton from "@/features/auth-admin/components/users/buttons/ExtendGuestButton";
 import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import { UserStatusBadge } from "@/features/auth-admin/components/users/UserStatusBadge";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";

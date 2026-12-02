@@ -1,4 +1,4 @@
-import { type RouteObject } from "react-router-dom";
+import { type RouteObject } from "react-router";
 import { namedLazy } from "./lazy";
 
 // `/account` is a standalone, top-level page that lives outside the section

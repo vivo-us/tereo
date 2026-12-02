@@ -5,8 +5,8 @@ import useRoles from "@/features/auth-admin/api/dashboard/useRoles";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDate } from "@/utils/formatDate";
-import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
+import { Link } from "react-router";
 import env from "@/lib/env";
 import "./styles.css";
 import {

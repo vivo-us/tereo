@@ -1,4 +1,5 @@
 import type { LoggerOptions } from "pino";
+import pretty from "pino-pretty";
 import pino from "pino";
 
 // Both optional: an app that sets neither still imports the SDK. SERVICE_NAME
@@ -16,20 +17,17 @@ const baseOptions: LoggerOptions = {
   messageKey: "message",
 };
 
-const pinoOptions: LoggerOptions =
+// Imported rather than named as a transport target, so the dependency is one
+// the built code visibly uses (the package-contents check reads imports).
+export const logger =
   process.env.NODE_ENV === "production"
-    ? baseOptions
-    : {
-        ...baseOptions,
-        transport: {
-          target: "pino-pretty",
-          options: {
-            colorize: true,
-            translateTime: "yyyy-mm-dd HH:MM:ss",
-            ignore: "pid,hostname",
-            messageKey: "message",
-          },
-        },
-      };
-
-export const logger = pino(pinoOptions);
+    ? pino(baseOptions)
+    : pino(
+        baseOptions,
+        pretty({
+          colorize: true,
+          translateTime: "yyyy-mm-dd HH:MM:ss",
+          ignore: "pid,hostname",
+          messageKey: "message",
+        })
+      );

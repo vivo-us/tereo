@@ -1,5 +1,5 @@
 import useRequestPasswordReset from "@/features/auth/api/password/useRequestPasswordReset";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { Alert, Button, Col, Input } from "@kosmeo-ui/react";
 import { BrandedAuthPage } from "@/features/auth/branding";
 import { useState } from "react";

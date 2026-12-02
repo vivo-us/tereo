@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ObjectImagePreviewModal from "./ObjectImagePreviewModal";
-import { renderWithProviders } from "@/test/render";
+import { renderWithProviders } from "@/testing/render";
 import { screen } from "@testing-library/react";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const create = vi.fn(() => "blob:preview");

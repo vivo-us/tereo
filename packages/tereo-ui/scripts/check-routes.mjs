@@ -9,7 +9,15 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const RESERVED = ["v1", "oauth", ".well-known", "health", "ws", "assets"];
+const RESERVED = [
+  "v1",
+  "oauth",
+  ".well-known",
+  "health",
+  "ws",
+  "assets",
+  "scim",
+];
 
 // Keep in step with BRANDED_AUTH_PATHS in packages/tereo/src/utils/ui.ts:
 // core injects branding on these paths only, so each must be a route.
@@ -23,7 +31,12 @@ const BRANDED_AUTH_PATHS = [
 ];
 const AUTH_ROUTES = "src/app/routes/auth.tsx";
 
-const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// `--root <dir>` checks another copy of the UI (its tests use one).
+const rootArg = process.argv.indexOf("--root");
+const uiRoot =
+  rootArg === -1
+    ? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+    : path.resolve(process.argv[rootArg + 1]);
 const appDir = path.join(uiRoot, "src/app");
 const publicDir = path.join(uiRoot, "public");
 

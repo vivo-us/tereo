@@ -3,7 +3,7 @@ import useSubmitOrgSelect from "@/features/auth/api/org-select/useSubmitOrgSelec
 import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import { Button, Alert, Spinner, Centered, Col } from "@kosmeo-ui/react";
 import { BrandedAuthPage } from "@/features/auth/branding";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { useState } from "react";
 import "./styles.css";
 import {

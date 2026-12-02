@@ -2,7 +2,7 @@ import useDeleteClient from "@/features/auth-admin/api/oauth-clients/useDeleteCl
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useState } from "react";
 
 interface DeleteClientButtonProps {

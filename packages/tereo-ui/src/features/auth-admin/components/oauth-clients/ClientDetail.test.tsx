@@ -1,13 +1,13 @@
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { render, screen } from "@testing-library/react";
 import { ClientDetail } from "./ClientDetail";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/test/authMock")).mockAuthModule(),
+  ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({ hasPermission: () => true, user: { sub: "u1" } }),
 }));
 

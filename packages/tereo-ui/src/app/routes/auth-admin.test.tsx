@@ -1,13 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { render, screen } from "@testing-library/react";
 import { authAdminRoute } from "./auth-admin";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import type { ReactNode } from "react";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const group = {

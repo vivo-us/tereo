@@ -11,7 +11,7 @@ package-lock.json
 charts/*/templates/
 # Written by generators (openapi:build, provisioning:schema); CI diffs the bundle against its output.
 packages/tereo/openapi/bundled-openapi.yaml
-packages/tereo-sdk/provisioning.schema.json
+packages/tereo-sdk/src/provisioning.schema.json
 packages/tereo-ui/public/openapi/
 # A built UI, served as-is by the tests.
 packages/tereo/src/tests/fixtures/ui-dist/

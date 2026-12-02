@@ -48,19 +48,19 @@ export const App = () => (
 
 The config is read once, at mount. Only `onEvent` follows later renders.
 
-| Option                                                   |                                                                                                                                                 |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `coreUrl`, `clientId`, `redirectUri`, `apis`, `loadUser` | Required                                                                                                                                        |
-| `scopes`                                                 | Default `openid profile email offline_access`                                                                                                   |
-| `basePath`                                               | Where the app is served, without a trailing slash. Default `""`                                                                                 |
-| `isPublicPath(routePath)`                                | Routes that need no session. Added to the redirect path and `signedOutPath`, which are always public. Paths are route paths, without `basePath` |
-| `signedOutPath`                                          | Where a signed-out visitor lands. Public. Default `/`                                                                                           |
-| `storagePrefix`                                          | Default `tereo_${clientId}`                                                                                                                     |
-| `tokenExpirationBuffer`                                  | Milliseconds before expiry at which a token is renewed. Default 30000                                                                           |
-| `requestTimeoutMs`                                       | Default 15000                                                                                                                                   |
-| `live`, `wsPath`                                         | Open core's socket for live updates (default `true`), at `/ws`                                                                                  |
-| `onEvent(event)`                                         | Called for every event from core's socket, `session-revoked` included. Reads the latest `config.onEvent`                                        |
-| `debug`                                                  | Log internals to the console                                                                                                                    |
+| Option                                                   |                                                                                                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `coreUrl`, `clientId`, `redirectUri`, `apis`, `loadUser` | Required                                                                                                                                                            |
+| `scopes`                                                 | Default `openid profile email offline_access`                                                                                                                       |
+| `basePath`                                               | Where the app is served, without a trailing slash. Default `""`                                                                                                     |
+| `isPublicPath(routePath)`                                | Routes that need no session. Added to the redirect path and `signedOutPath`, which are always public. Paths are route paths, without `basePath`                     |
+| `signedOutPath`                                          | Where a signed-out visitor lands. Public. Default `/`                                                                                                               |
+| `storagePrefix`                                          | Default `tereo_${clientId}`                                                                                                                                         |
+| `tokenExpirationBuffer`                                  | Milliseconds before expiry at which a token is renewed. Default 30000                                                                                               |
+| `requestTimeoutMs`                                       | Default 15000                                                                                                                                                       |
+| `live`, `wsPath`                                         | Open core's socket for live updates (default `true`), at `/ws`                                                                                                      |
+| `onEvent(event)`                                         | Called for every event from core's socket, `session-revoked` included, and `reconnected` when the socket comes back after a drop. Reads the latest `config.onEvent` |
+| `debug`                                                  | Log internals to the console                                                                                                                                        |
 
 A visitor with no session on a path that is not public is sent to `${basePath}${signedOutPath}`.
 If a silent session restore fails transiently (offline, a 5xx), the page stays signed out but is
@@ -129,6 +129,10 @@ export const Callback = () => {
   permissions are then reported as empty (its API answers 403). Core scopes are for apps that call
   core's own API.
 
+When the socket reconnects after a drop, the provider invalidates every query in the
+`QueryClient`: active queries refetch and the rest are marked stale, since anything may have
+changed while it was down.
+
 ## Fresh permissions from your own service
 
 When core pushes a `permissions` event, the provider reloads the user through `loadUser`. The
@@ -136,10 +140,13 @@ SDK's `requireAuth` caches a token's introspection for up to 60 seconds, so the 
 route drops the entry first, or it would answer with the permissions from before the change.
 
 ```ts
-import express from "express";
+import { startFakeCore } from "@tereo-io/sdk/testing";
 import { createCoreClient } from "@tereo-io/sdk";
+import type { AddressInfo } from "node:net";
+import express from "express";
 
-const core = createCoreClient({/* ... */});
+const fake = await startFakeCore({ permissions: ["shop.orders.read"] });
+const core = createCoreClient({ service: "shop", ...fake.options });
 await core.start();
 
 const app = express();
@@ -163,6 +170,19 @@ app.get(
 );
 
 app.use(core.auth.requireAuth); // everything else
+
+const server = app.listen(0);
+await new Promise((resolve) => server.once("listening", resolve));
+const { port } = server.address() as AddressInfo;
+const me = await fetch(`http://127.0.0.1:${port}/v1/me`, {
+  headers: { authorization: "Bearer a-user-token" },
+});
+const body = (await me.json()) as { permissions: string[] };
+console.assert(body.permissions[0] === "shop.orders.read");
+
+server.close();
+await core.stop();
+await fake.close();
 ```
 
 ## Core's API

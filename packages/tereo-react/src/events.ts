@@ -121,13 +121,23 @@ export const startTereoEvents = (deps: TereoEventsDeps): (() => void) => {
     }, delay);
   };
 
+  // Set when the connection dropped (network, ping timeout), when events may
+  // have been missed. Core closing the socket itself (its token expired or
+  // was revoked) or our own disconnect doesn't count: core sends what changed
+  // before it closes.
+  let lostConnection = false;
   socket.on("connect", () => {
     retryMs = RETRY_MIN_MS;
     refreshedForRefusal = false;
+    if (lostConnection) {
+      lostConnection = false;
+      deps.onEvent({ type: "reconnected", payload: { timestamp: Date.now() } });
+    }
   });
   socket.on("disconnect", (reason: string) => {
     log("Events socket closed", reason);
     if (reason === "io server disconnect") void connectFresh();
+    else if (reason !== "io client disconnect") lostConnection = true;
   });
   socket.on("connect_error", (error: Error) => {
     log("Events socket refused", error.message);

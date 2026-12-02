@@ -5,9 +5,9 @@ import useBrandingList from "@/features/auth-admin/api/branding/useBrandingList"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_LOGIN_CLIENT_ID } from "@/features/auth-admin/constants";
 import { emptyDraft } from "@/features/auth-admin/api/branding/types";
-import { useBlocker, useNavigate } from "react-router-dom";
 import { ProvisionedDialog } from "./ProvisionedDialog";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
+import { useBlocker, useNavigate } from "react-router";
 import { FooterLinksField } from "./FooterLinksField";
 import { PageHeader } from "@/components/PageHeader";
 import { BrandingPreview } from "./BrandingPreview";

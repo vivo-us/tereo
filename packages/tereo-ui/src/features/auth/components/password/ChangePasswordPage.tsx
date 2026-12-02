@@ -4,7 +4,7 @@ import { pickOAuthParams } from "@/features/auth/api/oauthParams";
 import { Alert, Button, Col, Input } from "@kosmeo-ui/react";
 import { redirectTo } from "@/features/auth/api/redirectTo";
 import { BrandedAuthPage } from "@/features/auth/branding";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { useRef, useState } from "react";
 import env from "@/lib/env";
 import {

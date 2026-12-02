@@ -1,13 +1,13 @@
 import type { ServiceDetail as ServiceDetailData } from "@/features/services/api/types";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { ServiceDetail } from "./ServiceDetail";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/test/authMock")).mockAuthModule(),
+  ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({ hasPermission: () => true }),
 }));
 

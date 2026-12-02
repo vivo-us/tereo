@@ -5,10 +5,10 @@ import { integrationsRoute } from "./routes/integrations";
 import { fileStorageRoute } from "./routes/file-storage";
 import type { PermissionRequirement } from "@/lib/auth";
 import { authAdminRoute } from "./routes/auth-admin";
-import type { RouteObject } from "react-router-dom";
 import { auditLogRoute } from "./routes/audit-log";
 import { webhooksRoute } from "./routes/webhooks";
 import { servicesRoute } from "./routes/services";
+import type { RouteObject } from "react-router";
 import {
   faBell,
   faClipboardList,

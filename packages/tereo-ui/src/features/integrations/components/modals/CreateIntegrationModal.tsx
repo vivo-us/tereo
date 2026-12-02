@@ -3,7 +3,7 @@ import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllO
 import useCreateIntegration from "@/features/integrations/api/useCreateIntegration";
 import type { CreatedIntegration } from "@/features/integrations/api/types";
 import { Button, Col, Form, Input, Modal, Select } from "@kosmeo-ui/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useState } from "react";
 

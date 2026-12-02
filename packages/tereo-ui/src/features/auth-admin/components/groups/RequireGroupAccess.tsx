@@ -1,5 +1,5 @@
 import { useGroupAccess } from "./useGroupAuthority";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import type { ReactNode } from "react";
 
 /**

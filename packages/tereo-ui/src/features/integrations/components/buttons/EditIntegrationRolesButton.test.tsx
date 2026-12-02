@@ -4,14 +4,14 @@ import type { Integration } from "@/features/integrations/api/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import type {
   Role,
   RolePermission,
 } from "@/features/auth-admin/api/roles/types";
 
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/test/authMock")).mockAuthModule(),
+  ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({ hasPermission: () => true }),
 }));
 

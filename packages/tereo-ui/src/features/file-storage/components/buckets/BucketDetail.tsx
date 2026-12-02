@@ -4,7 +4,7 @@ import ShareManager from "@/features/file-storage/components/shares/sections/Sha
 import ObjectTree from "@/features/file-storage/components/objects/sections/ObjectTree";
 import PurgeNonCurrentVersionsButton from "./buttons/PurgeNonCurrentVersionsButton";
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router";
 import EditBucketButton from "./buttons/EditBucketButton";
 import BucketOriginBadges from "./BucketOriginBadges";
 import { formatDateTime } from "@/utils/formatDate";

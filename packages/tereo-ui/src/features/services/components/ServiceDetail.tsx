@@ -15,7 +15,7 @@ import { userLabel, type UserRef } from "@/lib/refs";
 import { useSettings } from "@/features/auth-admin";
 import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import {
   Alert,

@@ -1,5 +1,5 @@
 import { faBook } from "@fortawesome/free-solid-svg-icons";
-import { type RouteObject } from "react-router-dom";
+import { type RouteObject } from "react-router";
 import { namedLazy } from "./lazy";
 
 // One spec at full width: no SectionLayout, so no section sidebar. Redoc's own

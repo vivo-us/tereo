@@ -1,5 +1,5 @@
 import useInfiniteEntityHistory from "@/features/audit-log/api/useInfiniteEntityHistory";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { auditLogHref } from "@/features/audit-log/utils/urlFilters";
 import { formatEntityType } from "@/features/audit-log/utils/format";
 import EntityHistoryTable from "./EntityHistoryTable";

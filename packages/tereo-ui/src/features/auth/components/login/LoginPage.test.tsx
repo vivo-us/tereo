@@ -1,12 +1,12 @@
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import type { EffectiveBranding } from "@/features/auth/branding";
 import { makeBranding } from "@/features/auth/branding/fixtures";
 import { render, screen, waitFor } from "@testing-library/react";
 import { BrandingProvider } from "@/features/auth/branding";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import { LoginPage } from "./LoginPage";
 
 vi.mock("@/lib/auth", () => ({ usePublicAxios: () => authMock.axios }));

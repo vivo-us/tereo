@@ -1,7 +1,7 @@
 import { RequireGroupAccess } from "@/features/auth-admin/components/groups/RequireGroupAccess";
 import { AuthAdminSidebar } from "@/app/layouts/AuthAdminSidebar";
-import { Navigate, type RouteObject } from "react-router-dom";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
+import { Navigate, type RouteObject } from "react-router";
 import { AUTH_ADMIN_PAGES } from "./auth-admin-pages";
 import { RequireAuth } from "@/features/auth";
 import type { ReactNode } from "react";

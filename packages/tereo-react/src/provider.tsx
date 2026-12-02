@@ -199,6 +199,8 @@ export const TereoAuthProvider = ({
     const handleEvent = (event: TereoEvent) => {
       onEventRef.current?.(event);
       if (event.type === "session-revoked") return;
+      // Refetches the active queries and marks the rest stale.
+      if (event.type === "reconnected") void queryClient.invalidateQueries();
       if (reloadTimer.current) clearTimeout(reloadTimer.current);
       reloadTimer.current = setTimeout(() => {
         reloadTimer.current = null;
@@ -257,7 +259,7 @@ export const TereoAuthProvider = ({
       stop?.();
       setIsLive(false);
     };
-  }, [userId, resolved, reloadUser]);
+  }, [userId, resolved, reloadUser, queryClient]);
 
   const value = useMemo<AuthState>(
     () => ({

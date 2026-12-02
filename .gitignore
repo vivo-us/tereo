@@ -24,3 +24,7 @@ vitest.config.*.timestamp*
 packages/tereo-ui/public/openapi/
 
 .nx/migrate-runs
+# Copied from src/ by the SDK build, for the published package
+packages/tereo-sdk/provisioning.schema.json
+# The README examples check (scripts/check-readme-examples.ts) with --keep
+.readme-examples/

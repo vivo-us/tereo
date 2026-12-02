@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { userLabel, type UserRef } from "@/lib/refs";
 import { useSettings } from "@/features/auth-admin";
 import { formatDateTime } from "@/utils/formatDate";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import EditIntegrationRolesButton, {
   GLOBAL_ROLES_WARNING,

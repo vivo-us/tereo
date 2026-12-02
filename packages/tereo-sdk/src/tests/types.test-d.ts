@@ -1,0 +1,60 @@
+import { describe, expectTypeOf, it } from "vitest";
+import type {
+  InvalidAuditEntryError,
+  InvalidRequestInputError,
+  UnknownEventTypeError,
+} from "../index.js";
+import {
+  createCoreClient,
+  hasPermission,
+  type AuditLogServiceClient,
+  type AuthServiceClient,
+  type CoreClient,
+  type CoreClientOptions,
+  type FileServiceClient,
+  type GuestsClient,
+  type NotificationsClient,
+  type OutboxClient,
+  type WebhookServiceClient,
+} from "../index.js";
+
+describe("public types", () => {
+  it("createCoreClient takes options and returns a CoreClient", () => {
+    expectTypeOf(createCoreClient)
+      .parameter(0)
+      .toEqualTypeOf<CoreClientOptions>();
+    expectTypeOf(createCoreClient).returns.toEqualTypeOf<CoreClient>();
+  });
+
+  it("core exposes every service client", () => {
+    expectTypeOf<CoreClient["auth"]>().toEqualTypeOf<AuthServiceClient>();
+    expectTypeOf<CoreClient["files"]>().toEqualTypeOf<FileServiceClient>();
+    expectTypeOf<
+      CoreClient["webhooks"]
+    >().toEqualTypeOf<WebhookServiceClient>();
+    expectTypeOf<CoreClient["audit"]>().toEqualTypeOf<AuditLogServiceClient>();
+    expectTypeOf<
+      CoreClient["notifications"]
+    >().toEqualTypeOf<NotificationsClient>();
+    expectTypeOf<CoreClient["guests"]>().toEqualTypeOf<GuestsClient>();
+    expectTypeOf<CoreClient["outbox"]>().toEqualTypeOf<OutboxClient>();
+  });
+
+  it("hasPermission answers a boolean", () => {
+    expectTypeOf(hasPermission).parameters.toEqualTypeOf<[string[], string]>();
+    expectTypeOf(hasPermission).returns.toEqualTypeOf<boolean>();
+  });
+
+  it("error classes extend Error", () => {
+    expectTypeOf<InvalidAuditEntryError>().toExtend<Error>();
+    expectTypeOf<InvalidRequestInputError>().toExtend<Error>();
+    expectTypeOf<UnknownEventTypeError>().toExtend<Error>();
+  });
+
+  it("list pages are typed, not any", () => {
+    type Page = Awaited<ReturnType<AuditLogServiceClient["query"]>>;
+    expectTypeOf<Page>().not.toBeAny();
+    expectTypeOf<Page["data"]>().not.toBeAny();
+    expectTypeOf<Page["nextCursor"]>().toEqualTypeOf<string | null>();
+  });
+});

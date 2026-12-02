@@ -4,7 +4,7 @@ import { identityErrorMessage } from "@/features/auth-admin/api/identity-provide
 import useAccountIdentities from "@/features/auth-admin/api/account/useAccountIdentities";
 import useConnectIdentity from "@/features/auth-admin/api/account/useConnectIdentity";
 import { formatDateTime } from "@/utils/formatDate";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import {

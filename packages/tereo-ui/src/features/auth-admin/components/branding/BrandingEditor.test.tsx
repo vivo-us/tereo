@@ -1,10 +1,10 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
-import { RouterProvider, createMemoryRouter, Link } from "react-router-dom";
+import { RouterProvider, createMemoryRouter, Link } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EffectiveBranding } from "@/features/auth";
 import userEvent from "@testing-library/user-event";
 import { BrandingEditor } from "./BrandingEditor";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import { AxiosError } from "axios";
 import env from "@/lib/env";
 import type {
@@ -18,7 +18,7 @@ import {
 } from "@tanstack/react-query";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const own = {

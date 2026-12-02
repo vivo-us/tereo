@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { describe, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { Table } from "@kosmeo-ui/react";
 
 const actor = { id: "u1", email: "ada@example.com", name: "Ada" };

@@ -8,8 +8,8 @@ import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
 import { faUserShield } from "@fortawesome/free-solid-svg-icons";
 import "@/features/auth-admin/components/groups/styles.css";
 import { errorDescriptionOf } from "@/utils/apiErrors";
-import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
+import { Link } from "react-router";
 import { useState } from "react";
 import {
   Alert,

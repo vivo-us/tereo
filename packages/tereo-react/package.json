@@ -29,18 +29,19 @@
   },
   "files": [
     "dist",
-    "src",
     "!dist/tests",
-    "!src/tests",
-    "!**/*.tsbuildinfo",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
     "NOTICE"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "check": "tsc --noEmit",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:types": "vitest run --typecheck.only"
   },
   "author": "VIVO",
   "license": "Apache-2.0",
@@ -64,5 +65,8 @@
     "socket.io-client": "^4.8.4",
     "typescript": "^6.0.3",
     "vitest": "^5.0.4"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

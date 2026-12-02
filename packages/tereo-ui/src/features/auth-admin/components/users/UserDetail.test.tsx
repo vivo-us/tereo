@@ -1,9 +1,9 @@
 import type { UserDetail as UserDetailData } from "@/features/auth-admin/api/users/types";
 import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSettings";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { authMock } from "@/test/authMock";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { authMock } from "@/testing/authMock";
 import { UserDetail } from "./UserDetail";
 import {
   fireEvent,
@@ -16,7 +16,7 @@ import {
 const denied = vi.hoisted(() => new Set<string>());
 
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/test/authMock")).mockAuthModule(),
+  ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({ hasPermission: (p: string) => !denied.has(p) }),
   useLogout: () => vi.fn(),
 }));

@@ -1,7 +1,7 @@
 import { Button, Input, Spinner } from "@kosmeo-ui/react";
-import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { usePublicAxios } from "@/lib/auth";
+import { useParams } from "react-router";
 import type { AxiosError } from "axios";
 import "./SharedPage.css";
 

@@ -51,13 +51,18 @@ function packageName(specifier: string) {
   return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
 }
 
-function importsOf(dir: string): Set<string> {
+// `.js` for what the built code loads; `.d.ts` for what consumers' type checks
+// resolve, which a package's runtime code may never import.
+function importsOf(dir: string, extension: ".js" | ".d.ts"): Set<string> {
   const found = new Set<string>();
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      for (const name of importsOf(full)) found.add(name);
-    } else if (entry.name.endsWith(".js")) {
+      for (const name of importsOf(full, extension)) found.add(name);
+    } else if (
+      entry.name.endsWith(extension) &&
+      (extension === ".d.ts" || !entry.name.endsWith(".d.ts"))
+    ) {
       const code = fs.readFileSync(full, "utf8");
       const pattern =
         /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"'./][^"']*)["']/g;
@@ -124,17 +129,25 @@ function checkDependencies(name: string, dir: string, manifest: Manifest) {
     ...Object.keys(manifest.dependencies ?? {}),
     ...Object.keys(manifest.peerDependencies ?? {}),
   ]);
-  const imported = importsOf(path.join(dir, "dist"));
+  const imported = importsOf(path.join(dir, "dist"), ".js");
+  const typed = importsOf(path.join(dir, "dist"), ".d.ts");
   for (const dep of declared) {
-    if (!imported.has(dep)) {
+    if (!imported.has(dep) && !typed.has(dep)) {
       fail(
-        `${name}: declares ${dep} but its built output never imports it (a types-only need belongs in devDependencies)`
+        `${name}: declares ${dep} but neither its built code nor its types import it`
       );
     }
   }
   for (const dep of imported) {
     if (dep !== name && !declared.has(dep)) {
       fail(`${name}: imports ${dep} without declaring it`);
+    }
+  }
+  for (const dep of typed) {
+    if (dep !== name && !declared.has(dep) && !dep.startsWith("@types/")) {
+      fail(
+        `${name}: its types import ${dep} without declaring it (a peer, optional if only types need it)`
+      );
     }
   }
 }

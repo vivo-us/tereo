@@ -5,7 +5,7 @@ import type { AuditLogEntry } from "@/features/audit-log/types";
 import { InfiniteScroll, Page } from "@kosmeo-ui/react";
 import AuditLogDetailModal from "./AuditLogDetailModal";
 import { useCallback, useMemo, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import {
   filterKey,

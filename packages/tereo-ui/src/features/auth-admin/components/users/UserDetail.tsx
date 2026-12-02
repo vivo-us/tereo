@@ -26,7 +26,7 @@ import EditUserButton from "./buttons/EditUserButton";
 import { PageHeader } from "@/components/PageHeader";
 import { UserReportsCard } from "./UserReportsCard";
 import { formatDateTime } from "@/utils/formatDate";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import "./sessions.css";
 import type {

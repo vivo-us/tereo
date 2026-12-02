@@ -3,12 +3,12 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import InviteGuestModal from "./InviteGuestModal";
-import { MemoryRouter } from "react-router-dom";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
+import { MemoryRouter } from "react-router";
 import { AxiosError } from "axios";
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const DAY = 86_400;

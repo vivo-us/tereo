@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { VerifyEmailPage } from "./VerifyEmailPage";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
+import { MemoryRouter } from "react-router";
 import { AxiosError } from "axios";
 
 vi.mock("@/lib/auth", () => ({ usePublicAxios: () => authMock.axios }));

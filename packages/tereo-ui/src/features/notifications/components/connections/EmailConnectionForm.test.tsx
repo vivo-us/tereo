@@ -1,6 +1,6 @@
 import type { NotificationConnection } from "@/features/notifications/api/types";
 import { EmailConnectionForm } from "./EmailConnectionForm";
-import { renderWithProviders } from "@/test/render";
+import { renderWithProviders } from "@/testing/render";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";

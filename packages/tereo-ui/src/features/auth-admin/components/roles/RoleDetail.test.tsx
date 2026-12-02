@@ -1,15 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Role } from "@/features/auth-admin/api/roles/types";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { render, screen } from "@testing-library/react";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import { RoleDetail } from "./RoleDetail";
 
 const granted = vi.hoisted(() => ({ all: true }));
 
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/test/authMock")).mockAuthModule(),
+  ...(await import("@/testing/authMock")).mockAuthModule(),
   useAuth: () => ({
     hasPermission: (p: string) => granted.all || !p.startsWith("groups."),
     organizations: [],

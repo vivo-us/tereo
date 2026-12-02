@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import useUpdateWebhookEndpoint from "./useUpdateWebhookEndpoint";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import type { ReactNode } from "react";
 import { AxiosError } from "axios";
 

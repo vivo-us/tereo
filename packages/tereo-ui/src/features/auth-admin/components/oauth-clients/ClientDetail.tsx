@@ -9,7 +9,7 @@ import EditClientButton from "./buttons/EditClientButton";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
 import {

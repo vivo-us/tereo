@@ -1,7 +1,7 @@
 import { FileStorageSidebar } from "@/app/layouts/FileStorageSidebar";
 import { UploadTrackerProvider } from "@/features/file-storage";
-import { Navigate, type RouteObject } from "react-router-dom";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
+import { Navigate, type RouteObject } from "react-router";
 import { UploadTracker } from "@/features/file-storage";
 import { RequireAuth } from "@/features/auth";
 import { namedLazy } from "./lazy";

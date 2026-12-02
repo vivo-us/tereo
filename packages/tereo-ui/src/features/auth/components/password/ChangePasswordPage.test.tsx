@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { ChangePasswordPage } from "./ChangePasswordPage";
 import userEvent from "@testing-library/user-event";
-import { authMock } from "@/test/authMock";
+import { authMock } from "@/testing/authMock";
 import { StrictMode } from "react";
 import { AxiosError } from "axios";
 

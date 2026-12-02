@@ -3,8 +3,8 @@ import type { UserDetail } from "@/features/auth-admin/api/users/types";
 import ChangeReportsToButton from "./buttons/ChangeReportsToButton";
 import ClearReportsToButton from "./buttons/ClearReportsToButton";
 import { ListCard } from "@kosmeo-ui/react";
-import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
+import { Link } from "react-router";
 
 export const UserReportsCard = ({ user }: { user: UserDetail }) => {
   const { hasPermission } = useAuth();

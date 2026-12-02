@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Group } from "@/features/auth-admin/api/groups/types";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { authMock } from "@/testing/authMock";
 import { GroupDetail } from "./GroupDetail";
-import { authMock } from "@/test/authMock";
 import { toast } from "react-toastify";
 
 vi.mock("react-toastify", () => ({
@@ -12,7 +12,7 @@ vi.mock("react-toastify", () => ({
 }));
 
 vi.mock("@/lib/auth", async () =>
-  (await import("@/test/authMock")).mockAuthModule()
+  (await import("@/testing/authMock")).mockAuthModule()
 );
 
 const group: Group = {

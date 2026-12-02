@@ -163,11 +163,20 @@ own client credentials, and what it owns is declared in a JSON provisioning docu
 4. In the app, create the client; nothing is registered at boot:
 
    ```ts
+   import { startFakeCore } from "@tereo-io/sdk/testing";
    import { createCoreClient } from "@tereo-io/sdk";
 
-   // redis: an ioredis client with { maxRetriesPerRequest: null }
-   const core = createCoreClient({ service: "product-service", redis }); // reads CORE_URL, CORE_CLIENT_ID, …
+   // A fake core, so this runs anywhere. In the app, leave it out: the client reads CORE_URL,
+   // CORE_CLIENT_ID, CORE_CLIENT_SECRET and REQUEST_HANDLER_KEY, and `redis` is an ioredis
+   // client with { maxRetriesPerRequest: null }.
+   const fake = await startFakeCore();
+   const core = createCoreClient({
+     service: "product-service",
+     ...fake.options,
+   });
    await core.start();
+   await core.stop();
+   await fake.close();
    ```
 
 (`POST /v1/admin/services` or **Services → Add Service** in the admin UI still makes a service
