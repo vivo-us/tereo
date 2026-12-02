@@ -1,0 +1,182 @@
+/**
+ * Core's webhook event types and buckets before they were named under
+ * `tereo`, mapped to their names now. The rename migrations copy each event
+ * type to its new name and retire the old one (delivery history still
+ * references it), and rename the buckets in place. These tables are kept
+ * only so an old name can be refused with its replacement named; no old name
+ * is accepted anywhere.
+ */
+export const RENAMED_EVENT_TYPES: Readonly<Record<string, string>> = {
+  "auth.organization.created": "tereo.auth.organization.created",
+  "auth.organization.updated": "tereo.auth.organization.updated",
+  "auth.organization.archived": "tereo.auth.organization.archived",
+  "auth.organization.restored": "tereo.auth.organization.restored",
+  "auth.organization.member-added": "tereo.auth.organization.member-added",
+  "auth.organization.member-updated": "tereo.auth.organization.member-updated",
+  "auth.organization.member-removed": "tereo.auth.organization.member-removed",
+  "auth.organization.member-roles-changed":
+    "tereo.auth.organization.member-roles-changed",
+  "auth.organization.support-access": "tereo.auth.organization.support-access",
+  "auth.user.created": "tereo.auth.user.created",
+  "auth.user.updated": "tereo.auth.user.updated",
+  "auth.user.rate-limit-changed": "tereo.auth.user.rate-limit-changed",
+  "auth.user.roles-changed": "tereo.auth.user.roles-changed",
+  "auth.user.reports-to-changed": "tereo.auth.user.reports-to-changed",
+  "auth.user.password-changed": "tereo.auth.user.password-changed",
+  "auth.user.sessions-revoked": "tereo.auth.user.sessions-revoked",
+  "auth.user.recovery-codes-regenerated":
+    "tereo.auth.user.recovery-codes-regenerated",
+  "auth.user.totp-enabled": "tereo.auth.user.totp-enabled",
+  "auth.user.totp-disabled": "tereo.auth.user.totp-disabled",
+  "auth.user.totp-reset": "tereo.auth.user.totp-reset",
+  "auth.group.created": "tereo.auth.group.created",
+  "auth.group.updated": "tereo.auth.group.updated",
+  "auth.group.archived": "tereo.auth.group.archived",
+  "auth.group.restored": "tereo.auth.group.restored",
+  "auth.group.members-added": "tereo.auth.group.members-added",
+  "auth.group.members-removed": "tereo.auth.group.members-removed",
+  "auth.group.roles-changed": "tereo.auth.group.roles-changed",
+  "auth.role.created": "tereo.auth.role.created",
+  "auth.role.updated": "tereo.auth.role.updated",
+  "auth.role.archived": "tereo.auth.role.archived",
+  "auth.role.restored": "tereo.auth.role.restored",
+  "auth.role.deleted": "tereo.auth.role.deleted",
+  "auth.role.permissions-changed": "tereo.auth.role.permissions-changed",
+  "auth.role.user-removed": "tereo.auth.role.user-removed",
+  "auth.client.created": "tereo.auth.client.created",
+  "auth.client.updated": "tereo.auth.client.updated",
+  "auth.client.deleted": "tereo.auth.client.deleted",
+  "auth.client.secret-regenerated": "tereo.auth.client.secret-regenerated",
+  "auth.settings.updated": "tereo.auth.settings.updated",
+  "auth.identity-provider.created": "tereo.auth.identity-provider.created",
+  "auth.identity-provider.updated": "tereo.auth.identity-provider.updated",
+  "auth.identity-provider.deactivated":
+    "tereo.auth.identity-provider.deactivated",
+  "auth.identity-provider.activated": "tereo.auth.identity-provider.activated",
+  "auth.user.identity-linked": "tereo.auth.user.identity-linked",
+  "auth.user.identity-unlinked": "tereo.auth.user.identity-unlinked",
+  "auth.identity-provider.domain-created":
+    "tereo.auth.identity-provider.domain-created",
+  "auth.identity-provider.domain-updated":
+    "tereo.auth.identity-provider.domain-updated",
+  "auth.identity-provider.domain-deleted":
+    "tereo.auth.identity-provider.domain-deleted",
+  "auth.user.identity-invite-created":
+    "tereo.auth.user.identity-invite-created",
+  "auth.user.identity-invite-withdrawn":
+    "tereo.auth.user.identity-invite-withdrawn",
+  "auth.guest.invited": "tereo.auth.guest.invited",
+  "auth.guest.extended": "tereo.auth.guest.extended",
+  "auth.guest.promoted": "tereo.auth.guest.promoted",
+  "auth.user.password-setup-link-issued":
+    "tereo.auth.user.password-setup-link-issued",
+  "auth.user.password-set": "tereo.auth.user.password-set",
+  "auth.user.password-reset-requested":
+    "tereo.auth.user.password-reset-requested",
+  "auth.user.email-verification-sent":
+    "tereo.auth.user.email-verification-sent",
+  "auth.user.email-verified": "tereo.auth.user.email-verified",
+  "auth.role.guest-assignable-changed":
+    "tereo.auth.role.guest-assignable-changed",
+  "auth.branding.updated": "tereo.auth.branding.updated",
+  "auth.branding.deleted": "tereo.auth.branding.deleted",
+  "auth.branding.grant-added": "tereo.auth.branding.grant-added",
+  "auth.branding.grant-revoked": "tereo.auth.branding.grant-revoked",
+  "file-service.bucket.created": "tereo.files.bucket.created",
+  "file-service.bucket.updated": "tereo.files.bucket.updated",
+  "file-service.bucket.owner-changed": "tereo.files.bucket.owner-changed",
+  "file-service.bucket.deleted": "tereo.files.bucket.deleted",
+  "file-service.object.created": "tereo.files.object.created",
+  "file-service.object.updated": "tereo.files.object.updated",
+  "file-service.object.deleted": "tereo.files.object.deleted",
+  "file-service.objects.bulk-deleted": "tereo.files.objects.bulk-deleted",
+  "file-service.object.version.created": "tereo.files.object.version.created",
+  "file-service.object.version.restored": "tereo.files.object.version.restored",
+  "file-service.object.version.deleted": "tereo.files.object.version.deleted",
+  "file-service.objects.versions.purged": "tereo.files.objects.versions.purged",
+  "file-service.permission.granted": "tereo.files.permission.granted",
+  "file-service.permission.revoked": "tereo.files.permission.revoked",
+  "file-service.multipart.initiated": "tereo.files.multipart.initiated",
+  "file-service.multipart.completed": "tereo.files.multipart.completed",
+  "file-service.multipart.aborted": "tereo.files.multipart.aborted",
+  "file-service.lifecycle.policy.updated":
+    "tereo.files.lifecycle.policy.updated",
+  "file-service.lifecycle.policy.deleted":
+    "tereo.files.lifecycle.policy.deleted",
+  "file-service.lifecycle.policy.applied":
+    "tereo.files.lifecycle.policy.applied",
+  "file-service.share.created": "tereo.files.share.created",
+  "file-service.share.updated": "tereo.files.share.updated",
+  "file-service.share.revoked": "tereo.files.share.revoked",
+  "file-service.share.accessed": "tereo.files.share.accessed",
+  "webhook.endpoint.created": "tereo.webhooks.endpoint.created",
+  "webhook.endpoint.updated": "tereo.webhooks.endpoint.updated",
+  "webhook.endpoint.archived": "tereo.webhooks.endpoint.archived",
+  "webhook.endpoint.restored": "tereo.webhooks.endpoint.restored",
+  "webhook.endpoint.deleted": "tereo.webhooks.endpoint.deleted",
+  "webhook.endpoint.secret-rotated": "tereo.webhooks.endpoint.secret-rotated",
+  "webhook.endpoint.previous-secret-revoked":
+    "tereo.webhooks.endpoint.previous-secret-revoked",
+  "core.service.created": "tereo.service.created",
+  "core.service.updated": "tereo.service.updated",
+  "core.service.secret-regenerated": "tereo.service.secret-regenerated",
+  "core.service.previous-secret-revoked":
+    "tereo.service.previous-secret-revoked",
+  "core.service.declared": "tereo.service.declared",
+  "core.service.access-approved": "tereo.service.access-approved",
+  "core.service.access-revoked": "tereo.service.access-revoked",
+  "core.integration.created": "tereo.integration.created",
+  "core.integration.updated": "tereo.integration.updated",
+  "core.integration.deactivated": "tereo.integration.deactivated",
+  "core.integration.secret-regenerated": "tereo.integration.secret-regenerated",
+  "core.integration.previous-secret-revoked":
+    "tereo.integration.previous-secret-revoked",
+  "core.signing-key.rotated": "tereo.signing-key.rotated",
+  "notification.sent": "tereo.notifications.sent",
+  "notification.failed": "tereo.notifications.failed",
+  "notification.connection.created": "tereo.notifications.connection.created",
+  "notification.connection.updated": "tereo.notifications.connection.updated",
+  "notification.connection.deleted": "tereo.notifications.connection.deleted",
+  "webhook.test": "tereo.webhooks.test",
+};
+
+export const RENAMED_BUCKETS: Readonly<Record<string, string>> = {
+  "auth-service-user-photos": "tereo-user-photos",
+  "auth-service-branding": "tereo-branding",
+};
+
+/** The name a core event type has now, if `name` is one of its old ones. */
+export const renamedEventType = (name: string): string | undefined =>
+  Object.hasOwn(RENAMED_EVENT_TYPES, name)
+    ? RENAMED_EVENT_TYPES[name]
+    : undefined;
+
+/**
+ * The name an event type goes by now: an old core name maps to its new one,
+ * anything else is itself. Delivery history keeps the names events were sent
+ * under, so every check that classifies an event type goes through this.
+ */
+export const currentEventType = (name: string): string =>
+  renamedEventType(name) ?? name;
+
+/** Event type names for an error, each old core name with its replacement. */
+export const describeEventTypes = (names: string[]): string =>
+  names
+    .map((name) => {
+      const now = renamedEventType(name);
+      return now ? `${name} (renamed to "${now}")` : name;
+    })
+    .join(", ");
+
+/**
+ * A delivery recorded under an old core event name (one written before the
+ * rename and retried since) is sent under the name endpoints subscribe to now.
+ */
+export const withEventType = (payload: unknown, eventType: string): unknown =>
+  payload &&
+  typeof payload === "object" &&
+  !Array.isArray(payload) &&
+  "eventType" in payload &&
+  (payload as { eventType: unknown }).eventType !== eventType
+    ? { ...payload, eventType }
+    : payload;

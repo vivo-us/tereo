@@ -268,7 +268,7 @@ describe("processLifecycleSweepOrchestrator, processLifecycleSweepPerObjectTtl a
     it("commits with the batch, so nothing after the commit can lose it", async () => {
       const endpoint = await webhookHelpers.createTestWebhookEndpoint(
         await webhookHelpers.getCoreEventSubscriberToken(),
-        { eventTypes: ["file-service.lifecycle.policy.applied"] }
+        { eventTypes: ["tereo.files.lifecycle.policy.applied"] }
       );
       const bucket = await createTestBucket(token, { policy: "private" });
       // The event goes to the bucket's organization: the endpoint's.

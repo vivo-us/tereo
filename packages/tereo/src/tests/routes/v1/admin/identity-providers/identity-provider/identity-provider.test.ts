@@ -46,12 +46,12 @@ beforeAll(async () => {
     await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
     {
       eventTypes: [
-        "auth.identity-provider.created",
-        "auth.identity-provider.deactivated",
-        "auth.identity-provider.activated",
-        "auth.identity-provider.domain-created",
-        "auth.identity-provider.domain-updated",
-        "auth.identity-provider.domain-deleted",
+        "tereo.auth.identity-provider.created",
+        "tereo.auth.identity-provider.deactivated",
+        "tereo.auth.identity-provider.activated",
+        "tereo.auth.identity-provider.domain-created",
+        "tereo.auth.identity-provider.domain-updated",
+        "tereo.auth.identity-provider.domain-deleted",
       ],
     }
   );
@@ -408,9 +408,9 @@ describe("GET and PATCH /v1/admin/identity-providers/:id, POST /v1/admin/identit
     expect((await on.json()).isActive).toBe(true);
 
     const expected = [
-      "auth.identity-provider.created",
-      "auth.identity-provider.deactivated",
-      "auth.identity-provider.activated",
+      "tereo.auth.identity-provider.created",
+      "tereo.auth.identity-provider.deactivated",
+      "tereo.auth.identity-provider.activated",
     ];
     expect(await deliveredEventTypes(provider.id, expected)).toEqual(
       expect.arrayContaining(expected)
@@ -442,8 +442,8 @@ describe("GET and PATCH /v1/admin/identity-providers/:id, POST /v1/admin/identit
 
     expect(
       await deliveredEventTypes(provider.id, [
-        "auth.identity-provider.deactivated",
+        "tereo.auth.identity-provider.deactivated",
       ])
-    ).toContain("auth.identity-provider.deactivated");
+    ).toContain("tereo.auth.identity-provider.deactivated");
   });
 });

@@ -364,7 +364,7 @@ export const setUserRoles = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.roles-changed",
+        eventType: "tereo.auth.user.roles-changed",
         entityType: "User",
         entityId: id,
         data: { userId: id, email: targetUser.email, roleIds: roleIds },

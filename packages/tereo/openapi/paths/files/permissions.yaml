@@ -90,7 +90,7 @@
       - The response is the grant as the list returns it, with the grantee and the granter named (`user`, `granter`, and their emails and names flat).
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.permission.granted` webhook event is emitted.
+      `tereo.files.permission.granted` webhook event is emitted.
     operationId: grantBucketPermission
     security:
       - BearerAuth: [tereo.files.permissions.write]
@@ -155,9 +155,9 @@
         which revokes those still live in the same transaction
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.permission.revoked` webhook event is emitted. Each share
+      `tereo.files.permission.revoked` webhook event is emitted. Each share
       `revokeShares` revokes gets its own audit entry
-      (`reason: "permission_revoked"`) and `file-service.share.revoked` event.
+      (`reason: "permission_revoked"`) and `tereo.files.share.revoked` event.
     operationId: revokeBucketPermission
     security:
       - BearerAuth: [tereo.files.permissions.delete]

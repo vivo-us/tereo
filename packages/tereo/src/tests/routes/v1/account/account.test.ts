@@ -233,7 +233,7 @@ describe("POST /v1/account/password", () => {
   it("records the other sessions it ends: audited and emitted as a revoke", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.sessions-revoked"] }
+      { eventTypes: ["tereo.auth.user.sessions-revoked"] }
     );
     const passwordUser = await createTestUser({
       password: "OldPassword123!",
@@ -274,7 +274,7 @@ describe("POST /v1/account/password", () => {
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.user.sessions-revoked",
+            eventType: "tereo.auth.user.sessions-revoked",
             payload: { path: ["entityId"], equals: passwordUser.id },
           },
         })) > 0,

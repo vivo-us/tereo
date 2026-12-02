@@ -56,7 +56,7 @@ export const retryDelivery = async (req: Request, res: Response) => {
   const { createdAt, eventType } = delivery;
   if (isFileEvent(eventType) && !mayResendFileEvents(auth, endpoint)) {
     throw new ForbiddenError(
-      "Only the endpoint's creator or tereo.webhooks.admin may retry its file-service deliveries"
+      "Only the endpoint's creator or tereo.webhooks.admin may retry its file deliveries"
     );
   }
   if (!(await mayResendDelivery(endpoint, delivery))) {

@@ -260,18 +260,18 @@ describe("PUT /v1/files/buckets/:name/owner", () => {
     const ORG_ID = FIXTURE_ORGANIZATION_IDS[0];
 
     const EVENT_TYPES = [
-      "file-service.bucket.created",
-      "file-service.bucket.updated",
-      "file-service.bucket.owner-changed",
-      "file-service.object.created",
-      "file-service.object.updated",
-      "file-service.object.version.created",
-      "file-service.permission.granted",
-      "file-service.permission.revoked",
-      "file-service.multipart.completed",
-      "file-service.multipart.aborted",
-      "file-service.lifecycle.policy.updated",
-      "file-service.lifecycle.policy.deleted",
+      "tereo.files.bucket.created",
+      "tereo.files.bucket.updated",
+      "tereo.files.bucket.owner-changed",
+      "tereo.files.object.created",
+      "tereo.files.object.updated",
+      "tereo.files.object.version.created",
+      "tereo.files.permission.granted",
+      "tereo.files.permission.revoked",
+      "tereo.files.multipart.completed",
+      "tereo.files.multipart.aborted",
+      "tereo.files.lifecycle.policy.updated",
+      "tereo.files.lifecycle.policy.deleted",
     ];
     let token: string;
     let endpointId: string;
@@ -313,7 +313,7 @@ describe("PUT /v1/files/buckets/:name/owner", () => {
       expect(res.status).toBe(HTTP_STATUS.OK);
 
       const [payload] = await delivered(
-        "file-service.bucket.owner-changed",
+        "tereo.files.bucket.owner-changed",
         String(bucket.id)
       );
       expect(payload).toMatchObject({

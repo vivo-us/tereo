@@ -1,4 +1,5 @@
 import { ROLES, isRequestableCoreRole } from "../../definitions/roles.js";
+import { renamedEventType } from "../../definitions/renamedEventTypes.js";
 import { isCorePermission } from "../../definitions/guests.js";
 import { guestAssignableProblems } from "../guestRoles.js";
 import { checkGroups, groupScopeKey } from "./groups.js";
@@ -291,8 +292,11 @@ const checkWebhooks = (
           .find((e) => e.eventType === event) ??
         CORE_EVENT_TYPES.find((e) => e.eventType === event);
       if (!type) {
+        const renamedTo = renamedEventType(event);
         problems.push(
-          `${where}: event "${event}" is declared by no service in the set nor by core`
+          renamedTo
+            ? `${where}: event "${event}" was renamed to "${renamedTo}" in tereo ${RENAMED_IN}`
+            : `${where}: event "${event}" is declared by no service in the set nor by core`
         );
         continue;
       }

@@ -115,7 +115,7 @@ but its permissions are the person's **global** ones: the visit grants no organi
 
 Each time a code is issued for a non-member organization core writes an audit entry (entity
 `Organization`, under that organization: action `LOGIN`, `metadata.action` `support_access`,
-`client_id`, `sid`) and emits the event `auth.organization.support-access`
+`client_id`, `sid`) and emits the event `tereo.auth.organization.support-access`
 (`{ userId, organizationId, clientId }`, read with `tereo.organizations.read`) in the same transaction, so
 the organization's webhooks and audit log show who came in. A refresh writes nothing more, nor
 does a silent re-issue (`prompt=none`) in the organization the SSO session already holds. Members
@@ -132,7 +132,7 @@ approved on the consent page also writes it, continued SSO session or not, with 
 `fresh_login` and the `scopes` approved; a silent re-issue without consent writes nothing. A
 password login in a browser that still holds another user's SSO session ends that session and its
 token families, recorded for that user as a revoke by core (`UPDATE`, actor the system user,
-`metadata.action` `sessions_revoked`) with an `auth.user.sessions-revoked` event.
+`metadata.action` `sessions_revoked`) with a `tereo.auth.user.sessions-revoked` event.
 
 Outside core's resource routes:
 
@@ -209,14 +209,14 @@ also recorded in the revoking transaction, as core's: an audit entry (`User`, ac
 the system user, `metadata.action` `token_reuse_detected`, with `credential`
 (`authorization_code` or `refresh_token`), `clientId`, `authCodeId`, the revoked `sessionIds` and
 the `revokedAccessTokens` / `revokedRefreshTokens` counts) — written even when the family was
-already dead, since the replay is the finding — and, when anything was revoked, an
-`auth.user.sessions-revoked` event.
+already dead, since the replay is the finding — and, when anything was revoked, a
+`tereo.auth.user.sessions-revoked` event.
 
 Revoking a refresh token at `/oauth/revoke` ends its whole family, a successor rotated from it
 included, and the SSO session it was issued under (`endSession`), under the same session-end lock
 a refresh takes, so a refresh racing the revocation cannot leave a live successor. It is the user's
 logout: a `LOGOUT` audit entry (`metadata.action` `sessions_revoked`, `method` `revoke`, the
-`sessionIds` and `ssoSessionIds` ended) and an `auth.user.sessions-revoked` event, in that
+`sessionIds` and `ssoSessionIds` ended) and a `tereo.auth.user.sessions-revoked` event, in that
 transaction; a token already revoked, with nothing else to end, records nothing. Revoking an access
 token revokes it and writes a `LOGOUT` entry (`metadata.action` `token_revoked`, `tokenType`
 `access_token`, `jti`, `clientId`) in one transaction, again only when it was live.
@@ -424,7 +424,7 @@ transaction, it ends their federated sessions — the SSO sessions and token fam
 used a provider (`amr` contains `fed`), with their access tokens and sockets — and deletes the
 login steps the provider vouched for that are still under way (consent, organization pick, TOTP
 verification). It is audited and emitted as an admin session revoke (`sessions_revoked`,
-`auth.user.sessions-revoked`) by the admin who deactivated. Sessions from a password sign-in are
+`tereo.auth.user.sessions-revoked`) by the admin who deactivated. Sessions from a password sign-in are
 kept. A session records that it came from a provider but not which one, so a person with identities
 at two providers loses the federated sessions from both and signs in again through the one still
 active. The sweep reads the provider as it is when it runs and does nothing once it is active
@@ -464,7 +464,7 @@ moves the domain to another organization: then every role it will hand out there
 checked against that organization). Setting `ssoOnly: true` (on create or `PATCH`) is refused with 409
 `provider_inactive` while the provider is deactivated, since its users would have no way in.
 Deleting a custom role removes it from every domain's default roles. Each create, `PATCH` and delete
-is audited and emits `auth.identity-provider.domain-created`, `-updated` or `-deleted` in its
+is audited and emits `tereo.auth.identity-provider.domain-created`, `-updated` or `-deleted` in its
 transaction.
 
 **`ssoOnly` hands the domain's accounts to the provider.** The next password sign-in of an existing
@@ -482,7 +482,7 @@ every other provider to its users, so once the change commits core enqueues a sw
 (`jobs/ssoOnlySessionSweep.ts`, named by the domain and its `updatedAt`) that ends all sessions of
 each person at the domain who holds an identity at another provider (`endUserSessions`, one
 transaction per user), audited and emitted as an admin session revoke (`sessions_revoked`,
-`auth.user.sessions-revoked`). The domain's own provider's users and password users keep theirs; the
+`tereo.auth.user.sessions-revoked`). The domain's own provider's users and password users keep theirs; the
 latter are force-linked at their next password sign-in. The sweep reads the domain as it is when it
 runs, and does nothing once the domain is no longer SSO-only. A failure for one user is logged and
 the sweep goes on to the next; the job then fails and is retried (10 attempts, exponential backoff
@@ -556,7 +556,7 @@ provider than the one an SSO-only domain names, for a user at that domain, is re
 withdraws all of their outstanding invites, because an invite is matched by email and must not
 follow the account to an address the issuing admin never saw. Core sends no email: tell the user to
 "Sign in with <provider>". Issuing and withdrawing an invite are audited and emit
-`auth.user.identity-invite-created` and `auth.user.identity-invite-withdrawn` in the same transaction.
+`tereo.auth.user.identity-invite-created` and `tereo.auth.user.identity-invite-withdrawn` in the same transaction.
 
 An invite is a new way into the account, so it is held to the same rule as a password reset: the
 caller must hold every permission the user holds (see _TOTP_ below). Issuing is refused for the system user and service accounts, with `provider_inactive`
@@ -592,7 +592,7 @@ at a deactivated provider is no way in), and with 409 `sso_required` when their 
 `DELETE /v1/admin/users/{id}/identities/{identityId}`, with the same 409s but no recent-login rule.
 Either unlink ends the user's sessions in the same transaction, as a password change does (the
 caller's own session is kept when they unlink their own; `sessions_revoked` is audited and
-`auth.user.sessions-revoked` emitted): a session obtained through the identity must not outlive
+`tereo.auth.user.sessions-revoked` emitted): a session obtained through the identity must not outlive
 it, and a session does not record which identity it came from, so all of them go. Deactivating a
 provider ends its users' federated sessions and leaves their password sessions (see _Deactivating a
 provider_ above).
@@ -612,8 +612,8 @@ be the user's own: its email verified (`email_unverified` otherwise; for Google,
 domain too) and equal to the user's email (`account_mismatch` otherwise), so a stolen password cannot
 bind just any account at the provider. On success one transaction links the identity, clears the password
 (audited as a `User` `UPDATE` with `passwordRemoved: true, reason: "sso_only"`), consumes the
-grant and ends the user's other sessions, as a password reset does (`auth.user.sessions-revoked`),
-and emits `auth.user.password-changed` with `reason: "sso_only"`; the login then finishes as a
+grant and ends the user's other sessions, as a password reset does (`tereo.auth.user.sessions-revoked`),
+and emits `tereo.auth.user.password-changed` with `reason: "sso_only"`; the login then finishes as a
 provider login (`amr` `["fed"]`). A failure lands on `/login` with the authorize parameters and
 leaves the grant usable until it expires.
 
@@ -911,7 +911,7 @@ includes deactivated users and passes through them. More than **10,000** users o
 below the user is `422 reports_limit_exceeded`, never a truncated list.
 
 **Audit and events.** A change writes an audit entry (`UPDATE`, `User`, `changes.reportsToId`,
-`metadata.action: reports_to_changed`) and emits `auth.user.reports-to-changed` with
+`metadata.action: reports_to_changed`) and emits `tereo.auth.user.reports-to-changed` with
 `{ userId, email, reportsToId, previousReportsToId }` (the ids `null` when unset) under the default
 organization. Setting the value it already has is not a change: no entry, no event.
 
@@ -937,7 +937,7 @@ org-scoped role assignments. A membership of an **archived** organization does n
 membership grants nothing (no token is issued for an inactive or archived organization, and the
 `memberships` scope skips it). Restoring the organization removes it from such a guest who has
 joined another meanwhile, with their roles and bucket grants there, audited and emitted as
-`auth.organization.member-removed`.
+`tereo.auth.organization.member-removed`.
 
 The membership scopes a guest's roles and nothing else: `requireOrgRole` never counts it, so the
 organization's record, its member list and members' roles (`GET /v1/admin/organizations/:id`,
@@ -996,7 +996,7 @@ Only **custom** roles (`serviceId` null) can be guest-assignable; a system role 
 keeps the flag false). A guest-assignable role must be org-assignable and carry no core permission
 besides `tereo.files.objects.read` and `tereo.files.objects.write`. `PATCH`, and adding a permission
 to a flagged role, refuse otherwise with 400 `role_not_guest_assignable`, naming the permissions at
-fault. Changing the flag, through the API or a document, emits `auth.role.guest-assignable-changed`.
+fault. Changing the flag, through the API or a document, emits `tereo.auth.role.guest-assignable-changed`.
 
 The default roles are stored in the system setting `guestDefaultRoles` (role ids), written only by
 provisioning. An invite that names no roles gets them; an id whose role has since been un-flagged or
@@ -1097,18 +1097,18 @@ of them, without `userId`.
 password link, so an anonymous reset request for that address (`POST /v1/password-reset`) replaces a
 live setup link with a reset link sent to the guest. Each operation runs in
 one transaction with its audit entries and events. The guest events carry the user plus
-`organizationId`: `auth.guest.invited` (`roleIds`), `auth.guest.extended` (`previousExpiresAt`,
+`organizationId`: `tereo.auth.guest.invited` (`roleIds`), `tereo.auth.guest.extended` (`previousExpiresAt`,
 `rolesAdded`, and `change`: `extended`, `shortened` or `ended`; also emitted by `PATCH`, with no
-roles added) and `auth.guest.promoted`. They are emitted under the **guest's organization** (null
+roles added) and `tereo.auth.guest.promoted`. They are emitted under the **guest's organization** (null
 for a guest in none), not the default one: `tereo.users.guests.read` is scoped to the organizations one
 acts in, so only that organization's endpoints, and service endpoints of all organizations, receive
 them.
 
 The invite also records what it creates as the ordinary endpoints do, in the same transaction: a new
 guest's `CREATE User` entry (`metadata.action: guest_invited`, with `email`, `name`, `userType`) and
-`auth.user.created`; a membership added (on create, or when a guest in no organization joins) as
-`CREATE OrganizationMember` and `auth.organization.member-added`; roles added as
-`roles_changed` and `auth.organization.member-roles-changed` (`roleIds` being the full set held).
+`tereo.auth.user.created`; a membership added (on create, or when a guest in no organization joins) as
+`CREATE OrganizationMember` and `tereo.auth.organization.member-added`; roles added as
+`roles_changed` and `tereo.auth.organization.member-roles-changed` (`roleIds` being the full set held).
 These platform events keep the default organization, as their own endpoints emit them.
 
 `PATCH` audits a later expiry as `guest_extended`, an earlier one still in the future as
@@ -1143,7 +1143,7 @@ domain is now SSO-only, where the provider holds the credential.
 - `POST /v1/password-setup { token, password }` sets the password under the password rules, consumes
   the token with a conditional update (of two concurrent requests one wins), clears
   `passwordChangeRequired` and ends the user's other sessions, in one transaction; `204`. Emits
-  `auth.user.password-set` with `via` `setup` or `reset` (never the password), and deletes the
+  `tereo.auth.user.password-set` with `via` `setup` or `reset` (never the password), and deletes the
   user's pending forced-password-change grants. A **reset** link marks the address verified: only
   the inbox received it. A **setup** link does not, because its URL is returned to the inviter
   (`passwordSetupUrl`, with `notify` too), so redeeming it proves nothing about the address.
@@ -1151,7 +1151,7 @@ domain is now SSO-only, where the provider holds the credential.
   admin console; after a reset asked from another app's sign-in it has no button (see
   [Password reset](#password-reset)).
 
-Issuing emits `auth.user.password-setup-link-issued`. The hourly auth cleanup deletes a token
+Issuing emits `tereo.auth.user.password-setup-link-issued`. The hourly auth cleanup deletes a token
 `AUTH_TOKEN_GRACE_MS` (7 days) after it expired or was used (retired included).
 
 #### Rolling deploys and rollback
@@ -1225,7 +1225,7 @@ a VPN exit, carrier NAT) ten requests in an hour from anyone there stop reset em
 there for the rest of the hour, as silently as any other refusal. Without Redis the route answers
 `503`, whatever the address. (The route also has the
 usual per-IP request limits.) A reset issued is audited
-(`password_reset_requested`, with the requesting IP) and emits `auth.user.password-reset-requested`.
+(`password_reset_requested`, with the requesting IP) and emits `tereo.auth.user.password-reset-requested`.
 
 ### Email verification
 
@@ -1271,8 +1271,8 @@ is sensitive. They are sent by:
   request, or no email connection exists; the update succeeds either way.
 
 Both resends refuse with `409 already_verified`, `409 user_not_verifiable` (service accounts, the
-system user, deactivated users and expired guests) and `409 email_not_configured`. Events: `auth.user.email-verification-sent`
-and `auth.user.email-verified` (`via`: `link`, `password_link`, `provider` or `setup`), each audited.
+system user, deactivated users and expired guests) and `409 email_not_configured`. Events: `tereo.auth.user.email-verification-sent`
+and `tereo.auth.user.email-verified` (`via`: `link`, `password_link`, `provider` or `setup`), each audited.
 Verification is recorded only; core does not yet require it for sign-in.
 
 The admin UI opens `/set-password`, `/forgot-password` and `/verify-email` signed out.
@@ -1377,7 +1377,7 @@ the setup grant is; the URL and the cookie carry the token itself.
 
 Starting a setup is audited (`User`, action `UPDATE`, `metadata.action` `totp_setup_started`, with
 `clientId` when begun at login). Enabling and disabling are audited (`totp_enabled` /
-`totp_disabled`) and emit `auth.user.totp-enabled` / `auth.user.totp-disabled`, whether the user
+`totp_disabled`) and emit `tereo.auth.user.totp-enabled` / `tereo.auth.user.totp-disabled`, whether the user
 disables it (`DELETE /v1/account/totp`, confirmed with a current TOTP code — not a recovery code).
 Users regenerate their own recovery codes (`POST /v1/account/totp/recovery-codes`, audited as
 `totp_recovery_codes_regenerated`). Like setup, regenerating codes and disabling TOTP are for core's
@@ -1388,11 +1388,11 @@ sessions in the transaction that makes the change, recorded as `sessions_revoked
 returns a user's codes. An admin with
 `tereo.users.write` resets a user's TOTP instead (`POST /v1/admin/users/:id/totp/reset`, the only admin
 2FA route): TOTP is disabled and the recovery codes deleted, so the user enrols again — audited as
-`totp_reset`, with an `auth.user.totp-reset` event.
+`totp_reset`, with a `tereo.auth.user.totp-reset` event.
 
 An admin password reset (`PATCH /v1/admin/users/:id` with `password`) and a TOTP reset both end all of
 the user's sessions and token families, in the transaction that makes the reset
-(`endUserSessions`, recorded as a `sessions_revoked` entry and an `auth.user.sessions-revoked`
+(`endUserSessions`, recorded as a `sessions_revoked` entry and a `tereo.auth.user.sessions-revoked`
 event); an admin resetting their own password keeps the session they act from. Deactivating a user
 (all their sessions) and removing a member (their sessions in that organization) are recorded the
 same way, in the transaction that ends them. Every such sign-out
@@ -1569,7 +1569,7 @@ post, carrying the cookie (SameSite keeps it off cross-site posts), ends the ses
 cross-site link cannot log anyone out.
 
 Each user signed out writes a `LOGOUT` entry (`client_id`, the `sids` ended, the `sessionIds`
-revoked, `method` `id_token_hint` or `confirm`) and an `auth.user.sessions-revoked` event in the
+revoked, `method` `id_token_hint` or `confirm`) and a `tereo.auth.user.sessions-revoked` event in the
 revoking transaction — none for a user of whom nothing was still live (a stale cookie, a repeated
 logout).
 
@@ -1667,7 +1667,7 @@ All in Redis; limiters in `utils/rateLimit.ts`, instances in `middleware/rateLim
 - **Before authentication** — `rateLimitPreAuth`, per client IP, mounted ahead of `requireAuth` on `/v1/admin`, `/v1/account`, `/v1/files`, `/v1/audit`, `/v1/webhooks` and `/v1/notifications`, so floods of missing or bad tokens are bounded without verifying them.
 - **General** — `rateLimitGeneral`, after authentication: per user, per IP when anonymous, per OAuth client for internal service accounts.
   - **Defaults** come from `RATE_LIMIT_PER_SECOND`, `RATE_LIMIT_INTERNAL_PER_SECOND`, `RATE_LIMIT_PRE_AUTH_PER_SECOND` and `RATE_LIMIT_PRE_AUTH_INTERNAL_PER_SECOND` (see [configuration](configuration.md)). A pre-auth value below its general counterpart would make the general limit unreachable, so startup fails.
-  - **Per-user override** — `auth.users.rate_limit_per_second` (`rateLimitPerSecond`, 1–100000) replaces the caller's tier default, internal or external; null means the default. It never applies to anonymous requests. It is set with `PATCH /v1/admin/users/:id`, `/v1/admin/services/:id` and `/v1/admin/integrations/:id`, in the admin UI, and for provisioned services and integrations in the provisioning document (omitting it clears it). A change is audited and emitted as `auth.user.rate-limit-changed`. Lowering it takes effect on the next request, which is refused if the caller's count is already above the new value. Changing another user's limit through `PATCH /v1/admin/users/:id` needs `tereo.users.write` and is refused (403) when the target holds any permission the caller does not, as deactivation is; changing your own is allowed.
+  - **Per-user override** — `auth.users.rate_limit_per_second` (`rateLimitPerSecond`, 1–100000) replaces the caller's tier default, internal or external; null means the default. It never applies to anonymous requests. It is set with `PATCH /v1/admin/users/:id`, `/v1/admin/services/:id` and `/v1/admin/integrations/:id`, in the admin UI, and for provisioned services and integrations in the provisioning document (omitting it clears it). A change is audited and emitted as `tereo.auth.user.rate-limit-changed`. Lowering it takes effect on the next request, which is refused if the caller's count is already above the new value. Changing another user's limit through `PATCH /v1/admin/users/:id` needs `tereo.users.write` and is refused (403) when the target holds any permission the caller does not, as deactivation is; changing your own is allowed.
   - **Pre-auth caveat** — the per-IP pre-auth limit applies before the override is known, so an override above it does not help a single-IP external caller: raise `RATE_LIMIT_PRE_AUTH_PER_SECOND` as well. The active values are in `GET /v1/admin/settings` (`rateLimits`).
 - **Credentials** — counted before the credential is checked, atomically, and cleared by a success: login passwords per client and IP (`authFailure`, spent only by a submission that carries the login session's cookie, so a page elsewhere posting from a visitor's browser cannot use up the address's attempts; keyed by the body's `client_id` once that client is found — never by a header the login does not authenticate with, which a caller could vary per request; the key spans every account tried from that address, so a success only gives back its own attempt — clearing the count would let a login to one's own account wipe the failures against everyone else's) and per account (`loginAccountBackoff`: keyed on a hash of the normalised email, so unknown emails behave the same; five attempts, then a delay doubling from 1 s to 15 min — a backoff, not a lockout; `POST /v1/account/password` spends and clears the same backoff for its current-password check, beside its own per-user window, so a token for the account is no faster a way to guess its password than the login page); provider callbacks per IP once their round trip is consumed (see _Errors_ under _Sign in with an identity provider_); confidential-client secrets at `/oauth/token`, `/oauth/revoke` and `/oauth/introspect` per client and IP (`clientSecretFailure`: 10 wrong secrets per 5 min, keyed with the IP so one address cannot lock a client out for its other callers. Unlike the others it counts only failures — read before the secret is hashed, spent after a wrong one — so any number of concurrent correct secrets from one address, such as pods behind one NAT, pass. Once the count is full every attempt is refused before hashing, the right secret included, until the window expires: a correct secret cannot clear a full count, so a stale-secret pod sharing an address can hold the client off for up to 5 min. Concurrent wrong secrets can overshoot the limit by the burst, acceptable for high-entropy secrets); login 2FA setup per user; the forced password change per IP, once the grant and its cookie match (`passwordChangeFailure`); `/v1/account/password` and `/v1/account/totp/*` per user; setup per IP; share unlock per token and IP.
 - **Login 2FA** — `/oauth/totp/verify` and `/oauth/totp/recovery` share `totpBackoff`, per user, which nothing resets: a sliding 24-hour window (`createWindowedBackoffLimiter`) in which five attempts pass, then each next one waits a delay after the last that doubles from 1 s to an hour. Each attempt is spent before the code is checked; a right code takes back only its own, so the owner signing in hands an attacker who holds the password no fresh guesses, and the attacker gets some forty guesses a day at most. From the fifth attempt in the window every failure writes an audit entry (`User`, action `UPDATE`, `metadata.action` `totp_failures`, with `method` and `recentFailures`). The trade-off is the owner's access while an attacker keeps the delay at its cap: a browser holding the user's known-device cookie (set by a completed login) is let through the delay, its attempts still counting toward it, capped at 5 per hour per cookie (`knownDeviceTotp`); a browser without one competes with the attacker for the next attempt, at most an hour away, so an attacker who spends each one as it opens can keep the owner out until they sign in from a known device or an admin resets the password. A per-2FA-session limit would add nothing, since the password buys a new session. The setup verify (`/oauth/totp/setup/verify`), whose caller holds the secret, keeps a fixed 5 per 300 s per user (`totpSetupFailure`).

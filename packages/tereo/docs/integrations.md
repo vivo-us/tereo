@@ -145,7 +145,7 @@ permission. See [webhooks](webhooks.md#addressed-events).
 
 ## Events and audit
 
-`core.integration.created`, `.updated` (rename, reactivate, roles or audiences changed),
+`tereo.integration.created`, `.updated` (rename, reactivate, roles or audiences changed),
 `.deactivated`, `.secret-regenerated` and `.previous-secret-revoked` are emitted under the default
 organization, read with `tereo.integrations.read`. Every write, provisioned or not, is audited (entity
 `Integration`), under the admin, or the system user for provisioning.

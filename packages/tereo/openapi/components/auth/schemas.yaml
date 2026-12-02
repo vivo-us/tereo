@@ -2388,7 +2388,7 @@ UpdateRoleRequest:
         permission a guest may not: one that is not org-assignable, or a core
         permission other than `tereo.files.objects.read`/`write`; the error
         names them). Turning it off makes guests' assignments of the role inert.
-        Emits `auth.role.guest-assignable-changed`.
+        Emits `tereo.auth.role.guest-assignable-changed`.
 
 DuplicateRoleRequest:
   type: object

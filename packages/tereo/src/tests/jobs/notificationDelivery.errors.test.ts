@@ -207,7 +207,7 @@ describe("processNotificationDelivery", () => {
       expect(await eventsFor(seeded.notification.id)).toEqual(
         [
           {
-            eventType: "notification.failed",
+            eventType: "tereo.notifications.failed",
             data: expect.objectContaining({
               deliveryId: seeded.delivery.id,
               status: "failed",
@@ -234,7 +234,7 @@ describe("processNotificationDelivery", () => {
       // No connection was ever used.
       expect(await eventsFor(seeded.notification.id)).toEqual([
         expect.objectContaining({
-          eventType: "notification.failed",
+          eventType: "tereo.notifications.failed",
           data: expect.objectContaining({ status: "failed", connection: null }),
         }),
       ]);
@@ -423,7 +423,7 @@ describe("processNotificationDelivery", () => {
       await processNotificationDelivery(jobFor(seeded));
       expect(smtp.messages).toHaveLength(1);
       expect(await eventsFor(seeded.notification.id)).toEqual([
-        expect.objectContaining({ eventType: "notification.sent" }),
+        expect.objectContaining({ eventType: "tereo.notifications.sent" }),
       ]);
     });
 
@@ -508,7 +508,7 @@ describe("processNotificationDelivery", () => {
       });
       expect(notification.status).toBe("failed");
       expect(await eventsFor(seeded.notification.id)).toEqual([
-        expect.objectContaining({ eventType: "notification.failed" }),
+        expect.objectContaining({ eventType: "tereo.notifications.failed" }),
       ]);
     });
 

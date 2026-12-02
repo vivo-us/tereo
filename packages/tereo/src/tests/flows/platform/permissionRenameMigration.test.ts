@@ -121,7 +121,11 @@ describe(`migration ${MIGRATION}`, () => {
       );
     }
 
-    await insertEventType("auth.user.created", CORE_SERVICE_ID, "users.read");
+    await insertEventType(
+      "tereo.auth.user.created",
+      CORE_SERVICE_ID,
+      "users.read"
+    );
     await insertEventType("zz.item.created", APP_SERVICE_ID, "zz.items.read");
     await insertEventType("zz.audit.copied", APP_SERVICE_ID, "audit-logs.read");
 
@@ -214,7 +218,7 @@ describe(`migration ${MIGRATION}`, () => {
       ).rows.map((r) => [r.event_type, r.read_permission])
     );
     expect(readPermission).toMatchObject({
-      "auth.user.created": "tereo.users.read",
+      "tereo.auth.user.created": "tereo.users.read",
       "zz.item.created": "zz.items.read",
       "zz.audit.copied": "tereo.audit.read",
     });

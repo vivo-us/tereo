@@ -72,7 +72,7 @@
       included (`409 name_taken`). System roles have their own names and never collide.
 
       An audit log entry is created for this action.
-      An `auth.role.created` webhook event is emitted.
+      A `tereo.auth.role.created` webhook event is emitted.
     operationId: postAdminRoles
     security:
       - BearerAuth: [tereo.roles.write]
@@ -186,8 +186,8 @@
       guests holding it. A provisioned role is `409 managed_by_provisioning`.
 
       An audit log entry is created for this action.
-      An `auth.role.updated` webhook event is emitted, and
-      `auth.role.guest-assignable-changed` when `guestAssignable` changes.
+      A `tereo.auth.role.updated` webhook event is emitted, and
+      `tereo.auth.role.guest-assignable-changed` when `guestAssignable` changes.
     operationId: patchAdminRole
     security:
       - BearerAuth: [tereo.roles.write]
@@ -263,9 +263,9 @@
       it would leave no active administrator (`409 conflict`).
 
       An audit log entry is created for this action.
-      An `auth.role.deleted` webhook event is emitted. Each group that held
+      A `tereo.auth.role.deleted` webhook event is emitted. Each group that held
       the role, archived or not, gets a `roles_changed` audit entry
-      (`reason: role_deleted`) and an `auth.group.roles-changed` event, as
+      (`reason: role_deleted`) and a `tereo.auth.group.roles-changed` event, as
       if the role had been taken from it.
     operationId: deleteAdminRole
     security:
@@ -312,8 +312,8 @@
       (`409 name_taken`). The caller must hold every permission copied
       through a global role (`admin` holds all), otherwise `403` naming the ones they lack.
 
-      An audit log entry is created for this action, and an
-      `auth.role.created` webhook event is emitted with `duplicatedFrom`
+      An audit log entry is created for this action, and a
+      `tereo.auth.role.created` webhook event is emitted with `duplicatedFrom`
       set to the source role's id.
     operationId: duplicateAdminRole
     security:
@@ -391,7 +391,7 @@
       already be deactivated, and deactivation is what revoked them.
 
       An audit log entry is created for this action.
-      An `auth.role.archived` webhook event is emitted.
+      A `tereo.auth.role.archived` webhook event is emitted.
     operationId: archiveAdminRole
     security:
       - BearerAuth: [tereo.roles.archive]
@@ -452,7 +452,7 @@
       `PATCH /v1/admin/roles/{id}`.
 
       An audit log entry is created for this action.
-      An `auth.role.restored` webhook event is emitted.
+      A `tereo.auth.role.restored` webhook event is emitted.
     operationId: restoreAdminRole
     security:
       - BearerAuth: [tereo.roles.archive]
@@ -520,7 +520,7 @@
       request.
 
       An audit log entry is created for this action.
-      An `auth.role.permissions-changed` webhook event is emitted.
+      A `tereo.auth.role.permissions-changed` webhook event is emitted.
     operationId: putAdminRolePermissions
     security:
       - BearerAuth: [tereo.roles.write]
@@ -655,7 +655,7 @@
       sessions lose what the assignment granted at once; none is revoked.
 
       An audit log entry is created for this action.
-      An `auth.role.user-removed` webhook event is emitted.
+      A `tereo.auth.role.user-removed` webhook event is emitted.
     operationId: deleteAdminRoleUser
     security:
       - BearerAuth: [tereo.roles.delete]
@@ -722,7 +722,7 @@
 # WEBHOOK EVENTS
 # ============================================
 
-auth.role.created:
+tereo.auth.role.created:
   post:
     tags:
       - Admin - Roles
@@ -748,7 +748,7 @@ auth.role.created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.created
+                    const: tereo.auth.role.created
                   entityType:
                     const: Role
                   data:
@@ -764,7 +764,7 @@ auth.role.created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.role.updated:
+tereo.auth.role.updated:
   post:
     tags:
       - Admin - Roles
@@ -790,7 +790,7 @@ auth.role.updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.updated
+                    const: tereo.auth.role.updated
                   entityType:
                     const: Role
                   data:
@@ -799,7 +799,7 @@ auth.role.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.role.archived:
+tereo.auth.role.archived:
   post:
     tags:
       - Admin - Roles
@@ -822,7 +822,7 @@ auth.role.archived:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.archived
+                    const: tereo.auth.role.archived
                   entityType:
                     const: Role
                   data:
@@ -838,7 +838,7 @@ auth.role.archived:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.role.restored:
+tereo.auth.role.restored:
   post:
     tags:
       - Admin - Roles
@@ -861,7 +861,7 @@ auth.role.restored:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.restored
+                    const: tereo.auth.role.restored
                   entityType:
                     const: Role
                   data:
@@ -877,7 +877,7 @@ auth.role.restored:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.role.deleted:
+tereo.auth.role.deleted:
   post:
     tags:
       - Admin - Roles
@@ -900,7 +900,7 @@ auth.role.deleted:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.deleted
+                    const: tereo.auth.role.deleted
                   entityType:
                     const: Role
                   data:
@@ -916,7 +916,7 @@ auth.role.deleted:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.role.permissions-changed:
+tereo.auth.role.permissions-changed:
   post:
     tags:
       - Admin - Role Permissions
@@ -939,7 +939,7 @@ auth.role.permissions-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.permissions-changed
+                    const: tereo.auth.role.permissions-changed
                   entityType:
                     const: Role
                   data:
@@ -961,7 +961,7 @@ auth.role.permissions-changed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.role.user-removed:
+tereo.auth.role.user-removed:
   post:
     tags:
       - Admin - Role Users
@@ -984,7 +984,7 @@ auth.role.user-removed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.user-removed
+                    const: tereo.auth.role.user-removed
                   entityType:
                     const: RoleAssignment
                   data:
@@ -1007,7 +1007,7 @@ auth.role.user-removed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.role.guest-assignable-changed:
+tereo.auth.role.guest-assignable-changed:
   post:
     tags:
       - Admin - Roles
@@ -1030,7 +1030,7 @@ auth.role.guest-assignable-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.guest-assignable-changed
+                    const: tereo.auth.role.guest-assignable-changed
                   entityType:
                     const: Role
                   data:

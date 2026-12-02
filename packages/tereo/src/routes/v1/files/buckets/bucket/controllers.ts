@@ -181,7 +181,7 @@ export const updateBucket = async (req: Request, res: Response) => {
         metadata: { bucketName: next.name },
       });
       await emitTx(tx, {
-        eventType: "file-service.bucket.updated",
+        eventType: "tereo.files.bucket.updated",
         ...bucketEventScope(next),
         entityType: "bucket",
         entityId: String(next.id),
@@ -240,7 +240,7 @@ export const deleteBucket = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.bucket.deleted",
+      eventType: "tereo.files.bucket.deleted",
       ...bucketEventScope(bucket),
       entityType: "bucket",
       entityId: String(bucket.id),

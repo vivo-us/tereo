@@ -476,7 +476,7 @@ describe("/v1/admin/identity-providers/:id/scim", () => {
       });
       expect(
         (await emittedEvents(groupId)).map((event) => event.eventType)
-      ).toContain("auth.group.updated");
+      ).toContain("tereo.auth.group.updated");
     }
   });
 

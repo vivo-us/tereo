@@ -624,7 +624,7 @@ RetryNotificationResponse:
 NotificationDeliveryEventData:
   type: object
   description: |
-    `data` of `notification.sent` and `notification.failed`, one event per delivery.
+    `data` of `tereo.notifications.sent` and `tereo.notifications.failed`, one event per delivery.
   required: [id, channel, deliveryId, status, connection]
   properties:
     id:

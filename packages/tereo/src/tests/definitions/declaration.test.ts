@@ -45,14 +45,14 @@ describe("CORE_DECLARATION", () => {
 
     it("registers the five event types", async () => {
       const rows = await prisma.eventType.findMany({
-        where: { eventType: { startsWith: "notification." } },
+        where: { eventType: { startsWith: "tereo.notifications." } },
       });
       expect(rows.map((r) => r.eventType).sort()).toEqual([
-        "notification.connection.created",
-        "notification.connection.deleted",
-        "notification.connection.updated",
-        "notification.failed",
-        "notification.sent",
+        "tereo.notifications.connection.created",
+        "tereo.notifications.connection.deleted",
+        "tereo.notifications.connection.updated",
+        "tereo.notifications.failed",
+        "tereo.notifications.sent",
       ]);
     });
   });

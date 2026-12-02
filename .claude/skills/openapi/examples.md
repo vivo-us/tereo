@@ -50,7 +50,7 @@ From `paths/auth/admin/`, components are `../../../components/…` (shared) or
       already archived.
 
       An audit log entry is created for this action.
-      An `auth.role.archived` webhook event is emitted.
+      A `tereo.auth.role.archived` webhook event is emitted.
     operationId: archiveAdminRole
     security:
       - BearerAuth: [tereo.roles.archive]
@@ -272,10 +272,10 @@ ListWebhookEndpointsResponse:
 ## Webhook Definition (paths/auth/admin/roles.yaml)
 
 At the end of the path file, referenced from the root `webhooks:` section as
-`auth.role.archived: { $ref: './paths/auth/admin/roles.yaml#/auth.role.archived' }`:
+`tereo.auth.role.archived: { $ref: './paths/auth/admin/roles.yaml#/tereo.auth.role.archived' }`:
 
 ```yaml
-auth.role.archived:
+tereo.auth.role.archived:
   post:
     tags:
       - Admin - Roles
@@ -297,7 +297,7 @@ auth.role.archived:
               - type: object
                 properties:
                   eventType:
-                    const: auth.role.archived
+                    const: tereo.auth.role.archived
                   entityType:
                     const: Role
                   data:

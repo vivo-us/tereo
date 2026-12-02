@@ -128,7 +128,7 @@ export const setPassword = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.password-set",
+        eventType: "tereo.auth.user.password-set",
         entityType: "User",
         entityId: user.id,
         data: { userId: user.id, email: user.email, via: purpose },

@@ -7,11 +7,11 @@ via BullMQ, exponential backoff retry (10 attempts), and a daily-partitioned del
 
 ## Permissions
 
-| Permission                                       | Covers                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tereo.webhooks.read/write/archive/delete/admin` | Endpoint CRUD, archive/restore, hard delete, delivery viewing and retry, test sends, secret rotation                                                                                                                                                                                                                                                       |
-| `tereo.webhooks.event-types.read`                | Reading event types. They are declared by their services ([registry.md](registry.md)); there is no write API                                                                                                                                                                                                                                               |
-| `tereo.webhooks.events.write`                    | Event emission. Core's `webhook_publisher` role grants it; a service may emit only the event types it declares, and none that are retired. Any other caller also needs `tereo.webhooks.admin`, and core's own event types (`auth.*`, `file-service.*`, `core.service.*`, `webhook.endpoint.*`, …) are never emitted over HTTP — core emits them in-process |
+| Permission                                       | Covers                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tereo.webhooks.read/write/archive/delete/admin` | Endpoint CRUD, archive/restore, hard delete, delivery viewing and retry, test sends, secret rotation                                                                                                                                                                                                                                                                    |
+| `tereo.webhooks.event-types.read`                | Reading event types. They are declared by their services ([registry.md](registry.md)); there is no write API                                                                                                                                                                                                                                                            |
+| `tereo.webhooks.events.write`                    | Event emission. Core's `webhook_publisher` role grants it; a service may emit only the event types it declares, and none that are retired. Any other caller also needs `tereo.webhooks.admin`, and core's own event types (`tereo.auth.*`, `tereo.files.*`, `tereo.service.*`, `tereo.webhooks.endpoint.*`, …) are never emitted over HTTP — core emits them in-process |
 
 `archivedAt` is an additive lifecycle marker, **independent of `status`** (ACTIVE/PAUSED/DISABLED
 all stay operational). Archive (`POST /v1/webhooks/webhooks/:id/archive`, `tereo.webhooks.archive`) retires an
@@ -42,8 +42,8 @@ Paths are under `/v1/webhooks`.
 | Emit                 | `/v1/webhooks/events`                                    | POST                      | `tereo.webhooks.events.write`                                            |
 | Emit batch           | `/v1/webhooks/events/batch`                              | POST (max 100 events)     | `tereo.webhooks.events.write`                                            |
 
-- **Test send** — only for an `ACTIVE` endpoint. Creates a `webhook.test` delivery to that endpoint
-  alone and returns `202 { deliveryId }`. This is the only way `webhook.test` is sent: it is
+- **Test send** — only for an `ACTIVE` endpoint. Creates a `tereo.webhooks.test` delivery to that endpoint
+  alone and returns `202 { deliveryId }`. This is the only way `tereo.webhooks.test` is sent: it is
   reserved (`RESERVED_EVENT_TYPES` in `definitions/eventTypes.ts`), so emitting it, or subscribing an
   endpoint to it on create or update, is `400 reserved_event_type`. It stays registered because a
   delivery's event type is a foreign key into the registry. An endpoint subscribed to it before
@@ -63,10 +63,10 @@ Paths are under `/v1/webhooks`.
   `202 { retriedCount }`.
 - Both write an audit entry (`WebhookDelivery` / `retry`, or `WebhookEndpoint` /
   `retry-deliveries` when anything was reset).
-- A `file-service.*` delivery was let through by the endpoint creator's bucket access, and the
+- A `tereo.files.*` delivery was let through by the endpoint creator's bucket access, and the
   endpoint's URL may have changed since. So on an endpoint that is not provisioned, only its
   creator or a `tereo.webhooks.admin` holder retries one: retry one is `403` for anyone else, and their
-  bulk retry leaves `file-service.*` deliveries out (`metadata.fileEventsExcluded` on its audit
+  bulk retry leaves `tereo.files.*` deliveries out (`metadata.fileEventsExcluded` on its audit
   entry; naming one in `eventType` is `403`).
 - Test send, retry one and bulk retry queue their deliveries after the transaction commits. If
   Redis refuses the job, the failure is logged and the request still returns `202`: a 500 would
@@ -87,10 +87,10 @@ the organization is looked up.
 **Recipients act as their creator.** An endpoint is sent an event only while the user who created
 it is active and could read the event themselves, in the endpoint's organization (their global roles,
 plus that organization's while they are a member of it and it is active): they need `tereo.webhooks.read`
-and the event type's `readPermission`, and for a `file-service.*` event, read access to the bucket
+and the event type's `readPermission`, and for a `tereo.files.*` event, read access to the bucket
 named in its `data.bucketName` (`src/utils/webhookAccess.ts`). Core's event types take theirs by
 prefix (`READ_PERMISSIONS` in `definitions/eventTypes.ts`): `auth.user.*` needs `tereo.users.read`,
-`core.service.*` `tereo.services.read`, `file-service.object.*` `tereo.files.objects.read`, and so on; a
+`tereo.service.*` `tereo.services.read`, `file-service.object.*` `tereo.files.objects.read`, and so on; a
 service's event types take the one their declaration gives, if any ([registry.md](registry.md)).
 One exception: an `auth.group.*` event of an organization's own group (its `data.organizationId` is
 the organization it is emitted in) is also readable by that organization's admins and owners, as
@@ -115,8 +115,8 @@ An event of no organization (`organizationId: null`) is judged by the creator's 
 **Who may redirect file events.** Create and PATCH check the caller's permissions, but not their
 access to a bucket, which is checked per event against the creator. So only the endpoint's creator
 or a `tereo.webhooks.admin` holder may change where its file events go: a PATCH that changes `url` or
-`customHeaders` of an endpoint subscribed (before or after the change) to a `file-service.*` event
-type, or that adds a `file-service.*` event type, is `403` for anyone else
+`customHeaders` of an endpoint subscribed (before or after the change) to a `tereo.files.*` event
+type, or that adds a `tereo.files.*` event type, is `403` for anyone else
 (`assertMayRedirectFileEvents` in `src/utils/webhookAccess.ts`). Retries follow the same rule
 (above).
 
@@ -124,7 +124,7 @@ type, or that adds a `file-service.*` event type, is `403` for anyone else
 provisioning (create, change, restore, secret rotation and the archive of a dropped entry) and by
 the delivery worker's auto-disable (`.updated`, `changedFields: ["status"]`,
 `reason: "auto-disabled"`):
-`webhook.endpoint.created`, `.updated` (only when something changed; `data.changedFields`),
+`tereo.webhooks.endpoint.created`, `.updated` (only when something changed; `data.changedFields`),
 `.archived`, `.restored`, `.deleted`, `.secret-rotated` (`data.previousSecretExpiresAt`) and
 `.previous-secret-revoked`, each read with `tereo.webhooks.read`. The payload is the endpoint without its
 signing secret or custom header values (`customHeaderNames` only), and its `url` keeps only the
@@ -147,7 +147,7 @@ events to the service. They are ordinary endpoints with an owner:
 - The signing secret comes from the environment variable the document names. Changing its value
   rotates it, with `WEBHOOK_SECRET_OVERLAP_HOURS` of overlap.
 - The delivery check (`src/utils/webhookAccess.ts`) does not ask for `tereo.webhooks.read`. It asks for
-  the event's `readPermission` (and bucket access for `file-service.*` events) of the owning
+  the event's `readPermission` (and bucket access for `tereo.files.*` events) of the owning
   service's account. A service's account does not hold its own permissions, so a webhook on the
   service's own events needs a role in the document's `access.roles` granting it.
 - Fan-out for an event of organization X selects the endpoints of X and the owned endpoints of all
@@ -345,7 +345,7 @@ The daily **outbox-retention** job deletes rows dead-lettered more than
 `OUTBOX_DEAD_LETTER_RETENTION_DAYS` (default 30) ago; replay them before then. A replayed webhook
 row that had already been fanned out completes without writing its deliveries again.
 
-Payload envelope (stored with the delivery, so retries resend it unchanged; `webhook.test` has no
+Payload envelope (stored with the delivery, so retries resend it unchanged; `tereo.webhooks.test` has no
 `organizationId`):
 
 ```json

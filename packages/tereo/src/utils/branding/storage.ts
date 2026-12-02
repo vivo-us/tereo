@@ -8,7 +8,7 @@ import { prisma } from "../db/prisma.js";
 import { Readable } from "node:stream";
 import db from "../db/index.js";
 
-export const BRANDING_BUCKET = "auth-service-branding";
+export const BRANDING_BUCKET = "tereo-branding";
 
 // Covers uploads not yet saved into a profile and pages already rendered with
 // a just-replaced image.

@@ -1,5 +1,7 @@
 import { emitEventSchema } from "../routes/v1/webhooks/events/schemas.js";
+import { renamedEventType } from "../definitions/renamedEventTypes.js";
 import { enqueueCommittedDelivery } from "../jobs/webhookQueues.js";
+import { RENAMED_IN } from "../definitions/renamedPermissions.js";
 import { isRedisReady, limiterUnavailable } from "./rateLimit.js";
 import { logAuditTx, PermanentDispatchError } from "./outbox.js";
 import { RESERVED_EVENT_TYPES } from "../definitions/index.js";
@@ -80,6 +82,13 @@ async function assertEmittable(
   const byName = new Map(rows.map((r) => [r.eventType, r]));
   for (const eventType of distinct) {
     const row = byName.get(eventType);
+    const renamedTo = renamedEventType(eventType);
+    if (renamedTo && (!row || row.retiredAt)) {
+      throw new BadRequestError(
+        "invalid_event_type",
+        `Event type "${eventType}" was renamed to "${renamedTo}" in tereo ${RENAMED_IN}.`
+      );
+    }
     if (!row) {
       throw new BadRequestError(
         "invalid_event_type",

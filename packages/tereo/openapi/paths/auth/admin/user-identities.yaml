@@ -69,10 +69,10 @@
       own identity keeps the session they act from): a session obtained
       through the identity must not outlive it.
 
-      An audit log entry is created (the admin as actor) and an
-      `auth.user.identity-unlinked` webhook event is emitted; when any
-      session ended, so are a `sessions_revoked` entry and an
-      `auth.user.sessions-revoked` event.
+      An audit log entry is created (the admin as actor) and a
+      `tereo.auth.user.identity-unlinked` webhook event is emitted; when any
+      session ended, so are a `sessions_revoked` entry and a
+      `tereo.auth.user.sessions-revoked` event.
     operationId: deleteAdminUserIdentity
     security:
       - BearerAuth: [tereo.users.write]
@@ -139,8 +139,8 @@
       409 `sso_required` (the user's email domain is SSO-only for another
       provider, whose sign-in is then the only way in).
 
-      An audit log entry is created (`entityType` `IdentityInvite`) and an
-      `auth.user.identity-invite-created` webhook event is emitted.
+      An audit log entry is created (`entityType` `IdentityInvite`) and a
+      `tereo.auth.user.identity-invite-created` webhook event is emitted.
     operationId: postAdminUserIdentityInvites
     security:
       - BearerAuth: [tereo.users.write]
@@ -192,8 +192,8 @@
     summary: Withdraw an invite
     description: |
       Removes the user's unclaimed invite for the provider. `404` when there is
-      none. An audit log entry is created and an
-      `auth.user.identity-invite-withdrawn` webhook event is emitted.
+      none. An audit log entry is created and a
+      `tereo.auth.user.identity-invite-withdrawn` webhook event is emitted.
     operationId: deleteAdminUserIdentityInvite
     security:
       - BearerAuth: [tereo.users.write]
@@ -234,7 +234,7 @@
 # WEBHOOK EVENTS
 # ============================================
 
-auth.user.identity-linked:
+tereo.auth.user.identity-linked:
   post:
     tags:
       - Admin - User Identities
@@ -257,7 +257,7 @@ auth.user.identity-linked:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.identity-linked
+                    const: tereo.auth.user.identity-linked
                   entityType:
                     const: UserIdentity
                   data:
@@ -276,7 +276,7 @@ auth.user.identity-linked:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.identity-unlinked:
+tereo.auth.user.identity-unlinked:
   post:
     tags:
       - Admin - User Identities
@@ -299,7 +299,7 @@ auth.user.identity-unlinked:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.identity-unlinked
+                    const: tereo.auth.user.identity-unlinked
                   entityType:
                     const: UserIdentity
                   data:
@@ -316,7 +316,7 @@ auth.user.identity-unlinked:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.identity-invite-created:
+tereo.auth.user.identity-invite-created:
   post:
     tags:
       - Admin - User Identities
@@ -339,7 +339,7 @@ auth.user.identity-invite-created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.identity-invite-created
+                    const: tereo.auth.user.identity-invite-created
                   entityType:
                     const: IdentityInvite
                   data:
@@ -356,7 +356,7 @@ auth.user.identity-invite-created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.identity-invite-withdrawn:
+tereo.auth.user.identity-invite-withdrawn:
   post:
     tags:
       - Admin - User Identities
@@ -379,7 +379,7 @@ auth.user.identity-invite-withdrawn:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.identity-invite-withdrawn
+                    const: tereo.auth.user.identity-invite-withdrawn
                   entityType:
                     const: IdentityInvite
                   data:

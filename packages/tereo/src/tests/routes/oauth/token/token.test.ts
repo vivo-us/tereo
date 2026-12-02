@@ -515,7 +515,7 @@ describe("POST /oauth/token", () => {
       client = await createTestClient({ redirectUris: [REDIRECT_URI] });
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.user.sessions-revoked"] }
+        { eventTypes: ["tereo.auth.user.sessions-revoked"] }
       );
       endpointId = endpoint.id;
     });
@@ -550,7 +550,7 @@ describe("POST /oauth/token", () => {
       prisma.webhookDelivery.count({
         where: {
           webhookEndpointId: endpointId,
-          eventType: "auth.user.sessions-revoked",
+          eventType: "tereo.auth.user.sessions-revoked",
           payload: { path: ["entityId"], equals: userId },
         },
       });

@@ -305,10 +305,10 @@ export const emitGroupEvent = (
   tx: Tx,
   group: Group,
   eventType:
-    | "auth.group.created"
-    | "auth.group.updated"
-    | "auth.group.archived"
-    | "auth.group.restored"
+    | "tereo.auth.group.created"
+    | "tereo.auth.group.updated"
+    | "tereo.auth.group.archived"
+    | "tereo.auth.group.restored"
 ) =>
   emitTx(tx, {
     organizationId: eventOrganizationId(group),
@@ -321,7 +321,8 @@ export const emitGroupEvent = (
 const emitMembersEvents = async (
   tx: Tx,
   group: Group,
-  eventType: "auth.group.members-added" | "auth.group.members-removed",
+  eventType:
+    "tereo.auth.group.members-added" | "tereo.auth.group.members-removed",
   userIds: string[]
 ) => {
   for (const chunk of chunkUserIds(userIds, MEMBERS_PER_EVENT)) {
@@ -348,7 +349,7 @@ const emitRolesChanged = (
 ) =>
   emitTx(tx, {
     organizationId: eventOrganizationId(group),
-    eventType: "auth.group.roles-changed",
+    eventType: "tereo.auth.group.roles-changed",
     entityType: "Group",
     entityId: group.id,
     data: {
@@ -450,7 +451,7 @@ export const createGroup = async (
       ...(roleIds.length > 0 && { roleIds }),
     },
   });
-  await emitGroupEvent(tx, group, "auth.group.created");
+  await emitGroupEvent(tx, group, "tereo.auth.group.created");
   if (roleIds.length > 0) {
     await emitRolesChanged(tx, group, roleIds, roleIds, []);
   }
@@ -498,7 +499,7 @@ export const updateGroup = async (
     changes,
     ...(actor.mode === "scim" && { metadata: scimDetail(actor) }),
   });
-  await emitGroupEvent(tx, group, "auth.group.updated");
+  await emitGroupEvent(tx, group, "tereo.auth.group.updated");
   return { group, affectedUserIds: [], revokedJtis: [] };
 };
 
@@ -628,7 +629,7 @@ export const addMembers = async (
       ...(skipped.length > 0 && { skipped: skipped.length }),
       ...(dropped > 0 && { dropped }),
     });
-    await emitMembersEvents(tx, group, "auth.group.members-added", added);
+    await emitMembersEvents(tx, group, "tereo.auth.group.members-added", added);
   }
   return {
     group,
@@ -705,7 +706,12 @@ export const removeMembers = async (
         ...(actor.mode === "scim" && actor.reason && { reason: actor.reason }),
       }
     );
-    await emitMembersEvents(tx, group, "auth.group.members-removed", removed);
+    await emitMembersEvents(
+      tx,
+      group,
+      "tereo.auth.group.members-removed",
+      removed
+    );
   }
   return {
     group,
@@ -841,7 +847,7 @@ export const archiveGroup = async (
     entityName: archived.slug,
     ...(actor.mode === "scim" && { metadata: scimDetail(actor) }),
   });
-  await emitGroupEvent(tx, archived, "auth.group.archived");
+  await emitGroupEvent(tx, archived, "tereo.auth.group.archived");
   return { group: archived, affectedUserIds: memberIds, revokedJtis: [] };
 };
 
@@ -899,7 +905,7 @@ export const restoreGroup = async (
       metadata: { accessTokensRevoked: revokedJtis.length },
     }),
   });
-  await emitGroupEvent(tx, restored, "auth.group.restored");
+  await emitGroupEvent(tx, restored, "tereo.auth.group.restored");
   return { group: restored, affectedUserIds: memberIds, revokedJtis };
 };
 
@@ -932,7 +938,12 @@ export const removeFromOrgGroupsTx = async (
     await membersAudit(tx, auth, group, "members_removed", removed, {
       reason: "organization_member_removed",
     });
-    await emitMembersEvents(tx, group, "auth.group.members-removed", removed);
+    await emitMembersEvents(
+      tx,
+      group,
+      "tereo.auth.group.members-removed",
+      removed
+    );
   }
   return groupIds;
 };

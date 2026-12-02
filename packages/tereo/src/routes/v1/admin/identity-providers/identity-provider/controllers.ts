@@ -239,7 +239,7 @@ export const updateIdentityProvider = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.identity-provider.updated",
+      eventType: "tereo.auth.identity-provider.updated",
       entityType: "IdentityProvider",
       entityId: id,
       data: {
@@ -320,8 +320,8 @@ const setActive = async (req: Request, res: Response, isActive: boolean) => {
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
       eventType: isActive
-        ? "auth.identity-provider.activated"
-        : "auth.identity-provider.deactivated",
+        ? "tereo.auth.identity-provider.activated"
+        : "tereo.auth.identity-provider.deactivated",
       entityType: "IdentityProvider",
       entityId: id,
       data: { id, slug: updated.slug, displayName: updated.displayName },

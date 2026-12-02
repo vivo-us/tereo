@@ -27,18 +27,18 @@ describe("POST and DELETE /v1/files/buckets/:name/multipart/:uploadId", () => {
   const ORG_ID = FIXTURE_ORGANIZATION_IDS[0];
 
   const EVENT_TYPES = [
-    "file-service.bucket.created",
-    "file-service.bucket.updated",
-    "file-service.bucket.owner-changed",
-    "file-service.object.created",
-    "file-service.object.updated",
-    "file-service.object.version.created",
-    "file-service.permission.granted",
-    "file-service.permission.revoked",
-    "file-service.multipart.completed",
-    "file-service.multipart.aborted",
-    "file-service.lifecycle.policy.updated",
-    "file-service.lifecycle.policy.deleted",
+    "tereo.files.bucket.created",
+    "tereo.files.bucket.updated",
+    "tereo.files.bucket.owner-changed",
+    "tereo.files.object.created",
+    "tereo.files.object.updated",
+    "tereo.files.object.version.created",
+    "tereo.files.permission.granted",
+    "tereo.files.permission.revoked",
+    "tereo.files.multipart.completed",
+    "tereo.files.multipart.aborted",
+    "tereo.files.lifecycle.policy.updated",
+    "tereo.files.lifecycle.policy.deleted",
   ];
   let token: string;
   let endpointId: string;
@@ -130,7 +130,7 @@ describe("POST and DELETE /v1/files/buckets/:name/multipart/:uploadId", () => {
     const objectId = complete.data.id as string;
 
     const [completed] = await delivered(
-      "file-service.multipart.completed",
+      "tereo.files.multipart.completed",
       uploadId
     );
     expect(completed).toMatchObject({ data: { objectId } });
@@ -141,7 +141,7 @@ describe("POST and DELETE /v1/files/buckets/:name/multipart/:uploadId", () => {
     expect(uploadAudits.map((e) => e.action)).toEqual(["CREATE", "UPDATE"]);
     expect(uploadAudits[1].metadata).toMatchObject({ completed: true });
 
-    const [created] = await delivered("file-service.object.created", objectId);
+    const [created] = await delivered("tereo.files.object.created", objectId);
     expect(created).toMatchObject({
       entityType: "object",
       data: {
@@ -157,7 +157,7 @@ describe("POST and DELETE /v1/files/buckets/:name/multipart/:uploadId", () => {
       where: { objectId, isCurrent: true },
     });
     const [versionCreated] = await delivered(
-      "file-service.object.version.created",
+      "tereo.files.object.version.created",
       version.id
     );
     expect(versionCreated).toMatchObject({
@@ -175,7 +175,7 @@ describe("POST and DELETE /v1/files/buckets/:name/multipart/:uploadId", () => {
     );
     expect(abort.status).toBe(HTTP_STATUS.NO_CONTENT);
     const [aborted] = await delivered(
-      "file-service.multipart.aborted",
+      "tereo.files.multipart.aborted",
       abortedId
     );
     expect(aborted).toMatchObject({
@@ -194,7 +194,7 @@ describe("POST and DELETE /v1/files/buckets/:name/multipart/:uploadId", () => {
     await processMultipartSweepTick();
 
     const [expired] = await delivered(
-      "file-service.multipart.aborted",
+      "tereo.files.multipart.aborted",
       expiredId
     );
     expect(expired).toMatchObject({
@@ -220,7 +220,7 @@ describe("POST and DELETE /v1/files/buckets/:name/multipart/:uploadId", () => {
     // A second sweep finds nothing to abort, so the event is not repeated.
     await processMultipartSweepTick();
     expect(
-      await delivered("file-service.multipart.aborted", expiredId)
+      await delivered("tereo.files.multipart.aborted", expiredId)
     ).toHaveLength(1);
   });
 });

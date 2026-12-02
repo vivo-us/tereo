@@ -69,7 +69,7 @@ export const RolePermissionsEditor = forwardRef<
 
   // `useAllPermissions` returns only unretired permissions, so they are the
   // assignable set; core groups names by their declaring service's namespace
-  // (e.g. "users", "roles", "file-service").
+  // (e.g. "tereo" for core's, or an app service's own).
   const groupedPermissions = (data ?? []).reduce(
     (acc, permission) => {
       const prefix = permission.name.split(".")[0];

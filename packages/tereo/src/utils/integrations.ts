@@ -78,9 +78,9 @@ export const integrationRef = (row: IntegrationRow): IntegrationRef => {
 export const emitIntegration = (
   tx: Tx,
   eventType:
-    | "core.integration.created"
-    | "core.integration.updated"
-    | "core.integration.deactivated",
+    | "tereo.integration.created"
+    | "tereo.integration.updated"
+    | "tereo.integration.deactivated",
   integration: Pick<IntegrationRef, "id" | "slug" | "organizationId">,
   data: Record<string, unknown>
 ) =>
@@ -185,7 +185,7 @@ export const createIntegrationTx = async (
       ...input.auditMetadata,
     },
   });
-  await emitIntegration(tx, "core.integration.created", created, { name });
+  await emitIntegration(tx, "tereo.integration.created", created, { name });
   return db.services.getIntegration(created.id, tx);
 };
 
@@ -239,8 +239,8 @@ export const updateIntegrationTx = async (
   await emitIntegration(
     tx,
     existing.isActive && !after.isActive
-      ? "core.integration.deactivated"
-      : "core.integration.updated",
+      ? "tereo.integration.deactivated"
+      : "tereo.integration.updated",
     after,
     { name: after.name, isActive: after.isActive }
   );
@@ -356,7 +356,7 @@ export const setIntegrationRolesTx = async (
       ...auditMetadata,
     },
   });
-  await emitIntegration(tx, "core.integration.updated", integration, {
+  await emitIntegration(tx, "tereo.integration.updated", integration, {
     roleIds: wanted,
   });
   return true;
@@ -406,7 +406,7 @@ export const setIntegrationAudiencesTx = async (
     changes: { audience: { old: client.audience, new: audience } },
     ...(auditMetadata && { metadata: auditMetadata }),
   });
-  await emitIntegration(tx, "core.integration.updated", integration, {
+  await emitIntegration(tx, "tereo.integration.updated", integration, {
     audience,
   });
   return true;

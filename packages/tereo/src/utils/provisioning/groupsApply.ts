@@ -253,7 +253,7 @@ export const applyGroups = async (
       // A restore below announces the return of an archived one, and the
       // edit below that of one renamed or redescribed.
       if (!existing.archivedAt && !edited)
-        await emitGroupEvent(tx, back, "auth.group.updated");
+        await emitGroupEvent(tx, back, "tereo.auth.group.updated");
       changed = true;
     }
     if (edited) {
@@ -319,7 +319,7 @@ export const markGroupsMissing = async (
       changes: { unprovisionedAt: { old: null, new: now } },
       metadata: { action: "unprovisioned" },
     });
-    await emitGroupEvent(tx, updated, "auth.group.updated");
+    await emitGroupEvent(tx, updated, "tereo.auth.group.updated");
     result.unprovisioned.push(resultEntry(row));
   }
 };

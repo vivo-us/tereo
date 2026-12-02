@@ -237,10 +237,10 @@ describe("applyProvisioning", () => {
         include: { rolePermissions: { include: { permission: true } } },
       });
 
-    it("emits auth.role.updated with unprovisionedAt when a role drops out of the set and returns", async () => {
+    it("emits tereo.auth.role.updated with unprovisionedAt when a role drops out of the set and returns", async () => {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.role.updated"] }
+        { eventTypes: ["tereo.auth.role.updated"] }
       );
       const role = roleSpec(["tereo.roles.read"]);
       await apply(rolesDoc(role));
@@ -248,7 +248,7 @@ describe("applyProvisioning", () => {
 
       const now = new Date();
       await applyProvisioning(setOf(), now);
-      await waitForDelivered(endpoint.id, "auth.role.updated", id, {
+      await waitForDelivered(endpoint.id, "tereo.auth.role.updated", id, {
         id,
         name: role.name,
         provisioned: true,
@@ -256,14 +256,14 @@ describe("applyProvisioning", () => {
       });
 
       await apply(rolesDoc(role));
-      await waitForDelivered(endpoint.id, "auth.role.updated", id, {
+      await waitForDelivered(endpoint.id, "tereo.auth.role.updated", id, {
         id,
         unprovisionedAt: null,
       });
     });
 
-    it("emits auth.role.guest-assignable-changed when the flag changes", async () => {
-      const event = "auth.role.guest-assignable-changed";
+    it("emits tereo.auth.role.guest-assignable-changed when the flag changes", async () => {
+      const event = "tereo.auth.role.guest-assignable-changed";
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
         { eventTypes: [event] }
@@ -290,7 +290,7 @@ describe("applyProvisioning", () => {
   });
 
   describe("webhooks", () => {
-    const ORG_CREATED = "auth.organization.created";
+    const ORG_CREATED = "tereo.auth.organization.created";
 
     const webhook = (
       extra: Partial<ResolvedWebhook> = {}
@@ -328,11 +328,11 @@ describe("applyProvisioning", () => {
           createdBy: SYSTEM_USER_ID,
           url: "https://example.com/endpoint-events",
           eventTypes: [
-            "webhook.endpoint.created",
-            "webhook.endpoint.updated",
-            "webhook.endpoint.secret-rotated",
-            "webhook.endpoint.archived",
-            "webhook.endpoint.restored",
+            "tereo.webhooks.endpoint.created",
+            "tereo.webhooks.endpoint.updated",
+            "tereo.webhooks.endpoint.secret-rotated",
+            "tereo.webhooks.endpoint.archived",
+            "tereo.webhooks.endpoint.restored",
           ],
         });
         try {
@@ -342,11 +342,13 @@ describe("applyProvisioning", () => {
           const { id } = await endpointRow(`${d.service.slug}:org-events`);
           const delivered = (eventType: string, fields = {}) =>
             waitForDelivered(receiver.id, eventType, id, fields);
-          await delivered("webhook.endpoint.created", { provisioned: true });
+          await delivered("tereo.webhooks.endpoint.created", {
+            provisioned: true,
+          });
 
           const moved = { ...w, url: "https://www.example.com/moved-events" };
           await apply(withService(d, { webhooks: [moved] }));
-          await delivered("webhook.endpoint.updated", {
+          await delivered("tereo.webhooks.endpoint.updated", {
             url: "https://www.example.com",
           });
 
@@ -355,13 +357,15 @@ describe("applyProvisioning", () => {
             secretPlain: randomBytes(32).toString("hex"),
           };
           await apply(withService(d, { webhooks: [rotated] }));
-          await delivered("webhook.endpoint.secret-rotated");
+          await delivered("tereo.webhooks.endpoint.secret-rotated");
 
           await apply(withService(d, { webhooks: [] }));
-          await delivered("webhook.endpoint.archived");
+          await delivered("tereo.webhooks.endpoint.archived");
 
           await apply(withService(d, { webhooks: [rotated] }));
-          await delivered("webhook.endpoint.restored", { archivedAt: null });
+          await delivered("tereo.webhooks.endpoint.restored", {
+            archivedAt: null,
+          });
         } finally {
           await prisma.webhookDelivery.deleteMany({
             where: { webhookEndpointId: receiver.id },
@@ -423,10 +427,10 @@ describe("applyProvisioning", () => {
       await removeServices(createdSlugs);
     });
 
-    it("emits core.integration.updated with unprovisionedAt when an integration drops out of the set and returns", async () => {
+    it("emits tereo.integration.updated with unprovisionedAt when an integration drops out of the set and returns", async () => {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["core.integration.updated"] }
+        { eventTypes: ["tereo.integration.updated"] }
       );
       const { plainSecret: _p, ...integration } = integrationSpec();
       const set = { documents: [doc({ integrations: [integration] })] };
@@ -440,7 +444,7 @@ describe("applyProvisioning", () => {
           const deliveries = await prisma.webhookDelivery.findMany({
             where: {
               webhookEndpointId: endpoint.id,
-              eventType: "core.integration.updated",
+              eventType: "tereo.integration.updated",
               payload: { path: ["entityId"], equals: id },
             },
           });

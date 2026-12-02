@@ -163,7 +163,7 @@ export const regenerateSecret = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "core.integration.secret-regenerated",
+        eventType: "tereo.integration.secret-regenerated",
         entityType: "Integration",
         entityId: integration.id,
         data: {
@@ -201,7 +201,7 @@ export const revokePreviousSecret = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "core.integration.previous-secret-revoked",
+      eventType: "tereo.integration.previous-secret-revoked",
       entityType: "Integration",
       entityId: integration.id,
       data: { id: integration.id, slug: integration.slug },

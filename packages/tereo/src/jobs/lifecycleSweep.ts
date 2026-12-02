@@ -78,7 +78,7 @@ async function recordLifecycleBatchTx(
     },
   });
   await emitTx(tx, {
-    eventType: "file-service.lifecycle.policy.applied",
+    eventType: "tereo.files.lifecycle.policy.applied",
     ...bucketEventScope(bucket),
     entityType: "bucket",
     entityId: String(bucket.id),

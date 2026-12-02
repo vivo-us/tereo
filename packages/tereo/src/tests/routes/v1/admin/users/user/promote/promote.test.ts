@@ -69,7 +69,7 @@ describe("POST /v1/admin/users/:id/promote", () => {
     });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),
-      { eventTypes: ["auth.guest.promoted"] }
+      { eventTypes: ["tereo.auth.guest.promoted"] }
     );
 
     const res = await promote(user.id, holder);
@@ -102,7 +102,7 @@ describe("POST /v1/admin/users/:id/promote", () => {
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.guest.promoted",
+            eventType: "tereo.auth.guest.promoted",
             payload: { path: ["entityId"], equals: user.id },
           },
         })) > 0,

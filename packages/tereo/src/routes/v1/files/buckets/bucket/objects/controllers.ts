@@ -255,7 +255,7 @@ export const bulkDeleteObjects = async (req: Request, res: Response) => {
           },
         });
         await emitTx(tx, {
-          eventType: "file-service.objects.bulk-deleted",
+          eventType: "tereo.files.objects.bulk-deleted",
           ...bucketEventScope(bucket),
           entityType: "bucket",
           entityId: String(bucket.id),
@@ -343,7 +343,7 @@ export const purgeNonCurrentVersions = async (req: Request, res: Response) => {
           },
         });
         await emitTx(tx, {
-          eventType: "file-service.objects.versions.purged",
+          eventType: "tereo.files.objects.versions.purged",
           ...bucketEventScope(bucket),
           entityType: "bucket",
           entityId: String(bucket.id),

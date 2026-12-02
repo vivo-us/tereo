@@ -59,7 +59,7 @@
 
       An audit log entry is created for this action (entity type
       `SigningKey`, the new `kid`).
-      A `core.signing-key.rotated` webhook event is emitted.
+      A `tereo.signing-key.rotated` webhook event is emitted.
     operationId: rotateAdminSigningKey
     security:
       - BearerAuth: [tereo.settings.write]
@@ -89,7 +89,7 @@
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
-core.signing-key.rotated:
+tereo.signing-key.rotated:
   post:
     tags:
       - Admin - Settings
@@ -119,7 +119,7 @@ core.signing-key.rotated:
               - type: object
                 properties:
                   eventType:
-                    const: core.signing-key.rotated
+                    const: tereo.signing-key.rotated
                   entityType:
                     const: SigningKey
                   entityId:

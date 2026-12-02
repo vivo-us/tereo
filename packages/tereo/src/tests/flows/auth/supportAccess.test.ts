@@ -37,7 +37,7 @@ import {
  * organization.
  */
 
-const EVENT = "auth.organization.support-access";
+const EVENT = "tereo.auth.organization.support-access";
 
 let loginRedirectUri = "";
 let loginClientRecord: Awaited<ReturnType<typeof db.clients.getByClientId>>;

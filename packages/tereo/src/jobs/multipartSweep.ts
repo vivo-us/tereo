@@ -48,7 +48,7 @@ async function processMultipartSweepTick(): Promise<{
         });
 
         await emitTx(tx, {
-          eventType: "file-service.multipart.aborted",
+          eventType: "tereo.files.multipart.aborted",
           ...bucketEventScope(upload.bucket),
           entityType: "multipartUpload",
           entityId: upload.id,

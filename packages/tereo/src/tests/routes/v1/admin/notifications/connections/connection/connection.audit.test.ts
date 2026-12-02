@@ -49,9 +49,9 @@ describe("/v1/admin/notifications/connections/:id", () => {
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
         {
           eventTypes: [
-            "notification.connection.created",
-            "notification.connection.updated",
-            "notification.connection.deleted",
+            "tereo.notifications.connection.created",
+            "tereo.notifications.connection.updated",
+            "tereo.notifications.connection.deleted",
           ],
         }
       );
@@ -97,7 +97,10 @@ describe("/v1/admin/notifications/connections/:id", () => {
       expect(JSON.stringify(entries)).not.toContain("kek1:");
 
       for (const type of ["created", "updated", "deleted"]) {
-        const event = await findEvent(`notification.connection.${type}`, c.id);
+        const event = await findEvent(
+          `tereo.notifications.connection.${type}`,
+          c.id
+        );
         expect(event.data).toMatchObject({ id: c.id, slug: c.slug });
         expect(JSON.stringify(event)).not.toContain("audit-secret-pw");
       }
@@ -131,7 +134,7 @@ describe("/v1/admin/notifications/connections/:id", () => {
       await connectionsApi("POST", `/connections/${b.id}/default`, adminToken);
       const entries = await audit(b.id);
       expect(entries.map((e) => e.action)).toEqual(["CREATE", "UPDATE"]);
-      await findEvent("notification.connection.updated", b.id);
+      await findEvent("tereo.notifications.connection.updated", b.id);
     });
   });
 });

@@ -124,7 +124,7 @@ export const updateDomain = async (req: Request, res: Response) => {
     });
     await emitDomainTx(
       tx,
-      "auth.identity-provider.domain-updated",
+      "tereo.auth.identity-provider.domain-updated",
       providerId,
       updated
     );
@@ -177,7 +177,7 @@ export const deleteDomain = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.identity-provider.domain-deleted",
+      eventType: "tereo.auth.identity-provider.domain-deleted",
       entityType: "IdentityProviderDomain",
       entityId: domainId,
       data: {

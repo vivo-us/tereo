@@ -163,8 +163,8 @@ export const decideAccessTx = async (
     organizationId: getDefaultOrganizationId(),
     eventType:
       status === "approved"
-        ? "core.service.access-approved"
-        : "core.service.access-revoked",
+        ? "tereo.service.access-approved"
+        : "tereo.service.access-revoked",
     entityType: "Service",
     entityId: service.id,
     data: { id: service.id, slug: service.slug, access: decided },

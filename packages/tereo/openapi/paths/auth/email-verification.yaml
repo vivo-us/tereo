@@ -54,7 +54,7 @@
       Marks the address verified and consumes the token (of two concurrent
       requests with one token, one succeeds). Ends no session. Public, with
       the same uniform `404` and per-IP limit as inspect. An audit entry is
-      written and `auth.user.email-verified` is emitted (`via: link`).
+      written and `tereo.auth.user.email-verified` is emitted (`via: link`).
     operationId: verifyEmail
     security: []
     requestBody:
@@ -173,7 +173,7 @@
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
-auth.user.email-verification-sent:
+tereo.auth.user.email-verification-sent:
   post:
     tags:
       - Email Verification
@@ -196,7 +196,7 @@ auth.user.email-verification-sent:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.email-verification-sent
+                    const: tereo.auth.user.email-verification-sent
                   entityType:
                     const: User
                   data:
@@ -215,7 +215,7 @@ auth.user.email-verification-sent:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.email-verified:
+tereo.auth.user.email-verified:
   post:
     tags:
       - Email Verification
@@ -238,7 +238,7 @@ auth.user.email-verified:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.email-verified
+                    const: tereo.auth.user.email-verified
                   entityType:
                     const: User
                   data:

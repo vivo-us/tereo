@@ -532,7 +532,7 @@ const applyService = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "core.service.updated",
+      eventType: "tereo.service.updated",
       entityType: "Service",
       entityId: existing.id,
       data: {
@@ -582,7 +582,7 @@ const applyService = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "core.service.secret-regenerated",
+      eventType: "tereo.service.secret-regenerated",
       entityType: "Service",
       entityId: existing.id,
       data: { id: existing.id, slug: existing.slug, previousSecretExpiresAt },
@@ -637,7 +637,7 @@ const applyIntegration = async (
       },
       metadata: { action: "provisioned", ...meta },
     });
-    await emitIntegration(tx, "core.integration.updated", ref, {
+    await emitIntegration(tx, "tereo.integration.updated", ref, {
       unprovisionedAt: null,
     });
   }
@@ -678,7 +678,7 @@ const applyIntegration = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "core.integration.secret-regenerated",
+      eventType: "tereo.integration.secret-regenerated",
       entityType: "Integration",
       entityId: existing.id,
       data: { id: existing.id, slug: existing.slug, previousSecretExpiresAt },
@@ -802,7 +802,7 @@ const applyClient = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.client.created",
+      eventType: "tereo.auth.client.created",
       entityType: "OAuthClient",
       entityId: client.id,
       data: formatClient(client) as Record<string, unknown>,
@@ -868,7 +868,7 @@ const applyClient = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.client.updated",
+      eventType: "tereo.auth.client.updated",
       entityType: "OAuthClient",
       entityId: existing.id,
       data: formatClient(updated) as Record<string, unknown>,
@@ -898,7 +898,7 @@ const applyClient = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.client.secret-regenerated",
+      eventType: "tereo.auth.client.secret-regenerated",
       entityType: "OAuthClient",
       entityId: existing.id,
       data: { id: existing.id, clientId: existing.clientId, name: spec.name },
@@ -1015,7 +1015,7 @@ export const applyRoles = async (
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.role.created",
+        eventType: "tereo.auth.role.created",
         entityType: "Role",
         entityId: role.id,
         data: formatRole(role) as Record<string, unknown>,
@@ -1112,7 +1112,9 @@ export const applyRoles = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: restored ? "auth.role.restored" : "auth.role.updated",
+      eventType: restored
+        ? "tereo.auth.role.restored"
+        : "tereo.auth.role.updated",
       entityType: "Role",
       entityId: role.id,
       data: formatRole(role) as Record<string, unknown>,
@@ -1120,7 +1122,7 @@ export const applyRoles = async (
     if (role.guestAssignable !== existing.guestAssignable) {
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.role.guest-assignable-changed",
+        eventType: "tereo.auth.role.guest-assignable-changed",
         entityType: "Role",
         entityId: role.id,
         data: {
@@ -1133,7 +1135,7 @@ export const applyRoles = async (
     if (permissionsDiffer) {
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.role.permissions-changed",
+        eventType: "tereo.auth.role.permissions-changed",
         entityType: "Role",
         entityId: role.id,
         data: { id: role.id, name: role.name, permissionIds: wanted },
@@ -1170,7 +1172,7 @@ const applyGuests = async (tx: Tx, set: ProvisioningSet) => {
   const previous = await getGuestDefaultRoleIds(tx);
   if (JSON.stringify(previous) === JSON.stringify(next)) return;
   await db.settings.set(GUEST_DEFAULT_ROLES_KEY, next, tx);
-  // Audit only: `auth.settings.updated` carries the two-factor settings.
+  // Audit only: `tereo.auth.settings.updated` carries the two-factor settings.
   await logAuditTx(tx, {
     auth: SYSTEM_ACTOR,
     action: "UPDATE",
@@ -1416,7 +1418,7 @@ const markMissing = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "core.service.updated",
+      eventType: "tereo.service.updated",
       entityType: "Service",
       entityId: service.id,
       data: {
@@ -1452,7 +1454,7 @@ const markMissing = async (
       changes: { unprovisionedAt: { old: null, new: now } },
       metadata: { action: "unprovisioned" },
     });
-    await emitIntegration(tx, "core.integration.updated", integration, {
+    await emitIntegration(tx, "tereo.integration.updated", integration, {
       unprovisionedAt: now.toISOString(),
     });
     result.unprovisioned.push(`integration:${integration.slug}`);
@@ -1482,7 +1484,7 @@ const markMissing = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.client.updated",
+      eventType: "tereo.auth.client.updated",
       entityType: "OAuthClient",
       entityId: client.id,
       data: formatClient(updated) as Record<string, unknown>,
@@ -1514,7 +1516,7 @@ const markMissing = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.updated",
+      eventType: "tereo.auth.role.updated",
       entityType: "Role",
       entityId: role.id,
       data: formatRole(await db.roles.getAny(role.id, tx)) as Record<
@@ -1818,7 +1820,7 @@ export const archiveDueRoles = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.archived",
+      eventType: "tereo.auth.role.archived",
       entityType: "Role",
       entityId: role.id,
       data: { id: role.id, name: role.name },

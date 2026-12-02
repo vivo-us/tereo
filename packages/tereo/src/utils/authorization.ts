@@ -304,7 +304,7 @@ export const issueAuthorizationCode = async (
       });
       await emitTx(tx, {
         organizationId: grant.organizationId,
-        eventType: "auth.organization.support-access",
+        eventType: "tereo.auth.organization.support-access",
         entityType: "Organization",
         entityId: grant.organizationId,
         data: {

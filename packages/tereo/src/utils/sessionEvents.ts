@@ -5,7 +5,7 @@ import { emitTx, logAuditTx } from "./outbox.js";
 /**
  * Records sessions revoked through the account or admin API, in the
  * revoking transaction: an audit entry naming who revoked them and an
- * `auth.user.sessions-revoked` event, each listing every refresh token
+ * `tereo.auth.user.sessions-revoked` event, each listing every refresh token
  * revoked and SSO session ended. Nothing when none were revoked. A user
  * revoking their own (`self`) is a LOGOUT, its `method` the way they did it
  * (`account`, the account API, unless named); an admin's revoke is an UPDATE
@@ -37,7 +37,7 @@ export const recordSessionsRevoked =
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.user.sessions-revoked",
+      eventType: "tereo.auth.user.sessions-revoked",
       entityType: "User",
       entityId: user.id,
       data: { userId: user.id, email: user.email, sessionIds, ssoSessionIds },

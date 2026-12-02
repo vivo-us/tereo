@@ -43,7 +43,7 @@
       - `?filter[status]=ACTIVE,PAUSED&filter[status_op]=in`
       - `?filter[url]=example.com&filter[url_op]=contains`
       - `?filter[description]=billing&filter[description_op]=contains`
-      - `?filter[eventType]=auth.user.created`
+      - `?filter[eventType]=tereo.auth.user.created`
       - `?filter[eventType]=auth.user&filter[eventType_op]=contains`
       - `?filter[archived]=true`
       - `?sort=createdAt&sortDir=asc`
@@ -96,7 +96,7 @@
       `********` in this and every other response.
 
       Fails with `400 invalid_event_type` when an event type is unregistered
-      or retired, `400 reserved_event_type` when it is `webhook.test` (sent
+      or retired, `400 reserved_event_type` when it is `tereo.webhooks.test` (sent
       only by the test action), and `400 invalid_url` /
       `private_url_not_allowed` when the URL is unusable.
 
@@ -106,7 +106,7 @@
       refuses (`403`) an event type the caller could not read. An
       `auth.group.*` type is also allowed, without `tereo.groups.read`, to an
       `admin` or `owner` of the endpoint's organization (a delegated token
-      only if its scopes allow `tereo.organizations.write`) and to an
+      only if its scopes allow `tereo.organizations.write`) and to a
       `tereo.organizations.write` holder; such an endpoint is sent only the events
       of that organization's own groups, never a global group's.
 
@@ -143,7 +143,7 @@
         $ref: "../../components/webhooks/responses.yaml#/WebhooksUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: "An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint's organization, or an `tereo.organizations.write` holder, who receive only that organization's own group events)"
+        description: "An event type the caller could not read (`auth.group.*` is also allowed to an `admin` or `owner` of the endpoint's organization, or a `tereo.organizations.write` holder, who receive only that organization's own group events)"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -235,7 +235,7 @@
 
       An audit log entry is created for this action, with custom header
       values masked and the URL as its origin only. A change
-      emits `webhook.endpoint.updated`.
+      emits `tereo.webhooks.endpoint.updated`.
     operationId: updateWebhookEndpoint
     security:
       - BearerAuth: []
@@ -542,8 +542,8 @@
       - Webhook Endpoints
     summary: Send a test webhook delivery
     description: |
-      Generates a synthetic `webhook.test` event and enqueues a delivery to the
-      webhook endpoint. This is the only way `webhook.test` is sent: it cannot
+      Generates a synthetic `tereo.webhooks.test` event and enqueues a delivery to the
+      webhook endpoint. This is the only way `tereo.webhooks.test` is sent: it cannot
       be emitted or subscribed to (`400 reserved_event_type`). Only
       endpoints with `ACTIVE` status can be tested
       (`400 invalid_endpoint_status`), and archived endpoints cannot be tested
@@ -889,7 +889,7 @@
 # Outbound webhook events
 # ============================================
 
-webhook.test:
+tereo.webhooks.test:
   post:
     tags:
       - Webhook Events
@@ -916,7 +916,7 @@ webhook.test:
         description: The event type
         schema:
           type: string
-          enum: ["webhook.test"]
+          enum: ["tereo.webhooks.test"]
       - name: X-Webhook-Timestamp
         in: header
         required: true
@@ -951,7 +951,7 @@ webhook.test:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.test"]
+                    enum: ["tereo.webhooks.test"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]
@@ -976,7 +976,7 @@ webhook.test:
             test:
               value:
                 id: "0b6f3f8e-2a5c-4d1e-9f3b-7c2d8e4a1b90"
-                eventType: "webhook.test"
+                eventType: "tereo.webhooks.test"
                 entityType: "WebhookEndpoint"
                 entityId: "550e8400-e29b-41d4-a716-446655440000"
                 occurredAt: "2025-01-15T10:30:00.000Z"
@@ -989,7 +989,7 @@ webhook.test:
           Webhook received. Any 2xx within 30 seconds marks the delivery
           successful; anything else (including a redirect) is retried.
 
-webhook.endpoint.created:
+tereo.webhooks.endpoint.created:
   post:
     tags:
       - Webhook Events
@@ -1019,7 +1019,7 @@ webhook.endpoint.created:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.endpoint.created"]
+                    enum: ["tereo.webhooks.endpoint.created"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]
@@ -1028,7 +1028,7 @@ webhook.endpoint.created:
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-webhook.endpoint.updated:
+tereo.webhooks.endpoint.updated:
   post:
     tags:
       - Webhook Events
@@ -1058,7 +1058,7 @@ webhook.endpoint.updated:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.endpoint.updated"]
+                    enum: ["tereo.webhooks.endpoint.updated"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]
@@ -1067,7 +1067,7 @@ webhook.endpoint.updated:
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-webhook.endpoint.archived:
+tereo.webhooks.endpoint.archived:
   post:
     tags:
       - Webhook Events
@@ -1097,7 +1097,7 @@ webhook.endpoint.archived:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.endpoint.archived"]
+                    enum: ["tereo.webhooks.endpoint.archived"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]
@@ -1106,7 +1106,7 @@ webhook.endpoint.archived:
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-webhook.endpoint.restored:
+tereo.webhooks.endpoint.restored:
   post:
     tags:
       - Webhook Events
@@ -1136,7 +1136,7 @@ webhook.endpoint.restored:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.endpoint.restored"]
+                    enum: ["tereo.webhooks.endpoint.restored"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]
@@ -1145,7 +1145,7 @@ webhook.endpoint.restored:
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-webhook.endpoint.deleted:
+tereo.webhooks.endpoint.deleted:
   post:
     tags:
       - Webhook Events
@@ -1175,7 +1175,7 @@ webhook.endpoint.deleted:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.endpoint.deleted"]
+                    enum: ["tereo.webhooks.endpoint.deleted"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]
@@ -1184,7 +1184,7 @@ webhook.endpoint.deleted:
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-webhook.endpoint.secret-rotated:
+tereo.webhooks.endpoint.secret-rotated:
   post:
     tags:
       - Webhook Events
@@ -1214,7 +1214,7 @@ webhook.endpoint.secret-rotated:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.endpoint.secret-rotated"]
+                    enum: ["tereo.webhooks.endpoint.secret-rotated"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]
@@ -1223,7 +1223,7 @@ webhook.endpoint.secret-rotated:
     responses:
       2XX:
         description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
-webhook.endpoint.previous-secret-revoked:
+tereo.webhooks.endpoint.previous-secret-revoked:
   post:
     tags:
       - Webhook Events
@@ -1253,7 +1253,7 @@ webhook.endpoint.previous-secret-revoked:
                 properties:
                   eventType:
                     type: string
-                    enum: ["webhook.endpoint.previous-secret-revoked"]
+                    enum: ["tereo.webhooks.endpoint.previous-secret-revoked"]
                   entityType:
                     type: string
                     enum: ["WebhookEndpoint"]

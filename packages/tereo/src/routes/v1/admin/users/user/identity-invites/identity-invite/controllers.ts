@@ -29,7 +29,7 @@ export const withdrawIdentityInvite = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.user.identity-invite-withdrawn",
+      eventType: "tereo.auth.user.identity-invite-withdrawn",
       entityType: "IdentityInvite",
       entityId: invite.id,
       data: { userId: id, email: user.email, providerId },

@@ -43,12 +43,12 @@ beforeAll(async () => {
     await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
     {
       eventTypes: [
-        "auth.identity-provider.created",
-        "auth.identity-provider.deactivated",
-        "auth.identity-provider.activated",
-        "auth.identity-provider.domain-created",
-        "auth.identity-provider.domain-updated",
-        "auth.identity-provider.domain-deleted",
+        "tereo.auth.identity-provider.created",
+        "tereo.auth.identity-provider.deactivated",
+        "tereo.auth.identity-provider.activated",
+        "tereo.auth.identity-provider.domain-created",
+        "tereo.auth.identity-provider.domain-updated",
+        "tereo.auth.identity-provider.domain-deleted",
       ],
     }
   );
@@ -223,9 +223,9 @@ describe("GET, PATCH and DELETE /v1/admin/identity-providers/:id/domains/:domain
     expect(gone.status).toBe(404);
 
     const expected = [
-      "auth.identity-provider.domain-created",
-      "auth.identity-provider.domain-updated",
-      "auth.identity-provider.domain-deleted",
+      "tereo.auth.identity-provider.domain-created",
+      "tereo.auth.identity-provider.domain-updated",
+      "tereo.auth.identity-provider.domain-deleted",
     ];
     expect((await deliveredEventTypes(created.id, expected)).sort()).toEqual(
       expected.sort()

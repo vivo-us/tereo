@@ -8,7 +8,7 @@ import {
 } from "@/features/webhooks/api/errorMessage";
 
 /**
- * `POST /webhooks/:id/test` — queues a `webhook.test` delivery to an
+ * `POST /webhooks/:id/test` — queues a `tereo.webhooks.test` delivery to an
  * ACTIVE, unarchived endpoint. Returns `202 { deliveryId }`.
  */
 const useTestWebhookEndpoint = () => {

@@ -9,7 +9,7 @@ import { prisma } from "../../utils/db/prisma.js";
 import { logger } from "../../utils/logger.js";
 import { randomUUID } from "node:crypto";
 
-const PHOTOS = "auth-service-user-photos";
+const PHOTOS = "tereo-user-photos";
 
 const bucket = (name: string) =>
   prisma.bucket.findFirstOrThrow({ where: { name, deletedAt: null } });

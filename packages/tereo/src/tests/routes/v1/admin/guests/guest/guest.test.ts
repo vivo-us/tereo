@@ -123,15 +123,15 @@ describe("GET /v1/admin/guests/:id", () => {
 });
 
 describe("PATCH /v1/admin/guests/:id", () => {
-  it("extends the guest and emits auth.guest.extended", async () => {
+  it("extends the guest and emits tereo.auth.guest.extended", async () => {
     const { user } = await createTestGuest({ organizationId: orgId });
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(orgId),
-      { eventTypes: ["auth.guest.extended"] }
+      { eventTypes: ["tereo.auth.guest.extended"] }
     );
     const platform = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.guest.extended"] }
+      { eventTypes: ["tereo.auth.guest.extended"] }
     );
     const later = new Date(Date.now() + 30 * DAY_MS);
 
@@ -148,7 +148,7 @@ describe("PATCH /v1/admin/guests/:id", () => {
     });
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.guest.extended",
+      eventType: "tereo.auth.guest.extended",
       payload: { path: ["entityId"], equals: user.id },
     };
     await waitFor(

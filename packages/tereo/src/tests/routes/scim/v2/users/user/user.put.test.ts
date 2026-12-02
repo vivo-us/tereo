@@ -166,7 +166,7 @@ describe("PUT /scim/v2/Users/:id", () => {
   it("changes the email inside the domains the way the admin path does", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.updated"] }
+      { eventTypes: ["tereo.auth.user.updated"] }
     );
     const c = await createScimConnection();
     const { user } = await managedUser(c, {
@@ -212,7 +212,7 @@ describe("PUT /scim/v2/Users/:id", () => {
     });
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.user.updated",
+      eventType: "tereo.auth.user.updated",
       payload: { path: ["entityId"], equals: user.id },
     };
     await waitFor(

@@ -104,7 +104,7 @@
       manages any user, a deleted SCIM resource included: unlink them first with
       `DELETE /v1/admin/users/{id}/scim`. The exclusions of users unlinked from it are
       deleted with it. Its pushed groups become local groups (members, roles and archive
-      state kept), each with an `auth.group.updated` event.
+      state kept), each with a `tereo.auth.group.updated` event.
 
       An audit log entry is created for this action.
     operationId: deleteAdminScimConnection
@@ -221,7 +221,7 @@
       until an admin calls `PUT /v1/admin/users/{id}/scim/release`. The admin user
       response then shows `scimExcluded`. 404 when the user is not managed by SCIM or
       is already unlinked. The user also leaves every group the connection pushed, archived
-      ones included, with the usual `members_removed` audit entry and `auth.group.members-removed`
+      ones included, with the usual `members_removed` audit entry and `tereo.auth.group.members-removed`
       event for each.
 
       An audit log entry is created for this action (`metadata.action` `scim_unlinked`).

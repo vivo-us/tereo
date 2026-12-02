@@ -89,7 +89,7 @@ describe("SCIM group change audit and events", () => {
       skipped: 1,
       dropped: 1,
     });
-    expect(await eventTypes(id)).toContain("auth.group.members-added");
+    expect(await eventTypes(id)).toContain("tereo.auth.group.members-added");
   });
 
   it("writes members_removed for a removal and no entry when the removed user was not a member", async () => {
@@ -115,10 +115,10 @@ describe("SCIM group change audit and events", () => {
     const [entry] = await entries(id, "members_removed");
     expect(entry.userId).toBe(SYSTEM_USER_ID);
     expect(entry.metadata).toMatchObject({ scimConnectionId: c.connectionId });
-    expect(await eventTypes(id)).toContain("auth.group.members-removed");
+    expect(await eventTypes(id)).toContain("tereo.auth.group.members-removed");
   });
 
-  it("records a rename as an UPDATE with the changes, and emits auth.group.updated", async () => {
+  it("records a rename as an UPDATE with the changes, and emits tereo.auth.group.updated", async () => {
     const c = await orgConnection();
     const pushed = await pushGroup(c.token, { displayName: `N ${tag()}` });
     const id = pushed.body.id;
@@ -139,7 +139,7 @@ describe("SCIM group change audit and events", () => {
       scimConnectionId: c.connectionId,
     });
     expect(await groupEventCount(id)).toBe(before + 1);
-    expect(await eventTypes(id)).toContain("auth.group.updated");
+    expect(await eventTypes(id)).toContain("tereo.auth.group.updated");
   });
 
   it("audits skipped members when nothing was added, and emits no event", async () => {

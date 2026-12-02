@@ -114,7 +114,7 @@ describe("/v1/admin/signing-keys", () => {
     beforeAll(async () => {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["core.signing-key.rotated"] }
+        { eventTypes: ["tereo.signing-key.rotated"] }
       );
       endpointId = endpoint.id;
       adminToken = await getTestPrincipalToken({
@@ -210,13 +210,13 @@ describe("/v1/admin/signing-keys", () => {
       expect(audit).not.toBeNull();
     });
 
-    it("emits core.signing-key.rotated with both kids and no key material", async () => {
+    it("emits tereo.signing-key.rotated with both kids and no key material", async () => {
       const retention =
         (env.JWT_ACCESS_TOKEN_TTL + ID_TOKEN_HINT_GRACE_SECONDS) * 1000;
       // emitTx → core.outbox → reaper → fan-out creates the delivery.
       const where = {
         webhookEndpointId: endpointId,
-        eventType: "core.signing-key.rotated",
+        eventType: "tereo.signing-key.rotated",
         payload: { path: ["entityId"], equals: newKid },
       };
       await waitFor(

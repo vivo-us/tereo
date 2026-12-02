@@ -212,7 +212,7 @@ with `admin_hold` true and the IdP's first sync does not bring them back.
 An email change inside the provider's domains follows the admin path: uniqueness check
 (`409 uniqueness`), `email_verified_at` cleared, outstanding identity invites and password and
 verification links retired, a verification link issued when email is configured. Profile changes
-write the usual `auth.user.updated` audit entry and event. A write that keeps losing a race with a
+write the usual `tereo.auth.user.updated` audit entry and event. A write that keeps losing a race with a
 concurrent change to the same user is retried, and answers `409` after three attempts.
 
 ### Active state
@@ -393,7 +393,7 @@ batches, is not verified: see the checklists.
   one.
 - **Admin unlink** (`DELETE /v1/admin/groups/{id}/scim`, `204`; `404` when the group is not pushed)
   makes the group local the same way but keeps its archive state. Audit `scim_unlinked`, event
-  `auth.group.updated`. The directory cannot adopt a group, so its next push creates a new one.
+  `tereo.auth.group.updated`. The directory cannot adopt a group, so its next push creates a new one.
 - **Deleting the connection** unlinks every group it holds, in the same transaction.
 - **A user leaves all of the connection's pushed groups**, archived ones included, when the directory
   deletes them (`DELETE /Users/{id}`) or an admin unlinks them

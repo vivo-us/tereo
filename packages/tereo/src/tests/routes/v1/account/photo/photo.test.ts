@@ -126,15 +126,15 @@ describe("POST /v1/account/photo", () => {
     expect(data.error).toBe("invalid_request");
   });
 
-  it("sets and removes the photo with an audit entry and auth.user.updated for each", async () => {
+  it("sets and removes the photo with an audit entry and tereo.auth.user.updated for each", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.updated"] }
+      { eventTypes: ["tereo.auth.user.updated"] }
     );
     const photoUser = await createTestUser();
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.user.updated",
+      eventType: "tereo.auth.user.updated",
       payload: { path: ["entityId"], equals: photoUser.id },
     };
     const updates = () => prisma.webhookDelivery.count({ where });
@@ -229,7 +229,7 @@ describe("POST /v1/account/photo", () => {
         });
         const live = await prisma.object.findMany({
           where: {
-            bucket: { name: "auth-service-user-photos" },
+            bucket: { name: "tereo-user-photos" },
             objectKey: { startsWith: `users/${photoUser.id}/` },
             deletedAt: null,
           },

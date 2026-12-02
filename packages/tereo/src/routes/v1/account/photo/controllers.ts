@@ -26,7 +26,7 @@ const emitUserUpdated = (
 ) =>
   emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.updated",
+    eventType: "tereo.auth.user.updated",
     entityType: "User",
     entityId: user.id,
     data: formatUser(user) as unknown as Record<string, unknown>,

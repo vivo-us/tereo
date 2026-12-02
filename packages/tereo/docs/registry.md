@@ -28,7 +28,7 @@ POST /v1/admin/services
 
 - `slug` defaults to the name, hyphenated; `namespace` to the slug without `-service`. Both can be
   given. A namespace may not equal or hyphen-extend another service's, nor one core reserves
-  (`users`, `roles`, `file-service`, `webhooks`, `auth`, … — `definitions/coreService.ts`): `409`.
+  (`tereo` and `admin`, `definitions/coreService.ts`): `409`.
   Nor may it be the prefix of a live bucket an admin created (`<namespace>-…`, owned by no service),
   which the service could never declare: `409` naming the buckets. A deleted bucket frees its name, so
   it blocks neither the namespace nor a declaration of that name. Namespace claims and bucket creation
@@ -176,7 +176,7 @@ Nothing is deleted. Re-declaring an item brings it back, unless an admin deleted
 
 The transaction that retires items also writes an audit entry for each, by the system user
 (`ARCHIVE` on `Permission`, `Role`, `bucket` or `EventType`, `metadata: { reason: "retired",
-serviceId, missingSince }`), and emits `file-service.bucket.updated` with `data.retired: true` for
+serviceId, missingSince }`), and emits `tereo.files.bucket.updated` with `data.retired: true` for
 each retired bucket.
 
 ## Provisioned services
@@ -196,7 +196,8 @@ deleted or archived.
 Core's declaration is `CORE_DECLARATION` (`definitions/declaration.ts`), versioned with core's
 `package.json`, registered on every start by `registerCore()` before the server listens, as the
 system user. Its permissions are `tereo.<area>.<level>` (see [Renamed permissions](#renamed-permissions));
-its event types and buckets keep their historical prefixes. Those prefixes and `tereo` are reserved for
+its event types are `tereo.<area>.…` and its buckets `tereo-…` (see
+[Renamed event types and buckets](#renamed-event-types-and-buckets)). `tereo` and `admin` are reserved for
 it, and its roles are exempt from the `<namespace>_` rule. To add a permission, role, bucket or event type to core, add it under
 `definitions/`; to remove one, delete it there and it retires a day after the deploy.
 
@@ -302,7 +303,7 @@ contains is no longer missing or retired, anything only the newer release declar
 and retires after the grace, and the recorded version becomes this release's. It prints
 `{ applied, changed, version, acceptOlder }`. The apply is audited like any other (`UPDATE` on
 `Service`, `metadata.via: "declaration"`) with `acceptedOlder: true` and `replacedVersion`, emits
-`core.service.declared`, and logs `Applied a declaration older than the one applied before` with
+`tereo.service.declared`, and logs `Applied a declaration older than the one applied before` with
 both versions. Without the flag the command registers as a start does, and exits 1 when a newer
 declaration is recorded. It needs core's environment, as `provision` does.
 
@@ -316,3 +317,26 @@ declaration is recorded. It needs core's environment, as `provision` does.
 
 App services need none of this: a provisioning document with a lower `version` is applied as a
 deliberate rollback ([provisioning](provisioning.md#applying)).
+
+### Renamed event types and buckets
+
+The same release moved core's 113 event types under `tereo` (`auth.` → `tereo.auth.`,
+`file-service.` → `tereo.files.`, `webhook.` → `tereo.webhooks.`, `core.` → `tereo.`,
+`notification.` → `tereo.notifications.`; the rest of each name is unchanged) and renamed its buckets
+`auth-service-user-photos` → `tereo-user-photos` and `auth-service-branding` → `tereo-branding`. The
+full event table is in [renamed-event-types.md](renamed-event-types.md); the code's copy is
+`RENAMED_EVENT_TYPES` in `definitions/renamedEventTypes.ts`.
+
+- Each event type is copied to its new name and the old one retired, because delivery history
+  references it: past deliveries keep the name they were sent under.
+- Subscriptions, pending deliveries and events waiting in the outbox move to the new names. From the
+  upgrade on, the payload's `eventType` and the `X-Webhook-Event` header carry them.
+- Buckets are renamed in place; objects keep their ids and nothing moves on disk. Presigned URLs
+  minted for those two buckets before the upgrade stop working.
+- An old name is refused when subscribing, emitting or provisioning, with the new one named, unless
+  an app service now declares it.
+- Every other prefix core used (`auth`, `file-service`, `webhook`, `users`, …) is free for app
+  services; only `tereo` and `admin` are reserved.
+- During a rolling upgrade, events that pods still running the older release emit under old names
+  are not delivered, and such a pod may recreate an `auth-service-*` bucket, which then retires a day
+  later.

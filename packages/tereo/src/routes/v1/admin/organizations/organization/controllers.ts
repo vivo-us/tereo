@@ -92,7 +92,7 @@ export const updateOrganization = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.updated",
+      eventType: "tereo.auth.organization.updated",
       entityType: "Organization",
       entityId: updated.id,
       data: formatOrganization(updated) as Record<string, unknown>,
@@ -125,7 +125,7 @@ export const archiveOrganization = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.archived",
+      eventType: "tereo.auth.organization.archived",
       entityType: "Organization",
       entityId: archived.id,
       data: formatOrganization(archived) as Record<string, unknown>,
@@ -157,7 +157,7 @@ export const restoreOrganization = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.restored",
+      eventType: "tereo.auth.organization.restored",
       entityType: "Organization",
       entityId: result.id,
       data: formatOrganization(result) as Record<string, unknown>,

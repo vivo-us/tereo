@@ -46,12 +46,12 @@ describe("guest definitions", () => {
 
   it("declares the guest event types with read permissions", () => {
     const expected: Record<string, string> = {
-      "auth.guest.invited": "tereo.users.guests.read",
-      "auth.guest.extended": "tereo.users.guests.read",
-      "auth.guest.promoted": "tereo.users.guests.read",
-      "auth.user.password-setup-link-issued": "tereo.users.read",
-      "auth.user.password-set": "tereo.users.read",
-      "auth.role.guest-assignable-changed": "tereo.roles.read",
+      "tereo.auth.guest.invited": "tereo.users.guests.read",
+      "tereo.auth.guest.extended": "tereo.users.guests.read",
+      "tereo.auth.guest.promoted": "tereo.users.guests.read",
+      "tereo.auth.user.password-setup-link-issued": "tereo.users.read",
+      "tereo.auth.user.password-set": "tereo.users.read",
+      "tereo.auth.role.guest-assignable-changed": "tereo.roles.read",
     };
     for (const [eventType, readPermission] of Object.entries(expected)) {
       const def = EVENT_TYPES.find((e) => e.eventType === eventType);

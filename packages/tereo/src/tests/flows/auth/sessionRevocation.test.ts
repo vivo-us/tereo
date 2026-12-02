@@ -203,7 +203,7 @@ describe("Session lifecycle", () => {
       });
     });
 
-    it("single-session revokes are audited and emit auth.user.sessions-revoked", async () => {
+    it("single-session revokes are audited and emit tereo.auth.user.sessions-revoked", async () => {
       const user = await createUser();
       const browser = await login(user);
       const sessionId = await sessionIdOf(browser.tokens);

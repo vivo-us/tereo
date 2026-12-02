@@ -244,7 +244,7 @@ async function logShareAccessTx(
 
   if (env.FILE_SERVICE_EMIT_SHARE_ACCESS_EVENTS) {
     await emitTx(tx, {
-      eventType: "file-service.share.accessed",
+      eventType: "tereo.files.share.accessed",
       ...bucketEventScope(share),
       entityType: "share",
       entityId: share.id,

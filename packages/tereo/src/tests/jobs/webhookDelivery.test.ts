@@ -397,9 +397,9 @@ describe("processWebhookDelivery", () => {
       expect(audit?.metadata).toMatchObject({ reason: "auto-disabled" });
     });
 
-    it("emits webhook.endpoint.updated when it disables an endpoint", async () => {
+    it("emits tereo.webhooks.endpoint.updated when it disables an endpoint", async () => {
       const subscriber = await createTestWebhookEndpoint(token, {
-        eventTypes: ["webhook.endpoint.updated"],
+        eventTypes: ["tereo.webhooks.endpoint.updated"],
       });
       const { endpoint, delivery } = await setup();
       await prisma.webhookEndpoint.update({
@@ -414,7 +414,7 @@ describe("processWebhookDelivery", () => {
         const row = await prisma.webhookDelivery.findFirst({
           where: {
             webhookEndpointId: subscriber.id,
-            eventType: "webhook.endpoint.updated",
+            eventType: "tereo.webhooks.endpoint.updated",
             payload: { path: ["entityId"], equals: endpoint.id },
           },
         });

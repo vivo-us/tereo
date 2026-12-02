@@ -233,7 +233,7 @@
 
       Objects are deleted in batches of up to 100, each in its own
       transaction with its audit entry (`objects_bulk`, listing the batch's
-      objects) and its `file-service.objects.bulk-deleted` webhook event, so
+      objects) and its `tereo.files.objects.bulk-deleted` webhook event, so
       every delete that commits is audited and reported even if the request
       stops part-way. Per-object webhooks are deliberately **not** emitted —
       they would flood subscribers on large folder deletes.
@@ -322,7 +322,7 @@
 
       Versions are purged in batches of up to 100, each in its own
       transaction with its audit entry (`object_versions_purge`, listing the
-      batch's version ids) and its `file-service.objects.versions.purged`
+      batch's version ids) and its `tereo.files.objects.versions.purged`
       webhook event — per-version webhooks would flood subscribers on
       buckets with deep history.
 
@@ -456,8 +456,8 @@
       - **200 OK** — returned when an existing object is replaced
 
       An audit log entry is created. For a bucket in an organization a
-      `file-service.object.created` / `file-service.object.updated` webhook
-      event is emitted (`via: direct`), plus `file-service.object.version.created`
+      `tereo.files.object.created` / `tereo.files.object.updated` webhook
+      event is emitted (`via: direct`), plus `tereo.files.object.version.created`
       in a versioning-enabled bucket.
     operationId: uploadObject
     security:
@@ -954,8 +954,8 @@
       A metadata change on an object whose current version is a delete
       marker returns 400 (`no_current_version` / `cannot_branch_delete_marker`).
       An audit log entry is written and, for a bucket in an organization, a
-      `file-service.object.updated` webhook is emitted (plus
-      `file-service.object.version.created` with `via: metadata` when a
+      `tereo.files.object.updated` webhook is emitted (plus
+      `tereo.files.object.version.created` with `via: metadata` when a
       version was branched).
     operationId: patchObject
     security:
@@ -1014,7 +1014,7 @@
       - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
       An audit log entry is written and, for a bucket in an organization, a
-      `file-service.object.deleted` webhook is emitted.
+      `tereo.files.object.deleted` webhook is emitted.
     operationId: deleteObjectById
     security:
       - BearerAuth: [tereo.files.objects.delete]
@@ -1251,7 +1251,7 @@
       - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.object.version.deleted` webhook event is emitted.
+      `tereo.files.object.version.deleted` webhook event is emitted.
     operationId: deleteObjectVersionById
     security:
       - BearerAuth: [tereo.files.objects.delete]
@@ -1419,7 +1419,7 @@
       - System: `tereo.files.objects.write` AND bucket-level `canWrite`
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.object.version.restored` webhook event is emitted.
+      `tereo.files.object.version.restored` webhook event is emitted.
     operationId: restoreObjectVersionById
     security:
       - BearerAuth: [tereo.files.objects.write]

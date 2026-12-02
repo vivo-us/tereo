@@ -102,7 +102,7 @@ afterAll(async () => {
 });
 
 describe("group audit entries and events", () => {
-  it("createGroup writes a CREATE entry and auth.group.created under the default org", async () => {
+  it("createGroup writes a CREATE entry and tereo.auth.group.created under the default org", async () => {
     const { group, events } = await newGroup(null);
 
     const entry = await lastAudit(group.id);
@@ -111,7 +111,7 @@ describe("group audit entries and events", () => {
     expect(entry.userId).toBe(actor.auth.userId);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
-      eventType: "auth.group.created",
+      eventType: "tereo.auth.group.created",
       organizationId: getDefaultOrganizationId(),
       entityType: "Group",
       entityId: group.id,
@@ -133,13 +133,13 @@ describe("group audit entries and events", () => {
 
     expect((await lastAudit(group.id)).organizationId).toBe(org);
     expect(events[0]).toMatchObject({
-      eventType: "auth.group.created",
+      eventType: "tereo.auth.group.created",
       organizationId: org,
       data: { organizationId: org },
     });
   });
 
-  it("updateGroup writes an UPDATE entry with changes and auth.group.updated", async () => {
+  it("updateGroup writes an UPDATE entry with changes and tereo.auth.group.updated", async () => {
     const { group } = await newGroup(null);
     const { events } = await withEvents((tx) =>
       updateGroup(actor, group.id, { name: "Renamed" }, tx)
@@ -152,13 +152,13 @@ describe("group audit entries and events", () => {
     });
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
-      eventType: "auth.group.updated",
+      eventType: "tereo.auth.group.updated",
       organizationId: getDefaultOrganizationId(),
       data: { id: group.id, name: "Renamed" },
     });
   });
 
-  it("addMembers writes members_added and auth.group.members-added", async () => {
+  it("addMembers writes members_added and tereo.auth.group.members-added", async () => {
     const org = await ensureTestOrganization(`group-audit-${randomUUID()}`);
     const { group } = await newGroup(org);
     const user = await createTestUser();
@@ -176,7 +176,7 @@ describe("group audit entries and events", () => {
     });
     expect(events).toEqual([
       expect.objectContaining({
-        eventType: "auth.group.members-added",
+        eventType: "tereo.auth.group.members-added",
         organizationId: org,
         entityId: group.id,
         data: { groupId: group.id, organizationId: org, userIds: [user.id] },
@@ -184,7 +184,7 @@ describe("group audit entries and events", () => {
     ]);
   });
 
-  it("removeMembers writes members_removed and auth.group.members-removed", async () => {
+  it("removeMembers writes members_removed and tereo.auth.group.members-removed", async () => {
     const { group } = await newGroup(null);
     const user = await createTestUser();
     await db.$transaction((tx) => addMembers(actor, group.id, [user.id], tx));
@@ -198,14 +198,14 @@ describe("group audit entries and events", () => {
     });
     expect(events).toEqual([
       expect.objectContaining({
-        eventType: "auth.group.members-removed",
+        eventType: "tereo.auth.group.members-removed",
         organizationId: getDefaultOrganizationId(),
         data: { groupId: group.id, organizationId: null, userIds: [user.id] },
       }),
     ]);
   });
 
-  it("setGroupRoles writes roles_changed and auth.group.roles-changed", async () => {
+  it("setGroupRoles writes roles_changed and tereo.auth.group.roles-changed", async () => {
     const { group } = await newGroup(null);
     const role = await roleGranting();
     const { events } = await withEvents((tx) =>
@@ -220,7 +220,7 @@ describe("group audit entries and events", () => {
     });
     expect(events).toEqual([
       expect.objectContaining({
-        eventType: "auth.group.roles-changed",
+        eventType: "tereo.auth.group.roles-changed",
         organizationId: getDefaultOrganizationId(),
         data: {
           groupId: group.id,
@@ -242,7 +242,7 @@ describe("group audit entries and events", () => {
     expect((await lastAudit(group.id)).action).toBe("ARCHIVE");
     expect(archived.events).toEqual([
       expect.objectContaining({
-        eventType: "auth.group.archived",
+        eventType: "tereo.auth.group.archived",
         organizationId: getDefaultOrganizationId(),
         data: expect.objectContaining({ id: group.id }),
       }),
@@ -254,7 +254,7 @@ describe("group audit entries and events", () => {
     expect((await lastAudit(group.id)).action).toBe("RESTORE");
     expect(restored.events).toEqual([
       expect.objectContaining({
-        eventType: "auth.group.restored",
+        eventType: "tereo.auth.group.restored",
         data: expect.objectContaining({ id: group.id }),
       }),
     ]);
@@ -294,7 +294,7 @@ describe("group audit entries and events", () => {
       expect.arrayContaining(
         [live, archived].map((group) =>
           expect.objectContaining({
-            eventType: "auth.group.members-removed",
+            eventType: "tereo.auth.group.members-removed",
             organizationId: org,
             entityId: group.id,
             data: {

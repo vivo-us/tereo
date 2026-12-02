@@ -126,7 +126,7 @@ export const removeRoleUser = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.role.user-removed",
+        eventType: "tereo.auth.role.user-removed",
         entityType: "RoleAssignment",
         entityId,
         data: details,

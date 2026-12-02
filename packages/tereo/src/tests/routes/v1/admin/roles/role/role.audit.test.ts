@@ -66,7 +66,7 @@ describe("POST /v1/admin/roles/:id/duplicate", () => {
   beforeAll(async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.role.created"] }
+      { eventTypes: ["tereo.auth.role.created"] }
     );
     endpointId = endpoint.id;
   });
@@ -75,7 +75,7 @@ describe("POST /v1/admin/roles/:id/duplicate", () => {
   const findCreatedEvent = async (roleId: string) => {
     const where = {
       webhookEndpointId: endpointId,
-      eventType: "auth.role.created",
+      eventType: "tereo.auth.role.created",
       payload: { path: ["entityId"], equals: roleId },
     };
     await waitFor(
@@ -130,7 +130,7 @@ describe("DELETE /v1/admin/roles/:id on a role groups hold", () => {
     for (const org of [DEFAULT_ORGANIZATION_ID, orgId]) {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(org),
-        { eventTypes: ["auth.group.roles-changed"] }
+        { eventTypes: ["tereo.auth.group.roles-changed"] }
       );
       endpointIds.push(endpoint.id);
     }
@@ -175,7 +175,7 @@ describe("DELETE /v1/admin/roles/:id on a role groups hold", () => {
         await prisma.webhookDelivery.findMany({
           where: {
             webhookEndpointId: { in: endpointIds },
-            eventType: "auth.group.roles-changed",
+            eventType: "tereo.auth.group.roles-changed",
             payload: { path: ["entityId"], equals: groupId },
           },
         })

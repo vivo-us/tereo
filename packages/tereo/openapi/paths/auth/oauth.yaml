@@ -197,7 +197,7 @@
           maxLength: 128
       - name: org_id
         in: query
-        description: Organization hint. With a live user session that is a member of this active organization, or that holds `tereo.organizations.support.write` globally, login is skipped and consent is requested for it. A support-access selection acts with the user's global roles only, writes an audit entry (`metadata.action` `support_access`) and emits `auth.organization.support-access` under the organization.
+        description: Organization hint. With a live user session that is a member of this active organization, or that holds `tereo.organizations.support.write` globally, login is skipped and consent is requested for it. A support-access selection acts with the user's global roles only, writes an audit entry (`metadata.action` `support_access`) and emits `tereo.auth.organization.support-access` under the organization.
         schema:
           type: string
           format: uuid
@@ -544,7 +544,7 @@
       is plain `invalid_grant`. A replayed authorization code revokes its
       family too. Either reuse writes an audit entry as core (`User`,
       `UPDATE`, `metadata.action` `token_reuse_detected`) and, when anything
-      was revoked, an `auth.user.sessions-revoked` webhook event.
+      was revoked, a `tereo.auth.user.sessions-revoked` webhook event.
 
       Refresh tokens rotate on every use, but a token family has an absolute
       lifetime: `JWT_REFRESH_TOKEN_TTL` from the authorization-code exchange. A
@@ -702,7 +702,7 @@
 
       A revoke that ends something is the user's logout, recorded in its
       transaction: a `LOGOUT` audit entry (entity `User`; `metadata.method`
-      `revoke`) and, for a refresh token, an `auth.user.sessions-revoked`
+      `revoke`) and, for a refresh token, a `tereo.auth.user.sessions-revoked`
       webhook event. A token already revoked records nothing.
 
       Confidential clients authenticate with HTTP Basic; a public client sends
@@ -898,7 +898,7 @@
       `metadata` `{ client_id, sids, sessionIds, method: "id_token_hint" }` —
       `sids` the SSO sessions ended, `sessionIds` every refresh token revoked
       with them (the cookie's token family and every sibling family obtained
-      through those SSO sessions) — and an `auth.user.sessions-revoked`
+      through those SSO sessions) — and a `tereo.auth.user.sessions-revoked`
       webhook event. A user of whom nothing was still live (a stale cookie,
       a repeated logout) gets neither.
 
@@ -1509,7 +1509,7 @@
       limited per IP (10 in five minutes, then 429); no code is issued until
       the password is changed.
 
-      An audit log entry is created and `auth.user.password-changed` is emitted.
+      An audit log entry is created and `tereo.auth.user.password-changed` is emitted.
     operationId: postOAuthPasswordChange
     security: []
     requestBody:
@@ -1556,8 +1556,8 @@
       completes setup is spent: it
       is refused at the 2FA step that follows, which needs the next one.
 
-      An audit log entry is created for this action. An
-      `auth.user.totp-enabled` webhook event is emitted.
+      An audit log entry is created for this action. A
+      `tereo.auth.user.totp-enabled` webhook event is emitted.
     operationId: postTotpSetupVerify
     security: []
     requestBody:
@@ -1597,7 +1597,7 @@
 # WEBHOOK EVENTS
 # ============================================
 
-auth.user.totp-enabled:
+tereo.auth.user.totp-enabled:
   post:
     tags:
       - OAuth2/OIDC - TOTP
@@ -1620,7 +1620,7 @@ auth.user.totp-enabled:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.totp-enabled
+                    const: tereo.auth.user.totp-enabled
                   entityType:
                     const: User
                   data:

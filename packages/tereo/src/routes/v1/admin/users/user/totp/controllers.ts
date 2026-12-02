@@ -70,7 +70,7 @@ export const adminResetUserTotp = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.totp-reset",
+        eventType: "tereo.auth.user.totp-reset",
         entityType: "User",
         entityId: user.id,
         data: { userId: user.id, email: user.email },

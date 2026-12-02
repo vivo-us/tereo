@@ -98,12 +98,12 @@ describe("delivery payloads are shown only to who could read the event", () => {
     beforeAll(async () => {
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-        { eventTypes: ["auth.user.created"] }
+        { eventTypes: ["tereo.auth.user.created"] }
       );
       endpointId = endpoint.id;
       deliveryId = await deliver(endpointId, {
         organizationId: DEFAULT_ORGANIZATION_ID,
-        eventType: "auth.user.created",
+        eventType: "tereo.auth.user.created",
         data: { email },
       });
       // A receiver that echoed what it was sent.
@@ -163,7 +163,7 @@ describe("delivery payloads are shown only to who could read the event", () => {
     await dispatchOutboxEvent(
       {
         organizationId,
-        eventType: "auth.user.created",
+        eventType: "tereo.auth.user.created",
         entityType: "User",
         entityId,
         data: { email: `unsent-${randomUUID()}@example.com` },
@@ -197,12 +197,12 @@ describe("delivery payloads are shown only to who could read the event", () => {
       bucketName = (await createTestBucket(owner, { policy: "private" })).name;
       const endpoint = await createTestWebhookEndpoint(
         await getCoreEventSubscriberToken(testOrgId(org)),
-        { eventTypes: ["file-service.object.created"] }
+        { eventTypes: ["tereo.files.object.created"] }
       );
       endpointId = endpoint.id;
       deliveryId = await deliver(endpointId, {
         organizationId: testOrgId(org),
-        eventType: "file-service.object.created",
+        eventType: "tereo.files.object.created",
         data: { bucketName, objectKey },
       });
     });

@@ -79,7 +79,7 @@ describe("ShareManager", () => {
       canRevokeShares: true,
       coreManaged: true,
     });
-    renderWithProviders(<ShareManager bucketName="auth-service-branding" />);
+    renderWithProviders(<ShareManager bucketName="tereo-branding" />);
     expect(
       await screen.findByRole("button", { name: "Revoke share" })
     ).toBeInTheDocument();

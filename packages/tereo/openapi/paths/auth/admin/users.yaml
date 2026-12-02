@@ -87,7 +87,7 @@
       - Contains special character
 
       An audit log entry is created for this action.
-      An `auth.user.created` webhook event is emitted.
+      A `tereo.auth.user.created` webhook event is emitted.
     operationId: postAdminUsers
     security:
       - BearerAuth: [tereo.users.write]
@@ -211,15 +211,15 @@
 
       Setting `rateLimitPerSecond` alone is a valid update. When it changes, a
       separate audit entry (`metadata.rateLimitPerSecond` with `from` and `to`)
-      and an `auth.user.rate-limit-changed` event are recorded, and no
-      `auth.user.updated` event is sent for a body that holds only that field.
+      and a `tereo.auth.user.rate-limit-changed` event are recorded, and no
+      `tereo.auth.user.updated` event is sent for a body that holds only that field.
 
       An audit log entry is created for this action; it records the changed
       profile fields, and `passwordReset: true` in its metadata when a
       password was set — never the password or its hash.
-      An `auth.user.updated` webhook event is emitted. When sessions were
-      ended, a second entry (`metadata.action` `sessions_revoked`) and an
-      `auth.user.sessions-revoked` event record them.
+      A `tereo.auth.user.updated` webhook event is emitted. When sessions were
+      ended, a second entry (`metadata.action` `sessions_revoked`) and a
+      `tereo.auth.user.sessions-revoked` event record them.
     operationId: patchAdminUser
     security:
       - BearerAuth: [tereo.users.write]
@@ -393,7 +393,7 @@
       `422 reports_limit_exceeded`; the check is never skipped.
 
       Setting the value it already has changes nothing: no audit entry and no event. A change records an
-      audit entry and emits an `auth.user.reports-to-changed` webhook event.
+      audit entry and emits a `tereo.auth.user.reports-to-changed` webhook event.
     operationId: setAdminUserReportsTo
     security:
       - BearerAuth: [tereo.users.reports.write]
@@ -452,7 +452,7 @@
     summary: Clear who a user reports to
     description: |
       Removes the user's reporting line; `204` also when none was set. Not subject to the authority guard
-      on `PUT`. A change records an audit entry and emits an `auth.user.reports-to-changed` event.
+      on `PUT`. A change records an audit entry and emits a `tereo.auth.user.reports-to-changed` event.
     operationId: clearAdminUserReportsTo
     security:
       - BearerAuth: [tereo.users.reports.write]
@@ -562,7 +562,7 @@
       meets the 2FA step-up.
 
       An audit log entry is created for this action.
-      An `auth.user.roles-changed` webhook event is emitted.
+      A `tereo.auth.user.roles-changed` webhook event is emitted.
     operationId: putAdminUserRoles
     security:
       - BearerAuth: [tereo.users.write]
@@ -705,7 +705,7 @@
       otherwise).
 
       An audit log entry is created for this action.
-      An `auth.user.sessions-revoked` webhook event is emitted.
+      A `tereo.auth.user.sessions-revoked` webhook event is emitted.
     operationId: deleteAdminUserSession
     security:
       - BearerAuth: [tereo.users.delete]
@@ -762,8 +762,8 @@
       otherwise).
 
       When any session was revoked or SSO session ended, an audit log entry
-      is created and an
-      `auth.user.sessions-revoked` webhook event is emitted.
+      is created and a
+      `tereo.auth.user.sessions-revoked` webhook event is emitted.
     operationId: deleteAdminUserSessionsAll
     security:
       - BearerAuth: [tereo.users.delete]
@@ -875,9 +875,9 @@
       (`403`) are refused, as on `PATCH /v1/admin/users/{id}`.
 
       An audit log entry is created (the admin as actor, `metadata.action`
-      `totp_reset`), and an `auth.user.totp-reset` webhook event is emitted.
+      `totp_reset`), and a `tereo.auth.user.totp-reset` webhook event is emitted.
       When sessions were ended, a second entry (`metadata.action`
-      `sessions_revoked`) and an `auth.user.sessions-revoked` event record
+      `sessions_revoked`) and a `tereo.auth.user.sessions-revoked` event record
       them.
     operationId: postAdminUserTotpReset
     security:
@@ -925,7 +925,7 @@
 # WEBHOOK EVENTS
 # ============================================
 
-auth.user.totp-reset:
+tereo.auth.user.totp-reset:
   post:
     tags:
       - Admin - User TOTP
@@ -948,7 +948,7 @@ auth.user.totp-reset:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.totp-reset
+                    const: tereo.auth.user.totp-reset
                   entityType:
                     const: User
                   data:
@@ -964,7 +964,7 @@ auth.user.totp-reset:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.updated:
+tereo.auth.user.updated:
   post:
     tags:
       - Admin - Users
@@ -987,7 +987,7 @@ auth.user.updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.updated
+                    const: tereo.auth.user.updated
                   entityType:
                     const: User
                   data:
@@ -996,7 +996,7 @@ auth.user.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.roles-changed:
+tereo.auth.user.roles-changed:
   post:
     tags:
       - Admin - Users
@@ -1019,7 +1019,7 @@ auth.user.roles-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.roles-changed
+                    const: tereo.auth.user.roles-changed
                   entityType:
                     const: User
                   data:
@@ -1041,7 +1041,7 @@ auth.user.roles-changed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.reports-to-changed:
+tereo.auth.user.reports-to-changed:
   post:
     tags:
       - Admin - Users
@@ -1064,7 +1064,7 @@ auth.user.reports-to-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.reports-to-changed
+                    const: tereo.auth.user.reports-to-changed
                   entityType:
                     const: User
                   data:
@@ -1088,7 +1088,7 @@ auth.user.reports-to-changed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.rate-limit-changed:
+tereo.auth.user.rate-limit-changed:
   post:
     tags:
       - Admin - Users
@@ -1111,7 +1111,7 @@ auth.user.rate-limit-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.rate-limit-changed
+                    const: tereo.auth.user.rate-limit-changed
                   entityType:
                     const: User
                   data:
@@ -1128,7 +1128,7 @@ auth.user.rate-limit-changed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.user.created:
+tereo.auth.user.created:
   post:
     tags:
       - Admin - Users
@@ -1151,7 +1151,7 @@ auth.user.created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.user.created
+                    const: tereo.auth.user.created
                   entityType:
                     const: User
                   data:
@@ -1219,7 +1219,7 @@ auth.user.created:
       account to the person alone, reset their credentials before granting
       more.
 
-      An audit log entry is created and `auth.guest.promoted` is emitted.
+      An audit log entry is created and `tereo.auth.guest.promoted` is emitted.
     operationId: promoteAdminUser
     security:
       - BearerAuth: [tereo.users.write]

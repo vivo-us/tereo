@@ -668,7 +668,7 @@ info:
     Webhooks adds:
     - `invalid_cursor` - Cursor malformed, tampered with, or minted for another list or sort
     - `invalid_event_type` / `event_type_retired` - Event type unregistered or retired
-    - `reserved_event_type` - `webhook.test` named in an emit or a subscription; only the test action sends it
+    - `reserved_event_type` - `tereo.webhooks.test` named in an emit or a subscription; only the test action sends it
     - `duplicate_idempotency_key` - Two events in one batch share an idempotency key, organization and event type
     - `invalid_url` / `private_url_not_allowed` - Unusable webhook URL (not a URL, not http(s) or credentials in it / localhost or a private IP)
     - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `ACTIVE`; only a `FAILED` delivery is retried)
@@ -709,7 +709,7 @@ info:
       the permission check
     - Creating a bucket also grants its creator full object access
       (`canRead`, `canWrite`, `canDelete`) — an ordinary grant, listed under
-      `/permissions`, audited, emitted as `file-service.permission.granted`
+      `/permissions`, audited, emitted as `tereo.files.permission.granted`
       and revocable
     - Managing a bucket (settings, grants, deletion) takes `tereo.files.admin`
       or being its owner (`ownerId`, at first the creator) with an active
@@ -725,8 +725,8 @@ info:
     - `tereo.files.admin` may manage any bucket; a bucket a service declared cannot be deleted
     - A retired bucket (its service no longer declares it) is read-only: writes
       return `409 bucket_retired`
-    - A bucket core declares for itself (`auth-service-user-photos`,
-      `auth-service-branding`) is written only by core: through this API every
+    - A bucket core declares for itself (`tereo-user-photos`,
+      `tereo-branding`) is written only by core: through this API every
       write, delete, share creation or edit, grant, owner transfer, lifecycle
       change and bucket update or delete returns `409 bucket_managed_by_core`,
       `tereo.files.admin` included. Reads, and revoking grants and shares,
@@ -757,7 +757,7 @@ info:
     |---|---|
     | `Content-Type` | `application/json` |
     | `X-Webhook-Id` | The **delivery** id (`WebhookDelivery.id`). Stable across retries of the same delivery — use it to deduplicate. It is not the body's `id`. |
-    | `X-Webhook-Event` | The event type, e.g. `webhook.test` (same as the body's `eventType`) |
+    | `X-Webhook-Event` | The event type, e.g. `tereo.webhooks.test` (same as the body's `eventType`) |
     | `X-Webhook-Timestamp` | Unix time in **seconds** when this attempt was signed, e.g. `1736937000` |
     | `X-Webhook-Signature` | `sha256=` followed by the lowercase hex HMAC-SHA256 of `{X-Webhook-Timestamp}.{raw body}`, keyed with the endpoint's signing secret. During a rotation overlap, one value per secret, comma-separated, current first: `sha256=<new>,sha256=<old>` |
 
@@ -787,7 +787,7 @@ info:
     `FAILED` without being sent.
 
     The body is the envelope `{ id, organizationId, eventType, entityType, entityId, occurredAt,
-    data }` (`organizationId` is absent on `webhook.test`). It is stored with the delivery, so
+    data }` (`organizationId` is absent on `tereo.webhooks.test`). It is stored with the delivery, so
     every retry sends the same bytes.
 
     ## Audit
@@ -2124,221 +2124,221 @@ components:
       $ref: "./components/headers.yaml#/X-RateLimit-Reset"
 
 webhooks:
-  auth.organization.created:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.created"
-  auth.organization.updated:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.updated"
-  auth.organization.archived:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.archived"
-  auth.organization.restored:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.restored"
-  auth.user.updated:
-    $ref: "./paths/auth/admin/users.yaml#/auth.user.updated"
-  auth.user.roles-changed:
-    $ref: "./paths/auth/admin/users.yaml#/auth.user.roles-changed"
-  auth.user.reports-to-changed:
-    $ref: "./paths/auth/admin/users.yaml#/auth.user.reports-to-changed"
-  auth.user.rate-limit-changed:
-    $ref: "./paths/auth/admin/users.yaml#/auth.user.rate-limit-changed"
-  auth.user.totp-enabled:
-    $ref: "./paths/auth/oauth.yaml#/auth.user.totp-enabled"
-  auth.user.totp-disabled:
-    $ref: "./paths/auth/account.yaml#/auth.user.totp-disabled"
-  auth.identity-provider.created:
-    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.created"
-  auth.identity-provider.updated:
-    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.updated"
-  auth.identity-provider.deactivated:
-    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.deactivated"
-  auth.identity-provider.activated:
-    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.activated"
-  auth.identity-provider.domain-created:
-    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-created"
-  auth.identity-provider.domain-updated:
-    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-updated"
-  auth.identity-provider.domain-deleted:
-    $ref: "./paths/auth/admin/identity-providers.yaml#/auth.identity-provider.domain-deleted"
-  auth.role.created:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.created"
-  auth.role.updated:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.updated"
-  auth.role.archived:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.archived"
-  auth.role.restored:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.restored"
-  auth.role.deleted:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.deleted"
-  auth.role.permissions-changed:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.permissions-changed"
-  auth.role.user-removed:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.user-removed"
-  auth.group.created:
-    $ref: "./paths/auth/admin/groups.yaml#/auth.group.created"
-  auth.group.updated:
-    $ref: "./paths/auth/admin/groups.yaml#/auth.group.updated"
-  auth.group.archived:
-    $ref: "./paths/auth/admin/groups.yaml#/auth.group.archived"
-  auth.group.restored:
-    $ref: "./paths/auth/admin/groups.yaml#/auth.group.restored"
-  auth.group.members-added:
-    $ref: "./paths/auth/admin/groups.yaml#/auth.group.members-added"
-  auth.group.members-removed:
-    $ref: "./paths/auth/admin/groups.yaml#/auth.group.members-removed"
-  auth.group.roles-changed:
-    $ref: "./paths/auth/admin/groups.yaml#/auth.group.roles-changed"
-  auth.client.updated:
-    $ref: "./paths/auth/admin/clients.yaml#/auth.client.updated"
-  auth.client.deleted:
-    $ref: "./paths/auth/admin/clients.yaml#/auth.client.deleted"
-  auth.client.secret-regenerated:
-    $ref: "./paths/auth/admin/clients.yaml#/auth.client.secret-regenerated"
-  auth.organization.member-added:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-added"
-  auth.organization.member-updated:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-updated"
-  auth.organization.member-removed:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-removed"
-  auth.organization.member-roles-changed:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.member-roles-changed"
-  auth.organization.support-access:
-    $ref: "./paths/auth/admin/organizations.yaml#/auth.organization.support-access"
-  auth.user.created:
-    $ref: "./paths/auth/admin/users.yaml#/auth.user.created"
-  auth.guest.invited:
-    $ref: "./paths/auth/admin/guests.yaml#/auth.guest.invited"
-  auth.guest.extended:
-    $ref: "./paths/auth/admin/guests.yaml#/auth.guest.extended"
-  auth.guest.promoted:
-    $ref: "./paths/auth/admin/guests.yaml#/auth.guest.promoted"
-  auth.role.guest-assignable-changed:
-    $ref: "./paths/auth/admin/roles.yaml#/auth.role.guest-assignable-changed"
-  auth.user.password-setup-link-issued:
-    $ref: "./paths/auth/password-setup.yaml#/auth.user.password-setup-link-issued"
-  auth.user.password-set:
-    $ref: "./paths/auth/password-setup.yaml#/auth.user.password-set"
-  auth.user.password-reset-requested:
-    $ref: "./paths/auth/password-reset.yaml#/auth.user.password-reset-requested"
-  auth.user.email-verification-sent:
-    $ref: "./paths/auth/email-verification.yaml#/auth.user.email-verification-sent"
-  auth.user.email-verified:
-    $ref: "./paths/auth/email-verification.yaml#/auth.user.email-verified"
-  auth.user.password-changed:
-    $ref: "./paths/auth/account.yaml#/auth.user.password-changed"
-  auth.user.sessions-revoked:
-    $ref: "./paths/auth/account.yaml#/auth.user.sessions-revoked"
-  auth.user.recovery-codes-regenerated:
-    $ref: "./paths/auth/account.yaml#/auth.user.recovery-codes-regenerated"
-  auth.user.identity-linked:
-    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-linked"
-  auth.user.identity-unlinked:
-    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-unlinked"
-  auth.user.identity-invite-created:
-    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-invite-created"
-  auth.user.identity-invite-withdrawn:
-    $ref: "./paths/auth/admin/user-identities.yaml#/auth.user.identity-invite-withdrawn"
-  auth.user.totp-reset:
-    $ref: "./paths/auth/admin/users.yaml#/auth.user.totp-reset"
-  auth.client.created:
-    $ref: "./paths/auth/admin/clients.yaml#/auth.client.created"
-  auth.settings.updated:
-    $ref: "./paths/auth/admin/settings.yaml#/auth.settings.updated"
-  core.service.previous-secret-revoked:
-    $ref: "./paths/auth/admin/services.yaml#/core.service.previous-secret-revoked"
-  core.service.created:
-    $ref: "./paths/auth/admin/services.yaml#/core.service.created"
-  core.service.updated:
-    $ref: "./paths/auth/admin/services.yaml#/core.service.updated"
-  core.service.secret-regenerated:
-    $ref: "./paths/auth/admin/services.yaml#/core.service.secret-regenerated"
-  core.signing-key.rotated:
-    $ref: "./paths/auth/admin/signing-keys.yaml#/core.signing-key.rotated"
-  core.service.declared:
-    $ref: "./paths/auth/admin/services.yaml#/core.service.declared"
-  core.service.access-approved:
-    $ref: "./paths/auth/admin/services.yaml#/core.service.access-approved"
-  core.service.access-revoked:
-    $ref: "./paths/auth/admin/services.yaml#/core.service.access-revoked"
-  core.integration.created:
-    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.created"
-  core.integration.updated:
-    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.updated"
-  core.integration.deactivated:
-    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.deactivated"
-  core.integration.secret-regenerated:
-    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.secret-regenerated"
-  core.integration.previous-secret-revoked:
-    $ref: "./paths/auth/admin/integrations.yaml#/core.integration.previous-secret-revoked"
-  file-service.bucket.created:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.created"
-  file-service.bucket.updated:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.updated"
-  file-service.bucket.owner-changed:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.owner-changed"
-  file-service.bucket.deleted:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.bucket.deleted"
-  file-service.object.created:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.object.created"
-  file-service.object.updated:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.object.updated"
-  file-service.object.deleted:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.object.deleted"
-  file-service.objects.bulk-deleted:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.objects.bulk-deleted"
-  file-service.object.version.created:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.object.version.created"
-  file-service.object.version.restored:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.object.version.restored"
-  file-service.object.version.deleted:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.object.version.deleted"
-  file-service.objects.versions.purged:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.objects.versions.purged"
-  file-service.permission.granted:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.permission.granted"
-  file-service.permission.revoked:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.permission.revoked"
-  file-service.multipart.initiated:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.multipart.initiated"
-  file-service.multipart.completed:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.multipart.completed"
-  file-service.multipart.aborted:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.multipart.aborted"
-  file-service.lifecycle.policy.updated:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.lifecycle.policy.updated"
-  file-service.lifecycle.policy.deleted:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.lifecycle.policy.deleted"
-  file-service.lifecycle.policy.applied:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.lifecycle.policy.applied"
-  file-service.share.created:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.share.created"
-  file-service.share.updated:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.share.updated"
-  file-service.share.revoked:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.share.revoked"
-  file-service.share.accessed:
-    $ref: "./paths/files/webhook-events.yaml#/file-service.share.accessed"
-  webhook.test:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.test"
-  webhook.endpoint.created:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.created"
-  webhook.endpoint.updated:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.updated"
-  webhook.endpoint.archived:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.archived"
-  webhook.endpoint.restored:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.restored"
-  webhook.endpoint.deleted:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.deleted"
-  webhook.endpoint.secret-rotated:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.secret-rotated"
-  webhook.endpoint.previous-secret-revoked:
-    $ref: "./paths/webhooks/webhooks.yaml#/webhook.endpoint.previous-secret-revoked"
-  notification.connection.created:
-    $ref: "./paths/notifications/connections.yaml#/notification.connection.created"
-  notification.connection.updated:
-    $ref: "./paths/notifications/connections.yaml#/notification.connection.updated"
-  notification.connection.deleted:
-    $ref: "./paths/notifications/connections.yaml#/notification.connection.deleted"
-  notification.sent:
-    $ref: "./paths/notifications/send.yaml#/notification.sent"
-  notification.failed:
-    $ref: "./paths/notifications/send.yaml#/notification.failed"
+  tereo.auth.organization.created:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.created"
+  tereo.auth.organization.updated:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.updated"
+  tereo.auth.organization.archived:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.archived"
+  tereo.auth.organization.restored:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.restored"
+  tereo.auth.user.updated:
+    $ref: "./paths/auth/admin/users.yaml#/tereo.auth.user.updated"
+  tereo.auth.user.roles-changed:
+    $ref: "./paths/auth/admin/users.yaml#/tereo.auth.user.roles-changed"
+  tereo.auth.user.reports-to-changed:
+    $ref: "./paths/auth/admin/users.yaml#/tereo.auth.user.reports-to-changed"
+  tereo.auth.user.rate-limit-changed:
+    $ref: "./paths/auth/admin/users.yaml#/tereo.auth.user.rate-limit-changed"
+  tereo.auth.user.totp-enabled:
+    $ref: "./paths/auth/oauth.yaml#/tereo.auth.user.totp-enabled"
+  tereo.auth.user.totp-disabled:
+    $ref: "./paths/auth/account.yaml#/tereo.auth.user.totp-disabled"
+  tereo.auth.identity-provider.created:
+    $ref: "./paths/auth/admin/identity-providers.yaml#/tereo.auth.identity-provider.created"
+  tereo.auth.identity-provider.updated:
+    $ref: "./paths/auth/admin/identity-providers.yaml#/tereo.auth.identity-provider.updated"
+  tereo.auth.identity-provider.deactivated:
+    $ref: "./paths/auth/admin/identity-providers.yaml#/tereo.auth.identity-provider.deactivated"
+  tereo.auth.identity-provider.activated:
+    $ref: "./paths/auth/admin/identity-providers.yaml#/tereo.auth.identity-provider.activated"
+  tereo.auth.identity-provider.domain-created:
+    $ref: "./paths/auth/admin/identity-providers.yaml#/tereo.auth.identity-provider.domain-created"
+  tereo.auth.identity-provider.domain-updated:
+    $ref: "./paths/auth/admin/identity-providers.yaml#/tereo.auth.identity-provider.domain-updated"
+  tereo.auth.identity-provider.domain-deleted:
+    $ref: "./paths/auth/admin/identity-providers.yaml#/tereo.auth.identity-provider.domain-deleted"
+  tereo.auth.role.created:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.created"
+  tereo.auth.role.updated:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.updated"
+  tereo.auth.role.archived:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.archived"
+  tereo.auth.role.restored:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.restored"
+  tereo.auth.role.deleted:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.deleted"
+  tereo.auth.role.permissions-changed:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.permissions-changed"
+  tereo.auth.role.user-removed:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.user-removed"
+  tereo.auth.group.created:
+    $ref: "./paths/auth/admin/groups.yaml#/tereo.auth.group.created"
+  tereo.auth.group.updated:
+    $ref: "./paths/auth/admin/groups.yaml#/tereo.auth.group.updated"
+  tereo.auth.group.archived:
+    $ref: "./paths/auth/admin/groups.yaml#/tereo.auth.group.archived"
+  tereo.auth.group.restored:
+    $ref: "./paths/auth/admin/groups.yaml#/tereo.auth.group.restored"
+  tereo.auth.group.members-added:
+    $ref: "./paths/auth/admin/groups.yaml#/tereo.auth.group.members-added"
+  tereo.auth.group.members-removed:
+    $ref: "./paths/auth/admin/groups.yaml#/tereo.auth.group.members-removed"
+  tereo.auth.group.roles-changed:
+    $ref: "./paths/auth/admin/groups.yaml#/tereo.auth.group.roles-changed"
+  tereo.auth.client.updated:
+    $ref: "./paths/auth/admin/clients.yaml#/tereo.auth.client.updated"
+  tereo.auth.client.deleted:
+    $ref: "./paths/auth/admin/clients.yaml#/tereo.auth.client.deleted"
+  tereo.auth.client.secret-regenerated:
+    $ref: "./paths/auth/admin/clients.yaml#/tereo.auth.client.secret-regenerated"
+  tereo.auth.organization.member-added:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-added"
+  tereo.auth.organization.member-updated:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-updated"
+  tereo.auth.organization.member-removed:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-removed"
+  tereo.auth.organization.member-roles-changed:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-roles-changed"
+  tereo.auth.organization.support-access:
+    $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.support-access"
+  tereo.auth.user.created:
+    $ref: "./paths/auth/admin/users.yaml#/tereo.auth.user.created"
+  tereo.auth.guest.invited:
+    $ref: "./paths/auth/admin/guests.yaml#/tereo.auth.guest.invited"
+  tereo.auth.guest.extended:
+    $ref: "./paths/auth/admin/guests.yaml#/tereo.auth.guest.extended"
+  tereo.auth.guest.promoted:
+    $ref: "./paths/auth/admin/guests.yaml#/tereo.auth.guest.promoted"
+  tereo.auth.role.guest-assignable-changed:
+    $ref: "./paths/auth/admin/roles.yaml#/tereo.auth.role.guest-assignable-changed"
+  tereo.auth.user.password-setup-link-issued:
+    $ref: "./paths/auth/password-setup.yaml#/tereo.auth.user.password-setup-link-issued"
+  tereo.auth.user.password-set:
+    $ref: "./paths/auth/password-setup.yaml#/tereo.auth.user.password-set"
+  tereo.auth.user.password-reset-requested:
+    $ref: "./paths/auth/password-reset.yaml#/tereo.auth.user.password-reset-requested"
+  tereo.auth.user.email-verification-sent:
+    $ref: "./paths/auth/email-verification.yaml#/tereo.auth.user.email-verification-sent"
+  tereo.auth.user.email-verified:
+    $ref: "./paths/auth/email-verification.yaml#/tereo.auth.user.email-verified"
+  tereo.auth.user.password-changed:
+    $ref: "./paths/auth/account.yaml#/tereo.auth.user.password-changed"
+  tereo.auth.user.sessions-revoked:
+    $ref: "./paths/auth/account.yaml#/tereo.auth.user.sessions-revoked"
+  tereo.auth.user.recovery-codes-regenerated:
+    $ref: "./paths/auth/account.yaml#/tereo.auth.user.recovery-codes-regenerated"
+  tereo.auth.user.identity-linked:
+    $ref: "./paths/auth/admin/user-identities.yaml#/tereo.auth.user.identity-linked"
+  tereo.auth.user.identity-unlinked:
+    $ref: "./paths/auth/admin/user-identities.yaml#/tereo.auth.user.identity-unlinked"
+  tereo.auth.user.identity-invite-created:
+    $ref: "./paths/auth/admin/user-identities.yaml#/tereo.auth.user.identity-invite-created"
+  tereo.auth.user.identity-invite-withdrawn:
+    $ref: "./paths/auth/admin/user-identities.yaml#/tereo.auth.user.identity-invite-withdrawn"
+  tereo.auth.user.totp-reset:
+    $ref: "./paths/auth/admin/users.yaml#/tereo.auth.user.totp-reset"
+  tereo.auth.client.created:
+    $ref: "./paths/auth/admin/clients.yaml#/tereo.auth.client.created"
+  tereo.auth.settings.updated:
+    $ref: "./paths/auth/admin/settings.yaml#/tereo.auth.settings.updated"
+  tereo.service.previous-secret-revoked:
+    $ref: "./paths/auth/admin/services.yaml#/tereo.service.previous-secret-revoked"
+  tereo.service.created:
+    $ref: "./paths/auth/admin/services.yaml#/tereo.service.created"
+  tereo.service.updated:
+    $ref: "./paths/auth/admin/services.yaml#/tereo.service.updated"
+  tereo.service.secret-regenerated:
+    $ref: "./paths/auth/admin/services.yaml#/tereo.service.secret-regenerated"
+  tereo.signing-key.rotated:
+    $ref: "./paths/auth/admin/signing-keys.yaml#/tereo.signing-key.rotated"
+  tereo.service.declared:
+    $ref: "./paths/auth/admin/services.yaml#/tereo.service.declared"
+  tereo.service.access-approved:
+    $ref: "./paths/auth/admin/services.yaml#/tereo.service.access-approved"
+  tereo.service.access-revoked:
+    $ref: "./paths/auth/admin/services.yaml#/tereo.service.access-revoked"
+  tereo.integration.created:
+    $ref: "./paths/auth/admin/integrations.yaml#/tereo.integration.created"
+  tereo.integration.updated:
+    $ref: "./paths/auth/admin/integrations.yaml#/tereo.integration.updated"
+  tereo.integration.deactivated:
+    $ref: "./paths/auth/admin/integrations.yaml#/tereo.integration.deactivated"
+  tereo.integration.secret-regenerated:
+    $ref: "./paths/auth/admin/integrations.yaml#/tereo.integration.secret-regenerated"
+  tereo.integration.previous-secret-revoked:
+    $ref: "./paths/auth/admin/integrations.yaml#/tereo.integration.previous-secret-revoked"
+  tereo.files.bucket.created:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.bucket.created"
+  tereo.files.bucket.updated:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.bucket.updated"
+  tereo.files.bucket.owner-changed:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.bucket.owner-changed"
+  tereo.files.bucket.deleted:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.bucket.deleted"
+  tereo.files.object.created:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.object.created"
+  tereo.files.object.updated:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.object.updated"
+  tereo.files.object.deleted:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.object.deleted"
+  tereo.files.objects.bulk-deleted:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.objects.bulk-deleted"
+  tereo.files.object.version.created:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.object.version.created"
+  tereo.files.object.version.restored:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.object.version.restored"
+  tereo.files.object.version.deleted:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.object.version.deleted"
+  tereo.files.objects.versions.purged:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.objects.versions.purged"
+  tereo.files.permission.granted:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.permission.granted"
+  tereo.files.permission.revoked:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.permission.revoked"
+  tereo.files.multipart.initiated:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.multipart.initiated"
+  tereo.files.multipart.completed:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.multipart.completed"
+  tereo.files.multipart.aborted:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.multipart.aborted"
+  tereo.files.lifecycle.policy.updated:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.lifecycle.policy.updated"
+  tereo.files.lifecycle.policy.deleted:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.lifecycle.policy.deleted"
+  tereo.files.lifecycle.policy.applied:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.lifecycle.policy.applied"
+  tereo.files.share.created:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.share.created"
+  tereo.files.share.updated:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.share.updated"
+  tereo.files.share.revoked:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.share.revoked"
+  tereo.files.share.accessed:
+    $ref: "./paths/files/webhook-events.yaml#/tereo.files.share.accessed"
+  tereo.webhooks.test:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.test"
+  tereo.webhooks.endpoint.created:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.endpoint.created"
+  tereo.webhooks.endpoint.updated:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.endpoint.updated"
+  tereo.webhooks.endpoint.archived:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.endpoint.archived"
+  tereo.webhooks.endpoint.restored:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.endpoint.restored"
+  tereo.webhooks.endpoint.deleted:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.endpoint.deleted"
+  tereo.webhooks.endpoint.secret-rotated:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.endpoint.secret-rotated"
+  tereo.webhooks.endpoint.previous-secret-revoked:
+    $ref: "./paths/webhooks/webhooks.yaml#/tereo.webhooks.endpoint.previous-secret-revoked"
+  tereo.notifications.connection.created:
+    $ref: "./paths/notifications/connections.yaml#/tereo.notifications.connection.created"
+  tereo.notifications.connection.updated:
+    $ref: "./paths/notifications/connections.yaml#/tereo.notifications.connection.updated"
+  tereo.notifications.connection.deleted:
+    $ref: "./paths/notifications/connections.yaml#/tereo.notifications.connection.deleted"
+  tereo.notifications.sent:
+    $ref: "./paths/notifications/send.yaml#/tereo.notifications.sent"
+  tereo.notifications.failed:
+    $ref: "./paths/notifications/send.yaml#/tereo.notifications.failed"

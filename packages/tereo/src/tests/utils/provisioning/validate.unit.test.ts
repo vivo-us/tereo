@@ -469,7 +469,7 @@ describe("validateSet", () => {
     expect(problems[0]).toContain('"alpha.items.write"');
   });
 
-  it("refuses a webhook event no service declares, and the reserved webhook.test", () => {
+  it("refuses a webhook event no service declares, and the reserved tereo.webhooks.test", () => {
     expect(
       validate(
         doc("a.json", {
@@ -478,7 +478,7 @@ describe("validateSet", () => {
             webhooks: [
               {
                 key: "k",
-                events: ["ghost.thing.happened", "webhook.test"],
+                events: ["ghost.thing.happened", "tereo.webhooks.test"],
               },
             ],
           }),
@@ -486,7 +486,22 @@ describe("validateSet", () => {
       )
     ).toEqual([
       'a.json: services[alpha-service]: webhooks[k]: event "ghost.thing.happened" is declared by no service in the set nor by core',
-      'a.json: services[alpha-service]: webhooks[k]: event "webhook.test" is reserved',
+      'a.json: services[alpha-service]: webhooks[k]: event "tereo.webhooks.test" is reserved',
+    ]);
+  });
+
+  it("names the replacement of a core event type that was renamed", () => {
+    expect(
+      validate(
+        doc("a.json", {
+          service: alpha({
+            access: { roles: ["tenant_resolver"], audiences: [] },
+            webhooks: [{ key: "k", events: ["file-service.object.created"] }],
+          }),
+        })
+      )
+    ).toEqual([
+      'a.json: services[alpha-service]: webhooks[k]: event "file-service.object.created" was renamed to "tereo.files.object.created" in tereo 0.9.0',
     ]);
   });
 
@@ -527,12 +542,14 @@ describe("validateSet", () => {
         doc("a.json", {
           service: alpha({
             access: { roles, audiences: [] },
-            webhooks: [{ key: "k", events: ["auth.organization.created"] }],
+            webhooks: [
+              { key: "k", events: ["tereo.auth.organization.created"] },
+            ],
           }),
         })
       );
     expect(withAccess([])).toEqual([
-      "a.json: services[alpha-service]: webhooks[k]: alpha-service could not read auth.organization.created (needs tereo.organizations.read); add a role granting it to access.roles",
+      "a.json: services[alpha-service]: webhooks[k]: alpha-service could not read tereo.auth.organization.created (needs tereo.organizations.read); add a role granting it to access.roles",
     ]);
     expect(withAccess(["tenant_resolver"])).toEqual([]);
   });
@@ -543,7 +560,7 @@ describe("validateSet", () => {
         doc("a.json", {
           service: alpha({
             access: { roles, audiences: [] },
-            webhooks: [{ key: "k", events: ["auth.group.created"] }],
+            webhooks: [{ key: "k", events: ["tereo.auth.group.created"] }],
           }),
         })
       );

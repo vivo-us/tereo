@@ -92,7 +92,7 @@ export const deleteObjectById = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.object.deleted",
+      eventType: "tereo.files.object.deleted",
       ...bucketEventScope(bucket),
       entityType: "object",
       entityId: String(result.id),
@@ -248,7 +248,7 @@ export const patchObject = async (req: Request, res: Response) => {
       });
 
       await emitTx(tx, {
-        eventType: "file-service.object.updated",
+        eventType: "tereo.files.object.updated",
         ...bucketEventScope(bucket),
         entityType: "object",
         entityId: String(refreshed.id),

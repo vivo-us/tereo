@@ -47,13 +47,13 @@
       whose client belongs to it) unless they hold `tereo.organizations.write`:
       `403 organization_not_permitted`. The organization must be active
       (`400 organization_inactive`). An audit log
-      entry is created. `auth.guest.invited` (new) or
-      `auth.guest.extended` (old and new `expiresAt`, roles added) is emitted
+      entry is created. `tereo.auth.guest.invited` (new) or
+      `tereo.auth.guest.extended` (old and new `expiresAt`, roles added) is emitted
       under the guest's organization, and
-      `auth.user.password-setup-link-issued` when a link is issued. The user,
+      `tereo.auth.user.password-setup-link-issued` when a link is issued. The user,
       membership and roles are also audited and emitted as their own endpoints
-      do: `auth.user.created` for a new guest, `auth.organization.member-added`
-      when a membership is added, and `auth.organization.member-roles-changed`
+      do: `tereo.auth.user.created` for a new guest, `tereo.auth.organization.member-added`
+      when a membership is added, and `tereo.auth.organization.member-roles-changed`
       when roles are added.
     operationId: inviteGuest
     security:
@@ -257,7 +257,7 @@
 
       An audit log entry is created, with `metadata.action`
       `guest_extended`, `guest_shortened` or `guest_access_ended`, and
-      `auth.guest.extended` is emitted under the guest's organization with
+      `tereo.auth.guest.extended` is emitted under the guest's organization with
       `change` saying which.
     operationId: patchAdminGuest
     security:
@@ -322,7 +322,7 @@
       without `tereo.users.write`, `403 forbidden` naming those lacking). A guest
       with no password keeps needing only `tereo.users.guests.write`.
 
-      An audit log entry is created and `auth.user.password-setup-link-issued`
+      An audit log entry is created and `tereo.auth.user.password-setup-link-issued`
       is emitted.
     operationId: issueGuestPasswordSetupLink
     security:
@@ -367,7 +367,7 @@
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
-auth.guest.invited:
+tereo.auth.guest.invited:
   post:
     tags:
       - Admin - Guests
@@ -390,7 +390,7 @@ auth.guest.invited:
               - type: object
                 properties:
                   eventType:
-                    const: auth.guest.invited
+                    const: tereo.auth.guest.invited
                   entityType:
                     const: User
                   data:
@@ -411,7 +411,7 @@ auth.guest.invited:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.guest.extended:
+tereo.auth.guest.extended:
   post:
     tags:
       - Admin - Guests
@@ -434,7 +434,7 @@ auth.guest.extended:
               - type: object
                 properties:
                   eventType:
-                    const: auth.guest.extended
+                    const: tereo.auth.guest.extended
                   entityType:
                     const: User
                   data:
@@ -461,7 +461,7 @@ auth.guest.extended:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.guest.promoted:
+tereo.auth.guest.promoted:
   post:
     tags:
       - Admin - Guests
@@ -484,7 +484,7 @@ auth.guest.promoted:
               - type: object
                 properties:
                   eventType:
-                    const: auth.guest.promoted
+                    const: tereo.auth.guest.promoted
                   entityType:
                     const: User
                   data:

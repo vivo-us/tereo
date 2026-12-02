@@ -177,7 +177,7 @@ export const setMemberOrgRoles = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.organization.member-roles-changed",
+        eventType: "tereo.auth.organization.member-roles-changed",
         entityType: "OrganizationMember",
         entityId: membership.id,
         data: {

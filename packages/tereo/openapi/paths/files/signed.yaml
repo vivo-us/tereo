@@ -199,8 +199,8 @@
 
       An audit log entry and an access-log entry (`PRESIGNED_UPLOAD`) are
       created for this action, and — when the bucket
-      belongs to an organization — a `file-service.object.updated` (or
-      `file-service.object.created`) webhook event is emitted with
+      belongs to an organization — a `tereo.files.object.updated` (or
+      `tereo.files.object.created`) webhook event is emitted with
       `via: "presigned"`.
     operationId: uploadViaSignedUrl
     security: []

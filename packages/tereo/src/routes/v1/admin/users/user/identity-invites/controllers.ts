@@ -97,7 +97,7 @@ export const createIdentityInvite = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.user.identity-invite-created",
+        eventType: "tereo.auth.user.identity-invite-created",
         entityType: "IdentityInvite",
         entityId: issued.id,
         data: {

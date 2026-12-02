@@ -40,7 +40,7 @@
       same headers on complete, which decides.
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.multipart.initiated` webhook event is emitted.
+      `tereo.files.multipart.initiated` webhook event is emitted.
     operationId: initiateMultipart
     security:
       - BearerAuth: [tereo.files.objects.write]
@@ -177,7 +177,7 @@
       bucket core declares for itself it is `409 bucket_managed_by_core`.
 
       An audit log entry is created and, for a bucket in an organization, a
-      `file-service.multipart.aborted` webhook event is emitted with
+      `tereo.files.multipart.aborted` webhook event is emitted with
       `reason: aborted`.
     operationId: abortMultipart
     security:
@@ -334,10 +334,10 @@
       preconditions.
 
       An audit log entry is created. For a bucket in an organization a
-      `file-service.multipart.completed` webhook event is emitted, plus
-      `file-service.object.created` / `file-service.object.updated`
+      `tereo.files.multipart.completed` webhook event is emitted, plus
+      `tereo.files.object.created` / `tereo.files.object.updated`
       (`via: multipart`) and, in a versioning-enabled bucket,
-      `file-service.object.version.created`.
+      `tereo.files.object.version.created`.
     operationId: completeMultipart
     security:
       - BearerAuth: [tereo.files.objects.write]

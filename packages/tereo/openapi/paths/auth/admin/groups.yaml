@@ -110,7 +110,7 @@
       refusal of a caller without `tereo.groups.write` is the same `403`, naming `tereo.groups.write`.
 
       An audit log entry is created for this action.
-      An `auth.group.created` webhook event is emitted, and with `roleIds` an `auth.group.roles-changed`.
+      A `tereo.auth.group.created` webhook event is emitted, and with `roleIds` a `tereo.auth.group.roles-changed`.
     operationId: postAdminGroups
     security:
       - BearerAuth: [tereo.groups.write]
@@ -214,7 +214,7 @@
       gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action (none when nothing changes).
-      An `auth.group.updated` webhook event is emitted.
+      A `tereo.auth.group.updated` webhook event is emitted.
     operationId: patchAdminGroup
     security:
       - BearerAuth: [tereo.groups.write]
@@ -279,7 +279,7 @@
       gets `403`, and only `tereo.groups.archive` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action.
-      An `auth.group.archived` webhook event is emitted.
+      A `tereo.auth.group.archived` webhook event is emitted.
     operationId: postAdminGroupArchive
     security:
       - BearerAuth: [tereo.groups.archive]
@@ -339,7 +339,7 @@
       gets `403`, and only `tereo.groups.archive` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action.
-      An `auth.group.restored` webhook event is emitted.
+      A `tereo.auth.group.restored` webhook event is emitted.
     operationId: postAdminGroupRestore
     security:
       - BearerAuth: [tereo.groups.archive]
@@ -465,7 +465,7 @@
       gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action when anyone is added.
-      `auth.group.members-added` webhook events are emitted, up to 1,000 user ids each.
+      `tereo.auth.group.members-added` webhook events are emitted, up to 1,000 user ids each.
     operationId: postAdminGroupMembers
     security:
       - BearerAuth: [tereo.groups.write]
@@ -529,7 +529,7 @@
       gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action.
-      An `auth.group.members-removed` webhook event is emitted.
+      A `tereo.auth.group.members-removed` webhook event is emitted.
     operationId: deleteAdminGroupMember
     security:
       - BearerAuth: [tereo.groups.write]
@@ -572,7 +572,7 @@
       routes). A global group needs `tereo.groups.write`.
 
       An audit log entry is created for this action (`metadata.action` `scim_unlinked`).
-      An `auth.group.updated` webhook event is emitted.
+      A `tereo.auth.group.updated` webhook event is emitted.
     operationId: deleteAdminGroupScim
     security:
       - BearerAuth: [tereo.groups.write]
@@ -723,7 +723,7 @@
       gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action when the roles change.
-      An `auth.group.roles-changed` webhook event is emitted.
+      A `tereo.auth.group.roles-changed` webhook event is emitted.
     operationId: putAdminGroupRoles
     security:
       - BearerAuth: [tereo.groups.write]
@@ -767,7 +767,7 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
-auth.group.created:
+tereo.auth.group.created:
   post:
     tags: [Admin - Groups]
     summary: Group created
@@ -789,7 +789,7 @@ auth.group.created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.group.created
+                    const: tereo.auth.group.created
                   entityType:
                     const: Group
                   data:
@@ -797,7 +797,7 @@ auth.group.created:
     responses:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
-auth.group.updated:
+tereo.auth.group.updated:
   post:
     tags: [Admin - Groups]
     summary: Group updated
@@ -819,7 +819,7 @@ auth.group.updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.group.updated
+                    const: tereo.auth.group.updated
                   entityType:
                     const: Group
                   data:
@@ -827,7 +827,7 @@ auth.group.updated:
     responses:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
-auth.group.archived:
+tereo.auth.group.archived:
   post:
     tags: [Admin - Groups]
     summary: Group archived
@@ -849,7 +849,7 @@ auth.group.archived:
               - type: object
                 properties:
                   eventType:
-                    const: auth.group.archived
+                    const: tereo.auth.group.archived
                   entityType:
                     const: Group
                   data:
@@ -857,7 +857,7 @@ auth.group.archived:
     responses:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
-auth.group.restored:
+tereo.auth.group.restored:
   post:
     tags: [Admin - Groups]
     summary: Group restored
@@ -879,7 +879,7 @@ auth.group.restored:
               - type: object
                 properties:
                   eventType:
-                    const: auth.group.restored
+                    const: tereo.auth.group.restored
                   entityType:
                     const: Group
                   data:
@@ -887,7 +887,7 @@ auth.group.restored:
     responses:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
-auth.group.members-added:
+tereo.auth.group.members-added:
   post:
     tags: [Admin - Groups]
     summary: Users added to a group
@@ -909,7 +909,7 @@ auth.group.members-added:
               - type: object
                 properties:
                   eventType:
-                    const: auth.group.members-added
+                    const: tereo.auth.group.members-added
                   entityType:
                     const: Group
                   data:
@@ -917,7 +917,7 @@ auth.group.members-added:
     responses:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
-auth.group.members-removed:
+tereo.auth.group.members-removed:
   post:
     tags: [Admin - Groups]
     summary: Users removed from a group
@@ -939,7 +939,7 @@ auth.group.members-removed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.group.members-removed
+                    const: tereo.auth.group.members-removed
                   entityType:
                     const: Group
                   data:
@@ -947,7 +947,7 @@ auth.group.members-removed:
     responses:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
-auth.group.roles-changed:
+tereo.auth.group.roles-changed:
   post:
     tags: [Admin - Groups]
     summary: Group roles changed
@@ -969,7 +969,7 @@ auth.group.roles-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.group.roles-changed
+                    const: tereo.auth.group.roles-changed
                   entityType:
                     const: Group
                   data:

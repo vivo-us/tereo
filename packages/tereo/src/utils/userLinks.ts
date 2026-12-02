@@ -208,8 +208,8 @@ export const issuePasswordLink = async (
     organizationId: getDefaultOrganizationId(),
     eventType:
       purpose === "reset"
-        ? "auth.user.password-reset-requested"
-        : "auth.user.password-setup-link-issued",
+        ? "tereo.auth.user.password-reset-requested"
+        : "tereo.auth.user.password-setup-link-issued",
     entityType: "User",
     entityId: user.id,
     data:
@@ -289,7 +289,7 @@ export const issueVerifyLink = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.email-verification-sent",
+    eventType: "tereo.auth.user.email-verification-sent",
     entityType: "User",
     entityId: user.id,
     data: {
@@ -342,7 +342,7 @@ export const markEmailVerified = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.email-verified",
+    eventType: "tereo.auth.user.email-verified",
     entityType: "User",
     entityId: user.id,
     data: { userId: user.id, email: user.email, via },

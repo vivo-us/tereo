@@ -327,7 +327,7 @@ export const createShare = async (req: Request, res: Response) => {
     });
 
     await emitTx(tx, {
-      eventType: "file-service.share.created",
+      eventType: "tereo.files.share.created",
       ...bucketEventScope(bucket),
       entityType: "share",
       entityId: created.id,

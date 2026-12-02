@@ -25,18 +25,18 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
   const ORG_ID = FIXTURE_ORGANIZATION_IDS[0];
 
   const EVENT_TYPES = [
-    "file-service.bucket.created",
-    "file-service.bucket.updated",
-    "file-service.bucket.owner-changed",
-    "file-service.object.created",
-    "file-service.object.updated",
-    "file-service.object.version.created",
-    "file-service.permission.granted",
-    "file-service.permission.revoked",
-    "file-service.multipart.completed",
-    "file-service.multipart.aborted",
-    "file-service.lifecycle.policy.updated",
-    "file-service.lifecycle.policy.deleted",
+    "tereo.files.bucket.created",
+    "tereo.files.bucket.updated",
+    "tereo.files.bucket.owner-changed",
+    "tereo.files.object.created",
+    "tereo.files.object.updated",
+    "tereo.files.object.version.created",
+    "tereo.files.permission.granted",
+    "tereo.files.permission.revoked",
+    "tereo.files.multipart.completed",
+    "tereo.files.multipart.aborted",
+    "tereo.files.lifecycle.policy.updated",
+    "tereo.files.lifecycle.policy.deleted",
   ];
   let token: string;
   let endpointId: string;
@@ -92,7 +92,7 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
 
     for (const version of versions) {
       const [payload] = await delivered(
-        "file-service.object.version.created",
+        "tereo.files.object.version.created",
         version.id
       );
       expect(payload).toMatchObject({
@@ -118,7 +118,7 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
       "plain.txt",
       createTestFile("plain")
     );
-    await delivered("file-service.object.created", uploaded.id);
+    await delivered("tereo.files.object.created", uploaded.id);
     // Events from one transaction fan out in parallel; give a stray one time to land.
     await new Promise((resolve) => setTimeout(resolve, 500));
 
@@ -128,7 +128,7 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
     const count = await prisma.webhookDelivery.count({
       where: {
         webhookEndpointId: endpointId,
-        eventType: "file-service.object.version.created",
+        eventType: "tereo.files.object.version.created",
         payload: { path: ["entityId"], equals: version.id },
       },
     });

@@ -104,9 +104,8 @@ describe("POST /v1/admin/services, GET /v1/admin/services and GET /v1/admin/serv
       for (const namespace of [
         service.namespace,
         `${service.namespace}-sub`,
-        "file-service",
-        "auth-extra",
-        "users",
+        "tereo",
+        "tereo-extra",
       ]) {
         const res = await api("POST", "/v1/admin/services", adminToken, {
           name: "Overlap",

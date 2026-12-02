@@ -51,7 +51,7 @@
       a global role may set it (403 otherwise).
 
       An audit log entry is created for this action.
-      An `auth.identity-provider.created` webhook event is emitted.
+      A `tereo.auth.identity-provider.created` webhook event is emitted.
     operationId: createAdminIdentityProvider
     security:
       - BearerAuth: [tereo.identity-providers.write]
@@ -151,7 +151,7 @@
       client would. Other errors are those of create.
 
       An audit log entry is created for this action.
-      An `auth.identity-provider.updated` webhook event is emitted.
+      A `tereo.auth.identity-provider.updated` webhook event is emitted.
     operationId: updateAdminIdentityProvider
     security:
       - BearerAuth: [tereo.identity-providers.write]
@@ -195,7 +195,7 @@
       way. Identities already linked stay. Shortly after, in the background,
       it ends the federated sessions (those signed in to through an identity
       provider) of every user holding an identity at this provider, audited
-      and emitted as `auth.user.sessions-revoked`; their password sessions are
+      and emitted as `tereo.auth.user.sessions-revoked`; their password sessions are
       kept. A session does not record which provider it came from, so a user
       with identities at two providers loses the federated sessions from both.
       Refused with 409 `sso_only_domain` while
@@ -206,7 +206,7 @@
       provider. Other users whose only way in is this provider are not counted.
 
       An audit log entry is created for this action.
-      An `auth.identity-provider.deactivated` webhook event is emitted.
+      A `tereo.auth.identity-provider.deactivated` webhook event is emitted.
     operationId: deactivateAdminIdentityProvider
     security:
       - BearerAuth: [tereo.identity-providers.write]
@@ -248,7 +248,7 @@
       needs `admin` through a global role (403 otherwise), as enabling SCIM does.
 
       An audit log entry is created for this action.
-      An `auth.identity-provider.activated` webhook event is emitted.
+      A `tereo.auth.identity-provider.activated` webhook event is emitted.
     operationId: activateAdminIdentityProvider
     security:
       - BearerAuth: [tereo.identity-providers.write]
@@ -329,7 +329,7 @@
       sign-in at an SSO-only domain is force-linked to the provider. Creating
       a domain SSO-only ends, shortly after and in the background, every
       session of its users who hold an identity at another provider (audited
-      and emitted as `auth.user.sessions-revoked`). On a provider with a SCIM
+      and emitted as `tereo.auth.user.sessions-revoked`). On a provider with a SCIM
       connection (active or not), adding a domain needs `admin` through a global
       role (403 otherwise): the connection adopts and signs in users of the
       provider's domains.
@@ -341,8 +341,8 @@
       caller lacks (as when assigning roles to a user). 404 when the organization
       does not exist or is archived.
 
-      An audit log entry is created for this action. An
-      `auth.identity-provider.domain-created` webhook event is emitted.
+      An audit log entry is created for this action. A
+      `tereo.auth.identity-provider.domain-created` webhook event is emitted.
     operationId: createAdminIdentityProviderDomain
     security:
       - BearerAuth: [tereo.identity-providers.write]
@@ -432,8 +432,8 @@
       ends the sessions of its users who hold an identity at another
       provider, as on create.
 
-      An audit log entry is created for this action. An
-      `auth.identity-provider.domain-updated` webhook event is emitted.
+      An audit log entry is created for this action. A
+      `tereo.auth.identity-provider.domain-updated` webhook event is emitted.
     operationId: updateAdminIdentityProviderDomain
     security:
       - BearerAuth: [tereo.identity-providers.write]
@@ -476,8 +476,8 @@
       Releases the domain and its default roles. Users already created through it
       keep their accounts and identities. Deleting an SSO-only domain reopens its
       users to passwords, so it needs `admin` through a global role (403
-      otherwise). An audit log entry is created for this action. An
-      `auth.identity-provider.domain-deleted` webhook event is emitted.
+      otherwise). An audit log entry is created for this action. A
+      `tereo.auth.identity-provider.domain-deleted` webhook event is emitted.
     operationId: deleteAdminIdentityProviderDomain
 
     security:
@@ -502,7 +502,7 @@
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
-auth.identity-provider.created:
+tereo.auth.identity-provider.created:
   post:
     tags:
       - Admin - Identity Providers
@@ -525,7 +525,7 @@ auth.identity-provider.created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.identity-provider.created
+                    const: tereo.auth.identity-provider.created
                   entityType:
                     const: IdentityProvider
                   data:
@@ -540,7 +540,7 @@ auth.identity-provider.created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.identity-provider.updated:
+tereo.auth.identity-provider.updated:
   post:
     tags:
       - Admin - Identity Providers
@@ -563,7 +563,7 @@ auth.identity-provider.updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.identity-provider.updated
+                    const: tereo.auth.identity-provider.updated
                   entityType:
                     const: IdentityProvider
                   data:
@@ -578,7 +578,7 @@ auth.identity-provider.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.identity-provider.deactivated:
+tereo.auth.identity-provider.deactivated:
   post:
     tags:
       - Admin - Identity Providers
@@ -601,7 +601,7 @@ auth.identity-provider.deactivated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.identity-provider.deactivated
+                    const: tereo.auth.identity-provider.deactivated
                   entityType:
                     const: IdentityProvider
                   data:
@@ -615,7 +615,7 @@ auth.identity-provider.deactivated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.identity-provider.activated:
+tereo.auth.identity-provider.activated:
   post:
     tags:
       - Admin - Identity Providers
@@ -638,7 +638,7 @@ auth.identity-provider.activated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.identity-provider.activated
+                    const: tereo.auth.identity-provider.activated
                   entityType:
                     const: IdentityProvider
                   data:
@@ -652,7 +652,7 @@ auth.identity-provider.activated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.identity-provider.domain-created:
+tereo.auth.identity-provider.domain-created:
   post:
     tags:
       - Admin - Identity Provider Domains
@@ -675,7 +675,7 @@ auth.identity-provider.domain-created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.identity-provider.domain-created
+                    const: tereo.auth.identity-provider.domain-created
                   entityType:
                     const: IdentityProviderDomain
                   data:
@@ -690,7 +690,7 @@ auth.identity-provider.domain-created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.identity-provider.domain-updated:
+tereo.auth.identity-provider.domain-updated:
   post:
     tags:
       - Admin - Identity Provider Domains
@@ -713,7 +713,7 @@ auth.identity-provider.domain-updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.identity-provider.domain-updated
+                    const: tereo.auth.identity-provider.domain-updated
                   entityType:
                     const: IdentityProviderDomain
                   data:
@@ -728,7 +728,7 @@ auth.identity-provider.domain-updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.identity-provider.domain-deleted:
+tereo.auth.identity-provider.domain-deleted:
   post:
     tags:
       - Admin - Identity Provider Domains
@@ -751,7 +751,7 @@ auth.identity-provider.domain-deleted:
               - type: object
                 properties:
                   eventType:
-                    const: auth.identity-provider.domain-deleted
+                    const: tereo.auth.identity-provider.domain-deleted
                   entityType:
                     const: IdentityProviderDomain
                   data:

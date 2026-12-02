@@ -91,7 +91,7 @@ describe("retireMissing", () => {
         ownerServiceId: TEST_SERVICE_ID,
         createdBy: SYSTEM_USER_ID,
         url: "https://example.com/retired-buckets",
-        eventTypes: ["file-service.bucket.updated"],
+        eventTypes: ["tereo.files.bucket.updated"],
       });
 
       try {

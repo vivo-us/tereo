@@ -64,7 +64,7 @@
       `409 code_taken`.
 
       An audit log entry is created for this action.
-      An `auth.organization.created` webhook event is emitted.
+      A `tereo.auth.organization.created` webhook event is emitted.
     operationId: postAdminOrganizations
     security:
       - BearerAuth: [tereo.organizations.write]
@@ -209,7 +209,7 @@
       **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `owner` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
       An audit log entry is created for this action.
-      An `auth.organization.updated` webhook event is emitted.
+      A `tereo.auth.organization.updated` webhook event is emitted.
     operationId: patchAdminOrganization
     security:
       - BearerAuth: [tereo.organizations.write]
@@ -290,7 +290,7 @@
       **Authorization:** Requires the platform-level permission `tereo.organizations.archive`. Org membership roles do not grant access to this operation.
 
       An audit log entry is created for this action.
-      An `auth.organization.archived` webhook event is emitted.
+      A `tereo.auth.organization.archived` webhook event is emitted.
     operationId: archiveAdminOrganization
     security:
       - BearerAuth: [tereo.organizations.archive]
@@ -356,12 +356,12 @@
       archived belongs to none, so may join another meanwhile. Restoring
       removes such guests from this organization, with their roles and bucket
       grants in it, each audited and emitted as
-      `auth.organization.member-removed`.
+      `tereo.auth.organization.member-removed`.
 
       **Authorization:** Requires the platform-level permission `tereo.organizations.archive`. Org membership roles do not grant access to this operation.
 
       An audit log entry is created for this action.
-      An `auth.organization.restored` webhook event is emitted.
+      A `tereo.auth.organization.restored` webhook event is emitted.
     operationId: restoreAdminOrganization
     security:
       - BearerAuth: [tereo.organizations.archive]
@@ -462,7 +462,7 @@
       `409` rather than `403`. A caller who is neither gets `403`.
 
       An audit log entry is created for this action.
-      An `auth.organization.member-added` webhook event is emitted.
+      A `tereo.auth.organization.member-added` webhook event is emitted.
 
       **Authorization:** The platform-level permission `tereo.organizations.write`. No organization member role is enough: the organization's owners and admins get `403`, though they keep managing member tiers and roles and removing members.
     operationId: postAdminOrganizationMember
@@ -543,7 +543,7 @@
       than `403`. A caller who is neither gets `403`.
 
       An audit log entry is created for this action.
-      An `auth.organization.member-updated` webhook event is emitted.
+      A `tereo.auth.organization.member-updated` webhook event is emitted.
 
       **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
     operationId: patchAdminOrganizationMember
@@ -626,7 +626,7 @@
       created there keep serving unless `revokeShares=true`, which revokes
       those still live in the same transaction, each audited
       (`reason: "organization_member_removed"`) and emitted as
-      `file-service.share.revoked`.
+      `tereo.files.share.revoked`.
 
       On an archived organization every mutation answers
       `409 resource_archived` once the caller passes the member-tier check
@@ -635,7 +635,7 @@
       than `403`. A caller who is neither gets `403`.
 
       An audit log entry is created for this action.
-      An `auth.organization.member-removed` webhook event is emitted.
+      A `tereo.auth.organization.member-removed` webhook event is emitted.
 
       **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
     operationId: deleteAdminOrganizationMember
@@ -795,7 +795,7 @@
       2FA step-up.
 
       An audit log entry is created for this action.
-      An `auth.organization.member-roles-changed` webhook event is emitted.
+      A `tereo.auth.organization.member-roles-changed` webhook event is emitted.
 
       **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
     operationId: putAdminOrganizationMemberRoles
@@ -852,7 +852,7 @@
 # WEBHOOK EVENTS
 # ============================================
 
-auth.organization.created:
+tereo.auth.organization.created:
   post:
     tags:
       - Admin - Organizations
@@ -875,7 +875,7 @@ auth.organization.created:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.created
+                    const: tereo.auth.organization.created
                   entityType:
                     const: Organization
                   data:
@@ -884,7 +884,7 @@ auth.organization.created:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.updated:
+tereo.auth.organization.updated:
   post:
     tags:
       - Admin - Organizations
@@ -907,7 +907,7 @@ auth.organization.updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.updated
+                    const: tereo.auth.organization.updated
                   entityType:
                     const: Organization
                   data:
@@ -916,7 +916,7 @@ auth.organization.updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.archived:
+tereo.auth.organization.archived:
   post:
     tags:
       - Admin - Organizations
@@ -939,7 +939,7 @@ auth.organization.archived:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.archived
+                    const: tereo.auth.organization.archived
                   entityType:
                     const: Organization
                   data:
@@ -948,7 +948,7 @@ auth.organization.archived:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.restored:
+tereo.auth.organization.restored:
   post:
     tags:
       - Admin - Organizations
@@ -971,7 +971,7 @@ auth.organization.restored:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.restored
+                    const: tereo.auth.organization.restored
                   entityType:
                     const: Organization
                   data:
@@ -980,7 +980,7 @@ auth.organization.restored:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.member-added:
+tereo.auth.organization.member-added:
   post:
     tags:
       - Admin - Organization Members
@@ -1003,7 +1003,7 @@ auth.organization.member-added:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.member-added
+                    const: tereo.auth.organization.member-added
                   entityType:
                     const: OrganizationMember
                   data:
@@ -1025,7 +1025,7 @@ auth.organization.member-added:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.member-updated:
+tereo.auth.organization.member-updated:
   post:
     tags:
       - Admin - Organization Members
@@ -1048,7 +1048,7 @@ auth.organization.member-updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.member-updated
+                    const: tereo.auth.organization.member-updated
                   entityType:
                     const: OrganizationMember
                   data:
@@ -1080,7 +1080,7 @@ auth.organization.member-updated:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.member-removed:
+tereo.auth.organization.member-removed:
   post:
     tags:
       - Admin - Organization Members
@@ -1103,7 +1103,7 @@ auth.organization.member-removed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.member-removed
+                    const: tereo.auth.organization.member-removed
                   entityType:
                     const: OrganizationMember
                   data:
@@ -1126,7 +1126,7 @@ auth.organization.member-removed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.member-roles-changed:
+tereo.auth.organization.member-roles-changed:
   post:
     tags:
       - Admin - Organization Member Roles
@@ -1149,7 +1149,7 @@ auth.organization.member-roles-changed:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.member-roles-changed
+                    const: tereo.auth.organization.member-roles-changed
                   entityType:
                     const: OrganizationMember
                   data:
@@ -1174,7 +1174,7 @@ auth.organization.member-roles-changed:
       "2XX":
         description: Any 2xx response acknowledges the delivery; anything else is retried.
 
-auth.organization.support-access:
+tereo.auth.organization.support-access:
   post:
     tags:
       - Admin - Organizations
@@ -1197,7 +1197,7 @@ auth.organization.support-access:
               - type: object
                 properties:
                   eventType:
-                    const: auth.organization.support-access
+                    const: tereo.auth.organization.support-access
                   entityType:
                     const: Organization
                   data:

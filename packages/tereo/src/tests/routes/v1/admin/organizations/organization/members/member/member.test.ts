@@ -139,10 +139,10 @@ describe("PATCH /v1/admin/organizations/:id/members/:userId", () => {
     expect(response.status).toBe(HTTP_STATUS.CONFLICT);
   });
 
-  it("emits auth.organization.member-updated", async () => {
+  it("emits tereo.auth.organization.member-updated", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.organization.member-updated"] }
+      { eventTypes: ["tereo.auth.organization.member-updated"] }
     );
     const org = await createTestOrganization(adminToken);
     const user = await createTestUser();
@@ -163,7 +163,7 @@ describe("PATCH /v1/admin/organizations/:id/members/:userId", () => {
 
     const where = {
       webhookEndpointId: endpoint.id,
-      eventType: "auth.organization.member-updated",
+      eventType: "tereo.auth.organization.member-updated",
       payload: { path: ["entityId"], equals: member.id },
     };
     await waitFor(

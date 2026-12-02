@@ -8,7 +8,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
 import { adminApi } from "../../../../../../support/groups.js";
 
-const EVENT = "auth.user.reports-to-changed";
+const EVENT = "tereo.auth.user.reports-to-changed";
 const userIds: string[] = [];
 let writer: string;
 
@@ -43,7 +43,7 @@ afterAll(async () => {
 });
 
 describe("/v1/admin/users/:id/reports-to", () => {
-  it("a set writes one audit entry and one auth.user.reports-to-changed", async () => {
+  it("a set writes one audit entry and one tereo.auth.user.reports-to-changed", async () => {
     const [a, b] = [await user(), await user()];
     expect((await put(a, b)).status).toBe(200);
 

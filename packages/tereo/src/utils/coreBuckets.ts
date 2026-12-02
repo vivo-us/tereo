@@ -95,7 +95,7 @@ const resetCoreBucket = async (definition: BucketDefinition) => {
       metadata: summary,
     });
     await emitTx(tx, {
-      eventType: "file-service.bucket.updated",
+      eventType: "tereo.files.bucket.updated",
       ...bucketEventScope(next),
       entityType: "bucket",
       entityId: String(next.id),

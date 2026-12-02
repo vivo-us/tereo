@@ -419,7 +419,7 @@ describe("PATCH /v1/admin/users/:id on a SCIM-managed user", () => {
   it("an unmanaged inactive user's isActive:false still writes its no-change entry and event", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.updated"] }
+      { eventTypes: ["tereo.auth.user.updated"] }
     );
     const user = await createTestUser({ isActive: false });
     const entries = () =>
@@ -440,7 +440,7 @@ describe("PATCH /v1/admin/users/:id on a SCIM-managed user", () => {
       metadata: null,
     });
 
-    const emitted = await emittedEvents(user.id, "auth.user.updated");
+    const emitted = await emittedEvents(user.id, "tereo.auth.user.updated");
     expect(emitted).toHaveLength(1);
     expect(emitted[0].data).toMatchObject({
       isActive: false,
@@ -450,7 +450,7 @@ describe("PATCH /v1/admin/users/:id on a SCIM-managed user", () => {
       prisma.webhookDelivery.findMany({
         where: {
           webhookEndpointId: endpoint.id,
-          eventType: "auth.user.updated",
+          eventType: "tereo.auth.user.updated",
           payload: { path: ["entityId"], equals: user.id },
         },
       });

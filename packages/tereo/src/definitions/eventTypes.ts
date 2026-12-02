@@ -5,336 +5,342 @@ import type { EventTypeDefinition } from "./types.js";
 
 const authEvents: EventTypeDefinition[] = [
   {
-    eventType: "auth.organization.created",
+    eventType: "tereo.auth.organization.created",
     description: "Organization created",
   },
   {
-    eventType: "auth.organization.updated",
+    eventType: "tereo.auth.organization.updated",
     description: "Organization updated",
   },
   {
-    eventType: "auth.organization.archived",
+    eventType: "tereo.auth.organization.archived",
     description: "Organization archived",
   },
   {
-    eventType: "auth.organization.restored",
+    eventType: "tereo.auth.organization.restored",
     description: "Organization restored from the archive (still deactivated)",
   },
   {
-    eventType: "auth.organization.member-added",
+    eventType: "tereo.auth.organization.member-added",
     description: "User added to an organization",
   },
   {
-    eventType: "auth.organization.member-updated",
+    eventType: "tereo.auth.organization.member-updated",
     description: "Organization member's role (owner/admin/member) changed",
   },
   {
-    eventType: "auth.organization.member-removed",
+    eventType: "tereo.auth.organization.member-removed",
     description: "User removed from an organization",
   },
   {
-    eventType: "auth.organization.member-roles-changed",
+    eventType: "tereo.auth.organization.member-roles-changed",
     description: "Organization member's org-scoped role assignments changed",
   },
   {
-    eventType: "auth.organization.support-access",
+    eventType: "tereo.auth.organization.support-access",
     description:
       "A user entered the organization through support access, without a membership",
   },
-  { eventType: "auth.user.created", description: "User created" },
-  { eventType: "auth.user.updated", description: "User profile updated" },
+  { eventType: "tereo.auth.user.created", description: "User created" },
+  { eventType: "tereo.auth.user.updated", description: "User profile updated" },
   {
-    eventType: "auth.user.rate-limit-changed",
+    eventType: "tereo.auth.user.rate-limit-changed",
     description: "User rate limit changed",
   },
   {
-    eventType: "auth.user.roles-changed",
+    eventType: "tereo.auth.user.roles-changed",
     description: "User role assignments changed",
   },
   {
-    eventType: "auth.user.reports-to-changed",
+    eventType: "tereo.auth.user.reports-to-changed",
     description: "Who a user reports to was set, changed or cleared",
   },
   {
-    eventType: "auth.user.password-changed",
+    eventType: "tereo.auth.user.password-changed",
     description: "User changed their own password",
   },
   {
-    eventType: "auth.user.sessions-revoked",
+    eventType: "tereo.auth.user.sessions-revoked",
     description:
       "Sessions of a user revoked: by the user, an admin, or core on a replayed token",
   },
   {
-    eventType: "auth.user.recovery-codes-regenerated",
+    eventType: "tereo.auth.user.recovery-codes-regenerated",
     description: "User regenerated their own TOTP recovery codes",
   },
   {
-    eventType: "auth.user.totp-enabled",
+    eventType: "tereo.auth.user.totp-enabled",
     description: "User enabled TOTP (MFA) on their account",
   },
   {
-    eventType: "auth.user.totp-disabled",
+    eventType: "tereo.auth.user.totp-disabled",
     description:
       "TOTP (MFA) disabled on a user's account, by the user or an admin",
   },
   {
-    eventType: "auth.user.totp-reset",
+    eventType: "tereo.auth.user.totp-reset",
     description:
       "An admin reset a user's TOTP (MFA): disabled, recovery codes deleted",
   },
-  { eventType: "auth.group.created", description: "Group created" },
+  { eventType: "tereo.auth.group.created", description: "Group created" },
   {
-    eventType: "auth.group.updated",
+    eventType: "tereo.auth.group.updated",
     description:
       "Group's slug, name, description or provisioning state changed",
   },
-  { eventType: "auth.group.archived", description: "Group archived" },
+  { eventType: "tereo.auth.group.archived", description: "Group archived" },
   {
-    eventType: "auth.group.restored",
+    eventType: "tereo.auth.group.restored",
     description: "Group restored from the archive",
   },
   {
-    eventType: "auth.group.members-added",
+    eventType: "tereo.auth.group.members-added",
     description: "Users added to a group (up to 1,000 per event)",
   },
   {
-    eventType: "auth.group.members-removed",
+    eventType: "tereo.auth.group.members-removed",
     description: "Users removed from a group (up to 1,000 per event)",
   },
   {
-    eventType: "auth.group.roles-changed",
+    eventType: "tereo.auth.group.roles-changed",
     description: "Group's role set changed",
   },
-  { eventType: "auth.role.created", description: "Role created" },
-  { eventType: "auth.role.updated", description: "Role updated" },
-  { eventType: "auth.role.archived", description: "Role archived" },
+  { eventType: "tereo.auth.role.created", description: "Role created" },
+  { eventType: "tereo.auth.role.updated", description: "Role updated" },
+  { eventType: "tereo.auth.role.archived", description: "Role archived" },
   {
-    eventType: "auth.role.restored",
+    eventType: "tereo.auth.role.restored",
     description: "Role restored from the archive (still deactivated)",
   },
   {
-    eventType: "auth.role.deleted",
+    eventType: "tereo.auth.role.deleted",
     description: "Role permanently deleted (assignments removed)",
   },
   {
-    eventType: "auth.role.permissions-changed",
+    eventType: "tereo.auth.role.permissions-changed",
     description: "Role permission set changed",
   },
   {
-    eventType: "auth.role.user-removed",
+    eventType: "tereo.auth.role.user-removed",
     description: "User removed from role",
   },
-  { eventType: "auth.client.created", description: "OAuth client created" },
   {
-    eventType: "auth.client.updated",
+    eventType: "tereo.auth.client.created",
+    description: "OAuth client created",
+  },
+  {
+    eventType: "tereo.auth.client.updated",
     description: "OAuth client configuration updated",
   },
-  { eventType: "auth.client.deleted", description: "OAuth client deleted" },
   {
-    eventType: "auth.client.secret-regenerated",
+    eventType: "tereo.auth.client.deleted",
+    description: "OAuth client deleted",
+  },
+  {
+    eventType: "tereo.auth.client.secret-regenerated",
     description: "OAuth client secret rotated",
   },
   {
-    eventType: "auth.settings.updated",
+    eventType: "tereo.auth.settings.updated",
     description: "System settings (TOTP policy) updated",
   },
   {
-    eventType: "auth.identity-provider.created",
+    eventType: "tereo.auth.identity-provider.created",
     description: "Identity provider created",
   },
   {
-    eventType: "auth.identity-provider.updated",
+    eventType: "tereo.auth.identity-provider.updated",
     description: "Identity provider configuration updated",
   },
   {
-    eventType: "auth.identity-provider.deactivated",
+    eventType: "tereo.auth.identity-provider.deactivated",
     description: "Identity provider deactivated",
   },
   {
-    eventType: "auth.identity-provider.activated",
+    eventType: "tereo.auth.identity-provider.activated",
     description: "Identity provider reactivated",
   },
   {
-    eventType: "auth.user.identity-linked",
+    eventType: "tereo.auth.user.identity-linked",
     description: "Upstream identity linked to a user",
   },
   {
-    eventType: "auth.user.identity-unlinked",
+    eventType: "tereo.auth.user.identity-unlinked",
     description: "Upstream identity unlinked from a user",
   },
   {
-    eventType: "auth.identity-provider.domain-created",
+    eventType: "tereo.auth.identity-provider.domain-created",
     description: "Email domain added to an identity provider",
   },
   {
-    eventType: "auth.identity-provider.domain-updated",
+    eventType: "tereo.auth.identity-provider.domain-updated",
     description:
       "Identity provider domain changed (domain, organization, roles, auto-accept or SSO-only)",
   },
   {
-    eventType: "auth.identity-provider.domain-deleted",
+    eventType: "tereo.auth.identity-provider.domain-deleted",
     description: "Email domain removed from an identity provider",
   },
   {
-    eventType: "auth.user.identity-invite-created",
+    eventType: "tereo.auth.user.identity-invite-created",
     description:
       "An admin invited a user to link an identity at a provider (or renewed the invite)",
   },
   {
-    eventType: "auth.user.identity-invite-withdrawn",
+    eventType: "tereo.auth.user.identity-invite-withdrawn",
     description: "An admin withdrew a user's identity invite",
   },
-  { eventType: "auth.guest.invited", description: "Guest invited" },
+  { eventType: "tereo.auth.guest.invited", description: "Guest invited" },
   {
-    eventType: "auth.guest.extended",
+    eventType: "tereo.auth.guest.extended",
     description: "Guest's expiry changed, or guest-assignable roles added",
   },
   {
-    eventType: "auth.guest.promoted",
+    eventType: "tereo.auth.guest.promoted",
     description: "Guest promoted to a regular user",
   },
   {
-    eventType: "auth.user.password-setup-link-issued",
+    eventType: "tereo.auth.user.password-setup-link-issued",
     description: "A password setup link was issued for a user",
   },
   {
-    eventType: "auth.user.password-set",
+    eventType: "tereo.auth.user.password-set",
     description: "User set their password from a setup or reset link",
   },
   {
-    eventType: "auth.user.password-reset-requested",
+    eventType: "tereo.auth.user.password-reset-requested",
     description: "A password reset link was issued for a user",
   },
   {
-    eventType: "auth.user.email-verification-sent",
+    eventType: "tereo.auth.user.email-verification-sent",
     description: "An email verification link was sent to a user",
   },
   {
-    eventType: "auth.user.email-verified",
+    eventType: "tereo.auth.user.email-verified",
     description: "A user's email address was verified",
   },
   {
-    eventType: "auth.role.guest-assignable-changed",
+    eventType: "tereo.auth.role.guest-assignable-changed",
     description: "Role marked or unmarked as assignable to guests",
   },
   {
-    eventType: "auth.branding.updated",
+    eventType: "tereo.auth.branding.updated",
     description: "Sign-in page branding profile created or changed",
   },
   {
-    eventType: "auth.branding.deleted",
+    eventType: "tereo.auth.branding.deleted",
     description: "Sign-in page branding profile deleted",
   },
   {
-    eventType: "auth.branding.grant-added",
+    eventType: "tereo.auth.branding.grant-added",
     description: "User granted the right to edit a client's branding",
   },
   {
-    eventType: "auth.branding.grant-revoked",
+    eventType: "tereo.auth.branding.grant-revoked",
     description: "User's right to edit a client's branding revoked",
   },
 ];
 
 const fileEvents: EventTypeDefinition[] = [
-  { eventType: "file-service.bucket.created", description: "Bucket created" },
-  { eventType: "file-service.bucket.updated", description: "Bucket updated" },
+  { eventType: "tereo.files.bucket.created", description: "Bucket created" },
+  { eventType: "tereo.files.bucket.updated", description: "Bucket updated" },
   {
-    eventType: "file-service.bucket.owner-changed",
+    eventType: "tereo.files.bucket.owner-changed",
     description: "Bucket ownership transferred to another user",
   },
   {
-    eventType: "file-service.bucket.deleted",
+    eventType: "tereo.files.bucket.deleted",
     description: "Bucket soft-deleted",
   },
   {
-    eventType: "file-service.object.created",
+    eventType: "tereo.files.object.created",
     description: "Object uploaded for the first time",
   },
   {
-    eventType: "file-service.object.updated",
+    eventType: "tereo.files.object.updated",
     description: "Object overwritten",
   },
   {
-    eventType: "file-service.object.deleted",
+    eventType: "tereo.files.object.deleted",
     description: "Object soft-deleted (or delete marker in versioned buckets)",
   },
   {
-    eventType: "file-service.objects.bulk-deleted",
+    eventType: "tereo.files.objects.bulk-deleted",
     description:
       "A bulk delete (by prefix or id list) soft-deleted N objects in one request",
   },
   {
-    eventType: "file-service.object.version.created",
+    eventType: "tereo.files.object.version.created",
     description: "New object version created",
   },
   {
-    eventType: "file-service.object.version.restored",
+    eventType: "tereo.files.object.version.restored",
     description: "Prior version restored as current",
   },
   {
-    eventType: "file-service.object.version.deleted",
+    eventType: "tereo.files.object.version.deleted",
     description:
       "A specific non-current version soft-deleted (its content is removed once nothing else holds it)",
   },
   {
-    eventType: "file-service.objects.versions.purged",
+    eventType: "tereo.files.objects.versions.purged",
     description:
       "An on-demand purge soft-deleted N non-current versions across a bucket",
   },
   {
-    eventType: "file-service.permission.granted",
+    eventType: "tereo.files.permission.granted",
     description: "Bucket-level permission granted to a user",
   },
   {
-    eventType: "file-service.permission.revoked",
+    eventType: "tereo.files.permission.revoked",
     description: "Bucket-level permission revoked from a user",
   },
   {
-    eventType: "file-service.multipart.initiated",
+    eventType: "tereo.files.multipart.initiated",
     description: "Multipart upload initiated",
   },
   {
-    eventType: "file-service.multipart.completed",
+    eventType: "tereo.files.multipart.completed",
     description: "Multipart upload completed",
   },
   {
-    eventType: "file-service.multipart.aborted",
+    eventType: "tereo.files.multipart.aborted",
     description: "Multipart upload aborted or expired",
   },
   {
-    eventType: "file-service.lifecycle.policy.updated",
+    eventType: "tereo.files.lifecycle.policy.updated",
     description: "Bucket lifecycle policy created or replaced",
   },
   {
-    eventType: "file-service.lifecycle.policy.deleted",
+    eventType: "tereo.files.lifecycle.policy.deleted",
     description: "Bucket lifecycle policy removed",
   },
   {
-    eventType: "file-service.lifecycle.policy.applied",
+    eventType: "tereo.files.lifecycle.policy.applied",
     description:
       "Lifecycle sweep applied (soft-deletes, version purge, or hard-delete)",
   },
   {
-    eventType: "file-service.share.created",
+    eventType: "tereo.files.share.created",
     description: "Share link created for an object or archive",
   },
   {
-    eventType: "file-service.share.updated",
+    eventType: "tereo.files.share.updated",
     description: "Share link updated (password, TTL, cap, filename, or note)",
   },
   {
-    eventType: "file-service.share.revoked",
+    eventType: "tereo.files.share.revoked",
     description: "Share link revoked (soft); subsequent downloads return 404",
   },
   {
-    eventType: "file-service.share.accessed",
+    eventType: "tereo.files.share.accessed",
     description:
       "Share link downloaded (gated by FILE_SERVICE_EMIT_SHARE_ACCESS_EVENTS; noisy)",
   },
 ];
 
 /** Sent only by `POST /v1/webhooks/webhooks/:id/test`. */
-export const TEST_EVENT_TYPE = "webhook.test";
+export const TEST_EVENT_TYPE = "tereo.webhooks.test";
 
 /**
  * Registered, but nothing may emit them and no endpoint may subscribe to
@@ -352,83 +358,83 @@ const webhookEvents: EventTypeDefinition[] = [
     description: "Test delivery sent on request to a single endpoint",
   },
   {
-    eventType: "webhook.endpoint.created",
+    eventType: "tereo.webhooks.endpoint.created",
     description: "Webhook endpoint created",
   },
   {
-    eventType: "webhook.endpoint.updated",
+    eventType: "tereo.webhooks.endpoint.updated",
     description:
       "Webhook endpoint updated (URL, description, event types, custom headers or status)",
   },
   {
-    eventType: "webhook.endpoint.archived",
+    eventType: "tereo.webhooks.endpoint.archived",
     description: "Webhook endpoint archived; it receives no deliveries",
   },
   {
-    eventType: "webhook.endpoint.restored",
+    eventType: "tereo.webhooks.endpoint.restored",
     description: "Webhook endpoint restored from the archive",
   },
   {
-    eventType: "webhook.endpoint.deleted",
+    eventType: "tereo.webhooks.endpoint.deleted",
     description: "Webhook endpoint permanently deleted",
   },
   {
-    eventType: "webhook.endpoint.secret-rotated",
+    eventType: "tereo.webhooks.endpoint.secret-rotated",
     description: "Webhook endpoint signing secret rotated",
   },
   {
-    eventType: "webhook.endpoint.previous-secret-revoked",
+    eventType: "tereo.webhooks.endpoint.previous-secret-revoked",
     description:
       "Webhook endpoint's previous signing secret revoked before its overlap ended",
   },
 ];
 
 const serviceEvents: EventTypeDefinition[] = [
-  { eventType: "core.service.created", description: "Service added" },
+  { eventType: "tereo.service.created", description: "Service added" },
   {
-    eventType: "core.service.updated",
+    eventType: "tereo.service.updated",
     description: "Service renamed, deactivated or reactivated",
   },
   {
-    eventType: "core.service.secret-regenerated",
+    eventType: "tereo.service.secret-regenerated",
     description: "Service client secret regenerated",
   },
   {
-    eventType: "core.service.previous-secret-revoked",
+    eventType: "tereo.service.previous-secret-revoked",
     description:
       "Service's previous client secret revoked before its overlap ended",
   },
   {
-    eventType: "core.service.declared",
+    eventType: "tereo.service.declared",
     description: "A changed service declaration was applied",
   },
   {
-    eventType: "core.service.access-approved",
+    eventType: "tereo.service.access-approved",
     description: "Requested service access approved",
   },
   {
-    eventType: "core.service.access-revoked",
+    eventType: "tereo.service.access-revoked",
     description: "Service access revoked",
   },
 ];
 
 const integrationEvents: EventTypeDefinition[] = [
-  { eventType: "core.integration.created", description: "Integration added" },
+  { eventType: "tereo.integration.created", description: "Integration added" },
   {
-    eventType: "core.integration.updated",
+    eventType: "tereo.integration.updated",
     description:
       "Integration renamed or reactivated, or its roles or audiences changed",
   },
   {
-    eventType: "core.integration.deactivated",
+    eventType: "tereo.integration.deactivated",
     description: "Integration deactivated; its tokens were revoked",
   },
   {
-    eventType: "core.integration.secret-regenerated",
+    eventType: "tereo.integration.secret-regenerated",
     description: "Integration client secret regenerated",
   },
   {
-    eventType: "core.integration.previous-secret-revoked",
+    eventType: "tereo.integration.previous-secret-revoked",
     description:
       "Integration's previous client secret revoked before its overlap ended",
   },
@@ -436,7 +442,7 @@ const integrationEvents: EventTypeDefinition[] = [
 
 const keyEvents: EventTypeDefinition[] = [
   {
-    eventType: "core.signing-key.rotated",
+    eventType: "tereo.signing-key.rotated",
     description:
       "JWT signing key rotated: a new kid is published and signs from activatesAt, the previous one is retired then",
   },
@@ -444,23 +450,23 @@ const keyEvents: EventTypeDefinition[] = [
 
 const notificationEvents: EventTypeDefinition[] = [
   {
-    eventType: "notification.sent",
+    eventType: "tereo.notifications.sent",
     description: "Notification delivered to its provider",
   },
   {
-    eventType: "notification.failed",
+    eventType: "tereo.notifications.failed",
     description: "Notification delivery failed for good, after its retries",
   },
   {
-    eventType: "notification.connection.created",
+    eventType: "tereo.notifications.connection.created",
     description: "Notification connection created",
   },
   {
-    eventType: "notification.connection.updated",
+    eventType: "tereo.notifications.connection.updated",
     description: "Notification connection updated",
   },
   {
-    eventType: "notification.connection.deleted",
+    eventType: "tereo.notifications.connection.deleted",
     description: "Notification connection deleted",
   },
 ];
@@ -472,26 +478,26 @@ const notificationEvents: EventTypeDefinition[] = [
 // checked against the bucket they name, and an organization's own group events
 // are also read by its admins and owners (`utils/webhookAccess.ts`).
 const READ_PERMISSIONS: [prefix: string, permission: string][] = [
-  ["auth.organization.", "tereo.organizations.read"],
-  ["auth.guest.", "tereo.users.guests.read"],
-  ["auth.group.", "tereo.groups.read"],
-  ["auth.user.", "tereo.users.read"],
-  ["auth.role.", "tereo.roles.read"],
-  ["auth.client.", "tereo.clients.read"],
-  ["auth.branding.grant-", "tereo.branding.admin"],
-  ["auth.branding.", "tereo.branding.read"],
-  ["auth.settings.", "tereo.settings.read"],
-  ["auth.identity-provider.", "tereo.identity-providers.read"],
-  ["file-service.bucket.", "tereo.files.buckets.read"],
-  ["file-service.permission.", "tereo.files.permissions.read"],
-  ["file-service.share.", "tereo.files.shares.read"],
-  ["file-service.", "tereo.files.objects.read"],
-  ["core.service.", "tereo.services.read"],
-  ["core.integration.", "tereo.integrations.read"],
-  ["core.signing-key.", "tereo.settings.read"],
-  ["webhook.endpoint.", "tereo.webhooks.read"],
-  ["notification.connection.", "tereo.notifications.admin"],
-  ["notification.", "tereo.notifications.deliveries.read"],
+  ["tereo.auth.organization.", "tereo.organizations.read"],
+  ["tereo.auth.guest.", "tereo.users.guests.read"],
+  ["tereo.auth.group.", "tereo.groups.read"],
+  ["tereo.auth.user.", "tereo.users.read"],
+  ["tereo.auth.role.", "tereo.roles.read"],
+  ["tereo.auth.client.", "tereo.clients.read"],
+  ["tereo.auth.branding.grant-", "tereo.branding.admin"],
+  ["tereo.auth.branding.", "tereo.branding.read"],
+  ["tereo.auth.settings.", "tereo.settings.read"],
+  ["tereo.auth.identity-provider.", "tereo.identity-providers.read"],
+  ["tereo.files.bucket.", "tereo.files.buckets.read"],
+  ["tereo.files.permission.", "tereo.files.permissions.read"],
+  ["tereo.files.share.", "tereo.files.shares.read"],
+  ["tereo.files.", "tereo.files.objects.read"],
+  ["tereo.service.", "tereo.services.read"],
+  ["tereo.integration.", "tereo.integrations.read"],
+  ["tereo.signing-key.", "tereo.settings.read"],
+  ["tereo.webhooks.endpoint.", "tereo.webhooks.read"],
+  ["tereo.notifications.connection.", "tereo.notifications.admin"],
+  ["tereo.notifications.", "tereo.notifications.deliveries.read"],
 ];
 
 const withReadPermission = (e: EventTypeDefinition): EventTypeDefinition => {

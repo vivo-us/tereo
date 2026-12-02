@@ -575,7 +575,7 @@ const recordTokenReuse = async (
   if (revoked.sessionIds.length === 0 && revoked.jtis.length === 0) return;
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.sessions-revoked",
+    eventType: "tereo.auth.user.sessions-revoked",
     entityType: "User",
     entityId: user.id,
     data: {

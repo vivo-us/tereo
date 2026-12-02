@@ -48,7 +48,7 @@
       2FA step-up.
 
       An audit log entry is created for this action.
-      An `auth.settings.updated` webhook event is emitted.
+      A `tereo.auth.settings.updated` webhook event is emitted.
     operationId: patchAdminSettings
     security:
       - BearerAuth: [tereo.settings.write]
@@ -84,7 +84,7 @@
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
-auth.settings.updated:
+tereo.auth.settings.updated:
   post:
     tags:
       - Admin - Settings
@@ -107,7 +107,7 @@ auth.settings.updated:
               - type: object
                 properties:
                   eventType:
-                    const: auth.settings.updated
+                    const: tereo.auth.settings.updated
                   entityType:
                     const: SystemSettings
                   entityId:

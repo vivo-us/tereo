@@ -377,18 +377,18 @@ describe("GET and POST /v1/files/buckets/:name/permissions", () => {
     const ORG_ID = FIXTURE_ORGANIZATION_IDS[0];
 
     const EVENT_TYPES = [
-      "file-service.bucket.created",
-      "file-service.bucket.updated",
-      "file-service.bucket.owner-changed",
-      "file-service.object.created",
-      "file-service.object.updated",
-      "file-service.object.version.created",
-      "file-service.permission.granted",
-      "file-service.permission.revoked",
-      "file-service.multipart.completed",
-      "file-service.multipart.aborted",
-      "file-service.lifecycle.policy.updated",
-      "file-service.lifecycle.policy.deleted",
+      "tereo.files.bucket.created",
+      "tereo.files.bucket.updated",
+      "tereo.files.bucket.owner-changed",
+      "tereo.files.object.created",
+      "tereo.files.object.updated",
+      "tereo.files.object.version.created",
+      "tereo.files.permission.granted",
+      "tereo.files.permission.revoked",
+      "tereo.files.multipart.completed",
+      "tereo.files.multipart.aborted",
+      "tereo.files.lifecycle.policy.updated",
+      "tereo.files.lifecycle.policy.deleted",
     ];
     let token: string;
     let endpointId: string;
@@ -427,7 +427,7 @@ describe("GET and POST /v1/files/buckets/:name/permissions", () => {
         canWrite: true,
       });
       const [granted] = await delivered(
-        "file-service.permission.granted",
+        "tereo.files.permission.granted",
         String(grant.id)
       );
       expect(granted).toMatchObject({
@@ -447,7 +447,7 @@ describe("GET and POST /v1/files/buckets/:name/permissions", () => {
       );
       expect(revoke.status).toBe(HTTP_STATUS.NO_CONTENT);
       const [revoked] = await delivered(
-        "file-service.permission.revoked",
+        "tereo.files.permission.revoked",
         String(grant.id)
       );
       expect(revoked).toMatchObject({

@@ -74,7 +74,7 @@ export const grantTx = async (
   });
 
   await emitTx(tx, {
-    eventType: "file-service.permission.granted",
+    eventType: "tereo.files.permission.granted",
     ...bucketEventScope(bucket),
     entityType: "bucketPermission",
     entityId: String(p.id),
@@ -146,7 +146,7 @@ export const revokeTx = async (
   });
 
   await emitTx(tx, {
-    eventType: "file-service.permission.revoked",
+    eventType: "tereo.files.permission.revoked",
     ...bucketEventScope(bucket),
     entityType: "bucketPermission",
     entityId: String(permission.id),

@@ -192,10 +192,10 @@ describe("DELETE /scim/v2/Users/:id", () => {
           reason: "scim_user_left",
           scimConnectionId: c.connectionId,
         });
-        expect(await events(id)).toContain("auth.group.members-removed");
+        expect(await events(id)).toContain("tereo.auth.group.members-removed");
       }
       expect(await events(skippedOnly.id)).not.toContain(
-        "auth.group.members-removed"
+        "tereo.auth.group.members-removed"
       );
       const read = await getGroup(c.token, first.id);
       expect(Date.parse(read.body.meta.lastModified)).toBeGreaterThan(

@@ -24,7 +24,7 @@ export const emitVersionCreatedTx = async (
   if (!version) return;
 
   await emitTx(tx, {
-    eventType: "file-service.object.version.created",
+    eventType: "tereo.files.object.version.created",
     ...bucketEventScope(bucket),
     entityType: "objectVersion",
     entityId: version.id,
@@ -56,8 +56,8 @@ export const emitObjectWrittenTx = async (
   await emitTx(tx, {
     eventType:
       upsert.type === "updated"
-        ? "file-service.object.updated"
-        : "file-service.object.created",
+        ? "tereo.files.object.updated"
+        : "tereo.files.object.created",
     ...bucketEventScope(bucket),
     entityType: "object",
     entityId: String(upsert.object.id),

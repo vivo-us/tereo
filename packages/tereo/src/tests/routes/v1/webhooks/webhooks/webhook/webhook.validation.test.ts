@@ -96,12 +96,12 @@ describe("/v1/webhooks/webhooks/:id", () => {
         expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
-      it("returns 400 reserved_event_type on update subscribing to webhook.test", async () => {
+      it("returns 400 reserved_event_type on update subscribing to tereo.webhooks.test", async () => {
         const ep = await createTestWebhookEndpoint(testToken);
 
         const response = await axios.patch(
           `${BASE_URL}/webhooks/${ep.id}`,
-          { eventTypes: ["webhook.test"] },
+          { eventTypes: ["tereo.webhooks.test"] },
           {
             headers: { Authorization: `Bearer ${testToken}` },
             validateStatus: () => true,
@@ -114,7 +114,7 @@ describe("/v1/webhooks/webhooks/:id", () => {
           where: { webhookEndpointId: ep.id },
         });
         expect(subscriptions.map((s) => s.eventType)).not.toContain(
-          "webhook.test"
+          "tereo.webhooks.test"
         );
       });
     });

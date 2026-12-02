@@ -203,7 +203,7 @@ describe("DELETE /v1/admin/users/:id/sessions/all with only an SSO session", () 
   it("audits and emits the ended SSO session", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.sessions-revoked"] }
+      { eventTypes: ["tereo.auth.user.sessions-revoked"] }
     );
     const user = await createTestUser();
     const sso = await prisma.userSession.create({
@@ -245,7 +245,7 @@ describe("DELETE /v1/admin/users/:id/sessions/all with only an SSO session", () 
         (await prisma.webhookDelivery.count({
           where: {
             webhookEndpointId: endpoint.id,
-            eventType: "auth.user.sessions-revoked",
+            eventType: "tereo.auth.user.sessions-revoked",
             payload: { path: ["data", "ssoSessionIds"], equals: [sso.id] },
           },
         })) > 0,

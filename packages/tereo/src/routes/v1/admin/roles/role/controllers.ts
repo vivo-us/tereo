@@ -193,7 +193,7 @@ export const updateRole = async (req: Request, res: Response) => {
       });
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "auth.role.updated",
+        eventType: "tereo.auth.role.updated",
         entityType: "Role",
         entityId: updated.id,
         data: formatRole(updated) as Record<string, unknown>,
@@ -201,7 +201,7 @@ export const updateRole = async (req: Request, res: Response) => {
       if (updated.guestAssignable !== current.guestAssignable) {
         await emitTx(tx, {
           organizationId: getDefaultOrganizationId(),
-          eventType: "auth.role.guest-assignable-changed",
+          eventType: "tereo.auth.role.guest-assignable-changed",
           entityType: "Role",
           entityId: updated.id,
           data: {
@@ -285,7 +285,7 @@ export const duplicateRole = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.created",
+      eventType: "tereo.auth.role.created",
       entityType: "Role",
       entityId: withPerms.id,
       data: {
@@ -317,7 +317,7 @@ export const archiveRole = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.archived",
+      eventType: "tereo.auth.role.archived",
       entityType: "Role",
       entityId: archived.id,
       data: { id: archived.id, name: archived.name },
@@ -349,7 +349,7 @@ export const restoreRole = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.restored",
+      eventType: "tereo.auth.role.restored",
       entityType: "Role",
       entityId: result.id,
       data: { id: result.id, name: result.name },
@@ -408,7 +408,7 @@ export const deleteRole = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.deleted",
+      eventType: "tereo.auth.role.deleted",
       entityType: "Role",
       entityId: existing.id,
       data: { id: existing.id, name: existing.name },
@@ -533,7 +533,7 @@ export const setRolePermissions = async (req: Request, res: Response) => {
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.role.permissions-changed",
+      eventType: "tereo.auth.role.permissions-changed",
       entityType: "Role",
       entityId: updated.id,
       data: {

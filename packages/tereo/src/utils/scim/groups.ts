@@ -354,7 +354,7 @@ export const unlinkScimGroupTx = async (
       providerId: link.connection.providerId,
     },
   });
-  await emitGroupEvent(tx, group, "auth.group.updated");
+  await emitGroupEvent(tx, group, "tereo.auth.group.updated");
   return group;
 };
 

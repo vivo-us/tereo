@@ -130,7 +130,7 @@ describe("SCIM user lifecycle", () => {
   it("an admin hold on a user the IdP already deactivated survives the IdP's active:true", async () => {
     const endpoint = await createTestWebhookEndpoint(
       await getCoreEventSubscriberToken(DEFAULT_ORGANIZATION_ID),
-      { eventTypes: ["auth.user.updated"] }
+      { eventTypes: ["tereo.auth.user.updated"] }
     );
     const c = await createScimConnection();
     const created = await scimFetch(
@@ -195,7 +195,7 @@ describe("SCIM user lifecycle", () => {
 
     // Only the IdP's deactivation and the lift emit.
     expect(
-      (await emittedEvents(id, "auth.user.updated")).map(
+      (await emittedEvents(id, "tereo.auth.user.updated")).map(
         (event) => (event.data as { isActive: boolean }).isActive
       )
     ).toEqual([false, true]);
@@ -203,7 +203,7 @@ describe("SCIM user lifecycle", () => {
       prisma.webhookDelivery.findMany({
         where: {
           webhookEndpointId: endpoint.id,
-          eventType: "auth.user.updated",
+          eventType: "tereo.auth.user.updated",
           payload: { path: ["entityId"], equals: id },
         },
       });

@@ -17,7 +17,7 @@
 
       The event type must be registered (declared by a service in its
       provisioning document) and not retired, or the request fails with
-      `400 invalid_event_type` / `400 event_type_retired`. `webhook.test` is
+      `400 invalid_event_type` / `400 event_type_retired`. `tereo.webhooks.test` is
       reserved for `POST /v1/webhooks/webhooks/{id}/test` and cannot be
       emitted (`400 reserved_event_type`, checked first).
 
@@ -168,7 +168,7 @@
       none is. Delivery jobs are queued after that transaction commits; once
       it has, the request succeeds and its idempotency keys stay claimed.
       Any of these fails the whole batch:
-      - `400` — a malformed event, `reserved_event_type` (`webhook.test`,
+      - `400` — a malformed event, `reserved_event_type` (`tereo.webhooks.test`,
         sent only by `POST /v1/webhooks/webhooks/{id}/test`),
         `invalid_event_type` / `event_type_retired` (every event type must be
         declared by a service and not retired), or

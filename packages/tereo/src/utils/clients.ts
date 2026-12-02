@@ -42,7 +42,7 @@ export const deleteLoginClientTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.client.deleted",
+    eventType: "tereo.auth.client.deleted",
     entityType: "OAuthClient",
     entityId: client.id,
     data: { id: client.id, clientId: client.clientId, name: client.name },

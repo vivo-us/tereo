@@ -16,7 +16,7 @@ Files under `paths/` key their operations by the pre-`/v1` path (`/files/buckets
 those keys are only `$ref` anchors. The published path is the key in `openapi.yaml`.
 
 The root `webhooks:` section lists every event core delivers: `auth.*`, `core.service.*`,
-`file-service.*` and `webhook.test`. Every event type in `src/definitions/eventTypes.ts` has one.
+`file-service.*` and `tereo.webhooks.test`. Every event type in `src/definitions/eventTypes.ts` has one.
 
 `openapi.yaml` is the entry point; `bundled-openapi.yaml` is generated from it. Don't edit the
 bundle by hand.
@@ -57,7 +57,7 @@ openapi/
     │                       #   settings, signing-keys, users, user-identities
     ├── files/              # buckets, lifecycle, objects, multipart, archives, permissions, shares,
     │                       #   signed, webhook-events (file-service.* definitions)
-    ├── webhooks/           # webhooks (+ webhook.test), event-types, events
+    ├── webhooks/           # webhooks (+ tereo.webhooks.test), event-types, events
     ├── notifications/      # send, connections, admin-log
     └── audit/              # entries
 ```

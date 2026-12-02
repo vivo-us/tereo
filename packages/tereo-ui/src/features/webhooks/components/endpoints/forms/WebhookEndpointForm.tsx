@@ -28,7 +28,7 @@ interface WebhookEndpointFormProps {
   formId?: string;
 }
 
-const TEST_EVENT_TYPE = "webhook.test";
+const TEST_EVENT_TYPE = "tereo.webhooks.test";
 // Core returns every custom header value as this, and keeps the stored value
 // when it is sent back unchanged.
 const HEADER_VALUE_MASK = "********";
@@ -134,7 +134,7 @@ export const WebhookEndpointForm = ({
     useEventTypes();
 
   // Only live, unreserved event types can be subscribed to — core rejects
-  // retired ones and `webhook.test`, which only the test action sends.
+  // retired ones and `tereo.webhooks.test`, which only the test action sends.
   const options: EventTypeOption[] = useMemo(
     () =>
       eventTypes

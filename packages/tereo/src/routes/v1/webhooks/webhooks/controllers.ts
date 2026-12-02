@@ -1,4 +1,5 @@
 import { assertSafeWebhookUrlForRegistration } from "../../../../utils/ssrfGuard.js";
+import { describeEventTypes } from "../../../../definitions/renamedEventTypes.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { assertNoReservedEventTypes } from "../../../../utils/processEvent.js";
 import { resolveMaskedHeaders } from "../../../../utils/webhookHeaders.js";
@@ -96,7 +97,7 @@ export const createWebhookEndpoint = async (req: Request, res: Response) => {
   if (invalid.length > 0) {
     throw new BadRequestError(
       "invalid_event_type",
-      `The following event types are not registered or are retired: ${invalid.join(", ")}`
+      `The following event types are not registered or are retired: ${describeEventTypes(invalid)}`
     );
   }
   await assertMaySubscribe(auth, organizationId, registered);

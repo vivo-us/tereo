@@ -206,7 +206,7 @@ export const releaseRehomedGuestsTx = async (
     });
     await emitTx(tx, {
       organizationId: getDefaultOrganizationId(),
-      eventType: "auth.organization.member-removed",
+      eventType: "tereo.auth.organization.member-removed",
       entityType: "OrganizationMember",
       entityId: member.id,
       data: {
@@ -344,7 +344,7 @@ const recordMemberAdded = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.organization.member-added",
+    eventType: "tereo.auth.organization.member-added",
     entityType: "OrganizationMember",
     entityId: member.id,
     data: {
@@ -395,7 +395,7 @@ const recordMemberRolesChanged = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.organization.member-roles-changed",
+    eventType: "tereo.auth.organization.member-roles-changed",
     entityType: "OrganizationMember",
     entityId: membership.id,
     data: {
@@ -581,7 +581,7 @@ export const inviteGuest = async (
   // record them; the guest entry and event below add what the invite was.
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "auth.user.created",
+    eventType: "tereo.auth.user.created",
     entityType: "User",
     entityId: created.id,
     data: formatUser(created) as unknown as Record<string, unknown>,
@@ -630,7 +630,7 @@ export const inviteGuest = async (
   });
   await emitTx(tx, {
     organizationId,
-    eventType: "auth.guest.invited",
+    eventType: "tereo.auth.guest.invited",
     entityType: "User",
     entityId: user.id,
     data: {
@@ -786,7 +786,7 @@ const extendInvitedGuest = async (
   });
   await emitTx(tx, {
     organizationId,
-    eventType: "auth.guest.extended",
+    eventType: "tereo.auth.guest.extended",
     entityType: "User",
     entityId: user.id,
     data: {
@@ -879,7 +879,7 @@ export const updateGuest = async (
   });
   await emitTx(tx, {
     organizationId,
-    eventType: "auth.guest.extended",
+    eventType: "tereo.auth.guest.extended",
     entityType: "User",
     entityId: user.id,
     data: {
@@ -960,7 +960,7 @@ export const promoteGuest = async (
   });
   await emitTx(tx, {
     organizationId,
-    eventType: "auth.guest.promoted",
+    eventType: "tereo.auth.guest.promoted",
     entityType: "User",
     entityId: user.id,
     data: {

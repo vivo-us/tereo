@@ -19,7 +19,7 @@ import { CORE_URL } from "../../support/coreUrl.js";
 // API every write is `409 bucket_managed_by_core`, `tereo.files.admin`
 // included, while reads go on.
 
-const PHOTOS = "auth-service-user-photos";
+const PHOTOS = "tereo-user-photos";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",

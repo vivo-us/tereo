@@ -6,10 +6,10 @@ import { describe, expect, it } from "vitest";
 describe("branding event read permissions", () => {
   it("gates grant events on tereo.branding.admin and the rest on tereo.branding.read", () => {
     const expected: Record<string, string> = {
-      "auth.branding.grant-added": "tereo.branding.admin",
-      "auth.branding.grant-revoked": "tereo.branding.admin",
-      "auth.branding.updated": "tereo.branding.read",
-      "auth.branding.deleted": "tereo.branding.read",
+      "tereo.auth.branding.grant-added": "tereo.branding.admin",
+      "tereo.auth.branding.grant-revoked": "tereo.branding.admin",
+      "tereo.auth.branding.updated": "tereo.branding.read",
+      "tereo.auth.branding.deleted": "tereo.branding.read",
     };
     for (const [eventType, readPermission] of Object.entries(expected)) {
       const def = EVENT_TYPES.find((e) => e.eventType === eventType);

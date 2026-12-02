@@ -110,7 +110,7 @@ export const createServiceTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "core.service.created",
+    eventType: "tereo.service.created",
     entityType: "Service",
     entityId: created.id,
     data: { id: created.id, slug, name, namespace },
@@ -169,7 +169,7 @@ export const updateServiceTx = async (
   });
   await emitTx(tx, {
     organizationId: getDefaultOrganizationId(),
-    eventType: "core.service.updated",
+    eventType: "tereo.service.updated",
     entityType: "Service",
     entityId: after.id,
     data: {
