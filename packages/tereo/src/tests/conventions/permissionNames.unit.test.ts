@@ -21,6 +21,13 @@ const listTs = (dir: string): string[] =>
 const OLD = Object.keys(RENAMED_PERMISSIONS).filter((name) => name !== "admin");
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
 const OLD_LITERAL = new RegExp(`["'\`](${OLD.map(escape).join("|")})["'\`]`);
+// A name built in a template: \`file-service.objects.${op}\`.
+const OLD_AREAS = [
+  ...new Set(OLD.map((name) => name.slice(0, name.lastIndexOf(".")))),
+];
+const OLD_TEMPLATE = new RegExp(
+  `\`(${OLD_AREAS.map(escape).join("|")})\\.\\$\\{`
+);
 
 // `"admin"` is also a role name and an org member role, so only the shapes
 // that test or grant it as a permission count.
@@ -42,7 +49,11 @@ describe("permission names", () => {
       readFileSync(file, "utf8")
         .split("\n")
         .forEach((line, i) => {
-          if (OLD_LITERAL.test(line) || OLD_SUPERUSER.test(line)) {
+          if (
+            OLD_LITERAL.test(line) ||
+            OLD_TEMPLATE.test(line) ||
+            OLD_SUPERUSER.test(line)
+          ) {
             hits.push(`${rel}:${i + 1}: ${line.trim()}`);
           }
         });

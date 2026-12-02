@@ -35,7 +35,7 @@ export const requireGroupOrgAdmin = async (
   organizationId: string,
   need: GroupNeed
 ): Promise<OrgMemberRole | null> => {
-  const refused = permissionRequired(`groups.${need}`);
+  const refused = permissionRequired(`tereo.groups.${need}`);
   if (need !== "read") {
     return requireOrgRole("admin", req, organizationId).catch(
       (err: unknown) => {
@@ -75,7 +75,7 @@ export const authorizeGroup = async (
   need: GroupNeed
 ): Promise<GroupAuthority> => {
   const auth = validateUser(req);
-  const permission = `groups.${need}`;
+  const permission = `tereo.groups.${need}`;
   if (hasPermission(auth.permissions, permission)) {
     return {
       grantable: group.organizationId
@@ -104,7 +104,7 @@ export const authorizeGroup = async (
 export const loadAuthorizedGroup = async (req: Request, need: GroupNeed) => {
   const auth = validateUser(req);
   const { id } = validateParams(GroupIdParamSchema, req);
-  const permission = `groups.${need}`;
+  const permission = `tereo.groups.${need}`;
   const group = await db.groups.getAny(id).catch((err: unknown) => {
     if (
       err instanceof NotFoundError &&

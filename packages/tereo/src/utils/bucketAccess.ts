@@ -220,7 +220,7 @@ const checkBucketAccess = async (
   if (publicReads && bucket.policy === "public" && operation === "read") {
     return true;
   }
-  if (!hasPermission(auth.permissions, `file-service.objects.${operation}`)) {
+  if (!hasPermission(auth.permissions, `tereo.files.objects.${operation}`)) {
     return false;
   }
 
@@ -308,7 +308,7 @@ const checkBucketManagement = async (
   bucketName: string,
   operation: "read" | "write" | "delete"
 ): Promise<boolean> => {
-  if (!hasPermission(auth.permissions, `file-service.buckets.${operation}`)) {
+  if (!hasPermission(auth.permissions, `tereo.files.buckets.${operation}`)) {
     return false;
   }
   if (hasPermission(auth.permissions, "tereo.files.admin")) return true;
