@@ -1,5 +1,5 @@
-import { pgErrorCodes } from "../prismaErrors.js";
 import { prisma, setStatementTimeout } from "./prisma.js";
+import { pgErrorCodes } from "../prismaErrors.js";
 import env from "../../env.js";
 
 // Creating, detaching or dropping a partition takes ACCESS EXCLUSIVE on its

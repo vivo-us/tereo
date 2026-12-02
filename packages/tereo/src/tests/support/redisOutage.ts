@@ -12,12 +12,14 @@ export const withinMs = <T>(promise: Promise<T>, ms: number, label: string) =>
 /**
  * A TCP proxy in front of the test Redis. `cut()` stands in for an outage:
  * it drops every connection, and every reconnect from then on, counting them
- * in `attempts`.
+ * in `attempts`. `stall()` stands in for a Redis that stopped answering: the
+ * connections stay open, but nothing more reaches Redis or comes back.
  */
 export const startRedisProxy = async () => {
   const target = new URL(env.REDIS_URL!);
   const sockets = new Set<Socket>();
   let down = false;
+  let stalled = false;
   const state = { attempts: 0 };
   const proxy = createServer((client) => {
     if (down) {
@@ -27,7 +29,12 @@ export const startRedisProxy = async () => {
     }
     const upstream = connect(Number(target.port || 6379), target.hostname);
     sockets.add(client).add(upstream);
-    client.pipe(upstream).pipe(client);
+    client.on("data", (chunk) => {
+      if (!stalled) upstream.write(chunk);
+    });
+    upstream.on("data", (chunk) => {
+      if (!stalled) client.write(chunk);
+    });
     const drop = () => {
       client.destroy();
       upstream.destroy();
@@ -46,7 +53,10 @@ export const startRedisProxy = async () => {
     down = true;
     for (const s of sockets) s.destroy();
   };
+  const stall = () => {
+    stalled = true;
+  };
   const close = () =>
     new Promise<void>((resolve) => proxy.close(() => resolve()));
-  return { url: url.toString(), cut, close, state };
+  return { url: url.toString(), cut, stall, close, state };
 };

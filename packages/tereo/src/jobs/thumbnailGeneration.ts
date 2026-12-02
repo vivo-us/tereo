@@ -1,6 +1,6 @@
 import { generateThumbnails, isThumbnailSource } from "../utils/thumbnails.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
 import type { Worker } from "bullmq";
@@ -143,7 +143,7 @@ export async function startThumbnailGeneration(): Promise<void> {
       await processThumbnailGeneration(job.data);
     },
     {
-      connection: getRedisClient().duplicate(),
+      connection: blockingConnection(),
       // sharp is CPU-heavy — two concurrent jobs is plenty per node.
       concurrency: 2,
     }

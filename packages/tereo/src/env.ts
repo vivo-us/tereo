@@ -320,6 +320,9 @@ const EnvFields = z
     // every connection; known-long work raises it with withStatementTimeout.
     DB_STATEMENT_TIMEOUT_MS: int(1000, 3_600_000, 30_000),
     ...redisEnvFields(),
+    // How long a Redis command may wait for its reply, queued or sent. Blocking
+    // connections (BullMQ workers, subscribers) have none: see utils/redis.ts.
+    REDIS_COMMAND_TIMEOUT_MS: int(100, 60_000, 2_000),
     // Express `trust proxy` setting. Controls how `req.ip` is resolved from
     // X-Forwarded-For. Without this, the credential/TOTP failure limiters and
     // the share-unlock limiter key on a client-supplied header value, so an

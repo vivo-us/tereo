@@ -1,8 +1,8 @@
 import { getShareSweepQueue, SHARE_SWEEP_QUEUE } from "./queues.js";
 import { createTimeBoxedLoop, isShuttingDown } from "./jobUtils.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logAuditTx } from "../utils/outbox.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Worker } from "bullmq";
@@ -127,7 +127,7 @@ export async function startShareSweep(): Promise<void> {
     async (job) => {
       await processShareSweepJob(job);
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

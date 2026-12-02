@@ -1,9 +1,9 @@
 import { notifyRevoked, revokeBrowserSessions } from "../utils/sessions.js";
 import { REMOVAL_POLICIES, createQueue } from "../utils/bullmq.js";
 import { recordSessionsRevoked } from "../utils/sessionEvents.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import { NotFoundError } from "../utils/errors.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Queue } from "bullmq";
 import db from "../utils/db/index.js";
@@ -169,7 +169,7 @@ export async function startProviderDeactivationSessionSweep(): Promise<void> {
   worker = new TrackedWorker<ProviderDeactivationSessionSweepJobData>(
     PROVIDER_DEACTIVATION_SESSION_SWEEP_QUEUE,
     processProviderDeactivationSessionSweep,
-    { connection: getRedisClient().duplicate(), concurrency: 2 }
+    { connection: blockingConnection(), concurrency: 2 }
   );
   worker.on("failed", (job, err) => {
     logger.error(

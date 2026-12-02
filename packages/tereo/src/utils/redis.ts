@@ -22,15 +22,39 @@ export type RedisInitEnv = RedisEnv & {
 export const redisKey = (...parts: string[]): string =>
   `${env.REDIS_KEY_PREFIX}${parts.join(":")}`;
 
+/**
+ * A Redis client whose every command fails with "Command timed out" after
+ * `REDIS_COMMAND_TIMEOUT_MS`, whether sent or still queued while Redis is
+ * unreachable. `noCommandTimeout` is only for a client that blocks by design
+ * (a subscriber); BullMQ's connections come from `blockingConnection()`.
+ */
 export const createRedis = (
-  options: RedisOptions = {},
+  {
+    noCommandTimeout,
+    ...options
+  }: RedisOptions & { noCommandTimeout?: true } = {},
   redisEnv: RedisEnv = env
 ): Redis => {
   const { url, options: connection } = buildRedisConnection(redisEnv);
-  return url
-    ? new Redis(url, { ...connection, ...options })
-    : new Redis({ ...connection, ...options });
+  const merged: RedisOptions = {
+    ...connection,
+    commandTimeout: noCommandTimeout ? undefined : env.REDIS_COMMAND_TIMEOUT_MS,
+    ...options,
+  };
+  return url ? new Redis(url, merged) : new Redis(merged);
 };
+
+/**
+ * A copy of the shared client without a command timeout, for connections
+ * whose commands block by design: a BullMQ worker waits in BZPOPMIN / XREAD
+ * for its next job, and a subscriber's SUBSCRIBE is not retried if it times
+ * out. Every other client keeps the timeout.
+ */
+export const blockingConnection = (): Redis =>
+  getRedisClient().duplicate({ commandTimeout: undefined });
+
+/** A connection of its own, with the shared client's options and timeout. */
+export const separateConnection = (): Redis => getRedisClient().duplicate();
 
 /**
  * The distributed-lock prefix defaults to `<REDIS_KEY_PREFIX><SERVICE_NAME>:lock:`,
@@ -111,7 +135,6 @@ export const closeRedisConnection = async (): Promise<void> => {
   LOCK_PREFIX = null;
 };
 
-const COMMAND_DEADLINE_MS = 2_000;
 const UNAVAILABLE_RETRY_AFTER_SECONDS = 5;
 
 const redisUnavailable = (reason: string): ServiceUnavailableError => {
@@ -124,12 +147,10 @@ const redisUnavailable = (reason: string): ServiceUnavailableError => {
 };
 
 /**
- * Runs a command on the shared client on behalf of a request. The client
- * retries forever and has no command timeout, so a command sent while Redis
- * is unreachable would wait in the offline queue until it is back, and the
- * request with it. Here it is refused at once while the client is not ready
- * and given up on after `COMMAND_DEADLINE_MS`, either way with
- * `503 temporarily_unavailable`. A command given up on may still have run.
+ * Runs a command on the shared client on behalf of a request, answering
+ * `503 temporarily_unavailable` when Redis can't: at once while the client is
+ * not ready, and when a command times out (`REDIS_COMMAND_TIMEOUT_MS`). A
+ * command that timed out may still have run.
  */
 export const redisCommand = async <T>(
   run: (redis: Redis) => Promise<T>
@@ -138,22 +159,19 @@ export const redisCommand = async <T>(
   if (redis.status !== "ready") {
     throw redisUnavailable("Redis connection is not ready");
   }
-  let timer: NodeJS.Timeout | undefined;
-  const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(redisUnavailable("Redis did not answer in time")),
-      COMMAND_DEADLINE_MS
-    );
-  });
-  const command = run(redis);
-  // Settles unobserved when the deadline wins.
-  command.catch(() => undefined);
   try {
-    return await Promise.race([command, deadline]);
-  } finally {
-    clearTimeout(timer);
+    return await run(redis);
+  } catch (err) {
+    if (isCommandTimeout(err)) {
+      throw redisUnavailable("Redis did not answer in time");
+    }
+    throw err;
   }
 };
+
+/** ioredis's rejection for a command past its `commandTimeout`. */
+export const isCommandTimeout = (err: unknown): boolean =>
+  err instanceof Error && err.message === "Command timed out";
 
 export const acquireLock = async (key: string): Promise<string | null> => {
   const lockKey = `${LOCK_PREFIX || ""}${key}`;

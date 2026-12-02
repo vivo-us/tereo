@@ -104,9 +104,9 @@ export const bucketRateLimit = async (
 
   const redis = getRedisClient();
   try {
-    // The shared Redis client (utils/redis.ts) sets no commandTimeout,
-    // so race the eval against a local 500ms deadline. If Redis hangs we fall
-    // open per the existing catch behavior — the global limiter still applies.
+    // Tighter than the client's REDIS_COMMAND_TIMEOUT_MS: a rate check sits in
+    // front of every files request. If Redis hangs we fall open per the
+    // existing catch behavior — the global limiter still applies.
     const EVAL_TIMEOUT_MS = 500;
     const evalPromise = redis.eval(
       TOKEN_BUCKET_LUA,

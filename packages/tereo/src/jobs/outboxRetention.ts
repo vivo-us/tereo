@@ -1,5 +1,5 @@
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
 import type { Queue, Worker } from "bullmq";
@@ -63,7 +63,7 @@ export async function startOutboxRetentionWorker(): Promise<void> {
     async () => {
       await runOutboxRetention();
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

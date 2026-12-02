@@ -1,6 +1,6 @@
 import { invalidateBranding } from "../utils/branding/resolve.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
 import type { Queue, Worker } from "bullmq";
@@ -73,7 +73,7 @@ export async function startBrandingReconcile(): Promise<void> {
         logger.info({ marked }, "Marked orphaned branding images for expiry");
       }
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
   worker.on("failed", (job, err) => {
     logger.error({ jobId: job?.id, err }, "Branding reconcile failed");

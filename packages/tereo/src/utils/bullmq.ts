@@ -1,4 +1,4 @@
-import { closeRedisClient, getRedisClient, redisKey } from "./redis.js";
+import { closeRedisClient, redisKey, separateConnection } from "./redis.js";
 import type { JobsOptions, QueueOptions } from "bullmq";
 import type { Span } from "@opentelemetry/api";
 import type { Redis } from "ioredis";
@@ -119,7 +119,7 @@ export const awaitStarted = (
 
 /**
  * Create a BullMQ Queue using the shared Redis singleton. Always passes a
- * `.duplicate()` connection so the singleton isn't blocked by BullMQ commands.
+ * connection of its own so the singleton isn't blocked by BullMQ commands.
  *
  * Wraps `add` / `addBulk` to inject the active OTel trace context into the
  * job payload so the worker side can extract it and continue the trace.
@@ -128,7 +128,7 @@ export const createQueue = <T = unknown>(
   name: string,
   options?: Omit<QueueOptions, "connection">
 ): Queue<T> => {
-  const connection = getRedisClient().duplicate();
+  const connection = separateConnection();
   const queue = new Queue<T>(name, {
     ...options,
     prefix: redisKey("bull"),

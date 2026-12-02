@@ -1,5 +1,5 @@
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
 import type { Queue, Worker } from "bullmq";
@@ -48,7 +48,7 @@ export async function startAccessLogRetentionWorker(): Promise<void> {
     async () => {
       await runAccessLogRetention();
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
 
   worker.on("failed", (job, err) => {

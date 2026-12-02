@@ -1,3 +1,4 @@
+import { prisma, setStatementTimeout, type Prisma } from "../db/prisma.js";
 import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
 import { renamedPermissionWarnings, validateSet } from "./validate.js";
 import { getDefaultOrganizationId } from "../defaultOrganization.js";
@@ -11,7 +12,6 @@ import { invalidateAfterWrite } from "../branding/write.js";
 import { setRateLimitTx } from "../rateLimitOverride.js";
 import { openSigningSecret } from "../webhookSecrets.js";
 import { AppError, ConflictError } from "../errors.js";
-import { prisma, setStatementTimeout, type Prisma } from "../db/prisma.js";
 import { assertAdminRemains } from "../adminGuard.js";
 import { resolveProvisionedRole } from "./roles.js";
 import type { CustomRoleEntry } from "./schema.js";

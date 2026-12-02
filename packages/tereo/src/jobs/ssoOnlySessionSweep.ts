@@ -1,9 +1,9 @@
 import { REMOVAL_POLICIES, createQueue } from "../utils/bullmq.js";
 import { recordSessionsRevoked } from "../utils/sessionEvents.js";
 import { endUserSessions } from "../utils/sessions.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import { NotFoundError } from "../utils/errors.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logger } from "../utils/logger.js";
 import type { Job, Queue } from "bullmq";
 import db from "../utils/db/index.js";
@@ -133,7 +133,7 @@ export async function startSsoOnlySessionSweep(): Promise<void> {
   worker = new TrackedWorker<SsoOnlySessionSweepJobData>(
     SSO_ONLY_SESSION_SWEEP_QUEUE,
     processSsoOnlySessionSweep,
-    { connection: getRedisClient().duplicate(), concurrency: 2 }
+    { connection: blockingConnection(), concurrency: 2 }
   );
   worker.on("failed", (job, err) => {
     logger.error(

@@ -3,8 +3,8 @@ import { openEndpointSecrets } from "../utils/webhookSecrets.js";
 import { mayResendDelivery } from "../utils/webhookAccess.js";
 import { signatureHeader } from "../utils/webhookSigning.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { logAuditTx } from "../utils/outbox.js";
 import { logger } from "../utils/logger.js";
 import type { Worker, Job } from "bullmq";
@@ -399,12 +399,11 @@ async function handleFinalFailure(endpointId: string): Promise<void> {
 }
 
 export async function startWebhookDeliveryWorker(): Promise<void> {
-  const redis = getRedisClient();
 
   webhookDeliveryWorker = new TrackedWorker<WebhookDeliveryJobData>(
     "webhooks-delivery",
     async (job) => await processWebhookDelivery(job),
-    { connection: redis.duplicate(), concurrency: 20 }
+    { connection: blockingConnection(), concurrency: 20 }
   );
 
   webhookDeliveryWorker.on("failed", (job, err) => {

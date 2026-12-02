@@ -45,6 +45,7 @@ let subClient: Redis | null = null;
 const createRedisClient = (role: "pub" | "sub"): Redis => {
   const client = createRedis({
     maxRetriesPerRequest: role === "pub" ? 3 : null,
+    ...(role === "sub" && { noCommandTimeout: true }),
     retryStrategy: (times: number) =>
       redisRetryStrategy(times, "WebSocket Redis"),
   });

@@ -1,6 +1,6 @@
 import { blobStore } from "../utils/blobStore/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
@@ -101,7 +101,7 @@ export async function startOrphanBlobCleanup(): Promise<void> {
     async (job) => {
       await processOrphanBlobCleanup(job.data.hash);
     },
-    { connection: getRedisClient().duplicate(), concurrency: 4 }
+    { connection: blockingConnection(), concurrency: 4 }
   );
 
   worker.on("failed", (job, err) => {

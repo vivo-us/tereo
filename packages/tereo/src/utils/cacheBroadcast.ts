@@ -1,6 +1,11 @@
-import { closeRedisClient, getRedisClient, redisKey } from "./redis.js";
 import { logger } from "./logger.js";
 import type { Redis } from "ioredis";
+import {
+  blockingConnection,
+  closeRedisClient,
+  separateConnection,
+  redisKey,
+} from "./redis.js";
 
 // The SDK's file cache subscribes to the first two; its `channelPrefix` option
 // must equal REDIS_KEY_PREFIX.
@@ -32,7 +37,7 @@ const listenersByChannel: Record<string, Array<(message: string) => void>> = {
  */
 function getPublisher(): Redis {
   if (!publisher) {
-    const fresh = getRedisClient().duplicate();
+    const fresh = separateConnection();
     fresh.on("error", (err) => {
       logger.warn({ err }, "cacheBroadcast publisher error");
     });
@@ -211,7 +216,7 @@ const deliver = (channel: string, message: string) => {
 /** Safe to call more than once: a no-op until `closeCacheBroadcast`. */
 export async function startCacheSubscriber(): Promise<void> {
   if (subscriber) return;
-  const fresh = getRedisClient().duplicate();
+  const fresh = blockingConnection();
   fresh.on("error", (err) => {
     logger.warn({ err }, "cacheBroadcast subscriber error");
   });

@@ -1,7 +1,7 @@
 import { deprovisionMissing } from "../utils/provisioning/index.js";
+import { blockingConnection } from "../utils/redis.js";
 import { retireMissing } from "../utils/registry.js";
 import { TrackedWorker } from "./workerRegistry.js";
-import { getRedisClient } from "../utils/redis.js";
 import { isShuttingDown } from "./jobUtils.js";
 import { logger } from "../utils/logger.js";
 import type { Queue, Worker } from "bullmq";
@@ -35,7 +35,7 @@ export async function startRegistryRetirement(): Promise<void> {
       await retireMissing();
       await deprovisionMissing();
     },
-    { connection: getRedisClient().duplicate(), concurrency: 1 }
+    { connection: blockingConnection(), concurrency: 1 }
   );
   worker.on("failed", (job, err) => {
     logger.error({ jobId: job?.id, err }, "Registry retirement failed");

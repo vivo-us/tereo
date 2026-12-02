@@ -1,14 +1,14 @@
 // @module-tag int
 // @module-tag platform
+import type { NextFunction, Request, Response } from "express";
+import { errorHandler } from "../../../utils/errors.js";
+import { describe, it, expect, vi } from "vitest";
+import { Pool } from "pg";
 import {
   poolConfig,
   prisma,
   withStatementTimeout,
 } from "../../../utils/db/prisma.js";
-import type { NextFunction, Request, Response } from "express";
-import { errorHandler } from "../../../utils/errors.js";
-import { describe, it, expect, vi } from "vitest";
-import { Pool } from "pg";
 
 describe("poolConfig", () => {
   it("is UTC whatever the server's default", async () => {
