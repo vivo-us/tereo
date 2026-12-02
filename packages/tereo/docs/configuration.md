@@ -177,6 +177,17 @@ notes as a range; a value outside its range stops core at startup with the varia
 | `FILE_SERVICE_MASTER_KEY_V{n}` | Base64, 32 bytes. Wraps each blob's data key; read and then removed from `process.env` at start |
 | `FILE_SERVICE_ACTIVE_MASTER_KEY_VERSION` | `1`. After changing it, `npm run cli -- rewrap-master-key` re-wraps existing keys |
 
+The two signing-key families take any number of versions, so the schema can't list them one by one:
+it gathers every `CURSOR_SIGNING_KEY_V{n}` and `FILE_SERVICE_SIGNING_KEY_V{n}` by name into
+`SIGNING_KEYS`, checks each decodes to 32 bytes of base64, and spreads them back onto `env`.
+`SIGNING_KEYS` is that internal field, not a variable to set.
+
+### Fixed values
+
+| Field | Value | Notes |
+|-------|-------|-------|
+| `SERVICE_NAME` | `tereo` | Not configurable: `preload.ts` sets it before anything else loads, over any value in the environment. It is the `service` field on every log line and part of the Redis lock prefix (`<REDIS_KEY_PREFIX>tereo:lock:`). Telemetry's service name is `OTEL_SERVICE_NAME` instead ([telemetry.md](telemetry.md)) |
+
 #### Key encryption
 
 Every value in `core.secrets` is stored as `kek1:<kek id>:<AES-256-GCM payload>`, with the row's name

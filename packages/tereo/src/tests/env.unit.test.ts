@@ -3,10 +3,13 @@
 // @module-tag notifications
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { randomBytes } from "crypto";
+import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import {
   resolveCookieSecure,
   checkOidcAllowPrivateIssuers,
   EnvSchema,
+  EnvShape,
   checkPublicUrl,
   stalePathWarnings,
   checkTrustProxy,
@@ -385,5 +388,55 @@ describe("env", () => {
       vi.stubEnv("ALLOW_PLAINTEXT_SMTP", "true");
       expect((await load()).ALLOW_PLAINTEXT_SMTP).toBe(true);
     });
+  });
+});
+
+const EXAMPLE = fileURLToPath(new URL("../../.env.example", import.meta.url));
+
+// `CURSOR_SIGNING_KEY_V1` stands for every `CURSOR_SIGNING_KEY_V{n}`.
+const SIGNING_KEY = /^(CURSOR|FILE_SERVICE)_SIGNING_KEY_V[1-9][0-9]*$/;
+
+// Read outside the schema; each is documented in docs/configuration.md.
+const OUTSIDE_SCHEMA = new Set([
+  "INTERNAL_NETWORK_CIDRS",
+  "FILE_SERVICE_MASTER_KEY_V1",
+  "DEPLOY_ENV",
+  "OTEL_SERVICE_NAME",
+  "OTEL_EXPORTER_OTLP_ENDPOINT",
+  "OTEL_SDK_DISABLED",
+]);
+
+// Not variables: `SIGNING_KEYS` gathers the `*_SIGNING_KEY_V{n}` keys by name.
+const NOT_VARIABLES = new Set(["SIGNING_KEYS"]);
+
+const listed = (): Set<string> => {
+  const names = new Set<string>();
+  for (const line of readFileSync(EXAMPLE, "utf8").split("\n")) {
+    const match = line.match(/^#?\s*([A-Z][A-Z0-9_]*)=/);
+    if (match) names.add(match[1]);
+  }
+  return names;
+};
+
+describe(".env.example", () => {
+  it("lists every env variable", () => {
+    const names = listed();
+    const missing = Object.keys(EnvShape.shape).filter(
+      (name) => !NOT_VARIABLES.has(name) && !names.has(name)
+    );
+    expect(missing).toEqual([]);
+    expect(names.has("CURSOR_SIGNING_KEY_V1")).toBe(true);
+    expect(names.has("FILE_SERVICE_SIGNING_KEY_V1")).toBe(true);
+  });
+
+  it("lists nothing core doesn't read", () => {
+    const schema = new Set(Object.keys(EnvShape.shape));
+    const unknown = [...listed()].filter(
+      (name) =>
+        !schema.has(name) &&
+        !SIGNING_KEY.test(name) &&
+        !OUTSIDE_SCHEMA.has(name)
+    );
+    expect(unknown).toEqual([]);
   });
 });
