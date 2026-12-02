@@ -26,7 +26,7 @@ BearerAuth:
       `core:files` / `core:files.read` (`tereo.files.admin` / the
       `file-service.*.read` permissions), `core:audit` / `core:audit.read`
       (`tereo.audit.admin` / `tereo.audit.read`), `core:webhooks` /
-      `core:tereo.webhooks.read` (`tereo.webhooks.admin` / `tereo.webhooks.read`,
+      `core:webhooks.read` (`tereo.webhooks.admin` / `tereo.webhooks.read`,
       `tereo.webhooks.event-types.read`). No scope opens `/v1/notifications`. An
       organization member role is capped the same way.
     - any other client without core API scopes: 401 `invalid_token`.

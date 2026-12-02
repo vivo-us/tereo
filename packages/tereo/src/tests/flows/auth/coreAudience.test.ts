@@ -28,7 +28,7 @@ const ALL_CORE_SCOPES = [
   "core:audit",
   "core:audit.read",
   "core:webhooks",
-  "core:tereo.webhooks.read",
+  "core:webhooks.read",
 ];
 
 const grantPermissions = (userId: string, permissions: string[]) =>

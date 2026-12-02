@@ -139,7 +139,7 @@ describe("effectivePermissions", () => {
     for (const scopes of [
       ["core:admin"],
       ["core:admin.read"],
-      ["core:tereo.webhooks.read"],
+      ["core:webhooks.read"],
     ]) {
       const access = delegated(...scopes);
       const ceiling = coreScopesOf(scopes).flatMap((s) => s.ceiling);

@@ -56,7 +56,7 @@ discovery) are per area, each with a read-only variant:
 | `core:admin` / `core:admin.read`             | `/v1/admin`                     | `users`, `roles`, `permissions`, `clients`, `settings`, `organizations`, `services` — `.admin` / `.read` |
 | `core:files` / `core:files.read`             | `/v1/files`                     | `tereo.files.admin` / the four `file-service.*.read`                                                     |
 | `core:audit` / `core:audit.read`             | `/v1/audit`                     | `tereo.audit.admin` / `tereo.audit.read`                                                                 |
-| `core:webhooks` / `core:tereo.webhooks.read` | `/v1/webhooks`                  | `tereo.webhooks.admin` / `tereo.webhooks.read`, `tereo.webhooks.event-types.read`                        |
+| `core:webhooks` / `core:webhooks.read` | `/v1/webhooks`                  | `tereo.webhooks.admin` / `tereo.webhooks.read`, `tereo.webhooks.event-types.read`                        |
 | `core:events`                                | `/ws`                           | — (the socket only: permission changes and its own session's end, nothing else)                          |
 | `core:organizations`                         | `GET /v1/account/organizations` | `tereo.organizations.support.write` ([Support access](#support-access))                                  |
 

@@ -1,6 +1,7 @@
 // @module-tag unit
 // @module-tag auth
 import { RENAMED_PERMISSIONS } from "../../definitions/renamedPermissions.js";
+import { CORE_SCOPES } from "../../definitions/coreScopes.js";
 import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "url";
@@ -41,6 +42,24 @@ const OLD_SUPERUSER = new RegExp(
 );
 
 describe("permission names", () => {
+  // Scope names are stored by clients, consents, refresh tokens and
+  // trustedCoreScopes, so renaming permissions must leave them alone.
+  it("leaves core's scope names unchanged", () => {
+    expect(CORE_SCOPES.map((scope) => scope.name)).toEqual([
+      "core:account",
+      "core:events",
+      "core:organizations",
+      "core:admin",
+      "core:admin.read",
+      "core:files",
+      "core:files.read",
+      "core:audit",
+      "core:audit.read",
+      "core:webhooks",
+      "core:webhooks.read",
+    ]);
+  });
+
   it("no source file names a permission by its old name", () => {
     const hits: string[] = [];
     for (const file of listTs(SRC)) {
@@ -88,7 +107,8 @@ describe("permission names", () => {
       (name) => name !== "webhooks.emit" && name !== "notifications.send"
     );
     const token = new RegExp(
-      `(?<![\\w.$-])(${names.map(escape).join("|")})(?![\\w-]|\\.\\w)`
+      // Not after `:`: `core:webhooks.read` is a scope, not a permission.
+      `(?<![\\w.$:-])(${names.map(escape).join("|")})(?![\\w-]|\\.\\w)`
     );
     const files = (rel: string): string[] => {
       const full = path.join(repo, rel);

@@ -124,7 +124,7 @@ export const CORE_SCOPES: readonly CoreScope[] = [
     ceiling: ["tereo.webhooks.admin"],
   },
   {
-    name: "core:tereo.webhooks.read",
+    name: "core:webhooks.read",
     description: "View webhook endpoints and deliveries you can see",
     area: "webhooks",
     ceiling: ["tereo.webhooks.read", "tereo.webhooks.event-types.read"],
