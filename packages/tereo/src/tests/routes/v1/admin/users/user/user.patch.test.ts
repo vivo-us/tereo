@@ -60,7 +60,7 @@ describe("PATCH /v1/admin/users/:id and email verification", () => {
   beforeAll(async () => {
     await ensureDefaultOrganization();
     writer = await getTestPrincipalToken({
-      permissions: ["tereo.users.write", "users.admin"],
+      permissions: ["tereo.users.write", "tereo.users.admin"],
     });
     env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS = true;
     smtp = await startFakeSmtpServer();
@@ -276,7 +276,7 @@ describe("PATCH /v1/admin/users/:id and email verification", () => {
 
         expect(res.status).toBe(403);
         expect(JSON.stringify(res.body)).toContain(
-          "holding permissions you do not: admin"
+          "holding permissions you do not: tereo.admin"
         );
         const after = await prisma.user.findUniqueOrThrow({
           where: { id: target.id },

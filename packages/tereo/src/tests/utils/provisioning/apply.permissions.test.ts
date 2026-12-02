@@ -646,7 +646,7 @@ describe("applyProvisioning", () => {
 
     const grantsAdmin = async (name: string) =>
       (await roleRow(name)).rolePermissions.some(
-        (rp) => rp.permission.name === "admin"
+        (rp) => rp.permission.name === "tereo.admin"
       );
 
     it("refuses to give admin to a role a hand-made integration holds, and applies nothing", async () => {

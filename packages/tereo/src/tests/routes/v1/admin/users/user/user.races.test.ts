@@ -103,8 +103,8 @@ describe("PUT /v1/admin/users/:id/roles", () => {
   it("decides whether an added role grants admin under the admin guard's lock", async () => {
     // A role loses admin only under that lock, so a grant read before it
     // could skip the guard on a role no longer granting admin.
-    const kept = await roleGranting("admin");
-    const added = await roleGranting("admin");
+    const kept = await roleGranting("tereo.admin");
+    const added = await roleGranting("tereo.admin");
     const user = await createTestUser();
     await prisma.userRole.create({
       data: { userId: user.id, roleId: kept.id },

@@ -240,7 +240,11 @@ describe("group races", () => {
     it("a permission change waiting on the restore's share lock sees the group restored", async () => {
       const { group, role, permissionIds } = await archivedOrgGroup();
       const token = await getTestPrincipalToken({
-        permissions: ["roles.admin", "tereo.users.read", GROUP_PERMISSION],
+        permissions: [
+          "tereo.roles.admin",
+          "tereo.users.read",
+          GROUP_PERMISSION,
+        ],
       });
 
       const release = await holdLocks((tx) =>

@@ -419,7 +419,7 @@ describe("PATCH /v1/admin/users/:id and POST /v1/admin/users/:id/totp/reset", ()
 
     it("lets a tereo.users.write + roles.admin caller reset a tereo.roles.write holder", async () => {
       const caller = await getTestPrincipalToken({
-        permissions: ["tereo.users.write", "roles.admin"],
+        permissions: ["tereo.users.write", "tereo.roles.admin"],
       });
       const target = await targetHolding(["tereo.roles.write"]);
       await enrolTotp(target.id);

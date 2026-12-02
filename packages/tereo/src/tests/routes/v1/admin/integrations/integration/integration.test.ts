@@ -168,7 +168,7 @@ describe("/v1/admin/integrations/:id", () => {
       { tags: ["security"] },
       async () => {
         const created = await createIntegration();
-        const roleId = await customRole(["admin"], createdRoleIds);
+        const roleId = await customRole(["tereo.admin"], createdRoleIds);
         const granter = await getTestPrincipalToken({
           permissions: ["tereo.integrations.write", "tereo.admin"],
         });
@@ -222,7 +222,7 @@ describe("/v1/admin/integrations/:id", () => {
         expect(res.status).toBe(403);
         expect(res.body.error).toBe("role_not_allowed_for_integration");
         expect(res.body.error_description).toContain(created.slug);
-        expect(await permissionsOf(created)).not.toContain("admin");
+        expect(await permissionsOf(created)).not.toContain("tereo.admin");
       }
     );
 
@@ -234,7 +234,7 @@ describe("/v1/admin/integrations/:id", () => {
         const userId = (
           await api("GET", `/v1/admin/integrations/${created.id}`)
         ).body.serviceAccountUserId as string;
-        const roleId = await customRole(["admin"], createdRoleIds);
+        const roleId = await customRole(["tereo.admin"], createdRoleIds);
         await prisma.role.update({
           where: { id: roleId },
           data: { isActive: false },

@@ -54,7 +54,7 @@ describe("PUT /v1/admin/users/:id/reports-to", () => {
     const res = await put(subject, manager, reportsWriter);
     expect(res.status).toBe(403);
     expect(res.body.error_description).toBe(
-      "You cannot place under another user a user, or someone reporting to them, holding permissions you do not: admin"
+      "You cannot place under another user a user, or someone reporting to them, holding permissions you do not: tereo.admin"
     );
     expect(
       (await prisma.user.findUniqueOrThrow({ where: { id: subject } }))
@@ -73,7 +73,7 @@ describe("PUT /v1/admin/users/:id/reports-to", () => {
     await link(below, middle);
     const res = await put(subject, manager, reportsWriter);
     expect(res.status).toBe(403);
-    expect(res.body.error_description).toMatch(/: admin$/);
+    expect(res.body.error_description).toMatch(/: tereo\.admin$/);
   });
 
   it("refuses placing an organization owner without tereo.organizations.write", async () => {

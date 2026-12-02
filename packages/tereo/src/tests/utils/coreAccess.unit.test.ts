@@ -76,9 +76,9 @@ describe("allowsArea and effectivePermissions for core:events and core:organizat
     expect(
       can(["tereo.admin"], orgs, "tereo.organizations.support.write")
     ).toBe(true);
-    expect(can(["organizations.admin"], orgs, "tereo.organizations.read")).toBe(
-      false
-    );
+    expect(
+      can(["tereo.organizations.admin"], orgs, "tereo.organizations.read")
+    ).toBe(false);
     expect(
       can(["tereo.users.read"], orgs, "tereo.organizations.support.write")
     ).toBe(false);
@@ -117,7 +117,7 @@ describe("effectivePermissions", () => {
   it("matches checking the user and the ceiling separately", () => {
     const live = [
       "tereo.users.write",
-      "roles.admin",
+      "tereo.roles.admin",
       "tereo.services.access.write",
       "tereo.webhooks.read",
       "tereo.clients.admin",
