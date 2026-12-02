@@ -4897,7 +4897,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUsers
       security:
         - BearerAuth:
@@ -4962,7 +4962,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: postAdminUsers
       security:
         - BearerAuth:
@@ -5013,7 +5013,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUser
       security:
         - BearerAuth:
@@ -5109,7 +5109,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: patchAdminUser
       security:
         - BearerAuth:
@@ -5169,7 +5169,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUserGroups
       security:
         - BearerAuth:
@@ -5220,7 +5220,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: listAdminUserReports
       security:
         - BearerAuth:
@@ -5303,7 +5303,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.reports.write`
+        - `tereo.users.reports.write`
       operationId: setAdminUserReportsTo
       security:
         - BearerAuth:
@@ -5372,7 +5372,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.reports.write`
+        - `tereo.users.reports.write`
       operationId: clearAdminUserReportsTo
       security:
         - BearerAuth:
@@ -5424,7 +5424,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUserRoles
       security:
         - BearerAuth:
@@ -5496,7 +5496,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: putAdminUserRoles
       security:
         - BearerAuth:
@@ -5556,7 +5556,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUserPermissions
       security:
         - BearerAuth:
@@ -5602,7 +5602,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUserSessions
       security:
         - BearerAuth:
@@ -5660,7 +5660,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.delete`
+        - `tereo.users.delete`
       operationId: deleteAdminUserSession
       security:
         - BearerAuth:
@@ -5723,7 +5723,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.delete`
+        - `tereo.users.delete`
       operationId: deleteAdminUserSessionsAll
       security:
         - BearerAuth:
@@ -5786,7 +5786,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUserTotp
       security:
         - BearerAuth:
@@ -5833,7 +5833,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.read`
+        - `tereo.users.read`
       operationId: getAdminUserIdentities
       security:
         - BearerAuth:
@@ -5903,7 +5903,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: deleteAdminUserIdentity
       security:
         - BearerAuth:
@@ -5975,7 +5975,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: postAdminUserIdentityInvites
       security:
         - BearerAuth:
@@ -6033,7 +6033,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: deleteAdminUserIdentityInvite
       security:
         - BearerAuth:
@@ -6101,7 +6101,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: promoteAdminUser
       security:
         - BearerAuth:
@@ -6197,7 +6197,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.guests.write`
+        - `tereo.users.guests.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -6369,7 +6369,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.guests.read`
+        - `tereo.users.guests.read`
       operationId: getAdminGuest
       security:
         - BearerAuth:
@@ -6427,7 +6427,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.guests.write`
+        - `tereo.users.guests.write`
       operationId: patchAdminGuest
       security:
         - BearerAuth:
@@ -6501,7 +6501,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.guests.write`
+        - `tereo.users.guests.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -6804,7 +6804,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: sendAdminUserEmailVerification
       security:
         - BearerAuth:
@@ -6974,7 +6974,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: postAdminUserTotpReset
       security:
         - BearerAuth:
@@ -7042,7 +7042,7 @@ paths:
 
         **Required permissions:**
 
-        - `clients.read`
+        - `tereo.clients.read`
       operationId: getAdminClients
       security:
         - BearerAuth:
@@ -7099,7 +7099,7 @@ paths:
 
         **Required permissions:**
 
-        - `clients.write`
+        - `tereo.clients.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -7234,7 +7234,7 @@ paths:
 
         **Required permissions:**
 
-        - `clients.write`
+        - `tereo.clients.write`
       operationId: patchAdminClient
       security:
         - BearerAuth:
@@ -7308,7 +7308,7 @@ paths:
 
         **Required permissions:**
 
-        - `clients.delete`
+        - `tereo.clients.delete`
       operationId: deleteAdminClient
       security:
         - BearerAuth:
@@ -7362,7 +7362,7 @@ paths:
 
         **Required permissions:**
 
-        - `clients.write`
+        - `tereo.clients.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -8286,7 +8286,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.read`
+        - `tereo.roles.read`
       operationId: getAdminRoles
       security:
         - BearerAuth:
@@ -8345,7 +8345,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.write`
+        - `tereo.roles.write`
       operationId: postAdminRoles
       security:
         - BearerAuth:
@@ -8397,7 +8397,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.read`
+        - `tereo.roles.read`
       operationId: getAdminRole
       security:
         - BearerAuth:
@@ -8474,7 +8474,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.write`
+        - `tereo.roles.write`
       operationId: patchAdminRole
       security:
         - BearerAuth:
@@ -8565,7 +8565,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.delete`
+        - `tereo.roles.delete`
       operationId: deleteAdminRole
       security:
         - BearerAuth:
@@ -8618,7 +8618,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.write`
+        - `tereo.roles.write`
       operationId: duplicateAdminRole
       security:
         - BearerAuth:
@@ -8702,7 +8702,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.archive`
+        - `tereo.roles.archive`
       operationId: archiveAdminRole
       security:
         - BearerAuth:
@@ -8771,7 +8771,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.archive`
+        - `tereo.roles.archive`
       operationId: restoreAdminRole
       security:
         - BearerAuth:
@@ -8845,7 +8845,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.write`
+        - `tereo.roles.write`
       operationId: putAdminRolePermissions
       security:
         - BearerAuth:
@@ -8928,7 +8928,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.read`
+        - `tereo.roles.read`
       operationId: getAdminRoleUsers
       security:
         - BearerAuth:
@@ -8998,7 +8998,7 @@ paths:
 
         **Required permissions:**
 
-        - `roles.delete`
+        - `tereo.roles.delete`
       operationId: deleteAdminRoleUser
       security:
         - BearerAuth:
@@ -9086,7 +9086,7 @@ paths:
 
         **Required permissions:**
 
-        - `organizations.read`
+        - `tereo.organizations.read`
       operationId: getAdminOrganizations
       security:
         - BearerAuth:
@@ -9138,7 +9138,7 @@ paths:
 
         **Required permissions:**
 
-        - `organizations.write`
+        - `tereo.organizations.write`
       operationId: postAdminOrganizations
       security:
         - BearerAuth:
@@ -9193,7 +9193,7 @@ paths:
 
         **Required permissions:**
 
-        - `organizations.read`
+        - `tereo.organizations.read`
       operationId: getAdminOrganizationsDefault
       security:
         - BearerAuth:
@@ -9390,7 +9390,7 @@ paths:
 
         **Required permissions:**
 
-        - `organizations.archive`
+        - `tereo.organizations.archive`
       operationId: archiveAdminOrganization
       security:
         - BearerAuth:
@@ -9468,7 +9468,7 @@ paths:
 
         **Required permissions:**
 
-        - `organizations.archive`
+        - `tereo.organizations.archive`
       operationId: restoreAdminOrganization
       security:
         - BearerAuth:
@@ -10009,7 +10009,7 @@ paths:
 
         **Required permissions:**
 
-        - `permissions.read`
+        - `tereo.permissions.read`
       operationId: getAdminPermissions
       security:
         - BearerAuth:
@@ -10058,7 +10058,7 @@ paths:
 
         **Required permissions:**
 
-        - `permissions.read`
+        - `tereo.permissions.read`
       operationId: getAdminPermission
       security:
         - BearerAuth:
@@ -10105,7 +10105,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.read`
+        - `tereo.identity-providers.read`
       operationId: listAdminIdentityProviders
       security:
         - BearerAuth:
@@ -10155,7 +10155,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: createAdminIdentityProvider
       security:
         - BearerAuth:
@@ -10267,7 +10267,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: updateAdminIdentityProvider
       security:
         - BearerAuth:
@@ -10323,7 +10323,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: activateAdminIdentityProvider
       security:
         - BearerAuth:
@@ -10377,7 +10377,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: deactivateAdminIdentityProvider
       security:
         - BearerAuth:
@@ -10474,7 +10474,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: putAdminScimConnection
       security:
         - BearerAuth:
@@ -10535,7 +10535,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: deleteAdminScimConnection
       security:
         - BearerAuth:
@@ -10576,7 +10576,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -10622,7 +10622,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: revokeAdminScimToken
       security:
         - BearerAuth:
@@ -10670,7 +10670,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: unlinkAdminUserScim
       security:
         - BearerAuth:
@@ -10708,7 +10708,7 @@ paths:
 
         **Required permissions:**
 
-        - `users.write`
+        - `tereo.users.write`
       operationId: releaseAdminUserScim
       security:
         - BearerAuth:
@@ -10745,7 +10745,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.read`
+        - `tereo.identity-providers.read`
       operationId: listAdminIdentityProviderDomains
       security:
         - BearerAuth:
@@ -10811,7 +10811,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: createAdminIdentityProviderDomain
       security:
         - BearerAuth:
@@ -10856,7 +10856,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.read`
+        - `tereo.identity-providers.read`
       operationId: getAdminIdentityProviderDomain
       security:
         - BearerAuth:
@@ -10914,7 +10914,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: updateAdminIdentityProviderDomain
       security:
         - BearerAuth:
@@ -10967,7 +10967,7 @@ paths:
 
         **Required permissions:**
 
-        - `identity-providers.write`
+        - `tereo.identity-providers.write`
       operationId: deleteAdminIdentityProviderDomain
       security:
         - BearerAuth:
@@ -11011,7 +11011,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.read`
+        - `tereo.integrations.read`
       operationId: listAdminIntegrations
       security:
         - BearerAuth:
@@ -11077,7 +11077,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.write`
+        - `tereo.integrations.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -11133,7 +11133,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.read`
+        - `tereo.integrations.read`
       operationId: getAdminIntegration
       security:
         - BearerAuth:
@@ -11191,7 +11191,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.write`
+        - `tereo.integrations.write`
       operationId: updateAdminIntegration
       security:
         - BearerAuth:
@@ -11259,7 +11259,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.write`
+        - `tereo.integrations.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -11320,7 +11320,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.write`
+        - `tereo.integrations.write`
       operationId: revokeAdminIntegrationPreviousSecret
       security:
         - BearerAuth:
@@ -11380,7 +11380,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.write`
+        - `tereo.integrations.write`
       operationId: setAdminIntegrationRoles
       security:
         - BearerAuth:
@@ -11448,7 +11448,7 @@ paths:
 
         **Required permissions:**
 
-        - `integrations.write`
+        - `tereo.integrations.write`
       operationId: setAdminIntegrationAudiences
       security:
         - BearerAuth:
@@ -11513,7 +11513,7 @@ paths:
 
         **Required permissions:**
 
-        - `branding.read`
+        - `tereo.branding.read`
       operationId: listBranding
       security:
         - BearerAuth:
@@ -11550,7 +11550,7 @@ paths:
 
         **Required permissions:**
 
-        - `branding.admin`
+        - `tereo.branding.admin`
       operationId: getDefaultBranding
       security:
         - BearerAuth:
@@ -11645,7 +11645,7 @@ paths:
 
         **Required permissions:**
 
-        - `branding.admin`
+        - `tereo.branding.admin`
       operationId: deleteDefaultBranding
       security:
         - BearerAuth:
@@ -11739,7 +11739,7 @@ paths:
 
         **Required permissions:**
 
-        - `branding.write`
+        - `tereo.branding.write`
       operationId: putClientBranding
       security:
         - BearerAuth:
@@ -11793,7 +11793,7 @@ paths:
 
         **Required permissions:**
 
-        - `branding.write`
+        - `tereo.branding.write`
       operationId: deleteClientBranding
       security:
         - BearerAuth:
@@ -11974,7 +11974,7 @@ paths:
 
         **Required permissions:**
 
-        - `branding.write`
+        - `tereo.branding.write`
       operationId: uploadBrandingAsset
       security:
         - BearerAuth:
@@ -12044,7 +12044,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.read`
+        - `tereo.services.read`
       operationId: listAdminServices
       security:
         - BearerAuth:
@@ -12104,7 +12104,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.write`
+        - `tereo.services.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -12173,7 +12173,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.read`
+        - `tereo.services.read`
       operationId: listAdminServiceAccess
       security:
         - BearerAuth:
@@ -12226,7 +12226,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.read`
+        - `tereo.services.read`
       operationId: getAdminService
       security:
         - BearerAuth:
@@ -12285,7 +12285,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.write`
+        - `tereo.services.write`
       operationId: updateAdminService
       security:
         - BearerAuth:
@@ -12356,7 +12356,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.write`
+        - `tereo.services.write`
 
         **Idempotency:** the response holds a secret, which is never stored. A
         retry under the same `Idempotency-Key` after this request succeeded is
@@ -12417,7 +12417,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.write`
+        - `tereo.services.write`
       operationId: revokeAdminServicePreviousSecret
       security:
         - BearerAuth:
@@ -12483,7 +12483,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.approve`
+        - `tereo.services.access.write`
       operationId: approveAdminServiceAccess
       security:
         - BearerAuth:
@@ -12550,7 +12550,7 @@ paths:
 
         **Required permissions:**
 
-        - `services.approve`
+        - `tereo.services.access.write`
       operationId: revokeAdminServiceAccess
       security:
         - BearerAuth:
@@ -12604,7 +12604,7 @@ paths:
 
         **Required permissions:**
 
-        - `settings.read`
+        - `tereo.settings.read`
       operationId: getAdminSettings
       security:
         - BearerAuth:
@@ -12656,7 +12656,7 @@ paths:
 
         **Required permissions:**
 
-        - `settings.write`
+        - `tereo.settings.write`
       operationId: patchAdminSettings
       security:
         - BearerAuth:
@@ -12711,7 +12711,7 @@ paths:
 
         **Required permissions:**
 
-        - `settings.read`
+        - `tereo.settings.read`
       operationId: listAdminSigningKeys
       security:
         - BearerAuth:
@@ -12767,7 +12767,7 @@ paths:
 
         **Required permissions:**
 
-        - `settings.write`
+        - `tereo.settings.write`
       operationId: rotateAdminSigningKey
       security:
         - BearerAuth:
@@ -14493,7 +14493,7 @@ paths:
       operationId: presignObjectById
       security:
         - BearerAuth:
-            - file-service.objects.read
+            - tereo.files.objects.read
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
         - $ref: '#/components/parameters/ObjectIdParam'
@@ -16789,7 +16789,7 @@ paths:
       operationId: listWebhookEndpoints
       security:
         - BearerAuth:
-            - webhooks.read
+            - tereo.webhooks.read
       parameters:
         - $ref: '#/components/parameters/WebhooksLimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -16860,7 +16860,7 @@ paths:
       operationId: createWebhookEndpoint
       security:
         - BearerAuth:
-            - webhooks.write
+            - tereo.webhooks.write
       requestBody:
         required: true
         content:
@@ -16914,7 +16914,7 @@ paths:
       operationId: getWebhookEndpoint
       security:
         - BearerAuth:
-            - webhooks.read
+            - tereo.webhooks.read
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
       responses:
@@ -16988,7 +16988,7 @@ paths:
       operationId: updateWebhookEndpoint
       security:
         - BearerAuth:
-            - webhooks.write
+            - tereo.webhooks.write
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/IfMatchHeader'
@@ -17051,7 +17051,7 @@ paths:
       operationId: deleteWebhookEndpoint
       security:
         - BearerAuth:
-            - webhooks.delete
+            - tereo.webhooks.delete
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
       responses:
@@ -17094,7 +17094,7 @@ paths:
       operationId: archiveWebhookEndpoint
       security:
         - BearerAuth:
-            - webhooks.archive
+            - tereo.webhooks.archive
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -17145,7 +17145,7 @@ paths:
       operationId: restoreWebhookEndpoint
       security:
         - BearerAuth:
-            - webhooks.archive
+            - tereo.webhooks.archive
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -17211,7 +17211,7 @@ paths:
       operationId: rotateWebhookSecret
       security:
         - BearerAuth:
-            - webhooks.admin
+            - tereo.webhooks.admin
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -17264,7 +17264,7 @@ paths:
       operationId: revokePreviousWebhookSecret
       security:
         - BearerAuth:
-            - webhooks.admin
+            - tereo.webhooks.admin
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -17322,7 +17322,7 @@ paths:
       operationId: testWebhookEndpoint
       security:
         - BearerAuth:
-            - webhooks.write
+            - tereo.webhooks.write
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -17373,7 +17373,7 @@ paths:
       operationId: getEndpointStats
       security:
         - BearerAuth:
-            - webhooks.read
+            - tereo.webhooks.read
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
       responses:
@@ -17435,7 +17435,7 @@ paths:
       operationId: listWebhookDeliveries
       security:
         - BearerAuth:
-            - webhooks.read
+            - tereo.webhooks.read
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/WebhooksLimitParam'
@@ -17504,7 +17504,7 @@ paths:
       operationId: bulkRetryDeliveries
       security:
         - BearerAuth:
-            - webhooks.write
+            - tereo.webhooks.write
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
@@ -17558,7 +17558,7 @@ paths:
       operationId: getWebhookDelivery
       security:
         - BearerAuth:
-            - webhooks.read
+            - tereo.webhooks.read
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/DeliveryIdParam'
@@ -17619,7 +17619,7 @@ paths:
       operationId: retryWebhookDelivery
       security:
         - BearerAuth:
-            - webhooks.write
+            - tereo.webhooks.write
       parameters:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/DeliveryIdParam'
@@ -17690,7 +17690,7 @@ paths:
       operationId: listEventTypes
       security:
         - BearerAuth:
-            - webhooks.event-types.read
+            - tereo.webhooks.event-types.read
       parameters:
         - name: limit
           in: query
@@ -17742,7 +17742,7 @@ paths:
       operationId: getEventType
       security:
         - BearerAuth:
-            - webhooks.event-types.read
+            - tereo.webhooks.event-types.read
       parameters:
         - $ref: '#/components/parameters/EventTypeParam'
       responses:
@@ -17838,7 +17838,7 @@ paths:
       operationId: emitEvent
       security:
         - BearerAuth:
-            - webhooks.emit
+            - tereo.webhooks.events.write
       requestBody:
         required: true
         content:
@@ -17974,7 +17974,7 @@ paths:
       operationId: batchEmitEvents
       security:
         - BearerAuth:
-            - webhooks.emit
+            - tereo.webhooks.events.write
       requestBody:
         required: true
         content:
@@ -18108,7 +18108,7 @@ paths:
       operationId: createEntry
       security:
         - BearerAuth:
-            - audit-logs.write
+            - tereo.audit.write
       requestBody:
         required: true
         content:
@@ -18232,11 +18232,11 @@ paths:
 
         **Required permissions:**
 
-        - `audit-logs.read`
+        - `tereo.audit.read`
       operationId: listEntries
       security:
         - BearerAuth:
-            - audit-logs.read
+            - tereo.audit.read
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
@@ -18304,7 +18304,7 @@ paths:
       operationId: createBatch
       security:
         - BearerAuth:
-            - audit-logs.write
+            - tereo.audit.write
       requestBody:
         required: true
         content:
@@ -18384,7 +18384,7 @@ paths:
       operationId: getEntryFacets
       security:
         - BearerAuth:
-            - audit-logs.read
+            - tereo.audit.read
       parameters:
         - $ref: '#/components/parameters/OrganizationFilterParam'
         - name: filter[createdAt_gte]
@@ -18446,7 +18446,7 @@ paths:
       operationId: getEntry
       security:
         - BearerAuth:
-            - audit-logs.read
+            - tereo.audit.read
       parameters:
         - $ref: '#/components/parameters/AuditIdParam'
         - $ref: '#/components/parameters/OrganizationFilterParam'
@@ -18512,11 +18512,11 @@ paths:
 
         **Required permissions:**
 
-        - `audit-logs.read`
+        - `tereo.audit.read`
       operationId: getEntityHistory
       security:
         - BearerAuth:
-            - audit-logs.read
+            - tereo.audit.read
       parameters:
         - $ref: '#/components/parameters/EntityTypeParam'
         - $ref: '#/components/parameters/EntityIdParam'

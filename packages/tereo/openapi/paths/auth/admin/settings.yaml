@@ -8,11 +8,11 @@
 
       **Required permissions:**
 
-      - `settings.read`
+      - `tereo.settings.read`
     operationId: getAdminSettings
     security:
       - BearerAuth:
-          - settings.read
+          - tereo.settings.read
     responses:
       "200":
         description: System settings
@@ -60,11 +60,11 @@
 
       **Required permissions:**
 
-      - `settings.write`
+      - `tereo.settings.write`
     operationId: patchAdminSettings
     security:
       - BearerAuth:
-          - settings.write
+          - tereo.settings.write
     requestBody:
       required: true
       content:

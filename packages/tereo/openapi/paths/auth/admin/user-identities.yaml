@@ -10,11 +10,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUserIdentities
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -81,11 +81,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: deleteAdminUserIdentity
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: identityId
@@ -154,11 +154,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: postAdminUserIdentityInvites
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -213,11 +213,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: deleteAdminUserIdentityInvite
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: providerId

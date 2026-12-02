@@ -58,7 +58,7 @@
 
       **Required permissions:**
 
-      - `users.guests.write`
+      - `tereo.users.guests.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -66,7 +66,7 @@
     operationId: inviteGuest
     security:
       - BearerAuth:
-          - users.guests.write
+          - tereo.users.guests.write
     requestBody:
       required: true
       content:
@@ -142,7 +142,7 @@
     operationId: getAdminGuests
     security:
       - BearerAuth:
-          - users.guests.read
+          - tereo.users.guests.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -193,7 +193,7 @@
     operationId: getGuestOptions
     security:
       - BearerAuth:
-          - users.guests.write
+          - tereo.users.guests.write
     responses:
       "200":
         description: The options
@@ -232,11 +232,11 @@
 
       **Required permissions:**
 
-      - `users.guests.read`
+      - `tereo.users.guests.read`
     operationId: getAdminGuest
     security:
       - BearerAuth:
-          - users.guests.read
+          - tereo.users.guests.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -290,11 +290,11 @@
 
       **Required permissions:**
 
-      - `users.guests.write`
+      - `tereo.users.guests.write`
     operationId: patchAdminGuest
     security:
       - BearerAuth:
-          - users.guests.write
+          - tereo.users.guests.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -365,7 +365,7 @@
 
       **Required permissions:**
 
-      - `users.guests.write`
+      - `tereo.users.guests.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -373,7 +373,7 @@
     operationId: issueGuestPasswordSetupLink
     security:
       - BearerAuth:
-          - users.guests.write
+          - tereo.users.guests.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader

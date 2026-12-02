@@ -43,7 +43,7 @@
     operationId: createShare
     security:
       - BearerAuth:
-          - file-service.shares.write
+          - tereo.files.shares.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -112,7 +112,7 @@
     operationId: listShares
     security:
       - BearerAuth:
-          - file-service.shares.read
+          - tereo.files.shares.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareLimitParam"
@@ -165,7 +165,7 @@
     operationId: getShare
     security:
       - BearerAuth:
-          - file-service.shares.read
+          - tereo.files.shares.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
@@ -233,7 +233,7 @@
     operationId: updateShare
     security:
       - BearerAuth:
-          - file-service.shares.write
+          - tereo.files.shares.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareIdParam"
@@ -299,7 +299,7 @@
     operationId: revokeShare
     security:
       - BearerAuth:
-          - file-service.shares.delete
+          - tereo.files.shares.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ShareIdParam"

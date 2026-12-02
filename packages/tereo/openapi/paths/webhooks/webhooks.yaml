@@ -50,7 +50,7 @@
     operationId: listWebhookEndpoints
     security:
       - BearerAuth:
-          - webhooks.read
+          - tereo.webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -122,7 +122,7 @@
     operationId: createWebhookEndpoint
     security:
       - BearerAuth:
-          - webhooks.write
+          - tereo.webhooks.write
     requestBody:
       required: true
       content:
@@ -177,7 +177,7 @@
     operationId: getWebhookEndpoint
     security:
       - BearerAuth:
-          - webhooks.read
+          - tereo.webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
@@ -252,7 +252,7 @@
     operationId: updateWebhookEndpoint
     security:
       - BearerAuth:
-          - webhooks.write
+          - tereo.webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: ../../components/parameters.yaml#/IfMatchHeader
@@ -316,7 +316,7 @@
     operationId: deleteWebhookEndpoint
     security:
       - BearerAuth:
-          - webhooks.delete
+          - tereo.webhooks.delete
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
@@ -360,7 +360,7 @@
     operationId: archiveWebhookEndpoint
     security:
       - BearerAuth:
-          - webhooks.archive
+          - tereo.webhooks.archive
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -412,7 +412,7 @@
     operationId: restoreWebhookEndpoint
     security:
       - BearerAuth:
-          - webhooks.archive
+          - tereo.webhooks.archive
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -479,7 +479,7 @@
     operationId: rotateWebhookSecret
     security:
       - BearerAuth:
-          - webhooks.admin
+          - tereo.webhooks.admin
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -533,7 +533,7 @@
     operationId: revokePreviousWebhookSecret
     security:
       - BearerAuth:
-          - webhooks.admin
+          - tereo.webhooks.admin
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -592,7 +592,7 @@
     operationId: testWebhookEndpoint
     security:
       - BearerAuth:
-          - webhooks.write
+          - tereo.webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -644,7 +644,7 @@
     operationId: getEndpointStats
     security:
       - BearerAuth:
-          - webhooks.read
+          - tereo.webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
@@ -707,7 +707,7 @@
     operationId: listWebhookDeliveries
     security:
       - BearerAuth:
-          - webhooks.read
+          - tereo.webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
@@ -777,7 +777,7 @@
     operationId: bulkRetryDeliveries
     security:
       - BearerAuth:
-          - webhooks.write
+          - tereo.webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -832,7 +832,7 @@
     operationId: getWebhookDelivery
     security:
       - BearerAuth:
-          - webhooks.read
+          - tereo.webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: "../../components/webhooks/parameters.yaml#/DeliveryIdParam"
@@ -894,7 +894,7 @@
     operationId: retryWebhookDelivery
     security:
       - BearerAuth:
-          - webhooks.write
+          - tereo.webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: "../../components/webhooks/parameters.yaml#/DeliveryIdParam"

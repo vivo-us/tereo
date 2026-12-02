@@ -14,11 +14,11 @@
 
       **Required permissions:**
 
-      - `services.read`
+      - `tereo.services.read`
     operationId: listAdminServices
     security:
       - BearerAuth:
-          - services.read
+          - tereo.services.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -74,7 +74,7 @@
 
       **Required permissions:**
 
-      - `services.write`
+      - `tereo.services.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -82,7 +82,7 @@
     operationId: createAdminService
     security:
       - BearerAuth:
-          - services.write
+          - tereo.services.write
     requestBody:
       required: true
       content:
@@ -144,11 +144,11 @@
 
       **Required permissions:**
 
-      - `services.read`
+      - `tereo.services.read`
     operationId: listAdminServiceAccess
     security:
       - BearerAuth:
-          - services.read
+          - tereo.services.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -198,11 +198,11 @@
 
       **Required permissions:**
 
-      - `services.read`
+      - `tereo.services.read`
     operationId: getAdminService
     security:
       - BearerAuth:
-          - services.read
+          - tereo.services.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
     responses:
@@ -257,11 +257,11 @@
 
       **Required permissions:**
 
-      - `services.write`
+      - `tereo.services.write`
     operationId: updateAdminService
     security:
       - BearerAuth:
-          - services.write
+          - tereo.services.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -329,7 +329,7 @@
 
       **Required permissions:**
 
-      - `services.write`
+      - `tereo.services.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -337,7 +337,7 @@
     operationId: regenerateAdminServiceSecret
     security:
       - BearerAuth:
-          - services.write
+          - tereo.services.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -391,11 +391,11 @@
 
       **Required permissions:**
 
-      - `services.write`
+      - `tereo.services.write`
     operationId: revokeAdminServicePreviousSecret
     security:
       - BearerAuth:
-          - services.write
+          - tereo.services.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -458,11 +458,11 @@
 
       **Required permissions:**
 
-      - `services.approve`
+      - `tereo.services.access.write`
     operationId: approveAdminServiceAccess
     security:
       - BearerAuth:
-          - services.approve
+          - tereo.services.access.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -526,11 +526,11 @@
 
       **Required permissions:**
 
-      - `services.approve`
+      - `tereo.services.access.write`
     operationId: revokeAdminServiceAccess
     security:
       - BearerAuth:
-          - services.approve
+          - tereo.services.access.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ServiceIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader

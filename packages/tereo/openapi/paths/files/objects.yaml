@@ -242,7 +242,7 @@
     operationId: bulkDeleteObjects
     security:
       - BearerAuth:
-          - file-service.objects.delete
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -337,7 +337,7 @@
     operationId: purgeNonCurrentVersions
     security:
       - BearerAuth:
-          - file-service.objects.delete
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -463,7 +463,7 @@
     operationId: uploadObject
     security:
       - BearerAuth:
-          - file-service.objects.write
+          - tereo.files.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectKeyParam"
@@ -960,7 +960,7 @@
     operationId: patchObject
     security:
       - BearerAuth:
-          - file-service.objects.write
+          - tereo.files.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1024,7 +1024,7 @@
     operationId: deleteObjectById
     security:
       - BearerAuth:
-          - file-service.objects.delete
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1081,7 +1081,7 @@
     operationId: presignObjectById
     security:
       - BearerAuth:
-          - file-service.objects.read
+          - tereo.files.objects.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1268,7 +1268,7 @@
     operationId: deleteObjectVersionById
     security:
       - BearerAuth:
-          - file-service.objects.delete
+          - tereo.files.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1436,7 +1436,7 @@
     operationId: restoreObjectVersionById
     security:
       - BearerAuth:
-          - file-service.objects.write
+          - tereo.files.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"

@@ -21,7 +21,7 @@
     operationId: listNotificationLog
     security:
       - BearerAuth:
-          - notifications.read
+          - tereo.notifications.deliveries.read
     parameters:
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -129,7 +129,7 @@
     operationId: getNotificationLogEntry
     security:
       - BearerAuth:
-          - notifications.read
+          - tereo.notifications.deliveries.read
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
@@ -183,7 +183,7 @@
     operationId: retryNotification
     security:
       - BearerAuth:
-          - notifications.admin
+          - tereo.notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader

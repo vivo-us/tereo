@@ -15,7 +15,7 @@
     operationId: listNotificationChannels
     security:
       - BearerAuth:
-          - notifications.read
+          - tereo.notifications.deliveries.read
     responses:
       "200":
         description: The channels
@@ -56,7 +56,7 @@
     operationId: listNotificationConnections
     security:
       - BearerAuth:
-          - notifications.read
+          - tereo.notifications.deliveries.read
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationChannelFilterParam"
     responses:
@@ -105,7 +105,7 @@
     operationId: createNotificationConnection
     security:
       - BearerAuth:
-          - notifications.admin
+          - tereo.notifications.admin
     requestBody:
       required: true
       content:
@@ -156,7 +156,7 @@
     operationId: getNotificationConnection
     security:
       - BearerAuth:
-          - notifications.read
+          - tereo.notifications.deliveries.read
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     responses:
@@ -214,7 +214,7 @@
     operationId: updateNotificationConnection
     security:
       - BearerAuth:
-          - notifications.admin
+          - tereo.notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
       - $ref: ../../components/parameters.yaml#/IfMatchHeader
@@ -276,7 +276,7 @@
     operationId: deleteNotificationConnection
     security:
       - BearerAuth:
-          - notifications.admin
+          - tereo.notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     responses:
@@ -318,7 +318,7 @@
     operationId: setDefaultNotificationConnection
     security:
       - BearerAuth:
-          - notifications.admin
+          - tereo.notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -373,7 +373,7 @@
     operationId: testNotificationConnection
     security:
       - BearerAuth:
-          - notifications.admin
+          - tereo.notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader

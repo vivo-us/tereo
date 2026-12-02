@@ -22,11 +22,11 @@
 
       **Required permissions:**
 
-      - `permissions.read`
+      - `tereo.permissions.read`
     operationId: getAdminPermissions
     security:
       - BearerAuth:
-          - permissions.read
+          - tereo.permissions.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -71,11 +71,11 @@
 
       **Required permissions:**
 
-      - `permissions.read`
+      - `tereo.permissions.read`
     operationId: getAdminPermission
     security:
       - BearerAuth:
-          - permissions.read
+          - tereo.permissions.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/PermissionIdParam"
     responses:

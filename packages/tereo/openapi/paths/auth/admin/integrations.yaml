@@ -18,11 +18,11 @@
 
       **Required permissions:**
 
-      - `integrations.read`
+      - `tereo.integrations.read`
     operationId: listAdminIntegrations
     security:
       - BearerAuth:
-          - integrations.read
+          - tereo.integrations.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -84,7 +84,7 @@
 
       **Required permissions:**
 
-      - `integrations.write`
+      - `tereo.integrations.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -92,7 +92,7 @@
     operationId: createAdminIntegration
     security:
       - BearerAuth:
-          - integrations.write
+          - tereo.integrations.write
     requestBody:
       required: true
       content:
@@ -141,11 +141,11 @@
 
       **Required permissions:**
 
-      - `integrations.read`
+      - `tereo.integrations.read`
     operationId: getAdminIntegration
     security:
       - BearerAuth:
-          - integrations.read
+          - tereo.integrations.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
@@ -199,11 +199,11 @@
 
       **Required permissions:**
 
-      - `integrations.write`
+      - `tereo.integrations.write`
     operationId: updateAdminIntegration
     security:
       - BearerAuth:
-          - integrations.write
+          - tereo.integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -268,7 +268,7 @@
 
       **Required permissions:**
 
-      - `integrations.write`
+      - `tereo.integrations.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -276,7 +276,7 @@
     operationId: regenerateAdminIntegrationSecret
     security:
       - BearerAuth:
-          - integrations.write
+          - tereo.integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -330,11 +330,11 @@
 
       **Required permissions:**
 
-      - `integrations.write`
+      - `tereo.integrations.write`
     operationId: revokeAdminIntegrationPreviousSecret
     security:
       - BearerAuth:
-          - integrations.write
+          - tereo.integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -391,11 +391,11 @@
 
       **Required permissions:**
 
-      - `integrations.write`
+      - `tereo.integrations.write`
     operationId: setAdminIntegrationRoles
     security:
       - BearerAuth:
-          - integrations.write
+          - tereo.integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -460,11 +460,11 @@
 
       **Required permissions:**
 
-      - `integrations.write`
+      - `tereo.integrations.write`
     operationId: setAdminIntegrationAudiences
     security:
       - BearerAuth:
-          - integrations.write
+          - tereo.integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader

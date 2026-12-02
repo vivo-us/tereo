@@ -40,7 +40,7 @@
     operationId: sendNotification
     security:
       - BearerAuth:
-          - notifications.send
+          - tereo.notifications.write
     requestBody:
       required: true
       content:

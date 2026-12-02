@@ -22,11 +22,11 @@
 
       **Required permissions:**
 
-      - `roles.read`
+      - `tereo.roles.read`
     operationId: getAdminRoles
     security:
       - BearerAuth:
-          - roles.read
+          - tereo.roles.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -81,11 +81,11 @@
 
       **Required permissions:**
 
-      - `roles.write`
+      - `tereo.roles.write`
     operationId: postAdminRoles
     security:
       - BearerAuth:
-          - roles.write
+          - tereo.roles.write
     requestBody:
       required: true
       content:
@@ -133,11 +133,11 @@
 
       **Required permissions:**
 
-      - `roles.read`
+      - `tereo.roles.read`
     operationId: getAdminRole
     security:
       - BearerAuth:
-          - roles.read
+          - tereo.roles.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -210,11 +210,11 @@
 
       **Required permissions:**
 
-      - `roles.write`
+      - `tereo.roles.write`
     operationId: patchAdminRole
     security:
       - BearerAuth:
-          - roles.write
+          - tereo.roles.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -299,11 +299,11 @@
 
       **Required permissions:**
 
-      - `roles.delete`
+      - `tereo.roles.delete`
     operationId: deleteAdminRole
     security:
       - BearerAuth:
-          - roles.delete
+          - tereo.roles.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -352,11 +352,11 @@
 
       **Required permissions:**
 
-      - `roles.write`
+      - `tereo.roles.write`
     operationId: duplicateAdminRole
     security:
       - BearerAuth:
-          - roles.write
+          - tereo.roles.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -435,11 +435,11 @@
 
       **Required permissions:**
 
-      - `roles.archive`
+      - `tereo.roles.archive`
     operationId: archiveAdminRole
     security:
       - BearerAuth:
-          - roles.archive
+          - tereo.roles.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -502,11 +502,11 @@
 
       **Required permissions:**
 
-      - `roles.archive`
+      - `tereo.roles.archive`
     operationId: restoreAdminRole
     security:
       - BearerAuth:
-          - roles.archive
+          - tereo.roles.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -576,11 +576,11 @@
 
       **Required permissions:**
 
-      - `roles.write`
+      - `tereo.roles.write`
     operationId: putAdminRolePermissions
     security:
       - BearerAuth:
-          - roles.write
+          - tereo.roles.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -656,11 +656,11 @@
 
       **Required permissions:**
 
-      - `roles.read`
+      - `tereo.roles.read`
     operationId: getAdminRoleUsers
     security:
       - BearerAuth:
-          - roles.read
+          - tereo.roles.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -726,11 +726,11 @@
 
       **Required permissions:**
 
-      - `roles.delete`
+      - `tereo.roles.delete`
     operationId: deleteAdminRoleUser
     security:
       - BearerAuth:
-          - roles.delete
+          - tereo.roles.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - name: userId

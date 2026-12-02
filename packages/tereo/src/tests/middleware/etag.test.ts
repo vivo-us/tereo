@@ -136,7 +136,7 @@ describe("If-Match and permissions", () => {
 });
 
 describe("If-Match on a role", () => {
-  const PERMISSIONS = ["roles.read", "roles.write"];
+  const PERMISSIONS = ["tereo.roles.read", "tereo.roles.write"];
 
   const newRole = async (token: string) => {
     const name = `etag-${randomUUID().slice(0, 8)}`;
@@ -239,7 +239,7 @@ describe("A parent's ETag covers the child sets its sub-routes change", () => {
   const roleIds: string[] = [];
 
   beforeAll(async () => {
-    token = await getTestPrincipalToken({ permissions: ["admin"] });
+    token = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   });
 
   afterAll(async () => {
@@ -380,7 +380,7 @@ describe("If-None-Match: * on a PUT that creates", () => {
     });
 
   it("creates only while nothing exists, and an ETag of a deleted one doesn't recreate it", async () => {
-    const token = await getTestPrincipalToken({ permissions: ["admin"] });
+    const token = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
     const provider = await prisma.identityProvider.create({
       data: {
         slug: `etag-${randomUUID().slice(0, 8)}`,
@@ -619,7 +619,7 @@ describe("ETags that change only with an edit", () => {
   });
 
   it("a group's, as members join", async () => {
-    const admin = await getTestPrincipalToken({ permissions: ["admin"] });
+    const admin = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
     const group = await postGroup(admin);
     const path = `/v1/admin/groups/${group.id}`;
     const before = await withIfMatch(path, admin);

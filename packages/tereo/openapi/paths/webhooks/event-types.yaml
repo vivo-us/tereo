@@ -36,7 +36,7 @@
     operationId: listEventTypes
     security:
       - BearerAuth:
-          - webhooks.event-types.read
+          - tereo.webhooks.event-types.read
     parameters:
       - name: limit
         in: query
@@ -89,7 +89,7 @@
     operationId: getEventType
     security:
       - BearerAuth:
-          - webhooks.event-types.read
+          - tereo.webhooks.event-types.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/EventTypeParam"
     responses:

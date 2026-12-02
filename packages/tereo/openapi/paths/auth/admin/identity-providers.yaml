@@ -9,11 +9,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.read`
+      - `tereo.identity-providers.read`
     operationId: listAdminIdentityProviders
     security:
       - BearerAuth:
-          - identity-providers.read
+          - tereo.identity-providers.read
     responses:
       "200":
         description: The identity providers
@@ -60,11 +60,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: createAdminIdentityProvider
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     requestBody:
       required: true
       content:
@@ -174,11 +174,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: updateAdminIdentityProvider
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -239,11 +239,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: deactivateAdminIdentityProvider
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -287,11 +287,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: activateAdminIdentityProvider
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -327,11 +327,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.read`
+      - `tereo.identity-providers.read`
     operationId: listAdminIdentityProviderDomains
     security:
       - BearerAuth:
-          - identity-providers.read
+          - tereo.identity-providers.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -394,11 +394,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: createAdminIdentityProviderDomain
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -440,11 +440,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.read`
+      - `tereo.identity-providers.read`
     operationId: getAdminIdentityProviderDomain
     security:
       - BearerAuth:
-          - identity-providers.read
+          - tereo.identity-providers.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
@@ -499,11 +499,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: updateAdminIdentityProviderDomain
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
@@ -553,12 +553,12 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: deleteAdminIdentityProviderDomain
 
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"

@@ -14,7 +14,7 @@ import {
   type Allowlist,
 } from "../support/routeAllowlists.js";
 
-const PERMISSIONS = ["roles.write", "groups.write"];
+const PERMISSIONS = ["tereo.roles.write", "tereo.groups.write"];
 
 const post = (
   path: string,
@@ -208,7 +208,8 @@ describe("Idempotency-Key on a route whose response holds a secret", () => {
     redirectUris: ["https://app.example.com/callback"],
     grantTypes: ["authorization_code"],
   });
-  const token = () => getTestPrincipalToken({ permissions: ["clients.write"] });
+  const token = () =>
+    getTestPrincipalToken({ permissions: ["tereo.clients.write"] });
 
   it("stores the claim and the request's hash, never the secret", async () => {
     const auth = await token();

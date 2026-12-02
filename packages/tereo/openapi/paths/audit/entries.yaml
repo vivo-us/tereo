@@ -47,7 +47,7 @@
     operationId: createEntry
     security:
       - BearerAuth:
-          - audit-logs.write
+          - tereo.audit.write
     requestBody:
       required: true
       content:
@@ -172,11 +172,11 @@
 
       **Required permissions:**
 
-      - `audit-logs.read`
+      - `tereo.audit.read`
     operationId: listEntries
     security:
       - BearerAuth:
-          - audit-logs.read
+          - tereo.audit.read
     parameters:
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -245,7 +245,7 @@
     operationId: createBatch
     security:
       - BearerAuth:
-          - audit-logs.write
+          - tereo.audit.write
     requestBody:
       required: true
       content:
@@ -326,7 +326,7 @@
     operationId: getEntryFacets
     security:
       - BearerAuth:
-          - audit-logs.read
+          - tereo.audit.read
     parameters:
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
       - name: filter[createdAt_gte]
@@ -389,7 +389,7 @@
     operationId: getEntry
     security:
       - BearerAuth:
-          - audit-logs.read
+          - tereo.audit.read
     parameters:
       - $ref: "../../components/audit/parameters.yaml#/AuditIdParam"
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
@@ -456,11 +456,11 @@
 
       **Required permissions:**
 
-      - `audit-logs.read`
+      - `tereo.audit.read`
     operationId: getEntityHistory
     security:
       - BearerAuth:
-          - audit-logs.read
+          - tereo.audit.read
     parameters:
       - $ref: "../../components/audit/parameters.yaml#/EntityTypeParam"
       - $ref: "../../components/audit/parameters.yaml#/EntityIdParam"

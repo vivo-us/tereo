@@ -66,11 +66,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: putAdminScimConnection
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchOrCreateHeader
@@ -128,11 +128,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: deleteAdminScimConnection
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -170,7 +170,7 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -178,7 +178,7 @@
     operationId: createAdminScimToken
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -217,11 +217,11 @@
 
       **Required permissions:**
 
-      - `identity-providers.write`
+      - `tereo.identity-providers.write`
     operationId: revokeAdminScimToken
     security:
       - BearerAuth:
-          - identity-providers.write
+          - tereo.identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - name: tokenId
@@ -266,11 +266,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: unlinkAdminUserScim
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -305,11 +305,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: releaseAdminUserScim
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader

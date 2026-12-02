@@ -20,11 +20,11 @@
 
       **Required permissions:**
 
-      - `clients.read`
+      - `tereo.clients.read`
     operationId: getAdminClients
     security:
       - BearerAuth:
-          - clients.read
+          - tereo.clients.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -77,7 +77,7 @@
 
       **Required permissions:**
 
-      - `clients.write`
+      - `tereo.clients.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -85,7 +85,7 @@
     operationId: postAdminClients
     security:
       - BearerAuth:
-          - clients.write
+          - tereo.clients.write
     requestBody:
       required: true
       content:
@@ -140,7 +140,7 @@
     operationId: getAdminClient
     security:
       - BearerAuth:
-          - clients.read
+          - tereo.clients.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     responses:
@@ -212,11 +212,11 @@
 
       **Required permissions:**
 
-      - `clients.write`
+      - `tereo.clients.write`
     operationId: patchAdminClient
     security:
       - BearerAuth:
-          - clients.write
+          - tereo.clients.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -286,11 +286,11 @@
 
       **Required permissions:**
 
-      - `clients.delete`
+      - `tereo.clients.delete`
     operationId: deleteAdminClient
     security:
       - BearerAuth:
-          - clients.delete
+          - tereo.clients.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     responses:
@@ -340,7 +340,7 @@
 
       **Required permissions:**
 
-      - `clients.write`
+      - `tereo.clients.write`
 
       **Idempotency:** the response holds a secret, which is never stored. A
       retry under the same `Idempotency-Key` after this request succeeded is
@@ -348,7 +348,7 @@
     operationId: postAdminClientRegenerateSecret
     security:
       - BearerAuth:
-          - clients.write
+          - tereo.clients.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader

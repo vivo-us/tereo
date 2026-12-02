@@ -11,11 +11,11 @@
 
       **Required permissions:**
 
-      - `settings.read`
+      - `tereo.settings.read`
     operationId: listAdminSigningKeys
     security:
       - BearerAuth:
-          - settings.read
+          - tereo.settings.read
     responses:
       "200":
         description: Signing keys
@@ -68,11 +68,11 @@
 
       **Required permissions:**
 
-      - `settings.write`
+      - `tereo.settings.write`
     operationId: rotateAdminSigningKey
     security:
       - BearerAuth:
-          - settings.write
+          - tereo.settings.write
     requestBody:
       required: false
       content:

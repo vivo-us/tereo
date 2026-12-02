@@ -13,11 +13,11 @@
 
       **Required permissions:**
 
-      - `branding.read`
+      - `tereo.branding.read`
     operationId: listBranding
     security:
       - BearerAuth:
-          - branding.read
+          - tereo.branding.read
     responses:
       "200":
         description: The profiles the caller may read
@@ -51,11 +51,11 @@
 
       **Required permissions:**
 
-      - `branding.admin`
+      - `tereo.branding.admin`
     operationId: getDefaultBranding
     security:
       - BearerAuth:
-          - branding.admin
+          - tereo.branding.admin
     responses:
       "200":
         description: The default profile
@@ -98,7 +98,7 @@
     operationId: putDefaultBranding
     security:
       - BearerAuth:
-          - branding.admin
+          - tereo.branding.admin
     requestBody:
       required: true
       content:
@@ -146,11 +146,11 @@
 
       **Required permissions:**
 
-      - `branding.admin`
+      - `tereo.branding.admin`
     operationId: deleteDefaultBranding
     security:
       - BearerAuth:
-          - branding.admin
+          - tereo.branding.admin
     responses:
       "204":
         description: Deleted
@@ -197,7 +197,7 @@
     operationId: getClientBranding
     security:
       - BearerAuth:
-          - branding.read
+          - tereo.branding.read
     responses:
       "200":
         description: The profile
@@ -241,11 +241,11 @@
 
       **Required permissions:**
 
-      - `branding.write`
+      - `tereo.branding.write`
     operationId: putClientBranding
     security:
       - BearerAuth:
-          - branding.write
+          - tereo.branding.write
     requestBody:
       required: true
       content:
@@ -295,11 +295,11 @@
 
       **Required permissions:**
 
-      - `branding.write`
+      - `tereo.branding.write`
     operationId: deleteClientBranding
     security:
       - BearerAuth:
-          - branding.write
+          - tereo.branding.write
     responses:
       "204":
         description: Deleted
@@ -339,7 +339,7 @@
     operationId: listBrandingGrants
     security:
       - BearerAuth:
-          - branding.read
+          - tereo.branding.read
     responses:
       "200":
         description: Active grants
@@ -378,7 +378,7 @@
     operationId: addBrandingGrant
     security:
       - BearerAuth:
-          - branding.write
+          - tereo.branding.write
     requestBody:
       required: true
       content:
@@ -433,7 +433,7 @@
     operationId: revokeBrandingGrant
     security:
       - BearerAuth:
-          - branding.write
+          - tereo.branding.write
     responses:
       "204":
         description: Revoked
@@ -479,11 +479,11 @@
 
       **Required permissions:**
 
-      - `branding.write`
+      - `tereo.branding.write`
     operationId: uploadBrandingAsset
     security:
       - BearerAuth:
-          - branding.write
+          - tereo.branding.write
     requestBody:
       required: true
       content:

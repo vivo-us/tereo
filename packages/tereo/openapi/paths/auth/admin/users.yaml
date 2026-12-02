@@ -31,11 +31,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUsers
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -96,11 +96,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: postAdminUsers
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     requestBody:
       required: true
       content:
@@ -147,11 +147,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUser
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -243,11 +243,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: patchAdminUser
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -303,11 +303,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUserGroups
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
@@ -354,11 +354,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: listAdminUserReports
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: transitive
@@ -437,11 +437,11 @@
 
       **Required permissions:**
 
-      - `users.reports.write`
+      - `tereo.users.reports.write`
     operationId: setAdminUserReportsTo
     security:
       - BearerAuth:
-          - users.reports.write
+          - tereo.users.reports.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -506,11 +506,11 @@
 
       **Required permissions:**
 
-      - `users.reports.write`
+      - `tereo.users.reports.write`
     operationId: clearAdminUserReportsTo
     security:
       - BearerAuth:
-          - users.reports.write
+          - tereo.users.reports.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -559,11 +559,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUserRoles
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -631,11 +631,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: putAdminUserRoles
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IfMatchHeader
@@ -691,11 +691,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUserPermissions
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -737,11 +737,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUserSessions
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -795,11 +795,11 @@
 
       **Required permissions:**
 
-      - `users.delete`
+      - `tereo.users.delete`
     operationId: deleteAdminUserSession
     security:
       - BearerAuth:
-          - users.delete
+          - tereo.users.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -858,11 +858,11 @@
 
       **Required permissions:**
 
-      - `users.delete`
+      - `tereo.users.delete`
     operationId: deleteAdminUserSessionsAll
     security:
       - BearerAuth:
-          - users.delete
+          - tereo.users.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -921,11 +921,11 @@
 
       **Required permissions:**
 
-      - `users.read`
+      - `tereo.users.read`
     operationId: getAdminUserTotp
     security:
       - BearerAuth:
-          - users.read
+          - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -984,11 +984,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: postAdminUserTotpReset
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -1333,11 +1333,11 @@ tereo.auth.user.created:
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: promoteAdminUser
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader

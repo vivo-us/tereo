@@ -30,7 +30,7 @@
     operationId: listBuckets
     security:
       - BearerAuth:
-          - file-service.buckets.read
+          - tereo.files.buckets.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/FilesLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -96,7 +96,7 @@
     operationId: createBucket
     security:
       - BearerAuth:
-          - file-service.buckets.write
+          - tereo.files.buckets.write
     requestBody:
       required: true
       content:
@@ -148,7 +148,7 @@
     operationId: getBucket
     security:
       - BearerAuth:
-          - file-service.buckets.read
+          - tereo.files.buckets.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -211,7 +211,7 @@
     operationId: updateBucket
     security:
       - BearerAuth:
-          - file-service.buckets.write
+          - tereo.files.buckets.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: ../../components/parameters.yaml#/IfMatchHeader
@@ -277,7 +277,7 @@
     operationId: deleteBucket
     security:
       - BearerAuth:
-          - file-service.buckets.delete
+          - tereo.files.buckets.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -331,7 +331,7 @@
     operationId: transferBucketOwnership
     security:
       - BearerAuth:
-          - file-service.admin
+          - tereo.files.admin
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: ../../components/parameters.yaml#/IfMatchHeader

@@ -159,11 +159,11 @@
 
       **Required permissions:**
 
-      - `users.write`
+      - `tereo.users.write`
     operationId: sendAdminUserEmailVerification
     security:
       - BearerAuth:
-          - users.write
+          - tereo.users.write
     parameters:
       - $ref: "../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader

@@ -21,11 +21,11 @@
 
       **Required permissions:**
 
-      - `organizations.read`
+      - `tereo.organizations.read`
     operationId: getAdminOrganizations
     security:
       - BearerAuth:
-          - organizations.read
+          - tereo.organizations.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -73,11 +73,11 @@
 
       **Required permissions:**
 
-      - `organizations.write`
+      - `tereo.organizations.write`
     operationId: postAdminOrganizations
     security:
       - BearerAuth:
-          - organizations.write
+          - tereo.organizations.write
     requestBody:
       required: true
       content:
@@ -129,11 +129,11 @@
 
       **Required permissions:**
 
-      - `organizations.read`
+      - `tereo.organizations.read`
     operationId: getAdminOrganizationsDefault
     security:
       - BearerAuth:
-          - organizations.read
+          - tereo.organizations.read
     responses:
       "200":
         description: Default organization
@@ -326,11 +326,11 @@
 
       **Required permissions:**
 
-      - `organizations.archive`
+      - `tereo.organizations.archive`
     operationId: archiveAdminOrganization
     security:
       - BearerAuth:
-          - organizations.archive
+          - tereo.organizations.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -403,11 +403,11 @@
 
       **Required permissions:**
 
-      - `organizations.archive`
+      - `tereo.organizations.archive`
     operationId: restoreAdminOrganization
     security:
       - BearerAuth:
-          - organizations.archive
+          - tereo.organizations.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -520,7 +520,7 @@
     operationId: postAdminOrganizationMember
     security:
       - BearerAuth:
-          - organizations.write
+          - tereo.organizations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader

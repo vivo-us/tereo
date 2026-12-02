@@ -18,12 +18,12 @@ import {
 
 /**
  * The user, whose ETag a reporting-line change matches, as `GET` shows it:
- * only to a caller with `users.read`. To one holding only
- * `users.reports.write` there is no version to match, and the change is
+ * only to a caller with `tereo.users.read`. To one holding only
+ * `tereo.users.reports.write` there is no version to match, and the change is
  * checked by the rest of its guard alone.
  */
 export const getUserIfReadable = async (req: Request, res: Response) => {
-  if (!hasPermission(validateUser(req).permissions, "users.read")) {
+  if (!hasPermission(validateUser(req).permissions, "tereo.users.read")) {
     throw new ForbiddenError();
   }
   await getUser(req, res);

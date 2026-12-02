@@ -49,7 +49,7 @@
     operationId: createArchive
     security:
       - BearerAuth:
-          - file-service.objects.read
+          - tereo.files.objects.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader

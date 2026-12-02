@@ -65,7 +65,7 @@
     operationId: emitEvent
     security:
       - BearerAuth:
-          - webhooks.emit
+          - tereo.webhooks.events.write
     requestBody:
       required: true
       content:
@@ -202,7 +202,7 @@
     operationId: batchEmitEvents
     security:
       - BearerAuth:
-          - webhooks.emit
+          - tereo.webhooks.events.write
     requestBody:
       required: true
       content:

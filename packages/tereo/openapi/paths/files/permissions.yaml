@@ -26,7 +26,7 @@
     operationId: listBucketPermissions
     security:
       - BearerAuth:
-          - file-service.permissions.read
+          - tereo.files.permissions.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/FilesLimitParam"
@@ -95,7 +95,7 @@
     operationId: grantBucketPermission
     security:
       - BearerAuth:
-          - file-service.permissions.write
+          - tereo.files.permissions.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
@@ -164,7 +164,7 @@
     operationId: revokeBucketPermission
     security:
       - BearerAuth:
-          - file-service.permissions.delete
+          - tereo.files.permissions.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/FilesUserIdParam"

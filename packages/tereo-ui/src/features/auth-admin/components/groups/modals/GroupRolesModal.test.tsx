@@ -12,7 +12,7 @@ vi.mock("@/lib/auth", async () =>
 const role = { id: "r1", name: "reader", displayName: "Reader" };
 
 beforeEach(() => {
-  authMock.permissions = ["admin"];
+  authMock.permissions = ["tereo.admin"];
   authMock.axios.get.mockReset();
   authMock.axios.put.mockReset();
   authMock.axios.put.mockResolvedValue({ data: {} });

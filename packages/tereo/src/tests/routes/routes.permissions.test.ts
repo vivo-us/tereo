@@ -100,9 +100,9 @@ describe("route table", () => {
     const find = (method: string, path: string) =>
       routes.find((r) => r.method === method && r.path === path);
     expect(find("patch", "/v1/admin/roles/:id")?.permission).toBe(
-      "roles.write"
+      "tereo.roles.write"
     );
-    expect(find("get", "/v1/admin/roles")?.permission).toBe("roles.read");
+    expect(find("get", "/v1/admin/roles")?.permission).toBe("tereo.roles.read");
     for (const route of routes) {
       expect([typeof route.permission]).toContain(
         route.permission === null ? "object" : "string"
