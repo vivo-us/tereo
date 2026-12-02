@@ -40,21 +40,21 @@
     "groups": {
       "sdk": {
         "projects": ["@tereo-io/sdk"],
-        "projectsRelationship": "independent",
+        "projectsRelationship": "fixed",
         "releaseTag": {
           "pattern": "{projectName}@{version}"
         }
       },
       "mcp": {
         "projects": ["@tereo-io/mcp"],
-        "projectsRelationship": "independent",
+        "projectsRelationship": "fixed",
         "releaseTag": {
           "pattern": "{projectName}@{version}"
         }
       },
       "react": {
         "projects": ["@tereo-io/react"],
-        "projectsRelationship": "independent",
+        "projectsRelationship": "fixed",
         "releaseTag": {
           "pattern": "{projectName}@{version}"
         }

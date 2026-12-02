@@ -130,6 +130,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}},value=${{ steps.version.outputs.version }}
             type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }}
+            type=raw,value=latest
           labels: |
             org.opencontainers.image.title=tereo
             org.opencontainers.image.description=Tereo: auth, file storage, webhooks, notifications and audit logging for one app
