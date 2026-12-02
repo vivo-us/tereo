@@ -1,6 +1,6 @@
 // @module-tag int
 // @module-tag platform
-import { setStarted, startWorkerHealthServer } from "../../utils/health.js";
+import { startWorkerHealthServer } from "../../utils/health.js";
 import { TrackedWorker, workerStatus } from "../../jobs/workerRegistry.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getRedisClient } from "../../utils/redis.js";
@@ -18,7 +18,6 @@ describe("startWorkerHealthServer", () => {
 
   beforeAll(async () => {
     server = await startWorkerHealthServer(0);
-    setStarted();
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
 

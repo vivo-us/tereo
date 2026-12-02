@@ -36,9 +36,9 @@
     summary: Readiness check
     description: |
       For readiness probes and load balancer health checks. Returns `200`
-      with `status: ok` while core serves, and `503` with `status: starting`
-      until start-up has finished or `status: draining` once shutdown has
-      started. It does not probe Postgres or Redis, so a
+      with `status: ok` while core serves, and `503` with `status: draining`
+      once shutdown has started. Core listens only once start-up has finished,
+      so before then the probe cannot connect at all. It does not probe Postgres or Redis, so a
       dependency that slows under load does not take every replica out of
       rotation at once; `/health` reports them. Rate-limited as `/health`.
     operationId: getReady
@@ -53,7 +53,7 @@
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
-        description: Core is starting or shutting down
+        description: Core is shutting down
         content:
           application/json:
             schema:

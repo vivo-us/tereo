@@ -154,8 +154,8 @@ provisioning documents (nothing registers over HTTP); `POST /v1/admin/services` 
 only for `@tereo-io/sdk/realtime` (websocket events, rooms, refusal codes), which imports nothing;
 nothing in `tereo` uses `@dianemo/core`.
 
-**Health**: `/health/live` (liveness: the process answers), `/health/ready` (readiness: fails while
-starting and draining, never for Postgres or Redis), `/health` (dependencies). Websocket messages
+**Health**: `/health/live` (liveness: the process answers), `/health/ready` (readiness: fails once
+shutdown starts, never for Postgres or Redis; core listens only after start-up), `/health` (dependencies). Websocket messages
 are sent by the worker after commit, through `core.outbox` (`utils/realtime.ts`); never emit from a
 route.
 

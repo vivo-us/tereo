@@ -110,7 +110,8 @@ is a complete example.
   remove the app for good.
 - **Probes.** Startup and liveness are `/health/live`, which only asks whether the process
   answers, so a Postgres or Redis outage does not restart core. Readiness is `/health/ready`,
-  which fails while core starts and once it starts shutting down, never for a dependency: a
+  which fails once core starts shutting down, never for a dependency (core listens only once
+  start-up has finished): a
   Postgres slowed by load would otherwise fail every pod at once and empty the Service. Point an
   external load balancer's health check at `/health/ready` too.
 - **Stopping.** An API pod sleeps `api.preStopSleepSeconds` (5) before core gets SIGTERM, so the ingress

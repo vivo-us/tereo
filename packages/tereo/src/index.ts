@@ -32,11 +32,7 @@ import {
   initializeWebSocket,
   shutdownWebSocket,
 } from "./websocket/index.js";
-import {
-  setDraining,
-  setStarted,
-  startWorkerHealthServer,
-} from "./utils/health.js";
+import { setDraining, startWorkerHealthServer } from "./utils/health.js";
 
 // In-flight HTTP requests and running jobs get this long, side by side,
 // before connections are forced closed and the workers abandoned. The rest of
@@ -81,7 +77,6 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
       if (running) throw new Error("Server is already running");
       running = true;
       setDraining(false);
-      setStarted(false);
       const stale = stalePathWarnings({
         ...env,
         PROVISIONING_FILE: process.env.PROVISIONING_FILE,
@@ -122,7 +117,6 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
       if (runsWorker) await startWorker();
       if (!runsApi) {
         healthServer = await startWorkerHealthServer(env.WORKER_HEALTH_PORT);
-        setStarted();
         logger.info(
           { role: env.ROLE, healthPort: env.WORKER_HEALTH_PORT },
           "Worker started"
@@ -153,7 +147,6 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
         listening.once("error", reject);
         listening.listen(port, () => {
           listening.off("error", reject);
-          setStarted();
           logger.info({ port, role: env.ROLE }, "tereo listening");
           resolve();
         });

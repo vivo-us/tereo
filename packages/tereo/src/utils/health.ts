@@ -9,20 +9,14 @@ import env from "../env.js";
 const HEALTH_PROBE_TIMEOUT_MS = 500;
 
 let draining = false;
-let started = false;
 
 /** Set as shutdown starts, so readiness drops before the drain ends. */
 export const setDraining = (value: boolean) => {
   draining = value;
 };
 
-/** Set once start-up has finished, so readiness fails until then. */
-export const setStarted = (value = true) => {
-  started = value;
-};
-
 export interface ReadinessReport {
-  status: "ok" | "starting" | "draining";
+  status: "ok" | "draining";
   service: string;
   timestamp: string;
 }
@@ -30,7 +24,7 @@ export interface ReadinessReport {
 // Deliberately not the dependency probe: a Postgres slow under load would
 // take every replica out of rotation at once, turning slow into down.
 export const readiness = (): ReadinessReport => ({
-  status: draining ? "draining" : started ? "ok" : "starting",
+  status: draining ? "draining" : "ok",
   service: env.SERVICE_NAME,
   timestamp: new Date().toISOString(),
 });

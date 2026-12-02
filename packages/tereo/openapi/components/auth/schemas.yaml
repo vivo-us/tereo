@@ -3759,7 +3759,7 @@ ReadinessStatus:
   properties:
     status:
       type: string
-      enum: [ok, starting, draining]
+      enum: [ok, draining]
     service:
       type: string
       description: "`SERVICE_NAME`"
