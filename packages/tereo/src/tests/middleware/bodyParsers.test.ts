@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag platform
+import { getTestAccessToken as getWebhooksToken } from "../support/webhooks.js";
 import { getTestAccessToken as getAuditToken } from "../support/audit.js";
 import { getTestAccessToken, HTTP_STATUS } from "../support/files.js";
 import { describe, it, expect, beforeAll } from "vitest";
@@ -78,19 +79,40 @@ describe("bodyParsers", () => {
     }
   });
 
-  it("caps bodies at 1mb", async () => {
+  it("caps files bodies at 1mb", async () => {
     const files = await post(
       "/v1/files/buckets",
       jsonOfSize(1100 * 1024),
       filesToken
     );
     expect(files.status).toBe(HTTP_STATUS.PAYLOAD_TOO_LARGE);
+  });
+
+  it("caps an audit entry at 256kb, room for its 64kb before and after", async () => {
     const audit = await post(
       "/v1/audit/entries",
-      jsonOfSize(1100 * 1024),
+      jsonOfSize(260 * 1024),
       auditToken
     );
     expect(audit.status).toBe(HTTP_STATUS.PAYLOAD_TOO_LARGE);
+    const fits = await post(
+      "/v1/audit/entries",
+      jsonOfSize(200 * 1024),
+      auditToken
+    );
+    expect(fits.status).not.toBe(HTTP_STATUS.PAYLOAD_TOO_LARGE);
+  });
+
+  it("caps webhooks bodies at 100kb, with the request id in the refusal", async () => {
+    const res = await post(
+      "/v1/webhooks/webhooks",
+      jsonOfSize(110 * 1024),
+      await getWebhooksToken()
+    );
+    expect(res.status).toBe(HTTP_STATUS.PAYLOAD_TOO_LARGE);
+    const body = (await res.json()) as ErrorResponse & { request_id?: string };
+    expect(body.error).toBe("payload_too_large");
+    expect(body.request_id).toBe(res.headers.get("x-request-id"));
   });
 
   it("allows up to 10mb for audit batches", async () => {
