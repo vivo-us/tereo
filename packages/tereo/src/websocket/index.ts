@@ -1,5 +1,6 @@
 import { closeRedisClient, createRedis, redisKey } from "../utils/redis.js";
 import { redisRetryStrategy } from "../utils/redisRetry.js";
+import { trackPublish } from "./emitters/publishTracker.js";
 import { authenticateSocket } from "./middleware/auth.js";
 import { limitMessages } from "./middleware/rateLimit.js";
 import { createAdapter } from "@socket.io/redis-adapter";
@@ -73,18 +74,23 @@ type Command = (...args: unknown[]) => Promise<unknown>;
 /**
  * A rejection nobody handles ends the process in production (index.ts), so
  * one Redis blip during a permission push or revocation would take the node
- * down. Failures are logged here instead; a lost cross-node emit is no worse
- * than one sent while the other nodes were unreachable.
+ * down. Failures are logged here instead, and a failed publish is reported to
+ * `watchPublishes`, so the outbox row behind the broadcast is retried.
  */
 const catchDroppedCommands = (client: Redis, role: "pub" | "sub") => {
   const commands = client as unknown as Record<DroppedCommand, Command>;
   for (const command of DROPPED_COMMANDS) {
     const original = commands[command].bind(client);
+    const onError = (err: unknown) => {
+      logger.warn({ err, command }, `WebSocket Redis ${role} command failed`);
+    };
     commands[command] = (...args) =>
-      original(...args).catch((err: unknown) => {
-        logger.warn({ err, command }, `WebSocket Redis ${role} command failed`);
-        return undefined;
-      });
+      command === "publish"
+        ? trackPublish(original(...args), onError)
+        : original(...args).catch((err: unknown) => {
+            onError(err);
+            return undefined;
+          });
   }
 };
 
