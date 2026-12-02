@@ -26,7 +26,19 @@ X-RateLimit-Reset:
 ETag:
   description: |
     The current version of the resource. Send it back as `If-Match` on an
-    update; it changes whenever the representation does.
+    update; it changes whenever the representation does (less what changes
+    without an edit: usage, download and member counts, sync timestamps). On
+    an update's response, the version the update wrote, read before it
+    committed; absent when that read failed.
+  schema:
+    type: string
+  example: '"3q2-7wEj6aQ8VhkCqOq6Y9Cz2tZbWkfwnxj1bRYn0kA"'
+
+ParentETag:
+  description: |
+    The ETag of the parent resource (the user or group) as its own `GET`
+    returns it, read in the same snapshot as this list: the version holding
+    the roles shown. Send it as `If-Match` when replacing them.
   schema:
     type: string
   example: '"3q2-7wEj6aQ8VhkCqOq6Y9Cz2tZbWkfwnxj1bRYn0kA"'

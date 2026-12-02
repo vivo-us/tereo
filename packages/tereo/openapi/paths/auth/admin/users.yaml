@@ -554,6 +554,9 @@
       `GET /v1/admin/organizations/{id}/members/{userId}/roles`; the user's
       groups under `GET /v1/admin/users/{id}/groups`.
 
+      Sent with the user's `ETag`, read with these roles: an editor of them
+      sends it as `PUT`'s `If-Match`.
+
       **Required permissions:**
 
       - `users.read`
@@ -573,6 +576,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ParentETag
         content:
           application/json:
             schema:

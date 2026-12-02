@@ -41,6 +41,20 @@ import {
 } from "../../controllers.js";
 
 /**
+ * What a share's ETag covers: the share as `GET` shows it, less its download
+ * count and the status derived from it and from the clock, which change
+ * without an edit of the share.
+ */
+export const shareVersion = (representation: unknown): unknown => {
+  const {
+    downloadCount: _downloadCount,
+    status: _status,
+    ...share
+  } = representation as ReturnType<typeof serializeShare>;
+  return share;
+};
+
+/**
  * GET /buckets/:name/shares/by-id/:id
  */
 export const getShare = async (req: Request, res: Response) => {

@@ -4,7 +4,6 @@ import { recordSessionsRevoked } from "../../../../../utils/sessionEvents.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
 import { assertAdminRemains } from "../../../../../utils/adminGuard.js";
 import { logAuditTx, emitTx } from "../../../../../utils/outbox.js";
-import { assertIfMatch } from "../../../../../middleware/etag.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import db from "../../../../../utils/db/index.js";
@@ -31,6 +30,10 @@ import {
   listGroupRoles,
   listOrgGroupRoles,
 } from "../../../../../utils/groupRoles.js";
+import {
+  assertIfMatch,
+  withParentEtag,
+} from "../../../../../middleware/etag.js";
 import {
   disconnectTokenSockets,
   notifyUserRolesChanged,
@@ -285,11 +288,15 @@ const userRolesResponse = async (
   };
 };
 
+/** The user's roles, with the user's ETag: the version holding them. */
 export const getUserRoles = async (req: Request, res: Response) => {
   const { id } = validateParams(UserIdParamSchema, req);
-  await db.users.get(id);
-
-  res.json(await userRolesResponse(id, await db.roles.getGlobalUserRoles(id)));
+  res.json(
+    await withParentEtag(req, res, getUser, userVersion, async () => {
+      await db.users.get(id);
+      return userRolesResponse(id, await db.roles.getGlobalUserRoles(id));
+    })
+  );
 };
 
 export const setUserRoles = async (req: Request, res: Response) => {

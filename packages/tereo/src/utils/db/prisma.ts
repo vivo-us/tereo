@@ -47,9 +47,40 @@ export const withDbClient = <T>(
   fn: () => Promise<T>
 ): Promise<T> => scopedClient.run(tx, fn);
 
+type Hook = () => Promise<void>;
+const beforeCommit = new WeakMap<Prisma.TransactionClient, Hook[]>();
+
+/**
+ * Runs `hook` on `tx` once its callback has returned, before it commits: what
+ * it reads is what the transaction wrote, with nothing committed since. Only
+ * for a transaction started with `prisma.$transaction(fn)`; elsewhere it
+ * never runs. A hook that throws rolls the transaction back.
+ */
+export const onBeforeCommit = (tx: Prisma.TransactionClient, hook: Hook) => {
+  const hooks = beforeCommit.get(tx);
+  if (hooks) hooks.push(hook);
+  else beforeCommit.set(tx, [hook]);
+};
+
+type Transaction = (arg: unknown, options?: unknown) => Promise<unknown>;
+
+const transactionWithHooks =
+  (target: PrismaClient): Transaction =>
+  (arg, options) => {
+    const transaction = target.$transaction.bind(target) as Transaction;
+    if (typeof arg !== "function") return transaction(arg, options);
+    const fn = arg as (tx: Prisma.TransactionClient) => Promise<unknown>;
+    return transaction(async (tx: Prisma.TransactionClient) => {
+      const result = await fn(tx);
+      for (const hook of beforeCommit.get(tx) ?? []) await hook();
+      return result;
+    }, options);
+  };
+
 const prisma: PrismaClient = new Proxy(client, {
   get(target, prop) {
     const tx = scopedClient.getStore();
+    if (!tx && prop === "$transaction") return transactionWithHooks(target);
     if (tx) {
       if (prop === "$transaction") {
         return (arg: unknown) =>

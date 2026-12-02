@@ -37,6 +37,17 @@ const settingsResponse = (settings: {
   },
 });
 
+/**
+ * What the settings' ETag covers: what an update changes. The rate limits
+ * come from each replica's environment, not from an edit.
+ */
+export const settingsVersion = (representation: unknown): unknown => {
+  const { rateLimits: _rateLimits, ...settings } = representation as ReturnType<
+    typeof settingsResponse
+  >;
+  return settings;
+};
+
 export const getSettings = async (_req: Request, res: Response) => {
   res.json(settingsResponse(await db.settings.getTotpSettings()));
 };

@@ -1,8 +1,13 @@
-import { type Prisma, withDbClient } from "../utils/db/prisma.js";
 import type { Request, RequestHandler, Response } from "express";
 import { etagOf, requireIfMatch } from "../utils/etag.js";
 import { logger } from "../utils/logger.js";
 import env from "../env.js";
+import {
+  onBeforeCommit,
+  prisma,
+  type Prisma,
+  withDbClient,
+} from "../utils/db/prisma.js";
 import {
   PreconditionFailedError,
   PreconditionRequiredError,
@@ -78,12 +83,42 @@ const representation = (read: RequestHandler, req: Request): Promise<unknown> =>
     );
   });
 
+/**
+ * Sends a child set's `GET` (a user's or group's roles) with the ETag of the
+ * parent that `read` and `version` give its own `GET`: `list` and the parent
+ * read run in one snapshot (a repeatable-read transaction), so the ETag is
+ * the version of the parent holding the set the response shows. An editor of
+ * the set sends the two together.
+ */
+export const withParentEtag = async <T>(
+  req: Request,
+  res: Response,
+  read: RequestHandler,
+  version: VersionOf,
+  list: () => Promise<T>
+): Promise<T> => {
+  const { listed, etag } = await prisma.$transaction(
+    (tx) =>
+      withDbClient(tx, async () => {
+        const listed = await list();
+        const parent = await representation(read, req);
+        return { listed, etag: await etagFor(version, parent, req) };
+      }),
+    { isolationLevel: "RepeatableRead" }
+  );
+  res.setHeader("ETag", etag);
+  return listed;
+};
+
 interface Precondition {
   header: string | undefined;
   read: RequestHandler;
   version: VersionOf;
   creates: boolean;
+  unreadableSkips: boolean;
   checked: boolean;
+  /** The ETag of what the update wrote, read in its transaction. */
+  etag?: string;
 }
 
 const preconditions = new WeakMap<Request, Precondition>();
@@ -94,18 +129,28 @@ const preconditions = new WeakMap<Request, Precondition>();
  * belongs to). Both the `428` for a missing or `*` header and the comparison
  * (`412`) are the update's own, in `assertIfMatch`: after the controller's
  * own permission checks, so a caller who may not update gets `403` first, and
- * inside its transaction with the row locked. The response carries the new
- * ETag.
+ * inside its transaction with the row locked. The response carries the ETag
+ * of what the update wrote, read in its transaction just before it commits;
+ * a response without one (the read failed, or the transaction was not
+ * started with `prisma.$transaction(fn)`) carries none rather than a version
+ * someone else may have written since.
  *
  * Any update also takes `If-None-Match: *` instead (RFC 9110): only while
  * nothing exists, `412` once something does. A `PUT` that `creates` needs it
  * to create: there, an `If-Match` naming a version that is gone is `412`
  * rather than a new resource in its place.
+ *
+ * A `403` from `read` is the update's `403`, unless the route opts into
+ * `unreadableSkips`: an update a caller may make without being allowed to
+ * read the resource, checked by the rest of its guard alone.
  */
 export const ifMatch = (
   read: RequestHandler,
   version: VersionOf = whole,
-  { creates = false }: { creates?: boolean } = {}
+  {
+    creates = false,
+    unreadableSkips = false,
+  }: { creates?: boolean; unreadableSkips?: boolean } = {}
 ): RequestHandler =>
   function requireCurrentEtag(req, res, next) {
     const header = req.header("If-Match");
@@ -114,6 +159,7 @@ export const ifMatch = (
       read,
       version,
       creates,
+      unreadableSkips,
       checked: false,
     };
     preconditions.set(req, precondition);
@@ -130,16 +176,8 @@ export const ifMatch = (
           return json({ error: "if_match_not_checked" });
         }
       }
-      representation(read, req)
-        .then((current) => etagFor(version, current, req))
-        .then(
-          (etag) => {
-            res.setHeader("ETag", etag);
-            json(body);
-          },
-          () => json(body)
-        );
-      return res;
+      if (precondition.etag) res.setHeader("ETag", precondition.etag);
+      return json(body);
     };
     next();
   };
@@ -155,9 +193,10 @@ export const ifMatch = (
  * one the update changes. `read` runs on `tx` (`withDbClient`): the check
  * takes no second connection while the transaction holds its own.
  *
- * When `read` finds nothing or may not show it (`404`, `403`), there is no
- * version to match: the update decides itself (its own `404`/`403`, or a
- * `PUT` that creates under `If-None-Match: *`). Returns what `lock` returned; outside an `ifMatch`
+ * When `read` finds nothing (`404`), there is no version to match: the
+ * update decides itself (its own `404`, or a `PUT` that creates under
+ * `If-None-Match: *`). A `403` from `read` is thrown, unless the route set
+ * `unreadableSkips`. Returns what `lock` returned; outside an `ifMatch`
  * route only `lock` runs.
  */
 export const assertIfMatch = async <T>(
@@ -177,7 +216,7 @@ export const assertIfMatch = async <T>(
       (err: unknown) => {
         const status = (err as { statusCode?: number }).statusCode;
         if (status === 404) return ABSENT;
-        if (status === 403) return UNREADABLE;
+        if (status === 403 && precondition.unreadableSkips) return UNREADABLE;
         throw err;
       }
     );
@@ -199,6 +238,16 @@ export const assertIfMatch = async <T>(
     );
   }
   precondition.checked = true;
+  onBeforeCommit(tx, () =>
+    withDbClient(tx, async () => {
+      try {
+        const written = await representation(precondition.read, req);
+        precondition.etag = await etagFor(precondition.version, written, req);
+      } catch {
+        // No ETag on the response rather than one read outside the update.
+      }
+    })
+  );
   return locked;
 };
 

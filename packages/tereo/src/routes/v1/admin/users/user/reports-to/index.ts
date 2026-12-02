@@ -13,7 +13,7 @@ const reportsToRouter = Router({ mergeParams: true });
 reportsToRouter.put(
   "/",
   requirePermission("tereo.users.reports.write"),
-  ifMatch(getUserIfReadable, userVersion),
+  ifMatch(getUserIfReadable, userVersion, { unreadableSkips: true }),
   putReportsTo
 );
 reportsToRouter.delete(

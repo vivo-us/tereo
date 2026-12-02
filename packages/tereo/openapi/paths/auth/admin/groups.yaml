@@ -714,7 +714,9 @@
       - Admin - Groups
     summary: List group roles
     description: |
-      Returns every role the group holds, whatever its state, by name.
+      Returns every role the group holds, whatever its state, by name, with
+      the group's `ETag`, read with these roles: an editor of them sends it as
+      `PUT`'s `If-Match`.
 
       **Authorization:** `tereo.groups.read`, or, for an organization's group, being an
       `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
@@ -740,6 +742,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ParentETag
         content:
           application/json:
             schema:

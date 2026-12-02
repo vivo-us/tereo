@@ -2,9 +2,9 @@
 // @module-tag platform
 
 import { ensurePermission, TEST_SERVICE } from "../support/testService.js";
+import { assertIfMatch, ifMatch, lockRow } from "../../middleware/etag.js";
 import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { assertIfMatch, ifMatch } from "../../middleware/etag.js";
 import { type Prisma, prisma } from "../../utils/db/prisma.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { BASE_URL } from "../support/auth/constants.js";
@@ -13,6 +13,7 @@ import { postGroup } from "../support/groups.js";
 import { withIfMatch } from "../support/etag.js";
 import { etagOf } from "../../utils/etag.js";
 import type { AddressInfo } from "node:net";
+import db from "../../utils/db/index.js";
 import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
 import {
@@ -30,6 +31,14 @@ import {
   ensureTestUser,
   getTestPrincipalToken,
 } from "../support/principals.js";
+import {
+  cleanupTestEntities,
+  createTestBucket,
+  createTestFile,
+  getTestAccessToken,
+  uploadTestObject,
+  uploadTestObjectAndGetId,
+} from "../support/files.js";
 import express, {
   type NextFunction,
   type Request,
@@ -271,6 +280,31 @@ describe("A parent's ETag covers the child sets its sub-routes change", () => {
 
   const newUser = () => ensureTestUser(randomUUID());
 
+  const listedEtag = async (path: string) =>
+    (
+      await fetch(`${BASE_URL}${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    ).headers.get("etag");
+
+  it("is the ETag a user's or a group's roles are listed with", async () => {
+    const id = await newUser();
+    const role = await customRole([], roleIds);
+    const user = `/v1/admin/users/${id}`;
+    expect(
+      await send("PUT", `${user}/roles`, await withIfMatch(user, token), {
+        roleIds: [role],
+      })
+    ).toBe(200);
+    expect(await listedEtag(`${user}/roles`)).toBe(
+      (await withIfMatch(user, token))["If-Match"]
+    );
+    const group = `/v1/admin/groups/${(await postGroup(token)).id}`;
+    expect(await listedEtag(`${group}/roles`)).toBe(
+      (await withIfMatch(group, token))["If-Match"]
+    );
+  });
+
   it("a user's roles", async () => {
     const id = await newUser();
     const role = await customRole([], roleIds);
@@ -400,6 +434,19 @@ beforeAll(() => {
     await assertIfMatch(req, fakeTx, async () => undefined);
     res.status(204).send();
   });
+  const unreadable = () => {
+    throw new ForbiddenError();
+  };
+  const update = async (req: Request, res: Response) => {
+    await assertIfMatch(req, fakeTx, async () => undefined);
+    res.status(204).send();
+  };
+  app.patch("/unreadable", ifMatch(unreadable), update);
+  app.patch(
+    "/unreadable-skips",
+    ifMatch(unreadable, undefined, { unreadableSkips: true }),
+    update
+  );
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     res.status((err as { statusCode?: number }).statusCode ?? 500).json({
       error: err.message,
@@ -433,10 +480,156 @@ describe("assertIfMatch on its own route", () => {
     expect((await patchTx({})).status).toBe(403);
   });
 
+  it("answers a 403 from the read with 403, unless the route lets it skip the comparison", async () => {
+    const base = txUrl.replace(/\/resource$/, "");
+    const send = (path: string) =>
+      fetch(`${base}${path}`, {
+        method: "PATCH",
+        headers: { "If-Match": etagOf({ version: 1 }) },
+      });
+    expect((await send("/unreadable")).status).toBe(403);
+    expect((await send("/unreadable-skips")).status).toBe(204);
+  });
+
   it("answers 428 to an allowed caller without If-Match, or with *", async () => {
     expect((await patchTx({ "X-Allowed": "yes" })).status).toBe(428);
     expect(
       (await patchTx({ "X-Allowed": "yes", "If-Match": "*" })).status
     ).toBe(428);
+  });
+});
+
+describe("An update's ETag", () => {
+  let server: Server;
+  let url: string;
+  let groupId: string;
+
+  const readGroup = async (req: Request, res: Response) => {
+    const group = await prisma.group.findUniqueOrThrow({
+      where: { id: req.params.id as string },
+      select: { name: true },
+    });
+    res.json(group);
+  };
+
+  beforeAll(async () => {
+    groupId = (
+      await prisma.group.create({
+        data: {
+          slug: `etag-${randomUUID().slice(0, 8)}`,
+          name: "Before",
+          definitionSource: "local",
+          createdBy: SYSTEM_USER_ID,
+        },
+      })
+    ).id;
+    const app = express();
+    app.use(express.json());
+    app.patch("/groups/:id", ifMatch(readGroup), async (req, res) => {
+      const id = req.params.id as string;
+      const { name } = req.body as { name: string };
+      await prisma.$transaction(async (tx) => {
+        await assertIfMatch(req, tx, () => lockRow(tx, '"auth"."groups"', id));
+        await tx.group.update({ where: { id }, data: { name } });
+      });
+      // Another writer commits between this update's commit and its response.
+      await prisma.group.update({
+        where: { id },
+        data: { name: "Concurrent" },
+      });
+      res.json({ name });
+    });
+    app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+      res.status((err as { statusCode?: number }).statusCode ?? 500).json({
+        error: err.message,
+      });
+    });
+    server = app.listen(0);
+    url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/groups/${groupId}`;
+  });
+
+  afterAll(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await prisma.group.delete({ where: { id: groupId } });
+  });
+
+  it("is the version the update wrote, not one committed after it", async () => {
+    const res = await fetch(url, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "If-Match": etagOf({ name: "Before" }),
+      },
+      body: JSON.stringify({ name: "Mine" }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("etag")).toBe(etagOf({ name: "Mine" }));
+  });
+});
+
+describe("ETags that change only with an edit", () => {
+  let token: string;
+
+  beforeAll(async () => {
+    token = await getTestAccessToken();
+  });
+
+  afterAll(async () => {
+    await cleanupTestEntities();
+  });
+
+  it("a bucket's, as uploads change its usage", async () => {
+    const bucket = await createTestBucket(token);
+    const path = `/v1/files/buckets/${bucket.name}`;
+    const before = await withIfMatch(path, token);
+    await uploadTestObject(
+      token,
+      bucket.name,
+      "usage.txt",
+      createTestFile("usage", "usage.txt", "text/plain")
+    );
+    expect(await withIfMatch(path, token)).toEqual(before);
+  });
+
+  it("a share's, as it is downloaded", async () => {
+    const bucket = await createTestBucket(token);
+    const objectId = await uploadTestObjectAndGetId(
+      token,
+      bucket.name,
+      "shared.txt",
+      createTestFile("shared", "shared.txt", "text/plain")
+    );
+    const created = await fetch(
+      `${BASE_URL}/v1/files/buckets/${bucket.name}/shares`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ kind: "OBJECT", objectId, maxDownloads: 1 }),
+      }
+    );
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    const path = `/v1/files/buckets/${bucket.name}/shares/by-id/${id}`;
+    const before = await withIfMatch(path, token);
+    expect(await db.shares.atomicIncrementDownloads(id)).not.toBeNull();
+    expect(await withIfMatch(path, token)).toEqual(before);
+  });
+
+  it("a group's, as members join", async () => {
+    const admin = await getTestPrincipalToken({ permissions: ["admin"] });
+    const group = await postGroup(admin);
+    const path = `/v1/admin/groups/${group.id}`;
+    const before = await withIfMatch(path, admin);
+    await prisma.groupMember.create({
+      data: {
+        groupId: group.id,
+        userId: await ensureTestUser(randomUUID()),
+        addedBy: SYSTEM_USER_ID,
+      },
+    });
+    expect(await withIfMatch(path, admin)).toEqual(before);
   });
 });

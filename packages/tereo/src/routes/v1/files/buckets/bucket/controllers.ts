@@ -93,6 +93,19 @@ export function serializeBucket(
 }
 
 /**
+ * What a bucket's ETag covers: the bucket as `GET` shows it, less its usage,
+ * which uploads and deletes change rather than an edit of the bucket.
+ */
+export const bucketVersion = (representation: unknown): unknown => {
+  const {
+    currentUsageBytes: _currentUsageBytes,
+    liveUsageBytes: _liveUsageBytes,
+    ...bucket
+  } = representation as ReturnType<typeof serializeBucket>;
+  return bucket;
+};
+
+/**
  * Get bucket details
  * GET /buckets/:name
  */
