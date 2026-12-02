@@ -134,13 +134,14 @@ IdempotencyKeyHeader:
   in: header
   required: false
   description: |
-    Makes the request safe to retry. The first response under a key (any
-    status below 500, with its body and its `Content-Type`, `Location`, `ETag`
-    and `Retry-After`) is stored for 24 hours, per caller, even when the client
-    has gone before it was sent; a retry with the same method, URL,
-    `X-Organization-ID` and body (on `multipart/form-data`, its fields and each
-    file's name, type and content) gets it again with
-    `Idempotent-Replayed: true`. The same key with a different request is
+    Makes the request safe to retry. The first response under a key (with its
+    body and its `Content-Type`, `Location` and `ETag`) is stored for 24 hours,
+    per caller, even when the client has gone before it was sent; a retry with
+    the same method, URL, `X-Organization-ID` and body (on
+    `multipart/form-data`, its fields and each file's name, type and content)
+    gets it again with `Idempotent-Replayed: true`. A 5xx, or an answer that
+    holds only for now (`401`, `403`, `408`, `409`, `425`, `429`), is not
+    stored: a retry with the key runs the request again. The same key with a different request is
     `409 idempotency_key_reused`; a retry while the first request still runs is
     `409 idempotency_key_in_progress`. An operation whose success response
     holds a secret (a client secret, a token, recovery codes, a signed URL)

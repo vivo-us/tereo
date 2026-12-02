@@ -1,8 +1,9 @@
 import { canonicalJson, withIdempotency } from "../utils/idempotency.js";
 import type { NextFunction, Request, Response } from "express";
+import { createHash, createHmac } from "node:crypto";
+import { requestHashKey } from "../utils/keys.js";
 import { logger } from "../utils/logger.js";
 import { validateUser } from "./auth.js";
-import { createHash } from "node:crypto";
 import {
   BadRequestError,
   IdempotencyResponseNotStoredError,
@@ -11,7 +12,18 @@ import {
 const KEY_PATTERN = /^[\x21-\x7e]{1,255}$/;
 
 /** The headers a replay sends again with the stored status and body. */
-const REPLAYED_HEADERS = ["content-type", "location", "etag", "retry-after"];
+const REPLAYED_HEADERS = ["content-type", "location", "etag"];
+
+/**
+ * Answers that hold for now, not for the request: who the caller is or what
+ * they may do (401, 403), a timeout (408), a conflict with the current state
+ * (409: a lock, a duplicate, a state that moves on), too early (425), too
+ * many (429). Like a 5xx, none of them changed anything, and each may go
+ * otherwise on a retry, so the claim is released and nothing is stored.
+ */
+const TRANSIENT = new Set([401, 403, 408, 409, 425, 429]);
+
+const isStored = (status: number) => status < 500 && !TRANSIENT.has(status);
 
 /**
  * How long a handler may run on after its client has gone before its claim
@@ -28,7 +40,7 @@ interface StoredResponse {
   base64?: string;
 }
 
-/** Thrown inside the claim so a 5xx response is released, not stored. */
+/** Thrown inside the claim so a response is released, not stored. */
 class NotStored extends Error {}
 
 const sha256 = (data: string | Buffer) =>
@@ -57,7 +69,9 @@ const filesOf = (req: Request): UploadedFile[] => {
 };
 
 /**
- * What a repeat must match: method, URL, organization header and body. A
+ * What a repeat must match: method, URL, organization header and body, as an
+ * HMAC under a server key (`requestHashKey`), so a stored hash of a body
+ * holding a password can't be checked against guesses. A
  * `multipart/form-data` body counts by its fields and each file's name, type
  * and content (multer's memory storage, which runs before this middleware).
  * A body no parser has read cannot be compared, so a key on one is refused.
@@ -75,20 +89,22 @@ const hashRequest = (req: Request): string => {
       "Idempotency-Key needs a JSON or multipart/form-data body on this route"
     );
   }
-  return sha256(
-    canonicalJson([
-      req.method,
-      req.originalUrl,
-      req.header("X-Organization-ID") ?? null,
-      req.body ?? null,
-      files.map((f) => [
-        f.fieldname,
-        f.originalname,
-        f.mimetype,
-        f.buffer ? sha256(f.buffer) : null,
-      ]),
-    ])
-  );
+  return createHmac("sha256", requestHashKey())
+    .update(
+      canonicalJson([
+        req.method,
+        req.originalUrl,
+        req.header("X-Organization-ID") ?? null,
+        req.body ?? null,
+        files.map((f) => [
+          f.fieldname,
+          f.originalname,
+          f.mimetype,
+          f.buffer ? sha256(f.buffer) : null,
+        ]),
+      ])
+    )
+    .digest("hex");
 };
 
 const toStored = (res: Response, body: Buffer): StoredResponse => {
@@ -171,7 +187,7 @@ function runIdempotent(
           const body = Buffer.concat(chunks);
           flush = () => end(body);
           clearTimeout(abandoned);
-          if (res.statusCode >= 500) reject(new NotStored());
+          if (!isStored(res.statusCode)) reject(new NotStored());
           else if (!storeSuccess && res.statusCode < 400) {
             resolve({ status: res.statusCode, body: null });
           } else resolve({ status: res.statusCode, body: toStored(res, body) });
@@ -205,13 +221,14 @@ function runIdempotent(
 
 /**
  * `Idempotency-Key` on a signed-in `POST`. Without the header the request runs
- * as usual. With it, the first request runs and its response (any status
- * below 500, with its body and its `Content-Type`, `Location`, `ETag` and
- * `Retry-After`) is stored for 24 hours under the caller and key; a repeat
+ * as usual. With it, the first request runs and its response (with its body
+ * and its `Content-Type`, `Location` and `ETag`) is stored for 24 hours under the caller and key; a repeat
  * with the same method, URL, `X-Organization-ID` and body gets that response
  * again with `Idempotent-Replayed: true`, a repeat with anything else
  * `409 idempotency_key_reused`, and one sent while the first still runs
- * `409 idempotency_key_in_progress`.
+ * `409 idempotency_key_in_progress`. A 5xx, or an answer that holds only for
+ * now (401, 403, 408, 409, 425, 429), is sent and not stored: the claim is
+ * released, and a retry with the key runs the request again.
  *
  * The claim is held until the handler answers, whether or not its client is
  * still there, and the answer is stored either way: a client that timed out
@@ -229,7 +246,7 @@ export function idempotent(req: Request, res: Response, next: NextFunction) {
  * and never stored. Its record keeps only the claim, the request's hash and
  * the status, so a repeat of the same request after it succeeded is
  * `409 idempotency_response_not_stored` rather than a second run or a replay;
- * a 4xx answer, which holds no secret, is stored and replayed as usual.
+ * a 4xx answer, which holds no secret, is stored (or released) as usual.
  */
 export function idempotentNoStore(
   req: Request,

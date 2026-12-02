@@ -1,6 +1,7 @@
 // @module-tag unit
 // @module-tag platform
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import express, { type Request, type Response } from "express";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
@@ -39,12 +40,16 @@ vi.mock("../../middleware/auth.js", () => ({
 
 const { idempotent, idempotentNoStore } =
   await import("../../middleware/idempotency.js");
+const { canonicalJson } = await import("../../utils/idempotency.js");
+const { requestHashKey } = await import("../../utils/keys.js");
+const { default: env } = await import("../../env.js");
 
 let runs = 0;
 let server: Server;
 let base: string;
 
 beforeAll(async () => {
+  env.AUTH_CODE_HMAC_KEY = randomBytes(32).toString("base64");
   const app = express();
   app.post("/created", express.json(), idempotent, (_req, res) => {
     runs++;
@@ -75,6 +80,17 @@ beforeAll(async () => {
     runs++;
     res.setHeader("Location", `/secrets/${runs}`);
     res.status(201).json({ id: runs, secret: `s3cret-${runs}` });
+  });
+  const busy = new Map<string, number>();
+  app.post("/busy/:status", express.json(), idempotent, (req, res) => {
+    const status = Number(req.params.status);
+    const seen = busy.get(req.originalUrl) ?? 0;
+    busy.set(req.originalUrl, seen + 1);
+    if (seen === 0) {
+      res.setHeader("Retry-After", "1");
+      return res.status(status).json({ error: "not_now" });
+    }
+    res.status(201).json({ attempt: seen + 1 });
   });
   app.post("/raw", idempotent, (_req, res) => {
     res.status(200).json({});
@@ -109,12 +125,12 @@ const post = (path: string, key: string, init: RequestInit = {}) =>
   });
 
 describe("idempotent replays", () => {
-  it("keeps Location, ETag and Retry-After", async () => {
+  it("keeps Location and ETag", async () => {
     const first = await post("/created", "k-headers");
     const second = await post("/created", "k-headers");
     expect(second.status).toBe(201);
     expect(second.headers.get("idempotent-replayed")).toBe("true");
-    for (const name of ["location", "etag", "retry-after", "content-type"]) {
+    for (const name of ["location", "etag", "content-type"]) {
       expect(second.headers.get(name)).toBe(first.headers.get(name));
     }
     expect(await second.json()).toEqual(await first.json());
@@ -176,6 +192,36 @@ describe("idempotent replays", () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error).toBe("idempotency_unsupported_body");
   });
+});
+
+describe("the request hash", () => {
+  it("is an HMAC under a server key, not a plain hash of the body", async () => {
+    const body = { password: "correct horse battery staple" };
+    await post("/created", "k-password", { body: JSON.stringify(body) });
+    const request = canonicalJson(["POST", "/created", null, body, []]);
+    const { requestHash } = store.get("http:user-1:k-password")!;
+    expect(requestHash).not.toBe(
+      createHash("sha256").update(request).digest("hex")
+    );
+    expect(requestHash).toBe(
+      createHmac("sha256", requestHashKey()).update(request).digest("hex")
+    );
+  });
+});
+
+describe("an answer that holds only for now", () => {
+  it.each([401, 403, 408, 409, 425, 429])(
+    "is not stored: a %i lets the retry run",
+    async (status) => {
+      const key = `k-busy-${status}`;
+      const first = await post(`/busy/${status}`, key);
+      expect(first.status).toBe(status);
+      const retry = await post(`/busy/${status}`, key);
+      expect(retry.status).toBe(201);
+      expect(retry.headers.get("idempotent-replayed")).toBeNull();
+      expect(await retry.json()).toEqual({ attempt: 2 });
+    }
+  );
 });
 
 describe("idempotentNoStore", () => {

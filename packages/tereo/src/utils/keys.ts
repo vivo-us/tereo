@@ -21,6 +21,7 @@ import {
   createPrivateKey,
   createPublicKey,
   generateKeyPairSync,
+  hkdfSync,
   randomBytes,
 } from "crypto";
 
@@ -508,6 +509,34 @@ export const authCodeHmacKey = (): Buffer => {
   const value = env.AUTH_CODE_HMAC_KEY;
   if (!value) throw new Error("loadKeys() has not run");
   return Buffer.from(value, "base64");
+};
+
+let requestHashKeyValue: { from: string; key: Buffer } | undefined;
+
+/**
+ * HMAC key for `Idempotency-Key` request hashes, which cover request bodies
+ * (passwords among them): derived (HKDF) from `AUTH_CODE_HMAC_KEY`, so there
+ * is no further secret to store or rotate. Changing that key changes every
+ * hash, and a retry within 24 hours of it is `idempotency_key_reused`.
+ */
+export const requestHashKey = (): Buffer => {
+  const from = env.AUTH_CODE_HMAC_KEY;
+  if (!from) throw new Error("loadKeys() has not run");
+  if (requestHashKeyValue?.from !== from) {
+    requestHashKeyValue = {
+      from,
+      key: Buffer.from(
+        hkdfSync(
+          "sha256",
+          Buffer.from(from, "base64"),
+          Buffer.alloc(0),
+          "tereo idempotency request hash",
+          32
+        )
+      ),
+    };
+  }
+  return requestHashKeyValue.key;
 };
 
 // ---------------------------------------------------------------------------

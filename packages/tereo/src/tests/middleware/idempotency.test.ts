@@ -154,15 +154,30 @@ describe("Idempotency-Key on POST", () => {
 
   it("replays a 4xx answer", async () => {
     const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
-    const body = roleBody();
-    await post("/v1/admin/roles", token, body, undefined);
+    const body = { name: "" };
     const key = randomUUID();
     const first = await post("/v1/admin/roles", token, body, key);
     const second = await post("/v1/admin/roles", token, body, key);
-    expect(first.status).toBe(409);
-    expect(second.status).toBe(409);
+    expect(first.status).toBe(400);
+    expect(second.status).toBe(400);
     expect(second.headers.get("idempotent-replayed")).toBe("true");
     expect(await second.json()).toEqual(await first.json());
+  });
+
+  it("runs a request again after a 409, which holds only for now", async () => {
+    const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
+    const body = roleBody();
+    const existing = await post("/v1/admin/roles", token, body, undefined);
+    const key = randomUUID();
+    expect((await post("/v1/admin/roles", token, body, key)).status).toBe(409);
+    const { id } = (await existing.json()) as { id: string };
+    await prisma.role.update({
+      where: { id },
+      data: { name: `${body.name}-x` },
+    });
+    const retry = await post("/v1/admin/roles", token, body, key);
+    expect(retry.status).toBe(201);
+    expect(retry.headers.get("idempotent-replayed")).toBeNull();
   });
 
   it("refuses a key that is too long", async () => {
