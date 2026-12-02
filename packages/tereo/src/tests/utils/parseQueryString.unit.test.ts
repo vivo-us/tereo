@@ -3,8 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  buildCursorWhere,
   createCursorQuerySchema,
   filterHash,
+  type DecodedCursor,
 } from "../../utils/parseQueryString.js";
 
 const schema = createCursorQuerySchema({
@@ -173,6 +175,49 @@ describe("parseQueryString caps", () => {
     });
     expect(ok(repeated(20))).toBe(true);
     expect(ok(repeated(21))).toBe(false);
+  });
+});
+
+describe("buildCursorWhere", () => {
+  const cursor = (
+    d: "asc" | "desc",
+    k: unknown,
+    p: "next" | "prev"
+  ): DecodedCursor => ({ v: 3, kv: 1, s: "n", d, k, id: "m", p });
+
+  it("reads forward past the cursor's row", () => {
+    expect(buildCursorWhere(cursor("asc", 5, "next"), "n", "id")).toEqual({
+      OR: [{ n: { gt: 5 } }, { n: 5, id: { gt: "m" } }],
+    });
+  });
+
+  it("reads backward before the cursor's row, ascending", () => {
+    expect(buildCursorWhere(cursor("asc", 5, "prev"), "n", "id")).toEqual({
+      OR: [{ n: { lt: 5 } }, { n: 5, id: { lt: "m" } }],
+    });
+  });
+
+  it("reads backward descending, NULLs first", () => {
+    expect(
+      buildCursorWhere(cursor("desc", 5, "prev"), "n", "id", true)
+    ).toEqual({
+      OR: [{ n: { gt: 5 } }, { n: 5, id: { lt: "m" } }, { n: null }],
+    });
+  });
+
+  it("reads backward from a NULL ascending, through every non-NULL row", () => {
+    expect(buildCursorWhere(cursor("asc", null, "prev"), "n", "id")).toEqual({
+      OR: [{ n: null, id: { lt: "m" } }, { n: { not: null } }],
+    });
+  });
+
+  it("reads backward when the sort field is the tie-breaker", () => {
+    expect(buildCursorWhere(cursor("asc", "k", "prev"), "id", "id")).toEqual({
+      id: { lt: "k" },
+    });
+    expect(buildCursorWhere(cursor("desc", "k", "prev"), "id", "id")).toEqual({
+      id: { gt: "k" },
+    });
   });
 });
 

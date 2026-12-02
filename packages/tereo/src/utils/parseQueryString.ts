@@ -434,9 +434,17 @@ export interface ParsedCursorQuery {
   where?: Record<string, unknown>;
 }
 
+const flip = (dir: "asc" | "desc"): "asc" | "desc" =>
+  dir === "asc" ? "desc" : "asc";
+
 /**
- * Build a Prisma `where` clause that advances past the given decoded cursor,
- * using keyset (tuple) comparison on (sortField, tiebreaker).
+ * Build a Prisma `where` clause that reads past the given decoded cursor,
+ * using keyset (tuple) comparison on (sortField, tiebreaker): the rows after
+ * its row for a `next` cursor, the rows before it for a `prev` one.
+ *
+ * A backward read is a forward read in the reversed order: the sort
+ * direction flips, and so does the tiebreaker's, which `pageWindow` orders
+ * descending to match.
  */
 export const buildCursorWhere = (
   decoded: DecodedCursor,
@@ -444,35 +452,58 @@ export const buildCursorWhere = (
   tiebreaker: string,
   nullable = false
 ): Record<string, unknown> => {
-  const op = decoded.d === "asc" ? "gt" : "lt";
+  const backward = decoded.p === "prev";
+  const dir = backward ? flip(decoded.d) : decoded.d;
+  const op = dir === "asc" ? "gt" : "lt";
   // When sorting by the tiebreaker itself, the field is unique — no second
   // disambiguation clause is needed (and emitting one would produce a
   // duplicate-key object literal that silently drops the equality clause).
   if (sortPrismaField === tiebreaker) {
     return { [sortPrismaField]: { [op]: decoded.k } };
   }
-  // The tiebreaker is always ordered asc (see `createCursorQuerySchema`), so
-  // forward-paging past the cursor row means `tiebreaker > decoded.id` even
-  // when the primary sort is desc. Reusing `op` here would advance the
-  // tiebreaker in the wrong direction on ties, returning already-seen rows.
-  const afterTie = { [tiebreaker]: { gt: decoded.id } };
+  // The tiebreaker is ordered asc reading forward (see
+  // `createCursorQuerySchema`) whatever the primary sort's direction, and
+  // desc reading backward, so its comparison follows the read's direction,
+  // not the sort's. Reusing `op` would step through ties the wrong way.
+  const pastTie = { [tiebreaker]: { [backward ? "lt" : "gt"]: decoded.id } };
   // Postgres puts NULLs last ascending and first descending, and no
   // comparison matches them, so they need their own clauses.
   if (decoded.k === null) {
     return {
       OR: [
-        { [sortPrismaField]: null, ...afterTie },
-        ...(decoded.d === "desc" ? [{ [sortPrismaField]: { not: null } }] : []),
+        { [sortPrismaField]: null, ...pastTie },
+        ...(dir === "desc" ? [{ [sortPrismaField]: { not: null } }] : []),
       ],
     };
   }
   return {
     OR: [
       { [sortPrismaField]: { [op]: decoded.k } },
-      { [sortPrismaField]: decoded.k, ...afterTie },
-      ...(nullable && decoded.d === "asc" ? [{ [sortPrismaField]: null }] : []),
+      { [sortPrismaField]: decoded.k, ...pastTie },
+      ...(nullable && dir === "asc" ? [{ [sortPrismaField]: null }] : []),
     ],
   };
+};
+
+/**
+ * The `orderBy` for a read in `direction`: the query's own order forward,
+ * the reverse of it (sort and tiebreaker both flipped) backward.
+ */
+export const orderByFor = (
+  query: Pick<
+    ParsedCursorQuery,
+    "orderBy" | "sortPrismaField" | "sortDir" | "tiebreaker"
+  >,
+  direction: CursorDirection
+): Array<Record<string, "asc" | "desc">> => {
+  if (direction === "next") return query.orderBy;
+  const order: Array<Record<string, "asc" | "desc">> = [
+    { [query.sortPrismaField]: flip(query.sortDir) },
+  ];
+  if (query.sortPrismaField !== query.tiebreaker) {
+    order.push({ [query.tiebreaker]: "desc" });
+  }
+  return order;
 };
 
 const parseFilters = (

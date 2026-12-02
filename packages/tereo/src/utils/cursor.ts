@@ -19,6 +19,7 @@ export const {
   decodeListCursor,
   encodeListCursor,
   applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } = createCursorSigner({
   env,

@@ -119,6 +119,112 @@ describe("createCursorSigner", () => {
     );
   });
 
+  describe("pageWindow and buildCursorPageResponse", () => {
+    const signer = signerOn({ path: "/admin/roles", filters: "F" });
+    const query = {
+      limit: 3,
+      sort: "createdAt",
+      sortDir: "desc" as const,
+      sortPrismaField: "createdAt",
+      sortNullable: false,
+      tiebreaker: "id",
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }] as Array<
+        Record<string, "asc" | "desc">
+      >,
+      where: { name: "x" },
+    };
+    const row = (id: string) => ({ id, createdAt: "2026-10-01T00:00:00.000Z" });
+    const at = (id: string, direction: "next" | "prev") =>
+      signer.encodeListCursor({
+        sort: query.sort,
+        sortDir: query.sortDir,
+        sortValue: "2026-10-01T00:00:00.000Z",
+        id,
+        direction,
+      });
+
+    it("pages forward from the first page without a prevCursor", () => {
+      const window = signer.pageWindow({ ...query, cursor: null });
+      expect(window).toEqual({
+        where: { name: "x" },
+        orderBy: query.orderBy,
+        direction: "next",
+      });
+      const page = signer.buildCursorPageResponse(
+        { data: [row("a"), row("b"), row("c")], hasMore: true },
+        { ...query, cursor: null },
+        window
+      );
+      expect(page.prevCursor).toBeNull();
+      expect(signer.decodeListCursor(page.nextCursor!, query)).toMatchObject({
+        id: "c",
+        p: "next",
+      });
+    });
+
+    it("reverses the order to read a previous page", () => {
+      const cursor = at("d", "prev");
+      const window = signer.pageWindow({ ...query, cursor });
+      expect(window.direction).toBe("prev");
+      expect(window.orderBy).toEqual([{ createdAt: "asc" }, { id: "desc" }]);
+    });
+
+    it("puts a previous page's rows back in order and mints both cursors", () => {
+      const cursor = at("d", "prev");
+      const window = signer.pageWindow({ ...query, cursor });
+      const page = signer.buildCursorPageResponse(
+        { data: [row("c"), row("b"), row("a")], hasMore: true },
+        { ...query, cursor },
+        window
+      );
+      expect(page.data.map((r) => r.id)).toEqual(["a", "b", "c"]);
+      expect(page.hasMore).toBe(true);
+      expect(signer.decodeListCursor(page.prevCursor!, query)).toMatchObject({
+        id: "a",
+        p: "prev",
+      });
+      expect(signer.decodeListCursor(page.nextCursor!, query)).toMatchObject({
+        id: "c",
+        p: "next",
+      });
+    });
+
+    it("gives the first page no prevCursor when read backward", () => {
+      const cursor = at("d", "prev");
+      const page = signer.buildCursorPageResponse(
+        { data: [row("c"), row("b"), row("a")], hasMore: false },
+        { ...query, cursor },
+        signer.pageWindow({ ...query, cursor })
+      );
+      expect(page.prevCursor).toBeNull();
+      expect(page.nextCursor).not.toBeNull();
+    });
+
+    it("gives a page reached by a cursor a prevCursor at its first row", () => {
+      const cursor = at("c", "next");
+      const page = signer.buildCursorPageResponse(
+        { data: [row("d"), row("e")], hasMore: false },
+        { ...query, cursor },
+        signer.pageWindow({ ...query, cursor })
+      );
+      expect(page.nextCursor).toBeNull();
+      expect(signer.decodeListCursor(page.prevCursor!, query)).toMatchObject({
+        id: "d",
+        p: "prev",
+      });
+    });
+
+    it("gives an empty page reached by a cursor no cursors", () => {
+      const cursor = at("c", "next");
+      const page = signer.buildCursorPageResponse(
+        { data: [], hasMore: false },
+        { ...query, cursor },
+        signer.pageWindow({ ...query, cursor })
+      );
+      expect(page).toMatchObject({ prevCursor: null, nextCursor: null });
+    });
+  });
+
   it("normalizes the request path", () => {
     expect(requestPath("/admin/users/?limit=5")).toBe("/admin/users");
     expect(requestPath("/admin/users")).toBe("/admin/users");
