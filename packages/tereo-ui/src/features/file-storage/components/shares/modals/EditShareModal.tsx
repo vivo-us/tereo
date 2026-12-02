@@ -1,5 +1,7 @@
 import useUpdateShare from "@/features/file-storage/api/shares/useUpdateShare";
+import useShare from "@/features/file-storage/api/shares/useShare";
 import "@/features/file-storage/components/shares/styles.css";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
 import type {
   Share,
@@ -30,6 +32,13 @@ const EditShareModal = ({
   onClose,
 }: EditShareModalProps) => {
   const { mutate: updateShare, isPending } = useUpdateShare(bucketName);
+  // The list's row has no ETag: the form edits the share as read when it
+  // opened, until a conflict.
+  const version = useEditVersion(
+    useShare(bucketName, share?.id, show),
+    show && !!share
+  );
+  const edited = version.data;
 
   // Three-state model for password: leave (untouched), set (new), clear (null).
   const [passwordMode, setPasswordMode] = useState<"leave" | "set" | "clear">(
@@ -44,41 +53,43 @@ const EditShareModal = ({
   const [note, setNote] = useState("");
 
   useEffect(() => {
-    if (!show || !share) return;
+    if (!edited) return;
     setPasswordMode("leave");
     setPassword("");
-    setHasExpiry(!!share.expiresAt);
-    setExpiresAt(share.expiresAt ?? null);
-    setHasMaxDownloads(share.maxDownloads !== null);
-    setMaxDownloads(share.maxDownloads ?? 1);
-    setUrlFilename(share.urlFilename ?? "");
-    setNote(share.note ?? "");
-  }, [show, share]);
+    setHasExpiry(!!edited.expiresAt);
+    setExpiresAt(edited.expiresAt ?? null);
+    setHasMaxDownloads(edited.maxDownloads !== null);
+    setMaxDownloads(edited.maxDownloads ?? 1);
+    setUrlFilename(edited.urlFilename ?? "");
+    setNote(edited.note ?? "");
+  }, [edited]);
 
   if (!share) return null;
 
   const handleSubmit = () => {
+    if (!edited) return;
     const data: UpdateShareInput = {};
 
     if (passwordMode !== "leave") data.password = password || null;
 
     if (hasExpiry && expiresAt) {
-      if (expiresAt !== share.expiresAt) data.expiresAt = expiresAt;
-    } else if (!hasExpiry && share.expiresAt) {
+      if (expiresAt !== edited.expiresAt) data.expiresAt = expiresAt;
+    } else if (!hasExpiry && edited.expiresAt) {
       data.expiresAt = null;
     }
 
     if (hasMaxDownloads) {
-      if (maxDownloads !== share.maxDownloads) data.maxDownloads = maxDownloads;
-    } else if (share.maxDownloads !== null) {
+      if (maxDownloads !== edited.maxDownloads)
+        data.maxDownloads = maxDownloads;
+    } else if (edited.maxDownloads !== null) {
       data.maxDownloads = null;
     }
 
     const trimmedFilename = urlFilename.trim();
-    if (trimmedFilename !== (share.urlFilename ?? "")) {
+    if (trimmedFilename !== (edited.urlFilename ?? "")) {
       data.urlFilename = trimmedFilename || null;
     }
-    if (note !== (share.note ?? "")) {
+    if (note !== (edited.note ?? "")) {
       data.note = note || null;
     }
 
@@ -88,9 +99,10 @@ const EditShareModal = ({
     }
 
     updateShare(
-      { id: share.id, data },
+      { id: share.id, etag: version.etag, data },
       {
         onSuccess: () => onClose(),
+        onError: version.onError,
       }
     );
   };
@@ -105,7 +117,7 @@ const EditShareModal = ({
           key="save"
           onClick={handleSubmit}
           isLoading={isPending}
-          disabled={isPending}
+          disabled={isPending || !edited}
         >
           Save
         </Button>,

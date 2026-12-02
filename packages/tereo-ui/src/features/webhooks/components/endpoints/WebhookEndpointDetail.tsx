@@ -18,6 +18,7 @@ import { formatDateTime } from "@/utils/formatDate";
 import "@/features/webhooks/components/styles.css";
 import { userLabel } from "@/lib/refs";
 import { useAuth } from "@/lib/auth";
+import { etagOf } from "@/lib/etag";
 import {
   Alert,
   Badge,
@@ -109,6 +110,7 @@ export const WebhookEndpointDetail = () => {
                     onClick={() =>
                       updateMutation.mutate({
                         id: endpoint.id,
+                        etag: etagOf(endpoint),
                         updateData: { status: "ACTIVE" },
                       })
                     }

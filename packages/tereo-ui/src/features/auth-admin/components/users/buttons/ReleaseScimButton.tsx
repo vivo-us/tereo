@@ -4,12 +4,15 @@ import { useState } from "react";
 
 interface ReleaseScimButtonProps {
   userId: string;
+  /** The ETag of the user as shown. */
+  etag: string | undefined;
   email: string;
   providerName: string;
 }
 
 const ReleaseScimButton = ({
   userId,
+  etag,
   email,
   providerName,
 }: ReleaseScimButtonProps) => {
@@ -25,7 +28,10 @@ const ReleaseScimButton = ({
         show={confirming}
         handleHide={() => setConfirming(false)}
         handleConfirm={() =>
-          release.mutate(userId, { onSettled: () => setConfirming(false) })
+          release.mutate(
+            { userId, etag },
+            { onSettled: () => setConfirming(false) }
+          )
         }
         title="Allow SCIM again"
         body={`Allow ${providerName} to manage ${email} again? Its next update takes the user over, and it can sign in as them.`}

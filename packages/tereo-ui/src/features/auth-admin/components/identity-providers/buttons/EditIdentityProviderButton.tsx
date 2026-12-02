@@ -1,7 +1,9 @@
 import { IdentityProviderForm } from "@/features/auth-admin/components/identity-providers/forms/IdentityProviderForm";
 import useUpdateIdentityProvider from "@/features/auth-admin/api/identity-providers/useUpdateIdentityProvider";
-import { Button, IconButton, Modal } from "@kosmeo-ui/react";
+import useIdentityProvider from "@/features/auth-admin/api/identity-providers/useIdentityProvider";
+import { Button, IconButton, Modal, Spinner } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState } from "react";
 import type {
   IdentityProvider,
@@ -17,6 +19,12 @@ const EditIdentityProviderButton = ({
 }: EditIdentityProviderButtonProps) => {
   const [showModal, setShowModal] = useState(false);
   const updateMutation = useUpdateIdentityProvider();
+  // The form edits the provider as read when the modal opened, until a
+  // conflict.
+  const version = useEditVersion(
+    useIdentityProvider(provider.id, showModal),
+    showModal
+  );
 
   return (
     <>
@@ -45,24 +53,34 @@ const EditIdentityProviderButton = ({
             type="submit"
             form="edit-identity-provider-form"
             isLoading={updateMutation.isPending}
+            disabled={!version.data}
           >
             Update Provider
           </Button>,
         ]}
       >
-        <IdentityProviderForm
-          formId="edit-identity-provider-form"
-          provider={provider}
-          onSubmit={(data) =>
-            updateMutation.mutate(
-              {
-                id: provider.id,
-                updateData: data as UpdateIdentityProviderInput,
-              },
-              { onSuccess: () => setShowModal(false) }
-            )
-          }
-        />
+        {version.data ? (
+          <IdentityProviderForm
+            key={version.key}
+            formId="edit-identity-provider-form"
+            provider={version.data}
+            onSubmit={(data) =>
+              updateMutation.mutate(
+                {
+                  id: provider.id,
+                  etag: version.etag,
+                  updateData: data as UpdateIdentityProviderInput,
+                },
+                {
+                  onSuccess: () => setShowModal(false),
+                  onError: version.onError,
+                }
+              )
+            }
+          />
+        ) : (
+          <Spinner size="md" />
+        )}
       </Modal>
     </>
   );

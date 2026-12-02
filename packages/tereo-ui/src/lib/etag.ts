@@ -1,74 +1,87 @@
-import type { AxiosInstance, InternalAxiosRequestConfig } from "axios";
+import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import { isAxiosError } from "axios";
 
 /**
- * Core requires `If-Match` on every update. The UI sends the ETag of the
- * version it last read: each `GET` that returns one is remembered by path, and
- * a `PATCH` or `PUT` without its own `If-Match` sends the one for its path, or
- * for the nearest parent (`/roles/:id` for `/roles/:id/permissions`). A
- * resource the UI never read is read first. A `412` means someone else changed
- * it since: `onStale` refreshes what's on screen and tells the user.
+ * Core requires `If-Match` on every update, with the ETag of the version the
+ * user edited, so one admin's save never silently overwrites another's. A
+ * detail read keeps its ETag on the data it returns (`versioned`, read back
+ * with `etagOf`); an update sends the ETag of the data its form or button
+ * started from (`ifMatch`), never one fetched just before writing. A `412`
+ * means someone else changed it since: the caller reloads that version and
+ * the user applies their change again.
  */
-const etags = new Map<string, string>();
+const ETAG = Symbol("etag");
 const installed = new WeakSet<AxiosInstance>();
 
-// Uploads take If-Match only to guard an overwrite, and SCIM is not core's API.
-const SKIP = [
-  /\/files\/buckets\/[^/]+\/objects\/(?!by-id\/)/,
-  /\/multipart\/[^/]+\/parts\//,
-  /^\/scim\//,
-];
-
-const pathOf = (instance: AxiosInstance, config: InternalAxiosRequestConfig) =>
-  new URL(instance.getUri(config), "http://ui").pathname.replace(/\/$/, "");
-
-const known = (path: string): string | undefined => {
-  for (let p = path; p.includes("/"); p = p.slice(0, p.lastIndexOf("/"))) {
-    const etag = etags.get(p);
-    if (etag) return etag;
+/**
+ * A detail read's body, carrying the response's ETag. Queries returning it
+ * set `structuralSharing: false` (`VERSIONED`): sharing would copy the data
+ * without it.
+ */
+export const versioned = <T>(res: {
+  data: T;
+  headers?: Record<string, unknown> | object;
+}): T => {
+  const etag = (res.headers as Record<string, unknown> | undefined)?.etag;
+  if (typeof etag === "string" && res.data && typeof res.data === "object") {
+    Object.defineProperty(res.data, ETAG, { value: etag, configurable: true });
   }
-  return undefined;
+  return res.data;
 };
 
-export const installEtags = (
+/** Query options for a `versioned` read. */
+export const VERSIONED = { structuralSharing: false } as const;
+
+/** The ETag a `versioned` read returned with this data. */
+export const etagOf = (data: unknown): string | undefined =>
+  data && typeof data === "object"
+    ? ((data as Record<symbol, string | undefined>)[ETAG] ?? undefined)
+    : undefined;
+
+/** Whether two reads are the same version: by ETag, else the same data. */
+export const sameVersion = (a: unknown, b: unknown): boolean => {
+  const [ea, eb] = [etagOf(a), etagOf(b)];
+  return ea !== undefined && eb !== undefined ? ea === eb : a === b;
+};
+
+/**
+ * The `If-Match` of an update that creates what it found absent (a `PUT` of a
+ * lifecycle policy or SCIM connection that has none). It
+ * matches no version, so the write is refused with `412` if one appeared since.
+ */
+export const IF_ABSENT = '"absent"';
+
+/**
+ * The request config sending `If-Match` with the ETag of the version being
+ * edited. Without one the update is a bug: development throws, production
+ * sends none and core refuses it with `428`.
+ */
+export const ifMatch = (etag: string | undefined): AxiosRequestConfig => {
+  if (etag) return { headers: { "If-Match": etag } };
+  if (import.meta.env.DEV) {
+    throw new Error(
+      "An update without the ETag of the version it edits: pass the ETag of the read that populated it"
+    );
+  }
+  return {};
+};
+
+export const STALE_WRITE_MESSAGE =
+  "Someone else changed this since you opened it. Their version is loaded now: check it and make your change again.";
+
+/** Whether an update failed because the resource changed since it was read. */
+export const isConflict = (error: unknown): boolean =>
+  isAxiosError(error) && error.response?.status === 412;
+
+/** Calls `onStale` on every `412` the client receives. */
+export const installConflictHandler = (
   instance: AxiosInstance,
   onStale: () => void
 ): void => {
   if (installed.has(instance)) return;
   installed.add(instance);
-
-  instance.interceptors.request.use(async (config) => {
-    const method = config.method?.toLowerCase();
-    if (method !== "patch" && method !== "put") return config;
-    if (config.headers.has("If-Match")) return config;
-    const path = pathOf(instance, config);
-    if (SKIP.some((re) => re.test(path))) return config;
-    let etag = known(path);
-    // Never read: read it (the update's own URL, then its parent's), relative
-    // to the client's base URL like the update itself.
-    const url = (config.url ?? "").split("?")[0].replace(/\/$/, "");
-    for (const candidate of [url, url.slice(0, url.lastIndexOf("/"))]) {
-      if (etag || !candidate) break;
-      const res = await instance.get(candidate).catch(() => null);
-      etag = (res?.headers.etag as string | undefined) ?? known(path);
-    }
-    // Without one the update is refused with 428, which the caller reports.
-    if (etag) config.headers.set("If-Match", etag);
-    return config;
+  instance.interceptors.response.use(undefined, (error: unknown) => {
+    if (isConflict(error)) onStale();
+    return Promise.reject(error);
   });
-
-  instance.interceptors.response.use(
-    (res) => {
-      const etag = res.headers.etag as string | undefined;
-      if (etag && res.config) etags.set(pathOf(instance, res.config), etag);
-      return res;
-    },
-    (error: unknown) => {
-      if (isAxiosError(error) && error.response?.status === 412) onStale();
-      return Promise.reject(error);
-    }
-  );
 };
-
-/** Forgets every remembered ETag (on sign-out). */
-export const clearEtags = (): void => etags.clear();

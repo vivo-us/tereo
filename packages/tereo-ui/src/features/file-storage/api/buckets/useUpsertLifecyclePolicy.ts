@@ -1,5 +1,6 @@
 import type { LifecyclePolicy, UpsertLifecyclePolicyInput } from "./types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ifMatch, isConflict } from "@/lib/etag";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
@@ -9,10 +10,21 @@ const useUpsertLifecyclePolicy = (bucketName: string | undefined) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: UpsertLifecyclePolicyInput) => {
+    /**
+     * `etag` is the ETag of the policy the change was made to, or
+     * `IF_ABSENT` when the bucket had none.
+     */
+    mutationFn: async ({
+      etag,
+      input,
+    }: {
+      etag: string | undefined;
+      input: UpsertLifecyclePolicyInput;
+    }) => {
       const response = await axios.put<LifecyclePolicy>(
         `/buckets/${bucketName}/lifecycle`,
-        input
+        input,
+        ifMatch(etag)
       );
       return response.data;
     },
@@ -26,6 +38,7 @@ const useUpsertLifecyclePolicy = (bucketName: string | undefined) => {
       });
     },
     onError: (error: AxiosError<{ error_description?: string }>) => {
+      if (isConflict(error)) return;
       toast.error(
         error.response?.data?.error_description || "Failed to save policy"
       );

@@ -1,3 +1,4 @@
+import { VERSIONED, versioned } from "@/lib/etag";
 import { useQuery } from "@tanstack/react-query";
 import { useAxios } from "@/lib/auth";
 import type { Group } from "./types";
@@ -7,12 +8,13 @@ const useGroup = (id: string, enabled = true) => {
 
   const queryFn = async (): Promise<Group> => {
     const res = await axios.get(`/v1/admin/groups/${id}`);
-    return res.data;
+    return versioned(res);
   };
 
   return useQuery({
     queryKey: ["groups", id],
     queryFn,
+    ...VERSIONED,
     enabled: !!id && enabled,
   });
 };

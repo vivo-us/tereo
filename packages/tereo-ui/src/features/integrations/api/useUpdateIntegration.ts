@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import invalidateIntegrations from "./invalidateIntegrations";
+import { ifMatch, isConflict } from "@/lib/etag";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
@@ -11,6 +12,8 @@ import type {
 
 interface Variables {
   id: string;
+  /** The ETag of the integration the change was made to. */
+  etag: string | undefined;
   data: UpdateIntegrationInput;
 }
 
@@ -18,8 +21,16 @@ const useUpdateIntegration = () => {
   const queryClient = useQueryClient();
   const axios = useAxios("auth");
 
-  const mutationFn = async ({ id, data }: Variables): Promise<Integration> => {
-    const res = await axios.patch(`/v1/admin/integrations/${id}`, data);
+  const mutationFn = async ({
+    id,
+    etag,
+    data,
+  }: Variables): Promise<Integration> => {
+    const res = await axios.patch(
+      `/v1/admin/integrations/${id}`,
+      data,
+      ifMatch(etag)
+    );
     return res.data;
   };
 
@@ -27,6 +38,7 @@ const useUpdateIntegration = () => {
     mutationFn,
     onSuccess: () => invalidateIntegrations(queryClient),
     onError: (error: AxiosError<ApiErrorBody>) => {
+      if (isConflict(error)) return;
       toast.error(
         error.response?.data?.error_description ||
           "Failed to update integration"

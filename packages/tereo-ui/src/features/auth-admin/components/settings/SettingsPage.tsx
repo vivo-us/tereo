@@ -1,6 +1,7 @@
 import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSettings";
 import type { TotpPolicy } from "@/features/auth-admin/api/settings/types";
 import useSettings from "@/features/auth-admin/api/settings/useSettings";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { PageHeader } from "@/components/PageHeader";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
@@ -32,7 +33,12 @@ const RECOVERY_CODE_OPTIONS = [
 ];
 
 export const SettingsPage = () => {
-  const { data: settings, isLoading, error } = useSettings();
+  const settingsQuery = useSettings();
+  const { error } = settingsQuery;
+  // The form edits the settings as read, until a save or a conflict.
+  const version = useEditVersion(settingsQuery);
+  const settings = version.data;
+  const isLoading = !settings && settingsQuery.isLoading;
   const updateMutation = useUpdateSettings();
   const { hasPermission } = useAuth();
   const canWrite = hasPermission("tereo.settings.write");
@@ -58,10 +64,16 @@ export const SettingsPage = () => {
   }, [totpPolicy, recoveryCodeCount, settings]);
 
   const handleSave = () => {
-    updateMutation.mutate({
-      totpPolicy,
-      totpRecoveryCodeCount: parseInt(recoveryCodeCount, 10),
-    });
+    updateMutation.mutate(
+      {
+        etag: version.etag,
+        data: {
+          totpPolicy,
+          totpRecoveryCodeCount: parseInt(recoveryCodeCount, 10),
+        },
+      },
+      { onSuccess: () => void version.reload(), onError: version.onError }
+    );
   };
 
   const handleReset = () => {

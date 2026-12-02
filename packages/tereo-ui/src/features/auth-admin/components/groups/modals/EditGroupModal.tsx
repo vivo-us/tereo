@@ -1,5 +1,7 @@
 import useUpdateGroup from "@/features/auth-admin/api/groups/useUpdateGroup";
-import { Button, Modal } from "@kosmeo-ui/react";
+import useGroup from "@/features/auth-admin/api/groups/useGroup";
+import { Button, Modal, Spinner } from "@kosmeo-ui/react";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import {
   GroupForm,
   groupFormErrors,
@@ -17,6 +19,9 @@ interface EditGroupModalProps {
 
 const EditGroupModal = ({ group, show, onClose }: EditGroupModalProps) => {
   const updateMutation = useUpdateGroup();
+  // The form edits the group as read when the modal opened, until a conflict.
+  const version = useEditVersion(useGroup(group.id, show), show);
+  const edited = version.data;
 
   const { issues, error } = groupFormErrors(
     updateMutation.error,
@@ -42,24 +47,34 @@ const EditGroupModal = ({ group, show, onClose }: EditGroupModalProps) => {
           type="submit"
           form="edit-group-form"
           isLoading={updateMutation.isPending}
+          disabled={!edited}
         >
           Save
         </Button>,
       ]}
     >
-      <GroupForm
-        formId="edit-group-form"
-        group={group}
-        onSubmit={(updateData) => {
-          if (Object.keys(updateData).length === 0) return close();
-          updateMutation.mutate(
-            { id: group.id, updateData: updateData as UpdateGroupInput },
-            { onSuccess: close }
-          );
-        }}
-        issues={issues}
-        error={error}
-      />
+      {edited ? (
+        <GroupForm
+          key={version.key}
+          formId="edit-group-form"
+          group={edited}
+          onSubmit={(updateData) => {
+            if (Object.keys(updateData).length === 0) return close();
+            updateMutation.mutate(
+              {
+                id: group.id,
+                etag: version.etag,
+                updateData: updateData as UpdateGroupInput,
+              },
+              { onSuccess: close, onError: version.onError }
+            );
+          }}
+          issues={issues}
+          error={error}
+        />
+      ) : (
+        <Spinner size="md" />
+      )}
     </Modal>
   );
 };

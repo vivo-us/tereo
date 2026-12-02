@@ -1,8 +1,12 @@
 import useCreateConnection from "@/features/notifications/api/connections/useCreateConnection";
 import useUpdateConnection from "@/features/notifications/api/connections/useUpdateConnection";
+import useConnection from "@/features/notifications/api/connections/useConnection";
 import type { NotificationConnection } from "@/features/notifications/api/types";
 import useChannels from "@/features/notifications/api/connections/useChannels";
-import { Alert, Button, Modal } from "@kosmeo-ui/react";
+import { Alert, Button, Modal, Spinner } from "@kosmeo-ui/react";
+import { useEditVersion } from "@/hooks/useEditVersion";
+import { errorDescriptionOf } from "@/utils/apiErrors";
+import { isConflict } from "@/lib/etag";
 import {
   issuesOf,
   type CoreError,
@@ -38,6 +42,14 @@ export const ConnectionFormModal = ({
   const update = useUpdateConnection();
   const { data: channels } = useChannels();
   const mutation = connection ? update : create;
+  // Editing: the list's row has no ETag, so the form edits the connection as
+  // read when the modal opened, until a conflict.
+  const editing = !!connection;
+  const version = useEditVersion(
+    useConnection(connection?.id, show && editing),
+    show && editing
+  );
+  const ready = !editing || !!version.data;
 
   const settingsSchema = channels?.find(
     (c) => c.channel === "email"
@@ -53,8 +65,8 @@ export const ConnectionFormModal = ({
     const { slug, secrets, ...rest } = values;
     if (connection) {
       update.mutate(
-        { id: connection.id, data: { ...rest, secrets } },
-        { onSuccess: close }
+        { id: connection.id, etag: version.etag, data: { ...rest, secrets } },
+        { onSuccess: close, onError: version.onError }
       );
     } else {
       create.mutate(
@@ -86,6 +98,7 @@ export const ConnectionFormModal = ({
           type="submit"
           form={FORM_ID}
           isLoading={mutation.isPending}
+          disabled={!ready}
         >
           {connection ? "Save" : "Create connection"}
         </Button>,
@@ -96,16 +109,28 @@ export const ConnectionFormModal = ({
           The admin UI has no form for the {connection.channel} channel yet.
         </Alert>
       ) : (
-        // Remounts per opening so a cancelled draft doesn't linger.
-        show && (
-          <EmailConnectionForm
-            formId={FORM_ID}
-            connection={connection}
-            onSubmit={submit}
-            issues={issuesOf(mutation.error as CoreError | null)}
-            securityOptions={enumOf(settingsSchema, "security")}
-          />
-        )
+        // Remounts per opening so a cancelled draft doesn't linger, and per
+        // reloaded version after a conflict.
+        show &&
+        (ready ? (
+          <>
+            {isConflict(update.error) && (
+              <Alert variant="warning">
+                {errorDescriptionOf(update.error, "")}
+              </Alert>
+            )}
+            <EmailConnectionForm
+              key={version.key}
+              formId={FORM_ID}
+              connection={version.data}
+              onSubmit={submit}
+              issues={issuesOf(mutation.error as CoreError | null)}
+              securityOptions={enumOf(settingsSchema, "security")}
+            />
+          </>
+        ) : (
+          <Spinner size="md" />
+        ))
       )}
     </Modal>
   );

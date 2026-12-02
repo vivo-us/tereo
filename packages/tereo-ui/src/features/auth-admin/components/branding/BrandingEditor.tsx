@@ -5,6 +5,7 @@ import useBrandingList from "@/features/auth-admin/api/branding/useBrandingList"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_LOGIN_CLIENT_ID } from "@/features/auth-admin/constants";
 import { emptyDraft } from "@/features/auth-admin/api/branding/types";
+import { etagOf, isConflict, sameVersion } from "@/lib/etag";
 import { ProvisionedDialog } from "./ProvisionedDialog";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { useBlocker, useNavigate } from "react-router";
@@ -108,6 +109,8 @@ interface FormProps {
   /** The profile changed on the server since this form loaded it. */
   stale: boolean;
   onReload: () => void;
+  /** A save was refused: the profile changed since the form loaded it. */
+  onConflict: () => void;
   onDirtyChange: (dirty: boolean) => void;
   onSaved: () => void;
 }
@@ -117,6 +120,7 @@ const EditorForm = ({
   profile,
   stale,
   onReload,
+  onConflict,
   onDirtyChange,
   onSaved,
 }: FormProps) => {
@@ -203,7 +207,15 @@ const EditorForm = ({
           key="save"
           isLoading={save.isPending}
           disabled={!dirty || hasErrors || uploads > 0}
-          onClick={() => save.mutate(toBody(draft), { onSuccess: onSaved })}
+          onClick={() =>
+            save.mutate(
+              { body: toBody(draft), etag: etagOf(profile) },
+              {
+                onSuccess: onSaved,
+                onError: (error) => isConflict(error) && onConflict(),
+              }
+            )
+          }
         >
           Save
         </Button>,
@@ -270,8 +282,8 @@ const EditorForm = ({
       {stale && !save.isPending && (
         <div className="t-branding-banner">
           <Alert variant="warning">
-            This branding was changed elsewhere since you opened it. Saving
-            replaces those changes.{" "}
+            This branding was changed elsewhere since you opened it, so saving
+            your edits will be refused.{" "}
             <Button size="sm" variant="secondary" onClick={onReload}>
               Reload and discard my edits
             </Button>
@@ -464,7 +476,7 @@ export const BrandingEditor = ({ target }: { target: BrandingTarget }) => {
     setGeneration((g) => g + 1);
     setDirty(false);
   };
-  if (data !== shown && (!shown || !dirty)) show(data);
+  if (!sameVersion(data, shown) && (!shown || !dirty)) show(data);
 
   if (isLoading) {
     return (
@@ -504,8 +516,10 @@ export const BrandingEditor = ({ target }: { target: BrandingTarget }) => {
       key={generation}
       target={target}
       profile={shown}
-      stale={!!data && data !== shown}
+      stale={!!data && !sameVersion(data, shown)}
       onReload={() => show(data)}
+      // Someone else saved first: their version replaces the form.
+      onConflict={() => void refetch().then((r) => show(r.data))}
       onDirtyChange={setDirty}
       // A save replaces the profile with what was just stored.
       onSaved={() => setDirty(false)}

@@ -2,7 +2,9 @@ import useDeleteLifecyclePolicy from "@/features/file-storage/api/buckets/useDel
 import useUpsertLifecyclePolicy from "@/features/file-storage/api/buckets/useUpsertLifecyclePolicy";
 import type { UpsertLifecyclePolicyInput } from "@/features/file-storage/api/buckets/types";
 import useLifecyclePolicy from "@/features/file-storage/api/buckets/useLifecyclePolicy";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useEffect, useState } from "react";
+import { IF_ABSENT } from "@/lib/etag";
 import { useAuth } from "@/lib/auth";
 import {
   Alert,
@@ -39,7 +41,11 @@ const LifecycleTab = ({
   canDelete,
 }: LifecycleTabProps) => {
   const { hasPermission } = useAuth();
-  const { data: policy, isLoading } = useLifecyclePolicy(bucketName);
+  const policyQuery = useLifecyclePolicy(bucketName);
+  // The form edits the policy as it was read, until a save or a conflict.
+  const version = useEditVersion(policyQuery);
+  const policy = version.data;
+  const isLoading = policy === undefined && policyQuery.isLoading;
   const { mutate: upsert, isPending: isSaving } =
     useUpsertLifecyclePolicy(bucketName);
   const { mutate: remove, isPending: isRemoving } =
@@ -93,7 +99,12 @@ const LifecycleTab = ({
             {effectivelyWrite && (
               <Button
                 size="sm"
-                onClick={() => upsert(form)}
+                onClick={() =>
+                  upsert(
+                    { etag: policy ? version.etag : IF_ABSENT, input: form },
+                    { onSuccess: version.reload, onError: version.onError }
+                  )
+                }
                 isLoading={isSaving}
                 disabled={!hasAnyRule}
               >
@@ -170,7 +181,10 @@ const LifecycleTab = ({
         handleHide={() => setShowRemoveConfirm(false)}
         handleConfirm={() =>
           remove(undefined, {
-            onSuccess: () => setShowRemoveConfirm(false),
+            onSuccess: () => {
+              setShowRemoveConfirm(false);
+              void version.reload();
+            },
           })
         }
         title="Remove lifecycle policy"

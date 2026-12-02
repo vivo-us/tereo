@@ -1,7 +1,10 @@
 import useSetIntegrationRoles from "@/features/integrations/api/useSetIntegrationRoles";
+import useIntegration from "@/features/integrations/api/useIntegration";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
 import type { Integration } from "@/features/integrations/api/types";
 import type { Role } from "@/features/auth-admin/api/roles/types";
+import { useEditVersion } from "@/hooks/useEditVersion";
+import { isConflict } from "@/lib/etag";
 import { useState } from "react";
 import {
   Alert,
@@ -34,9 +37,13 @@ const EditIntegrationRolesButton = ({
   const [selected, setSelected] = useState<string[] | null>(null);
   const { data: roles, isLoading } = useAllRoles();
   const { mutate, isPending } = useSetIntegrationRoles();
+  // The roles as read when the modal opened, until a conflict reloads them
+  // and drops the unsaved choice.
+  const version = useEditVersion(useIntegration(integration.id, show), show);
+  const edited = version.data ?? integration;
 
   const orgBound = integration.organizationId !== null;
-  const held = new Set(integration.roles.map((r) => r.id));
+  const held = new Set(edited.roles.map((r) => r.id));
   const options = (roles ?? []).filter(
     (r) =>
       r.isActive &&
@@ -48,7 +55,7 @@ const EditIntegrationRolesButton = ({
             (r.permissions ?? []).every((p) => p.retired || p.orgAssignable)
           : true))
   );
-  const values = selected ?? integration.roles.map((r) => r.id);
+  const values = selected ?? edited.roles.map((r) => r.id);
 
   const handleClose = () => {
     setShow(false);
@@ -60,9 +67,16 @@ const EditIntegrationRolesButton = ({
     mutate(
       {
         id: integration.id,
+        etag: version.etag,
         roleIds: values.filter((id) => known.has(id)),
       },
-      { onSuccess: handleClose }
+      {
+        onSuccess: handleClose,
+        onError: (error) => {
+          if (isConflict(error)) setSelected(null);
+          version.onError(error);
+        },
+      }
     );
   };
 

@@ -1,7 +1,9 @@
 import { isDeclaredBucket } from "@/features/file-storage/api/buckets/bucketOwnership";
 import useUpdateBucket from "@/features/file-storage/api/buckets/useUpdateBucket";
+import useBucket from "@/features/file-storage/api/buckets/useBucket";
 import "@/features/file-storage/components/buckets/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState, useEffect } from "react";
 import type {
   Bucket,
@@ -34,6 +36,8 @@ const DEFAULT_RATE_LIMIT: RateLimitConfig = {
 const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
   const [show, setShow] = useState(false);
   const { mutate: updateBucket, isPending } = useUpdateBucket();
+  // The modal edits the bucket as it was read when it opened, until a conflict.
+  const version = useEditVersion(useBucket(bucket.name, show), show);
   const [formData, setFormData] = useState<UpdateBucketInput>({
     description: bucket.description || "",
     policy: bucket.policy,
@@ -45,20 +49,22 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
     bucket.rateLimitConfig ?? DEFAULT_RATE_LIMIT
   );
 
+  const edited = version.data;
   useEffect(() => {
-    if (show) {
+    if (edited) {
       setFormData({
-        description: bucket.description || "",
-        policy: bucket.policy,
-        versioningEnabled: bucket.versioningEnabled,
-        autoThumbnails: bucket.autoThumbnails,
+        description: edited.description || "",
+        policy: edited.policy,
+        versioningEnabled: edited.versioningEnabled,
+        autoThumbnails: edited.autoThumbnails,
       });
-      setHasRateLimit(!!bucket.rateLimitConfig);
-      setRateLimit(bucket.rateLimitConfig ?? DEFAULT_RATE_LIMIT);
+      setHasRateLimit(!!edited.rateLimitConfig);
+      setRateLimit(edited.rateLimitConfig ?? DEFAULT_RATE_LIMIT);
     }
-  }, [show, bucket]);
+  }, [edited]);
 
   const handleSubmit = () => {
+    if (!edited) return;
     // Core refuses any description sent for a declared bucket unless it
     // equals the stored one, and an absent description is stored as null.
     const { description, ...rest } = formData;
@@ -66,16 +72,17 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
       ...rest,
       rateLimitConfig: hasRateLimit ? rateLimit : null,
     };
-    if (description !== (bucket.description || "")) {
+    if (description !== (edited.description || "")) {
       data.description = description;
     }
     updateBucket(
-      { bucketName: bucket.name, data },
+      { bucketName: bucket.name, etag: version.etag, data },
       {
         onSuccess: () => {
           setShow(false);
           onUpdate();
         },
+        onError: version.onError,
       }
     );
   };
@@ -99,7 +106,7 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
             key="save"
             onClick={handleSubmit}
             isLoading={isPending}
-            disabled={isPending}
+            disabled={isPending || !edited}
           >
             Save
           </Button>,

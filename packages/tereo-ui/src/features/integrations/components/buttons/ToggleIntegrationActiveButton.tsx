@@ -2,6 +2,7 @@ import useUpdateIntegration from "@/features/integrations/api/useUpdateIntegrati
 import type { Integration } from "@/features/integrations/api/types";
 import { Button, ConfirmationModal } from "@kosmeo-ui/react";
 import { toast } from "react-toastify";
+import { etagOf } from "@/lib/etag";
 import { useState } from "react";
 
 /** Deactivating asks first: the integration's tokens stop working at once. */
@@ -15,7 +16,7 @@ const ToggleIntegrationActiveButton = ({
 
   const setActive = (isActive: boolean) =>
     updateMutation.mutate(
-      { id: integration.id, data: { isActive } },
+      { id: integration.id, etag: etagOf(integration), data: { isActive } },
       {
         onSuccess: () => {
           toast.success(

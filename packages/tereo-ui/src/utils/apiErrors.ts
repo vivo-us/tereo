@@ -1,3 +1,4 @@
+import { STALE_WRITE_MESSAGE, isConflict } from "@/lib/etag";
 import type { AxiosError } from "axios";
 
 export interface FieldIssue {
@@ -23,5 +24,7 @@ export const errorCodeOf = (error: unknown): string | undefined =>
   (error as CoreError | null | undefined)?.response?.data?.error;
 
 export const errorDescriptionOf = (error: unknown, fallback: string) =>
-  (error as CoreError | null | undefined)?.response?.data?.error_description ||
-  fallback;
+  isConflict(error)
+    ? STALE_WRITE_MESSAGE
+    : (error as CoreError | null | undefined)?.response?.data
+        ?.error_description || fallback;

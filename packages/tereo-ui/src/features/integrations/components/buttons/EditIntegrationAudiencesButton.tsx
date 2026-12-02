@@ -1,6 +1,9 @@
 import useSetIntegrationAudiences from "@/features/integrations/api/useSetIntegrationAudiences";
+import useIntegration from "@/features/integrations/api/useIntegration";
 import type { Integration } from "@/features/integrations/api/types";
 import { CORE_SERVICE_ID, useServices } from "@/features/services";
+import { useEditVersion } from "@/hooks/useEditVersion";
+import { isConflict } from "@/lib/etag";
 import { useState } from "react";
 import {
   Button,
@@ -21,9 +24,13 @@ const EditIntegrationAudiencesButton = ({
   const [selected, setSelected] = useState<string[] | null>(null);
   const { data: services, isLoading } = useServices();
   const { mutate, isPending } = useSetIntegrationAudiences();
+  // The audiences as read when the modal opened, until a conflict reloads
+  // them and drops the unsaved choice.
+  const version = useEditVersion(useIntegration(integration.id, show), show);
+  const edited = version.data ?? integration;
 
   const options = (services ?? []).filter((s) => s.id !== CORE_SERVICE_ID);
-  const values = selected ?? integration.audience;
+  const values = selected ?? edited.audience;
 
   const handleClose = () => {
     setShow(false);
@@ -51,11 +58,17 @@ const EditIntegrationAudiencesButton = ({
           <Button
             key="save"
             isLoading={isPending}
-            disabled={isPending || isLoading}
+            disabled={isPending || isLoading || !version.data}
             onClick={() =>
               mutate(
-                { id: integration.id, slugs: values },
-                { onSuccess: handleClose }
+                { id: integration.id, etag: version.etag, slugs: values },
+                {
+                  onSuccess: handleClose,
+                  onError: (error) => {
+                    if (isConflict(error)) setSelected(null);
+                    version.onError(error);
+                  },
+                }
               )
             }
           >

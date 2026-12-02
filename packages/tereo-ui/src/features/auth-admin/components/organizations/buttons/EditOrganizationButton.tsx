@@ -1,7 +1,9 @@
 import { OrganizationForm } from "@/features/auth-admin/components/organizations/forms/OrganizationForm";
 import useUpdateOrganization from "@/features/auth-admin/api/organizations/useUpdateOrganization";
-import { Button, IconButton, Modal } from "@kosmeo-ui/react";
+import useOrganization from "@/features/auth-admin/api/organizations/useOrganization";
+import { Button, IconButton, Modal, Spinner } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState } from "react";
 import type {
   UpdateOrganizationInput,
@@ -18,11 +20,17 @@ const EditOrganizationButton = ({
   const [showEditModal, setShowEditModal] = useState(false);
 
   const updateMutation = useUpdateOrganization();
+  // The form edits the organization as read when the modal opened, until a
+  // conflict.
+  const version = useEditVersion(
+    useOrganization(organization.id, showEditModal),
+    showEditModal
+  );
 
   const handleUpdate = (updateData: UpdateOrganizationInput) => {
     updateMutation.mutate(
-      { id: organization.id, updateData },
-      { onSuccess: () => setShowEditModal(false) }
+      { id: organization.id, etag: version.etag, updateData },
+      { onSuccess: () => setShowEditModal(false), onError: version.onError }
     );
   };
 
@@ -52,16 +60,22 @@ const EditOrganizationButton = ({
             type="submit"
             form="edit-organization-form"
             isLoading={updateMutation.isPending}
+            disabled={!version.data}
           >
             Update Organization
           </Button>,
         ]}
       >
-        <OrganizationForm
-          formId="edit-organization-form"
-          organization={organization}
-          onSubmit={(data) => handleUpdate(data as UpdateOrganizationInput)}
-        />
+        {version.data ? (
+          <OrganizationForm
+            key={version.key}
+            formId="edit-organization-form"
+            organization={version.data}
+            onSubmit={(data) => handleUpdate(data as UpdateOrganizationInput)}
+          />
+        ) : (
+          <Spinner size="md" />
+        )}
       </Modal>
     </>
   );

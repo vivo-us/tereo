@@ -1,7 +1,9 @@
 import { UserForm } from "@/features/auth-admin/components/users/forms/UserForm";
 import useUpdateUser from "@/features/auth-admin/api/users/useUpdateUser";
-import { Button, IconButton, Modal } from "@kosmeo-ui/react";
+import { Button, IconButton, Modal, Spinner } from "@kosmeo-ui/react";
+import useUser from "@/features/auth-admin/api/users/useUser";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState } from "react";
 import type {
   UpdateUserInput,
@@ -17,11 +19,16 @@ const EditUserButton = ({ user }: EditUserButtonProps) => {
   const [showEditModal, setShowEditModal] = useState(false);
 
   const updateMutation = useUpdateUser();
+  // The form edits the user as read when the modal opened, until a conflict.
+  const version = useEditVersion(
+    useUser(user.id, showEditModal),
+    showEditModal
+  );
 
   const handleUpdate = (updateData: UpdateUserInput) => {
     updateMutation.mutate(
-      { id: user.id, updateData },
-      { onSuccess: () => setShowEditModal(false) }
+      { id: user.id, etag: version.etag, updateData },
+      { onSuccess: () => setShowEditModal(false), onError: version.onError }
     );
   };
 
@@ -51,16 +58,22 @@ const EditUserButton = ({ user }: EditUserButtonProps) => {
             type="submit"
             form="edit-user-form"
             isLoading={updateMutation.isPending}
+            disabled={!version.data}
           >
             Update User
           </Button>,
         ]}
       >
-        <UserForm
-          formId="edit-user-form"
-          user={user}
-          onSubmit={(data) => handleUpdate(data as UpdateUserInput)}
-        />
+        {version.data ? (
+          <UserForm
+            key={version.key}
+            formId="edit-user-form"
+            user={{ ...version.data, managedBy: user.managedBy }}
+            onSubmit={(data) => handleUpdate(data as UpdateUserInput)}
+          />
+        ) : (
+          <Spinner size="md" />
+        )}
       </Modal>
     </>
   );

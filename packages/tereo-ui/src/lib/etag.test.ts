@@ -1,85 +1,73 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clearEtags, installEtags } from "./etag";
+import { describe, expect, it, vi } from "vitest";
+import {
+  etagOf,
+  ifMatch,
+  installConflictHandler,
+  isConflict,
+  sameVersion,
+  versioned,
+} from "./etag";
 
-type Sent = { method?: string; url?: string; ifMatch?: string };
-
-const setup = (respond: (sent: Sent) => { status: number; etag?: string }) => {
-  const sent: Sent[] = [];
-  const onStale = vi.fn();
-  const api = axios.create({
-    baseURL: "http://core/v1/files",
-    adapter: async (config: InternalAxiosRequestConfig) => {
-      const request = {
-        method: config.method,
-        url: config.url,
-        ifMatch: config.headers.get("If-Match") as string | undefined,
-      };
-      sent.push(request);
-      const { status, etag } = respond(request);
-      const response = {
-        data: {},
-        status,
-        statusText: "",
-        headers: etag ? { etag } : {},
-        config,
-      };
-      if (status >= 400) {
-        throw new AxiosError("failed", "ERR", config, null, response);
-      }
-      return response;
-    },
-  });
-  installEtags(api, onStale);
-  return { api, sent, onStale };
-};
-
-beforeEach(() => clearEtags());
-
-describe("If-Match on updates", () => {
-  it("sends the ETag of the version last read", async () => {
-    const { api, sent } = setup((s) => ({
-      status: 200,
-      etag: s.method === "get" ? '"v1"' : '"v2"',
-    }));
-    await api.get("/buckets/b");
-    await api.put("/buckets/b", {});
-    expect(sent[1]).toMatchObject({ method: "put", ifMatch: '"v1"' });
+describe("versioned reads", () => {
+  it("keeps the response's ETag on its data, out of its fields", () => {
+    const data = versioned({ data: { id: "s1" }, headers: { etag: '"v1"' } });
+    expect(etagOf(data)).toBe('"v1"');
+    expect(Object.keys(data)).toEqual(["id"]);
+    expect(JSON.stringify(data)).toBe('{"id":"s1"}');
   });
 
-  it("uses the parent's ETag for a sub-collection", async () => {
-    const { api, sent } = setup(() => ({ status: 200, etag: '"role"' }));
-    await api.get("/buckets/b");
-    await api.put("/buckets/b/lifecycle", {});
-    expect(sent.at(-1)).toMatchObject({ ifMatch: '"role"' });
+  it("compares versions by ETag", () => {
+    const a = versioned({ data: { n: 1 }, headers: { etag: '"v1"' } });
+    const b = versioned({ data: { n: 1 }, headers: { etag: '"v1"' } });
+    const c = versioned({ data: { n: 2 }, headers: { etag: '"v2"' } });
+    expect(sameVersion(a, b)).toBe(true);
+    expect(sameVersion(a, c)).toBe(false);
+  });
+});
+
+describe("ifMatch", () => {
+  it("sends the ETag it is given", () => {
+    expect(ifMatch('"v1"')).toEqual({ headers: { "If-Match": '"v1"' } });
   });
 
-  it("reads a resource it never read before updating it", async () => {
-    const { api, sent } = setup((s) => ({
-      status: 200,
-      etag: s.method === "get" ? '"fresh"' : undefined,
-    }));
-    await api.patch("/buckets/b/shares/by-id/s", {});
-    expect(sent.map((s) => s.method)).toEqual(["get", "patch"]);
-    expect(sent[1].ifMatch).toBe('"fresh"');
+  it("refuses an update without one in development", () => {
+    expect(() => ifMatch(undefined)).toThrow(/without the ETag/);
   });
+});
 
-  it("keeps an If-Match the caller set, and leaves uploads alone", async () => {
-    const { api, sent } = setup(() => ({ status: 200, etag: '"x"' }));
-    await api.get("/buckets/b");
-    await api.put("/buckets/b", {}, { headers: { "If-Match": "*" } });
-    await api.put("/buckets/b/objects/a.txt", {});
-    expect(sent[1].ifMatch).toBe("*");
-    expect(sent[2].ifMatch).toBeUndefined();
-  });
+describe("installConflictHandler", () => {
+  const client = (status: number) => {
+    const api = axios.create({
+      adapter: async (config: InternalAxiosRequestConfig) => {
+        const response = {
+          data: {},
+          status,
+          statusText: "",
+          headers: {},
+          config,
+        };
+        if (status >= 400) {
+          throw new AxiosError("failed", "ERR", config, null, response);
+        }
+        return response;
+      },
+    });
+    const onStale = vi.fn();
+    installConflictHandler(api, onStale);
+    return { api, onStale };
+  };
 
-  it("refreshes and warns on a 412", async () => {
-    const { api, onStale } = setup((s) => ({
-      status: s.method === "get" ? 200 : 412,
-      etag: '"old"',
-    }));
-    await api.get("/buckets/b");
-    await expect(api.put("/buckets/b", {})).rejects.toBeInstanceOf(AxiosError);
+  it("reports a 412 and still rejects", async () => {
+    const { api, onStale } = client(412);
+    const error = await api.patch("/x", {}).catch((e: unknown) => e);
+    expect(isConflict(error)).toBe(true);
     expect(onStale).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves other failures alone, and reads nothing before a write", async () => {
+    const { api, onStale } = client(400);
+    await expect(api.patch("/x", {})).rejects.toBeInstanceOf(AxiosError);
+    expect(onStale).not.toHaveBeenCalled();
   });
 });

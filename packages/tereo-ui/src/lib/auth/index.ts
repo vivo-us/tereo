@@ -1,7 +1,7 @@
+import { STALE_WRITE_MESSAGE, installConflictHandler } from "@/lib/etag";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type UserInfo, type ServiceKey } from "./config";
 import type { AxiosInstance } from "axios";
-import { installEtags } from "@/lib/etag";
 import { toast } from "react-toastify";
 import { useMemo } from "react";
 import {
@@ -36,17 +36,14 @@ export const useAuth = () => {
   );
 };
 
-export const STALE_WRITE_MESSAGE =
-  "This was changed by someone else. The latest version is loaded — check it and save again.";
-
 /**
- * The service's client, sending the user's access token, with `If-Match` on
- * updates (`lib/etag.ts`).
+ * The service's client, sending the user's access token. A `412` (someone
+ * else changed what an update edits) refreshes what's on screen and says so.
  */
 export const useAxios = (service: ServiceKey): AxiosInstance => {
   const api = useApi(service);
   const queryClient = useQueryClient();
-  installEtags(api, () => {
+  installConflictHandler(api, () => {
     void queryClient.invalidateQueries();
     toast.warning(STALE_WRITE_MESSAGE);
   });

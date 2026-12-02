@@ -17,6 +17,7 @@ import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
+import { etagOf } from "@/lib/etag";
 import {
   Alert,
   Badge,
@@ -206,8 +207,11 @@ export const ServiceDetail = () => {
                 preAuthLimit={settings?.rateLimits?.preAuthPerSecond}
                 internalCaller
                 onSave={async (rateLimitPerSecond) => {
+                  // The field resets whenever the limit read changes, so
+                  // the version shown is the one it edits.
                   await updateService.mutateAsync({
                     id: service.id,
+                    etag: etagOf(service),
                     data: { rateLimitPerSecond },
                   });
                 }}

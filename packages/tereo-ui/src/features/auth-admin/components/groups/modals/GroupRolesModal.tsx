@@ -1,9 +1,13 @@
 import { RolesReadRequired } from "@/features/auth-admin/components/roles/RolesReadRequired";
 import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignable";
 import useSetGroupRoles from "@/features/auth-admin/api/groups/useSetGroupRoles";
+import useGroupRoles from "@/features/auth-admin/api/groups/useGroupRoles";
 import type { GroupRole } from "@/features/auth-admin/api/groups/types";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
+import useGroup from "@/features/auth-admin/api/groups/useGroup";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { errorDescriptionOf } from "@/utils/apiErrors";
+import { isConflict } from "@/lib/etag";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import {
@@ -41,6 +45,18 @@ const GroupRolesModal = ({
   const mayListRoles = hasPermission("tereo.roles.read");
   const { data, isLoading, isError, error } = useAllRoles(mayListRoles);
   const mutation = useSetGroupRoles(groupId);
+  // Core checks a group's roles against the group's ETag: the one read when
+  // the modal opened, until a conflict.
+  const version = useEditVersion(useGroup(groupId));
+  const rolesQuery = useGroupRoles(groupId);
+
+  // Someone else changed the group: start again from its current roles.
+  const onError = async (err: unknown) => {
+    if (!isConflict(err)) return;
+    const { data: roles } = await rolesQuery.refetch();
+    if (roles) setSelected(roles.map((r) => r.id));
+    await version.reload();
+  };
 
   // Core lists only unarchived, unretired roles. A held role outside that
   // set can't be picked again, but the PUT replaces the whole set, so it is
@@ -53,11 +69,14 @@ const GroupRolesModal = ({
 
   const save = () => {
     mutation.mutate(
-      [
-        ...selected.filter((id) => assignableIds.has(id)),
-        ...locked.map((r) => r.id),
-      ],
-      { onSuccess: onClose }
+      {
+        roleIds: [
+          ...selected.filter((id) => assignableIds.has(id)),
+          ...locked.map((r) => r.id),
+        ],
+        etag: version.etag,
+      },
+      { onSuccess: onClose, onError: (err) => void onError(err) }
     );
   };
 
@@ -75,7 +94,7 @@ const GroupRolesModal = ({
           key="save"
           onClick={save}
           isLoading={mutation.isPending}
-          disabled={!mayListRoles || isLoading || isError}
+          disabled={!mayListRoles || isLoading || isError || !version.data}
         >
           Save Roles
         </Button>,

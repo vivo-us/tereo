@@ -1,7 +1,9 @@
 import type { RolePermissionsEditorRef } from "./RolePermissionsEditor";
 import type { Role } from "@/features/auth-admin/api/roles/types";
 import { RolePermissionsEditor } from "./RolePermissionsEditor";
-import { Button, Modal } from "@kosmeo-ui/react";
+import useRole from "@/features/auth-admin/api/roles/useRole";
+import { Button, Modal, Spinner } from "@kosmeo-ui/react";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState, useRef } from "react";
 
 interface ManagePermissionsButtonProps {
@@ -11,6 +13,12 @@ interface ManagePermissionsButtonProps {
 const ManagePermissionsButton = ({ role }: ManagePermissionsButtonProps) => {
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
   const permissionsEditorRef = useRef<RolePermissionsEditorRef>(null);
+  // The editor starts from the role as read when the modal opened; a conflict
+  // reloads it and starts the editor again.
+  const version = useEditVersion(
+    useRole(role.id, showPermissionsModal),
+    showPermissionsModal
+  );
 
   return (
     <>
@@ -42,12 +50,19 @@ const ManagePermissionsButton = ({ role }: ManagePermissionsButtonProps) => {
           </Button>,
         ]}
       >
-        <RolePermissionsEditor
-          ref={permissionsEditorRef}
-          roleId={role.id}
-          currentPermissions={role.permissions || []}
-          onSuccess={() => setShowPermissionsModal(false)}
-        />
+        {version.data ? (
+          <RolePermissionsEditor
+            key={version.key}
+            ref={permissionsEditorRef}
+            roleId={role.id}
+            etag={version.etag}
+            currentPermissions={version.data.permissions || []}
+            onSuccess={() => setShowPermissionsModal(false)}
+            onError={version.onError}
+          />
+        ) : (
+          <Spinner size="md" />
+        )}
       </Modal>
     </>
   );

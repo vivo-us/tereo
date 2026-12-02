@@ -1,6 +1,8 @@
 import useUpdateRole from "@/features/auth-admin/api/roles/useUpdateRole";
-import { Button, IconButton, Modal } from "@kosmeo-ui/react";
+import { Button, IconButton, Modal, Spinner } from "@kosmeo-ui/react";
+import useRole from "@/features/auth-admin/api/roles/useRole";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState } from "react";
 import {
   RoleForm,
@@ -19,6 +21,11 @@ const EditRoleButton = ({ role }: EditRoleButtonProps) => {
   const [showEditModal, setShowEditModal] = useState(false);
 
   const updateMutation = useUpdateRole();
+  // The form edits the role as read when the modal opened, until a conflict.
+  const version = useEditVersion(
+    useRole(role.id, showEditModal),
+    showEditModal
+  );
 
   const { issues, error } = roleFormErrors(
     updateMutation.error,
@@ -32,8 +39,8 @@ const EditRoleButton = ({ role }: EditRoleButtonProps) => {
 
   const handleUpdate = (updateData: UpdateRoleInput) => {
     updateMutation.mutate(
-      { id: role.id, updateData },
-      { onSuccess: () => setShowEditModal(false) }
+      { id: role.id, etag: version.etag, updateData },
+      { onSuccess: () => setShowEditModal(false), onError: version.onError }
     );
   };
 
@@ -59,18 +66,24 @@ const EditRoleButton = ({ role }: EditRoleButtonProps) => {
             type="submit"
             form="edit-role-form"
             isLoading={updateMutation.isPending}
+            disabled={!version.data}
           >
             Update Role
           </Button>,
         ]}
       >
-        <RoleForm
-          formId="edit-role-form"
-          role={role}
-          onSubmit={(data) => handleUpdate(data as UpdateRoleInput)}
-          issues={issues}
-          error={error}
-        />
+        {version.data ? (
+          <RoleForm
+            key={version.key}
+            formId="edit-role-form"
+            role={version.data}
+            onSubmit={(data) => handleUpdate(data as UpdateRoleInput)}
+            issues={issues}
+            error={error}
+          />
+        ) : (
+          <Spinner size="md" />
+        )}
       </Modal>
     </>
   );

@@ -1,8 +1,10 @@
 import { ClientSecretDisplay } from "@/features/auth-admin/components/oauth-clients/ClientSecretDisplay";
 import { ClientForm } from "@/features/auth-admin/components/oauth-clients/forms/ClientForm";
 import useUpdateClient from "@/features/auth-admin/api/oauth-clients/useUpdateClient";
-import { Button, IconButton, Modal } from "@kosmeo-ui/react";
+import useClient from "@/features/auth-admin/api/oauth-clients/useClient";
+import { Button, IconButton, Modal, Spinner } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
+import { useEditVersion } from "@/hooks/useEditVersion";
 import { useState } from "react";
 import type {
   UpdateClientInput,
@@ -20,15 +22,21 @@ const EditClientButton = ({ client }: EditClientButtonProps) => {
   const [newSecret, setNewSecret] = useState<string | null>(null);
 
   const updateMutation = useUpdateClient();
+  // The form edits the client as read when the modal opened, until a conflict.
+  const version = useEditVersion(
+    useClient(client.id, showEditModal),
+    showEditModal
+  );
 
   const handleUpdate = (updateData: UpdateClientInput) => {
     updateMutation.mutate(
-      { id: client.id, updateData },
+      { id: client.id, etag: version.etag, updateData },
       {
         onSuccess: (updated) => {
           setShowEditModal(false);
           if (updated.clientSecret) setNewSecret(updated.clientSecret);
         },
+        onError: version.onError,
       }
     );
   };
@@ -60,16 +68,22 @@ const EditClientButton = ({ client }: EditClientButtonProps) => {
             type="submit"
             form="edit-client-form"
             isLoading={updateMutation.isPending}
+            disabled={!version.data}
           >
             Update Client
           </Button>,
         ]}
       >
-        <ClientForm
-          formId="edit-client-form"
-          client={client}
-          onSubmit={(data) => handleUpdate(data as UpdateClientInput)}
-        />
+        {version.data ? (
+          <ClientForm
+            key={version.key}
+            formId="edit-client-form"
+            client={version.data}
+            onSubmit={(data) => handleUpdate(data as UpdateClientInput)}
+          />
+        ) : (
+          <Spinner size="md" />
+        )}
       </Modal>
       <Modal
         show={!!newSecret}

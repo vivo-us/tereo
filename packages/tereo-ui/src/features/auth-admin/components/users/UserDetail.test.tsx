@@ -3,7 +3,7 @@ import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSetti
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { authMock } from "@/testing/authMock";
+import { authMock, sentIfMatch } from "@/testing/authMock";
 import { UserDetail } from "./UserDetail";
 import {
   fireEvent,
@@ -271,7 +271,8 @@ describe("UserDetail", () => {
       await waitFor(() =>
         expect(authMock.axios.put).toHaveBeenCalledWith(
           "/v1/admin/users/u1/roles",
-          { roleIds: ["r-direct"] }
+          { roleIds: ["r-direct"] },
+          sentIfMatch()
         )
       );
     });
@@ -463,7 +464,9 @@ describe("UserDetail", () => {
 
       await waitFor(() =>
         expect(authMock.axios.put).toHaveBeenCalledWith(
-          "/v1/admin/users/u1/scim/release"
+          "/v1/admin/users/u1/scim/release",
+          undefined,
+          sentIfMatch()
         )
       );
       await waitFor(() =>
@@ -496,7 +499,10 @@ describe("UserDetail", () => {
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
       ),
     });
-    await result.current.mutateAsync({ totpRecoveryCodeCount: 10 });
+    await result.current.mutateAsync({
+      etag: '"s1"',
+      data: { totpRecoveryCodeCount: 10 },
+    });
 
     renderDetail({ ...person, rateLimitPerSecond: 400 }, client, {
       totpPolicy: "optional",
@@ -520,7 +526,8 @@ describe("UserDetail", () => {
       await waitFor(() =>
         expect(authMock.axios.patch).toHaveBeenCalledWith(
           "/v1/admin/users/u1",
-          { rateLimitPerSecond: 250 }
+          { rateLimitPerSecond: 250 },
+          sentIfMatch()
         )
       );
     });

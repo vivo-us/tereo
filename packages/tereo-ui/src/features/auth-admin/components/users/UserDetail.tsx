@@ -28,6 +28,7 @@ import { UserReportsCard } from "./UserReportsCard";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
+import { etagOf } from "@/lib/etag";
 import "./sessions.css";
 import type {
   ScimExclusion,
@@ -113,6 +114,7 @@ const ScimExcludedNotice = ({
     {canRelease && (
       <ReleaseScimButton
         userId={user.id}
+        etag={etagOf(user)}
         email={user.email}
         providerName={exclusion.name}
       />
@@ -294,8 +296,11 @@ export const UserDetail = () => {
               readOnly={!editable}
               preAuthLimit={settings?.rateLimits?.preAuthPerSecond}
               onSave={async (rateLimitPerSecond) => {
+                // The field resets whenever the limit read changes, so the
+                // version shown is the one it edits.
                 await updateUser.mutateAsync({
                   id,
+                  etag: etagOf(user),
                   updateData: { rateLimitPerSecond },
                 });
               }}

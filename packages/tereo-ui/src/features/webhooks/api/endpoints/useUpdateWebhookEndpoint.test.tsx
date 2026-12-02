@@ -30,7 +30,11 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 const update = async (error: AxiosError) => {
   authMock.axios.patch.mockRejectedValue(error);
   const { result } = renderHook(() => useUpdateWebhookEndpoint(), { wrapper });
-  result.current.mutate({ id: "w1", updateData: { url: "https://b.test/" } });
+  result.current.mutate({
+    id: "w1",
+    etag: '"w1"',
+    updateData: { url: "https://b.test/" },
+  });
   await waitFor(() => expect(result.current.isError).toBe(true));
 };
 

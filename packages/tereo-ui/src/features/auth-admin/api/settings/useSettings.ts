@@ -1,3 +1,4 @@
+import { VERSIONED, versioned } from "@/lib/etag";
 import { useQuery } from "@tanstack/react-query";
 import type { SystemSettings } from "./types";
 import { useAxios } from "@/lib/auth";
@@ -8,13 +9,14 @@ const useSettings = ({ enabled = true }: { enabled?: boolean } = {}) => {
 
   const queryFn = async (): Promise<SystemSettings> => {
     const res = await axios.get("/v1/admin/settings");
-    return res.data;
+    return versioned(res);
   };
 
   return useQuery({
     queryKey: ["settings"],
     enabled,
     queryFn,
+    ...VERSIONED,
   });
 };
 

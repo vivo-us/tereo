@@ -46,20 +46,24 @@ beforeEach(() => authMock.axios.get.mockReset());
 
 describe("EditIntegrationRolesButton", () => {
   it("never offers a platform integration a role carrying admin", async () => {
-    authMock.axios.get.mockResolvedValue({
-      data: {
-        data: [
-          role("core-admin", "Administrator", ["tereo.admin"]),
-          role("custom-admin", "Everything", [
-            "tereo.users.read",
-            "tereo.admin",
-          ]),
-          role("reader", "User reader", ["tereo.users.read"]),
-        ],
-        hasMore: false,
-        nextCursor: null,
-      },
-    });
+    authMock.axios.get.mockImplementation(async (url: string) =>
+      url === `/v1/admin/integrations/${platform.id}`
+        ? { data: platform }
+        : {
+            data: {
+              data: [
+                role("core-admin", "Administrator", ["tereo.admin"]),
+                role("custom-admin", "Everything", [
+                  "tereo.users.read",
+                  "tereo.admin",
+                ]),
+                role("reader", "User reader", ["tereo.users.read"]),
+              ],
+              hasMore: false,
+              nextCursor: null,
+            },
+          }
+    );
     render(
       <QueryClientProvider client={new QueryClient()}>
         <EditIntegrationRolesButton integration={platform} />

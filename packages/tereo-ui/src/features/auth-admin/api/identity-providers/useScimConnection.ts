@@ -1,3 +1,4 @@
+import { VERSIONED, versioned } from "@/lib/etag";
 import { useQuery } from "@tanstack/react-query";
 import type { ScimConnection } from "./types";
 import { useAxios } from "@/lib/auth";
@@ -14,13 +15,14 @@ const useScimConnection = (providerId: string) => {
         const res = await axios.get(
           `/v1/admin/identity-providers/${providerId}/scim`
         );
-        return res.data;
+        return versioned(res);
       } catch (error) {
         if (isAxiosError(error) && error.response?.status === 404) return null;
         throw error;
       }
     },
     enabled: !!providerId,
+    ...VERSIONED,
   });
 };
 
