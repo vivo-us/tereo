@@ -1,4 +1,5 @@
 import { SYSTEM_USER_ID, TEST_EVENT_TYPE } from "../definitions/index.js";
+import { currentEventType } from "../definitions/renamedEventTypes.js";
 import { PERMISSIONS } from "../definitions/permissions.js";
 import type { WebhookScope } from "./webhookOwnership.js";
 import { canReadBucket } from "./bucketAccess.js";
@@ -32,6 +33,13 @@ const BUCKET_EVENT_PREFIX = "tereo.files.";
  * groups. A global group's event names no organization in its data.
  */
 const GROUP_EVENT_PREFIX = "tereo.auth.group.";
+
+// By current name, so a delivery recorded under an old core name is treated
+// as the event it now is.
+const isGroupEvent = (eventType: string) =>
+  currentEventType(eventType).startsWith(GROUP_EVENT_PREFIX);
+const isTestEvent = (eventType: string) =>
+  currentEventType(eventType) === TEST_EVENT_TYPE;
 
 export interface EventReadRule {
   eventType: string;
@@ -81,7 +89,7 @@ const isOwnOrgGroupEvent = (
 ): event is FanoutEvent & {
   organizationId: string;
 } =>
-  event.eventType.startsWith(GROUP_EVENT_PREFIX) &&
+  isGroupEvent(event.eventType) &&
   event.organizationId !== null &&
   event.data.organizationId === event.organizationId;
 
@@ -102,10 +110,10 @@ export const assertMaySubscribe = async (
   );
   const orgAdmin =
     organizationId !== null &&
-    lacking.some((r) => r.eventType.startsWith(GROUP_EVENT_PREFIX)) &&
+    lacking.some((r) => isGroupEvent(r.eventType)) &&
     (await actsAsOrgAdmin(caller, organizationId));
   const unreadable = lacking.filter(
-    (r) => !(orgAdmin && r.eventType.startsWith(GROUP_EVENT_PREFIX))
+    (r) => !(orgAdmin && isGroupEvent(r.eventType))
   );
   if (unreadable.length > 0) {
     throw new ForbiddenError(
@@ -178,7 +186,7 @@ const mayReadEvent = async (
   ) {
     return false;
   }
-  if (!event.eventType.startsWith(BUCKET_EVENT_PREFIX)) return true;
+  if (!isFileEvent(event.eventType)) return true;
   const { bucketName } = event.data;
   // A file event that names no bucket is read only by whoever reads them all.
   if (typeof bucketName !== "string") {
@@ -239,7 +247,7 @@ export const mayResendDelivery = async (
   endpoint: RecipientEndpoint & { organizationId: string | null },
   delivery: { eventType: string; payload: unknown }
 ): Promise<boolean> => {
-  if (delivery.eventType === TEST_EVENT_TYPE) return true;
+  if (isTestEvent(delivery.eventType)) return true;
   const payload = delivery.payload as {
     organizationId?: unknown;
     data?: unknown;
@@ -310,7 +318,7 @@ export const assertNotManagedByIntegration = (
 };
 
 export const isFileEvent = (eventType: string) =>
-  eventType.startsWith(BUCKET_EVENT_PREFIX);
+  currentEventType(eventType).startsWith(BUCKET_EVENT_PREFIX);
 
 /**
  * Whether `caller` may choose where `endpoint`'s file events go. They are
@@ -343,7 +351,7 @@ export const assertMayRedirectFileEvents = (
   const added = after.some((eventType) => !before.includes(eventType));
   if (redirected || added) {
     throw new ForbiddenError(
-      "Only the endpoint's creator or tereo.webhooks.admin may change where its file-service events go: its URL, custom headers or file-service event types"
+      "Only the endpoint's creator or tereo.webhooks.admin may change where its file events go: its URL, custom headers or file event types"
     );
   }
 };
@@ -433,8 +441,7 @@ export const redactUnreadable = async <T extends StoredDelivery>(
       // request's, and a platform integration's has none: core's own test
       // payload, read with the integration's global permissions.
       const outsideOrganizations =
-        payload?.organizationId === null &&
-        delivery.eventType !== TEST_EVENT_TYPE;
+        payload?.organizationId === null && !isTestEvent(delivery.eventType);
       const eventOrg =
         typeof payload?.organizationId === "string"
           ? payload.organizationId

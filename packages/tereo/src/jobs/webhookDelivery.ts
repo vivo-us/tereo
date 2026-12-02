@@ -11,6 +11,10 @@ import type { Worker, Job } from "bullmq";
 import db from "../utils/db/index.js";
 import type { Agent } from "undici";
 import {
+  currentEventType,
+  withEventType,
+} from "../definitions/renamedEventTypes.js";
+import {
   BlockedAddressError,
   UnresolvableHostError,
   assertExternalTargetSafe,
@@ -27,6 +31,7 @@ let webhookDeliveryWorker: Worker | null = null;
 /** Covers connecting, sending and reading the response. */
 const DELIVERY_TIMEOUT_MS = 30_000;
 /** How much of a receiver's response body is kept (`response_body` is 4096). */
+
 export const MAX_RESPONSE_BODY_BYTES = 4096;
 /** Exhausted deliveries in a row that disable an ACTIVE endpoint. */
 export const AUTO_DISABLE_THRESHOLD = 5;
@@ -252,7 +257,10 @@ export async function processWebhookDelivery(
     return;
   }
 
-  const payloadJson = JSON.stringify(delivery.payload);
+  const eventType = currentEventType(delivery.eventType);
+  const payloadJson = JSON.stringify(
+    withEventType(delivery.payload, eventType)
+  );
   const timestamp = Math.floor(Date.now() / 1000);
 
   // A secret that cannot be opened (sealed under a KEK this process lacks, or
@@ -276,7 +284,7 @@ export async function processWebhookDelivery(
           ...((endpoint.customHeaders as Record<string, string>) ?? {}),
           "Content-Type": "application/json",
           "X-Webhook-Id": deliveryId,
-          "X-Webhook-Event": delivery.eventType,
+          "X-Webhook-Event": eventType,
           "X-Webhook-Timestamp": String(timestamp),
           "X-Webhook-Signature": signatureHeader(
             secrets,

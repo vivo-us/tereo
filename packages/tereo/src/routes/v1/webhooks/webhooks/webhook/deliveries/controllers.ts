@@ -81,11 +81,11 @@ export const bulkRetryDeliveries = async (req: Request, res: Response) => {
     );
   }
   assertRetryableEndpoint(endpoint.status);
-  // Anyone else's bulk retry leaves the file-service deliveries out.
+  // Anyone else's bulk retry leaves the file deliveries out.
   const withFileEvents = mayResendFileEvents(auth, endpoint);
   if (!withFileEvents && body.eventType && isFileEvent(body.eventType)) {
     throw new ForbiddenError(
-      "Only the endpoint's creator or tereo.webhooks.admin may retry its file-service deliveries"
+      "Only the endpoint's creator or tereo.webhooks.admin may retry its file deliveries"
     );
   }
 

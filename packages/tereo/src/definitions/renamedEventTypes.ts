@@ -151,6 +151,14 @@ export const renamedEventType = (name: string): string | undefined =>
     ? RENAMED_EVENT_TYPES[name]
     : undefined;
 
+/**
+ * The name an event type goes by now: an old core name maps to its new one,
+ * anything else is itself. Delivery history keeps the names events were sent
+ * under, so every check that classifies an event type goes through this.
+ */
+export const currentEventType = (name: string): string =>
+  renamedEventType(name) ?? name;
+
 /** Event type names for an error, each old core name with its replacement. */
 export const describeEventTypes = (names: string[]): string =>
   names
@@ -159,3 +167,16 @@ export const describeEventTypes = (names: string[]): string =>
       return now ? `${name} (renamed to "${now}")` : name;
     })
     .join(", ");
+
+/**
+ * A delivery recorded under an old core event name (one written before the
+ * rename and retried since) is sent under the name endpoints subscribe to now.
+ */
+export const withEventType = (payload: unknown, eventType: string): unknown =>
+  payload &&
+  typeof payload === "object" &&
+  !Array.isArray(payload) &&
+  "eventType" in payload &&
+  (payload as { eventType: unknown }).eventType !== eventType
+    ? { ...payload, eventType }
+    : payload;
