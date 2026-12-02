@@ -2,6 +2,7 @@ import { signIn, signedInPage, startSignIn } from "../../utils/signIn.js";
 import { TEST_PASSWORD } from "../../fixtures/coreApi.js";
 import { expect, test } from "../../fixtures/index.js";
 import { signedOutPage } from "../../utils/signIn.js";
+import { signOut } from "../../utils/twoFactor.js";
 import { e2e } from "../../config.js";
 
 // Every case here signs in a user of its own in a fresh context: signing the
@@ -62,10 +63,7 @@ test("signing out ends the session", async ({ browser, api, uid }) => {
   const page = await signedInPage(browser, user.email, TEST_PASSWORD);
   await expect(page.getByRole("heading", { name: "My Account" })).toBeVisible();
 
-  await page.getByRole("button", { name: "User menu" }).click();
-  await page.getByRole("button", { name: "Sign Out" }).click();
-
-  await expect(page.getByText("Sign in to get started.")).toBeVisible();
+  await signOut(page);
   // Neither a reload nor a fresh sign-in finds the old session.
   await page.goto("/account");
   await expect(page.getByText("Sign in to get started.")).toBeVisible();
