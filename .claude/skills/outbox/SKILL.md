@@ -1,358 +1,187 @@
 ---
 name: outbox
-description: Transactional audit entries and webhook events — core's own `logAuditTx`/`emitTx` and the `core.outbox` that app services get from @tereo-io/sdk. Use when writing an audit entry or emitting a webhook event from a mutation, adding an event type, touching the outbox reaper, or wiring the outbox into an app service.
+description: Transactions, audit entries, webhook events and realtime hints in an app service — withTransaction in utils/transaction.ts, @tereo-io/sdk's outbox (audit(tx, …) / emit(tx, …)) written in the mutation's own transaction, the core_outbox table and its reaper, the realtime outbox, and adding an event type. Use when writing a mutation that must be audited, emit a webhook event or push a live update; adding or changing an event type; touching the transaction helper; or wiring the Tereo outbox.
 paths:
   - packages/tereo/src/routes/**
   - packages/tereo/src/jobs/**
+  - packages/tereo/src/utils/transaction.ts
   - packages/tereo/src/utils/outbox.ts
-  - packages/tereo/src/utils/registry.ts
+  - packages/tereo/src/utils/realtime.ts
+  - packages/tereo/src/utils/tereo.ts
   - packages/tereo/src/worker.ts
-  - packages/tereo/src/definitions/eventTypes.ts
-  - packages/tereo-sdk/src/clients/outbox.ts
-  - packages/tereo-sdk/src/utils/outboxSchema.ts
-  - packages/tereo-sdk/src/types/outbox.ts
-  - packages/tereo-sdk/src/coreClient.ts
+  - packages/tereo/src/definitions/**
 ---
 
-# Transactional Outbox — Audit Entries + Webhook Events
+# Transactional Writes: Audit Entries, Webhook Events, Realtime Hints
 
-There are **two outboxes**, one on each side of core's API. Both give the same guarantee: the audit
-entry or event exists exactly when the business write commits, and not at all when it rolls back.
+An app service records every change's audit entry and webhook event **in the transaction that makes
+the change**, so they exist exactly when the business write commits and not at all when it rolls
+back (standards 5.8). It does this through `@tereo-io/sdk`'s outbox: rows in the service's **own**
+database, sent to Tereo after commit by a reaper. Live updates to browsers follow the same pattern
+through a realtime outbox (5.14).
 
-| | Inside core | In an app service |
-|---|---|---|
-| Code | `packages/tereo/src/utils/outbox.ts` | `@tereo-io/sdk` — `src/clients/outbox.ts` |
-| Write an audit entry | `logAuditTx(tx, …)` — inserts into `audit.audit_log_entries` directly | `core.outbox.audit(tx, …)` — outbox row, `destination = "audit"` |
-| Emit a webhook event | `emitTx(tx, …)` — row in `core.outbox`, `destination = "webhook"` | `core.outbox.emit(tx, …)` — outbox row, `destination = "webhook"` |
-| Table | `core.outbox` (Prisma model `Outbox`) | the app's own, default `core_outbox`, created by the app's migration |
-| Reaper | `createOutboxReaper` in `worker.ts` (`ROLE=worker` or `all`) | `OutboxClient`, started by `core.start()` |
-| Dispatch | in-process: `emitWithIdempotency` (`utils/processEvent.ts`) | HTTP to core: `audit.logAsync` / `webhooks.emitAsync` |
-| Event types | `definitions/eventTypes.ts` | the service's provisioning document (`service.eventTypes`) |
+Worked example: the service template in the
+[VIVO coding standards](https://github.com/vivo-us/vivo-coding-standards) repository. The files
+below are under `templates/service/packages/exampleo/src/`.
 
-There is no separate outbox package here, no `outboxClient.ts`, and no
-`initializeOutbox`.
+| Piece              | Template file                                     | What it does                                                                                        |
+| ------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `withTransaction`  | `utils/transaction.ts`                            | Opens the mutation's transaction; the only way code outside `utils/` starts one                     |
+| `audit(tx, …)`     | `utils/outbox.ts`                                 | Writes an audit row on `tx` through `getTereo().outbox.audit`                                       |
+| `emit(tx, …)`      | `utils/outbox.ts`                                 | Writes a webhook row on `tx` through `getTereo().outbox.emit`, typed to the declared event types    |
+| `core.core_outbox` | `prisma/schema.prisma` (`CoreOutbox`)             | Pending rows: `destination = "audit"` or `"webhook"`, in the service's `core` schema                |
+| The Tereo client   | `utils/tereo.ts`                                  | One `createCoreClient({ …, outbox: { db: prisma, table: "core.core_outbox", dispatch } })`          |
+| Reaper             | started by `getTereo().start()`                   | Claims due rows, sends them to Tereo, deletes on success; dispatches only where `ROLE` is not `api` |
+| Realtime hint      | `utils/realtime.ts`, `utils/db/realtimeOutbox.ts` | Writes a socket message on `tx`; the worker's `jobs/realtimeRelay.ts` publishes it after commit     |
 
-## Mental model
+Tereo's database is not the service's, so nothing here writes Tereo's tables. Tereo itself is the
+one exception to the SDK calls: it owns the outbox, so it writes audit entries and events with its
+own `logAuditTx(tx, …)` / `emitTx(tx, …)`, still inside `withTransaction`.
 
-1. **Inside a Prisma transaction**, make the business write and record the entry or event on the same
-   `tx`.
-2. **Post-commit**, a reaper claims due rows with `FOR UPDATE SKIP LOCKED`, dispatches each, and
-   **deletes the row on success**. Failures back off; after `maxAttempts` the row is
-   **dead-lettered and kept** for replay.
-3. **The outbox row id is the idempotency key**, injected by the reaper at dispatch. A retry after a
-   crash between dispatch and delete is deduplicated by core.
+<!-- project: tereo is that exception. Core writes with `logAuditTx(tx, …)` / `emitTx(tx, …)`
+(`packages/tereo/src/utils/outbox.ts`) into its own `core.outbox`, dispatched in-process by
+`createOutboxReaper` in `worker.ts`; its event types are in `src/definitions/eventTypes.ts`. It opens
+transactions with `db.$transaction` until `withTransaction` lands (#80), and has no realtime outbox
+yet (websocket messages are sent directly; #80 moves them to the outbox). Tereo also maintains the
+SDK's outbox (`packages/tereo-sdk/src/clients/outbox.ts`). Both sides in detail, with core's call-site
+pattern, the reaper's options and the gotchas: [tereo.md](tereo.md). -->
 
-Core writes audit entries directly because `audit` is a schema in the same database — no outbox
-needed. Webhook fan-out enqueues BullMQ jobs in Redis, which cannot join a Postgres transaction, so
-events go through `core.outbox`. An app service's database is not core's, so both go through its
-outbox.
+## Mental Model
 
----
+1. The **controller** opens the transaction with `withTransaction(async (tx) => …)`, makes the
+   business write through `db.*(…, tx)`, then calls `audit(tx, …)`, `emit(tx, …)` and the realtime
+   publish on the same `tx`.
+2. **After commit**, the reaper claims due rows with `FOR UPDATE SKIP LOCKED`, sends each
+   (`audit` → `audit.logAsync`, `webhook` → `webhooks.emitAsync`) and **deletes the row on
+   success**. Failures back off; after `maxAttempts` the row is **dead-lettered and kept** for
+   replay (a retention job deletes old dead letters: `jobs/outboxRetention.ts`).
+3. **The outbox row id is the idempotency key**, injected by the reaper, so a retry after a crash
+   between send and delete is deduplicated by Tereo.
 
-# Part 1 — Inside core
+## Call-Site Pattern
 
-## Call-site pattern (controllers)
+The template's controllers are the example: `createProject` in
+`routes/v1/projects/controllers.ts`, `updateProject` and the archive/restore handlers in
+`routes/v1/projects/project/controllers.ts`. Their shape:
 
 ```typescript
-// packages/tereo/src/routes/v1/admin/things/thing/controllers.ts
-import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
-import { validateBody, validateParams } from "../../../../utils/validateReq.js";
-import { validateUser } from "../../../../utils/auth.js";
-import { ThingIdParamSchema } from "../schemas.js";
-import type { Request, Response } from "express";
-import { UpdateThingSchema } from "./schemas.js";
-import db from "../../../../utils/db/index.js";
-import {
-  computeChanges,
-  emitTx,
-  logAuditTx,
-} from "../../../../utils/outbox.js";
-
-
-export const updateThing = async (req: Request, res: Response) => {
-  const auth = validateUser(req);
-  const params = validateParams(ThingIdParamSchema, req);
-  const body = validateBody(UpdateThingSchema, req);
-
-  const existing = await db.things.get(params.id);
-
-  const updated = await db.$transaction(async (tx) => {
-    await db.things.update(params.id, body, tx);
-    const next = await db.things.get(params.id, tx);
-
-    await logAuditTx(tx, {
-      auth,
-      action: "UPDATE",
-      entityType: "Thing",
-      entityId: next.id,
-      entityName: next.name,
-      changes: computeChanges(existing, next),
-    });
-
-    await emitTx(tx, {
-      organizationId: getDefaultOrganizationId(),
-      eventType: "auth.thing.updated",
-      entityType: "Thing",
-      entityId: next.id,
-      data: { id: next.id, name: next.name },
-    });
-
-    return next;
+const project = await withTransaction(async (tx) => {
+  const existing = await lockForWrite(req, projectId, tx);
+  const updated = await db.projects.update(
+    projectId,
+    changes,
+    caller.userId,
+    tx
+  );
+  await audit(tx, {
+    userId: caller.userId,
+    organizationId: caller.organizationId,
+    action: "UPDATE",
+    entityType: "Project",
+    entityId: updated.id,
+    entityName: updated.name,
+    changes: AuditLogServiceClient.computeChanges(
+      formatProject(existing),
+      formatProject(updated)
+    ),
   });
+  await emit(tx, {
+    organizationId: caller.organizationId,
+    eventType: "tereo.project.updated",
+    entityType: "Project",
+    entityId: updated.id,
+    data: formatProject(updated),
+  });
+  await publishProjectChanged(tx, updated);
+  return updated;
+});
 
-  res.json(updated);
-};
+// Cache invalidation is a Redis publish: after commit, never inside.
+await invalidateProject(project.id);
 ```
 
-`routes/v1/admin/roles/role/controllers.ts` (`updateRole`) is the real version of this.
+- `audit(tx, entry)`: `userId` (the actor), `action`
+  (`CREATE | UPDATE | DELETE | MERGE | ARCHIVE | RESTORE`), `entityType`, `entityId`, and optionally
+  `organizationId`, `entityName`, `changes`, `metadata`, `ipAddress`, `correlationId`. Nothing is
+  filled from the request; pass `ipAddress` and `correlationId` yourself if you want them.
+- `emit(tx, event)`: `organizationId`, `eventType`, `entityType`, `entityId`, `data`. A type missing
+  from the declaration throws now, not at dispatch.
+- `AuditLogServiceClient.computeChanges(old, next)` gives an UPDATE's field diff; pass it only the
+  fields the API shows (never a sealed secret).
+- Leave `idempotencyKey` out: the reaper sets it to the row id.
+- **Every mutation has an actor**: the caller (a person, or a client's service account), or the
+  service's system user for background work. Never leave `userId` empty.
 
-**Boundary rule**: controllers open transactions with `db.$transaction` from `utils/db/index.ts` —
-every controller in `src/routes/` does; none calls `prisma.$transaction`. Mutation helpers in
-`utils/db/{model}.ts` take an optional trailing `tx?: Prisma.TransactionClient`.
+## Four Invariants
 
-**Which organization**: org-scoped resources use their own org. A bucket's events spread
-`bucketEventScope(bucket)` (`utils/outbox.ts`): its organization, or for a bucket outside any
-(an app service's) `organizationId: null` plus the bucket's `serviceId`, which fans out only to
-endpoints of all organizations and that service's endpoints. Never skip an emit because a bucket
-has no organization. System-wide ones — organizations, roles, clients, services, registrations — use
-`getDefaultOrganizationId()` from `utils/defaultOrganization.ts`, cached at startup so it is
-synchronous.
+1. **Transactions open in controllers, through `withTransaction`.** Code outside `utils/` never
+   calls `prisma.$transaction`.
+2. **Inside the transaction**: outbox and realtime writes use the same `tx` as the business write,
+   called last, just before returning from the callback.
+3. **No network inside the transaction**: no call to Tereo, any HTTP API or a Redis publish
+   between opening and committing it; the round trip holds row locks and a connection. The
+   template's `utils/tereo.ts` throws when a Tereo call is made inside one (`inTransaction()`).
+4. **After the transaction**: side effects with no database write (a cache invalidation) run once
+   it resolves. A failed one logs and never fails the request.
 
-**Background jobs and unauthenticated paths** act as the system user:
-`auth: { userId: SYSTEM_USER_ID, email: null }` (`definitions/systemUser.ts`) — see
-`routes/v1/files/signed/objects/bucket/by-id/object/controllers.ts`, `jobs/webhookDelivery.ts`, `utils/processEvent.ts`.
+## Realtime Hints (5.14)
 
-## logAuditTx input
-
-`AuditLogInput`:
-
-| Field            | Required | Notes                                                                                    |
-| ---------------- | -------- | ---------------------------------------------------------------------------------------- |
-| `auth`           | yes      | `{ userId, email }` — usually `validateUser(req)`; `userId` is a FK into `auth.users`     |
-| `action`         | yes      | `"CREATE" \| "UPDATE" \| "DELETE" \| "MERGE" \| "ARCHIVE" \| "RESTORE"`                    |
-| `entityType`     | yes      | The model name, e.g. `"Role"`                                                            |
-| `entityId`       | yes      | Id of the affected row                                                                   |
-| `organizationId` | no       | Defaults to null                                                                         |
-| `entityName`     | no       | Human-readable label                                                                     |
-| `changes`        | no       | `computeChanges(existing, next)` for UPDATE                                              |
-| `metadata`       | no       | Free-form JSON                                                                           |
-| `correlationId`  | no       | Defaults to the current request id (`getRequestId()`)                                    |
-
-Set by `logAuditTx`, not the caller: `source = "tereo"` (`SOURCE`), `ipAddress` from the
-request context (null outside a request), and `writerUserId = SYSTEM_USER_ID` — the entry was written
-in-process, not through the audit API.
-
-## emitTx input
-
-`EmitTxInput`:
-
-| Field            | Required | Notes                                                                                      |
-| ---------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `organizationId` | yes      | Tenant scope — see *Which organization* above; null for a resource outside any             |
-| `serviceId`      | no       | With a null organization: the service whose resource it is (its endpoints get the event)   |
-| `eventType`      | yes      | Must be listed in `definitions/eventTypes.ts`                                              |
-| `entityType`     | yes      | The model name                                                                             |
-| `entityId`       | yes      | Id of the affected row                                                                     |
-| `data`           | yes      | The payload subscribers receive                                                            |
-
-**`eventType` is checked at publish time.** `emitTx` throws
-`Unknown webhook event type "…" — add it to definitions/eventTypes.ts` before writing the row, so a
-typo fails the request instead of dead-lettering later.
-
-There is no `idempotencyKey` field on either input: the reaper uses the row id.
-
-`emitTx` also captures the active W3C trace context (`traceparent`/`tracestate`) on the row; the
-reaper dispatches under it, so the delivery chains off the request that caused it.
-
-## Two key invariants
-
-1. **Inside the transaction**: `logAuditTx` and `emitTx` write to the same `tx` as the business write,
-   so they commit or roll back together. Call them last, just before returning from the callback.
-2. **Outside the transaction**: side effects with no database write — WebSocket notifications
-   (`websocket/emitters/`) — run after `db.$transaction` resolves. `updateRole` is the example.
-
-## Adding a new event type
-
-1. Add `{ eventType, description }` to the right group in `definitions/eventTypes.ts` (`authEvents`,
-   `fileEvents`, `webhookEvents`, `serviceEvents`). Existing prefixes: `auth.`, `file-service.`,
-   `webhook.`, `core.service.`.
-2. Use it in `emitTx({ eventType: "…" })`.
-3. That is all: `EVENT_TYPES` is part of `CORE_DECLARATION`, registered by `registerCore()` on every
-   start, which is what makes it subscribable and lets `processEvent` accept it. Removing one there
-   retires it a day later — don't remove a type subscribers rely on without saying so.
-
-If the API docs should list it, add a webhook definition to the OpenAPI spec under `webhooks:` (see the
-`openapi` skill).
-
-## Reaper behavior (core)
-
-`createOutboxReaper(options)` in `utils/outbox.ts`, started by `startWorker()` in `worker.ts` — so
-only in processes with `ROLE=worker` or `ROLE=all`. It registers one dispatcher, `webhook` (`dispatchOutboxEvent`), which
-parses the payload with `emitEventSchema` and calls `emitWithIdempotency({ ...event, idempotencyKey: row.id })`.
-
-| Option | Default |
-|---|---|
-| `pollIntervalMs` | 1000 |
-| `batchSize` | 100 |
-| `maxAttempts` | 100 (≈ 12 hours of retry runway) |
-| `retryBaseMs` | 2000 |
-| `maxBackoffMs` | 30 min |
-| `claimTtlMs` | 60 s — a claim older than this may be re-claimed |
-
-- Claims with `UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED) RETURNING`, so any number of
-  workers can run one.
-- Dispatches the claimed batch **in parallel** (`Promise.all`).
-- Success → `DELETE`. Failure → exponential backoff with full jitter.
-- A dispatcher throws `PermanentDispatchError` for a row that can never succeed; it is
-  dead-lettered at once. Core's `webhook` dispatcher (`dispatchOutboxEvent` in
-  `utils/processEvent.ts`) does so for a malformed payload and for a 4xx `AppError` other than
-  409/429 (an unregistered or retired event type).
-- A row with no dispatcher, or past `maxAttempts`, is **dead-lettered**: a structured
-  `outbox.dead_letter` error log, and the row stays with `dead_lettered_at` set.
-- **Replay**: clear `dead_lettered_at`, set `attempts = 0` and `next_attempt_at = NOW()`.
-
-## Delivery semantics (core)
-
-- **At-least-once, deduplicated.** `emitWithIdempotency` keys on
-  `(caller, organizationId, eventType, idempotencyKey)` in Redis — the caller is the system user
-  for the reaper — for 24 hours, so a re-dispatched row creates no second set of deliveries. The
-  claim on a key in progress lasts 60 s, so a worker that dies mid-dispatch doesn't strand the row.
-- **Unordered.** A batch dispatches in parallel, so a `created` and an `updated` for the same entity
-  can fan out in either order. Subscribers should tolerate reordering.
-- **`correlationId` asymmetry.** `logAuditTx` fills `correlationId` from the request id; events carry
-  none. Put it in `data` if a subscriber needs it.
-
----
-
-# Part 2 — In an app service (`@tereo-io/sdk`)
-
-App services never reach core's database. `core.outbox` gives them the same pattern against **their
-own** database. The authority is `packages/tereo-sdk/README.md` (section *Outbox*).
+- A change that a browser should see writes a message to the realtime outbox in its transaction
+  (`publish(tx, rooms, message)` in `utils/realtime.ts`), addressed to rooms named `<kind>:<id>`.
+- The worker's relay job claims rows with `FOR UPDATE SKIP LOCKED`, publishes them through the
+  socket.io Redis emitter and deletes them. API pods never emit.
+- The message is a hint (`{ type: "project.changed", id }`), not the data. The one exception is a
+  stream whose clients can't refetch everything they show (chat): its messages may carry data when
+  each has a cursor the client resyncs from on reconnect; the service's docs say which messages
+  do. Types and room helpers come from the `-sdk` package.
 
 ## Setup
 
-1. **Create the table** in the app's own migration. Default name `core_outbox`; `schema.table` works
-   (`billing.core_outbox`). Names must be lowercase letters, digits and `_` — they are interpolated into
-   SQL. Either:
-   - add the `CoreOutbox` Prisma model from the SDK README (`@@map("core_outbox")`), or
-   - use `outboxTableSql(table)` — the `CREATE TABLE` plus a partial index on pending rows
-     (`WHERE "dead_lettered_at" IS NULL`).
+1. **The table**: a migration creates `core.core_outbox` from the SDK's `CoreOutbox` Prisma model
+   or `outboxTableSql("core.core_outbox")`. The reaper's SQL is hard-coded to its column names;
+   never rename them.
+2. **The client**: `createCoreClient` once, in `utils/tereo.ts`, with `dispatch: env.ROLE !== "api"`.
+   `getTereo().start()` at boot starts the reaper; `stop()` on shutdown.
+3. **The roles**: the declaration asks for `audit_writer` and `webhook_publisher`
+   (`service.access.roles` in `definitions/tereoDeclaration.ts`). Without them every send is
+   rejected.
 
-   The reaper's SQL is hard-coded to these column names — do not rename them.
+## Adding an Event Type
 
-2. **Pass `outbox` to `createCoreClient`** and start it at boot:
+1. Add it to the `-sdk` package's event list (`templates/service/packages/exampleo-sdk/src/events.ts`)
+   and give it a description in `src/definitions/`, named `tereo.<resource>.<verb>`.
+2. `npm run tereo:provisioning` and commit the regenerated document; a unit test fails when it is
+   stale.
+3. `emit(tx, { eventType: "…" })` in the mutation.
+4. Document it in the OpenAPI `webhooks:` section (`openapi` skill) and the area's doc page.
 
-```typescript
-import { createCoreClient } from "@tereo-io/sdk";
-import { prisma } from "./db/prisma.js";
-import { Redis } from "ioredis";
+Removing or renaming an event type subscribers rely on is a breaking change: a `major` version plan.
 
-export const core = createCoreClient({
-  service: "product-service",
-  redis: new Redis(process.env.REDIS_URL!, { maxRetriesPerRequest: null }),
-  outbox: { db: prisma },
-});
+## Reaper Behaviour
 
-await core.start();
-```
+Defaults: `pollIntervalMs` 1000, `batchSize` 100, `maxAttempts` 100, `retryBaseMs` 2000,
+`maxBackoffMs` 30 min, `claimTtlMs` 5 min. Sequential within a batch, oldest first. A permanent
+rejection (a 4xx other than 401, 408, 409, 429) dead-letters at once; watch for
+`outbox.dead_letter` logs. **Replay**: clear `dead_lettered_at`, set `attempts = 0` and
+`next_attempt_at = NOW()`. `processBatch()` is public; tests may call it to drain the outbox.
 
-The event types and the roles (`webhook_publisher`, `audit_writer`) come from the service's
-provisioning document, not from a call at boot:
-
-```json
-{ "version": "1.0.0", "service": { "slug": "product-service", "name": "Product",
-  "secretFrom": "PRODUCT_CLIENT_SECRET",
-  "access": { "roles": ["webhook_publisher", "audit_writer"] },
-  "eventTypes": [{ "eventType": "product.item.created", "description": "Item created" }] } }
-```
-
-`OutboxOptions`: `db` (required — anything with `$executeRawUnsafe`/`$queryRawUnsafe`: a Prisma
-client or transaction; Postgres only), `table`, `dispatch` (default true; `false` on write-only
-replicas), and the same tuning knobs and defaults as core's reaper (`pollIntervalMs`, `batchSize`,
-`maxAttempts`, `retryBaseMs`, `maxBackoffMs`, `claimTtlMs`).
-
-Without the `outbox` option, reading `core.outbox` throws. `core.start()` starts the reaper;
-`core.stop()` stops it.
-
-The service needs the `audit_writer` and `webhook_publisher` roles (approved by an admin) for the
-reaper's sends to succeed.
-
-## Call-site pattern
-
-```typescript
-await prisma.$transaction(async (tx) => {
-  const item = await tx.item.create({ data });
-  await core.outbox.audit(tx, {
-    userId,
-    action: "CREATE",
-    entityType: "Item",
-    entityId: item.id,
-  });
-  await core.outbox.emit(tx, {
-    organizationId,
-    eventType: "product.item.created",
-    entityType: "Item",
-    entityId: item.id,
-    data: item,
-  });
-});
-```
-
-- `audit(tx, entry)` takes `AuditLogEntryInput`: `userId`, `action`, `entityType`, `entityId`, and
-  optionally `organizationId`, `userEmail`, `entityName`, `changes`, `metadata`, `ipAddress`,
-  `correlationId`. **Nothing is filled from a request context** — pass `ipAddress` and
-  `correlationId` yourself if you want them. `source` is the `service` given to `createCoreClient`.
-- `emit(tx, event)` takes `EmitEventParams`: `organizationId`, `eventType`, `entityType`, `entityId`,
-  `data`. It calls `webhooks.assertEventType` first, so an event type not in the declaration (or in
-  `eventTypes`) throws now, not at dispatch.
-- `AuditLogServiceClient.computeChanges(old, next)` (static) gives the same field diff as core's.
-- Leave `idempotencyKey` out: the reaper overwrites it with the row id.
-
-## Reaper behavior (SDK)
-
-Same claim query, backoff, dead-lettering and replay as core's, with these differences:
-
-- **Sequential within a batch**, oldest `next_attempt_at` first. A full batch schedules the next pass
-  immediately.
-- Two dispatchers, fixed: `audit` → `audit.logAsync`, `webhook` → `webhooks.emitAsync`, each with
-  `idempotencyKey: row.id`. There is no extension point for other destinations.
-- `processBatch()` is public — tests call it to drain the outbox deterministically.
-
-## Delivery semantics (SDK)
-
-- **At-least-once, deduplicated by core.** `POST /v1/audit/entries` keys on (writer user, key) and
-  `POST /v1/webhooks/events` on (writer user, organization, event type, key), both in Redis for 24
-  hours.
-- **A permanent rejection dead-letters at once.** Core answers 400 for an audit entry whose `userId`
-  or `organizationId` is not in `auth`, and for an unregistered or retired event type; any 4xx except
-  401, 408, 409 (the same key still in flight) and 429 dead-letters the row on that attempt. Network
-  errors and 5xx back off as usual. Watch for `outbox.dead_letter` logs.
-
----
+Delivery is **at least once**, deduplicated by Tereo for 24 hours, and **unordered**: a `created`
+and an `updated` for the same entity can arrive in either order.
 
 ## Don't
 
-- **Don't run `logAuditTx`, `emitTx` or `core.outbox.*` outside a transaction.** If there is no
-  paired write (rare), open a transaction just for the record.
-- **Don't open `prisma.$transaction` in a core controller** — use `db.$transaction`.
-- **Don't emit an event type that isn't declared** — core: `definitions/eventTypes.ts`; app: the
-  declaration.
-- **Don't use `audit.log` / `webhooks.emit` (or the `Async` variants) for state-changing writes in an
-  app service.** They are best-effort and bypass the outbox; the reaper is their real caller.
-- **Don't write audit entries through the HTTP API from inside core.** `logAuditTx` inserts directly.
-- **Don't add audit or webhook calls to read endpoints.**
+- Don't call `audit` / `emit` outside a transaction. With no paired write (rare), open one for the
+  record alone.
+- Don't use `audit.log` / `webhooks.emit` (or their `Async` variants) for state changes. They are
+  best-effort and bypass the outbox.
+- Don't emit an event type that isn't declared, or add audit entries or events to read endpoints.
+- Don't send a socket message from an API pod or before commit.
 
-## Common gotchas
+## Gotchas
 
-- **`utils/audit.ts` is not the audit log.** Its `authLog` writes security events (`auth_failure`,
-  `token_issued`, …) to the Pino logger. Audit entries come from `logAuditTx`.
-- **`webhook.test` is registered but never emitted through the outbox** — only
-  `POST /v1/webhooks/webhooks/:id/test` uses it.
-- **`processEvent` audits only HTTP emits** (`WebhookEvent`, one per event, under the caller). Core's
-  own events write no such entry; one that reaches no endpoint is only logged at debug level.
-
-- **`computeChanges` skips `createdAt`, `updatedAt`, `deletedAt`, `archivedAt`** and returns
-  `undefined`, not `{}`, when nothing else changed. Pass it straight through.
-- **The reaper runs under test too** — `NODE_ENV=test` skips only the webhook-delivery and
-  partition workers. Fan-out is asynchronous, so a test polls for its effect:
-  `src/tests/flows/webhooks/` (e.g. `endpointEvents.test.ts`) waits (`waitFor`) for the `WebhookDelivery` row an `emitTx` leads to.
+- **A rolled-back transaction leaves no outbox row**: keep a test that shows it.
+- **Tests read a copy of the outbox**: the reaper deletes rows once Tereo takes them, so the
+  template's `globalSetup` installs a trigger that logs every insert to `core.test_outbox_log`
+  (`tests/support/outboxLog.ts`), with the id of the transaction that wrote it.
+- **`userId` must be a user Tereo knows**; Tereo answers 400 for an unknown user or organization
+  and the row dead-letters.
