@@ -3,13 +3,18 @@
 
 import { ensurePermission, TEST_SERVICE } from "../support/testService.js";
 import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { assertIfMatch, ifMatch } from "../../middleware/etag.js";
+import { type Prisma, prisma } from "../../utils/db/prisma.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { BASE_URL } from "../support/auth/constants.js";
-import { prisma } from "../../utils/db/prisma.js";
+import { ForbiddenError } from "../../utils/errors.js";
 import { postGroup } from "../support/groups.js";
 import { withIfMatch } from "../support/etag.js";
+import { etagOf } from "../../utils/etag.js";
+import type { AddressInfo } from "node:net";
 import { randomUUID } from "node:crypto";
+import type { Server } from "node:http";
 import {
   ETAG_EXEMPT,
   PROTOCOL,
@@ -25,6 +30,11 @@ import {
   ensureTestUser,
   getTestPrincipalToken,
 } from "../support/principals.js";
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
 
 let routes: RouteEntry[];
 
@@ -363,5 +373,70 @@ describe("If-None-Match: * on a PUT that creates", () => {
     expect(removed.status).toBe(204);
     expect((await put(url, token, { "If-Match": etag })).status).toBe(412);
     expect((await put(url, token, { "If-None-Match": "*" })).status).toBe(201);
+  });
+});
+
+// A query that reached the pool would fail (there is no such table), so an
+// update that passes read only on its transaction.
+const fakeTx = {
+  $queryRawUnsafe: vi.fn(async () => [{ version: 1 }]),
+} as unknown as Prisma.TransactionClient;
+
+const read = async (_req: Request, res: Response) => {
+  const rows = await prisma.$queryRawUnsafe<{ version: number }[]>(
+    "SELECT version FROM resource"
+  );
+  res.json({ version: rows[0].version });
+};
+
+let txServer: Server;
+let txUrl: string;
+
+beforeAll(() => {
+  const app = express();
+  app.patch("/resource", ifMatch(read), async (req, res) => {
+    // A controller's own permission check, before its transaction.
+    if (req.header("X-Allowed") !== "yes") throw new ForbiddenError();
+    await assertIfMatch(req, fakeTx, async () => undefined);
+    res.status(204).send();
+  });
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    res.status((err as { statusCode?: number }).statusCode ?? 500).json({
+      error: err.message,
+    });
+  });
+  txServer = app.listen(0);
+  txUrl = `http://127.0.0.1:${(txServer.address() as AddressInfo).port}/resource`;
+});
+
+afterAll(() => new Promise((resolve) => txServer.close(resolve)));
+
+const patchTx = (headers: Record<string, string>) =>
+  fetch(txUrl, { method: "PATCH", headers });
+
+describe("assertIfMatch on its own route", () => {
+  it("reads the resource on the update's transaction, taking no second connection", async () => {
+    const res = await patchTx({
+      "X-Allowed": "yes",
+      "If-Match": etagOf({ version: 1 }),
+    });
+    expect(res.status).toBe(204);
+    expect(fakeTx.$queryRawUnsafe).toHaveBeenCalled();
+  });
+
+  it("refuses a stale ETag with 412", async () => {
+    const res = await patchTx({ "X-Allowed": "yes", "If-Match": '"stale"' });
+    expect(res.status).toBe(412);
+  });
+
+  it("answers 403 before 428 to a caller who may not update", async () => {
+    expect((await patchTx({})).status).toBe(403);
+  });
+
+  it("answers 428 to an allowed caller without If-Match, or with *", async () => {
+    expect((await patchTx({ "X-Allowed": "yes" })).status).toBe(428);
+    expect(
+      (await patchTx({ "X-Allowed": "yes", "If-Match": "*" })).status
+    ).toBe(428);
   });
 });

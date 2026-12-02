@@ -1,5 +1,5 @@
-import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { type Prisma, withDbClient } from "../utils/db/prisma.js";
+import type { Request, RequestHandler, Response } from "express";
 import { etagOf, requireIfMatch } from "../utils/etag.js";
 import { logger } from "../utils/logger.js";
 import env from "../env.js";
