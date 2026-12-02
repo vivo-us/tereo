@@ -1,11 +1,9 @@
 import useUserRoles from "@/features/auth-admin/api/users/useUserRoles";
-import useUser from "@/features/auth-admin/api/users/useUser";
 import type { UserRolesEditorRef } from "./UserRolesEditor";
 import { Button, Modal, Spinner } from "@kosmeo-ui/react";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { UserRolesEditor } from "./UserRolesEditor";
 import { useState, useRef } from "react";
-import { isConflict } from "@/lib/etag";
 
 interface ManageRolesButtonProps {
   userId: string;
@@ -15,19 +13,10 @@ const ManageRolesButton = ({ userId }: ManageRolesButtonProps) => {
   const [showRolesModal, setShowRolesModal] = useState(false);
   const rolesEditorRef = useRef<UserRolesEditorRef>(null);
 
-  const rolesQuery = useUserRoles(userId);
-  const rolesData = rolesQuery.data;
-  // Core checks a user's roles against the user's ETag: the one read when the
-  // modal opened. A conflict reloads both and starts the editor again.
-  const version = useEditVersion(
-    useUser(userId, showRolesModal),
-    showRolesModal
-  );
-  const onError = async (error: unknown) => {
-    if (!isConflict(error)) return;
-    await rolesQuery.refetch();
-    await version.reload();
-  };
+  // The roles come with the user's ETag, which core checks them against:
+  // the editor starts from the roles and ETag read together, and a conflict
+  // reloads them and starts it again.
+  const version = useEditVersion(useUserRoles(userId), showRolesModal);
 
   return (
     <>
@@ -56,15 +45,15 @@ const ManageRolesButton = ({ userId }: ManageRolesButtonProps) => {
           </Button>,
         ]}
       >
-        {version.data && rolesData ? (
+        {version.data ? (
           <UserRolesEditor
             key={version.key}
             ref={rolesEditorRef}
             userId={userId}
             etag={version.etag}
-            currentRoles={rolesData.roles}
+            currentRoles={version.data.roles}
             onSuccess={() => setShowRolesModal(false)}
-            onError={(error) => void onError(error)}
+            onError={version.onError}
           />
         ) : (
           <Spinner size="md" />

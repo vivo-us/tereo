@@ -2,12 +2,9 @@ import { RolesReadRequired } from "@/features/auth-admin/components/roles/RolesR
 import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignable";
 import useSetGroupRoles from "@/features/auth-admin/api/groups/useSetGroupRoles";
 import useGroupRoles from "@/features/auth-admin/api/groups/useGroupRoles";
-import type { GroupRole } from "@/features/auth-admin/api/groups/types";
 import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
-import useGroup from "@/features/auth-admin/api/groups/useGroup";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { errorDescriptionOf } from "@/utils/apiErrors";
-import { isConflict } from "@/lib/etag";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import {
@@ -23,7 +20,6 @@ interface GroupRolesModalProps {
   groupId: string;
   /** An organization's group holds custom, org-assignable roles only. */
   organizational: boolean;
-  currentRoles: GroupRole[];
   /** Set for a group a directory pushes: it decides who holds these roles. */
   providerName?: string;
   show: boolean;
@@ -33,30 +29,23 @@ interface GroupRolesModalProps {
 const GroupRolesModal = ({
   groupId,
   organizational,
-  currentRoles,
   providerName,
   show,
   onClose,
 }: GroupRolesModalProps) => {
-  const [selected, setSelected] = useState<string[]>(
-    currentRoles.map((r) => r.id)
-  );
   const { hasPermission } = useAuth();
   const mayListRoles = hasPermission("tereo.roles.read");
   const { data, isLoading, isError, error } = useAllRoles(mayListRoles);
   const mutation = useSetGroupRoles(groupId);
-  // Core checks a group's roles against the group's ETag: the one read when
-  // the modal opened, until a conflict.
-  const version = useEditVersion(useGroup(groupId));
-  const rolesQuery = useGroupRoles(groupId);
-
-  // Someone else changed the group: start again from its current roles.
-  const onError = async (err: unknown) => {
-    if (!isConflict(err)) return;
-    const { data: roles } = await rolesQuery.refetch();
-    if (roles) setSelected(roles.map((r) => r.id));
-    await version.reload();
-  };
+  // The roles come with the group's ETag, which core checks them against:
+  // the modal edits the roles and ETag read together. Someone else changed
+  // the group: a conflict reloads both and starts again from its roles.
+  const version = useEditVersion(useGroupRoles(groupId));
+  const currentRoles = version.data ?? [];
+  const [edited, setEdited] = useState<{ key: number; ids: string[] }>();
+  const selected =
+    edited?.key === version.key ? edited.ids : currentRoles.map((r) => r.id);
+  const setSelected = (ids: string[]) => setEdited({ key: version.key, ids });
 
   // Core lists only unarchived, unretired roles. A held role outside that
   // set can't be picked again, but the PUT replaces the whole set, so it is
@@ -76,7 +65,7 @@ const GroupRolesModal = ({
         ],
         etag: version.etag,
       },
-      { onSuccess: onClose, onError: (err) => void onError(err) }
+      { onSuccess: onClose, onError: version.onError }
     );
   };
 

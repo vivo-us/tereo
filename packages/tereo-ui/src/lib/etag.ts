@@ -53,6 +53,13 @@ export const sameVersion = (a: unknown, b: unknown): boolean => {
 export const IF_ABSENT = Symbol("absent");
 
 /**
+ * Marks a request config `ifMatch` made, so the conflict handler knows a
+ * `412` as a stale update rather than another precondition (a conditional
+ * upload's, say). Axios keeps it on the config and never sends it.
+ */
+const IF_MATCH_UPDATE = "ifMatchUpdate";
+
+/**
  * The request config sending `If-Match` with the ETag of the version being
  * edited. Without one the update is a bug: development throws, production
  * sends none and core refuses it with `428`.
@@ -60,8 +67,10 @@ export const IF_ABSENT = Symbol("absent");
 export const ifMatch = (
   etag: string | typeof IF_ABSENT | undefined
 ): AxiosRequestConfig => {
-  if (etag === IF_ABSENT) return { headers: { "If-None-Match": "*" } };
-  if (etag) return { headers: { "If-Match": etag } };
+  const marked = (headers: Record<string, string>) =>
+    ({ headers, [IF_MATCH_UPDATE]: true }) as AxiosRequestConfig;
+  if (etag === IF_ABSENT) return marked({ "If-None-Match": "*" });
+  if (etag) return marked({ "If-Match": etag });
   if (import.meta.env.DEV) {
     throw new Error(
       "An update without the ETag of the version it edits: pass the ETag of the read that populated it"
@@ -77,7 +86,20 @@ export const STALE_WRITE_MESSAGE =
 export const isConflict = (error: unknown): boolean =>
   isAxiosError(error) && error.response?.status === 412;
 
-/** Calls `onStale` on every `412` the client receives. */
+/**
+ * Whether an update sent with `ifMatch` failed because the resource changed
+ * since it was read: core's `412 precondition_failed` to that update, not a
+ * `412` another precondition gave.
+ */
+export const isStaleUpdate = (error: unknown): boolean =>
+  isConflict(error) &&
+  isAxiosError(error) &&
+  (error.response?.data as { error?: unknown } | undefined)?.error ===
+    "precondition_failed" &&
+  (error.config as Record<string, unknown> | undefined)?.[IF_MATCH_UPDATE] ===
+    true;
+
+/** Calls `onStale` on every stale update (`isStaleUpdate`) the client sends. */
 export const installConflictHandler = (
   instance: AxiosInstance,
   onStale: () => void
@@ -85,7 +107,7 @@ export const installConflictHandler = (
   if (installed.has(instance)) return;
   installed.add(instance);
   instance.interceptors.response.use(undefined, (error: unknown) => {
-    if (isConflict(error)) onStale();
+    if (isStaleUpdate(error)) onStale();
     return Promise.reject(error);
   });
 };

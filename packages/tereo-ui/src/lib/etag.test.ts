@@ -29,11 +29,11 @@ describe("versioned reads", () => {
 
 describe("ifMatch", () => {
   it("sends the ETag it is given", () => {
-    expect(ifMatch('"v1"')).toEqual({ headers: { "If-Match": '"v1"' } });
+    expect(ifMatch('"v1"').headers).toEqual({ "If-Match": '"v1"' });
   });
 
   it("creates only while absent with If-None-Match: *", () => {
-    expect(ifMatch(IF_ABSENT)).toEqual({ headers: { "If-None-Match": "*" } });
+    expect(ifMatch(IF_ABSENT).headers).toEqual({ "If-None-Match": "*" });
   });
 
   it("refuses an update without one in development", () => {
@@ -42,11 +42,11 @@ describe("ifMatch", () => {
 });
 
 describe("installConflictHandler", () => {
-  const client = (status: number) => {
+  const client = (status: number, code = "precondition_failed") => {
     const api = axios.create({
       adapter: async (config: InternalAxiosRequestConfig) => {
         const response = {
-          data: {},
+          data: { error: code },
           status,
           statusText: "",
           headers: {},
@@ -63,11 +63,22 @@ describe("installConflictHandler", () => {
     return { api, onStale };
   };
 
-  it("reports a 412 and still rejects", async () => {
+  it("reports a stale update's 412 and still rejects", async () => {
     const { api, onStale } = client(412);
-    const error = await api.patch("/x", {}).catch((e: unknown) => e);
+    const error = await api
+      .patch("/x", {}, ifMatch('"v1"'))
+      .catch((e: unknown) => e);
     expect(isConflict(error)).toBe(true);
     expect(onStale).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a 412 from another precondition alone", async () => {
+    const { api, onStale } = client(412);
+    // A conditional upload: its own If-Match, on the object's content.
+    await expect(
+      api.put("/objects/a.txt", {}, { headers: { "If-Match": "abc" } })
+    ).rejects.toBeInstanceOf(AxiosError);
+    expect(onStale).not.toHaveBeenCalled();
   });
 
   it("leaves other failures alone, and reads nothing before a write", async () => {

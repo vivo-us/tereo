@@ -32,9 +32,10 @@ export const testEtagOf = (data: unknown): string => {
 };
 
 /** The request config of an update sending `If-Match` (any ETag unless given). */
-export const sentIfMatch = (etag?: string) => ({
-  headers: { "If-Match": etag ?? expect.any(String) },
-});
+export const sentIfMatch = (etag?: string) =>
+  expect.objectContaining({
+    headers: { "If-Match": etag ?? expect.any(String) },
+  }) as { headers: Record<string, string> };
 
 /**
  * `authMock.axios`, with core's `ETag` on every `GET` whose scripted response

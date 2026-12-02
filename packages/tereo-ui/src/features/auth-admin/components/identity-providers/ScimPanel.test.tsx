@@ -126,7 +126,7 @@ describe("ScimPanel", () => {
         "/v1/admin/identity-providers/p1/scim",
         { isActive: true },
         // Nothing to match: create only while the provider has none.
-        { headers: { "If-None-Match": "*" } }
+        expect.objectContaining({ headers: { "If-None-Match": "*" } })
       )
     );
   });
