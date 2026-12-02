@@ -43,7 +43,8 @@
       `tereo.files.multipart.initiated` webhook event is emitted.
     operationId: initiateMultipart
     security:
-      - BearerAuth: [tereo.files.objects.write]
+      - BearerAuth:
+          - file-service.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - name: If-Match
@@ -58,6 +59,7 @@
         required: false
         schema:
           type: string
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -126,7 +128,8 @@
       - System: `tereo.files.objects.read` AND bucket-level `canRead`
     operationId: listMultipartParts
     security:
-      - BearerAuth: [tereo.files.objects.read]
+      - BearerAuth:
+          - file-service.objects.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
@@ -181,7 +184,8 @@
       `reason: aborted`.
     operationId: abortMultipart
     security:
-      - BearerAuth: [tereo.files.objects.delete]
+      - BearerAuth:
+          - file-service.objects.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
@@ -247,7 +251,8 @@
       - The caller must be the user who initiated the upload, or hold `tereo.files.admin`
     operationId: uploadMultipartPart
     security:
-      - BearerAuth: [tereo.files.objects.write]
+      - BearerAuth:
+          - file-service.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
@@ -311,7 +316,7 @@
       Returns the same shape as a regular upload response. Status mirrors
       create-vs-replace: 201 on create, 200 on replace. Requires an
       `Idempotency-Key`: a retry with the same key and parts replays the
-      first response (`Idempotency-Replay: true`), even after the upload is
+      first response (`Idempotent-Replayed: true`), even after the upload is
       finalized.
 
       One complete of an upload runs at a time, however long assembling the
@@ -340,11 +345,12 @@
       `tereo.files.object.version.created`.
     operationId: completeMultipart
     security:
-      - BearerAuth: [tereo.files.objects.write]
+      - BearerAuth:
+          - file-service.objects.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
-      - $ref: "../../components/files/parameters.yaml#/IdempotencyKeyHeader"
+      - $ref: "../../components/files/parameters.yaml#/UploadIdempotencyKeyHeader"
       - name: If-Match
         in: header
         description: Replace only if the current version's ETag strongly matches; `*` requires the key to exist.
@@ -368,8 +374,8 @@
         description: Multipart upload completed — existing object replaced
         headers:
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
-          Idempotency-Replay:
+            $ref: "../../components/files/headers.yaml#/ContentETag"
+          Idempotent-Replayed:
             description: "`true` when the response is a replay of an earlier request with the same `Idempotency-Key`."
             schema:
               type: string
@@ -388,8 +394,8 @@
         description: Multipart upload completed — new object created
         headers:
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
-          Idempotency-Replay:
+            $ref: "../../components/files/headers.yaml#/ContentETag"
+          Idempotent-Replayed:
             description: "`true` when the response is a replay of an earlier request with the same `Idempotency-Key`."
             schema:
               type: string
@@ -429,7 +435,7 @@
           Another complete of this upload is still running
           (`multipart_complete_in_progress`; retry for its result), a request
           with this `Idempotency-Key` is still in flight
-          (`idempotency_request_in_progress`), or the bucket is retired
+          (`idempotency_key_in_progress`), or the bucket is retired
           (`bucket_retired`).
           The bucket is core's own and read-only through this API
           (`bucket_managed_by_core`).
@@ -446,8 +452,6 @@
       "413":
         $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
         description: "`object_too_large` - the parts total more than an object can be (68,719,476,704 bytes)"
-      "422":
-        $ref: "../../components/files/responses.yaml#/IdempotencyKeyConflictResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":

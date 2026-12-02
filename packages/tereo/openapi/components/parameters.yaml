@@ -128,3 +128,31 @@ WebhookSignatureHeader:
   schema:
     type: string
     pattern: "^sha256=[0-9a-f]{64}(,sha256=[0-9a-f]{64})*$"
+
+IdempotencyKeyHeader:
+  name: Idempotency-Key
+  in: header
+  required: false
+  description: |
+    Makes the request safe to retry. The first response under a key (any
+    status below 500) is stored for 24 hours, per caller; a retry with the same
+    method, URL and body gets it again with `Idempotent-Replayed: true`. The
+    same key with a different request is `409 idempotency_key_reused`; a retry
+    while the first request still runs is `409 idempotency_key_in_progress`.
+    1 to 255 visible ASCII characters, else `400 invalid_idempotency_key`.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 255
+
+IfMatchHeader:
+  name: If-Match
+  in: header
+  required: true
+  description: |
+    The resource's current `ETag`, from its `GET` or the last update's
+    response, or `*` for whatever version is current. Missing is
+    `428 precondition_required`; an ETag that is no longer current (someone
+    else changed the resource) is `412 precondition_failed`.
+  schema:
+    type: string

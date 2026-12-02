@@ -33,9 +33,14 @@
       An audit log entry is created for this action.
 
       **Required permission:** `tereo.notifications.write`
+
+      **Required permissions:**
+
+      - `tereo.notifications.write`
     operationId: sendNotification
     security:
-      - BearerAuth: [tereo.notifications.write]
+      - BearerAuth:
+          - notifications.send
     requestBody:
       required: true
       content:
@@ -66,8 +71,6 @@
         $ref: "../../components/notifications/responses.yaml#/NotificationsSendConflictResponse"
       "413":
         $ref: "../../components/notifications/responses.yaml#/NotificationsPayloadTooLargeResponse"
-      "422":
-        $ref: "../../components/notifications/responses.yaml#/NotificationsIdempotencyKeyConflictResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -91,6 +94,8 @@
                     - temporarily_unavailable
                 error_description:
                   type: string
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /notifications/{id}:
   get:
@@ -104,10 +109,13 @@
       `404`, whether or not it exists.
 
       **Required permission:** `tereo.notifications.write` (own notifications) or `tereo.notifications.deliveries.read`
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getNotification
     security:
-      - BearerAuth: [tereo.notifications.write]
-      - BearerAuth: [tereo.notifications.deliveries.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
@@ -120,6 +128,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:

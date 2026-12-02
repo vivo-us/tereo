@@ -91,15 +91,24 @@ One condition, one code, in every area:
 | 409    | `resource_archived`                                      | The resource is archived and read-only; restore it first                                                                                                                                              |
 | 409    | `already_archived`                                       | Archive of a resource that is already archived                                                                                                                                                        |
 | 409    | `not_archived`                                           | Restore of a resource that is not archived                                                                                                                                                            |
-| 409    | `idempotency_request_in_progress`                        | A request with the same idempotency key is still running                                                                                                                                              |
+| 400    | `invalid_idempotency_key`                                | `Idempotency-Key` is not 1 to 255 visible ASCII characters                                                                                                                                            |
+| 409    | `idempotency_key_in_progress`                            | A request with the same `Idempotency-Key` is still running; retry shortly                                                                                                                             |
+| 409    | `idempotency_key_reused`                                 | An `Idempotency-Key` sent again with a different request (method, URL or body)                                                                                                                        |
+| 412    | `precondition_failed`                                    | The `If-Match` ETag is no longer current: the resource changed since it was read, or another update to it is running                                                                                  |
 | 413    | `payload_too_large`                                      | Body or upload over the limit                                                                                                                                                                         |
 | 414    | `uri_too_long`                                           | The URL's path is over 8 KiB. See [configuration.md](configuration.md#http-limits)                                                                                                                    |
-| 422    | `idempotency_key_conflict`                               | An idempotency key reused with a different request                                                                                                                                                    |
+| 428    | `precondition_required`                                  | An update sent without `If-Match`; send the resource's current `ETag`, or `*`                                                                                                                         |
 | 429    | `too_many_requests`                                      | Rate limited; see below                                                                                                                                                                               |
 | 500    | `server_error`                                           | Unexpected failure                                                                                                                                                                                    |
 
 | 503 | `temporarily_unavailable` | A dependency (Redis) is down; retry after `Retry-After` |
 | 503 | `query_timeout` | A statement ran past `DB_STATEMENT_TIMEOUT_MS` and Postgres cancelled it; retry after `Retry-After` |
+
+## Retries and concurrent updates
+
+**`Idempotency-Key`.** Every signed-in `POST` takes one. The first response under a key (any status below 500) is kept for 24 hours, per caller; a retry with the same method, URL and body gets it again with `Idempotent-Replayed: true`. `-io/sdk` sends a fresh key with every `POST` and reuses it on its own retries. OAuth, OIDC and SCIM endpoints follow their RFCs and take none.
+
+**`ETag` and `If-Match`.** A resource's `GET` returns an `ETag`. Every update of it (`PATCH`, and `PUT` on the resource or one of its sub-collections, such as a role's permissions) requires `If-Match` with that ETag: without it the update is `428 precondition_required`; with one that is no longer current it is `412 precondition_failed`, and nothing changes. `*` matches whatever version is current. The response carries the new `ETag`. Of two updates sent with the same ETag, one succeeds and the other gets `412`. Object uploads keep their optional content `If-Match`, and SCIM its RFC behaviour.
 
 ## Archived resources
 

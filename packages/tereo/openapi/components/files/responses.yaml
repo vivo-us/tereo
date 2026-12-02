@@ -23,6 +23,13 @@ FilesUnauthorizedResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 FilesRateLimitResponse:
   description: |
@@ -59,6 +66,13 @@ FilesRateLimitResponse:
             type: integer
             minimum: 0
             example: 1
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 FilesConflictResponse:
   description: |
@@ -94,6 +108,13 @@ FilesConflictResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 PayloadTooLargeResponse:
   description: |
@@ -120,6 +141,13 @@ PayloadTooLargeResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 IdempotencyInProgressResponse:
   description: |
@@ -140,10 +168,18 @@ IdempotencyInProgressResponse:
           error:
             type: string
             enum:
-              - idempotency_request_in_progress
+              - idempotency_key_in_progress
+              - idempotency_key_reused
           error_description:
             type: string
             example: "A request with this idempotency key is already being processed"
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 IdempotencyKeyConflictResponse:
   description: |
@@ -164,9 +200,16 @@ IdempotencyKeyConflictResponse:
           error:
             type: string
             enum:
-              - idempotency_key_conflict
+              - idempotency_key_reused
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 InsufficientStorageResponse:
   description: Insufficient storage - quota exceeded
@@ -190,6 +233,13 @@ InsufficientStorageResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 PartialContentResponse:
   description: |
@@ -203,7 +253,7 @@ PartialContentResponse:
     Accept-Ranges:
       $ref: "./headers.yaml#/Accept-Ranges"
     ETag:
-      $ref: "./headers.yaml#/ETag"
+      $ref: "./headers.yaml#/ContentETag"
   content:
     "*/*":
       schema:
@@ -228,6 +278,13 @@ RangeNotSatisfiableResponse:
               - range_not_satisfiable
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 SignatureRejectedResponse:
   description: |

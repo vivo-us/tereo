@@ -49,7 +49,8 @@
       - `?sort=createdAt&sortDir=asc`
     operationId: listWebhookEndpoints
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -116,7 +117,8 @@
       An audit log entry is created for this action.
     operationId: createWebhookEndpoint
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.write
     requestBody:
       required: true
       content:
@@ -150,6 +152,10 @@
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /webhooks/v1/webhooks/{id}:
   parameters:
@@ -166,7 +172,8 @@
       - `tereo.webhooks.read`
     operationId: getWebhookEndpoint
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
@@ -179,6 +186,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -238,9 +247,11 @@
       emits `tereo.webhooks.endpoint.updated`.
     operationId: updateWebhookEndpoint
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: ../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -276,6 +287,10 @@
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../components/responses.yaml#/PreconditionRequiredResponse
 
   delete:
     tags:
@@ -296,7 +311,8 @@
       An audit log entry is created for this action.
     operationId: deleteWebhookEndpoint
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.delete
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
@@ -339,9 +355,11 @@
       An audit log entry is created for this action.
     operationId: archiveWebhookEndpoint
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.archive
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Webhook endpoint archived successfully
@@ -389,9 +407,11 @@
       An audit log entry is created for this action.
     operationId: restoreWebhookEndpoint
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.archive
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Webhook endpoint restored successfully
@@ -450,9 +470,11 @@
       An audit log entry is created for this action.
     operationId: rotateWebhookSecret
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.admin
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Signing secret rotated successfully (includes full new signing secret)
@@ -502,9 +524,11 @@
       An audit log entry is created for this action.
     operationId: revokePreviousWebhookSecret
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.admin
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Previous secret revoked; the endpoint, with its secret masked and `previousSecretExpiresAt` null
@@ -559,9 +583,11 @@
       An audit log entry is created for this action.
     operationId: testWebhookEndpoint
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "202":
         description: Test delivery accepted and queued
@@ -609,7 +635,8 @@
       - `tereo.webhooks.read`
     operationId: getEndpointStats
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
     responses:
@@ -671,7 +698,8 @@
       - `?sort=createdAt&sortDir=desc`
     operationId: listWebhookDeliveries
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
@@ -740,9 +768,11 @@
       - `tereo.webhooks.write`
     operationId: bulkRetryDeliveries
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -793,7 +823,8 @@
       - `tereo.webhooks.read`
     operationId: getWebhookDelivery
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.read
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: "../../components/webhooks/parameters.yaml#/DeliveryIdParam"
@@ -807,6 +838,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -852,10 +885,12 @@
       - `tereo.webhooks.write`
     operationId: retryWebhookDelivery
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - webhooks.write
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: "../../components/webhooks/parameters.yaml#/DeliveryIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "202":
         description: Delivery accepted for retry

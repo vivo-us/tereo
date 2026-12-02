@@ -226,8 +226,8 @@ it. `summary` (the email's subject) is kept either way, so keep the secret out o
 `idempotencyKey` is in the body, as on audit writes, and is scoped by the authenticated user and
 the route. The same key with the same body replays the stored `202`, without validating again, so a
 replay answers even if a connection, user or bucket grant has changed since. The same key with a
-different body is `422 idempotency_key_conflict`; a second request while the first is running is
-`409 idempotency_request_in_progress`. The claim and result lifetimes and failure handling are the
+different body is `409 idempotency_key_reused`; a second request while the first is running is
+`409 idempotency_key_in_progress`. The claim and result lifetimes and failure handling are the
 audit area's ([audit.md](audit.md#idempotency)).
 
 ### From core

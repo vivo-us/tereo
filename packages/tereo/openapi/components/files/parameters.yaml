@@ -117,18 +117,18 @@ RevokeSharesParam:
     enum: ["true", "false"]
     default: "false"
 
-IdempotencyKeyHeader:
+UploadIdempotencyKeyHeader:
   name: Idempotency-Key
   in: header
   required: true
   description: |
     Client-chosen key that uniquely identifies this upload attempt. Retrying a
     request with the same key replays the first response (cached for 24h) with
-    an `Idempotency-Replay: true` response header. A retry under the same key
+    an `Idempotent-Replayed: true` response header. A retry under the same key
     with a different request (blob content, object key, tags or metadata for
-    an upload; the parts list for a multipart complete) returns 422
-    `idempotency_key_conflict`. A concurrent request with the same key returns
-    409 `idempotency_request_in_progress`. A missing or blank key, or one over 255
+    an upload; the parts list for a multipart complete) returns 409
+    `idempotency_key_reused`. A concurrent request with the same key returns
+    409 `idempotency_key_in_progress`. A missing or blank key, or one over 255
     characters, returns 400
     `idempotency_key_required`. Leading and trailing whitespace is trimmed.
     Recommended: use a deterministic, content-bound value (e.g.

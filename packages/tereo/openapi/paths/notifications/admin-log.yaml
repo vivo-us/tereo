@@ -14,9 +14,14 @@
       address, ignoring case) and `filter[createdAt_gte]` / `filter[createdAt_lte]`.
 
       **Required permission:** `tereo.notifications.deliveries.read`
+
+      **Required permissions:**
+
+      - `tereo.notifications.deliveries.read`
     operationId: listNotificationLog
     security:
-      - BearerAuth: [tereo.notifications.deliveries.read]
+      - BearerAuth:
+          - notifications.read
     parameters:
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -117,9 +122,14 @@
       retried, and is `null` once every delivery is sent. Connection secrets are never returned.
 
       **Required permission:** `tereo.notifications.deliveries.read`
+
+      **Required permissions:**
+
+      - `tereo.notifications.deliveries.read`
     operationId: getNotificationLogEntry
     security:
-      - BearerAuth: [tereo.notifications.deliveries.read]
+      - BearerAuth:
+          - notifications.read
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
@@ -132,6 +142,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -164,11 +176,17 @@
       An audit log entry is created for this action.
 
       **Required permission:** `tereo.notifications.admin`
+
+      **Required permissions:**
+
+      - `tereo.notifications.admin`
     operationId: retryNotification
     security:
-      - BearerAuth: [tereo.notifications.admin]
+      - BearerAuth:
+          - notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: The failed deliveries were re-queued

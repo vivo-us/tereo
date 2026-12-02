@@ -650,7 +650,7 @@ info:
     restoring in the wrong state, or changing an archived resource, is a `409` with one of the
     three archive codes above; a `404` means only that the resource is not there (or not
     visible to the caller).
-    - `idempotency_request_in_progress` - A request with the same idempotency key is still in
+    - `idempotency_key_in_progress` - A request with the same idempotency key is still in
       flight; retry shortly (`409`). The same code for files' `Idempotency-Key`, emitted events'
       `idempotencyKey` and audit writes' `idempotencyKey`
 
@@ -661,7 +661,7 @@ info:
     - `version_conflict` - Concurrent update; re-read and retry (`409`)
     - `precondition_failed` - `If-Match` / `If-None-Match` not satisfied (`412`)
     - `payload_too_large` - Upload over the size limit (`413`)
-    - `idempotency_key_conflict` - `Idempotency-Key` reused with a different request (`422`)
+    - `idempotency_key_reused` - `Idempotency-Key` reused with a different request (`422`)
     - `share_revoked` - Editing a revoked share (`409`)
     - `insufficient_storage` - Bucket storage quota exceeded (`507`)
 
@@ -675,11 +675,11 @@ info:
     - `unknown_organization` - An emitted event names no organization (`400`)
     - `conflict` - State conflict (delivery history blocking a delete)
     - `resource_archived` / `already_archived` / `not_archived` - Archive state conflicts, as above
-    - `idempotency_key_conflict` - An event's `idempotencyKey` reused with a different event (`422`)
+    - `idempotency_key_reused` - An event's `idempotencyKey` reused with a different event (`422`)
 
     Audit's `400` uses `invalid_request` for validation failures, or a specific code an operation
     documents. Audit adds:
-    - `idempotency_key_conflict` - `idempotencyKey` reused on the same endpoint with a different body (`422`)
+    - `idempotency_key_reused` - `idempotencyKey` reused on the same endpoint with a different body (`422`)
 
     ## Files
 
@@ -1530,8 +1530,8 @@ components:
       $ref: "./components/files/parameters.yaml#/IfRangeHeaderParam"
     FilesUserIdParam:
       $ref: "./components/files/parameters.yaml#/FilesUserIdParam"
-    IdempotencyKeyHeader:
-      $ref: "./components/files/parameters.yaml#/IdempotencyKeyHeader"
+    UploadIdempotencyKeyHeader:
+      $ref: "./components/files/parameters.yaml#/UploadIdempotencyKeyHeader"
     FilesFilterOperatorParam:
       $ref: "./components/files/parameters.yaml#/FilesFilterOperatorParam"
     ShareIdParam:
@@ -2110,8 +2110,8 @@ components:
   headers:
     Retry-After:
       $ref: "./components/headers.yaml#/Retry-After"
-    ETag:
-      $ref: "./components/files/headers.yaml#/ETag"
+    ContentETag:
+      $ref: "./components/files/headers.yaml#/ContentETag"
     Content-Length:
       $ref: "./components/files/headers.yaml#/Content-Length"
     Accept-Ranges:

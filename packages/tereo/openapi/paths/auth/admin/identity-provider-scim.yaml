@@ -9,9 +9,13 @@
       (`groupsTarget`). 404 when the provider has no connection.
 
       The SCIM protocol endpoints under `baseUrl` are described in `docs/scim.md`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminScimConnection
     security:
-      - BearerAuth: [tereo.identity-providers.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -21,6 +25,9 @@
           application/json:
             schema:
               $ref: "../../../components/auth/schemas.yaml#/ScimConnection"
+        headers:
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
       "401":
@@ -56,11 +63,17 @@
       `none` freezes the linked groups until the target is set back to their scope.
 
       An audit log entry is created for a change (`ScimConnection`). No webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: putAdminScimConnection
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -94,6 +107,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
   delete:
     tags:
@@ -107,9 +124,14 @@
       state kept), each with a `tereo.auth.group.updated` event.
 
       An audit log entry is created for this action.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: deleteAdminScimConnection
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -144,11 +166,17 @@
       404 when the provider has no connection.
 
       An audit log entry is created for this action (`ScimToken`).
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: createAdminScimToken
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "201":
         description: The token, shown once
@@ -181,9 +209,14 @@
       token is unknown or already revoked.
 
       An audit log entry is created for this action (`ScimToken`).
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: revokeAdminScimToken
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - name: tokenId
@@ -225,9 +258,14 @@
       event for each.
 
       An audit log entry is created for this action (`metadata.action` `scim_unlinked`).
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: unlinkAdminUserScim
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -259,11 +297,17 @@
 
       An audit log entry is created for this action (`metadata.action` `scim_released`,
       with `scimConnectionId` and `providerId`).
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: releaseAdminUserScim
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     responses:
       "204":
         $ref: "../../../components/responses.yaml#/NoContentResponse"
@@ -279,3 +323,7 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse

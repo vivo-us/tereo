@@ -25,6 +25,13 @@ UnauthorizedResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 ForbiddenResponse:
   description: Forbidden - insufficient permissions (`forbidden`), or a delegated token whose core API scopes do not reach this area (`insufficient_scope`, with a `WWW-Authenticate` challenge naming the scopes that would)
@@ -49,6 +56,13 @@ ForbiddenResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 NotFoundResponse:
   description: Not found
@@ -72,6 +86,13 @@ NotFoundResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 ServerErrorResponse:
   description: Internal server error
@@ -95,6 +116,13 @@ ServerErrorResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 RateLimitResponse:
   description: Too many requests
@@ -126,6 +154,13 @@ RateLimitResponse:
             type: integer
             minimum: 0
             example: 1
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 ServiceUnavailableResponse:
   description: |
@@ -146,6 +181,13 @@ ServiceUnavailableResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 NoContentResponse:
   description: Successfully deleted (no content)
@@ -189,6 +231,13 @@ BadRequestResponse:
                   type: string
                 message:
                   type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 ConflictResponse:
   description: Conflict - resource already exists
@@ -212,6 +261,13 @@ ConflictResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
 
 NotArchivedResponse:
   description: Conflict - the resource is not archived, so there is nothing to restore
@@ -234,3 +290,83 @@ NotArchivedResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
+
+IdempotencyConflictResponse:
+  description: |
+    The `Idempotency-Key` was already used with a different request
+    (`idempotency_key_reused`), or the first request under it is still running
+    (`idempotency_key_in_progress`; retry shortly).
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            type: string
+            enum:
+              - idempotency_key_reused
+              - idempotency_key_in_progress
+          error_description:
+            description: A human-readable explanation of the error
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
+
+PreconditionFailedResponse:
+  description: |
+    `precondition_failed`: the `If-Match` ETag is no longer current — the
+    resource changed since it was read, or another update to it is running.
+    Fetch it again and retry.
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            type: string
+            enum:
+              - precondition_failed
+          error_description:
+            description: A human-readable explanation of the error
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
+
+PreconditionRequiredResponse:
+  description: "`precondition_required`: the update was sent without `If-Match`."
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            type: string
+            enum:
+              - precondition_required
+          error_description:
+            description: A human-readable explanation of the error
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id

@@ -44,9 +44,11 @@
       No webhook event is emitted.
     operationId: createArchive
     security:
-      - BearerAuth: [tereo.files.objects.read]
+      - BearerAuth:
+          - file-service.objects.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -80,3 +82,5 @@
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse

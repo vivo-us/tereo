@@ -17,9 +17,14 @@
 
       **Sort fields:** `id` (default), `name`, `clientId`, `clientType`, `createdAt`
       (default direction `desc`)
+
+      **Required permissions:**
+
+      - `clients.read`
     operationId: getAdminClients
     security:
-      - BearerAuth: [tereo.clients.read]
+      - BearerAuth:
+          - clients.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -69,9 +74,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.client.created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `clients.write`
     operationId: postAdminClients
     security:
-      - BearerAuth: [tereo.clients.write]
+      - BearerAuth:
+          - clients.write
     requestBody:
       required: true
       content:
@@ -107,6 +117,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 /admin/clients/{id}:
   get:
     tags:
@@ -115,9 +129,14 @@
     description: |
       Returns an OAuth client (never its secret). Only its owner or a holder
       of `tereo.clients.admin` may read it; anyone else gets `403 forbidden`.
+
+      **Required permissions:**
+
+      - `tereo.clients.read`
     operationId: getAdminClient
     security:
-      - BearerAuth: [tereo.clients.read]
+      - BearerAuth:
+          - clients.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     responses:
@@ -130,6 +149,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -184,11 +205,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.client.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `clients.write`
     operationId: patchAdminClient
     security:
-      - BearerAuth: [tereo.clients.write]
+      - BearerAuth:
+          - clients.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -230,6 +257,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Admin - Clients
@@ -248,9 +279,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.client.deleted` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `clients.delete`
     operationId: deleteAdminClient
     security:
-      - BearerAuth: [tereo.clients.delete]
+      - BearerAuth:
+          - clients.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     responses:
@@ -297,11 +333,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.client.secret-regenerated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `clients.write`
     operationId: postAdminClientRegenerateSecret
     security:
-      - BearerAuth: [tereo.clients.write]
+      - BearerAuth:
+          - clients.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: New client secret generated

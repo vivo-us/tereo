@@ -103,6 +103,10 @@
 
       An audit log entry (`presignedDownload`) and an access-log entry
       (`PRESIGNED_DOWNLOAD`) are created for each download, ranges included.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: downloadViaSignedUrl
     security: []
     parameters:
@@ -127,7 +131,7 @@
           Accept-Ranges:
             $ref: "../../components/files/headers.yaml#/Accept-Ranges"
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
+            $ref: "../../components/files/headers.yaml#/ContentETag"
           Last-Modified:
             schema:
               type: string
@@ -202,6 +206,10 @@
       belongs to an organization — a `tereo.files.object.updated` (or
       `tereo.files.object.created`) webhook event is emitted with
       `via: "presigned"`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: uploadViaSignedUrl
     security: []
     requestBody:
@@ -221,7 +229,7 @@
         description: Object content replaced.
         headers:
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
+            $ref: "../../components/files/headers.yaml#/ContentETag"
         content:
           application/json:
             schema:
@@ -230,7 +238,7 @@
         description: Object content written for the first time.
         headers:
           ETag:
-            $ref: "../../components/files/headers.yaml#/ETag"
+            $ref: "../../components/files/headers.yaml#/ContentETag"
         content:
           application/json:
             schema:
@@ -299,6 +307,10 @@
 
       An audit log entry (`archiveDownload`) and an access-log entry
       (`ARCHIVE_DOWNLOAD`) are created for each download.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: downloadArchiveViaSignedUrl
     security: []
     parameters:

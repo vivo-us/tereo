@@ -193,9 +193,9 @@ Both write endpoints take an optional `idempotencyKey`, scoped by the authentica
 endpoint (`src/utils/auditIdempotency.ts`): the same key on `POST /entries` and
 `POST /entries/batch` names two separate writes. A SHA-256 of the validated body (canonical JSON,
 `idempotencyKey` left out) is stored with the claim. A repeat with the same body replays the stored
-`201`; a different body gets `422 idempotency_key_conflict`. The pending claim lives 60s, so a crash
+`201`; a different body gets `409 idempotency_key_reused`. The pending claim lives 60s, so a crash
 doesn't leave the key stuck; the stored result lives 24h. A second request while the first is
-pending gets `409 idempotency_request_in_progress` (or 422 if its body differs), the code uploads
+pending gets `409 idempotency_key_in_progress` (or `409 idempotency_key_reused` if its body differs), the code uploads
 and emits use too. A stored value that cannot be read is treated as a miss: it is logged and
 dropped, and the request claims the key and writes. A failed write releases the key; once the write
 has committed the request succeeds even if storing its result fails (logged), and the pending

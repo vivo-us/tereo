@@ -682,8 +682,8 @@ EmitEventRequest:
         deduplicated for 24 hours (Redis TTL): a duplicate returns the first
         request's result without creating deliveries, and one arriving while
         the first is still processing (a claim that lasts 60 seconds) gets
-        `409 idempotency_request_in_progress`. The same key with a different event
-        (any field but the key) is `422 idempotency_key_conflict`. A request
+        `409 idempotency_key_in_progress`. The same key with a different event
+        (any field but the key) is `409 idempotency_key_reused`. A request
         that fails before writing
         anything releases the key; once its deliveries are written the key
         stays claimed, even if the request then errors. In a

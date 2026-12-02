@@ -8,9 +8,14 @@
       `secrets` a connection to each takes. An admin UI can build its connection form from it.
 
       **Required permission:** `tereo.notifications.deliveries.read`
+
+      **Required permissions:**
+
+      - `tereo.notifications.deliveries.read`
     operationId: listNotificationChannels
     security:
-      - BearerAuth: [tereo.notifications.deliveries.read]
+      - BearerAuth:
+          - notifications.read
     responses:
       "200":
         description: The channels
@@ -44,9 +49,14 @@
       Lists connections, optionally of one channel. Secrets are never returned.
 
       **Required permission:** `tereo.notifications.deliveries.read`
+
+      **Required permissions:**
+
+      - `tereo.notifications.deliveries.read`
     operationId: listNotificationConnections
     security:
-      - BearerAuth: [tereo.notifications.deliveries.read]
+      - BearerAuth:
+          - notifications.read
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationChannelFilterParam"
     responses:
@@ -88,9 +98,14 @@
       A `tereo.notifications.connection.created` webhook event is emitted.
 
       **Required permission:** `tereo.notifications.admin`
+
+      **Required permissions:**
+
+      - `tereo.notifications.admin`
     operationId: createNotificationConnection
     security:
-      - BearerAuth: [tereo.notifications.admin]
+      - BearerAuth:
+          - notifications.admin
     requestBody:
       required: true
       content:
@@ -124,6 +139,8 @@
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /admin/notifications/connections/{id}:
   get:
@@ -132,9 +149,14 @@
     summary: Get a notification connection
     description: |
       **Required permission:** `tereo.notifications.deliveries.read`
+
+      **Required permissions:**
+
+      - `tereo.notifications.deliveries.read`
     operationId: getNotificationConnection
     security:
-      - BearerAuth: [tereo.notifications.deliveries.read]
+      - BearerAuth:
+          - notifications.read
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     responses:
@@ -147,6 +169,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -183,11 +207,17 @@
       A `tereo.notifications.connection.updated` webhook event is emitted.
 
       **Required permission:** `tereo.notifications.admin`
+
+      **Required permissions:**
+
+      - `tereo.notifications.admin`
     operationId: updateNotificationConnection
     security:
-      - BearerAuth: [tereo.notifications.admin]
+      - BearerAuth:
+          - notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
+      - $ref: ../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -221,6 +251,10 @@
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Admin - Notifications
@@ -235,9 +269,14 @@
       A `tereo.notifications.connection.deleted` webhook event is emitted.
 
       **Required permission:** `tereo.notifications.admin`
+
+      **Required permissions:**
+
+      - `tereo.notifications.admin`
     operationId: deleteNotificationConnection
     security:
-      - BearerAuth: [tereo.notifications.admin]
+      - BearerAuth:
+          - notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
     responses:
@@ -272,11 +311,17 @@
       A `tereo.notifications.connection.updated` webhook event is emitted for each.
 
       **Required permission:** `tereo.notifications.admin`
+
+      **Required permissions:**
+
+      - `tereo.notifications.admin`
     operationId: setDefaultNotificationConnection
     security:
-      - BearerAuth: [tereo.notifications.admin]
+      - BearerAuth:
+          - notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: The connection, now the default
@@ -304,6 +349,8 @@
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse
 
 /admin/notifications/connections/{id}/test:
   post:
@@ -319,11 +366,17 @@
       An audit log entry is created for this action, before the message is sent.
 
       **Required permission:** `tereo.notifications.admin`
+
+      **Required permissions:**
+
+      - `tereo.notifications.admin`
     operationId: testNotificationConnection
     security:
-      - BearerAuth: [tereo.notifications.admin]
+      - BearerAuth:
+          - notifications.admin
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationConnectionIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -357,6 +410,8 @@
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../components/responses.yaml#/IdempotencyConflictResponse
 
 tereo.notifications.connection.created:
   post:

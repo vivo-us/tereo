@@ -6,9 +6,14 @@
     description: |
       Returns every identity provider, active or not, ordered by display name. The
       client secret is never returned.
+
+      **Required permissions:**
+
+      - `identity-providers.read`
     operationId: listAdminIdentityProviders
     security:
-      - BearerAuth: [tereo.identity-providers.read]
+      - BearerAuth:
+          - identity-providers.read
     responses:
       "200":
         description: The identity providers
@@ -52,9 +57,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.identity-provider.created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: createAdminIdentityProvider
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     requestBody:
       required: true
       content:
@@ -80,6 +90,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /admin/identity-providers/{id}:
   get:
@@ -88,9 +100,13 @@
     summary: Get an identity provider
     description: |
       Returns one identity provider. The client secret is never returned.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminIdentityProvider
     security:
-      - BearerAuth: [tereo.identity-providers.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -100,6 +116,9 @@
           application/json:
             schema:
               $ref: "../../../components/auth/schemas.yaml#/IdentityProvider"
+        headers:
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Malformed id
@@ -152,11 +171,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.identity-provider.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: updateAdminIdentityProvider
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -184,6 +209,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
 /admin/identity-providers/{id}/deactivate:
   post:
@@ -207,11 +236,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.identity-provider.deactivated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: deactivateAdminIdentityProvider
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: The deactivated identity provider
@@ -249,11 +284,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.identity-provider.activated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: activateAdminIdentityProvider
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: The activated identity provider
@@ -273,6 +314,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
 
 /admin/identity-providers/{id}/domains:
   get:
@@ -281,9 +324,14 @@
     summary: List a provider's domains
     description: |
       Returns the email domains claimed by the provider, ordered by domain, with their organization and default roles.
+
+      **Required permissions:**
+
+      - `identity-providers.read`
     operationId: listAdminIdentityProviderDomains
     security:
-      - BearerAuth: [tereo.identity-providers.read]
+      - BearerAuth:
+          - identity-providers.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -343,11 +391,17 @@
 
       An audit log entry is created for this action. A
       `tereo.auth.identity-provider.domain-created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: createAdminIdentityProviderDomain
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -383,9 +437,14 @@
     summary: Get a domain
     description: |
       Returns one domain of the provider.
+
+      **Required permissions:**
+
+      - `identity-providers.read`
     operationId: getAdminIdentityProviderDomain
     security:
-      - BearerAuth: [tereo.identity-providers.read]
+      - BearerAuth:
+          - identity-providers.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
@@ -396,6 +455,9 @@
           application/json:
             schema:
               $ref: "../../../components/auth/schemas.yaml#/IdentityProviderDomain"
+        headers:
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
         description: Malformed id
@@ -434,12 +496,18 @@
 
       An audit log entry is created for this action. A
       `tereo.auth.identity-provider.domain-updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: updateAdminIdentityProviderDomain
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -467,6 +535,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
   delete:
     tags:
@@ -478,10 +550,15 @@
       users to passwords, so it needs `admin` through a global role (403
       otherwise). An audit log entry is created for this action. A
       `tereo.auth.identity-provider.domain-deleted` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `identity-providers.write`
     operationId: deleteAdminIdentityProviderDomain
 
     security:
-      - BearerAuth: [tereo.identity-providers.write]
+      - BearerAuth:
+          - identity-providers.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderDomainIdParam"

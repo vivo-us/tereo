@@ -9,6 +9,10 @@
       miss (unknown, used or expired token, a user who cannot sign in, or a
       link for an address the user has since left) is the same `404`, counted
       against the caller's IP (`429` past 10 misses per 900 seconds).
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: inspectEmailVerification
     security: []
     requestBody:
@@ -55,6 +59,10 @@
       requests with one token, one succeeds). Ends no session. Public, with
       the same uniform `404` and per-IP limit as inspect. An audit entry is
       written and `tereo.auth.user.email-verified` is emitted (`via: link`).
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: verifyEmail
     security: []
     requestBody:
@@ -100,6 +108,10 @@
       `409 already_verified`, `409 user_not_verifiable` (service accounts, the
       system user, deactivated users and expired guests), `409 email_not_configured` without a
       default email connection.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: sendMyEmailVerification
     security:
       - BearerAuth: []
@@ -124,6 +136,8 @@
         $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /admin/users/{id}/email-verification:
   post:
@@ -142,11 +156,17 @@
       the new address unverified and sends this link itself, unless the user is
       inactive or expired (or deactivated in the same request) or no email
       connection exists.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: sendAdminUserEmailVerification
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "202":
         description: Accepted; the email is queued

@@ -29,20 +29,25 @@
       **Idempotency:** with an `idempotencyKey`, a repeat of the same request (same body,
       `idempotencyKey` aside) from the same caller within 24 hours returns the first response
       (`201`) without writing again; one that arrives while the first is still in progress gets
-      `409 idempotency_request_in_progress`. Reusing the key with a different body — finished or still in progress — is
-      `422 idempotency_key_conflict`. Once the entry is written the request succeeds, even if
+      `409 idempotency_key_in_progress`. Reusing the key with a different body — finished or still in progress — is
+      `409 idempotency_key_reused`. Once the entry is written the request succeeds, even if
       its result could not be stored for replay. Keys are scoped to the authenticated caller and the
       endpoint: this endpoint and `POST /v1/audit/entries/batch` have separate key spaces, so
       the same key on the other endpoint is a new request.
 
       **Errors (`400`):** `invalid_request` (validation), `unknown_user`, `unknown_organization`.
 
-      **Errors (`422`):** `idempotency_key_conflict`, `source_mismatch`, `source_reserved`.
+      **Errors (`422`):** `source_mismatch`, `source_reserved`.
 
       **Required permission:** `tereo.audit.write`
+
+      **Required permissions:**
+
+      - `tereo.audit.write`
     operationId: createEntry
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - audit-logs.write
     requestBody:
       required: true
       content:
@@ -96,6 +101,8 @@
                     - temporarily_unavailable
                 error_description:
                   type: string
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
   get:
     tags:
@@ -162,9 +169,14 @@
 
       The permission is checked before the organization: a token without `tereo.audit.read`
       gets `403` whatever `filter[organizationId]` says.
+
+      **Required permissions:**
+
+      - `audit-logs.read`
     operationId: listEntries
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - audit-logs.read
     parameters:
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -217,18 +229,23 @@
 
       **Idempotency:** one optional `idempotencyKey` covers the whole batch (per-entry keys are
       rejected); it behaves as for single entries — a different body is
-      `422 idempotency_key_conflict` — but has its own key space, separate from
+      `409 idempotency_key_reused` — but has its own key space, separate from
       `POST /v1/audit/entries`.
 
       **Errors (`400`):** `invalid_request` (validation, including any unknown field on an
       entry), `unknown_user`, `unknown_organization`.
 
-      **Errors (`422`):** `idempotency_key_conflict`, `source_mismatch`, `source_reserved`.
+      **Errors (`422`):** `source_mismatch`, `source_reserved`.
 
       **Required permission:** `tereo.audit.write`
+
+      **Required permissions:**
+
+      - `tereo.audit.write`
     operationId: createBatch
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - audit-logs.write
     requestBody:
       required: true
       content:
@@ -282,6 +299,8 @@
                     - temporarily_unavailable
                 error_description:
                   type: string
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /audit/v1/entries/facets:
   get:
@@ -300,9 +319,14 @@
       or now). Other query parameters are ignored.
 
       **Required permission:** `tereo.audit.read`
+
+      **Required permissions:**
+
+      - `tereo.audit.read`
     operationId: getEntryFacets
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - audit-logs.read
     parameters:
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
       - name: filter[createdAt_gte]
@@ -358,9 +382,14 @@
       found. The permission is checked before the organization (`403` first).
 
       **Required permission:** `tereo.audit.read`
+
+      **Required permissions:**
+
+      - `tereo.audit.read`
     operationId: getEntry
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - audit-logs.read
     parameters:
       - $ref: "../../components/audit/parameters.yaml#/AuditIdParam"
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
@@ -374,6 +403,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -422,9 +453,14 @@
       **Errors (`400`):** `invalid_request` (validation — `entityId` is 1-500 characters, as on
       write — or a malformed `filter[organizationId]`), `invalid_cursor`. The permission is
       checked before the organization (`403` first).
+
+      **Required permissions:**
+
+      - `audit-logs.read`
     operationId: getEntityHistory
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - audit-logs.read
     parameters:
       - $ref: "../../components/audit/parameters.yaml#/EntityTypeParam"
       - $ref: "../../components/audit/parameters.yaml#/EntityIdParam"

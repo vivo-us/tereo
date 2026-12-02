@@ -80,6 +80,10 @@
       an unknown `prompt`, an out-of-range `max_age`, …).
 
       `claims`, `login_hint` and `ui_locales` are validated but not used.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getAuthorize
     security: []
     parameters:
@@ -306,6 +310,10 @@
       delay, and five wrong passwords per cookie in 15 minutes are 429. A
       cookie for another account, altered, older than 90 days or issued before
       a password change or reset is ignored. Signing out leaves it.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postAuthorize
     security: []
     requestBody:
@@ -381,6 +389,10 @@
       the token travels in the page URL, so the user's details go only to the
       browser holding the cookie. An unknown or expired session, or a missing
       or mismatched cookie, is 400 `invalid_session`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getConsent
     security: []
     parameters:
@@ -433,6 +445,10 @@
 
       400 `invalid_session` for an unknown session or a missing/mismatched
       cookie, 400 `session_expired` for an expired one.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postConsent
     security: []
     requestBody:
@@ -567,6 +583,10 @@
       (401 at resource routes and `/oauth/userinfo`, `active: false` at
       introspection). A `JWT`-typed access token from before the change is
       accepted only if issued before the verifying server started.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postToken
     security:
       - ClientCredentials: []
@@ -640,6 +660,10 @@
       `invalid_request`; repeated wrong secrets are 429 `too_many_requests`,
       counted with `/oauth/token`'s (see there). `token_type_hint` is only a
       hint: an unknown value is ignored.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postIntrospect
     security:
       - ClientCredentials: []
@@ -713,6 +737,10 @@
       `invalid_request`; repeated wrong secrets are 429 `too_many_requests`,
       counted with `/oauth/token`'s (see there). `token_type_hint` is only a
       hint: an unknown value is ignored.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postRevoke
     security:
       - ClientCredentials: []
@@ -778,6 +806,10 @@
       (refresh token) was rotated or revoked, whose client was deleted or
       whose user is inactive; also for a client_credentials token, which has
       no end user.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getUserInfo
     security:
       - BearerAuth: []
@@ -811,6 +843,10 @@
       The same as `GET /oauth/userinfo` (OpenID Connect Core 5.3.1 requires
       both methods). The access token is sent in the `Authorization` header;
       the request has no body.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postUserInfo
     security:
       - BearerAuth: []
@@ -925,6 +961,10 @@
       unregistered URI. Every validation failure above, a redirect URI
       without a client, and an unregistered `post_logout_redirect_uri` are 400
       `invalid_request`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getEndSession
     security: []
     parameters:
@@ -1014,6 +1054,10 @@
       form-encoded); same behaviour and responses, except that with a valid
       hint and no `post_logout_redirect_uri` a fetch (no
       `Sec-Fetch-Mode: navigate`) gets 200 `{ success: true }`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postEndSession
     security: []
     requestBody:
@@ -1088,6 +1132,10 @@
 
       `sign_in_url` is the admin UI's root for core's own login client, and
       otherwise the origin of the client's first registered redirect URI.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getEndSessionConfirm
     security: []
     parameters:
@@ -1147,6 +1195,10 @@
 
       The answer is JSON for the page to follow: `redirect_url` is
       `post_logout_redirect_uri` with `state`, or null without one.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postEndSessionConfirm
     security: []
     requestBody:
@@ -1212,6 +1264,10 @@
       A deactivated user, or a member of an inactive or archived
       organization asked about in it, holds no permission: `granted` is
       `false`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postCheckPermission
     security:
       - ClientCredentials: []
@@ -1253,6 +1309,10 @@
     description: |
       Check up to 100 permissions at once (service-to-service).
       Authentication and errors as for `POST /oauth/check-permission`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postCheckPermissionBatch
     security:
       - ClientCredentials: []
@@ -1330,6 +1390,10 @@
 
       `redirect_url` is the consent screen, or the organization picker for a
       member of several active organizations.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postTotpVerify
     security: []
     requestBody:
@@ -1391,6 +1455,10 @@
 
       An audit log entry (User, `metadata.action: recovery_code_used`, the
       user as actor) is created in the same transaction.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postTotpRecovery
     security: []
     requestBody:
@@ -1454,6 +1522,10 @@
       Refused with 403 `totp_disabled` while the system 2FA policy is
       `disabled`. An audit log entry is created (`metadata.action`
       `totp_setup_started`, with the `clientId`).
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postTotpSetup
     security: []
     requestBody:
@@ -1510,6 +1582,10 @@
       the password is changed.
 
       An audit log entry is created and `tereo.auth.user.password-changed` is emitted.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postOAuthPasswordChange
     security: []
     requestBody:
@@ -1558,6 +1634,10 @@
 
       An audit log entry is created for this action. A
       `tereo.auth.user.totp-enabled` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postTotpSetupVerify
     security: []
     requestBody:

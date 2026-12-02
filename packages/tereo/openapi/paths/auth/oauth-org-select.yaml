@@ -19,6 +19,10 @@
 
       400 `invalid_session` for an unknown session or a missing or mismatched
       cookie, `session_expired` for an expired one.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getOrgSelect
     security: []
     parameters:
@@ -74,6 +78,10 @@
       user is neither a member of the organization nor a support-access holder, `organization_not_active` when
       it is inactive or archived. The session is single-use: of concurrent submits of one session, one
       goes through and the others are 400 `invalid_session`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: postOrgSelectSubmit
     security: []
     requestBody:

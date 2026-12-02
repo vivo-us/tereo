@@ -27,7 +27,11 @@ import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
 import { getTestPrincipalToken } from "../support/principals.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CORE_URL } from "../support/coreUrl.js";
+import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
 import {
+  PROTOCOL,
   PUBLIC,
   RESOURCE_SCOPED,
   SIGNED_IN_ONLY,
@@ -145,5 +149,135 @@ describe.each(protectedRoutes)("%s %s", (_method, path, route) => {
     const { status, body } = await request(route, permissionless);
     expect(status, body).toBe(403);
     expect(JSON.parse(body).error_description).toMatch(PERMISSION_REFUSAL);
+  });
+});
+
+const METHOD_NAMES = new Set(["get", "post", "put", "patch", "delete"]);
+
+describe("OpenAPI matches the routes", () => {
+  type Operation = {
+    security?: Array<Record<string, string[]>>;
+    description?: string;
+    parameters?: Array<{ name?: string; in?: string; required?: boolean }>;
+    responses?: Record<string, { headers?: Record<string, unknown> }>;
+  };
+  const spec = parse(
+    readFileSync(
+      fileURLToPath(
+        new URL("../../../openapi/bundled-openapi.yaml", import.meta.url)
+      ),
+      "utf8"
+    ),
+    { maxAliasCount: -1 }
+  ) as { paths: Record<string, Record<string, Operation>> };
+
+  const norm = (p: string) =>
+    p.replace(/\{[^}]+\}|:[A-Za-z_]\w*|\*[A-Za-z_]\w*/g, "{}");
+  const operations = Object.entries(spec.paths).flatMap(([p, item]) =>
+    Object.entries(item)
+      .filter(([method]) => METHOD_NAMES.has(method))
+      .map(([method, op]) => ({ method, path: p, op }))
+  );
+  const documented = (route: RouteEntry) =>
+    operations.find(
+      (o) => o.method === route.method && norm(o.path) === norm(route.path)
+    );
+  const listed = (list: Allowlist, route: RouteEntry) =>
+    list.some(([m, p]) => m === route.method && p === route.path);
+  const own = () =>
+    routes.filter(
+      (r) => !listed(PUBLIC, r) && !listed(PROTOCOL, r) && documented(r)
+    );
+  const fails = (check: (route: RouteEntry, op: Operation) => boolean) =>
+    own()
+      .filter((r) => !check(r, documented(r)!.op))
+      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+  const header = (op: Operation, name: string) =>
+    op.parameters?.find((p) => p.in === "header" && p.name === name);
+
+  it("documents only routes that exist", () => {
+    const orphans = operations
+      .filter(
+        (o) =>
+          !routes.some(
+            (r) => r.method === o.method && norm(r.path) === norm(o.path)
+          )
+      )
+      .map((o) => `${o.method.toUpperCase()} ${o.path}`);
+    expect(orphans).toEqual([]);
+  });
+
+  it("gives each operation its route's permission as the scope", () => {
+    expect(
+      fails(
+        (r, op) =>
+          JSON.stringify(op.security?.[0]?.BearerAuth) ===
+          JSON.stringify(r.permission ? [r.permission] : [])
+      )
+    ).toEqual([]);
+  });
+
+  it("names the permission in each description", () => {
+    expect(
+      fails(
+        (r, op) =>
+          (op.description ?? "").includes("**Required permissions:**") &&
+          (!r.permission ||
+            (op.description ?? "").includes(`\`${r.permission}\``))
+      )
+    ).toEqual([]);
+  });
+
+  it("documents Idempotency-Key on idempotent POSTs", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.idempotent ||
+          (!!header(op, "Idempotency-Key") && !!op.responses?.["409"])
+      )
+    ).toEqual([]);
+  });
+
+  it("documents a required If-Match on updates", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.handlers.includes("requireCurrentEtag") ||
+          (header(op, "If-Match")?.required === true &&
+            !!op.responses?.["412"] &&
+            !!op.responses?.["428"])
+      )
+    ).toEqual([]);
+  });
+
+  it("documents the ETag of resource GETs", () => {
+    expect(
+      fails(
+        (r, op) =>
+          !r.handlers.includes("withEtag") ||
+          !!op.responses?.["200"]?.headers?.ETag
+      )
+    ).toEqual([]);
+  });
+
+  it("leaves protocol operations without core's headers", () => {
+    const touched = routes
+      .filter((r) => listed(PROTOCOL, r) && documented(r))
+      .filter((r) => {
+        const op = documented(r)!.op;
+        return (
+          !!header(op, "Idempotency-Key") ||
+          !!header(op, "If-Match") ||
+          !!op.responses?.["428"]
+        );
+      })
+      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+    expect(touched).toEqual([]);
+  });
+
+  it("uses no retired idempotency codes", () => {
+    const text = JSON.stringify(spec);
+    expect(text).not.toContain("idempotency_key_conflict");
+    expect(text).not.toContain("idempotency_request_in_progress");
   });
 });

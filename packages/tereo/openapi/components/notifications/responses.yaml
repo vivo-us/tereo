@@ -14,7 +14,7 @@ NotificationsInvalidConfigResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
@@ -33,6 +33,9 @@ NotificationsInvalidConfigResponse:
                   type: string
                 message:
                   type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
 
 NotificationsConflictResponse:
   description: |
@@ -51,12 +54,15 @@ NotificationsConflictResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
             enum: [slug_taken, connection_in_use, connection_is_default]
           error_description:
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
             type: string
 
 NotificationsSendBadRequestResponse:
@@ -79,7 +85,7 @@ NotificationsSendBadRequestResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
@@ -96,6 +102,9 @@ NotificationsSendBadRequestResponse:
               - attachment_not_found
               - attachments_too_large
           error_description:
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
             type: string
 
 NotificationsSendForbiddenResponse:
@@ -116,17 +125,20 @@ NotificationsSendForbiddenResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
             enum: [forbidden, attachment_forbidden, insufficient_scope]
           error_description:
             type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
 
 NotificationsSendConflictResponse:
   description: |
-    `connection_disabled`: the named connection is disabled. `idempotency_request_in_progress`:
+    `connection_disabled`: the named connection is disabled. `idempotency_key_in_progress`:
     a request with the same `idempotencyKey` and body is still being processed; retry shortly.
   headers:
     X-RateLimit-Limit:
@@ -139,12 +151,20 @@ NotificationsSendConflictResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
-            enum: [connection_disabled, idempotency_request_in_progress]
+            enum:
+              [
+                connection_disabled,
+                idempotency_key_in_progress,
+                idempotency_key_reused,
+              ]
           error_description:
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
             type: string
 
 NotificationsPayloadTooLargeResponse:
@@ -153,12 +173,15 @@ NotificationsPayloadTooLargeResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
             enum: [payload_too_large]
           error_description:
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
             type: string
 
 NotificationsIdempotencyKeyConflictResponse:
@@ -177,12 +200,15 @@ NotificationsIdempotencyKeyConflictResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
-            enum: [idempotency_key_conflict]
+            enum: [idempotency_key_reused]
           error_description:
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
             type: string
 
 NotificationsNothingToRetryResponse:
@@ -198,10 +224,13 @@ NotificationsNothingToRetryResponse:
     application/json:
       schema:
         type: object
-        required: [error, error_description]
+        required: [error, error_description, request_id]
         properties:
           error:
             type: string
             enum: [nothing_to_retry, content_redacted]
           error_description:
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
             type: string

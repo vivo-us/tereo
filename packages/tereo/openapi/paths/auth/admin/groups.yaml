@@ -17,9 +17,13 @@
       on the organization routes), and sees only its groups; an inactive organization's groups
       stay readable this way. Every refusal is the same `403`, naming `tereo.groups.read`, whatever
       the organization or the caller's place in it.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminGroups
     security:
-      - BearerAuth: [tereo.groups.read]
+      - BearerAuth: []
     parameters:
       - name: organizationId
         in: query
@@ -111,9 +115,13 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.group.created` webhook event is emitted, and with `roleIds` a `tereo.auth.group.roles-changed`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: postAdminGroups
     security:
-      - BearerAuth: [tereo.groups.write]
+      - BearerAuth: []
     requestBody:
       required: true
       content:
@@ -149,6 +157,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 /admin/groups/{id}:
   get:
     tags:
@@ -162,9 +172,13 @@
       the organization routes). A global group needs `tereo.groups.read`. A caller without
       `tereo.groups.read` gets `403` for a missing group as for one they cannot reach.
       An `admin` or `owner` of an inactive organization may still read its groups, but not of an archived one.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminGroup
     security:
-      - BearerAuth: [tereo.groups.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -177,6 +191,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -215,11 +231,16 @@
 
       An audit log entry is created for this action (none when nothing changes).
       A `tereo.auth.group.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: patchAdminGroup
     security:
-      - BearerAuth: [tereo.groups.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -257,6 +278,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 /admin/groups/{id}/archive:
   post:
     tags:
@@ -280,11 +305,16 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.group.archived` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: postAdminGroupArchive
     security:
-      - BearerAuth: [tereo.groups.archive]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: "The archived group"
@@ -340,11 +370,16 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.group.restored` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: postAdminGroupRestore
     security:
-      - BearerAuth: [tereo.groups.archive]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: "The restored group"
@@ -390,9 +425,13 @@
       the organization routes). A global group needs `tereo.groups.read`. A caller without
       `tereo.groups.read` gets `403` for a missing group as for one they cannot reach.
       An `admin` or `owner` of an inactive organization may still read its groups, but not of an archived one.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminGroupMembers
     security:
-      - BearerAuth: [tereo.groups.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
       - name: sort
@@ -466,11 +505,16 @@
 
       An audit log entry is created for this action when anyone is added.
       `tereo.auth.group.members-added` webhook events are emitted, up to 1,000 user ids each.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: postAdminGroupMembers
     security:
-      - BearerAuth: [tereo.groups.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -530,9 +574,13 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.group.members-removed` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAdminGroupMember
     security:
-      - BearerAuth: [tereo.groups.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/GroupMemberUserIdParam"
@@ -573,9 +621,13 @@
 
       An audit log entry is created for this action (`metadata.action` `scim_unlinked`).
       A `tereo.auth.group.updated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAdminGroupScim
     security:
-      - BearerAuth: [tereo.groups.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -608,11 +660,15 @@
       changes the group's members, and a record the directory removes is deleted. 404 when the
       group is not pushed by SCIM.
 
-      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an `admin` or
+      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an `tereo.admin` or
       `owner` of that organization (`tereo.organizations.write` also passes).
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminGroupScimSkippedMembers
     security:
-      - BearerAuth: [tereo.groups.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
       - name: sort
@@ -665,9 +721,13 @@
       the organization routes). A global group needs `tereo.groups.read`. A caller without
       `tereo.groups.read` gets `403` for a missing group as for one they cannot reach.
       An `admin` or `owner` of an inactive organization may still read its groups, but not of an archived one.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAdminGroupRoles
     security:
-      - BearerAuth: [tereo.groups.read]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -724,11 +784,16 @@
 
       An audit log entry is created for this action when the roles change.
       A `tereo.auth.group.roles-changed` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: putAdminGroupRoles
     security:
-      - BearerAuth: [tereo.groups.write]
+      - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -767,6 +832,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 tereo.auth.group.created:
   post:
     tags: [Admin - Groups]

@@ -22,3 +22,17 @@ X-RateLimit-Reset:
     type: string
     format: date-time
   example: "2026-02-25T10:30:01.000Z"
+
+ETag:
+  description: |
+    The current version of the resource. Send it back as `If-Match` on an
+    update; it changes whenever the representation does.
+  schema:
+    type: string
+  example: '"3q2-7wEj6aQ8VhkCqOq6Y9Cz2tZbWkfwnxj1bRYn0kA"'
+
+Idempotent-Replayed:
+  description: "`true` when this is the stored response to an earlier request with the same `Idempotency-Key`."
+  schema:
+    type: string
+    enum: ["true"]

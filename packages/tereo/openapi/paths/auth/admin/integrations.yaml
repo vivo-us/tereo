@@ -15,9 +15,14 @@
       - `isActive`: `equals`
 
       **Sort fields:** `id` (default), `slug`, `name`, `createdAt`
+
+      **Required permissions:**
+
+      - `integrations.read`
     operationId: listAdminIntegrations
     security:
-      - BearerAuth: [tereo.integrations.read]
+      - BearerAuth:
+          - integrations.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -76,9 +81,14 @@
 
       An audit log entry is created for this action.
       A `tereo.integration.created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `integrations.write`
     operationId: createAdminIntegration
     security:
-      - BearerAuth: [tereo.integrations.write]
+      - BearerAuth:
+          - integrations.write
     requestBody:
       required: true
       content:
@@ -113,6 +123,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /admin/integrations/{id}:
   get:
@@ -122,9 +134,14 @@
     description: |
       The integration with its organization, roles (org roles in its
       organization when org-bound, global roles otherwise) and audience.
+
+      **Required permissions:**
+
+      - `integrations.read`
     operationId: getAdminIntegration
     security:
-      - BearerAuth: [tereo.integrations.read]
+      - BearerAuth:
+          - integrations.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
@@ -137,6 +154,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -173,11 +192,17 @@
       An audit log entry is created for this action. A
       `tereo.integration.deactivated` webhook event is emitted on deactivation,
       `tereo.integration.updated` otherwise.
+
+      **Required permissions:**
+
+      - `integrations.write`
     operationId: updateAdminIntegration
     security:
-      - BearerAuth: [tereo.integrations.write]
+      - BearerAuth:
+          - integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -215,6 +240,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
 /admin/integrations/{id}/regenerate-secret:
   post:
@@ -232,11 +261,17 @@
 
       An audit log entry is created for this action.
       A `tereo.integration.secret-regenerated` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `integrations.write`
     operationId: regenerateAdminIntegrationSecret
     security:
-      - BearerAuth: [tereo.integrations.write]
+      - BearerAuth:
+          - integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: The new secret
@@ -284,11 +319,17 @@
 
       An audit log entry is created for this action.
       A `tereo.integration.previous-secret-revoked` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `integrations.write`
     operationId: revokeAdminIntegrationPreviousSecret
     security:
-      - BearerAuth: [tereo.integrations.write]
+      - BearerAuth:
+          - integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Previous secret revoked
@@ -317,6 +358,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
 
 /admin/integrations/{id}/roles:
   put:
@@ -337,11 +380,17 @@
 
       An audit log entry is created and a `tereo.integration.updated` webhook
       event is emitted when the roles change.
+
+      **Required permissions:**
+
+      - `integrations.write`
     operationId: setAdminIntegrationRoles
     security:
-      - BearerAuth: [tereo.integrations.write]
+      - BearerAuth:
+          - integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -379,6 +428,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
 /admin/integrations/{id}/audiences:
   put:
@@ -396,11 +449,17 @@
 
       An audit log entry is created and a `tereo.integration.updated` webhook
       event is emitted when the audience changes.
+
+      **Required permissions:**
+
+      - `integrations.write`
     operationId: setAdminIntegrationAudiences
     security:
-      - BearerAuth: [tereo.integrations.write]
+      - BearerAuth:
+          - integrations.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -441,6 +500,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 
 tereo.integration.created:
   post:

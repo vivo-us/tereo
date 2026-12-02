@@ -29,7 +29,8 @@
       - `?sort=name&sortDir=asc`
     operationId: listBuckets
     security:
-      - BearerAuth: [tereo.files.buckets.read]
+      - BearerAuth:
+          - file-service.buckets.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/FilesLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
@@ -94,7 +95,8 @@
       `tereo.files.permission.granted` webhook events are emitted.
     operationId: createBucket
     security:
-      - BearerAuth: [tereo.files.buckets.write]
+      - BearerAuth:
+          - file-service.buckets.write
     requestBody:
       required: true
       content:
@@ -129,6 +131,8 @@
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /files/buckets/{name}:
   get:
@@ -143,7 +147,8 @@
       - System: `tereo.files.buckets.read` AND (`tereo.files.admin`, or an active bucket grant, from the bucket's organization)
     operationId: getBucket
     security:
-      - BearerAuth: [tereo.files.buckets.read]
+      - BearerAuth:
+          - file-service.buckets.read
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -156,6 +161,8 @@
             $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -203,9 +210,11 @@
       is emitted; a call that changes nothing writes neither.
     operationId: updateBucket
     security:
-      - BearerAuth: [tereo.files.buckets.write]
+      - BearerAuth:
+          - file-service.buckets.write
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -243,6 +252,10 @@
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Files - Buckets
@@ -263,7 +276,8 @@
       `tereo.files.bucket.deleted` webhook event is emitted.
     operationId: deleteBucket
     security:
-      - BearerAuth: [tereo.files.buckets.delete]
+      - BearerAuth:
+          - file-service.buckets.delete
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -316,9 +330,11 @@
       webhook event is emitted.
     operationId: transferBucketOwnership
     security:
-      - BearerAuth: [tereo.files.admin]
+      - BearerAuth:
+          - file-service.admin
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
+      - $ref: ../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -357,6 +373,10 @@
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../components/responses.yaml#/PreconditionRequiredResponse
 
 /files/buckets/{name}/my-permissions:
   get:

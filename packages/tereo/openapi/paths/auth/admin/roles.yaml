@@ -19,9 +19,14 @@
       to include them. Retired system roles (dropped from their service's
       declaration) are excluded unless `includeRetired=true`. Both flags
       accept only `true` or `false`; anything else is a `400`.
+
+      **Required permissions:**
+
+      - `roles.read`
     operationId: getAdminRoles
     security:
-      - BearerAuth: [tereo.roles.read]
+      - BearerAuth:
+          - roles.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -73,9 +78,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.role.created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `roles.write`
     operationId: postAdminRoles
     security:
-      - BearerAuth: [tereo.roles.write]
+      - BearerAuth:
+          - roles.write
     requestBody:
       required: true
       content:
@@ -110,6 +120,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 /admin/roles/{id}:
   get:
     tags:
@@ -118,9 +130,14 @@
     description: |
       Returns a role with its permissions. Archived roles are returned too
       (they stay viewable, read-only).
+
+      **Required permissions:**
+
+      - `roles.read`
     operationId: getAdminRole
     security:
-      - BearerAuth: [tereo.roles.read]
+      - BearerAuth:
+          - roles.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -133,6 +150,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -188,11 +207,17 @@
       An audit log entry is created for this action.
       A `tereo.auth.role.updated` webhook event is emitted, and
       `tereo.auth.role.guest-assignable-changed` when `guestAssignable` changes.
+
+      **Required permissions:**
+
+      - `roles.write`
     operationId: patchAdminRole
     security:
-      - BearerAuth: [tereo.roles.write]
+      - BearerAuth:
+          - roles.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -245,6 +270,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Admin - Roles
@@ -267,9 +296,14 @@
       the role, archived or not, gets a `roles_changed` audit entry
       (`reason: role_deleted`) and a `tereo.auth.group.roles-changed` event, as
       if the role had been taken from it.
+
+      **Required permissions:**
+
+      - `roles.delete`
     operationId: deleteAdminRole
     security:
-      - BearerAuth: [tereo.roles.delete]
+      - BearerAuth:
+          - roles.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -315,11 +349,17 @@
       An audit log entry is created for this action, and a
       `tereo.auth.role.created` webhook event is emitted with `duplicatedFrom`
       set to the source role's id.
+
+      **Required permissions:**
+
+      - `roles.write`
     operationId: duplicateAdminRole
     security:
-      - BearerAuth: [tereo.roles.write]
+      - BearerAuth:
+          - roles.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -392,11 +432,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.role.archived` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `roles.archive`
     operationId: archiveAdminRole
     security:
-      - BearerAuth: [tereo.roles.archive]
+      - BearerAuth:
+          - roles.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "204":
         description: Role archived
@@ -453,11 +499,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.role.restored` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `roles.archive`
     operationId: restoreAdminRole
     security:
-      - BearerAuth: [tereo.roles.archive]
+      - BearerAuth:
+          - roles.archive
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Role restored
@@ -521,11 +573,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.role.permissions-changed` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `roles.write`
     operationId: putAdminRolePermissions
     security:
-      - BearerAuth: [tereo.roles.write]
+      - BearerAuth:
+          - roles.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -579,6 +637,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 /admin/roles/{id}/users:
   get:
     tags:
@@ -591,9 +653,14 @@
       The unarchived groups holding the role are listed as `groups`, with
       their member counts; their members are not in `users` — list them with
       `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
+
+      **Required permissions:**
+
+      - `roles.read`
     operationId: getAdminRoleUsers
     security:
-      - BearerAuth: [tereo.roles.read]
+      - BearerAuth:
+          - roles.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -656,9 +723,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.role.user-removed` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `roles.delete`
     operationId: deleteAdminRoleUser
     security:
-      - BearerAuth: [tereo.roles.delete]
+      - BearerAuth:
+          - roles.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - name: userId

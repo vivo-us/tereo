@@ -28,9 +28,14 @@
 
       An unknown filter field or operator, a bad value, or an invalid cursor
       returns `400` (`invalid_request` / `invalid_cursor`).
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUsers
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -88,9 +93,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.user.created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: postAdminUsers
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     requestBody:
       required: true
       content:
@@ -125,15 +135,23 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
 /admin/users/{id}:
   get:
     tags:
       - Admin - Users
     summary: Get user by ID
-    description: Returns a user, and what manages it when the admin API cannot change it, who they report to (`reportsTo`) and how many users report directly to them (`directReportCount`)
+    description: |
+      Returns a user, and what manages it when the admin API cannot change it, who they report to (`reportsTo`) and how many users report directly to them (`directReportCount`)
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUser
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -146,6 +164,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
@@ -220,11 +240,17 @@
       A `tereo.auth.user.updated` webhook event is emitted. When sessions were
       ended, a second entry (`metadata.action` `sessions_revoked`) and a
       `tereo.auth.user.sessions-revoked` event record them.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: patchAdminUser
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -261,6 +287,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 /admin/users/{id}/groups:
   get:
     tags:
@@ -270,9 +300,14 @@
       Returns every group the user belongs to, global and in any organization,
       ordered by id, each with its organization's id and name (`organization`,
       null for a global group). Archived groups are left out unless `includeArchived=true`.
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUserGroups
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
@@ -316,9 +351,14 @@
       The response is not paginated, on purpose (`nextCursor` is always `null`): a caller needs the
       whole set or a refusal, so it fails closed. A tree with more than 10,000 users or 64 levels below
       the user is `422 reports_limit_exceeded`, never a truncated list.
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: listAdminUserReports
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: transitive
@@ -394,11 +434,17 @@
 
       Setting the value it already has changes nothing: no audit entry and no event. A change records an
       audit entry and emits a `tereo.auth.user.reports-to-changed` webhook event.
+
+      **Required permissions:**
+
+      - `users.reports.write`
     operationId: setAdminUserReportsTo
     security:
-      - BearerAuth: [tereo.users.reports.write]
+      - BearerAuth:
+          - users.reports.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -446,6 +492,10 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
   delete:
     tags:
       - Admin - Users
@@ -453,9 +503,14 @@
     description: |
       Removes the user's reporting line; `204` also when none was set. Not subject to the authority guard
       on `PUT`. A change records an audit entry and emits a `tereo.auth.user.reports-to-changed` event.
+
+      **Required permissions:**
+
+      - `users.reports.write`
     operationId: clearAdminUserReportsTo
     security:
-      - BearerAuth: [tereo.users.reports.write]
+      - BearerAuth:
+          - users.reports.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -498,9 +553,14 @@
       Direct organization-scoped assignments are listed per organization, under
       `GET /v1/admin/organizations/{id}/members/{userId}/roles`; the user's
       groups under `GET /v1/admin/users/{id}/groups`.
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUserRoles
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -563,11 +623,17 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.user.roles-changed` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: putAdminUserRoles
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IfMatchHeader
     requestBody:
       required: true
       content:
@@ -606,15 +672,25 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "412":
+        $ref: ../../../components/responses.yaml#/PreconditionFailedResponse
+      "428":
+        $ref: ../../../components/responses.yaml#/PreconditionRequiredResponse
 /admin/users/{id}/permissions:
   get:
     tags:
       - Admin - User Permissions
     summary: Get user permissions
-    description: Returns the permissions a user holds through their global roles. Roles scoped to an organization count only in that organization (its tokens and checks naming it), so they are not included.
+    description: |
+      Returns the permissions a user holds through their global roles. Roles scoped to an organization count only in that organization (its tokens and checks naming it), so they are not included.
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUserPermissions
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -653,9 +729,14 @@
     description: |
       Returns the user's active sessions (unrevoked, unexpired refresh tokens).
       `isCurrent` marks the session the calling token belongs to.
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUserSessions
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -706,9 +787,14 @@
 
       An audit log entry is created for this action.
       A `tereo.auth.user.sessions-revoked` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `users.delete`
     operationId: deleteAdminUserSession
     security:
-      - BearerAuth: [tereo.users.delete]
+      - BearerAuth:
+          - users.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -764,9 +850,14 @@
       When any session was revoked or SSO session ended, an audit log entry
       is created and a
       `tereo.auth.user.sessions-revoked` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `users.delete`
     operationId: deleteAdminUserSessionsAll
     security:
-      - BearerAuth: [tereo.users.delete]
+      - BearerAuth:
+          - users.delete
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -820,10 +911,16 @@
     tags:
       - Admin - User TOTP
     summary: Get user TOTP status
-    description: Returns TOTP configuration status for a user
+    description: |
+      Returns TOTP configuration status for a user
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUserTotp
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -879,11 +976,17 @@
       When sessions were ended, a second entry (`metadata.action`
       `sessions_revoked`) and a `tereo.auth.user.sessions-revoked` event record
       them.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: postAdminUserTotpReset
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: TOTP reset
@@ -920,6 +1023,8 @@
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+      "409":
+        $ref: ../../../components/responses.yaml#/IdempotencyConflictResponse
 
 # ============================================
 # WEBHOOK EVENTS
@@ -1220,11 +1325,17 @@ tereo.auth.user.created:
       more.
 
       An audit log entry is created and `tereo.auth.guest.promoted` is emitted.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: promoteAdminUser
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     responses:
       "200":
         description: Guest promoted

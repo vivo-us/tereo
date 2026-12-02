@@ -7,9 +7,14 @@
       The identity provider accounts linked to the user and their outstanding
       invites. An expired invite is listed until the hourly cleanup removes
       it; check `expiresAt`.
+
+      **Required permissions:**
+
+      - `users.read`
     operationId: getAdminUserIdentities
     security:
-      - BearerAuth: [tereo.users.read]
+      - BearerAuth:
+          - users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -73,9 +78,14 @@
       `tereo.auth.user.identity-unlinked` webhook event is emitted; when any
       session ended, so are a `sessions_revoked` entry and a
       `tereo.auth.user.sessions-revoked` event.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: deleteAdminUserIdentity
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: identityId
@@ -141,11 +151,17 @@
 
       An audit log entry is created (`entityType` `IdentityInvite`) and a
       `tereo.auth.user.identity-invite-created` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: postAdminUserIdentityInvites
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
     requestBody:
       required: true
       content:
@@ -194,9 +210,14 @@
       Removes the user's unclaimed invite for the provider. `404` when there is
       none. An audit log entry is created and a
       `tereo.auth.user.identity-invite-withdrawn` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `users.write`
     operationId: deleteAdminUserIdentityInvite
     security:
-      - BearerAuth: [tereo.users.write]
+      - BearerAuth:
+          - users.write
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: providerId

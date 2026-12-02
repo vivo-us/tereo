@@ -7,6 +7,10 @@
       The identity provider accounts linked to the authenticated user. Open to any token with `core:account`, a delegated third-party
       token included: it can see which providers are linked, never change
       them.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: getAccountIdentities
     security:
       - BearerAuth: []
@@ -76,6 +80,10 @@
       Linking checks no email: the user is signed in and chose the account.
       An audit log entry is created and a `tereo.auth.user.identity-linked` webhook
       event is emitted when the link completes.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: postAccountIdentities
     security:
       - BearerAuth: []
@@ -140,6 +148,8 @@
                   enum: [upstream_failed]
                 error_description:
                   type: string
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
 
 /account/identities/{id}:
   delete:
@@ -166,6 +176,10 @@
       An audit log entry is created and a `tereo.auth.user.identity-unlinked`
       webhook event is emitted; when any session ended, so are a
       `sessions_revoked` entry and a `tereo.auth.user.sessions-revoked` event.
+
+      **Required permissions:**
+
+      - None: any signed-in user
     operationId: deleteAccountIdentity
     security:
       - BearerAuth: []

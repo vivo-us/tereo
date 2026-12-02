@@ -12,6 +12,10 @@
       The probe result is shared for one second, and requests are limited per
       client IP (300 a second, 1000 for a direct connection from an internal
       network address).
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getHealth
     security: []
     responses:
@@ -41,6 +45,10 @@
       so before then the probe cannot connect at all. It does not probe Postgres or Redis, so a
       dependency that slows under load does not take every replica out of
       rotation at once; `/health` reports them. Rate-limited as `/health`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
     operationId: getReady
     security: []
     responses:

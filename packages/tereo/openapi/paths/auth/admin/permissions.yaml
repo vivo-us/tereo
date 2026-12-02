@@ -19,9 +19,14 @@
 
       Retired permissions (dropped from their service's declaration) are
       excluded by default; pass `includeRetired=true` to include them.
+
+      **Required permissions:**
+
+      - `permissions.read`
     operationId: getAdminPermissions
     security:
-      - BearerAuth: [tereo.permissions.read]
+      - BearerAuth:
+          - permissions.read
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -63,9 +68,14 @@
     description: |
       Returns a permission. Retired permissions stay viewable: custom roles
       may still list them.
+
+      **Required permissions:**
+
+      - `permissions.read`
     operationId: getAdminPermission
     security:
-      - BearerAuth: [tereo.permissions.read]
+      - BearerAuth:
+          - permissions.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/PermissionIdParam"
     responses:
@@ -78,6 +88,8 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
           X-RateLimit-Reset:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: ../../../components/headers.yaml#/ETag
         content:
           application/json:
             schema:
