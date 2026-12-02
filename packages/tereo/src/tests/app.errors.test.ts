@@ -16,7 +16,7 @@ describe("error bodies carry the request id", () => {
   let token: string;
 
   beforeAll(async () => {
-    token = await getTestPrincipalToken({ permissions: ["admin"] });
+    token = await getTestPrincipalToken({ permissions: ["tereo.admin"] });
   });
 
   it("on a validation error, beside its issues", async () => {
