@@ -13,7 +13,7 @@ import env from "../env.js";
 // Calls go straight to the storage and object layers — the same steps the
 // upload / delete-by-id / presign routes take, minus request handling and
 // bucket-permission checks (nothing here acts on behalf of a caller's grant).
-const BUCKET = "auth-service-user-photos";
+const BUCKET = "tereo-user-photos";
 
 const ALLOWED_MIME_TYPES = [
   "image/jpeg",

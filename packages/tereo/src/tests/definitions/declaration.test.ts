@@ -48,11 +48,11 @@ describe("CORE_DECLARATION", () => {
         where: { eventType: { startsWith: "notification." } },
       });
       expect(rows.map((r) => r.eventType).sort()).toEqual([
-        "notification.connection.created",
-        "notification.connection.deleted",
-        "notification.connection.updated",
-        "notification.failed",
-        "notification.sent",
+        "tereo.notifications.connection.created",
+        "tereo.notifications.connection.deleted",
+        "tereo.notifications.connection.updated",
+        "tereo.notifications.failed",
+        "tereo.notifications.sent",
       ]);
     });
   });
