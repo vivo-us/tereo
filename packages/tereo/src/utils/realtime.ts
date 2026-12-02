@@ -41,16 +41,32 @@ export const publishTx = async (
 };
 
 let pending: SocketCause[] = [];
+const writing = new Set<Promise<void>>();
 
 const flush = (): void => {
+  if (pending.length === 0) return;
   const steps = pending;
   pending = [];
-  prisma.outbox.create({ data: row(steps) }).catch((err: unknown) => {
-    logger.warn(
-      { err, kinds: steps.map((s) => s.kind) },
-      "Websocket messages not queued"
-    );
-  });
+  const write = prisma.outbox
+    .create({ data: row(steps) })
+    .then(() => undefined)
+    .catch((err: unknown) => {
+      logger.warn(
+        { err, kinds: steps.map((s) => s.kind) },
+        "Websocket messages not queued"
+      );
+    })
+    .finally(() => writing.delete(write));
+  writing.add(write);
+};
+
+/**
+ * Writes the messages queued so far and waits for every write in flight:
+ * for a process about to exit (the CLI) before it closes the database.
+ */
+export const flushRealtime = async (): Promise<void> => {
+  flush();
+  await Promise.all(writing);
 };
 
 /**

@@ -12,6 +12,7 @@ import { ensureLoginClient } from "./utils/loginClient.js";
 import { announceSetupIfPending } from "./utils/setup.js";
 import { disconnectDatabase } from "./utils/db/prisma.js";
 import { blobStore } from "./utils/blobStore/index.js";
+import { flushRealtime } from "./utils/realtime.js";
 import { shutdownOtel } from "./telemetry/index.js";
 import env, { stalePathWarnings } from "./env.js";
 import { logger } from "./utils/logger.js";
@@ -229,6 +230,8 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
         await step("cacheBroadcast", closeCacheBroadcast);
         await step("redisEmitter", closeRedisEmitter);
         await step("redis", closeRedisConnection);
+        // Websocket messages requests queued while draining.
+        await step("realtime", flushRealtime);
         await step("database", disconnectDatabase);
         running = false;
         logger.info("Server closed");
