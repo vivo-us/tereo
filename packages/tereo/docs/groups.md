@@ -142,7 +142,7 @@ the step-up.
 
 All under `/v1/admin`. Lists are cursor-paginated (`limit` 1-200, default 50; `nextCursor` and
 `prevCursor`, bound to the request's filters) and sorted with `sort`/`sortDir`: groups by
-`createdAt` (default) or `name`, members by `addedAt`, skipped members by `skippedAt`, newest first
+`createdAt` (default) or `name`, members by `addedAt`, skipped members by `skippedAt`, oldest first
 by default. The group list also takes `includeTotal=true`, which adds `total`.
 
 | Route                                                  | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |

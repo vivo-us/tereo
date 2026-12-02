@@ -53,7 +53,7 @@ export interface ListGroupsQuery {
   q?: string;
   /** Default `createdAt`. */
   sort?: "createdAt" | "name";
-  /** Default `desc`. */
+  /** Default `asc`. */
   sortDir?: "asc" | "desc";
   /** Count the groups the filters match, as `total`. */
   includeTotal?: boolean;
@@ -102,7 +102,7 @@ export interface GroupMember {
 export interface ListGroupMembersQuery {
   /** Default `addedAt`. */
   sort?: "addedAt";
-  /** Default `desc`. */
+  /** Default `asc`. */
   sortDir?: "asc" | "desc";
   cursor?: string;
   /** 1 to 200, default 50. */

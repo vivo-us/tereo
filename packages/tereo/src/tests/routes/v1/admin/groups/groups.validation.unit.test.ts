@@ -85,11 +85,11 @@ describe("group schemas", () => {
   });
 
   describe("ListGroupsQuerySchema", () => {
-    it("defaults limit to 50 and sorts by createdAt, newest first", () => {
+    it("defaults limit to 50 and sorts by createdAt, oldest first", () => {
       expect(ListGroupsQuerySchema.parse({})).toMatchObject({
         limit: 50,
         sort: "createdAt",
-        sortDir: "desc",
+        sortDir: "asc",
       });
     });
 

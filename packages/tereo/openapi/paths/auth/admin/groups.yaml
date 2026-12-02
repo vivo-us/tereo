@@ -55,7 +55,13 @@
           type: string
           enum: [createdAt, name]
           default: createdAt
-      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
@@ -396,7 +402,13 @@
           type: string
           enum: [addedAt]
           default: addedAt
-      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
@@ -610,7 +622,13 @@
           type: string
           enum: [skippedAt]
           default: skippedAt
-      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:

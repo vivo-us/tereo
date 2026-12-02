@@ -3,4 +3,5 @@ import { createCursorQuerySchema } from "../../../../../../../utils/parseQuerySt
 export const ListSkippedMembersQuerySchema = createCursorQuerySchema({
   sortFields: { skippedAt: "createdAt" },
   defaultSort: "skippedAt",
+  defaultDir: "asc",
 });

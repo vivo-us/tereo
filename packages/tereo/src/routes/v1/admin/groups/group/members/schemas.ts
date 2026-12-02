@@ -4,6 +4,7 @@ import { z } from "zod";
 export const ListMembersQuerySchema = createCursorQuerySchema({
   sortFields: { addedAt: "createdAt" },
   defaultSort: "addedAt",
+  defaultDir: "asc",
 });
 
 export const AddMembersSchema = z

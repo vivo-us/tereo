@@ -19,6 +19,7 @@ export const ListGroupsQuerySchema = createCursorQuerySchema({
   allowTotal: true,
   sortFields: { createdAt: "createdAt", name: "name" },
   defaultSort: "createdAt",
+  defaultDir: "asc",
 });
 
 /** The group list's own filters, read beside the paging parameters. */

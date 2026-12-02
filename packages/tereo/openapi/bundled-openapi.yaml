@@ -4616,7 +4616,7 @@ paths:
         - `userType`: `equals` (`human`, `service_account`, `guest`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
         - `createdAt`: range only — `filter[createdAt_gte]`, `filter[createdAt_lte]` (ISO date)
 
-        **Sort fields:** `id` (default), `email`, `name`, `createdAt`, `isActive`
+        **Sort fields:** `id` (default), `email`, `name`, `createdAt`
         (`sortDir` defaults to `desc`)
 
         **Examples:**
@@ -6967,7 +6967,15 @@ paths:
               - createdAt
               - name
             default: createdAt
-        - $ref: '#/components/parameters/SortDirParam'
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
       responses:
@@ -7315,7 +7323,15 @@ paths:
             enum:
               - addedAt
             default: addedAt
-        - $ref: '#/components/parameters/SortDirParam'
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
       responses:
@@ -7534,7 +7550,15 @@ paths:
             enum:
               - skippedAt
             default: skippedAt
-        - $ref: '#/components/parameters/SortDirParam'
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
       responses:
