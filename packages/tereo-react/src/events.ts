@@ -121,9 +121,14 @@ export const startTereoEvents = (deps: TereoEventsDeps): (() => void) => {
     }, delay);
   };
 
+  let connectedBefore = false;
   socket.on("connect", () => {
     retryMs = RETRY_MIN_MS;
     refreshedForRefusal = false;
+    if (connectedBefore) {
+      deps.onEvent({ type: "reconnected", payload: { timestamp: Date.now() } });
+    }
+    connectedBefore = true;
   });
   socket.on("disconnect", (reason: string) => {
     log("Events socket closed", reason);

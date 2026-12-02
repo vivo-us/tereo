@@ -330,4 +330,40 @@ describe("startTereoEvents", () => {
     expect(t.socket().disconnects).toBe(1);
     expect(t.socket().connects).toBe(1);
   });
+
+  it("reports a reconnect, not the first connect", async () => {
+    const t = setup();
+    await flush();
+    const reconnects = () =>
+      t.deps.onEvent.mock.calls.filter(
+        ([e]) => (e as TereoEvent).type === "reconnected"
+      ).length;
+    t.socket().emit("connect");
+    expect(reconnects()).toBe(0);
+    t.socket().emit("disconnect", "transport close");
+    t.socket().emit("connect");
+    expect(reconnects()).toBe(1);
+    t.socket().emit("connect");
+    expect(reconnects()).toBe(2);
+  });
+
+  it("reports one reconnect after a refused handshake and refresh", async () => {
+    const t = setup();
+    await flush();
+    t.socket().emit("connect");
+    t.socket().emit("disconnect", "io server disconnect");
+    await flush();
+    t.socket().active = false;
+    t.socket().emit("connect_error", new Error("jwt expired"));
+    await flush();
+    t.socket().emit("connect");
+    const reconnects = t.deps.onEvent.mock.calls.filter(
+      ([e]) => (e as TereoEvent).type === "reconnected"
+    );
+    expect(reconnects).toHaveLength(1);
+    expect(reconnects[0][0]).toMatchObject({
+      type: "reconnected",
+      payload: { timestamp: expect.any(Number) },
+    });
+  });
 });

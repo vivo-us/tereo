@@ -14,7 +14,10 @@ export type TereoEvent =
   | {
       type: "session-revoked";
       payload: { sessionId: string; timestamp: number };
-    };
+    }
+  // The socket connected again after a drop: anything may have changed
+  // while it was down.
+  | { type: "reconnected"; payload: { timestamp: number } };
 
 export interface TereoAuthConfig {
   coreUrl: string;

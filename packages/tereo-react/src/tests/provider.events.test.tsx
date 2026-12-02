@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type TereoAuthConfig, setActiveConfig } from "../config.js";
 import { StrictMode, type ReactNode } from "react";
@@ -11,6 +10,11 @@ import {
   renderHook,
   waitFor,
 } from "@testing-library/react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 
 type Listener = (...args: unknown[]) => void;
 
@@ -324,5 +328,42 @@ describe("TereoAuthProvider live events", () => {
     await waitForSocket();
     await act(async () => {});
     expect(io).toHaveBeenCalledTimes(1);
+  });
+
+  it("refetches active queries when the socket reconnects", async () => {
+    storeTokens();
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    const active = vi.fn(async () => "x");
+    const inactive = vi.fn(async () => "y");
+    client.setQueryData(["y"], "cached");
+    client.setQueryDefaults(["y"], { queryFn: inactive });
+    const { result } = renderHook(
+      () => ({
+        auth: useAuth(),
+        x: useQuery({ queryKey: ["x"], queryFn: active }),
+      }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>
+            <TereoAuthProvider config={config()}>{children}</TereoAuthProvider>
+          </QueryClientProvider>
+        ),
+      }
+    );
+    await waitFor(() => expect(result.current.x.data).toBe("x"));
+    await waitForSocket();
+    expect(active).toHaveBeenCalledTimes(1);
+
+    act(() => socket().emit("connect"));
+    expect(active).toHaveBeenCalledTimes(1);
+    act(() => {
+      socket().emit("disconnect", "transport close");
+      socket().emit("connect");
+    });
+    await waitFor(() => expect(active).toHaveBeenCalledTimes(2));
+    expect(client.getQueryState(["y"])?.isInvalidated).toBe(true);
+    expect(inactive).not.toHaveBeenCalled();
   });
 });
