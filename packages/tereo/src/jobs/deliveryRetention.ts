@@ -96,7 +96,6 @@ async function processDeliveryRetention(): Promise<void> {
 }
 
 export async function startDeliveryRetentionWorker(): Promise<void> {
-
   worker = new TrackedWorker(
     "webhooks-delivery-retention",
     async () => {

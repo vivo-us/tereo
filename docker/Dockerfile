@@ -20,9 +20,15 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/tereo-ui/package.json ./packages/tereo-ui/
 COPY packages/tereo-react/package.json ./packages/tereo-react/
+COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
 
 RUN --mount=type=cache,target=/root/.npm,sharing=shared \
     npm ci --workspace=tereo-ui
+
+# @tereo-io/react imports the SDK's realtime module: built first.
+COPY packages/tereo-sdk/tsconfig.json ./packages/tereo-sdk/
+COPY packages/tereo-sdk/src ./packages/tereo-sdk/src
+RUN npx tsc -b packages/tereo-sdk
 
 COPY packages/tereo-ui ./packages/tereo-ui
 # The UI builds @tereo-io/react from its source.
@@ -42,6 +48,7 @@ WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/tereo/package.json ./packages/tereo/
+COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
 COPY packages/tereo/prisma.config.ts ./packages/tereo/
 COPY packages/tereo/prisma ./packages/tereo/prisma/
 
@@ -49,6 +56,11 @@ RUN --mount=type=cache,target=/root/.npm,sharing=shared \
     npm ci --workspace=tereo
 
 RUN cd packages/tereo && npx prisma generate
+
+# Core imports the SDK's realtime module (`@tereo-io/sdk/realtime`): built first.
+COPY packages/tereo-sdk/tsconfig.json ./packages/tereo-sdk/
+COPY packages/tereo-sdk/src ./packages/tereo-sdk/src
+RUN npx tsc -b packages/tereo-sdk
 
 COPY packages/tereo/tsconfig.json ./packages/tereo/
 COPY packages/tereo/src ./packages/tereo/src
@@ -67,6 +79,7 @@ RUN apk add --no-cache dumb-init wget
 
 COPY package.json package-lock.json ./
 COPY packages/tereo/package.json ./packages/tereo/
+COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
 COPY packages/tereo/prisma.config.ts ./packages/tereo/
 COPY packages/tereo/prisma ./packages/tereo/prisma/
 
@@ -75,6 +88,7 @@ RUN --mount=type=cache,target=/root/.npm,sharing=shared \
 
 RUN cd packages/tereo && npx prisma generate
 
+COPY --from=build /app/packages/tereo-sdk/dist ./packages/tereo-sdk/dist
 COPY --from=build /app/packages/tereo/dist ./packages/tereo/dist
 # UI_DIST_PATH's default: the UI's build beside core, as in the monorepo.
 COPY --from=ui /app/packages/tereo-ui/dist ./packages/tereo-ui/dist

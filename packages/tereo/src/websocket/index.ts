@@ -4,9 +4,11 @@ import { authenticateSocket } from "./middleware/auth.js";
 import { limitMessages } from "./middleware/rateLimit.js";
 import { createAdapter } from "@socket.io/redis-adapter";
 import { setIO } from "./emitters/permissionEmitters.js";
+import { SOCKET_PATH } from "@tereo-io/sdk/realtime";
 import type { Server as HttpServer } from "http";
 import { logger } from "../utils/logger.js";
 import handlers from "./handlers/index.js";
+import { refusal } from "./refusal.js";
 import type { Redis } from "ioredis";
 import { Server } from "socket.io";
 import env from "../env.js";
@@ -105,12 +107,12 @@ const claimSocketSlot = (
   const { userId } = socket.data;
   const held = socketsPerUser.get(userId) ?? 0;
   if (held >= MAX_SOCKETS_PER_USER) {
-    next(new Error("Too many connections"));
+    next(refusal("too_many_connections"));
     return;
   }
   // Closed while the handshake awaited the database: no close event is left.
   if (socket.conn.readyState !== "open") {
-    next(new Error("Connection closed"));
+    next(refusal("connection_closed"));
     return;
   }
   socketsPerUser.set(userId, held + 1);
@@ -201,8 +203,8 @@ export const initializeWebSocket = async (server: HttpServer) => {
     io = new Server(server, {
       // The token comes in `auth`, not a cookie: no credentialed CORS.
       cors: { origin: env.CORS_ALLOWED_ORIGINS },
-      transports: ["websocket", "polling"],
-      path: "/ws",
+      transports: ["websocket"],
+      path: SOCKET_PATH,
       // Clients send only `auth:ping`.
       maxHttpBufferSize: MAX_MESSAGE_BYTES,
     });
@@ -222,7 +224,7 @@ export const initializeWebSocket = async (server: HttpServer) => {
         next();
         return;
       }
-      next(new Error("Server is shutting down"));
+      next(refusal("shutting_down"));
     });
     io.use(authenticateSocket);
     // Last, so a refused handshake holds no slot.

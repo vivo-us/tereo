@@ -50,6 +50,7 @@
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5",
+    "@tereo-io/sdk": "^0.5.5",
     "axios": "^1",
     "react": "^19",
     "socket.io-client": "^4"

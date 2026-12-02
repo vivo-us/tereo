@@ -399,7 +399,6 @@ async function handleFinalFailure(endpointId: string): Promise<void> {
 }
 
 export async function startWebhookDeliveryWorker(): Promise<void> {
-
   webhookDeliveryWorker = new TrackedWorker<WebhookDeliveryJobData>(
     "webhooks-delivery",
     async (job) => await processWebhookDelivery(job),

@@ -141,9 +141,7 @@ describe("a liveEvents client's token without core scopes", () => {
     )("openid");
     const socket = connect(accessToken);
     try {
-      expect(await socket.connected).toBe(
-        "This token is not issued for core's API"
-      );
+      expect(await socket.connected).toBe("not_core_token");
     } finally {
       socket.close();
     }
@@ -166,9 +164,7 @@ describe("a liveEvents client's token without core scopes", () => {
     await setLiveEvents(client, false);
     const second = connect(accessToken);
     try {
-      expect(await second.connected).toBe(
-        "This token is not issued for core's API"
-      );
+      expect(await second.connected).toBe("not_core_token");
     } finally {
       second.close();
     }

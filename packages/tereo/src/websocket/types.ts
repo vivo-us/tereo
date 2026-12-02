@@ -1,4 +1,18 @@
 import type { Socket } from "socket.io";
+import type {
+  ClientToServerEvents,
+  ServerToClientEvents,
+} from "@tereo-io/sdk/realtime";
+
+// The events and their payloads are the SDK's, so core and its clients agree.
+export type {
+  BucketAccessChangePayload,
+  ClientToServerEvents,
+  OrganizationChangePayload,
+  PermissionChangePayload,
+  ServerToClientEvents,
+  SessionRevokedPayload,
+} from "@tereo-io/sdk/realtime";
 
 /** The access token a socket connected with; the socket lives as long as it. */
 export interface AuthenticatedSocketData {
@@ -31,42 +45,3 @@ export type AuthenticatedSocket = Socket<
   Record<string, never>,
   AuthenticatedSocketData
 >;
-
-export interface PermissionChangePayload {
-  reason:
-    | "user_roles_changed"
-    | "role_permissions_changed"
-    | "role_status_changed"
-    | "role_deleted"
-    | "org_roles_changed"
-    | "org_membership_changed";
-  timestamp: number;
-}
-
-export interface SessionRevokedPayload {
-  sessionId: string;
-  timestamp: number;
-}
-
-export interface OrganizationChangePayload {
-  reason: "membership_changed" | "roles_changed" | "org_deactivated";
-  organizationId: string;
-  timestamp: number;
-}
-
-export interface BucketAccessChangePayload {
-  bucketName: string;
-  timestamp: number;
-}
-
-export interface ServerToClientEvents {
-  "auth:permissions:changed": (payload: PermissionChangePayload) => void;
-  "auth:session:revoked": (payload: SessionRevokedPayload) => void;
-  "auth:organization:changed": (payload: OrganizationChangePayload) => void;
-  "auth:pong": (payload: { timestamp: number }) => void;
-  "files:bucket-access:changed": (payload: BucketAccessChangePayload) => void;
-}
-
-export interface ClientToServerEvents {
-  "auth:ping": () => void;
-}

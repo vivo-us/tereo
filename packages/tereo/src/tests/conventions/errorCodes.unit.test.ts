@@ -1,5 +1,6 @@
 // @module-tag unit
 // @module-tag platform
+import { CONNECT_REFUSALS } from "@tereo-io/sdk/realtime";
 import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "url";
@@ -281,5 +282,11 @@ describe("error codes", () => {
       (p) => p.status !== undefined && !documented.get(p.code)?.has(p.status)
     );
     expect(wrong.map(describePair)).toEqual([]);
+  });
+
+  it("lists every socket code in docs/realtime.md", () => {
+    const doc = readFileSync(path.join(DOCS, "realtime.md"), "utf8");
+    const listed = new Set([...doc.matchAll(/`([a-z_]+)`/g)].map((m) => m[1]));
+    expect(CONNECT_REFUSALS.filter((code) => !listed.has(code))).toEqual([]);
   });
 });

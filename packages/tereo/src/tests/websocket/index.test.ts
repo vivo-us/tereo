@@ -9,6 +9,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { createTestClient } from "../support/auth/clients.js";
 import { generateAccessToken } from "../../utils/tokens.js";
 import { closeHttpServer } from "../../utils/httpServer.js";
+import { CONNECT_REFUSALS } from "@tereo-io/sdk/realtime";
 import { LOGIN_CLIENT } from "../../definitions/index.js";
 import { createTestUser } from "../support/auth/users.js";
 import { BASE_URL } from "../support/auth/constants.js";
@@ -35,6 +36,22 @@ import {
 } from "../support/socket.js";
 
 describe("initializeWebSocket", () => {
+  it("refuses the polling transport: sockets stay on one pod without sticky sessions", async () => {
+    const res = await fetch(`${BASE_URL}/ws/?EIO=4&transport=polling`);
+    expect(res.status).toBe(400);
+  });
+
+  it("names a refused handshake with one of the SDK's codes", async () => {
+    const socket = connect(undefined);
+    try {
+      const refused = await socket.connected;
+      expect(CONNECT_REFUSALS).toContain(refused);
+      expect(refused).toBe("unauthorized");
+    } finally {
+      socket.close();
+    }
+  });
+
   const REDIRECT_URI = "http://localhost:3000/websocket-reauth-callback";
 
   let client: Awaited<ReturnType<typeof createTestClient>>;
@@ -243,7 +260,7 @@ describe("initializeWebSocket", () => {
       try {
         for (const s of sockets) expect(await s.connected).toBeNull();
         const extra = connect(accessToken);
-        expect(await extra.connected).toBe("Too many connections");
+        expect(await extra.connected).toBe("too_many_connections");
         extra.close();
 
         sockets[0].close();
@@ -265,7 +282,7 @@ describe("initializeWebSocket", () => {
         const results = await Promise.all(sockets.map((s) => s.connected));
         expect(results.filter((r) => r === null)).toHaveLength(20);
         expect(
-          results.filter((r) => r === "Too many connections")
+          results.filter((r) => r === "too_many_connections")
         ).toHaveLength(5);
       } finally {
         for (const s of sockets) s.close();
@@ -283,7 +300,7 @@ describe("initializeWebSocket", () => {
       ]) {
         const socket = connect(bad);
         try {
-          expect(await socket.connected).toBe("Invalid access token");
+          expect(await socket.connected).toBe("invalid_token");
         } finally {
           socket.close();
         }
@@ -314,7 +331,7 @@ describe("initializeWebSocket", () => {
       const user = await createTestUser();
       const socket = connect(await shortLivedToken(user.id, -1));
       try {
-        expect(await socket.connected).toBe("Invalid or expired access token");
+        expect(await socket.connected).toBe("invalid_token");
       } finally {
         socket.close();
       }
@@ -577,9 +594,7 @@ describe("initializeWebSocket", () => {
       const { accessToken } = await signIn("openid core:organizations");
       const socket = connect(accessToken);
       try {
-        expect(await socket.connected).toBe(
-          "This token is not issued for core's API"
-        );
+        expect(await socket.connected).toBe("not_core_token");
       } finally {
         socket.close();
       }

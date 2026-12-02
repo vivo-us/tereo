@@ -90,7 +90,6 @@ async function processEntryRetention(): Promise<void> {
 let worker: Worker | null = null;
 
 export async function startEntryRetentionWorker(): Promise<void> {
-
   worker = new TrackedWorker(
     "audit-entry-retention",
     async () => {

@@ -2,6 +2,7 @@ import { admitsLiveEvents, allowsArea } from "../../utils/coreAccess.js";
 import { bearerToken, verifyAccessToken } from "../../utils/tokens.js";
 import { checkAccessToken } from "../../utils/sessions.js";
 import { logger } from "../../utils/logger.js";
+import { refusal } from "../refusal.js";
 import type { Socket } from "socket.io";
 
 interface ExtendedError extends Error {
@@ -23,24 +24,24 @@ export const authenticateSocket = async (
   try {
     const token = extractAccessToken(socket);
     if (!token) {
-      return next(new Error("No access token provided"));
+      return next(refusal("unauthorized"));
     }
     if (typeof token !== "string" || token.length > MAX_TOKEN_LENGTH) {
-      return next(new Error("Invalid access token"));
+      return next(refusal("invalid_token"));
     }
 
     const payload = verifyAccessToken(token);
     if (!payload) {
-      return next(new Error("Invalid or expired access token"));
+      return next(refusal("invalid_token"));
     }
 
     const check = await checkAccessToken(payload.jti, payload.client_id);
-    if (!check.active) return next(new Error(check.reason));
+    if (!check.active) return next(refusal("token_revoked"));
     if (check.isClientToken) {
-      return next(new Error("Invalid token subject"));
+      return next(refusal("invalid_subject"));
     }
     if (!admitsLiveEvents(check.access, check.token.client)) {
-      return next(new Error("This token is not issued for core's API"));
+      return next(refusal("not_core_token"));
     }
     const { user, token: stored } = check;
 
@@ -59,6 +60,6 @@ export const authenticateSocket = async (
     next();
   } catch (error) {
     logger.warn({ err: error }, "WebSocket authentication error");
-    next(new Error("Authentication failed"));
+    next(refusal("authentication_failed"));
   }
 };
