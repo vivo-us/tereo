@@ -68,6 +68,7 @@ const RenameServiceButton = ({ service }: { service: Service }) => {
             type="submit"
             form={FORM_ID}
             isLoading={updateMutation.isPending}
+            disabled={!edited}
           >
             Save
           </Button>,
@@ -78,6 +79,9 @@ const RenameServiceButton = ({ service }: { service: Service }) => {
             label="Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            // Until the version loads, which then sets the name: typing
+            // before it would be overwritten.
+            disabled={!edited}
             helperText="The slug and namespace stay as they are."
             required
             autoFocus
