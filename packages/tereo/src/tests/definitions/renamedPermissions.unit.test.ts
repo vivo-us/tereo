@@ -114,7 +114,22 @@ describe("renamed permissions", () => {
         m[2],
       ])
     );
-    expect(pairs).toEqual(RENAMED_PERMISSIONS);
+    const renamed = Object.fromEntries(
+      Object.entries(pairs).filter(([old]) =>
+        Object.hasOwn(RENAMED_PERMISSIONS, old)
+      )
+    );
+    expect(renamed).toEqual(RENAMED_PERMISSIONS);
+    // The rest rename stored ceilings' `<area>.admin` bounds, which are not
+    // permissions of their own.
+    const bounds = Object.entries(pairs).filter(
+      ([old]) => !Object.hasOwn(RENAMED_PERMISSIONS, old)
+    );
+    expect(
+      bounds.filter(
+        ([old, name]) => !old.endsWith(".admin") || name !== `tereo.${old}`
+      )
+    ).toEqual([]);
     expect(sql).toContain(
       `p."service_id" = '00000000-0000-7000-8000-000000000002'`
     );

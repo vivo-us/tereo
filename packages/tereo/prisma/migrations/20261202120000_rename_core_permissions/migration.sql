@@ -112,4 +112,28 @@ SET "read_permission" = r."new_name"
 FROM "renamed_permissions" AS r
 WHERE e."read_permission" = r."old_name";
 
+-- A notification sent with a delegated token stores that token's ceiling by
+-- name, and the delivery worker checks attachments against it on every
+-- attempt. Ceilings also hold the `<area>.admin` bounds core's scopes use,
+-- which are not permissions of their own.
+INSERT INTO "renamed_permissions" ("old_name", "new_name") VALUES
+  ('users.admin', 'tereo.users.admin'),
+  ('roles.admin', 'tereo.roles.admin'),
+  ('permissions.admin', 'tereo.permissions.admin'),
+  ('settings.admin', 'tereo.settings.admin'),
+  ('organizations.admin', 'tereo.organizations.admin'),
+  ('services.admin', 'tereo.services.admin');
+
+UPDATE "notifications"."notifications" AS n
+SET "sender_access" = jsonb_set(
+  n."sender_access",
+  '{ceiling}',
+  (
+    SELECT coalesce(jsonb_agg(coalesce(r."new_name", c."value") ORDER BY c."ord"), '[]'::jsonb)
+    FROM jsonb_array_elements_text(n."sender_access" -> 'ceiling') WITH ORDINALITY AS c("value", "ord")
+    LEFT JOIN "renamed_permissions" AS r ON r."old_name" = c."value"
+  )
+)
+WHERE jsonb_typeof(n."sender_access" -> 'ceiling') = 'array';
+
 DROP TABLE "renamed_permissions";

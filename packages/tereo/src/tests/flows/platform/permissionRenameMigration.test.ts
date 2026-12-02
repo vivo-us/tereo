@@ -15,6 +15,21 @@ import type pg from "pg";
 const MIGRATION = "20261202120000_rename_core_permissions";
 const APP_SERVICE_ID = randomUUID();
 
+// Notifications as accepted before the rename: a delegated sender's ceiling
+// (an `<area>.admin` bound and an app's name among it), a full-access
+// sender's, and none.
+const DELEGATED = randomUUID();
+const FULL = randomUUID();
+const NONE = randomUUID();
+const notificationAccess: Record<string, unknown> = {
+  [DELEGATED]: {
+    organizationId: null,
+    ceiling: ["file-service.objects.read", "users.admin", "zz.items.read"],
+  },
+  [FULL]: { organizationId: null },
+  [NONE]: null,
+};
+
 describe(`migration ${MIGRATION}`, () => {
   let db: pg.Client;
   let close: () => Promise<void>;
@@ -109,6 +124,23 @@ describe(`migration ${MIGRATION}`, () => {
     await insertEventType("auth.user.created", CORE_SERVICE_ID, "users.read");
     await insertEventType("zz.item.created", APP_SERVICE_ID, "zz.items.read");
     await insertEventType("zz.audit.copied", APP_SERVICE_ID, "audit-logs.read");
+
+    // Partitions are made at run time, not by migrations.
+    await db.query(
+      `CREATE TABLE "notifications"."notifications_rename_test" PARTITION OF "notifications"."notifications"
+       FOR VALUES FROM ('2000-01-01') TO ('2100-01-01')`
+    );
+    for (const [id, senderAccess] of Object.entries(notificationAccess)) {
+      await db.query(
+        `INSERT INTO "notifications"."notifications" ("id", "channel", "sender_user_id", "recipients", "attachments", "sender_access", "updated_at")
+         VALUES ($1, 'email', $2, '[]', '[]', $3, now())`,
+        [
+          id,
+          SYSTEM_USER_ID,
+          senderAccess === null ? null : JSON.stringify(senderAccess),
+        ]
+      );
+    }
   }, 60_000);
 
   afterAll(async () => {
@@ -186,6 +218,26 @@ describe(`migration ${MIGRATION}`, () => {
       "zz.item.created": "zz.items.read",
       "zz.audit.copied": "tereo.audit.read",
     });
+  });
+
+  it("renames the ceiling a pending notification's sender had", async () => {
+    const { rows } = await db.query<{ id: string; sender_access: unknown }>(
+      `SELECT "id", "sender_access" FROM "notifications"."notifications" WHERE "id" = ANY($1::uuid[])`,
+      [[DELEGATED, FULL, NONE]]
+    );
+    const accessOf = Object.fromEntries(
+      rows.map((r) => [r.id, r.sender_access])
+    );
+    expect(accessOf[DELEGATED]).toEqual({
+      organizationId: null,
+      ceiling: [
+        "tereo.files.objects.read",
+        "tereo.users.admin",
+        "zz.items.read",
+      ],
+    });
+    expect(accessOf[FULL]).toEqual({ organizationId: null });
+    expect(accessOf[NONE]).toBeNull();
   });
 
   it("changes nothing when run again", async () => {
