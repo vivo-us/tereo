@@ -76,6 +76,22 @@ export default tseslint.config(
         "error",
         { fixStyle: "separate-type-imports", disallowTypeAnnotations: false },
       ],
+      // Standard 4.1: a Vite UI imports through `@/`, without extensions.
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^\\.\\./",
+              message: "Import from @/… instead of climbing with ../.",
+            },
+            {
+              regex: "^(\\.{1,2}|@)/.*\\.js$",
+              message: "Drop the .js extension; Vite resolves it.",
+            },
+          ],
+        },
+      ],
       "import-x/no-restricted-paths": [
         "error",
         {
