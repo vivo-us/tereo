@@ -1,8 +1,11 @@
 // @module-tag unit
 // @module-tag provisioning
 import { RENAMED_IN } from "../../../definitions/renamedPermissions.js";
-import { validateSet } from "../../../utils/provisioning/validate.js";
 import { describe, expect, it } from "vitest";
+import {
+  renamedPermissionWarnings,
+  validateSet,
+} from "../../../utils/provisioning/validate.js";
 import type {
   LoadedDocument,
   ResolvedService,
@@ -151,5 +154,47 @@ describe("renamed core permissions in custom roles", () => {
         })
       )
     ).toEqual([expect.stringContaining(`overlaps core's "tereo"`)]);
+  });
+});
+
+describe("renamedPermissionWarnings", () => {
+  const auditService = doc("audit.json", {
+    service: service("audit-logs-service", "audit-logs", ["audit-logs.read"]),
+  });
+
+  it("warns when a role grants an old core name a service now declares", () => {
+    expect(
+      renamedPermissionWarnings({
+        documents: [
+          auditService,
+          doc("roles.json", { roles: [role("auditor", ["audit-logs.read"])] }),
+        ],
+      })
+    ).toEqual([
+      `roles.json: roles[auditor]: permission "audit-logs.read" is audit-logs-service's; core's permission of that name was renamed to "tereo.audit.read" in tereo ${RENAMED_IN}`,
+    ]);
+  });
+
+  it("says nothing of a service's own names that core never used", () => {
+    expect(
+      renamedPermissionWarnings({
+        documents: [
+          doc("zz.json", {
+            service: service("zz-service", "zz", ["zz.items.read"]),
+          }),
+          doc("roles.json", { roles: [role("reader", ["zz.items.read"])] }),
+        ],
+      })
+    ).toEqual([]);
+  });
+
+  it("says nothing of an old name no service declares, which validation refuses", () => {
+    expect(
+      renamedPermissionWarnings({
+        documents: [
+          doc("roles.json", { roles: [role("auditor", ["audit-logs.read"])] }),
+        ],
+      })
+    ).toEqual([]);
   });
 });
