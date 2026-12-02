@@ -4,10 +4,10 @@
 #
 #   docker build -f docker/Dockerfile -t tereo .
 #
-# One image for every role: ROLE=all (default), api, or worker. The same image
-# runs `./migrate-and-seed.sh` as the migrate step (compose's `migrate`
-# service, or a Kubernetes Job). It carries the admin UI's build, which core
-# serves at the root.
+# Two images. The app image runs every role: ROLE=all (default), api, or
+# worker, and carries the admin UI's build, which core serves at the root. The
+# migrate image (the `migrate` stage) runs `./migrate-and-seed.sh`: compose's
+# `migrate` service, or the chart's hook Job.
 
 # ---------------------------------------------------------------------------
 # UI: the admin UI's build (base /). No VITE_CORE_URL: the build calls core on
