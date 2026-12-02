@@ -8,6 +8,8 @@ import { hasPermission } from "../../utils/permissions.js";
 import { BUCKETS } from "../../definitions/buckets.js";
 import { ROLES } from "../../definitions/roles.js";
 import { describe, expect, it } from "vitest";
+import { fileURLToPath } from "url";
+import { readFileSync } from "fs";
 import {
   PERMISSION_CATALOG,
   SUPERUSER_PERMISSION,
@@ -95,5 +97,26 @@ describe("renamed permissions", () => {
       ),
     ];
     expect(outside).toEqual([]);
+  });
+  it("has the migration rename exactly the table, for core's rows only", () => {
+    const sql = readFileSync(
+      fileURLToPath(
+        new URL(
+          "../../../prisma/migrations/20261202120000_rename_core_permissions/migration.sql",
+          import.meta.url
+        )
+      ),
+      "utf8"
+    );
+    const pairs = Object.fromEntries(
+      [...sql.matchAll(/\('([^']+)', '(tereo\.[^']+)'\)/g)].map((m) => [
+        m[1],
+        m[2],
+      ])
+    );
+    expect(pairs).toEqual(RENAMED_PERMISSIONS);
+    expect(sql).toContain(
+      `p."service_id" = '00000000-0000-7000-8000-000000000002'`
+    );
   });
 });
