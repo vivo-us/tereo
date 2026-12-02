@@ -4,8 +4,8 @@ import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
   type UpdateOptions,
-  withEtag,
-  type WithEtag,
+  withVersion,
+  type WithVersion,
 } from "../../../utils/etag.js";
 import type {
   AddGroupMembersResult,
@@ -48,7 +48,7 @@ export const listGroups = async (
   return res.data;
 };
 
-export const getGroup = async (id: string): Promise<WithEtag<Group>> => {
+export const getGroup = async (id: string): Promise<WithVersion<Group>> => {
   const res = await tryHandleRequest<Group>(
     {
       clientName: CORE_CLIENT,
@@ -59,7 +59,7 @@ export const getGroup = async (id: string): Promise<WithEtag<Group>> => {
     "AS_0108",
     `Failed to fetch group ${id}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const createGroup = async (body: CreateGroupBody): Promise<Group> => {
@@ -81,7 +81,7 @@ export const updateGroup = async (
   id: string,
   body: UpdateGroupBody,
   options: UpdateOptions
-): Promise<WithEtag<Group>> => {
+): Promise<WithVersion<Group>> => {
   const res = await tryHandleRequest<Group>(
     {
       clientName: CORE_CLIENT,
@@ -94,7 +94,7 @@ export const updateGroup = async (
     "AS_0110",
     `Failed to update group ${id}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const archiveGroup = async (id: string): Promise<Group> => {
@@ -178,8 +178,13 @@ export const removeGroupMember = async (
   );
 };
 
-/** Every role the group holds, archived, inactive or retired ones included. */
-export const listGroupRoles = async (id: string): Promise<GroupRolesResult> => {
+/**
+ * Every role the group holds, archived, inactive or retired ones included,
+ * with the `version` of the group holding them: `setGroupRoles`'s `ifMatch`.
+ */
+export const listGroupRoles = async (
+  id: string
+): Promise<WithVersion<GroupRolesResult>> => {
   const res = await tryHandleRequest<GroupRolesResult>(
     {
       clientName: CORE_CLIENT,
@@ -190,7 +195,7 @@ export const listGroupRoles = async (id: string): Promise<GroupRolesResult> => {
     "AS_0118",
     `Failed to list the roles of group ${id}`
   );
-  return res.data;
+  return withVersion(res);
 };
 
 /** Replaces the group's roles with `roleIds` (at most 100). */

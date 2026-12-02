@@ -11,8 +11,8 @@ import {
 import {
   ifMatchHeaders,
   type UpdateOptions,
-  withEtag,
-  type WithEtag,
+  withVersion,
+  type WithVersion,
 } from "../../../utils/etag.js";
 import type {
   BulkDeleteInput,
@@ -211,7 +211,7 @@ export const deleteObject = async (
 export const getObject = async (
   bucket: string,
   id: string
-): Promise<WithEtag<FileServiceObject>> => {
+): Promise<WithVersion<FileServiceObject>> => {
   const res = await tryHandleRequest<FileServiceObject>(
     {
       clientName: CORE_CLIENT,
@@ -222,7 +222,7 @@ export const getObject = async (
     "FS_0015",
     `Failed to fetch object ${bucket}:${id}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 /**
@@ -236,7 +236,7 @@ export const patchObject = async (
   id: string,
   input: PatchObjectInput,
   options: UpdateOptions
-): Promise<WithEtag<FileServiceObject>> => {
+): Promise<WithVersion<FileServiceObject>> => {
   const res = await tryHandleRequest<FileServiceObject>(
     {
       clientName: CORE_CLIENT,
@@ -249,7 +249,7 @@ export const patchObject = async (
     "FS_0016",
     `Failed to patch object ${bucket}:${id}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 /**

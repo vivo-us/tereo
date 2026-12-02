@@ -1,4 +1,4 @@
-import type { UpdateOptions, WithEtag } from "./etag.js";
+import type { UpdateOptions, WithVersion } from "./etag.js";
 
 /**
  * What a change function returns: the changes to send, or `undefined`/`null`
@@ -12,7 +12,7 @@ export type Changes<C> = C | null | undefined | void;
  * must be pure: no side effects, only the returned changes.
  */
 export type ChangeFn<T, C> = (
-  current: WithEtag<T>
+  current: WithVersion<T>
 ) => Changes<C> | Promise<Changes<C>>;
 
 export interface ModifyOptions {
@@ -22,8 +22,8 @@ export interface ModifyOptions {
 
 /** A resource read with its ETag and updated under `If-Match`. */
 export interface ModifiableResource<T, C> {
-  get: () => Promise<WithEtag<T>>;
-  update: (changes: C, options: UpdateOptions) => Promise<WithEtag<T>>;
+  get: () => Promise<WithVersion<T>>;
+  update: (changes: C, options: UpdateOptions) => Promise<WithVersion<T>>;
 }
 
 const DEFAULT_ATTEMPTS = 4;
@@ -55,14 +55,14 @@ export const readModifyWrite = async <T, C>(
   resource: ModifiableResource<T, C>,
   change: ChangeFn<T, C>,
   { attempts = DEFAULT_ATTEMPTS }: ModifyOptions = {}
-): Promise<WithEtag<T>> => {
+): Promise<WithVersion<T>> => {
   const tries = Math.max(1, Math.floor(attempts));
   for (let attempt = 1; ; attempt++) {
     const current = await resource.get();
     const changes = await change(current);
     if (changes == null) return current;
     try {
-      return await resource.update(changes, { ifMatch: current.etag });
+      return await resource.update(changes, { ifMatch: current.version });
     } catch (error) {
       if (!isStale(error) || attempt >= tries) throw error;
     }

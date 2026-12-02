@@ -13,33 +13,33 @@ const stale = () =>
   });
 
 /** A resource whose versions are `versions`, read one per `get`. */
-const resource = (...versions: Array<Doc & { etag: string }>) => {
+const resource = (...versions: Array<Doc & { version: string }>) => {
   let reads = 0;
   return {
     get: vi.fn(async () => versions[Math.min(reads++, versions.length - 1)]),
     update: vi.fn(async (changes: Partial<Doc>, _: { ifMatch: string }) => ({
       name: "unset",
       ...changes,
-      etag: '"new"',
+      version: '"new"',
     })),
   };
 };
 
 describe("readModifyWrite", () => {
   it("writes the change under the ETag read, and returns the result", async () => {
-    const r = resource({ name: " a ", etag: '"v1"' });
+    const r = resource({ name: " a ", version: '"v1"' });
     const result = await readModifyWrite(r, (doc) => ({
       name: doc.name.trim(),
     }));
     expect(r.update).toHaveBeenCalledOnce();
     expect(r.update).toHaveBeenCalledWith({ name: "a" }, { ifMatch: '"v1"' });
-    expect(result).toEqual({ name: "a", etag: '"new"' });
+    expect(result).toEqual({ name: "a", version: '"new"' });
   });
 
   it("on a 412, reads again and reruns the change on the fresh version", async () => {
     const r = resource(
-      { name: "old", etag: '"v1"' },
-      { name: "new", etag: '"v2"' }
+      { name: "old", version: '"v1"' },
+      { name: "new", version: '"v2"' }
     );
     r.update.mockRejectedValueOnce(stale());
     const seen: string[] = [];
@@ -55,7 +55,7 @@ describe("readModifyWrite", () => {
   });
 
   it("throws the last 412 once the attempts run out", async () => {
-    const r = resource({ name: "a", etag: '"v1"' });
+    const r = resource({ name: "a", version: '"v1"' });
     const last = stale();
     r.update
       .mockRejectedValueOnce(stale())
@@ -69,7 +69,7 @@ describe("readModifyWrite", () => {
   });
 
   it("tries 4 times by default", async () => {
-    const r = resource({ name: "a", etag: '"v1"' });
+    const r = resource({ name: "a", version: '"v1"' });
     r.update.mockRejectedValue(stale());
     await expect(readModifyWrite(r, () => ({ name: "b" }))).rejects.toThrow(
       "stale"
@@ -86,14 +86,14 @@ describe("readModifyWrite", () => {
     ["a 428", new RequestError("T", "no", { httpStatus: 428 })],
     ["a network failure", new Error("ECONNRESET")],
   ])("does not retry %s", async (_name, error) => {
-    const r = resource({ name: "a", etag: '"v1"' });
+    const r = resource({ name: "a", version: '"v1"' });
     r.update.mockRejectedValueOnce(error);
     await expect(readModifyWrite(r, () => ({ name: "b" }))).rejects.toBe(error);
     expect(r.update).toHaveBeenCalledOnce();
   });
 
   it("does not retry when the read fails", async () => {
-    const r = resource({ name: "a", etag: '"v1"' });
+    const r = resource({ name: "a", version: '"v1"' });
     r.get.mockRejectedValueOnce(stale());
     await expect(readModifyWrite(r, () => ({ name: "b" }))).rejects.toThrow();
     expect(r.get).toHaveBeenCalledOnce();
@@ -102,10 +102,10 @@ describe("readModifyWrite", () => {
   it.each([undefined, null])(
     "skips the write when the change is %s, returning the version read",
     async (none) => {
-      const r = resource({ name: "a", etag: '"v1"' });
+      const r = resource({ name: "a", version: '"v1"' });
       const result = await readModifyWrite(r, () => none);
       expect(r.update).not.toHaveBeenCalled();
-      expect(result).toEqual({ name: "a", etag: '"v1"' });
+      expect(result).toEqual({ name: "a", version: '"v1"' });
     }
   );
 });

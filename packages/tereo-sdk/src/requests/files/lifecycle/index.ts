@@ -5,15 +5,15 @@ import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
   type UpsertOptions,
-  withEtag,
-  type WithEtag,
+  withVersion,
+  type WithVersion,
 } from "../../../utils/etag.js";
 
 export * from "./types.js";
 
 export const getBucketLifecyclePolicy = async (
   bucket: string
-): Promise<WithEtag<LifecyclePolicy>> => {
+): Promise<WithVersion<LifecyclePolicy>> => {
   const res = await tryHandleRequest<LifecyclePolicy>(
     {
       clientName: CORE_CLIENT,
@@ -24,14 +24,14 @@ export const getBucketLifecyclePolicy = async (
     "FS_0090",
     `Failed to get lifecycle policy for bucket ${bucket}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const upsertBucketLifecyclePolicy = async (
   bucket: string,
   input: UpsertLifecyclePolicyInput,
   options: UpsertOptions
-): Promise<WithEtag<LifecyclePolicy>> => {
+): Promise<WithVersion<LifecyclePolicy>> => {
   const res = await tryHandleRequest<LifecyclePolicy>(
     {
       clientName: CORE_CLIENT,
@@ -44,7 +44,7 @@ export const upsertBucketLifecyclePolicy = async (
     "FS_0091",
     `Failed to upsert lifecycle policy for bucket ${bucket}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const deleteBucketLifecyclePolicy = async (

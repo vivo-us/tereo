@@ -151,17 +151,17 @@ describe("FileServiceClient modify methods", () => {
   it("modifyBucket reads core, not the cache, and updates under its ETag", async () => {
     mockRedis.store.set(
       "file-sdk:v1:bucket:b1",
-      JSON.stringify({ name: "b1", description: "cached", etag: '"old"' })
+      JSON.stringify({ name: "b1", description: "cached", version: '"old"' })
     );
     mockRequests.files.getBucket.mockResolvedValueOnce({
       name: "b1",
       description: " d ",
-      etag: '"v1"',
+      version: '"v1"',
     });
     mockRequests.files.updateBucket.mockResolvedValueOnce({
       name: "b1",
       description: "d",
-      etag: '"v2"',
+      version: '"v2"',
     });
     const client = new FileServiceClient();
     const bucket = await client.modifyBucket("b1", (b) => ({
@@ -172,22 +172,27 @@ describe("FileServiceClient modify methods", () => {
       { description: "d" },
       { ifMatch: '"v1"' }
     );
-    expect(bucket.etag).toBe('"v2"');
+    expect(bucket.version).toBe('"v2"');
     expect(mockRedis.store.has("file-sdk:v1:bucket:b1")).toBe(false);
   });
 
   it("modifyObject retries a 412 with the object read again", async () => {
     mockRequests.files.getObject
-      .mockResolvedValueOnce({ id: "o", key: "a.txt", tags: [], etag: '"v1"' })
+      .mockResolvedValueOnce({
+        id: "o",
+        key: "a.txt",
+        tags: [],
+        version: '"v1"',
+      })
       .mockResolvedValueOnce({
         id: "o",
         key: "a.txt",
         tags: ["x"],
-        etag: '"v2"',
+        version: '"v2"',
       });
     mockRequests.files.patchObject
       .mockRejectedValueOnce(stale())
-      .mockResolvedValueOnce({ id: "o", key: "a.txt", etag: '"v3"' });
+      .mockResolvedValueOnce({ id: "o", key: "a.txt", version: '"v3"' });
     const client = new FileServiceClient();
     await client.modifyObject("b1", "o", (o) => ({
       tags: [...o.tags, "y"],
@@ -204,12 +209,12 @@ describe("FileServiceClient modify methods", () => {
     mockRequests.files.getShare.mockResolvedValueOnce({
       id: "s",
       note: null,
-      etag: '"v1"',
+      version: '"v1"',
     });
     mockRequests.files.updateShare.mockResolvedValueOnce({
       id: "s",
       note: "n",
-      etag: '"v2"',
+      version: '"v2"',
     });
     const client = new FileServiceClient();
     const share = await client.modifyShare("b1", "s", () => ({ note: "n" }));
@@ -219,18 +224,18 @@ describe("FileServiceClient modify methods", () => {
       { note: "n" },
       { ifMatch: '"v1"' }
     );
-    expect(share.etag).toBe('"v2"');
+    expect(share.version).toBe('"v2"');
   });
 
   it("modifyBucketLifecyclePolicy updates under the policy's ETag", async () => {
     mockRequests.files.getBucketLifecyclePolicy.mockResolvedValueOnce({
       expireObjectsAfterDays: 30,
       enabled: true,
-      etag: '"v1"',
+      version: '"v1"',
     });
     mockRequests.files.upsertBucketLifecyclePolicy.mockResolvedValueOnce({
       enabled: false,
-      etag: '"v2"',
+      version: '"v2"',
     });
     const client = new FileServiceClient();
     await client.modifyBucketLifecyclePolicy("b1", (p) =>
@@ -250,7 +255,7 @@ describe("FileServiceClient modify methods", () => {
     const bucket = await client.modifyBucket("b1", () => ({
       policy: "public",
     }));
-    expect(bucket.etag).toBe('"test"');
+    expect(bucket.version).toBe('"test"');
     expect(mockRequests.files.getBucket).not.toHaveBeenCalled();
   });
 });

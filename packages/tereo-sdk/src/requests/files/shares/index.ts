@@ -4,8 +4,8 @@ import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
   type UpdateOptions,
-  withEtag,
-  type WithEtag,
+  withVersion,
+  type WithVersion,
 } from "../../../utils/etag.js";
 import type {
   CreateShareInput,
@@ -61,7 +61,7 @@ export const listShares = async (
 export const getShare = async (
   bucket: string,
   id: string
-): Promise<WithEtag<Share>> => {
+): Promise<WithVersion<Share>> => {
   const res = await tryHandleRequest<Share>(
     {
       clientName: CORE_CLIENT,
@@ -72,7 +72,7 @@ export const getShare = async (
     "FS_0122",
     `Failed to fetch share ${id}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const updateShare = async (
@@ -80,7 +80,7 @@ export const updateShare = async (
   id: string,
   input: UpdateShareInput,
   options: UpdateOptions
-): Promise<WithEtag<Share>> => {
+): Promise<WithVersion<Share>> => {
   const res = await tryHandleRequest<Share>(
     {
       clientName: CORE_CLIENT,
@@ -93,7 +93,7 @@ export const updateShare = async (
     "FS_0123",
     `Failed to update share ${id}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const revokeShare = async (

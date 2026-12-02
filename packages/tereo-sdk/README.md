@@ -145,13 +145,13 @@ const bucket = await core.files.modifyBucket("product-images", (current) =>
 );
 console.assert(bucket.description === "Product photos");
 
-// By hand, for your own conflict handling: pass the `etag` of the version you read (a `get…`
-// or the last update's result) as `ifMatch`, and decide what a 412 means.
+// By hand, for your own conflict handling: pass the `version` of what you read (a `get…`
+// or the last update's result: core's ETag) as `ifMatch`, and decide what a 412 means.
 try {
   await core.files.updateBucket(
     "product-images",
     { policy: "public" },
-    { ifMatch: bucket.etag }
+    { ifMatch: bucket.version }
   );
 } catch (err) {
   if (!(err instanceof RequestError && err.httpStatus === 412)) throw err;
@@ -166,7 +166,9 @@ The `modify` methods: `guests.modify`, and `files.modifyBucket`, `modifyObject`,
 and `modifyBucketLifecyclePolicy` (updates only; create a policy with
 `upsertBucketLifecyclePolicy(bucket, input, { ifNoneMatch: "*" })`). `readModifyWrite({ get, update }, change)`
 does the same for any other `get…` and update pair, such as a group's from `@tereo-io/sdk/handler`.
-`modifyBucket` reads core, not the cached `getBucket`, whose `etag` may be stale.
+`modifyBucket` reads core, not the cached `getBucket`, whose `version` may be stale. A file
+object's own `etag` is its content's hash (what `uploadObject`'s `ifMatch` compares), not its
+`version`.
 
 ## `createCoreClient(options)`
 
@@ -225,12 +227,14 @@ retry never writes twice:
   `grantBucketPermission` and `restoreObjectVersion` — go through `CORE_ONCE_CLIENT`
   (`<CORE_CLIENT>:once`), which shares the token but fails at once on a 5xx or a dropped
   connection, since core may already have written. A 4xx, 429 included, is retried as usual.
-- Every `POST` carries an `Idempotency-Key`, one per call, reused by its retries. Core never
-  stores a response that holds a secret (a guest's password-setup link, a presigned URL, a share
-  token): when such a call's first attempt succeeded but its answer was lost, the retry gets
+- Every `POST` carries an `Idempotency-Key`, one per call, reused by its retries, except two that
+  are safe to send again: `presignObjectUrl` (another URL for the same object) and
+  `issueGuestPasswordSetupLink` (a link replaces the guest's earlier one; with `notify`, a retry may
+  email twice, the later link the one that works). Core never stores a response that holds a
+  secret: when `inviteGuest`'s first attempt succeeded but its answer was lost, the retry gets
   `409 idempotency_response_not_stored`, which the handler does not retry and the caller gets as a
-  `RequestError` with that `coreCode`. Look the result up, or make the call again, which issues a
-  new link or URL.
+  `RequestError` with that `coreCode` (the guest exists: look it up). `createShare` and
+  `createArchive` go through `CORE_ONCE_CLIENT`, so a lost answer is not retried at all.
 
 When core answers 401 to the cached service token — revoked, or signed with a key core has since
 rotated — the SDK drops the token and retries the call once with a new one. A call whose body is a

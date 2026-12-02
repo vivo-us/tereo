@@ -291,3 +291,17 @@ describe("error codes", () => {
     expect(codes.filter((c, i) => codes.indexOf(c) !== i)).toEqual([]);
   });
 });
+
+describe("getObject", () => {
+  it("keeps the object's own etag, its content hash, beside its version", async () => {
+    tryHandleRequest.mockResolvedValueOnce({
+      data: { id: "o", etag: "content-hash" },
+      headers: { etag: '"v1"' },
+    });
+    expect(await getObject("b", "o")).toEqual({
+      id: "o",
+      etag: "content-hash",
+      version: '"v1"',
+    });
+  });
+});

@@ -13,6 +13,13 @@ import {
 interface TryHandleRequestOptions {
   context?: string;
   metadata?: Record<string, unknown>;
+  /**
+   * A `POST` that is safe to send again and whose answer core never stores
+   * (a presigned URL, a password-setup link, each replacing nothing a caller
+   * relies on): no automatic `Idempotency-Key`, so a retry after a lost
+   * answer runs again rather than meeting `409 idempotency_response_not_stored`.
+   */
+  repeatable?: boolean;
 }
 
 /**
@@ -33,7 +40,9 @@ export async function tryHandleRequest<T = unknown>(
   options?: TryHandleRequestOptions
 ): Promise<AxiosResponse<T>> {
   try {
-    return (await send(withIdempotencyKey(config))) as AxiosResponse<T>;
+    return (await send(
+      options?.repeatable ? config : withIdempotencyKey(config)
+    )) as AxiosResponse<T>;
   } catch (error) {
     if (error instanceof RequestError) throw error;
 

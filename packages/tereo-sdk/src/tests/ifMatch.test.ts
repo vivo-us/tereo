@@ -34,7 +34,11 @@ describe("If-Match on updates", () => {
       data: { id: "g", name: "n" },
       headers: { etag: '"v1"' },
     });
-    expect(await getGroup("g")).toEqual({ id: "g", name: "n", etag: '"v1"' });
+    expect(await getGroup("g")).toEqual({
+      id: "g",
+      name: "n",
+      version: '"v1"',
+    });
   });
 });
 

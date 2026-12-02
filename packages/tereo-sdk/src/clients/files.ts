@@ -1,4 +1,3 @@
-import type { UpdateOptions, UpsertOptions, WithEtag } from "../utils/etag.js";
 import { getOriginalStatus, requests } from "../handler.js";
 import { FileCache } from "../utils/fileCache.js";
 import type { Readable } from "stream";
@@ -31,6 +30,11 @@ import type {
   UploadObjectInput,
   FileServiceObject,
 } from "../types/files.js";
+import type {
+  UpdateOptions,
+  UpsertOptions,
+  WithVersion,
+} from "../utils/etag.js";
 import type {
   BulkDeleteInput,
   BulkDeleteResponse,
@@ -227,7 +231,7 @@ export class FileServiceClient {
   async getObject(
     bucket: string,
     id: string
-  ): Promise<FileServiceObject | null> {
+  ): Promise<WithVersion<FileServiceObject> | null> {
     if (this.testMode) {
       return {
         id,
@@ -235,6 +239,7 @@ export class FileServiceClient {
         contentType: "application/octet-stream",
         sizeBytes: "0",
         etag: "test-etag",
+        version: TEST_ETAG,
         metadata: null,
         tags: [],
         createdAt: new Date().toISOString(),
@@ -260,7 +265,7 @@ export class FileServiceClient {
     id: string,
     input: PatchObjectInput,
     options: UpdateOptions
-  ): Promise<FileServiceObject> {
+  ): Promise<WithVersion<FileServiceObject>> {
     if (this.testMode) {
       return {
         id,
@@ -268,6 +273,7 @@ export class FileServiceClient {
         contentType: input.contentType ?? "application/octet-stream",
         sizeBytes: "0",
         etag: "test-etag",
+        version: TEST_ETAG,
         metadata: input.metadata ?? null,
         tags: input.tags ?? [],
         createdAt: new Date().toISOString(),
@@ -281,8 +287,8 @@ export class FileServiceClient {
 
   /**
    * Reads the object by id, passes it to `change`, and patches it with what
-   * `change` returns under the version read (its `etag` is the ETag
-   * `patchObject` needs). When someone else changed it in between, reads
+   * `change` returns under the version read (its `version` is the ETag
+   * `patchObject` needs; its `etag` stays the content's hash). When someone else changed it in between, reads
    * again and retries, a few times, then throws the `412`. `change` may run
    * more than once, so it must have no side effects; `undefined` or `null`
    * leaves the object as it is.
@@ -292,12 +298,12 @@ export class FileServiceClient {
     id: string,
     change: ChangeFn<FileServiceObject, PatchObjectInput>,
     options?: ModifyOptions
-  ): Promise<FileServiceObject> {
+  ): Promise<WithVersion<FileServiceObject>> {
     return await readModifyWrite(
       {
         get: async () =>
           this.testMode
-            ? { ...(await this.getObject(bucket, id))!, etag: TEST_ETAG }
+            ? (await this.getObject(bucket, id))!
             : await requests.files.getObject(bucket, id),
         update: (input, opts) => this.patchObject(bucket, id, input, opts),
       },
@@ -387,15 +393,15 @@ export class FileServiceClient {
     name: string,
     input: UpdateBucketInput,
     options: UpdateOptions
-  ): Promise<WithEtag<Bucket>> {
+  ): Promise<WithVersion<Bucket>> {
     if (this.testMode) {
-      return { ...this.makeMockBucket(name), etag: TEST_ETAG };
+      return { ...this.makeMockBucket(name), version: TEST_ETAG };
     }
     const bucket = (await requests.files.updateBucket(
       name,
       input as Parameters<typeof requests.files.updateBucket>[1],
       options
-    )) as unknown as WithEtag<Bucket>;
+    )) as unknown as WithVersion<Bucket>;
     await this.cache.del(`bucket:${name}`);
     return bucket;
   }
@@ -411,15 +417,15 @@ export class FileServiceClient {
     name: string,
     change: ChangeFn<Bucket, UpdateBucketInput>,
     options?: ModifyOptions
-  ): Promise<WithEtag<Bucket>> {
+  ): Promise<WithVersion<Bucket>> {
     return await readModifyWrite(
       {
         get: async () =>
           this.testMode
-            ? { ...this.makeMockBucket(name), etag: TEST_ETAG }
+            ? { ...this.makeMockBucket(name), version: TEST_ETAG }
             : ((await requests.files.getBucket(
                 name
-              )) as unknown as WithEtag<Bucket>),
+              )) as unknown as WithVersion<Bucket>),
         update: (input, opts) => this.updateBucket(name, input, opts),
       },
       change,
@@ -438,15 +444,19 @@ export class FileServiceClient {
     name: string,
     userId: string,
     options: UpdateOptions
-  ): Promise<WithEtag<Bucket>> {
+  ): Promise<WithVersion<Bucket>> {
     if (this.testMode) {
-      return { ...this.makeMockBucket(name), ownerId: userId, etag: TEST_ETAG };
+      return {
+        ...this.makeMockBucket(name),
+        ownerId: userId,
+        version: TEST_ETAG,
+      };
     }
     const bucket = (await requests.files.transferBucketOwnership(
       name,
       userId,
       options
-    )) as unknown as WithEtag<Bucket>;
+    )) as unknown as WithVersion<Bucket>;
     await this.cache.del(`bucket:${name}`);
     return bucket;
   }
@@ -726,14 +736,14 @@ export class FileServiceClient {
     return await requests.files.listShares(bucket, options);
   }
 
-  async getShare(bucket: string, id: string): Promise<WithEtag<Share>> {
+  async getShare(bucket: string, id: string): Promise<WithVersion<Share>> {
     if (this.testMode) {
       return {
         ...this.makeTestShare(bucket, {
           kind: "OBJECT",
           objectId: "test-object-id",
         }),
-        etag: TEST_ETAG,
+        version: TEST_ETAG,
       };
     }
     return await requests.files.getShare(bucket, id);
@@ -744,13 +754,13 @@ export class FileServiceClient {
     id: string,
     input: UpdateShareInput,
     options: UpdateOptions
-  ): Promise<WithEtag<Share>> {
+  ): Promise<WithVersion<Share>> {
     if (this.testMode) {
       const base = this.makeTestShare(bucket, {
         kind: "OBJECT",
         objectId: "test-object-id",
       });
-      return { ...base, id, note: input.note ?? base.note, etag: TEST_ETAG };
+      return { ...base, id, note: input.note ?? base.note, version: TEST_ETAG };
     }
     return await requests.files.updateShare(bucket, id, input, options);
   }
@@ -767,7 +777,7 @@ export class FileServiceClient {
     id: string,
     change: ChangeFn<Share, UpdateShareInput>,
     options?: ModifyOptions
-  ): Promise<WithEtag<Share>> {
+  ): Promise<WithVersion<Share>> {
     return await readModifyWrite(
       {
         get: () => this.getShare(bucket, id),
@@ -836,7 +846,7 @@ export class FileServiceClient {
 
   async getBucketLifecyclePolicy(
     bucket: string
-  ): Promise<WithEtag<LifecyclePolicy>> {
+  ): Promise<WithVersion<LifecyclePolicy>> {
     if (this.testMode) {
       return {
         expireObjectsAfterDays: null,
@@ -845,7 +855,7 @@ export class FileServiceClient {
         enabled: true,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        etag: TEST_ETAG,
+        version: TEST_ETAG,
       };
     }
     return await requests.files.getBucketLifecyclePolicy(bucket);
@@ -859,7 +869,7 @@ export class FileServiceClient {
     bucket: string,
     input: UpsertLifecyclePolicyInput,
     options: UpsertOptions
-  ): Promise<WithEtag<LifecyclePolicy>> {
+  ): Promise<WithVersion<LifecyclePolicy>> {
     if (this.testMode) {
       return {
         expireObjectsAfterDays: input.expireObjectsAfterDays ?? null,
@@ -868,7 +878,7 @@ export class FileServiceClient {
         enabled: input.enabled ?? true,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        etag: TEST_ETAG,
+        version: TEST_ETAG,
       };
     }
     return await requests.files.upsertBucketLifecyclePolicy(
@@ -893,7 +903,7 @@ export class FileServiceClient {
     bucket: string,
     change: ChangeFn<LifecyclePolicy, UpsertLifecyclePolicyInput>,
     options?: ModifyOptions
-  ): Promise<WithEtag<LifecyclePolicy>> {
+  ): Promise<WithVersion<LifecyclePolicy>> {
     return await readModifyWrite(
       {
         get: () => this.getBucketLifecyclePolicy(bucket),

@@ -4,8 +4,8 @@ import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
   type UpdateOptions,
-  withEtag,
-  type WithEtag,
+  withVersion,
+  type WithVersion,
 } from "../../../utils/etag.js";
 import type {
   AuthServiceUser,
@@ -25,7 +25,7 @@ const definedParams = (query: object): Params =>
 
 export const getUser = async (
   userId: string
-): Promise<WithEtag<AuthServiceUser>> => {
+): Promise<WithVersion<AuthServiceUser>> => {
   const res = await tryHandleRequest<AuthServiceUser>(
     {
       clientName: CORE_CLIENT,
@@ -36,7 +36,7 @@ export const getUser = async (
     "AS_0001",
     `Failed to fetch user ${userId}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 /** Sends the user a link to confirm their email address. */

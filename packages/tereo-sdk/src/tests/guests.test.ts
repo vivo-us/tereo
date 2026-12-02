@@ -105,8 +105,8 @@ describe("GuestsClient", () => {
 
   it("modify extends under the guest's ETag, retrying a 412 on a fresh read", async () => {
     getGuest
-      .mockResolvedValueOnce({ id: "u", name: "Old", etag: '"v1"' })
-      .mockResolvedValueOnce({ id: "u", name: "Newer", etag: '"v2"' });
+      .mockResolvedValueOnce({ id: "u", name: "Old", version: '"v1"' })
+      .mockResolvedValueOnce({ id: "u", name: "Newer", version: '"v2"' });
     extendGuest
       .mockRejectedValueOnce(
         Object.assign(new Error("stale"), {
@@ -114,7 +114,7 @@ describe("GuestsClient", () => {
           coreCode: "precondition_failed",
         })
       )
-      .mockResolvedValueOnce({ id: "u", name: "Newer", etag: '"v3"' });
+      .mockResolvedValueOnce({ id: "u", name: "Newer", version: '"v3"' });
     const result = await client.modify("u", (guest) => ({
       expiresAt: new Date("2027-02-03T04:05:06Z"),
       name: guest.name ?? undefined,
@@ -125,14 +125,14 @@ describe("GuestsClient", () => {
       { expiresAt: "2027-02-03T04:05:06.000Z", name: "Newer" },
       { ifMatch: '"v2"' }
     );
-    expect(result.etag).toBe('"v3"');
+    expect(result.version).toBe('"v3"');
   });
 
   it("modify leaves the guest alone when the change is undefined", async () => {
-    getGuest.mockResolvedValueOnce({ id: "u", etag: '"v1"' });
+    getGuest.mockResolvedValueOnce({ id: "u", version: '"v1"' });
     expect(await client.modify("u", () => undefined)).toEqual({
       id: "u",
-      etag: '"v1"',
+      version: '"v1"',
     });
     expect(extendGuest).not.toHaveBeenCalled();
   });

@@ -233,7 +233,11 @@ export type {
   ModifiableResource,
   ModifyOptions,
 } from "./utils/modify.js";
-export type { UpdateOptions, UpsertOptions, WithEtag } from "./utils/etag.js";
+export type {
+  UpdateOptions,
+  UpsertOptions,
+  WithVersion,
+} from "./utils/etag.js";
 
 // --- Errors ------------------------------------------------------------------
 

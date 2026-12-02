@@ -4,8 +4,8 @@ import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
   type UpdateOptions,
-  withEtag,
-  type WithEtag,
+  withVersion,
+  type WithVersion,
 } from "../../../utils/etag.js";
 import type {
   Bucket,
@@ -35,7 +35,7 @@ export const listBuckets = async (
   return res.data;
 };
 
-export const getBucket = async (name: string): Promise<WithEtag<Bucket>> => {
+export const getBucket = async (name: string): Promise<WithVersion<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
@@ -46,7 +46,7 @@ export const getBucket = async (name: string): Promise<WithEtag<Bucket>> => {
     "FS_0002",
     `Failed to fetch bucket ${name}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const createBucket = async (
@@ -70,7 +70,7 @@ export const updateBucket = async (
   name: string,
   input: UpdateBucketInput,
   options: UpdateOptions
-): Promise<WithEtag<Bucket>> => {
+): Promise<WithVersion<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
@@ -83,7 +83,7 @@ export const updateBucket = async (
     "FS_0004",
     `Failed to update bucket ${name}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };
 
 export const deleteBucket = async (name: string): Promise<void> => {
@@ -119,7 +119,7 @@ export const transferBucketOwnership = async (
   name: string,
   userId: string,
   options: UpdateOptions
-): Promise<WithEtag<Bucket>> => {
+): Promise<WithVersion<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
@@ -132,5 +132,5 @@ export const transferBucketOwnership = async (
     "FS_0007",
     `Failed to transfer ownership of bucket ${name}`
   );
-  return withEtag(res);
+  return withVersion(res);
 };

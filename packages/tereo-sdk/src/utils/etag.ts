@@ -1,11 +1,15 @@
 import type { AxiosResponse } from "axios";
 
-/** A resource with the ETag core returned with it. */
-export type WithEtag<T> = T & { etag: string };
+/**
+ * A resource with the ETag core returned with it, as `version`: the value an
+ * update takes as `ifMatch`. A field of the resource's own (a file object's
+ * `etag`, its content hash) is never overwritten.
+ */
+export type WithVersion<T> = T & { version: string };
 
 /**
- * Every update needs the resource's current ETag, from its `get…` or the
- * last update's result.
+ * Every update needs the resource's current ETag: the `version` of its
+ * `get…` or of the last update's result.
  * A stale one is `412 precondition_failed`: fetch the resource again.
  */
 export interface UpdateOptions {
@@ -25,7 +29,7 @@ export const ifMatchHeaders = (
     ? { "If-None-Match": options.ifNoneMatch }
     : { "If-Match": options.ifMatch };
 
-export const withEtag = <T>(res: AxiosResponse<T>): WithEtag<T> => ({
+export const withVersion = <T>(res: AxiosResponse<T>): WithVersion<T> => ({
   ...res.data,
-  etag: String(res.headers?.etag ?? ""),
+  version: String(res.headers?.etag ?? ""),
 });

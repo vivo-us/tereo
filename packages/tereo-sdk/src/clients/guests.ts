@@ -1,4 +1,4 @@
-import type { UpdateOptions, WithEtag } from "../utils/etag.js";
+import type { UpdateOptions, WithVersion } from "../utils/etag.js";
 import { requests } from "../handler.js";
 import type {
   Guest,
@@ -75,21 +75,21 @@ export class GuestsClient {
     return await requests.auth.listGuests(listParams(options));
   }
 
-  /** The guest with its `etag`, for `extend`'s `ifMatch`. */
-  async get(userId: string): Promise<WithEtag<Guest>> {
+  /** The guest with its `version`, for `extend`'s `ifMatch`. */
+  async get(userId: string): Promise<WithVersion<Guest>> {
     return await requests.auth.getGuest(userId);
   }
 
   /**
    * Sets the guest's expiry, earlier or later; a past time ends access now.
-   * `ifMatch` is the `etag` of the version read (`get`); a stale one is
+   * `ifMatch` is the `version` of the guest read (`get`); a stale one is
    * `412 precondition_failed`. `modify` handles that for you.
    */
   async extend(
     userId: string,
     expiresAt: Date | string,
     opts: UpdateOptions & { name?: string }
-  ): Promise<WithEtag<Guest>> {
+  ): Promise<WithVersion<Guest>> {
     return await requests.auth.extendGuest(
       userId,
       {
@@ -117,7 +117,7 @@ export class GuestsClient {
     userId: string,
     change: ChangeFn<Guest, GuestChanges>,
     options?: ModifyOptions
-  ): Promise<WithEtag<Guest>> {
+  ): Promise<WithVersion<Guest>> {
     return await readModifyWrite(
       {
         get: () => this.get(userId),
