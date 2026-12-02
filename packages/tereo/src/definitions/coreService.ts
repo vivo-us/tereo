@@ -25,16 +25,18 @@ export const CORE_RESERVED_SLUGS: readonly string[] = [
 ];
 
 /**
- * Prefixes core's names already use besides its `core` namespace. Core's own
- * declaration is checked against them, and no service may take a namespace
- * that equals or overlaps one.
+ * Prefixes core's names use besides its `core` namespace: `tereo` for its
+ * permissions, `admin` (the superuser's name before `tereo.admin`, still the
+ * superuser to an older SDK), and the prefixes its event types and buckets
+ * use. Core's own declaration is checked against them, and no service may
+ * take a namespace that equals or overlaps one.
  */
 export const CORE_RESERVED_NAMESPACES = [
+  "tereo",
   "core",
   "admin",
   "users",
   "roles",
-  "permissions",
   "clients",
   "settings",
   "organizations",
@@ -43,7 +45,6 @@ export const CORE_RESERVED_NAMESPACES = [
   "auth",
   "auth-service",
   "file-service",
-  "audit-logs",
   "webhooks",
   "webhook",
   "identity-providers",

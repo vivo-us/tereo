@@ -37,14 +37,14 @@ export interface CoreScope {
 }
 
 const ADMIN_DOMAINS = [
-  "users",
-  "roles",
-  "permissions",
-  "clients",
-  "settings",
-  "organizations",
-  "services",
-  "groups",
+  "tereo.users",
+  "tereo.roles",
+  "tereo.permissions",
+  "tereo.clients",
+  "tereo.settings",
+  "tereo.organizations",
+  "tereo.services",
+  "tereo.groups",
 ];
 
 /**
@@ -72,7 +72,7 @@ export const CORE_SCOPES: readonly CoreScope[] = [
     description:
       "List your organizations, or search every organization if you support them",
     area: "organizations",
-    ceiling: ["organizations.support-access"],
+    ceiling: ["tereo.organizations.support.write"],
   },
   {
     name: "core:admin",
@@ -92,42 +92,42 @@ export const CORE_SCOPES: readonly CoreScope[] = [
     name: "core:files",
     description: "Read, upload, share and delete files as you can",
     area: "files",
-    ceiling: ["file-service.admin"],
+    ceiling: ["tereo.files.admin"],
   },
   {
     name: "core:files.read",
     description: "Read files you can read",
     area: "files",
     ceiling: [
-      "file-service.buckets.read",
-      "file-service.objects.read",
-      "file-service.permissions.read",
-      "file-service.shares.read",
+      "tereo.files.buckets.read",
+      "tereo.files.objects.read",
+      "tereo.files.permissions.read",
+      "tereo.files.shares.read",
     ],
   },
   {
     name: "core:audit",
     description: "Read and write audit log entries as you can",
     area: "audit",
-    ceiling: ["audit-logs.admin"],
+    ceiling: ["tereo.audit.admin"],
   },
   {
     name: "core:audit.read",
     description: "Read audit log entries you can read",
     area: "audit",
-    ceiling: ["audit-logs.read"],
+    ceiling: ["tereo.audit.read"],
   },
   {
     name: "core:webhooks",
     description: "Manage webhook endpoints and deliveries as you can",
     area: "webhooks",
-    ceiling: ["webhooks.admin"],
+    ceiling: ["tereo.webhooks.admin"],
   },
   {
-    name: "core:webhooks.read",
+    name: "core:tereo.webhooks.read",
     description: "View webhook endpoints and deliveries you can see",
     area: "webhooks",
-    ceiling: ["webhooks.read", "webhooks.event-types.read"],
+    ceiling: ["tereo.webhooks.read", "tereo.webhooks.event-types.read"],
   },
 ];
 
