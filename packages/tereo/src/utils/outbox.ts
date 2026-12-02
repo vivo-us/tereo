@@ -327,6 +327,11 @@ export type OutboxDispatcher = (
 export interface OutboxReaperOptions {
   /** `destination` → handler. A row with no handler is dead-lettered. */
   dispatchers: Record<string, OutboxDispatcher>;
+  /**
+   * The rows this reaper claims: only these destinations, or all but these.
+   * Separate lanes keep one destination's backlog from delaying another's.
+   */
+  destinations?: { only: string[] } | { except: string[] };
   /** Populates `claimed_by`. Defaults to a random uuid. */
   workerId?: string;
   pollIntervalMs?: number;
@@ -429,7 +434,13 @@ export const createOutboxReaper = (
     maxBackoffMs = 30 * 60 * 1000,
     claimTtlMs = 60_000,
     dispatchConcurrency = 10,
+    destinations,
   } = options;
+  // Null: every destination.
+  const only =
+    destinations && "only" in destinations ? destinations.only : null;
+  const except =
+    destinations && "except" in destinations ? destinations.except : [];
 
   let running = false;
   let stopRequested = false;
@@ -449,6 +460,8 @@ export const createOutboxReaper = (
             claimed_at IS NULL
             OR claimed_at < NOW() - ${claimTtlMs}::int * INTERVAL '1 millisecond'
           )
+          AND (${only}::text[] IS NULL OR destination = ANY(${only}::text[]))
+          AND NOT (destination = ANY(${except}::text[]))
         ORDER BY next_attempt_at ASC
         LIMIT ${batchSize}
         FOR UPDATE SKIP LOCKED

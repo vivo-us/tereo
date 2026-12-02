@@ -7,7 +7,6 @@ import { closeNotificationQueues } from "./jobs/notificationQueues.js";
 import { closeQueues as closeFileQueues } from "./jobs/queues.js";
 import { dispatchOutboxEvent } from "./utils/processEvent.js";
 import { closeWebhookQueues } from "./jobs/webhookQueues.js";
-import { dispatchSocketCause } from "./utils/realtime.js";
 import { closeAuditQueues } from "./jobs/auditQueues.js";
 import { logger } from "./utils/logger.js";
 import env from "./env.js";
@@ -48,11 +47,16 @@ import {
   startEntryRetentionWorker,
   stopEntryRetentionWorker,
 } from "./jobs/entryRetention.js";
+import {
+  dispatchSocketCause,
+  SOCKET_DESTINATION,
+} from "./utils/realtime.js";
 
 // Background work: BullMQ workers and schedulers, and the outbox reaper. Runs
 // in processes started with ROLE=worker or ROLE=all.
 
 let reaper: OutboxReaper | null = null;
+let socketReaper: OutboxReaper | null = null;
 
 export async function startWorker(): Promise<void> {
   await startBackgroundJobs();
@@ -82,16 +86,29 @@ export async function startWorker(): Promise<void> {
       webhook: (payload, row) =>
         dispatchOutboxEvent(payload, row.id, row.created_at),
       notification: (payload) => dispatchNotification(payload),
-      // Websocket messages, sent once the change they report has committed.
-      socket: (payload) => dispatchSocketCause(payload),
     },
+    destinations: { except: [SOCKET_DESTINATION] },
   });
   reaper.start();
+
+  // Websocket messages the pod that made a change could not send: their own
+  // lane, so a webhook backlog never delays a revocation, and a short retry
+  // (5 attempts within minutes), since a stale hint is worth nothing.
+  socketReaper = createOutboxReaper({
+    dispatchers: { [SOCKET_DESTINATION]: dispatchSocketCause },
+    destinations: { only: [SOCKET_DESTINATION] },
+    maxAttempts: 5,
+    retryBaseMs: 5_000,
+    maxBackoffMs: 2 * 60 * 1000,
+  });
+  socketReaper.start();
 }
 
 export async function stopWorker(): Promise<void> {
   await reaper?.stop();
   reaper = null;
+  await socketReaper?.stop();
+  socketReaper = null;
   await stopBackgroundJobs();
   await stopWebhookDeliveryWorker();
   await stopDeliveryRetentionWorker();

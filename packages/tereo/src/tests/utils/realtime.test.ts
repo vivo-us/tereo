@@ -1,12 +1,23 @@
 // @module-tag int
 // @module-tag platform
 import { connect, received, within } from "../support/socket.js";
+import { PermanentDispatchError } from "../../utils/outbox.js";
 import { generateAccessToken } from "../../utils/tokens.js";
 import { LOGIN_CLIENT } from "../../definitions/index.js";
 import { createTestUser } from "../support/auth/users.js";
-import { publishTx } from "../../utils/realtime.js";
 import { prisma } from "../../utils/db/prisma.js";
 import { describe, expect, it } from "vitest";
+import {
+  closeRedisEmitter,
+  getRedisEmitter,
+  redisEmitterClient,
+} from "../../websocket/emitters/redisEmitter.js";
+import {
+  disconnectUserSockets,
+  dispatchSocketCause,
+  flushRealtime,
+  notifyUserRolesChanged,
+} from "../../utils/realtime.js";
 
 /** A socket of a new user, connected with a token for core's login client. */
 const userSocket = async () => {
@@ -34,48 +45,73 @@ const userSocket = async () => {
   return { user, socket };
 };
 
-describe("websocket messages through the outbox", () => {
-  it("reach the socket once the change commits", async () => {
+const socketRowsNaming = (userId: string) =>
+  prisma.$queryRaw<{ id: string }[]>`
+    SELECT id::text FROM "core"."outbox"
+    WHERE destination = 'socket' AND payload::text LIKE ${`%${userId}%`}`;
+
+const rolesChanged = (userId: string) => ({
+  steps: [{ kind: "notifyUserRolesChanged", args: [userId] }],
+});
+
+describe("websocket messages", () => {
+  it("go out at once, and leave no outbox row once sent", async () => {
     const { user, socket } = await userSocket();
     try {
-      await prisma.$transaction((tx) =>
-        publishTx(tx, { kind: "notifyUserRolesChanged", args: [user.id] })
-      );
-      await received(socket, "auth:permissions:changed");
-      expect(
-        socket.events.find((e) => e.name === "auth:permissions:changed")
-          ?.payload
-      ).toMatchObject({ reason: "user_roles_changed" });
+      notifyUserRolesChanged(user.id);
+      await flushRealtime();
+      await received(socket, "auth:permissions:changed", 2000);
+      expect(await socketRowsNaming(user.id)).toEqual([]);
     } finally {
       socket.close();
     }
   });
 
-  it("send nothing for a change that rolls back", async () => {
+  it("are sent again from the outbox when the first send did not happen", async () => {
     const { user, socket } = await userSocket();
     try {
-      await prisma
-        .$transaction(async (tx) => {
-          await publishTx(tx, {
-            kind: "notifyUserRolesChanged",
-            args: [user.id],
-          });
-          throw new Error("rollback");
-        })
-        .catch(() => undefined);
+      await prisma.outbox.create({
+        data: { destination: "socket", payload: rolesChanged(user.id) },
+      });
+      await received(socket, "auth:permissions:changed");
+    } finally {
+      socket.close();
+    }
+  });
+
+  it("disconnect a user's sockets", async () => {
+    const { user, socket } = await userSocket();
+    disconnectUserSockets(user.id);
+    await flushRealtime();
+    await within(socket.closed, 5000, "socket closed");
+  });
+
+  it("send a row's other messages when one fails, and give up on an unknown one", async () => {
+    const { user, socket } = await userSocket();
+    try {
+      const outcome = dispatchSocketCause({
+        steps: [
+          { kind: "noSuchMessage", args: [] },
+          ...rolesChanged(user.id).steps,
+        ],
+      });
+      await expect(outcome).rejects.toBeInstanceOf(PermanentDispatchError);
+      await received(socket, "auth:permissions:changed");
+    } finally {
+      socket.close();
+    }
+  });
+
+  it("fail the dispatch, for a retry, when Redis refuses the broadcast", async () => {
+    // This process has no socket.io server: it broadcasts through the emitter.
+    getRedisEmitter();
+    redisEmitterClient()!.disconnect();
+    try {
       await expect(
-        received(socket, "auth:permissions:changed", 2500)
+        dispatchSocketCause(rolesChanged(crypto.randomUUID()))
       ).rejects.toThrow();
     } finally {
-      socket.close();
+      await closeRedisEmitter();
     }
-  });
-
-  it("disconnect a revoked session's sockets", async () => {
-    const { user, socket } = await userSocket();
-    await prisma.$transaction((tx) =>
-      publishTx(tx, { kind: "disconnectUserSockets", args: [user.id] })
-    );
-    await within(socket.closed, 5000, "socket closed");
   });
 });

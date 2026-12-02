@@ -1,79 +1,140 @@
+import { watchPublishes } from "../websocket/emitters/publishTracker.js";
 import * as emitters from "../websocket/emitters/index.js";
+import { PermanentDispatchError } from "./outbox.js";
 import type { Prisma } from "./db/prisma.js";
 import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
 
-// Websocket messages leave through `core.outbox`: a mutation writes a `socket`
-// row and the worker's reaper sends it after commit (`dispatchSocketCause`).
-// An API pod never emits, and a change that rolls back sends nothing. A row
-// records what changed; who hears of it is worked out when it is sent.
+// Websocket messages after a change commits. The pod that made the change
+// sends them at once (through socket.io's Redis adapter, so every node's
+// sockets hear them), and a `socket` row in `core.outbox` is the durable
+// retry: it is deleted once every message went out, else the worker's socket
+// reaper sends it again. Messages are hints to refetch and disconnects of
+// sockets whose token is already dead, so one sent twice is harmless. Who
+// hears of a change is worked out when it is sent.
 
 type Emitters = typeof emitters;
 type EmitterName = keyof Emitters;
 
-/** What changed: the emitter to run at dispatch, and its arguments. */
+/** What changed: the emitter to run, and its arguments. */
 export type SocketCause = {
   [K in EmitterName]: { kind: K; args: Parameters<Emitters[K]> };
 }[EmitterName];
 
 /**
- * A row's payload. Its steps run in order: the reaper sends rows in parallel,
- * so messages whose order matters ("your session ended", then the socket
- * closes) share a row.
+ * A row's payload: the messages of one turn of the event loop, in the order
+ * they were queued ("your session ended", then the socket closes).
  */
 interface SocketMessages {
   steps: SocketCause[];
 }
 
-const row = (steps: SocketCause[]) => ({
-  destination: "socket",
-  payload: {
-    steps,
-  } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
-});
+/** The outbox destination of websocket messages, with its own reaper lane. */
+export const SOCKET_DESTINATION = "socket";
 
-/** Queues websocket messages in the caller's transaction, sent in order. */
-export const publishTx = async (
-  tx: Prisma.TransactionClient,
-  ...steps: SocketCause[]
-): Promise<void> => {
-  await tx.outbox.create({ data: row(steps) });
+class UnknownMessageError extends Error {}
+
+const runStep = async ({ kind, args }: SocketCause): Promise<void> => {
+  if (!Object.hasOwn(emitters, kind)) {
+    throw new UnknownMessageError(
+      `Unknown websocket message "${String(kind)}"`
+    );
+  }
+  const published = watchPublishes();
+  try {
+    // JSON has no undefined: a missing optional argument comes back as null.
+    const values = (args as unknown[]).map((a) => (a === null ? undefined : a));
+    await (emitters[kind] as (...a: unknown[]) => unknown)(...values);
+  } finally {
+    await published();
+  }
+};
+
+/**
+ * Sends every step, in order. A failing step does not stop the others (they
+ * may be other requests' messages); the first failure is thrown afterwards.
+ */
+const sendSteps = async (steps: SocketCause[]): Promise<void> => {
+  const failures: unknown[] = [];
+  for (const step of steps) {
+    try {
+      await runStep(step);
+    } catch (err) {
+      failures.push(err);
+    }
+  }
+  if (failures.length === 0) return;
+  if (failures.every((f) => f instanceof UnknownMessageError)) {
+    throw new PermanentDispatchError((failures[0] as Error).message);
+  }
+  throw failures.find((f) => !(f instanceof UnknownMessageError));
+};
+
+/** The socket reaper's dispatcher: sends a row's messages again. */
+export const dispatchSocketCause = async (payload: unknown): Promise<void> => {
+  const steps = (payload as Partial<SocketMessages> | null)?.steps;
+  if (!Array.isArray(steps)) {
+    throw new PermanentDispatchError("Malformed websocket outbox payload");
+  }
+  await sendSteps(steps);
 };
 
 let pending: SocketCause[] = [];
-const writing = new Set<Promise<void>>();
+const sending = new Set<Promise<void>>();
+
+/** Writes the row, sends its messages, and deletes it if they all went out. */
+const deliver = async (steps: SocketCause[]): Promise<void> => {
+  const row = await prisma.outbox.create({
+    data: {
+      destination: SOCKET_DESTINATION,
+      payload: {
+        steps,
+      } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
+    },
+    select: { id: true },
+  });
+  try {
+    await sendSteps(steps);
+  } catch (err) {
+    logger.warn(
+      { err, kinds: steps.map((s) => s.kind), outboxId: row.id },
+      "Websocket messages not sent; the outbox will retry them"
+    );
+    return;
+  }
+  // Unless a reaper has claimed it meanwhile, which then sends it once more.
+  await prisma.outbox.deleteMany({ where: { id: row.id, claimedAt: null } });
+};
 
 const flush = (): void => {
   if (pending.length === 0) return;
   const steps = pending;
   pending = [];
-  const write = prisma.outbox
-    .create({ data: row(steps) })
-    .then(() => undefined)
+  const send = deliver(steps)
     .catch((err: unknown) => {
       logger.warn(
         { err, kinds: steps.map((s) => s.kind) },
         "Websocket messages not queued"
       );
     })
-    .finally(() => writing.delete(write));
-  writing.add(write);
+    .finally(() => sending.delete(send));
+  sending.add(send);
 };
 
 /**
- * Writes the messages queued so far and waits for every write in flight:
- * for a process about to exit (the CLI) before it closes the database.
+ * Sends the messages queued so far and waits for every send in flight: for
+ * a process about to exit (the CLI, a draining server) before it closes the
+ * database.
  */
 export const flushRealtime = async (): Promise<void> => {
   flush();
-  await Promise.all(writing);
+  await Promise.all(sending);
 };
 
 /**
- * Queues a websocket message once the change it reports has committed. The
- * messages queued in one turn of the event loop go out as one row, in the
- * order they were queued. Messages are hints to refetch, so one lost to a
- * failed write is logged, not thrown at the request that made the change.
+ * Queues a websocket message about a change that has committed. The messages
+ * queued in one turn of the event loop go out together, in order. A failure
+ * is logged and left to the outbox, never thrown at the request.
  */
 const publish = (cause: SocketCause): void => {
   if (pending.length === 0) setImmediate(flush);
@@ -104,17 +165,3 @@ export const notifyOrgMembershipChanged = publisher(
 );
 export const notifyOrgRolesChanged = publisher("notifyOrgRolesChanged");
 export const notifyOrgDeactivated = publisher("notifyOrgDeactivated");
-
-const runStep = async ({ kind, args }: SocketCause): Promise<void> => {
-  if (!Object.hasOwn(emitters, kind)) {
-    throw new Error(`Unknown websocket message "${String(kind)}"`);
-  }
-  // JSON has no undefined: a missing optional argument comes back as null.
-  const values = (args as unknown[]).map((a) => (a === null ? undefined : a));
-  await (emitters[kind] as (...a: unknown[]) => unknown)(...values);
-};
-
-/** The reaper's `socket` dispatcher: sends a row's messages in order. */
-export const dispatchSocketCause = async (payload: unknown): Promise<void> => {
-  for (const step of (payload as SocketMessages).steps) await runStep(step);
-};
