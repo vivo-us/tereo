@@ -66,14 +66,13 @@ export const listRoles = async (req: Request, res: Response) => {
     req
   );
 
+  const retired = includeRetired ? {} : { retiredAt: null };
   const result = await db.roles.getPaginated({
     take: query.limit,
     orderBy,
-    where: {
-      ...where,
-      ...(includeRetired ? {} : { retiredAt: null }),
-    },
+    where: { ...where, ...retired },
     includeArchived,
+    countWhere: query.includeTotal ? { ...query.where, ...retired } : undefined,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

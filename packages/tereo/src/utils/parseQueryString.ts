@@ -420,9 +420,17 @@ interface CursorQuerySchemaConfig {
   tiebreaker?: string;
   /** Keys of `sortFields` whose column can be NULL. */
   nullableSortFields?: string[];
+  /**
+   * Accept `includeTotal=true`, which answers with the count of rows the
+   * filters match. Only for lists small enough to count on every request;
+   * elsewhere the parameter is refused.
+   */
+  allowTotal?: boolean;
 }
 
 export interface ParsedCursorQuery {
+  /** `includeTotal=true` on a list that offers it. */
+  includeTotal: boolean;
   limit: number;
   sort: string;
   sortDir: "asc" | "desc";
@@ -628,6 +636,7 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
     maxLimit = 200,
     tiebreaker = "id",
     nullableSortFields = [],
+    allowTotal = false,
   } = config;
 
   const sortFieldKeys = Object.keys(sortFields);
@@ -644,10 +653,16 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
       cursor: z.string().optional(),
       sort: z.enum(sortFieldKeys as [string, ...string[]]).default(defaultSort),
       sortDir: z.enum(["asc", "desc"]).default(defaultDir),
+      // Strict: z.coerce.boolean() would read "false" as true.
+      includeTotal: allowTotal
+        ? z.enum(["true", "false"]).optional()
+        : z
+            .never({ message: "This list does not offer includeTotal" })
+            .optional(),
     })
     .passthrough()
     .transform((data, ctx): ParsedCursorQuery => {
-      const { limit, cursor, sort, sortDir, ...rest } = data;
+      const { limit, cursor, sort, sortDir, includeTotal, ...rest } = data;
       const sortPrismaField = sortFields[sort];
 
       const where =
@@ -661,6 +676,7 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
       }
 
       return {
+        includeTotal: includeTotal === "true",
         limit,
         sort,
         sortDir,

@@ -55,6 +55,7 @@ export const listUsers = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere: query.includeTotal ? (query.where ?? {}) : undefined,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

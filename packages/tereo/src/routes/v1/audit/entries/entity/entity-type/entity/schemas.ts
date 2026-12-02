@@ -30,6 +30,4 @@ export const entityQuerySchema = createCursorQuerySchema({
   },
   sortFields: { createdAt: "createdAt" },
   defaultSort: "createdAt",
-  defaultLimit: 50,
-  maxLimit: 1000,
 });

@@ -28,6 +28,7 @@ export type CreateUserInput = z.infer<typeof CreateUserSchema>;
 const MAX_USER_IDS_PER_LOOKUP = 100;
 
 export const ListUsersQuerySchema = createCursorQuerySchema({
+  allowTotal: true,
   filters: {
     // A page of users by id, for resolving the actors a response names.
     id: {

@@ -102,9 +102,9 @@ describe("GET /v1/files/buckets/:name/objects", () => {
         expect(response.data.limit).toBe(2);
       });
 
-      it("should respect maximum limit of 1000", async () => {
+      it("should respect maximum limit of 200", async () => {
         const response = await axios.get(
-          `${BASE_URL}/buckets/${testBucket.name}/objects?limit=1001`,
+          `${BASE_URL}/buckets/${testBucket.name}/objects?limit=201`,
           {
             headers: { Authorization: `Bearer ${testToken}` },
             validateStatus: () => true,
@@ -170,7 +170,7 @@ describe("GET /v1/files/buckets/:name/objects", () => {
 
       it("should return hasMore as false when at end of results", async () => {
         const response = await axios.get(
-          `${BASE_URL}/buckets/${testBucket.name}/objects?limit=1000`,
+          `${BASE_URL}/buckets/${testBucket.name}/objects?limit=200`,
           {
             headers: { Authorization: `Bearer ${testToken}` },
             validateStatus: () => true,

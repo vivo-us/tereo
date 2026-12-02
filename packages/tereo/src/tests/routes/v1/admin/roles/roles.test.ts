@@ -121,6 +121,22 @@ describe("GET /v1/admin/roles", () => {
       expect(backward).toEqual([...forward].reverse());
     });
 
+    it("counts the filtered roles on every page with includeTotal", async () => {
+      const get = pageGetter(url, adminToken);
+      const first = (await get({ ...query, includeTotal: "true" })) as {
+        total?: number;
+        nextCursor: string | null;
+      };
+      expect(first.total).toBe(7);
+      const second = (await get({
+        ...query,
+        includeTotal: "true",
+        cursor: first.nextCursor!,
+      })) as { total?: number };
+      expect(second.total).toBe(7);
+      expect("total" in (await get(query))).toBe(false);
+    });
+
     it("refuses a cursor read with other filters, not with another limit", async () => {
       const first = await pageGetter(url, adminToken)(query);
       const page2 = (extra: Record<string, string>) =>

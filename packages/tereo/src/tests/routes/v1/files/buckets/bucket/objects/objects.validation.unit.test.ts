@@ -9,7 +9,7 @@ import {
 describe("GET /v1/files/buckets/:name/objects and POST /objects/bulk-delete", () => {
   describe("listObjectsQuerySchema", () => {
     it.each([
-      ["a limit over the maximum of 1000", { limit: "1001" }],
+      ["a limit over the maximum of 200", { limit: "201" }],
       [
         "an objectKey filter longer than a key",
         { "filter[objectKey]": "k".repeat(1025) },

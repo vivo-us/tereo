@@ -23,6 +23,7 @@ export const RoleIdParamSchema = z.object({
 export type CreateRoleInput = z.infer<typeof CreateRoleSchema>;
 
 export const ListRolesQuerySchema = createCursorQuerySchema({
+  allowTotal: true,
   filters: {
     name: {
       operators: ["contains", "equals"],

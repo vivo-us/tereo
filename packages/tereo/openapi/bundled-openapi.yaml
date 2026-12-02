@@ -6958,6 +6958,16 @@ paths:
             type: string
             minLength: 1
             maxLength: 255
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - name
+            default: createdAt
+        - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
       responses:
@@ -7297,6 +7307,15 @@ paths:
             - groups.read
       parameters:
         - $ref: '#/components/parameters/GroupIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - addedAt
+            default: addedAt
+        - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
       responses:
@@ -7507,13 +7526,17 @@ paths:
             - groups.read
       parameters:
         - $ref: '#/components/parameters/GroupIdParam'
-        - name: cursor
+        - name: sort
           in: query
           required: false
-          description: The `nextCursor` of the previous page (opaque)
           schema:
             type: string
+            enum:
+              - skippedAt
+            default: skippedAt
+        - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/GroupsLimitParam'
+        - $ref: '#/components/parameters/CursorParam'
       responses:
         '200':
           description: A page of skipped members
@@ -23434,11 +23457,14 @@ components:
       name: cursor
       in: query
       description: |
-        Opaque cursor for keyset pagination. Pass the `nextCursor` value from the
-        prior page's response to fetch the next page. Omit on the first request.
-        Cursors are HMAC-signed and bound to the list that minted them (its
-        request path) and to the requested `sort` + `sortDir`; using one on
-        another list, or changing either, is `400 invalid_cursor`.
+        Opaque cursor for keyset pagination. Pass a page's `nextCursor` to read
+        the page after it, or its `prevCursor` to read the page before it. Omit on
+        the first request. Cursors are HMAC-signed and bound to the list that
+        minted them (its request path), to the requested `sort` + `sortDir`, and
+        to the request's filters (every query parameter but `limit`, `cursor`,
+        `sort`, `sortDir` and `includeTotal`); using one on another list, or
+        changing any of those, is `400 invalid_cursor`. `limit` may change between
+        pages.
       required: false
       schema:
         type: string
@@ -23501,7 +23527,7 @@ components:
       schema:
         type: integer
         minimum: 1
-        maximum: 100
+        maximum: 200
         default: 50
     PermissionIdParam:
       name: id
@@ -23647,8 +23673,8 @@ components:
       schema:
         type: integer
         minimum: 1
-        maximum: 1000
-        default: 100
+        maximum: 200
+        default: 50
     ShareLimitParam:
       name: limit
       in: query
@@ -23656,7 +23682,7 @@ components:
       schema:
         type: integer
         minimum: 1
-        maximum: 500
+        maximum: 200
         default: 50
     FilesSortParam:
       name: sort
@@ -23886,8 +23912,8 @@ components:
       schema:
         type: integer
         minimum: 1
-        maximum: 100
-        default: 25
+        maximum: 200
+        default: 50
     WebhooksFilterOperatorParam:
       name: filter[field_op]
       in: query
@@ -24022,7 +24048,7 @@ components:
       schema:
         type: integer
         minimum: 1
-        maximum: 1000
+        maximum: 200
         default: 50
     OrganizationFilterParam:
       name: filter[organizationId]
@@ -26979,6 +27005,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -26992,6 +27019,11 @@ components:
           description: The page size used for this request.
         nextCursor:
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
           type:
             - string
             - 'null'
@@ -27434,6 +27466,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -27447,6 +27480,11 @@ components:
           description: The page size used for this request.
         nextCursor:
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
           type:
             - string
             - 'null'
@@ -27849,6 +27887,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -27862,12 +27901,17 @@ components:
           type:
             - string
             - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
     UserGroupsResponse:
       type: object
       description: Every group the user belongs to, global and in any organization (not paginated; `nextCursor` is always null)
       required:
         - data
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -27884,6 +27928,8 @@ components:
                       - $ref: '#/components/schemas/GroupOrganizationRef'
                       - type: 'null'
         nextCursor:
+          type: 'null'
+        prevCursor:
           type: 'null'
     CreateGroupRequest:
       type: object
@@ -27966,6 +28012,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -27976,6 +28023,10 @@ components:
         limit:
           type: integer
         nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
           type:
             - string
             - 'null'
@@ -28030,12 +28081,15 @@ components:
       required:
         - data
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
           items:
             $ref: '#/components/schemas/GroupRole'
         nextCursor:
+          type: 'null'
+        prevCursor:
           type: 'null'
     SetGroupRolesRequest:
       type: object
@@ -28255,6 +28309,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -28268,6 +28323,11 @@ components:
           description: The page size used for this request.
         nextCursor:
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
           type:
             - string
             - 'null'
@@ -28440,6 +28500,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -28453,6 +28514,11 @@ components:
           description: The page size used for this request.
         nextCursor:
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
           type:
             - string
             - 'null'
@@ -28562,6 +28628,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -28575,6 +28642,11 @@ components:
           description: The page size used for this request.
         nextCursor:
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
           type:
             - string
             - 'null'
@@ -29307,6 +29379,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -29323,6 +29396,11 @@ components:
             - string
             - 'null'
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
     PaginatedServiceAccessResponse:
       type: object
       required:
@@ -29330,6 +29408,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -29346,6 +29425,11 @@ components:
             - string
             - 'null'
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
     WebhookEvent:
       type: object
       description: |
@@ -29994,11 +30078,17 @@ components:
           type:
             - string
             - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+          type:
+            - string
+            - 'null'
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     BucketPermissions:
       type: object
       description: |
@@ -30353,11 +30443,17 @@ components:
           type:
             - string
             - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+          type:
+            - string
+            - 'null'
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     PrefixEntry:
       type: object
       description: A virtual folder (common prefix) under the requested prefix.
@@ -30481,11 +30577,18 @@ components:
           type:
             - string
             - 'null'
+        prevCursor:
+          description: |
+            Always `null`. This listing merges two sets (folders, then leaf
+            objects) and pages forward only; read it again from the start to go
+            back.
+          type: 'null'
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     PatchObjectRequest:
       type: object
       description: |
@@ -30707,11 +30810,17 @@ components:
             - string
             - 'null'
           description: Opaque cursor for the next page (null when hasMore is false).
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     RestoreObjectVersionResponse:
       type: object
       description: |
@@ -31165,11 +31274,17 @@ components:
           type:
             - string
             - 'null'
+        prevCursor:
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+          type:
+            - string
+            - 'null'
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     ShareKind:
       type: string
       enum:
@@ -31457,11 +31572,16 @@ components:
           type:
             - string
             - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     PasswordRequiredResponse:
       type: object
       properties:
@@ -31897,11 +32017,19 @@ components:
             next request. Bound to the request's `sort` + `sortDir`.
           examples:
             - eyJ2IjoxLCJrdiI6MSwicyI6ImNyZWF0ZWRBdCJ9.abc...
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+          examples:
+            - eyJ2IjoxLCJrdiI6MSwicyI6ImNyZWF0ZWRBdCJ9.abc...
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     WebhookDelivery:
       type: object
       description: A record of a webhook delivery attempt to an endpoint
@@ -32042,11 +32170,17 @@ components:
             Opaque, HMAC-signed cursor for fetching the next page. `null` when
             `hasMore` is `false`. Pass back as the `cursor` query parameter on the
             next request. Bound to the request's `sort` + `sortDir`.
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     EventType:
       type: object
       description: |
@@ -32145,11 +32279,17 @@ components:
             Opaque, HMAC-signed cursor for fetching the next page. `null` when
             `hasMore` is `false`. Pass back as the `cursor` query parameter on the
             next request. Bound to the request's `sort` + `sortDir`.
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     EmitEventRequest:
       type: object
       description: |
@@ -32738,11 +32878,17 @@ components:
             Opaque, HMAC-signed cursor for fetching the next page. `null` when
             `hasMore` is `false`. Pass back as the `cursor` query parameter on
             the next request. Bound to the request's `sort` + `sortDir`.
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     OrganizationWebhookEvent:
       description: |
         The `WebhookEvent` envelope of an emitted event, which always carries
@@ -33205,6 +33351,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -33215,6 +33362,10 @@ components:
         limit:
           type: integer
         nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
           type:
             - string
             - 'null'
@@ -33610,6 +33761,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -33642,6 +33794,10 @@ components:
         limit:
           type: integer
         nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
           type:
             - string
             - 'null'
@@ -33851,12 +34007,16 @@ components:
       required:
         - data
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
           items:
             $ref: '#/components/schemas/UserReport'
         nextCursor:
+          type: 'null'
+          description: Always `null`; the list is never paginated
+        prevCursor:
           type: 'null'
           description: Always `null`; the list is never paginated
     SetReportsToRequest:
@@ -33977,6 +34137,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -33987,6 +34148,10 @@ components:
         limit:
           type: integer
         nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
           type:
             - string
             - 'null'
@@ -34267,6 +34432,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -34281,6 +34447,11 @@ components:
             - string
             - 'null'
           description: Opaque; pass it back as `cursor`. Null on the last page.
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
     IdentityProvider:
       type: object
       description: An upstream identity provider. The client secret is write-only and never returned.
@@ -34789,6 +34960,7 @@ components:
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -34805,6 +34977,11 @@ components:
             - string
             - 'null'
           description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+        prevCursor:
+          type:
+            - string
+            - 'null'
+          description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
     CreateIntegrationRequest:
       type: object
       required:
@@ -35454,11 +35631,16 @@ components:
           type:
             - string
             - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
       required:
         - data
         - hasMore
         - limit
         - nextCursor
+        - prevCursor
     ShareTargetObject:
       type: object
       properties:

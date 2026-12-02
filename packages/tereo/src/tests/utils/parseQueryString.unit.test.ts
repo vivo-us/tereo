@@ -221,6 +221,26 @@ describe("buildCursorWhere", () => {
   });
 });
 
+describe("includeTotal", () => {
+  const counted = createCursorQuerySchema({
+    sortFields: { createdAt: "createdAt" },
+    defaultSort: "createdAt",
+    allowTotal: true,
+  });
+
+  it("is read strictly on a list that offers it", () => {
+    expect(counted.parse({}).includeTotal).toBe(false);
+    expect(counted.parse({ includeTotal: "true" }).includeTotal).toBe(true);
+    expect(counted.parse({ includeTotal: "false" }).includeTotal).toBe(false);
+    expect(counted.safeParse({ includeTotal: "yes" }).success).toBe(false);
+  });
+
+  it("is refused on a list that does not offer it", () => {
+    expect(schema.safeParse({ includeTotal: "true" }).success).toBe(false);
+    expect(schema.parse({}).includeTotal).toBe(false);
+  });
+});
+
 describe("filterHash", () => {
   it("ignores paging parameters, empty values and key order", () => {
     expect(

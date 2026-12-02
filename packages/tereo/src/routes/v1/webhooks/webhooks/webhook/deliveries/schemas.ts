@@ -25,8 +25,6 @@ export const getWebhookDeliveriesQuerySchema = createCursorQuerySchema({
     createdAt: "createdAt",
   },
   defaultSort: "createdAt",
-  defaultLimit: 25,
-  maxLimit: 100,
 });
 
 export const bulkRetrySchema = z.object({

@@ -32,8 +32,6 @@ export const listPermissionsQuerySchema = createCursorQuerySchema({
     grantedAt: "grantedAt",
   },
   defaultSort: "grantedAt",
-  defaultLimit: 100,
-  maxLimit: 1000,
 });
 
 export type GrantPermissionInput = z.infer<typeof grantPermissionSchema>;

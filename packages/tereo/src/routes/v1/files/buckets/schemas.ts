@@ -66,8 +66,6 @@ export const listBucketsQuerySchema = createCursorQuerySchema({
   },
   nullableSortFields: ["description"],
   defaultSort: "createdAt",
-  defaultLimit: 100,
-  maxLimit: 1000,
 });
 
 export type BucketNameParams = z.infer<typeof bucketNameSchema>;

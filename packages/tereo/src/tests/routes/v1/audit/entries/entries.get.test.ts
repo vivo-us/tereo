@@ -1358,5 +1358,14 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         expect(backward).toEqual([...forward].reverse());
       }
     );
+
+    it("refuses includeTotal, which this list does not offer", async () => {
+      const res = await axios.get(`${BASE_URL}/entries`, {
+        params: { "filter[source]": source, includeTotal: "true" },
+        headers: { Authorization: `Bearer ${token}` },
+        validateStatus: () => true,
+      });
+      expect(res.status).toBe(400);
+    });
   });
 });

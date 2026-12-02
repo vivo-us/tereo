@@ -55,8 +55,6 @@ export const listSharesQuerySchema = createCursorQuerySchema({
   },
   nullableSortFields: ["expiresAt"],
   defaultSort: "createdAt",
-  defaultLimit: 50,
-  maxLimit: 500,
 });
 
 export type CreateShareBody = z.infer<typeof createShareBodySchema>;

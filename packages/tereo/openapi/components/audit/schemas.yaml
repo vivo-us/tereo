@@ -275,11 +275,15 @@ ListAuditLogEntriesResponse:
         Opaque, HMAC-signed cursor for fetching the next page. `null` when
         `hasMore` is `false`. Pass back as the `cursor` query parameter on
         the next request. Bound to the request's `sort` + `sortDir`.
+    prevCursor:
+      type: [string, "null"]
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
   required:
     - data
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
 
 AuditLogFacets:
   type: object

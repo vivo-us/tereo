@@ -31,6 +31,8 @@ export interface ListGroupsOptions {
   includeArchived?: boolean;
   /** Case-insensitive match on slug or name. */
   q?: string;
+  /** Count the groups the filters match, as `total`. */
+  includeTotal?: boolean;
 }
 
 /** One page of a keyset-paged list (`pageWindow`). */
@@ -100,14 +102,17 @@ export const list = async (
         }
       : {}),
   };
-  const rows = await db.group.findMany({
-    // Both may hold an `OR`, so they are ANDed rather than spread together.
-    where: opts.where ? { AND: [filters, opts.where] } : filters,
-    orderBy: opts.orderBy,
-    take: opts.take + 1,
-  });
+  const [rows, total] = await Promise.all([
+    db.group.findMany({
+      // Both may hold an `OR`, so they are ANDed rather than spread together.
+      where: opts.where ? { AND: [filters, opts.where] } : filters,
+      orderBy: opts.orderBy,
+      take: opts.take + 1,
+    }),
+    opts.includeTotal ? db.group.count({ where: filters }) : undefined,
+  ]);
   const hasMore = rows.length > opts.take;
-  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
+  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore, total };
 };
 
 export const create = (

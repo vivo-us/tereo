@@ -44,7 +44,7 @@ export interface CursorSigner {
    * first page).
    */
   buildCursorPageResponse<T extends Record<string, unknown>>(
-    result: { data: T[]; hasMore: boolean },
+    result: CursorResult<T>,
     query: CursorPageQuery,
     window: Pick<CursorWindow, "direction">,
     options?: PageResponseOptions<T>
@@ -97,6 +97,14 @@ export interface CursorPage<T> {
   limit: number;
   nextCursor: string | null;
   prevCursor: string | null;
+  /** The rows the filters match, when the list offers `includeTotal`. */
+  total?: number;
+}
+
+export interface CursorResult<T> {
+  data: T[];
+  hasMore: boolean;
+  total?: number;
 }
 
 /**
@@ -216,7 +224,7 @@ export const createCursorSigner = (config: {
   };
 
   const buildCursorPageResponse = <T extends Record<string, unknown>>(
-    result: { data: T[]; hasMore: boolean },
+    result: CursorResult<T>,
     query: CursorPageQuery,
     window: Pick<CursorWindow, "direction">,
     options: PageResponseOptions<T> = {}
@@ -254,6 +262,7 @@ export const createCursorSigner = (config: {
       prevCursor: (backward ? result.hasMore : query.cursor != null)
         ? at(first, "prev")
         : null,
+      ...(result.total !== undefined && { total: result.total }),
     };
   };
 

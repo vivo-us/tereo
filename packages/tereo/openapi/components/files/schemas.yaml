@@ -396,11 +396,15 @@ ListBucketsResponse:
         Opaque cursor to pass as `cursor` on the next request to continue
         paginating. `null` when `hasMore` is `false`.
       type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+      type: [string, "null"]
   required:
     - data
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
 
 BucketPermissions:
   type: object
@@ -650,11 +654,15 @@ ListObjectsResponse:
         Opaque cursor to pass as `cursor` on the next request to continue
         paginating. `null` when `hasMore` is `false`.
       type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+      type: [string, "null"]
   required:
     - data
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
 
 DeletedObject:
   type: object
@@ -712,11 +720,14 @@ ListDeletedObjectsResponse:
       type: integer
     nextCursor:
       type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
   required:
     - data
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
 
 # Prefix (tree-view) Schemas
 
@@ -844,11 +855,18 @@ ListObjectPrefixesResponse:
         objects independently — internal state is encoded in the cursor, so
         clients should treat the value as opaque.
       type: [string, "null"]
+    prevCursor:
+      description: |
+        Always `null`. This listing merges two sets (folders, then leaf
+        objects) and pages forward only; read it again from the start to go
+        back.
+      type: "null"
   required:
     - data
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
 
 # Object Mutation / Versioning Schemas
 
@@ -1053,11 +1071,15 @@ ListObjectVersionsResponse:
     nextCursor:
       type: [string, "null"]
       description: Opaque cursor for the next page (null when hasMore is false).
+    prevCursor:
+      type: [string, "null"]
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
   required:
     - data
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
 
 RestoreObjectVersionResponse:
   type: object
@@ -1598,11 +1620,15 @@ ListPermissionsResponse:
     nextCursor:
       description: Opaque cursor for the next page (null when hasMore is false).
       type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+      type: [string, "null"]
   required:
     - data
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
 
 CreateArchiveRequest:
   type: object
@@ -2009,7 +2035,9 @@ ListSharesResponse:
       type: integer
     nextCursor:
       type: [string, "null"]
-  required: [data, hasMore, limit, nextCursor]
+    prevCursor:
+      type: [string, "null"]
+  required: [data, hasMore, limit, nextCursor, prevCursor]
 
 PasswordRequiredResponse:
   type: object

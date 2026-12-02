@@ -14,8 +14,6 @@ export const listVersionsQuerySchema = createCursorQuerySchema({
   },
   defaultSort: "createdAt",
   defaultDir: "desc",
-  defaultLimit: 100,
-  maxLimit: 1000,
 });
 
 export type ListVersionsQuery = z.infer<typeof listVersionsQuerySchema>;

@@ -48,6 +48,14 @@
           type: string
           minLength: 1
           maxLength: 255
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [createdAt, name]
+          default: createdAt
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
@@ -381,6 +389,14 @@
       - BearerAuth: [groups.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [addedAt]
+          default: addedAt
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
@@ -587,13 +603,16 @@
       - BearerAuth: [groups.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
-      - name: cursor
+      - name: sort
         in: query
         required: false
-        description: The `nextCursor` of the previous page (opaque)
         schema:
           type: string
+          enum: [skippedAt]
+          default: skippedAt
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
       "200":
         description: "A page of skipped members"

@@ -15,11 +15,14 @@ CursorParam:
   name: cursor
   in: query
   description: |
-    Opaque cursor for keyset pagination. Pass the `nextCursor` value from the
-    prior page's response to fetch the next page. Omit on the first request.
-    Cursors are HMAC-signed and bound to the list that minted them (its
-    request path) and to the requested `sort` + `sortDir`; using one on
-    another list, or changing either, is `400 invalid_cursor`.
+    Opaque cursor for keyset pagination. Pass a page's `nextCursor` to read
+    the page after it, or its `prevCursor` to read the page before it. Omit on
+    the first request. Cursors are HMAC-signed and bound to the list that
+    minted them (its request path), to the requested `sort` + `sortDir`, and
+    to the request's filters (every query parameter but `limit`, `cursor`,
+    `sort`, `sortDir` and `includeTotal`); using one on another list, or
+    changing any of those, is `400 invalid_cursor`. `limit` may change between
+    pages.
   required: false
   schema:
     type: string

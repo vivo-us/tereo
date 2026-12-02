@@ -44,6 +44,7 @@ export const listGroups = async (req: Request, res: Response) => {
     definitionSource: filters.definitionSource,
     includeArchived: filters.includeArchived,
     q: filters.q,
+    includeTotal: query.includeTotal,
     take: query.limit,
     orderBy,
     where,

@@ -25,8 +25,6 @@ export const getEventTypesQuerySchema = createCursorQuerySchema({
     createdAt: "createdAt",
   },
   defaultSort: "createdAt",
-  defaultLimit: 50,
-  maxLimit: 200,
   // EventType has no `id`: its name (`eventType`) is the primary key.
   tiebreaker: "eventType",
 });

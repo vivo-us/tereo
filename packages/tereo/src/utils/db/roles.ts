@@ -88,29 +88,33 @@ interface GetPaginatedOptions {
   where?: Record<string, unknown>;
   /** Include archived rows (default false). Admin listing only. */
   includeArchived?: boolean;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
 }
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where, includeArchived } = options;
+  const { take, orderBy, where, includeArchived, countWhere } = options;
 
   // The archive guard spreads LAST so no caller-supplied filter can
   // override it.
-  const whereClause = {
-    ...where,
-    ...(includeArchived ? {} : { archivedAt: null }),
-  };
+  const archived = includeArchived ? {} : { archivedAt: null };
 
-  const rows = await prisma.role.findMany({
-    take: take + 1,
-    orderBy: orderBy as Record<string, "asc" | "desc">[],
-    where: whereClause,
-    include: withPermissionsAndService,
-  });
+  const [rows, total] = await Promise.all([
+    prisma.role.findMany({
+      take: take + 1,
+      orderBy: orderBy as Record<string, "asc" | "desc">[],
+      where: { ...where, ...archived },
+      include: withPermissionsAndService,
+    }),
+    countWhere
+      ? prisma.role.count({ where: { ...countWhere, ...archived } })
+      : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = hasMore ? rows.slice(0, take) : rows;
 
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 const grantedPermission = {
