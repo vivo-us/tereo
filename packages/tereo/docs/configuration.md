@@ -184,8 +184,8 @@ it gathers every `CURSOR_SIGNING_KEY_V{n}` and `FILE_SERVICE_SIGNING_KEY_V{n}` b
 
 ### Fixed values
 
-| Field | Value | Notes |
-|-------|-------|-------|
+| Field          | Value   | Notes                                                                                                                                                                                                                                                                                                         |
+| -------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SERVICE_NAME` | `tereo` | Not configurable: `preload.ts` sets it before anything else loads, over any value in the environment. It is the `service` field on every log line and part of the Redis lock prefix (`<REDIS_KEY_PREFIX>tereo:lock:`). Telemetry's service name is `OTEL_SERVICE_NAME` instead ([telemetry.md](telemetry.md)) |
 
 #### Key encryption
