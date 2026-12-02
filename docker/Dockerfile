@@ -120,8 +120,22 @@ COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
 
 # No Prisma CLI here (it is a dev dependency): migrations run from the
 # migrate image. The client was generated in the build stage.
+# --omit=dev keeps what the lockfile marks devOptional: dev dependencies that
+# a production one also names as an optional peer, as @prisma/client does the
+# Prisma CLI. --omit=optional would drop them, but also sharp's native
+# binaries, so they are removed here, with the bin links left dangling.
 RUN --mount=type=cache,target=/root/.npm,sharing=shared \
-    npm ci --workspace=tereo --omit=dev
+    npm ci --workspace=tereo --omit=dev && \
+    node -e ' \
+      const fs = require("node:fs"); \
+      const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8")); \
+      for (const [path, meta] of Object.entries(lock.packages)) \
+        if (meta.devOptional) fs.rmSync(path, { recursive: true, force: true }); \
+      for (const dir of ["node_modules/.bin", "packages/tereo/node_modules/.bin"]) \
+        for (const name of fs.existsSync(dir) ? fs.readdirSync(dir) : []) \
+          if (!fs.existsSync(dir + "/" + name)) fs.unlinkSync(dir + "/" + name); \
+    ' && \
+    ! test -e node_modules/prisma
 
 COPY --from=build /app/packages/tereo/prisma/generated ./packages/tereo/prisma/generated
 COPY --from=build /app/packages/tereo-sdk/dist ./packages/tereo-sdk/dist
