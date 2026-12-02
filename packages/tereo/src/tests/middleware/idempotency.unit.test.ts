@@ -1,0 +1,172 @@
+// @module-tag unit
+// @module-tag platform
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import express, { type Request, type Response } from "express";
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import multer from "multer";
+
+const store = new Map<
+  string,
+  { requestHash: string; status: number; body: unknown }
+>();
+
+vi.mock("../../utils/idempotency.js", async (actual) => ({
+  ...(await actual<typeof import("../../utils/idempotency.js")>()),
+  withIdempotency: async (
+    input: { scope: string; key: string; requestHash: string },
+    handler: (persist: unknown) => Promise<{ status: number; body: unknown }>
+  ) => {
+    const id = `${input.scope}:${input.key}`;
+    const stored = store.get(id);
+    if (stored) {
+      if (stored.requestHash !== input.requestHash) {
+        const { IdempotencyKeyReusedError } =
+          await import("../../utils/errors.js");
+        throw new IdempotencyKeyReusedError("reused");
+      }
+      return { status: stored.status, body: stored.body, replayed: true };
+    }
+    const result = await handler(async () => {});
+    store.set(id, { requestHash: input.requestHash, ...result });
+    return { ...result, replayed: false };
+  },
+}));
+
+vi.mock("../../middleware/auth.js", () => ({
+  validateUser: () => ({ userId: "user-1" }),
+}));
+
+const { idempotent } = await import("../../middleware/idempotency.js");
+
+let runs = 0;
+let server: Server;
+let base: string;
+
+beforeAll(async () => {
+  const app = express();
+  app.post("/created", express.json(), idempotent, (_req, res) => {
+    runs++;
+    res.setHeader("Location", `/things/${runs}`);
+    res.setHeader("ETag", `"v${runs}"`);
+    res.setHeader("Retry-After", "7");
+    res.status(201).json({ id: runs });
+  });
+  app.post("/empty", express.json(), idempotent, (_req, res) => {
+    runs++;
+    res.status(204).end();
+  });
+  app.post("/text", express.json(), idempotent, (_req, res) => {
+    runs++;
+    res.status(200).type("text/csv").send(`a,b\n${runs},2\n`);
+  });
+  app.post(
+    "/upload",
+    multer({ storage: multer.memoryStorage() }).single("file"),
+    idempotent,
+    (_req, res) => {
+      runs++;
+      res.status(201).json({ run: runs });
+    }
+  );
+  app.post("/raw", idempotent, (_req, res) => {
+    res.status(200).json({});
+  });
+  app.use(
+    (
+      err: { statusCode?: number; code?: string },
+      _req: Request,
+      res: Response,
+      _next: unknown
+    ) => {
+      res.status(err.statusCode ?? 500).json({ error: err.code });
+    }
+  );
+  server = app.listen(0);
+  await new Promise((r) => server.once("listening", r));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+afterAll(() => server.close());
+
+const post = (path: string, key: string, init: RequestInit = {}) =>
+  fetch(`${base}${path}`, {
+    method: "POST",
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+      ...(init.headers as Record<string, string>),
+    },
+    body: init.body ?? "{}",
+  });
+
+describe("idempotent replays", () => {
+  it("keeps Location, ETag and Retry-After", async () => {
+    const first = await post("/created", "k-headers");
+    const second = await post("/created", "k-headers");
+    expect(second.status).toBe(201);
+    expect(second.headers.get("idempotent-replayed")).toBe("true");
+    for (const name of ["location", "etag", "retry-after", "content-type"]) {
+      expect(second.headers.get(name)).toBe(first.headers.get(name));
+    }
+    expect(await second.json()).toEqual(await first.json());
+  });
+
+  it("replays a 204 with no body", async () => {
+    const before = runs;
+    await post("/empty", "k-204");
+    const second = await post("/empty", "k-204");
+    expect(second.status).toBe(204);
+    expect(await second.text()).toBe("");
+    expect(second.headers.get("idempotent-replayed")).toBe("true");
+    expect(runs).toBe(before + 1);
+  });
+
+  it("replays a non-JSON body byte for byte", async () => {
+    const first = await post("/text", "k-text");
+    const second = await post("/text", "k-text");
+    expect(second.headers.get("content-type")).toBe(
+      first.headers.get("content-type")
+    );
+    expect(await second.text()).toBe(await first.text());
+  });
+
+  it("counts X-Organization-ID in the request", async () => {
+    await post("/created", "k-org", { headers: { "X-Organization-ID": "a" } });
+    const other = await post("/created", "k-org", {
+      headers: { "X-Organization-ID": "b" },
+    });
+    expect(other.status).toBe(409);
+  });
+
+  it("counts an uploaded file's content in the request", async () => {
+    const form = (content: string) => {
+      const data = new FormData();
+      data.set("file", new Blob([content], { type: "image/png" }), "a.png");
+      return data;
+    };
+    const send = (content: string) =>
+      fetch(`${base}/upload`, {
+        method: "POST",
+        headers: { "Idempotency-Key": "k-upload" },
+        body: form(content),
+      });
+    const first = await send("one");
+    const same = await send("one");
+    const other = await send("two");
+    expect(same.headers.get("idempotent-replayed")).toBe("true");
+    expect(await same.json()).toEqual(await first.json());
+    expect(other.status).toBe(409);
+  });
+
+  it("refuses a key on a body no parser read", async () => {
+    const res = await fetch(`${base}/raw`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain", "Idempotency-Key": "k-raw" },
+      body: "hello",
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("idempotency_unsupported_body");
+  });
+});

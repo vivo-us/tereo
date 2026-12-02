@@ -101,6 +101,57 @@ describe("Idempotency-Key on POST", () => {
     expect(await countRoles(body.name)).toBe(1);
   });
 
+  it("stores the answer of a request whose client went away, and replays it to the retry", async () => {
+    const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
+    const name = `idem-${randomUUID().slice(0, 8)}`;
+    const key = randomUUID();
+    let release!: () => void;
+    const released = new Promise<void>((r) => (release = r));
+    let locked!: () => void;
+    const isLocked = new Promise<void>((r) => (locked = r));
+    // Holds group inserts back, so the handler is still running when its
+    // client gives up.
+    const holder = prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`LOCK TABLE "auth"."groups" IN EXCLUSIVE MODE`;
+        locked();
+        await released;
+      },
+      { timeout: 15_000 }
+    );
+    await isLocked;
+    const abort = new AbortController();
+    const first = fetch(`${BASE_URL}/v1/admin/groups`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": key,
+      },
+      body: JSON.stringify({ name, slug: name }),
+      signal: abort.signal,
+    }).catch(() => "aborted");
+    await new Promise((r) => setTimeout(r, 300));
+    abort.abort();
+    expect(await first).toBe("aborted");
+    await new Promise((r) => setTimeout(r, 100));
+    release();
+    await holder;
+
+    let retry: Response;
+    const deadline = Date.now() + 10_000;
+    for (;;) {
+      retry = await post("/v1/admin/groups", token, { name, slug: name }, key);
+      if (retry.status !== 409 || Date.now() > deadline) break;
+      const { error } = (await retry.json()) as { error: string };
+      expect(error).toBe("idempotency_key_in_progress");
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(retry.status).toBe(201);
+    expect(retry.headers.get("idempotent-replayed")).toBe("true");
+    expect(await prisma.group.count({ where: { name } })).toBe(1);
+  });
+
   it("replays a 4xx answer", async () => {
     const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
     const body = roleBody();
