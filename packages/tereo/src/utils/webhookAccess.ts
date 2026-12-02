@@ -327,8 +327,8 @@ const mayDirectFileEvents = (
 /**
  * 403 unless the caller may direct the endpoint's file events, for a change
  * that would send them somewhere its creator did not choose: a new URL or
- * custom headers while it is (or will be) subscribed to a `file-service.*`
- * event type, or a `file-service.*` event type it is not yet subscribed to.
+ * custom headers while it is (or will be) subscribed to a `tereo.files.*`
+ * event type, or a `tereo.files.*` event type it is not yet subscribed to.
  */
 export const assertMayRedirectFileEvents = (
   caller: { userId: string; permissions: string[] },

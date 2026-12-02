@@ -24,7 +24,7 @@ export interface BulkRetryFilters {
   createdAfter?: Date;
   createdBefore?: Date;
   eventType?: string;
-  /** Leave `file-service.*` deliveries alone. */
+  /** Leave `tereo.files.*` deliveries alone. */
   excludeFileEvents?: boolean;
   limit: number;
 }
@@ -211,7 +211,7 @@ export const bulkResetForRetry = async (
   if (filters.eventType)
     conditions.push(Prisma.sql`"event_type" = ${filters.eventType}`);
   if (filters.excludeFileEvents)
-    conditions.push(Prisma.sql`"event_type" NOT LIKE 'file-service.%'`);
+    conditions.push(Prisma.sql`"event_type" NOT LIKE 'tereo.files.%'`);
 
   return await db.$queryRaw<DeliveryCursor[]>`
     UPDATE "webhooks"."webhook_deliveries" d

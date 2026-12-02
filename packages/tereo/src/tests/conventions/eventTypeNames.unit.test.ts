@@ -38,6 +38,17 @@ const OLD_AREAS = [
 const OLD_TEMPLATE = new RegExp(
   `\`(${OLD_AREAS.map(escape).join("|")})\\.\\$\\{`
 );
+// A prefix matched in SQL or Prisma: `LIKE 'file-service.%'`,
+// `startsWith: "auth.group."`.
+const OLD_PREFIXES = [
+  ...new Set([
+    ...Object.keys(RENAMED_EVENT_TYPES).map((name) => name.split(".")[0]),
+    ...OLD_AREAS,
+  ]),
+];
+const OLD_PREFIX = new RegExp(
+  `["'\`](${OLD_PREFIXES.map(escape).join("|")})\\.(%|\\*)?["'\`]`
+);
 
 describe("event type and bucket names", () => {
   it("no source file names a core event type or bucket by its old name", () => {
@@ -48,7 +59,11 @@ describe("event type and bucket names", () => {
       readFileSync(file, "utf8")
         .split("\n")
         .forEach((line, i) => {
-          if (OLD_LITERAL.test(line) || OLD_TEMPLATE.test(line)) {
+          if (
+            OLD_LITERAL.test(line) ||
+            OLD_TEMPLATE.test(line) ||
+            OLD_PREFIX.test(line)
+          ) {
             hits.push(`${rel}:${i + 1}: ${line.trim()}`);
           }
         });

@@ -17,7 +17,7 @@ import {
 
 /**
  * Who may emit which event types over HTTP:
- * - core's own (`auth.*`, `file-service.*`, `core.service.*`): nobody — core
+ * - core's own (`tereo.auth.*`, `tereo.files.*`, `tereo.service.*`): nobody — core
  *   emits them in-process, so one arriving here is forged;
  * - a registered service: only the event types it declares;
  * - an integration: none, as it declares nothing;
