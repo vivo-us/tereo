@@ -1,6 +1,8 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type UserInfo, type ServiceKey } from "./config";
-import { useMutation } from "@tanstack/react-query";
 import type { AxiosInstance } from "axios";
+import { installEtags } from "@/lib/etag";
+import { toast } from "react-toastify";
 import { useMemo } from "react";
 import {
   signOut,
@@ -34,8 +36,22 @@ export const useAuth = () => {
   );
 };
 
-/** The service's client, sending the user's access token. */
-export const useAxios = (service: ServiceKey): AxiosInstance => useApi(service);
+export const STALE_WRITE_MESSAGE =
+  "This was changed by someone else. The latest version is loaded — check it and save again.";
+
+/**
+ * The service's client, sending the user's access token, with `If-Match` on
+ * updates (`lib/etag.ts`).
+ */
+export const useAxios = (service: ServiceKey): AxiosInstance => {
+  const api = useApi(service);
+  const queryClient = useQueryClient();
+  installEtags(api, () => {
+    void queryClient.invalidateQueries();
+    toast.warning(STALE_WRITE_MESSAGE);
+  });
+  return api;
+};
 
 /** The service's client with no token, for cookies or open endpoints. */
 export const usePublicAxios = (service: ServiceKey): AxiosInstance =>
