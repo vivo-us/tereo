@@ -1,115 +1,132 @@
 ---
 name: docs
-description: Documentation maintenance guide. Use when making code changes that affect APIs, features, patterns, or architecture to keep documentation in sync.
+description: How this service's documentation is written and kept current — the per-area pages in packages/tereo/docs/<area>.md, configuration.md (every environment variable) and errors.md (every error code), plus the README, CLAUDE.md, OpenAPI spec and SDK README they sit beside. Use when a change affects routes, behaviour, permissions, event types, env vars, error codes, jobs, the data model, the local stack or the repo's layout, so the docs change in the same PR.
 paths:
   - packages/tereo/src/routes/**
   - packages/tereo/src/definitions/**
+  - packages/tereo/src/jobs/**
+  - packages/tereo/src/websocket/**
   - packages/tereo/src/env.ts
-  - packages/tereo/src/telemetry/**
+  - packages/tereo/src/utils/errors.ts
   - packages/tereo/prisma/schema.prisma
   - packages/tereo/openapi/**
   - packages/tereo/docs/**
   - packages/tereo-sdk/src/**
-  - docs/**
   - docker-compose.yml
   - docker/**
+  - charts/**
 ---
 
-# Documentation Maintenance
+# Documentation
 
-When making code changes, check whether related documentation needs updating.
+A service documents itself in `packages/tereo/docs/` (standards 5.17): one page per area, plus
+`configuration.md` and `errors.md`. The pages describe how the service **behaves now**; they change
+in the same PR as the code that changes the behaviour.
 
-tereo is one service (`packages/tereo`) plus libraries, so most docs are either
-repo-wide or per *area* of that service — auth, files, webhooks, audit, registry, telemetry.
+Worked example: the service template in the
+[VIVO coding standards](https://github.com/vivo-us/vivo-coding-standards) repository,
+`templates/service/packages/exampleo/docs/`: `projects.md` (an area), `realtime.md` (a
+cross-cutting area), `configuration.md` and `errors.md`.
+
+<!-- project: tereo's area pages in `packages/tereo/docs/`: `auth.md`, `groups.md`, `scim.md`,
+`branding.md`, `integrations.md`, `files.md`, `webhooks.md`, `notifications.md`, `audit.md`, plus
+`provisioning.md`, `registry.md`, `configuration.md`, `errors.md` and `telemetry.md`. Repo-wide:
+`docs/code-style.md`. Each published package has its README (`packages/tereo-sdk`, `tereo-mcp`,
+`tereo-react`); the chart has `charts/tereo/README.md`. OAuth/OIDC and SCIM pages document the RFC
+shapes those endpoints keep. -->
+
+## The Pages
+
+### `docs/<area>.md`: one per area
+
+What the area does, its rules, and how the code is organized. Sections, in this order, leaving out
+any with nothing to say (`templates/service/packages/exampleo/docs/projects.md`):
+
+1. **`# <Area>`**: one paragraph saying what it is, then where its code lives (`src/routes/v1/…`,
+   `openapi/paths/<area>/`).
+2. **Routes and permissions**: a table of every route and the permission it needs, and the
+   hierarchy that applies (`archive` includes `write`, which includes `read`).
+3. **Behaviour**: the rules a caller or maintainer can't read off a route list: organization
+   scoping, archive instead of delete, actors, pagination, ETags and `If-Match`, idempotency keys,
+   write-only secrets, anything validated after the request (an SSRF-checked URL).
+4. **Side effects of a change**: what each mutation writes in its transaction (activity rows, audit
+   entries, the webhook event types, realtime hints) and what happens after commit (cache
+   invalidation).
+5. **Data and retention**: partitioning, retention periods and the variables that set them,
+   migration gotchas for this area's tables.
+6. **Jobs**: a table of each job, how often it runs, and **why it is safe on many worker pods**
+   (`FOR UPDATE SKIP LOCKED`, an advisory lock, a Redis lock with an expiry).
+
+A cross-cutting area (realtime, provisioning) gets a page too, shaped by what a client needs:
+`realtime.md` covers connecting, refusals, rooms, messages, client events and how a message is
+sent.
+
+### `docs/configuration.md`: every environment variable
+
+- Opens with how settings are read: once at start by `src/env.ts` (Zod), invalid values stop the
+  process, empty values count as unset, `.env` read for local runs.
+- **Required** variables first, in a table of variable and meaning; then groups (Process, Database,
+  Limits, Jobs and retention, Telemetry, the UI's), each a table of variable, default and meaning.
+- A default is written as the schema has it; a production-only refusal or a cross-variable rule
+  (`TRUST_PROXY=true` refused in production) is stated in the meaning.
+- Procedures an operator follows (rotating an encryption key) go next to the variables involved.
+- Every variable in `env.ts` is here and in `.env.example`, and nothing else is. Variables read by
+  a library itself (`OTEL_*`) are listed by name with where they are read.
+
+### `docs/errors.md`: the error shape and every code
+
+- The one body, `{ error, error_description, issues?, request_id }`, with an example, and what each
+  field is for: clients branch on `error`, never on `error_description`; `request_id` matches the
+  `X-Request-Id` header and the logs.
+- Where errors come from: the classes in `src/utils/errors.ts`, `src/utils/prismaErrors.ts` for
+  database errors, a 500 `server_error` for anything else.
+- A table of status → codes. `tests/conventions/errorCodes.unit.test.ts` reads every code from the
+  source and fails when one is missing here.
+- Notes on the codes a client must handle specially: 404 hiding what the caller may not see, 429
+  and 503 with `Retry-After`, 412 and how to recover, 409 codes for idempotency keys.
 
 ## What to Update When
 
-### Backend Route Changes (add/modify/remove endpoints)
+| Change                                     | Update                                                                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Route added, changed or removed            | The OpenAPI spec (`openapi` skill), the area page's routes table and behaviour; the SDK and its README if apps should call it |
+| Permission or role                         | The area page's routes table; the operation's security scope and Required permissions block                                   |
+| Event type                                 | The area page's side effects; the spec's webhook definition                                                                   |
+| Socket message, room or refusal            | The realtime page; the `-sdk` package's types                                                                                 |
+| Error code                                 | `docs/errors.md` (the convention test fails otherwise); the operation's responses                                             |
+| Env variable                               | `docs/configuration.md`, `.env.example`, the chart's `values.yaml` if a deploy sets it                                        |
+| Prisma model, partitioning or retention    | The area page's data section; `configuration.md` for a retention period                                                       |
+| Job                                        | The area page's jobs table, with why it is safe on many workers                                                               |
+| Entry points, `ROLE`, layout               | Root `CLAUDE.md` layout table                                                                                                 |
+| Local stack (`docker-compose.yml`, ports)  | Root `README.md` _Getting started_, `CLAUDE.md` _Local development_, the `dev` skill                                          |
+| Deployment (image, chart, required config) | Root `README.md` _Deploy_, `charts/tereo/README.md`                                                                       |
+| What works or doesn't                      | Root `README.md` _Current state_                                                                                              |
 
-- [ ] OpenAPI path file for the area: `packages/tereo/openapi/paths/{auth,files,webhooks,audit}/{resource}.yaml`
-- [ ] OpenAPI schemas: `packages/tereo/openapi/components/{area}/schemas.yaml`
-- [ ] Reference the new path in the one root, `packages/tereo/openapi/openapi.yaml`
-- [ ] Area doc: `packages/tereo/docs/{area}.md` (if it lists endpoints or the behavior changes)
-- [ ] SDK: a request in `packages/tereo-sdk/src/requests/{area}/` and a method on its client in
-      `src/clients/`, if app services should call it; then `packages/tereo-sdk/docs/{area}.md`
+## Where Things Go
 
-Then `npm run openapi:build` in `packages/tereo` (see the `openapi` skill).
+| Doc                        | For                                                                   |
+| -------------------------- | --------------------------------------------------------------------- |
+| `README.md` (root)         | People: what it is, packages, getting started, deploy, current state  |
+| `CLAUDE.md` (root)         | Agents: layout, key conventions, local commands, what not to do       |
+| `packages/tereo/docs/` | How each area behaves; configuration; errors                          |
+| `openapi/`                 | The API contract, operation by operation                              |
+| `tereo-sdk/README.md`  | How apps use the SDK; its ` ```ts ` examples are type-checked and run |
+| `charts/tereo/README`  | What a deploy needs of Postgres and Redis, and the chart's values     |
+| `src/tests/README.md`      | Test layout, projects, tags and test clients                          |
+| `.claude/skills/`          | Task guides; shared ones change in the standards repository first     |
 
-### Database Schema Changes (Prisma models)
+There is no `packages/tereo/README.md` or `CLAUDE.md`: the root files cover the service.
 
-- [ ] Area doc: `packages/tereo/docs/{area}.md` (the *Database* / *Database Schema* /
-      object-model sections, where present)
-- [ ] Root `CLAUDE.md` *Migrations* convention, if the change needs a new kind of raw SQL
-      (partitioning, partial or opclass indexes, CHECK constraints)
+## Writing Rules
 
-### Declarations (permissions, system roles, buckets, event types)
-
-All of these live in `packages/tereo/src/definitions/` and are registered on every start.
-
-- [ ] Permission or system role: the endpoint's **Required permissions** in the OpenAPI spec, and the
-      *Permissions* section of `packages/tereo/docs/{area}.md`
-- [ ] Event type: a webhook definition in the OpenAPI spec (`openapi/paths/{area}/` + the root `webhooks:`), and
-      `packages/tereo/docs/webhooks.md` if delivery changes
-- [ ] Declaration rules (namespaces, access, retirement) and the provisioning documents (`provisioning.md`): `packages/tereo/docs/registry.md`
-
-### Webhook / Audit Changes
-
-- [ ] Webhooks: `packages/tereo/docs/webhooks.md` (event emission flow, delivery, signing)
-- [ ] Audit: `packages/tereo/docs/audit.md` (entry shape, idempotency, retention)
-- [ ] Outbox behavior: the `outbox` skill (`.claude/skills/outbox/SKILL.md`) and the *Outbox*
-      section of `packages/tereo-sdk/README.md`
-
-### Auth / Setup Changes
-
-- [ ] Auth area doc: `packages/tereo/docs/auth.md`
-- [ ] First boot, keys or setup token: root `README.md` (*Run it*) and root `CLAUDE.md`
-      (*Local development* → *Keys*)
-
-### SDK Changes (`@tereo-io/sdk`)
-
-- [ ] `packages/tereo-sdk/README.md` — usage, provisioning types, outbox, the layout table
-- [ ] Per-area notes: `packages/tereo-sdk/docs/{auth,files,webhooks,audit}.md`
-- [ ] Root `CLAUDE.md` *Where this is heading* if the SDK's shape changes
-
-### Environment, Telemetry, Process Roles
-
-- [ ] New or changed env var: `packages/tereo/src/env.ts` is the schema; also
-      `packages/tereo/.env.example` and the *Environment Variables* section of the area doc
-- [ ] Telemetry: `packages/tereo/docs/telemetry.md`
-- [ ] `ROLE`, entry points, background jobs: root `CLAUDE.md` layout table; *Background Jobs* in
-      `packages/tereo/docs/webhooks.md` for delivery workers
-
-### Architecture / Roadmap Changes
-
-- [ ] Root `CLAUDE.md` — project overview, layout table, key conventions, what not to do
-- [ ] Root `README.md` — packages table, *Run it*, *Develop*, *Current state* (what works / what's
-      not done)
-- [ ] Local stack: `docker-compose.yml`, `docker/` and the commands in root `README.md`/`CLAUDE.md`
-
-### Code Style / Tooling Changes
-
-- [ ] `docs/code-style.md` (Prettier, import order, ESLint, comments)
-
-## Documentation Locations
-
-| Type | Location | Purpose |
-|------|----------|---------|
-| Root CLAUDE.md | `CLAUDE.md` | Claude Code guidance: layout, key conventions, local development, what not to do |
-| Root README.md | `README.md` | Overview, packages, run/develop, current state, roadmap links |
-| Code style | `docs/code-style.md` | Formatting, TypeScript, naming, errors, import order |
-| Area docs | `packages/tereo/docs/*.md` | `auth`, `files`, `webhooks`, `audit`, `registry`, `telemetry` |
-| OpenAPI spec | `packages/tereo/openapi/` | API contract, one spec for every area (`paths/{area}/`) |
-| SDK docs | `packages/tereo-sdk/README.md`, `docs/*.md` | How app services use core |
-| Skills | `.claude/skills/*/SKILL.md` | Task guides for Claude Code (`outbox`, `openapi`, `docs`, …) |
-
-There is no `packages/tereo/CLAUDE.md` or `README.md` — the root files cover the service.
-
-## Guidelines
-
-- Only update docs that are actually affected by the change — don't update everything
-- Keep CLAUDE.md files focused on implementation-level guidance (what Claude needs to know)
-- Keep README.md files focused on human readers (setup, usage)
-- Keep area docs focused on how that area behaves; cross-cutting decisions go in root `CLAUDE.md`
-- The OpenAPI spec is the contract for endpoints — update it with the route, not afterwards
-- When a doc section no longer matches the code, correct it to match the code rather than copying
-  its pattern
+- Describe the code as it is. When a page no longer matches the code, fix the page to match the
+  code; don't copy a stale pattern.
+- Only touch the pages a change affects.
+- A rule stated once: a page links to the page that owns a topic instead of repeating it (the
+  projects page points at `realtime.md` for socket delivery).
+- No history ("we used to…", "since v0.4"), no planning notes, no session notes; the changelog and
+  git history keep those.
+- Name files, variables, codes and routes in backticks, exactly as the code has them.
+- Product names are capitalized in prose (Tereo), lowercase as identifiers (`tereo`); the company
+  is VIVO.
+- Markdown is formatted with Prettier like the rest of the repo.

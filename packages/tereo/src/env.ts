@@ -740,6 +740,9 @@ const EnvFields = z
     }
   );
 
+/** Every variable the schema reads, before cross-field checks and derived defaults. */
+export const EnvShape = EnvFields.in;
+
 export const EnvSchema = z.preprocess(prepareEnv, EnvFields);
 
 export type Env = z.infer<typeof EnvSchema>;

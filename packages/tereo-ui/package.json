@@ -3,6 +3,8 @@
   "version": "0.8.4",
   "private": true,
   "description": "Admin UI for Tereo — auth, files, webhooks and audit log",
+  "author": "VIVO",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "npm run openapi:sync && vite",

@@ -8,8 +8,16 @@
 
 ## Version Plan
 
-A change to `@tereo-io/sdk`, `@tereo-io/mcp`, `tereo` or `tereo-ui` needs a version plan: run `npm run version-plan` and commit the file it
-writes in `.nx/version-plans/`. Other changes need none (CI's version-plan check says which).
+A change to `tereo` (the `core` group, which versions the image and chart) or to
+`@tereo-io/sdk`, `@tereo-io/mcp` or `@tereo-io/react` needs a version plan: run
+`npm run version-plan` and commit the file it writes in `.nx/version-plans/`. A breaking change is
+`major`, before 1.0 too. Other changes need none (CI's version-plan check says which).
+
+<!-- @ui-start -->
+
+`tereo-ui` ships in the image, in the `core` group, so a change to it needs one too.
+
+<!-- @ui-end -->
 
 - [ ] Version plan included, or not needed
 

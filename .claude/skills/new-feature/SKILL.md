@@ -1,188 +1,162 @@
 ---
 name: new-feature
-description: End-to-end checklist for adding a feature to tereo — declaration, schema, routes, audit and events, OpenAPI, tests, docs, SDK and UI
+description: End-to-end checklist for adding a feature to this service — declaration, schema, routes, transaction with audit, events and realtime hints, OpenAPI, tests, SDK, UI, docs and version plan
 disable-model-invocation: true
-argument-hint: "<feature-name> [area: auth|files|webhooks|audit|registry]"
+argument-hint: "<feature-name> [area]"
 ---
 
 # New Feature Checklist
 
-End-to-end guide for adding **$ARGUMENTS** to tereo.
+End-to-end guide for adding **$ARGUMENTS** to the service.
 
-Core is one service, `packages/tereo` (port 4001), with one Postgres
-database and a schema per area (`auth`, `files`, `webhooks`, `audit`, plus `core`).
-All paths below are relative to `packages/tereo` unless they start with
-`packages/`. Commands are in the `dev` skill.
+The service is one package, `packages/tereo`, with one Postgres database and a schema per area.
+Paths below are relative to `packages/tereo` unless they start with `packages/`. Commands are in
+the `dev` skill; patterns in `backend`, `routes`, `outbox`, `openapi`, `test`, `docs` and `ui`.
+
+Worked example: the projects area of the service template in the
+[VIVO coding standards](https://github.com/vivo-us/vivo-coding-standards) repository
+(`templates/service/packages/exampleo/`, documented in its `docs/projects.md`). Each step names the
+template file to follow.
+
+<!-- project: tereo's areas are auth (with groups, SCIM, branding, integrations), files, webhooks,
+notifications and audit, each with its own Postgres schema, plus setup and the service registry.
+Core declares its own permissions, roles, buckets and event types in `src/definitions/` (not a
+provisioning document), and writes audit entries and events with `logAuditTx`/`emitTx`. There is
+no design doc; read the area's page in `packages/tereo/docs/` first. -->
+
+Before you start: the service stays generic. A need specific to one consuming app belongs in that
+app, through the service's public API and provisioning documents.
 
 ## Step 1: Declaration (`src/definitions/`)
 
-Core's permissions, system roles, buckets and event types are **declared, not
-seeded**: `CORE_DECLARATION` (`definitions/declaration.ts`) is registered by
-`registerCore()` on every start. Removing an item retires it a day later. Admins
-never create permissions or edit system roles.
+- [ ] Permissions `tereo.<area>.<level>`, declaring only the levels the feature uses:
+      `read < write < archive < delete < admin`, each including the ones before it. These five are
+      the only levels: an action that seems to need its own (export, private reads) gets the level
+      it belongs to, or its own area. Add each to the `PERMISSIONS` constant
+      (`definitions/tereoDeclaration.ts`)
+- [ ] Roles, only if an existing role shouldn't simply cover the new permissions
+- [ ] Webhook event types `tereo.<resource>.<verb>`: in the `-sdk` package's event list and
+      with a description in the declaration
+- [ ] `npm run tereo:provisioning`, and commit the regenerated document with the source
+- [ ] Never declare under another service's namespace
 
-- [ ] Permissions → `definitions/permissions.ts`
-  - Add a group with `domainPermissions(domain, displayName, description, actions?)`
-    (generates `domain.read|write|delete|admin`; pass a subset, or include
-    `archive`), or explicit entries for one-off names (`services.approve`,
-    `webhooks.emit`)
-  - Spread the group into `PERMISSION_CATALOG`
-  - Add constants to `PERMISSIONS` if call sites use them
-  - Hierarchy: `write` includes `read`, `delete` includes `write`, `admin`
-    includes all
-- [ ] System roles → `definitions/roles.ts` (`ROLES`) — only if an existing role
-      (`admin`, `platform_admin`, the `*_admin` roles) shouldn't simply cover it
-- [ ] Buckets core itself writes → `definitions/buckets.ts` (`BUCKETS`)
-- [ ] Webhook event types → `definitions/eventTypes.ts` (`EVENT_TYPES`), format
-      `<area>.<resource>.<verb>` (e.g. `auth.organization.created`). `emitTx`
-      throws on any event type not listed here
-- [ ] Never declare under a namespace an app service owns — app services declare
-      their own in provisioning documents (`docs/provisioning.md`)
+## Step 2: Database (`prisma/schema.prisma`, `src/utils/db/`)
 
-## Step 2: Database model (`prisma/schema.prisma`)
+- [ ] The model with `@@schema("<area>")`, `@@map("snake_case_table")`, `@map("snake_case")`
+      columns; `id String @id @default(uuid(7)) @db.Uuid`; `organizationId` when
+      organization-owned; actor columns (`createdBy`, `updatedBy`) holding Tereo user ids;
+      `createdAt`, `updatedAt`; `archivedAt` for anything retired, never deleted; `@@index` the
+      columns lists filter on
+- [ ] `npm run db:migrate -- --name <name>`; append raw SQL only for partitioning, partial/opclass
+      indexes and CHECK constraints; on a partitioned table delete only the PK-reset statement
+- [ ] A table that grows without bound gets a retention job, its period in configuration; a
+      high-volume one is range-partitioned by month, or by day when a month is too large to drop at
+      once (`utils/partitions.ts`)
+- [ ] Raw SQL names the schema (`"<area>"."projects"`)
+- [ ] `src/utils/db/<table>.ts` (find, list, create, update, archive, …), each write taking an
+      optional `tx`; add it to `src/utils/db/index.ts` (`utils/db/projects.ts`)
 
-- [ ] Add the model under its area's section, with `@@schema("<area>")` and
-      `@@map("snake_case_table")`; columns get `@map("snake_case")`
-  - `id String @id @default(uuid(7)) @db.Uuid`
-  - `organizationId String @map("organization_id") @db.Uuid` with a relation to
-    `Organization` (`onDelete: Restrict`) when the row is tenant-scoped
-  - Every "who" column (`createdBy`, `userId`, …) is `@db.Uuid` with a relation
-    to `User` (`onDelete: Restrict`). Clients act as their service-account user;
-    core acts as `SYSTEM_USER_ID` (`definitions/systemUser.ts`)
-  - `createdAt DateTime @default(now()) @map("created_at")`,
-    `updatedAt DateTime @updatedAt @map("updated_at")`
-  - Things that are retired get `archivedAt DateTime? @map("archived_at")` —
-    users and organizations are deactivated or archived, never deleted
-  - `@@index` the foreign keys and the columns lists filter on
-- [ ] `npx prisma migrate dev --create-only --name <name>`
-- [ ] Append raw SQL only for what Prisma can't express — range partitioning,
-      partial and opclass indexes, CHECK constraints. On `audit_log_entries` /
-      `webhook_deliveries`, delete only the PK-reset statement Prisma emits
-- [ ] Raw SQL anywhere names tables with their schema (`"files"."objects"`) —
-      there is no `public` schema
-- [ ] `npx prisma migrate deploy`, `npx prisma generate`
-- [ ] DB functions in `src/utils/db/<resource>.ts` (get, getPaginated, create,
-      update, …), each taking an optional `tx?: Prisma.TransactionClient`; add the
-      module to the default export in `src/utils/db/index.ts`. Throw
-      `NotFoundError` etc. from `src/utils/errors.ts` here, as
-      `utils/db/organizations.ts` does
-- [ ] Seed data, if any, goes in `src/scripts/seed.ts` and must stay idempotent
+## Step 3: Access
 
-## Step 3: Routes (`src/routes/`)
+- [ ] Add or extend the access rule where the service decides access, never inline in a controller
+- [ ] Rows from another organization, or rows the caller may not read, are 404s
 
-The folder tree mirrors the URL: the protocol endpoints at the root (`oauth/`, `well-known/`,
-wired in `routes/index.ts`); everything else is core's API under `v1/` (`v1/account/`, `v1/admin/`,
-`v1/setup/`, `v1/files/`, `v1/webhooks/`, `v1/audit/`), wired in
-`routes/v1/index.ts`. A new API route goes under `routes/v1/`. Follow the `routes` skill for
-where each file goes and the registration order — `tests/conventions/routeLayout.unit.test.ts` enforces the layout.
+## Step 4: Routes (`src/routes/v1/`)
 
-- [ ] `routes/<…>/<resources>/schemas.ts` — Zod schemas: create/update bodies,
-      `:id` params, and the list query via `createCursorQuerySchema()` from
-      `utils/parseQueryString.ts`
-- [ ] `routes/<…>/<resources>/controllers.ts` — handlers
-  - `validateBody/validateParams/validateQuery` from `utils/validateReq.ts`
-  - `validateUser(req)` from `middleware/auth.ts` for the caller
-  - Call `db.<resource>.*`, not Prisma directly
-  - Throw the error classes from `utils/errors.ts` — never
-    `res.status(400).json(...)`
-  - Lists: `applyCursorToWhere` + `buildCursorPageResponse` from
-    `utils/cursor.ts`; shape responses with a `format*` function in
-    `utils/transformers.ts`
-- [ ] `routes/<…>/<resources>/index.ts` — the router. Item routes go in a
-      singular subfolder (`<resource>/index.ts`, `Router({ mergeParams: true })`)
-      mounted with `router.use("/:id", …)`; see `routes/v1/admin/services/`
-  - `requireAuth` on the parent router (`admin/`, `files/`, `webhooks/`,
-    and `audit/` index files already apply it)
-  - `requirePermission("<name>")` on every route
-- [ ] Mount the router in its parent `index.ts`
-- [ ] ESM: `.js` on every relative import, directory imports included
-      (`./services/index.js`)
-- [ ] Imports sorted by the repo rule — `npm run sort-imports`
+Follow the `routes` skill (`routes/v1/projects/`).
 
-## Step 4: Audit and webhooks — in the transaction
+- [ ] `schemas.ts`: `z.strictObject` bodies, `z.guid()` params, the list's `defineList` and its
+      query schema with its filters (`utils/cursor.ts`), with an index for each sort field
+- [ ] `controllers.ts`: `validateBody/Params/Query`; `callerOf(req)`; `db.*`, never Prisma;
+      error classes, never `res.status(…).json(…)`; lists answer the list's `page(…)`, `{ data, hasMore, limit, nextCursor, prevCursor }`;
+      decide whether the list offers `includeTotal`
+- [ ] `ETag` on the resource's `GET` and writes; `If-Match` → 412 on updates, checked under a row
+      lock (`project/controllers.ts`'s `lockForWrite`)
+- [ ] `index.ts`: `requirePermission(PERMISSIONS.…)` on every route; `idempotent` on `POST`s;
+      item routes in a singular `:param` folder (`Router({ mergeParams: true })`)
+- [ ] `requireAuth` is already mounted above (once, on the highest router covering no public
+      route); a public route is mounted before it, under `/v1`
+- [ ] A user-supplied URL is fetched only through `utils/ssrfGuard.ts`; a third-party API only
+      through `@dianemo/core`
+- [ ] A secret the feature stores is sealed (`utils/encryption.ts`), write-only, never logged
+- [ ] A new error code goes in `docs/errors.md`
+- [ ] ESM `.js` on every relative import; `npm run sort-imports`
 
-- [ ] Wrap each mutation in `db.$transaction(async (tx) => { … })`
-- [ ] `logAuditTx(tx, { auth, organizationId, action, entityType, entityId, entityName, changes?, metadata? })`
-      from `utils/outbox.ts` — `action` is `CREATE | UPDATE | DELETE | MERGE | ARCHIVE | RESTORE`
-- [ ] For updates, `computeChanges(old, new)` (same file) for `changes`
-- [ ] `emitTx(tx, { organizationId, eventType, entityType, entityId, data })` —
-      writes `core.outbox`; the worker's reaper fans it out after commit
-- [ ] Both commit or roll back with the business write. No fire-and-forget calls
-      for anything that must happen
+## Step 5: Transaction, Audit, Events, Realtime
 
-Pattern: `routes/v1/admin/organizations/controllers.ts` (`createOrganization`).
+Follow the `outbox` skill (`routes/v1/projects/controllers.ts`'s `createProject`).
 
-## Step 5: OpenAPI (`openapi/`)
+- [ ] Each mutation runs in `withTransaction(async (tx) => …)`, opened in the controller
+- [ ] `audit(tx, { userId, organizationId, action, entityType, entityId, … })`, with
+      `computeChanges(old, new)` for updates
+- [ ] `emit(tx, { organizationId, eventType, entityType, entityId, data })`
+- [ ] A realtime hint (`publish(tx, rooms, message)`) if a UI shows the resource; its message type
+      and room helper in the `-sdk` package
+- [ ] No network call inside the transaction; cache invalidation after commit
+- [ ] A new background job is safe on many workers (`FOR UPDATE SKIP LOCKED`, an advisory lock or a
+      Redis lock with an expiry)
+      and scheduled in `worker.ts`
 
-One spec covers every area; files are split by area (`auth`, `files`, `webhooks`, `audit`).
+## Step 6: OpenAPI (`openapi/`)
 
-- [ ] Path file: `openapi/paths/<area>/<resource>.yaml` (admin auth routes live in
-      `openapi/paths/auth/admin/`), keyed by the full path including the mount
-      (`/v1/files/buckets/{name}`, `/v1/webhooks/webhooks`)
-- [ ] Schemas: `openapi/components/<area>/schemas.yaml` (shared responses, parameters and
-      headers are in `openapi/components/*.yaml`)
-- [ ] Reference the path in the root `openapi/openapi.yaml`, and tag it with a tag from that
-      area's `x-tagGroups` entry
-- [ ] Every operation declares `security` — the root's `BearerAuth` applies to any that
-      doesn't, so a public one must say `security: []`
-- [ ] Lint and re-bundle from `packages/tereo`: `npm run openapi:build`
+- [ ] Path file `openapi/paths/<area>/<resource>.yaml`, keyed by the full path (`/v1/…`)
+- [ ] Each operation's permission as its security scope (`BearerAuth: [<permission>]`) **and** in
+      a **Required permissions** block; public operations `security: []`
+- [ ] Schemas in `openapi/components/<area>/schemas.yaml`; a tag in that area's `x-tagGroups`
+- [ ] Webhook definitions for new event types
+- [ ] `npm run openapi:build` and commit the bundle
 
-## Step 6: Tests (`src/tests/routes/<URL path>/`)
+## Step 7: Tests (`src/tests/`)
 
-One suite against one server; `globalSetup` migrates and seeds `<db>_test`.
+Follow the `test` skill (`tests/routes/v1/projects/`).
 
-- [ ] `src/tests/routes/<URL path>/<folder>.test.ts`, plus `.validation.unit` and `.permissions` files as
-      `src/tests/README.md` says; tags one per line
-- [ ] Real users and tokens — no test-mode shortcut:
-      `getTestPrincipalToken({ permissions: [...], organizationId?, userId? })`
-      from `tests/support/principals.ts`; area helpers in
-      `tests/support/<area>.ts`
-- [ ] Permissions, roles and event types a test needs that aren't core's: make
-      them under the test service (`ensurePermission`, `TEST_SERVICE_ID` from
-      `tests/support/testService.ts`), never under core — core's declaration would
-      retire them
-- [ ] Cover: create, read, update, delete/archive, list with cursor pagination
-- [ ] Cover: 403 without the permission, 400 on bad input, 404 on unknown ids
-- [ ] Assert the audit entry and the outbox row where the mutation writes them
-- [ ] Clean up what the file creates (`afterAll`, or the area's
-      `cleanupAllTestEntities`)
+- [ ] `tests/routes/<URL path>/<folder>.test.ts`, plus `.validation.unit` and `.permissions` files;
+      `// @module-tag` lines first; 800 lines at most per file
+- [ ] Real Tereo tokens of the test clients; a client per access level the feature adds, declared in
+      the test provisioning document. No test-mode auth
+- [ ] Cover: create, read, update, archive/restore, list with cursor pagination (each sort and
+      filter, a refused filter, paging back with `prevCursor`, the total or its refusal, and a
+      cursor read with another sort or filters is 400 `invalid_cursor`), 412 on a stale `If-Match`
+- [ ] Cover: 403 without the permission, 400 on bad input, 404 on unknown or unreadable ids
+- [ ] The audit and webhook outbox rows for each mutation, written in its transaction; none after
+      a rollback; a socket message after a change, if the feature sends one
+- [ ] A job's test calls its exported function directly
 
-## Step 7: SDK (`packages/tereo-sdk`) — if app services need it
+## Step 8: SDK (`packages/tereo-sdk/`), if consumers need it
 
-- [ ] Request in `src/requests/<area>/<resource>/index.ts` using
-      `tryHandleRequest` with `CORE_CLIENT` (see
-      `requests/auth/organizations/index.ts`); export it from the area's `index.ts`
-- [ ] Types in `src/requests/<area>/types.ts` or `src/types/<area>.ts`
-- [ ] Method on the area client in `src/clients/<area>.ts`, reachable from
-      `createCoreClient` (`src/coreClient.ts`)
-- [ ] Tests in `src/tests/`
-- [ ] `npm run version-plan` — the SDK is a released library
+- [ ] Types and a client method; event types; message types and room helpers for sockets
+- [ ] Unit tests, and type tests (`*.test-d.ts`) pinning the new public types
+- [ ] README examples for the new method (`npm run readme:check` type-checks and runs them)
+- [ ] `npm run pack:check`: exports and declared dependencies still match the build
+- [ ] Breaking change → `major` version plan
 
-## Step 8: UI
+## Step 9: UI (`packages/tereo-ui/`), if the repo has one
 
-The admin app is `packages/tereo-ui` (Vite + React):
+Follow the `ui` skill.
 
-- [ ] Build any screen from [`@kosmeo-ui/react`](https://github.com/kosmeo-ui/kosmeo-ui) primitives (`Page`,
-      `InfiniteScroll` + `useInfiniteCursor`, `Modal`, `BorderedSection`,
-      `DetailField`)
-- [ ] A missing primitive goes into `@kosmeo-ui/react` upstream, not a one-off here
-- [ ] Put the screen in its feature folder (`src/features/<area>/`), export what other features need
-      from the feature's `index.ts`, and add its route under `src/app/routes/`
-- [ ] Gate it on the permission the API requires, as the existing sidebars and routes do
+- [ ] A feature folder (`src/features/<feature>/`) with its `api/`, `components/`, `hooks/` and
+      `index.ts`; its page in `src/app/routes/`. No import from another feature
+- [ ] Built from `@kosmeo-ui/react`; a missing primitive goes upstream, not a one-off here
+- [ ] Gated on the permission the API requires; the API's 403 still handled
+- [ ] Live updates through the one socket hook in `lib/realtime.ts`, invalidating the feature's
+      queries
+- [ ] A Playwright test in `packages/tereo-e2e` for the feature's main flow
 
-## Step 9: Documentation
+## Step 10: Documentation
 
-- [ ] `packages/tereo/docs/<area>.md` (`auth`, `files`, `webhooks`,
-      `audit`, `registry`, `telemetry`) — new resource, endpoints, permissions,
-      events
-- [ ] Root `CLAUDE.md` / `README.md` if layout, conventions or the "Current state"
-      section changed
+Follow the `docs` skill.
 
-## Step 10: Finalize
+- [ ] `docs/<area>.md`: what the feature does, its rules, routes and permissions, side effects,
+      jobs
+- [ ] `docs/configuration.md` and `.env.example` for every new env variable; the chart's
+      `values.yaml` if a deploy must set it
+- [ ] `docs/errors.md` for every new error code
+- [ ] Root `README.md` _Current state_ and `CLAUDE.md` if layout or conventions changed
 
-- [ ] `npm run format` and `npm run sort-imports`
-- [ ] `npm run lint` and `npm run check`
-- [ ] `npm run test:unit` plus the feature's own `int` files in `packages/tereo` (the full suite runs
-      in CI, or once at the end with `docker/test/run.sh`);
-      `npx nx run @tereo-io/sdk:test` if the SDK changed
-- [ ] `npm run version-plan` if `@tereo-io/sdk`, `tereo` or `tereo-ui` changed
+## Step 11: Finalize
+
+- [ ] `npm run format`, `npm run sort-imports`, `npm run lint`, `npm run check`
+- [ ] `npm run test:unit` plus the feature's own `int` files (the full suite runs in CI)
+- [ ] `npm run openapi:check` if the spec changed
+- [ ] `npm run version-plan` for every released package the feature changed; breaking = `major`
+- [ ] Open the PR and fill it with the `pr-description` skill
