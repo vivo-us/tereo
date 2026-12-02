@@ -65,6 +65,19 @@ import {
 // What a user's SCIM connection owns, of what this route changes.
 const PROFILE_FIELDS = ["email", "name"] as const;
 
+/**
+ * What a user's ETag covers: the user as `GET` shows them, and their global
+ * roles, which `PUT /roles` changes and `GET` doesn't show.
+ */
+export const userVersion = async (representation: unknown) => {
+  const { id } = representation as { id: string };
+  const roles = await db.roles.getGlobalUserRoles(id);
+  return {
+    user: representation,
+    roleIds: roles.map((r) => r.roleId).sort(),
+  };
+};
+
 export const getUser = async (req: Request, res: Response) => {
   const { id } = validateParams(UserIdParamSchema, req);
   const user = await db.users.get(id);

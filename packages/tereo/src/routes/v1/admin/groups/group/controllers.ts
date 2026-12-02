@@ -20,6 +20,16 @@ const withMemberCount = async (group: Parameters<typeof formatGroup>[0]) =>
     (await db.scimGroups.summariesForGroups([group.id])).get(group.id)
   );
 
+/**
+ * What a group's ETag covers: the group as `GET` shows it, and its roles,
+ * which `PUT /roles` changes and `GET` doesn't show.
+ */
+export const groupVersion = async (representation: unknown) => {
+  const { id } = representation as { id: string };
+  const roles = await db.groups.listRoles(id);
+  return { group: representation, roleIds: roles.map((r) => r.id) };
+};
+
 export const getGroup = async (req: Request, res: Response) => {
   const { group } = await loadAuthorizedGroup(req, "read");
   res.json(await withMemberCount(group));

@@ -1,4 +1,4 @@
-import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
+import { ifMatch, withEtagOf } from "../../../../../middleware/etag.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import emailVerificationRouter from "./email-verification/index.js";
 import identityInvitesRouter from "./identity-invites/index.js";
@@ -19,6 +19,7 @@ import {
   revokeUserSession,
   setUserRoles,
   updateUser,
+  userVersion,
 } from "./controllers.js";
 
 const userRouter = Router({ mergeParams: true });
@@ -58,15 +59,20 @@ userRouter.get("/roles", requirePermission("tereo.users.read"), getUserRoles);
 userRouter.put(
   "/roles",
   requirePermission("tereo.users.write"),
-  ifMatch(getUser),
+  ifMatch(getUser, userVersion),
   setUserRoles
 );
 
-userRouter.get("/", requirePermission("tereo.users.read"), withEtag, getUser);
+userRouter.get(
+  "/",
+  requirePermission("tereo.users.read"),
+  withEtagOf(userVersion),
+  getUser
+);
 userRouter.patch(
   "/",
   requirePermission("tereo.users.write"),
-  ifMatch(getUser),
+  ifMatch(getUser, userVersion),
   updateUser
 );
 

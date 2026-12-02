@@ -1,5 +1,6 @@
 import { requirePermission } from "../../../../../../middleware/auth.js";
 import { ifMatch } from "../../../../../../middleware/etag.js";
+import { userVersion } from "../controllers.js";
 import { Router } from "express";
 import {
   deleteReportsTo,
@@ -12,7 +13,7 @@ const reportsToRouter = Router({ mergeParams: true });
 reportsToRouter.put(
   "/",
   requirePermission("tereo.users.reports.write"),
-  ifMatch(getUserIfReadable),
+  ifMatch(getUserIfReadable, userVersion),
   putReportsTo
 );
 reportsToRouter.delete(
