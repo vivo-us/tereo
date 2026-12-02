@@ -80,6 +80,7 @@ jobs:
           charts/tereo/tests/provisioning.sh
           charts/tereo/tests/networkpolicy.sh
           charts/tereo/tests/deployments.sh
+          charts/tereo/tests/modes.sh
 
       - name: Type check
         run: npx nx $NX_SCOPE -t check --parallel=4

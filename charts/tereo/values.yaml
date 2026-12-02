@@ -156,8 +156,16 @@ migrations:
   activeDeadlineSeconds: 600
   resources: {}
 
-# Core keeps file blobs on this volume, which every api and worker pod mounts:
-# it must be ReadWriteMany (or an existingClaim you know is shared).
+# split: an api and a worker Deployment (below), which all mount the files
+# volume, so it must be ReadWriteMany. single: one pod (ROLE=all) that does
+# both, for a cluster without ReadWriteMany storage: no worker Deployment, no
+# PodDisruptionBudget, no anti-affinity, and a ReadWriteOnce volume will do.
+mode: split
+
+# Core keeps file blobs on this volume. accessModes applies to a new claim
+# only: on an upgrade the live claim keeps its own (they cannot change), and
+# rendering fails if a ReadWriteOnce claim would be mounted by more than one
+# pod.
 persistence:
   enabled: true
   existingClaim: ""

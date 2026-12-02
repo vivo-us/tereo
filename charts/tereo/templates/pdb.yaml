@@ -2,7 +2,7 @@
        would block every node drain. */}}
 {{- range $component := list "api" "worker" }}
 {{- $values := index $.Values $component }}
-{{- if gt (int $values.replicaCount) 1 }}
+{{- if and (eq $.Values.mode "split") (gt (int $values.replicaCount) 1) }}
 {{- with $values.podDisruptionBudget }}
 ---
 apiVersion: policy/v1

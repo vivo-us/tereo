@@ -131,10 +131,26 @@ queues are in Redis, and each scheduled job runs once however many pods there ar
 `/ws` over WebSocket only, so no sticky sessions are needed.
 
 Every pod mounts the files volume, so it must be **`ReadWriteMany`** (the default
-`persistence.accessModes`), or an `existingClaim` you know is shared. Rendering fails on a
-`ReadWriteOnce` volume. Check your storage class offers ReadWriteMany before installing.
+`persistence.accessModes`), or an `existingClaim` you know is shared. Rendering fails when a
+`ReadWriteOnce` volume would be mounted by more than one pod. Check your storage class offers
+ReadWriteMany before installing.
 [`ci/replicas-values.yaml`](https://github.com/vivo-us/tereo/blob/master/charts/tereo/ci/replicas-values.yaml)
 is a complete example.
+
+### Single mode
+
+On a cluster without ReadWriteMany storage, set `mode: single`: one pod (`ROLE=all`) serves the
+API and runs the workers, on a `ReadWriteOnce` volume. There is no worker Deployment, no
+PodDisruptionBudget and no default anti-affinity, and the pod is recreated rather than rolled on
+upgrade, so expect a short outage then.
+[`ci/single-values.yaml`](https://github.com/vivo-us/tereo/blob/master/charts/tereo/ci/single-values.yaml)
+is a complete example.
+
+### Existing claims
+
+A claim's access modes cannot change. On an upgrade the chart keeps the live claim's modes (it
+looks the claim up) whatever `persistence.accessModes` says, and fails rendering if a
+`ReadWriteOnce` claim would be mounted by more than one pod, naming `mode: single`.
 
 ## Postgres and Redis in production
 
@@ -159,9 +175,10 @@ Values written for earlier charts fail rendering with the key's new name:
 | `preStopSleepSeconds` | `api.preStopSleepSeconds`                           |
 | `worker.enabled`      | removed: the worker Deployment always runs          |
 
-The default files volume is now `ReadWriteMany`. An existing release on a `ReadWriteOnce` claim
-must move to a shared one first (or set `persistence.existingClaim` to a shared claim). Sticky-session
-annotations for socket.io are no longer needed and can be removed.
+The default files volume is now `ReadWriteMany`, for new claims. An existing release on a
+`ReadWriteOnce` claim keeps it: set `mode: single` to upgrade in place, or move the files to a
+shared claim (`persistence.existingClaim`) to run split. Sticky-session annotations for socket.io
+are no longer needed and can be removed.
 
 ## Provisioning
 

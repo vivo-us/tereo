@@ -1,6 +1,10 @@
 {{- include "tereo.validate" . }}
-{{- $roles := list (dict "component" "api" "role" "api" "replicas" .Values.api.replicaCount "port" 4001 "resources" .Values.api.resources) }}
+{{- $single := eq .Values.mode "single" }}
+{{- $roles := list (dict "component" "api" "role" (ternary "all" "api" $single) "replicas" (ternary 1 .Values.api.replicaCount $single) "port" 4001 "resources" .Values.api.resources) }}
+{{- if not $single }}
 {{- $roles = append $roles (dict "component" "worker" "role" "worker" "replicas" .Values.worker.replicaCount "port" 4002 "resources" (default .Values.api.resources .Values.worker.resources)) }}
+{{- end }}
+{{- $modes := include "tereo.accessModes" . | fromYamlArray }}
 {{- range $roles }}
 ---
 apiVersion: apps/v1
@@ -12,7 +16,7 @@ metadata:
     app.kubernetes.io/component: {{ .component }}
 spec:
   replicas: {{ .replicas }}
-  {{- if and $.Values.persistence.enabled (not (has "ReadWriteMany" $.Values.persistence.accessModes)) }}
+  {{- if and $.Values.persistence.enabled (not (has "ReadWriteMany" $modes)) }}
   # A ReadWriteOnce volume attaches to one node: stop the old pod first.
   strategy:
     type: Recreate
@@ -125,10 +129,11 @@ spec:
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if $.Values.affinity }}
       affinity:
-        {{- if $.Values.affinity }}
         {{- toYaml $.Values.affinity | nindent 8 }}
-        {{- else }}
+      {{- else if not $single }}
+      affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100

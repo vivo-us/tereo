@@ -112,14 +112,40 @@ files: blobs live on the volume, so every core pod must share it.
 {{- if ne (empty .Values.redis.sentinels) (empty .Values.redis.masterName) }}
 {{- fail "set both redis.sentinels and redis.masterName for Sentinel, or neither" }}
 {{- end }}
-{{- $pods := add (int .Values.api.replicaCount) (int .Values.worker.replicaCount) }}
-{{- if gt (int $pods) 1 }}
+{{- if not (has .Values.mode (list "split" "single")) }}
+{{- fail "mode must be split (api and worker Deployments) or single (one pod)" }}
+{{- end }}
+{{- if gt (int (include "tereo.podCount" .)) 1 }}
 {{- if not .Values.persistence.enabled }}
-{{- fail "more than one core pod (the api and worker Deployments together) needs persistence: core keeps files on the volume, which every pod must share" }}
+{{- fail "more than one core pod (the api and worker Deployments together) needs persistence: core keeps files on the volume, which every pod must share. For one pod, set mode: single" }}
 {{- end }}
-{{- if and (not .Values.persistence.existingClaim) (not (has "ReadWriteMany" .Values.persistence.accessModes)) }}
-{{- fail "more than one core pod (the api and worker Deployments together) needs persistence.accessModes to include ReadWriteMany: core keeps files on the volume" }}
+{{- $modes := include "tereo.accessModes" . | fromYamlArray }}
+{{- if and $modes (not (has "ReadWriteMany" $modes)) }}
+{{- fail "the files volume is ReadWriteOnce, but more than one core pod mounts it (the api and worker Deployments together): use a ReadWriteMany volume, or set mode: single to run one pod" }}
 {{- end }}
+{{- end }}
+{{- end }}
+
+{{/* Pods that mount the files volume: one in single mode. */}}
+{{- define "tereo.podCount" -}}
+{{- if eq .Values.mode "single" }}1{{ else }}{{ add (int .Values.api.replicaCount) (int .Values.worker.replicaCount) }}{{ end }}
+{{- end }}
+
+{{/*
+The files claim's access modes, as YAML: the live claim's when it exists (a
+claim's access modes cannot change, so an upgrade never templates new ones
+onto it), else persistence.accessModes. Empty for an existingClaim that
+cannot be looked up. `persistence.liveAccessModes` stands in for the lookup
+in `helm template`, which has no cluster to ask; it is for tests only.
+*/}}
+{{- define "tereo.accessModes" -}}
+{{- $live := lookup "v1" "PersistentVolumeClaim" .Release.Namespace (include "tereo.claimName" .) }}
+{{- if .Values.persistence.liveAccessModes }}
+{{- toYaml .Values.persistence.liveAccessModes }}
+{{- else if $live }}
+{{- toYaml $live.spec.accessModes }}
+{{- else if not .Values.persistence.existingClaim }}
+{{- toYaml .Values.persistence.accessModes }}
 {{- end }}
 {{- end }}
 
