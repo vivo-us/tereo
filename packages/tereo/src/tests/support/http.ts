@@ -6,6 +6,16 @@ export interface JsonResponse {
   body: any;
 }
 
+/**
+ * An error body without its `request_id`, which differs on every request:
+ * for tests that prove two refusals can't be told apart.
+ */
+export const withoutRequestId = (body: unknown): unknown => {
+  if (body === null || typeof body !== "object") return body;
+  const { request_id: _requestId, ...rest } = body as Record<string, unknown>;
+  return rest;
+};
+
 export const fetchJson = async (
   method: string,
   url: string,

@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag files
+import { withoutRequestId } from "../../../../../../support/http.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Readable } from "stream";
 import { randomUUID } from "crypto";
@@ -107,7 +108,9 @@ describe("GET and HEAD /v1/files/signed/archives/:id", () => {
         const missing = await probe(randomUUID());
         expect(existing.status).toBe(HTTP_STATUS.FORBIDDEN);
         expect(missing.status).toBe(HTTP_STATUS.FORBIDDEN);
-        expect(missing.data).toEqual(existing.data);
+        expect(withoutRequestId(missing.data)).toEqual(
+          withoutRequestId(existing.data)
+        );
       });
     });
 

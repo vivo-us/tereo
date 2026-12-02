@@ -1,4 +1,5 @@
 import type { Response, Request, NextFunction } from "express";
+import { getRequestId, getRequestPath } from "./requestId.js";
 import { redactUrl } from "../telemetry/redact.js";
 import { logger } from "./logger.js";
 import { ZodError } from "zod";
@@ -465,10 +466,25 @@ const writeError = (
   for (const [name, value] of Object.entries(headers ?? {})) {
     res.setHeader(name, value);
   }
-  res
-    .status(status)
-    .json({ error: code, error_description: message, ...details });
+  const requestId = getRequestId();
+  res.status(status).json({
+    error: code,
+    error_description: message,
+    ...details,
+    ...(requestId !== undefined &&
+      !isProtocolPath(getRequestPath()) && { request_id: requestId }),
+  });
 };
+
+// OAuth/OIDC (RFC 6749, 6750, 7009, 7662, 8414) and SCIM (RFC 7644) define
+// their own error bodies; their clients get the id from `X-Request-ID` only.
+const PROTOCOL_PREFIXES = ["/oauth", "/.well-known", "/scim"];
+
+const isProtocolPath = (path: string | undefined): boolean =>
+  path !== undefined &&
+  PROTOCOL_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+  );
 
 /**
  * Write an error response where an error cannot be thrown to the handler,

@@ -2,6 +2,7 @@
 // @module-tag files
 // @module-tag race
 import { getTestPrincipalToken } from "../../../../../../../../support/principals.js";
+import { withoutRequestId } from "../../../../../../../../support/http.js";
 import { prisma } from "../../../../../../../../../utils/db/prisma.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "crypto";
@@ -143,7 +144,9 @@ describe("GET, HEAD and PUT /v1/files/signed/objects/:bucket/by-id/:id", () => {
           url.pathname = url.pathname.replace(from, to);
           const res = await axios.get(url.toString(), anyStatus);
           expect(res.status).toBe(HTTP_STATUS.FORBIDDEN);
-          expect(res.data).toEqual(wrong.data);
+          expect(withoutRequestId(res.data)).toEqual(
+            withoutRequestId(wrong.data)
+          );
         }
       });
     });

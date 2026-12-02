@@ -1,5 +1,6 @@
 // @module-tag unit
 // @module-tag platform
+import { createRequestIdMiddleware } from "../../utils/requestId.js";
 import type { NextFunction, Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { logger } from "../../utils/logger.js";
@@ -9,6 +10,7 @@ import {
   ServiceUnavailableError,
   TooManyRequestsError,
   errorHandler,
+  sendError,
 } from "../../utils/errors.js";
 
 const handle = (err: unknown) => {
@@ -338,5 +340,58 @@ describe("errorHandler logging", () => {
     expect(
       JSON.stringify([message, fields.err.message, fields.err.stack])
     ).not.toContain("hunter2");
+  });
+});
+
+/** Runs `fn` inside a request's context, as the request-id middleware does. */
+const inRequest = <T>(path: string, fn: () => T): T => {
+  let result: T | undefined;
+  const req = {
+    headers: {},
+    originalUrl: path,
+    url: path,
+    ip: "127.0.0.1",
+    socket: { remoteAddress: "127.0.0.1" },
+    app: { get: () => () => false },
+  };
+  createRequestIdMiddleware()(
+    req as unknown as Request,
+    { setHeader: vi.fn() } as unknown as Response,
+    () => {
+      result = fn();
+    }
+  );
+  return result as T;
+};
+
+const sent = (err: AppError) => {
+  const res = {
+    status: vi.fn(),
+    json: vi.fn(),
+    setHeader: vi.fn(),
+    removeHeader: vi.fn(),
+  };
+  res.status.mockReturnValue(res);
+  sendError(res as unknown as Response, err);
+  return res.json.mock.calls[0][0] as Record<string, unknown>;
+};
+
+describe("request_id in error bodies", () => {
+  it("adds the request id from the request's context", () => {
+    const body = inRequest("/v1/admin/users", () => sent(new NotFoundError()));
+    expect(body.request_id).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it.each([
+    "/oauth/token",
+    "/.well-known/openid-configuration",
+    "/scim/v2/Users",
+  ])("leaves a protocol endpoint's body as its RFC defines it (%s)", (path) => {
+    const body = inRequest(path, () => sent(new NotFoundError()));
+    expect(body).not.toHaveProperty("request_id");
+  });
+
+  it("adds nothing outside a request", () => {
+    expect(sent(new NotFoundError())).not.toHaveProperty("request_id");
   });
 });
