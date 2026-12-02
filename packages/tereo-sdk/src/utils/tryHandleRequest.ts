@@ -54,11 +54,6 @@ export async function tryHandleRequest<T = unknown>(
 }
 
 /**
- * Sends `config`, and once more with a fresh token when core answers 401 to
- * the cached one — revoked, or signed with a key core has since rotated. The
- * cached token would otherwise be sent until it expired.
- */
-/**
  * A POST gets one `Idempotency-Key` for the call, set before the first
  * attempt, so every retry of it carries the same key and core runs it once.
  * A key the caller set is kept.
@@ -76,6 +71,11 @@ export function withIdempotencyKey(config: RequestConfig): RequestConfig {
   } as RequestConfig;
 }
 
+/**
+ * Sends `config`, and once more with a fresh token when core answers 401 to
+ * the cached one — revoked, or signed with a key core has since rotated. The
+ * cached token would otherwise be sent until it expired.
+ */
 async function send(config: RequestConfig): Promise<AxiosResponse> {
   try {
     return await getHandler().handleRequest(config);

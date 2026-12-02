@@ -40,10 +40,13 @@ describe("requireIfMatch", () => {
     });
   });
 
-  it("passes the current tag, one of a list, or *", () => {
+  it("passes the current tag, or one of a list", () => {
     expect(() => requireIfMatch(tag, tag)).not.toThrow();
     expect(() => requireIfMatch(`"other", ${tag}`, tag)).not.toThrow();
-    expect(() => requireIfMatch("*", tag)).not.toThrow();
+  });
+
+  it("refuses * like a missing header", () => {
+    expect(() => requireIfMatch("*", tag)).toThrow(PreconditionRequiredError);
   });
 
   it("refuses a stale or weak tag", () => {

@@ -4,8 +4,8 @@ import type { AxiosResponse } from "axios";
 export type WithEtag<T> = T & { etag: string };
 
 /**
- * Every update needs the resource's current ETag (from its `get…`, or the
- * last update's result), or `"*"` to overwrite whatever version is current.
+ * Every update needs the resource's current ETag, from its `get…` or the
+ * last update's result.
  * A stale one is `412 precondition_failed`: fetch the resource again.
  */
 export interface UpdateOptions {

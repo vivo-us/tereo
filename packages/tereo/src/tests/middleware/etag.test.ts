@@ -139,10 +139,12 @@ describe("If-Match on a role", () => {
     expect((await res.json()).error).toBe("precondition_required");
   });
 
-  it("takes * as any current version", async () => {
+  it("refuses * like a missing If-Match", async () => {
     const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
     const id = await newRole(token);
-    expect((await patch(id, token, "*", "Star")).status).toBe(200);
+    const res = await patch(id, token, "*", "Star");
+    expect(res.status).toBe(428);
+    expect((await res.json()).error).toBe("precondition_required");
   });
 
   it("lets one of two updates with the same ETag through", async () => {

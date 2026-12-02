@@ -28,15 +28,16 @@ const stableJson = (value: unknown): string =>
   );
 
 /**
- * An update's precondition: `If-Match` must be present (`428`) and name the
- * current ETag, or be `*` (`412` otherwise). Strong comparison.
+ * An update's precondition: `If-Match` must name the current ETag. Missing or
+ * `*` is `428` (an update must say which version it changes), a stale tag
+ * `412`. Strong comparison.
  */
 export const requireIfMatch = (
   ifMatch: string | undefined,
   currentEtag: string
 ): void => {
   const list = parseEntityTagList(ifMatch);
-  if (list === null) throw new PreconditionRequiredError();
+  if (list === null || list === "*") throw new PreconditionRequiredError();
   if (!ifMatchPasses(list, currentEtag.slice(1, -1))) {
     throw new PreconditionFailedError(
       "The resource has changed since it was read; fetch it again and retry"

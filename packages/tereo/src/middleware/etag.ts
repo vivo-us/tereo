@@ -55,7 +55,9 @@ const representation = (read: RequestHandler, req: Request): Promise<unknown> =>
 export const ifMatch = (read: RequestHandler): RequestHandler =>
   async function requireCurrentEtag(req, res, next) {
     const ifMatchHeader = req.header("If-Match");
-    if (ifMatchHeader === undefined) throw new PreconditionRequiredError();
+    if (ifMatchHeader === undefined || ifMatchHeader.trim() === "*") {
+      throw new PreconditionRequiredError();
+    }
     const lock = `etag:${read.name}:${JSON.stringify(req.params)}`;
     const deadline = Date.now() + CLAIM_WAIT_MS;
     for (;;) {
