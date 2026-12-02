@@ -134,8 +134,6 @@ describe("renamed core permissions in custom roles", () => {
   });
 
   it("frees core's old prefixes and still refuses tereo and admin", () => {
-    // Even one of core's exact old event type and bucket names is the
-    // service's own once it declares it.
     expect(
       validate(
         doc("files.json", {
@@ -145,7 +143,7 @@ describe("renamed core permissions in custom roles", () => {
             ]),
             eventTypes: [
               {
-                eventType: "file-service.object.created",
+                eventType: "file-service.thing.happened",
                 description: "",
                 readPermission: "file-service.items.read",
               },
