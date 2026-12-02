@@ -1,5 +1,6 @@
 import { PERMISSIONS } from "../../../../../../../../definitions/permissions.js";
 import { deleteObjectById, getObjectById, patchObject } from "./controllers.js";
+import { ifMatch, withEtag } from "../../../../../../../../middleware/etag.js";
 import { requirePermission } from "../../../../../../../../middleware/auth.js";
 import versionsByIdRouter from "./versions/index.js";
 import presignRouter from "./presign/index.js";
@@ -21,10 +22,11 @@ objectRouter.use("/presign", presignRouter);
 
 // Reads are admitted without a token (routes/files/index.ts); the
 // controllers check access with `getReadableBucket`.
-objectRouter.get("/", getObjectById);
+objectRouter.get("/", withEtag, getObjectById);
 objectRouter.patch(
   "/",
   requirePermission(PERMISSIONS.objects.write),
+  ifMatch(getObjectById),
   patchObject
 );
 objectRouter.delete(

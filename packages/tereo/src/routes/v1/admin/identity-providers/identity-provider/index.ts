@@ -1,3 +1,4 @@
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { requireProvider } from "./middleware.js";
@@ -34,10 +35,11 @@ router.post(
   activateIdentityProvider
 );
 
-router.get("/", getIdentityProvider);
+router.get("/", withEtag, getIdentityProvider);
 router.patch(
   "/",
   requirePermission("tereo.identity-providers.write"),
+  ifMatch(getIdentityProvider),
   updateIdentityProvider
 );
 

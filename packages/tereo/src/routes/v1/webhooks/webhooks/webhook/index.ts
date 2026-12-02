@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../definitions/permissions.js";
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requireWebhookPermission } from "../middleware.js";
 import { guardArchivedWebhook } from "./middleware.js";
@@ -52,12 +53,14 @@ webhookRouter.post(
 webhookRouter.get(
   "/",
   requireWebhookPermission(PERMISSIONS.WEBHOOKS.READ),
+  withEtag,
   controllers.getWebhookEndpoint
 );
 webhookRouter.patch(
   "/",
   requireWebhookPermission(PERMISSIONS.WEBHOOKS.WRITE),
   guardArchivedWebhook,
+  ifMatch(controllers.getWebhookEndpoint),
   controllers.updateWebhookEndpoint
 );
 webhookRouter.delete(

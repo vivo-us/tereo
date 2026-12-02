@@ -1,3 +1,4 @@
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import membersRouter from "./members/index.js";
 import rolesRouter from "./roles/index.js";
@@ -19,7 +20,7 @@ groupRouter.use("/scim", scimRouter);
 groupRouter.post("/archive", idempotent, archiveGroup);
 groupRouter.post("/restore", idempotent, restoreGroup);
 
-groupRouter.get("/", getGroup);
-groupRouter.patch("/", updateGroup);
+groupRouter.get("/", withEtag, getGroup);
+groupRouter.patch("/", ifMatch(getGroup), updateGroup);
 
 export default groupRouter;

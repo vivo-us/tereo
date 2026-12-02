@@ -1,5 +1,6 @@
 import { bucketRateLimit } from "../../../../../middleware/bucketRateLimit.js";
 import { PERMISSIONS } from "../../../../../definitions/permissions.js";
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { bucketCors } from "../../../../../middleware/bucketCors.js";
 import permissionsRouter from "./permissions/index.js";
@@ -34,10 +35,16 @@ bucketRouter.use("/multipart", bucketCors, bucketRateLimit, multipartRouter);
 
 bucketRouter.get("/my-permissions", getMyPermissions);
 
-bucketRouter.get("/", requirePermission(PERMISSIONS.buckets.read), getBucket);
+bucketRouter.get(
+  "/",
+  requirePermission(PERMISSIONS.buckets.read),
+  withEtag,
+  getBucket
+);
 bucketRouter.put(
   "/",
   requirePermission(PERMISSIONS.buckets.write),
+  ifMatch(getBucket),
   updateBucket
 );
 bucketRouter.delete(

@@ -228,7 +228,7 @@ export const completeMultipart = async (req: Request, res: Response) => {
       )
   );
 
-  if (idem.replayed) res.setHeader("Idempotency-Replay", "true");
+  if (idem.replayed) res.setHeader("Idempotent-Replayed", "true");
   if (idem.body.etag) res.setHeader("ETag", `"${idem.body.etag}"`);
   res.status(idem.status).json(idem.body);
 };

@@ -253,7 +253,7 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
       expect(first.status).toBe(HTTP_STATUS.CREATED);
       const retry = await put(bucket.name, "full.txt", 4000, key);
       expect(retry.status).toBe(HTTP_STATUS.CREATED);
-      expect(retry.headers["idempotency-replay"]).toBe("true");
+      expect(retry.headers["idempotent-replayed"]).toBe("true");
     });
 
     it("keeps the room an active multipart upload holds from other writes", async () => {

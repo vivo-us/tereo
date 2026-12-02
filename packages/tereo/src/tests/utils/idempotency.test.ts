@@ -108,7 +108,7 @@ describe("withIdempotency", () => {
       expect(first.status).toBe(HTTP_STATUS.CREATED);
       const firstId = first.data.id;
       expect(firstId).toBeDefined();
-      expect(first.headers["idempotency-replay"]).toBeUndefined();
+      expect(first.headers["idempotent-replayed"]).toBeUndefined();
 
       const second = await putObject(
         token,
@@ -119,7 +119,7 @@ describe("withIdempotency", () => {
       );
       expect(second.status).toBe(HTTP_STATUS.CREATED);
       expect(second.data.id).toBe(firstId);
-      expect(second.headers["idempotency-replay"]).toBe("true");
+      expect(second.headers["idempotent-replayed"]).toBe("true");
     });
 
     it("returns 422 when the same key is reused with different content", async () => {
@@ -181,8 +181,8 @@ describe("withIdempotency", () => {
       // Both calls update the same objectKey — the id is stable.
       expect(b.data.id).toBe(a.data.id);
       // Neither is a replay since they used distinct keys.
-      expect(a.headers["idempotency-replay"]).toBeUndefined();
-      expect(b.headers["idempotency-replay"]).toBeUndefined();
+      expect(a.headers["idempotent-replayed"]).toBeUndefined();
+      expect(b.headers["idempotent-replayed"]).toBeUndefined();
     });
 
     it("answers a concurrent call with 409 idempotency_key_in_progress", async () => {

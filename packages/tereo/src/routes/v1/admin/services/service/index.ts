@@ -1,3 +1,4 @@
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { Router } from "express";
@@ -37,7 +38,12 @@ router.post(
   revokeAccess
 );
 
-router.get("/", requirePermission("tereo.services.read"), getService);
-router.patch("/", requirePermission("tereo.services.write"), updateService);
+router.get("/", requirePermission("tereo.services.read"), withEtag, getService);
+router.patch(
+  "/",
+  requirePermission("tereo.services.write"),
+  ifMatch(getService),
+  updateService
+);
 
 export default router;

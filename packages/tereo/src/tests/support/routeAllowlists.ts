@@ -612,4 +612,35 @@ export const IDEMPOTENCY_EXEMPT: Allowlist = [
  * Resource reads and updates outside the ETag / required `If-Match`
  * convention, and why.
  */
-export const ETAG_EXEMPT: Allowlist = [];
+export const ETAG_EXEMPT: Allowlist = [
+  [
+    "get",
+    "/v1/audit/entries/entity/:entityType/:entityId",
+    "An entity's audit history: a list, not one resource",
+  ],
+  [
+    "get",
+    "/v1/files/buckets/:name/multipart/:uploadId",
+    "Lists an upload's parts: a list, not one resource",
+  ],
+  [
+    "patch",
+    "/v1/admin/organizations/:id/members/:userId",
+    "A membership has no representation of its own to take an ETag from",
+  ],
+  [
+    "put",
+    "/v1/admin/organizations/:id/members/:userId/roles",
+    "A membership has no representation of its own to take an ETag from",
+  ],
+  [
+    "put",
+    "/v1/files/buckets/:name/objects/*objectKey",
+    "Object upload: If-Match is optional and compares the stored object's content ETag",
+  ],
+  [
+    "put",
+    "/v1/files/buckets/:name/multipart/:uploadId/parts/:partNumber",
+    "A part of an unfinished upload: replaced wholesale, read by no one",
+  ],
+];

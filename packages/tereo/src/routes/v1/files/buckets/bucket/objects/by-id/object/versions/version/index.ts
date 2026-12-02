@@ -1,6 +1,7 @@
 import { PERMISSIONS } from "../../../../../../../../../../definitions/permissions.js";
 import { idempotent } from "../../../../../../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../../../../../../middleware/auth.js";
+import { withEtag } from "../../../../../../../../../../middleware/etag.js";
 import { Router } from "express";
 import {
   deleteObjectVersionById,
@@ -24,7 +25,7 @@ versionRouter.post(
 // `/download` must be declared BEFORE `/` so the literal segment isn't
 // swallowed by the base version handler.
 versionRouter.get("/download", downloadObjectVersionById);
-versionRouter.get("/", getObjectVersionById);
+versionRouter.get("/", withEtag, getObjectVersionById);
 versionRouter.delete(
   "/",
   requirePermission(PERMISSIONS.objects.delete),

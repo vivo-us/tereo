@@ -1,3 +1,4 @@
+import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { guardArchivedRole } from "./middleware.js";
@@ -21,6 +22,7 @@ router.put(
   "/permissions",
   requirePermission("tereo.roles.write"),
   guardArchivedRole,
+  ifMatch(getRole),
   setRolePermissions
 );
 router.post(
@@ -45,11 +47,12 @@ router.post(
   restoreRole
 );
 
-router.get("/", requirePermission("tereo.roles.read"), getRole);
+router.get("/", requirePermission("tereo.roles.read"), withEtag, getRole);
 router.patch(
   "/",
   requirePermission("tereo.roles.write"),
   guardArchivedRole,
+  ifMatch(getRole),
   updateRole
 );
 router.delete(

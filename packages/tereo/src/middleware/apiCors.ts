@@ -14,7 +14,9 @@ const corsMiddleware = cors({
     "X-Tags",
     "X-Organization-ID",
     "Idempotency-Key",
+    "If-Match",
   ],
+  exposedHeaders: ["ETag", "Idempotent-Replayed"],
   credentials: true,
   maxAge: 86400,
 });

@@ -1,0 +1,184 @@
+// @module-tag int
+// @module-tag platform
+
+import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
+import { getTestPrincipalToken } from "../support/principals.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { BASE_URL } from "../support/auth/constants.js";
+import { withIfMatch } from "../support/etag.js";
+import { randomUUID } from "node:crypto";
+import {
+  ETAG_EXEMPT,
+  PROTOCOL,
+  PUBLIC,
+  type Allowlist,
+} from "../support/routeAllowlists.js";
+
+let routes: RouteEntry[];
+
+beforeAll(async () => {
+  routes = await collectRoutes();
+});
+
+const listed = (list: Allowlist, route: RouteEntry) =>
+  list.some(([method, p]) => method === route.method && p === route.path);
+
+const missing = (
+  select: (route: RouteEntry) => boolean,
+  handler: string
+): string[] =>
+  routes
+    .filter(
+      (r) =>
+        select(r) &&
+        !listed(PUBLIC, r) &&
+        !listed(PROTOCOL, r) &&
+        !listed(ETAG_EXEMPT, r) &&
+        !r.handlers.includes(handler)
+    )
+    .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+
+describe("ETags and If-Match", () => {
+  it("returns an ETag from every resource GET", () => {
+    expect(
+      missing((r) => r.method === "get" && /\/:\w+$/.test(r.path), "withEtag")
+    ).toEqual([]);
+  });
+
+  it("requires If-Match on every update", () => {
+    expect(
+      missing(
+        (r) => r.method === "patch" || r.method === "put",
+        "requireCurrentEtag"
+      )
+    ).toEqual([]);
+  });
+
+  it("leaves protocol routes as their RFCs define them", () => {
+    const touched = routes
+      .filter(
+        (r) =>
+          listed(PROTOCOL, r) &&
+          (r.handlers.includes("withEtag") ||
+            r.handlers.includes("requireCurrentEtag"))
+      )
+      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+    expect(touched).toEqual([]);
+  });
+
+  it("names only routes that exist", () => {
+    const stale = ETAG_EXEMPT.filter(
+      ([method, p]) => !routes.some((r) => r.method === method && r.path === p)
+    );
+    expect(stale).toEqual([]);
+  });
+
+  it("doesn't require If-Match on a SCIM update", () => {
+    const scim = routes.filter(
+      (r) =>
+        r.path.startsWith("/scim/") &&
+        (r.method === "put" || r.method === "patch")
+    );
+    expect(scim.length).toBeGreaterThan(0);
+    for (const route of scim) {
+      expect(route.handlers).not.toContain("requireCurrentEtag");
+    }
+  });
+});
+
+describe("If-Match on a role", () => {
+  const PERMISSIONS = ["roles.read", "roles.write"];
+
+  const newRole = async (token: string) => {
+    const name = `etag-${randomUUID().slice(0, 8)}`;
+    const res = await fetch(`${BASE_URL}/v1/admin/roles`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, displayName: name }),
+    });
+    return ((await res.json()) as { id: string }).id;
+  };
+
+  const patch = (id: string, token: string, ifMatch: string, name: string) =>
+    fetch(`${BASE_URL}/v1/admin/roles/${id}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "If-Match": ifMatch,
+      },
+      body: JSON.stringify({ displayName: name }),
+    });
+
+  it("returns an ETag, takes it on update, and refuses it once stale", async () => {
+    const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
+    const id = await newRole(token);
+    const path = `/v1/admin/roles/${id}`;
+    const { "If-Match": etag } = await withIfMatch(path, token);
+
+    const updated = await patch(id, token, etag, "First");
+    expect(updated.status).toBe(200);
+    const next = updated.headers.get("etag");
+    expect(next).toBeTruthy();
+    expect(next).not.toBe(etag);
+    expect(await withIfMatch(path, token)).toEqual({ "If-Match": next });
+
+    const stale = await patch(id, token, etag, "Second");
+    expect(stale.status).toBe(412);
+    expect((await stale.json()).error).toBe("precondition_failed");
+  });
+
+  it("requires If-Match", async () => {
+    const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
+    const id = await newRole(token);
+    const res = await patch(id, token, "omit", "Missing");
+    expect(res.status).toBe(428);
+    expect((await res.json()).error).toBe("precondition_required");
+  });
+
+  it("takes * as any current version", async () => {
+    const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
+    const id = await newRole(token);
+    expect((await patch(id, token, "*", "Star")).status).toBe(200);
+  });
+
+  it("lets one of two updates with the same ETag through", async () => {
+    const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
+    const id = await newRole(token);
+    const { "If-Match": etag } = await withIfMatch(
+      `/v1/admin/roles/${id}`,
+      token
+    );
+    const statuses = (
+      await Promise.all([
+        patch(id, token, etag, "One"),
+        patch(id, token, etag, "Two"),
+      ])
+    )
+      .map((r) => r.status)
+      .sort();
+    expect(statuses).toEqual([200, 412]);
+  });
+
+  it("changes the role's ETag when its permissions are set", async () => {
+    const token = await getTestPrincipalToken({ permissions: PERMISSIONS });
+    const id = await newRole(token);
+    const path = `/v1/admin/roles/${id}`;
+    const res = await fetch(`${BASE_URL}${path}/permissions`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...(await withIfMatch(path, token)),
+      },
+      body: JSON.stringify({ permissionIds: [] }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("etag")).toBe(
+      (await withIfMatch(path, token))["If-Match"]
+    );
+  });
+});
