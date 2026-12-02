@@ -12,9 +12,17 @@ const env = {
   CURSOR_ACTIVE_SIGNING_KEY_VERSION: 1,
 };
 
-/** A signer whose current list is whatever `list.path` holds. */
-const signerOn = (list: { path: string | undefined }) =>
-  createCursorSigner({ env, prefix: "CURSOR", listScope: () => list.path });
+/**
+ * A signer whose current list is whatever `list.path` holds, and whose
+ * current filters are `list.filters`.
+ */
+const signerOn = (list: { path: string | undefined; filters?: string }) =>
+  createCursorSigner({
+    env,
+    prefix: "CURSOR",
+    listScope: () => list.path,
+    listFilters: () => list.filters,
+  });
 
 const page = { sort: "createdAt", sortDir: "desc" as const };
 
@@ -41,6 +49,53 @@ describe("createCursorSigner", () => {
     expect(() => signer.decodeListCursor(cursor, page)).toThrow(/another list/);
   });
 
+  it("reads back the direction a cursor pages in", () => {
+    const signer = signerOn({ path: "/admin/users" });
+    const cursor = signer.encodeListCursor({
+      ...page,
+      sortValue: "2026-10-01T00:00:00.000Z",
+      id: "row-1",
+      direction: "prev",
+    });
+    expect(signer.decodeListCursor(cursor, page).p).toBe("prev");
+    expect(signer.decodeListCursor(mint(signer), page).p).toBe("next");
+  });
+
+  it("refuses a cursor read with other filters", () => {
+    const list = { path: "/admin/users", filters: "A" };
+    const signer = signerOn(list);
+    const cursor = mint(signer);
+
+    list.filters = "B";
+    expect(() => signer.decodeListCursor(cursor, page)).toThrow(
+      /does not match the request's filters/
+    );
+  });
+
+  it("refuses a version-2 cursor, which carries no filters", () => {
+    const signer = signerOn({ path: "/admin/users" });
+    const b64 = Buffer.from(
+      JSON.stringify({
+        v: 2,
+        l: "x",
+        kv: 1,
+        s: page.sort,
+        d: page.sortDir,
+        k: "2026-10-01T00:00:00.000Z",
+        id: "row-1",
+      })
+    ).toString("base64url");
+    const tag = createHmac("sha256", KEY)
+      .update(b64)
+      .digest()
+      .subarray(0, 16)
+      .toString("base64url");
+
+    expect(() => signer.decodeListCursor(`${b64}.${tag}`, page)).toThrow(
+      /version unsupported/
+    );
+  });
+
   it("refuses a version-1 cursor, which names no list", () => {
     const signer = signerOn({ path: "/admin/users" });
     const b64 = Buffer.from(
@@ -62,6 +117,112 @@ describe("createCursorSigner", () => {
     expect(() => signer.decodeListCursor(`${b64}.${tag}`, page)).toThrow(
       /version unsupported/
     );
+  });
+
+  describe("pageWindow and buildCursorPageResponse", () => {
+    const signer = signerOn({ path: "/admin/roles", filters: "F" });
+    const query = {
+      limit: 3,
+      sort: "createdAt",
+      sortDir: "desc" as const,
+      sortPrismaField: "createdAt",
+      sortNullable: false,
+      tiebreaker: "id",
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }] as Array<
+        Record<string, "asc" | "desc">
+      >,
+      where: { name: "x" },
+    };
+    const row = (id: string) => ({ id, createdAt: "2026-10-01T00:00:00.000Z" });
+    const at = (id: string, direction: "next" | "prev") =>
+      signer.encodeListCursor({
+        sort: query.sort,
+        sortDir: query.sortDir,
+        sortValue: "2026-10-01T00:00:00.000Z",
+        id,
+        direction,
+      });
+
+    it("pages forward from the first page without a prevCursor", () => {
+      const window = signer.pageWindow({ ...query, cursor: null });
+      expect(window).toEqual({
+        where: { name: "x" },
+        orderBy: query.orderBy,
+        direction: "next",
+      });
+      const page = signer.buildCursorPageResponse(
+        { data: [row("a"), row("b"), row("c")], hasMore: true },
+        { ...query, cursor: null },
+        window
+      );
+      expect(page.prevCursor).toBeNull();
+      expect(signer.decodeListCursor(page.nextCursor!, query)).toMatchObject({
+        id: "c",
+        p: "next",
+      });
+    });
+
+    it("reverses the order to read a previous page", () => {
+      const cursor = at("d", "prev");
+      const window = signer.pageWindow({ ...query, cursor });
+      expect(window.direction).toBe("prev");
+      expect(window.orderBy).toEqual([{ createdAt: "asc" }, { id: "desc" }]);
+    });
+
+    it("puts a previous page's rows back in order and mints both cursors", () => {
+      const cursor = at("d", "prev");
+      const window = signer.pageWindow({ ...query, cursor });
+      const page = signer.buildCursorPageResponse(
+        { data: [row("c"), row("b"), row("a")], hasMore: true },
+        { ...query, cursor },
+        window
+      );
+      expect(page.data.map((r) => r.id)).toEqual(["a", "b", "c"]);
+      expect(page.hasMore).toBe(true);
+      expect(signer.decodeListCursor(page.prevCursor!, query)).toMatchObject({
+        id: "a",
+        p: "prev",
+      });
+      expect(signer.decodeListCursor(page.nextCursor!, query)).toMatchObject({
+        id: "c",
+        p: "next",
+      });
+    });
+
+    it("gives the first page no prevCursor when read backward", () => {
+      const cursor = at("d", "prev");
+      const page = signer.buildCursorPageResponse(
+        { data: [row("c"), row("b"), row("a")], hasMore: false },
+        { ...query, cursor },
+        signer.pageWindow({ ...query, cursor })
+      );
+      expect(page.prevCursor).toBeNull();
+      expect(page.nextCursor).not.toBeNull();
+    });
+
+    it("gives a page reached by a cursor a prevCursor at its first row", () => {
+      const cursor = at("c", "next");
+      const page = signer.buildCursorPageResponse(
+        { data: [row("d"), row("e")], hasMore: false },
+        { ...query, cursor },
+        signer.pageWindow({ ...query, cursor })
+      );
+      expect(page.nextCursor).toBeNull();
+      expect(signer.decodeListCursor(page.prevCursor!, query)).toMatchObject({
+        id: "d",
+        p: "prev",
+      });
+    });
+
+    it("gives an empty page reached by a cursor no cursors", () => {
+      const cursor = at("c", "next");
+      const page = signer.buildCursorPageResponse(
+        { data: [], hasMore: false },
+        { ...query, cursor },
+        signer.pageWindow({ ...query, cursor })
+      );
+      expect(page).toMatchObject({ prevCursor: null, nextCursor: null });
+    });
   });
 
   it("normalizes the request path", () => {

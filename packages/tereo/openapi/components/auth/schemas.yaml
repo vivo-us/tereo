@@ -1516,13 +1516,16 @@ UserReport:
 
 UserReportsResponse:
   type: object
-  required: [data, nextCursor]
+  required: [data, nextCursor, prevCursor]
   properties:
     data:
       type: array
       items:
         $ref: "#/UserReport"
     nextCursor:
+      type: "null"
+      description: Always `null`; the list is never paginated
+    prevCursor:
       type: "null"
       description: Always `null`; the list is never paginated
 
@@ -1591,6 +1594,7 @@ PaginatedUsersResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -1604,6 +1608,9 @@ PaginatedUsersResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+      type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
 
 RoleAssignment:
@@ -2107,6 +2114,7 @@ PaginatedClientsResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -2120,6 +2128,9 @@ PaginatedClientsResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+      type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
 
 # Admin - Role Schemas
@@ -2420,6 +2431,7 @@ PaginatedRolesResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -2433,6 +2445,9 @@ PaginatedRolesResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+      type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
 
 # Admin - Permission Schemas
@@ -2502,6 +2517,7 @@ PaginatedPermissionsResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -2515,6 +2531,9 @@ PaginatedPermissionsResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+      type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
 
 # Admin - Organization Schemas
@@ -2675,6 +2694,7 @@ PaginatedOrganizationsResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -2688,6 +2708,9 @@ PaginatedOrganizationsResponse:
       description: The page size used for this request.
     nextCursor:
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+      type: [string, "null"]
+    prevCursor:
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
 
 OrganizationMembersResponse:
@@ -3403,6 +3426,7 @@ PaginatedServicesResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -3417,6 +3441,9 @@ PaginatedServicesResponse:
     nextCursor:
       type: [string, "null"]
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+    prevCursor:
+      type: [string, "null"]
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
 
 Integration:
   type: object
@@ -3615,7 +3642,7 @@ SetIntegrationAudiencesRequest:
 
 AccountOrganizationsResponse:
   type: object
-  required: [data, hasMore, limit, nextCursor]
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -3642,6 +3669,8 @@ AccountOrganizationsResponse:
       type: integer
     nextCursor:
       type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
 
 PaginatedIntegrationsResponse:
   type: object
@@ -3650,6 +3679,7 @@ PaginatedIntegrationsResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -3664,6 +3694,9 @@ PaginatedIntegrationsResponse:
     nextCursor:
       type: [string, "null"]
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+    prevCursor:
+      type: [string, "null"]
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
 
 PaginatedServiceAccessResponse:
   type: object
@@ -3672,6 +3705,7 @@ PaginatedServiceAccessResponse:
     - hasMore
     - limit
     - nextCursor
+    - prevCursor
   properties:
     data:
       type: array
@@ -3686,6 +3720,9 @@ PaginatedServiceAccessResponse:
     nextCursor:
       type: [string, "null"]
       description: Opaque cursor to pass as `cursor` on the next request to continue paginating. `null` when `hasMore` is `false`.
+    prevCursor:
+      type: [string, "null"]
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
 
 # Health
 HealthStatus:
@@ -4227,7 +4264,7 @@ InviteGuestResponse:
 
 PaginatedGuestsResponse:
   type: object
-  required: [data, hasMore, limit, nextCursor]
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -4238,6 +4275,8 @@ PaginatedGuestsResponse:
     limit:
       type: integer
     nextCursor:
+      type: [string, "null"]
+    prevCursor:
       type: [string, "null"]
 
 GuestOptionsResponse:
@@ -4920,7 +4959,7 @@ Group:
 ListGroupsResponse:
   type: object
   description: Cursor-paginated list of groups
-  required: [data, hasMore, limit, nextCursor]
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -4932,11 +4971,13 @@ ListGroupsResponse:
       type: integer
     nextCursor:
       type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
 
 UserGroupsResponse:
   type: object
   description: Every group the user belongs to, global and in any organization (not paginated; `nextCursor` is always null)
-  required: [data, nextCursor]
+  required: [data, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -4952,6 +4993,8 @@ UserGroupsResponse:
                   - $ref: "#/GroupOrganizationRef"
                   - type: "null"
     nextCursor:
+      type: "null"
+    prevCursor:
       type: "null"
 
 CreateGroupRequest:
@@ -5018,7 +5061,7 @@ GroupMember:
 ListGroupMembersResponse:
   type: object
   description: Cursor-paginated list of a group's members
-  required: [data, hasMore, limit, nextCursor]
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -5029,6 +5072,8 @@ ListGroupMembersResponse:
     limit:
       type: integer
     nextCursor:
+      type: [string, "null"]
+    prevCursor:
       type: [string, "null"]
 
 AddGroupMembersRequest:
@@ -5074,13 +5119,15 @@ GroupRole:
 ListGroupRolesResponse:
   type: object
   description: Every role the group holds, whatever its state (not paginated; `nextCursor` is always null)
-  required: [data, nextCursor]
+  required: [data, nextCursor, prevCursor]
   properties:
     data:
       type: array
       items:
         $ref: "#/GroupRole"
     nextCursor:
+      type: "null"
+    prevCursor:
       type: "null"
 
 SetGroupRolesRequest:
@@ -5320,7 +5367,7 @@ ScimSkippedMember:
 
 ListScimSkippedMembersResponse:
   type: object
-  required: [data, hasMore, limit, nextCursor]
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -5333,6 +5380,9 @@ ListScimSkippedMembersResponse:
     nextCursor:
       type: [string, "null"]
       description: Opaque; pass it back as `cursor`. Null on the last page.
+    prevCursor:
+      type: [string, "null"]
+      description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
 
 CreatedScimToken:
   type: object

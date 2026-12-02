@@ -31,8 +31,8 @@ import {
   ConflictError,
 } from "../../../../../../utils/errors.js";
 import {
-  applyCursorToWhere,
-  encodeListCursor,
+  buildCursorPageResponse,
+  pageWindow,
 } from "../../../../../../utils/cursor.js";
 import {
   createShareBodySchema,
@@ -481,37 +481,23 @@ export const listShares = async (req: Request, res: Response) => {
   const bucket = await getGrantedBucket(auth, name, "read");
   setAccessLog(res, { bucketId: bucket.id, operation: "LIST_SHARES" });
 
-  const where = applyCursorToWhere(query) as Prisma.ShareWhereInput;
+  const { where, orderBy, direction } = pageWindow(query);
 
   const result = await db.shares.getPaginated({
     bucketId: bucket.id,
     take: query.limit,
-    orderBy: query.orderBy as Prisma.ShareOrderByWithRelationInput[],
-    where,
+    orderBy: orderBy as Prisma.ShareOrderByWithRelationInput[],
+    where: where as Prisma.ShareWhereInput,
   });
 
-  const lastRow = result.data[result.data.length - 1];
-  const nextCursor =
-    result.hasMore && lastRow
-      ? encodeListCursor({
-          sort: query.sort,
-          sortDir: query.sortDir,
-          sortValue: (lastRow as unknown as Record<string, unknown>)[
-            query.sortPrismaField
-          ],
-          id: lastRow.id,
-        })
-      : null;
-
+  const page = buildCursorPageResponse(result, query, { direction });
   const isWriter = await canWriteBucket(auth, name);
   res.json({
-    data: result.data.map((share) =>
+    ...page,
+    data: page.data.map((share) =>
       serializeShare(share, {
         revealToken: isWriter || share.createdByUserId === auth.userId,
       })
     ),
-    hasMore: result.hasMore,
-    limit: query.limit,
-    nextCursor,
   });
 };

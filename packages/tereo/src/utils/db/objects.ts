@@ -74,10 +74,11 @@ export interface GetPaginatedOptions {
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Prisma.ObjectWhereInput;
   /**
-   * Keyset cursor for sizeBytes-sorted queries (raw SQL path). Pre-decoded —
-   * controllers call `decodeListCursor()` before invoking.
+   * Keyset cursor for sizeBytes-sorted queries (raw SQL path), decoded by the
+   * caller (`pageWindow`). The page is read past it in `orderBy`'s direction,
+   * so a backward read passes the reversed order.
    */
-  sizeBytesCursor?: { sizeBytes: bigint; id: string; dir: "asc" | "desc" };
+  sizeBytesCursor?: { sizeBytes: bigint; id: string };
 }
 
 /**

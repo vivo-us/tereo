@@ -455,13 +455,16 @@ archive lifecycle.
 ## Pagination
 
 All list endpoints (`GET /v1/webhooks/event-types`, `GET /v1/webhooks/webhooks`, `GET /v1/webhooks/webhooks/:id/deliveries`)
-use cursor-based keyset pagination. Response shape: `{ data, hasMore, limit, nextCursor }`. Cursors
-are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`, generated into `core.secrets`
-when unset) bound to the list that minted them — its request path, so a cursor from one
-endpoint's deliveries does not page another's — and to the requested `sort` + `sortDir`;
-tampering, or replay on another list or sort, returns `400 invalid_cursor`. Cursors minted before
-the list binding (version 1) are refused too: a client mid-way through a list starts it again. There is no `total` — `COUNT(*)` is not cheap on the partitioned
-`webhook_deliveries` table.
+use cursor-based keyset pagination: `limit` (default 50, at most 200) and `cursor`. Response shape:
+`{ data, hasMore, limit, nextCursor, prevCursor }`; pass `nextCursor` as `cursor` for the next page,
+`prevCursor` for the previous one (`null` on the first page). Cursors are HMAC-signed opaque strings
+(the shared `CURSOR_SIGNING_KEY_V{n}`, generated into `core.secrets` when unset) bound to the list
+that minted them — its request path, so a cursor from one endpoint's deliveries does not page
+another's — to the requested `sort` + `sortDir`, and to the request's filters (every query parameter
+but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`); tampering, or replay on another list, sort
+or set of filters, returns `400 invalid_cursor`. Cursors minted before the filter binding (versions 1
+and 2) are refused too: a client mid-way through a list starts it again. There is no `total` —
+`COUNT(*)` is not cheap on the partitioned `webhook_deliveries` table.
 
 ## Environment Variables
 

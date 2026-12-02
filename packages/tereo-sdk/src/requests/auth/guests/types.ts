@@ -72,6 +72,8 @@ export interface PaginatedGuests {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
 }
 
 /** A custom role a guest may be given now. */

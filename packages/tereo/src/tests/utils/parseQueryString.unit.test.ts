@@ -1,8 +1,13 @@
 // @module-tag unit
 // @module-tag platform
-import { createCursorQuerySchema } from "../../utils/parseQueryString.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import {
+  buildCursorWhere,
+  createCursorQuerySchema,
+  filterHash,
+  type DecodedCursor,
+} from "../../utils/parseQueryString.js";
 
 const schema = createCursorQuerySchema({
   filters: {
@@ -170,5 +175,98 @@ describe("parseQueryString caps", () => {
     });
     expect(ok(repeated(20))).toBe(true);
     expect(ok(repeated(21))).toBe(false);
+  });
+});
+
+describe("buildCursorWhere", () => {
+  const cursor = (
+    d: "asc" | "desc",
+    k: unknown,
+    p: "next" | "prev"
+  ): DecodedCursor => ({ v: 3, kv: 1, s: "n", d, k, id: "m", p });
+
+  it("reads forward past the cursor's row", () => {
+    expect(buildCursorWhere(cursor("asc", 5, "next"), "n", "id")).toEqual({
+      OR: [{ n: { gt: 5 } }, { n: 5, id: { gt: "m" } }],
+    });
+  });
+
+  it("reads backward before the cursor's row, ascending", () => {
+    expect(buildCursorWhere(cursor("asc", 5, "prev"), "n", "id")).toEqual({
+      OR: [{ n: { lt: 5 } }, { n: 5, id: { lt: "m" } }],
+    });
+  });
+
+  it("reads backward descending, NULLs first", () => {
+    expect(
+      buildCursorWhere(cursor("desc", 5, "prev"), "n", "id", true)
+    ).toEqual({
+      OR: [{ n: { gt: 5 } }, { n: 5, id: { lt: "m" } }, { n: null }],
+    });
+  });
+
+  it("reads backward from a NULL ascending, through every non-NULL row", () => {
+    expect(buildCursorWhere(cursor("asc", null, "prev"), "n", "id")).toEqual({
+      OR: [{ n: null, id: { lt: "m" } }, { n: { not: null } }],
+    });
+  });
+
+  it("reads backward when the sort field is the tie-breaker", () => {
+    expect(buildCursorWhere(cursor("asc", "k", "prev"), "id", "id")).toEqual({
+      id: { lt: "k" },
+    });
+    expect(buildCursorWhere(cursor("desc", "k", "prev"), "id", "id")).toEqual({
+      id: { gt: "k" },
+    });
+  });
+});
+
+describe("includeTotal", () => {
+  const counted = createCursorQuerySchema({
+    sortFields: { createdAt: "createdAt" },
+    defaultSort: "createdAt",
+    allowTotal: true,
+  });
+
+  it("is read strictly on a list that offers it", () => {
+    expect(counted.parse({}).includeTotal).toBe(false);
+    expect(counted.parse({ includeTotal: "true" }).includeTotal).toBe(true);
+    expect(counted.parse({ includeTotal: "false" }).includeTotal).toBe(false);
+    expect(counted.safeParse({ includeTotal: "yes" }).success).toBe(false);
+  });
+
+  it("is refused on a list that does not offer it", () => {
+    expect(schema.safeParse({ includeTotal: "true" }).success).toBe(false);
+    expect(schema.parse({}).includeTotal).toBe(false);
+  });
+});
+
+describe("filterHash", () => {
+  it("ignores paging parameters, empty values and key order", () => {
+    expect(
+      filterHash({
+        a: "1",
+        b: "2",
+        limit: "5",
+        cursor: "x",
+        sort: "name",
+        sortDir: "asc",
+        includeTotal: "true",
+        c: "",
+        d: undefined,
+      })
+    ).toBe(filterHash({ b: "2", a: "1" }));
+  });
+
+  it("changes with a filter's value", () => {
+    expect(filterHash({ a: "1" })).not.toBe(filterHash({ a: "2" }));
+  });
+
+  it("tells a repeated value from a single one", () => {
+    expect(filterHash({ a: ["1", "2"] })).not.toBe(filterHash({ a: "1" }));
+  });
+
+  it("tells a filter from no filter", () => {
+    expect(filterHash({ a: "1" })).not.toBe(filterHash({}));
   });
 });

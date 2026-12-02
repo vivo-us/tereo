@@ -12,7 +12,11 @@ import {
 /** Every role the group holds, archived, inactive or retired ones included. */
 export const listGroupRoles = async (req: Request, res: Response) => {
   const { group } = await loadAuthorizedGroup(req, "read");
-  res.json({ data: await db.groups.listRoles(group.id), nextCursor: null });
+  res.json({
+    data: await db.groups.listRoles(group.id),
+    nextCursor: null,
+    prevCursor: null,
+  });
 };
 
 /**

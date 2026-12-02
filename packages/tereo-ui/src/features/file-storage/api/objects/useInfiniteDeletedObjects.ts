@@ -18,6 +18,7 @@ interface DeletedListResponse {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  prevCursor?: string | null;
 }
 
 const PAGE_LIMIT = 50;

@@ -16,5 +16,9 @@ export const listUserReports = async (req: Request, res: Response) => {
   await db.users.get(id);
 
   const rows = await listReports(id, { transitive });
-  res.json({ data: rows.map(formatUserReport), nextCursor: null });
+  res.json({
+    data: rows.map(formatUserReport),
+    nextCursor: null,
+    prevCursor: null,
+  });
 };

@@ -340,7 +340,8 @@ Paths are under `/v1/admin/notifications`.
 | `POST /:id/retry` | `notifications.admin` | Re-queue the notification's `failed` deliveries                        |
 
 The list is cursor-paged: `?limit=` (default 50, at most 200) and `?cursor=`, answering
-`{ data, hasMore, limit, nextCursor }`. Lists leave `content` out. Each entry carries `summary` (for
+`{ data, hasMore, limit, nextCursor, prevCursor }` (a cursor is read with the filters it was
+minted under). Lists leave `content` out. Each entry carries `summary` (for
 email, the subject) and `sentAt`, when its most recently sent delivery went out (null until one
 has). Filters:
 

@@ -221,9 +221,9 @@ share's signed URL serves one request (see _Shares_), so its content has to be f
 
 ## Pagination
 
-All list endpoints (`GET /buckets`, `/buckets/:name/objects`, `/objects/prefixes`, `/objects/by-id/:id/versions`, `/buckets/:name/permissions`) use **cursor-based keyset pagination**. Response shape: `{ data, hasMore, limit, nextCursor }`. Cursors are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`) bound to the list that minted them (its request path) and the requested sort+direction; tampering, or replay on another list or sort, returns `400 invalid_cursor`. No `total` count — `COUNT(*)` is not cheap at scale.
+All list endpoints (`GET /buckets`, `/buckets/:name/objects`, `/objects/prefixes`, `/objects/by-id/:id/versions`, `/buckets/:name/permissions`, `/buckets/:name/shares`) use **cursor-based keyset pagination**: `limit` (default 50, at most 200) and `cursor`. Response shape: `{ data, hasMore, limit, nextCursor, prevCursor }`. Cursors are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`) bound to the list that minted them (its request path), the requested sort+direction and the request's filters (every query parameter but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`); tampering, or replay on another list, sort or set of filters, returns `400 invalid_cursor`. No `total` count — `COUNT(*)` is not cheap at scale.
 
-Pass `cursor=<nextCursor>` from the prior page to advance. First request omits the cursor.
+Pass a page's `nextCursor` as `cursor` to read the page after it, or its `prevCursor` to read the page before it (`null` on the first page). First request omits the cursor. `/objects/prefixes` merges two sets — folders, then leaf objects — and pages forward only: its `prevCursor` is always `null`.
 
 Sorting by a column that can be NULL — a bucket's `description`, a share's `expiresAt` — pages
 through the NULLs too (last ascending, first descending): the list's schema names the column in

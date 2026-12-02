@@ -27,9 +27,10 @@ import {
   ForbiddenError,
 } from "../../../../../../utils/errors.js";
 import {
-  applyCursorToWhere,
+  buildCursorPageResponse,
   decodeListCursor,
   encodeListCursor,
+  pageWindow,
 } from "../../../../../../utils/cursor.js";
 import {
   bulkDeleteBodySchema,
@@ -72,99 +73,49 @@ export const listObjects = async (req: Request, res: Response) => {
         "Deleted objects cannot be sorted by sizeBytes"
       );
     }
+    const { where, orderBy, direction } = pageWindow(query);
     const result = await db.objects.getDeletedPaginated({
       bucketId: bucket.id,
       take: query.limit,
-      orderBy: query.orderBy,
-      where: applyCursorToWhere(query),
+      orderBy,
+      where,
     });
+    const page = buildCursorPageResponse(result, query, { direction });
     const named = (await isBucketReader(req, bucket.name))
-      ? await withUserRefs(result.data, { deletedByUser: "deletedBy" })
-      : result.data.map((o) => ({ ...o, deletedByUser: null }));
-    const lastRow = result.data[result.data.length - 1];
-    res.json({
-      data: named.map(serializeDeletedObject),
-      hasMore: result.hasMore,
-      limit: query.limit,
-      nextCursor:
-        result.hasMore && lastRow
-          ? encodeListCursor({
-              sort: query.sort,
-              sortDir: query.sortDir,
-              sortValue: (lastRow as unknown as Record<string, unknown>)[
-                query.sortPrismaField
-              ],
-              id: lastRow.id,
-            })
-          : null,
-    });
+      ? await withUserRefs(page.data, { deletedByUser: "deletedBy" })
+      : page.data.map((o) => ({ ...o, deletedByUser: null }));
+    res.json({ ...page, data: named.map(serializeDeletedObject) });
     return;
   }
 
-  // `sizeBytes` lives on content_blobs; Prisma can't sort there, so the raw-SQL
-  // path in `getPaginated` needs a pre-decoded cursor of (bigint, uuid).
-  let sizeBytesCursor:
-    { sizeBytes: bigint; id: string; dir: "asc" | "desc" } | undefined;
-  if (query.sort === "sizeBytes" && query.cursor) {
-    const decoded = decodeListCursor(query.cursor, {
-      sort: query.sort,
-      sortDir: query.sortDir,
-    });
-    // Payload k is `unknown`; a valid-HMAC but malformed cursor (e.g. from a
-    // buggy client that encoded `null` or a non-numeric string) would crash
-    // BigInt() with a SyntaxError. Surface that as 400 invalid_cursor rather
-    // than a 500 with a stack trace.
-    let sizeBytes: bigint;
-    try {
-      sizeBytes = BigInt(decoded.k as string | number);
-    } catch {
-      throw new BadRequestError(
-        "invalid_cursor",
-        "Cursor payload is malformed"
-      );
-    }
-    sizeBytesCursor = {
-      sizeBytes,
-      id: String(decoded.id),
-      dir: decoded.d,
-    };
-  }
-
-  // For non-sizeBytes sorts, let the shared helper merge cursor into filter where.
-  const where =
-    query.sort === "sizeBytes" ? query.where : applyCursorToWhere(query);
+  // `sizeBytes` lives on content_blobs, which Prisma can't sort by: that
+  // path in `getPaginated` is SQL, paged from the decoded (bigint, uuid)
+  // cursor rather than a Prisma `where`.
+  const bySize = query.sort === "sizeBytes";
+  const window = pageWindow(query, undefined, {
+    decodeSortValue: bySize ? (k) => BigInt(k as string | number) : undefined,
+  });
 
   const result = await db.objects.getPaginated({
     bucketId: bucket.id,
     take: query.limit,
-    orderBy: query.orderBy,
-    where,
-    sizeBytesCursor,
+    orderBy: window.orderBy,
+    where: bySize ? query.where : window.where,
+    sizeBytesCursor:
+      bySize && window.cursor
+        ? {
+            sizeBytes: window.cursor.k as bigint,
+            id: String(window.cursor.id),
+          }
+        : undefined,
   });
 
-  const lastRow = result.data[result.data.length - 1];
-  let nextCursor: string | null = null;
-  if (result.hasMore && lastRow) {
-    const sortValue =
-      query.sort === "sizeBytes"
-        ? (lastRow.versions[0]?.contentBlob?.sizeBytes.toString() ?? "0")
-        : (lastRow as unknown as Record<string, unknown>)[
-            query.sortPrismaField
-          ];
-    nextCursor = encodeListCursor({
-      sort: query.sort,
-      sortDir: query.sortDir,
-      sortValue,
-      id: lastRow.id,
-    });
-  }
-
-  res.json({
-    data: result.data.map(serializeObject),
-    hasMore: result.hasMore,
-    limit: query.limit,
-    nextCursor,
+  const page = buildCursorPageResponse(result, query, window, {
+    sortValue: bySize
+      ? (o) => o.versions[0]?.contentBlob?.sizeBytes.toString() ?? "0"
+      : (o) => o[query.sortPrismaField as keyof typeof o],
   });
+  res.json({ ...page, data: page.data.map(serializeObject) });
 };
 
 /**
@@ -236,11 +187,13 @@ export const listObjectPrefixes = async (req: Request, res: Response) => {
     ...result.objects.map((o) => ({ type: "object" as const, ...o })),
   ];
 
+  // Two merged sets (folders, then objects) page forward only.
   res.json({
     data,
     hasMore,
     limit: query.limit,
     nextCursor,
+    prevCursor: null,
   });
 };
 

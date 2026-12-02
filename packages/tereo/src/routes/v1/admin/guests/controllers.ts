@@ -14,7 +14,7 @@ import {
   visibleGuestsWhere,
 } from "../../../../utils/guests.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 
@@ -43,18 +43,18 @@ export const listGuests = async (req: Request, res: Response) => {
   const query = validateQuery(ListGuestsQuerySchema, req);
 
   const visible = await visibleGuestsWhere(auth);
-  const where = applyCursorToWhere(query, {
+  const { where, orderBy, direction } = pageWindow(query, {
     userType: "guest",
     ...(visible && { AND: [visible] }),
   });
 
   const result = await db.users.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   const memberships = await prisma.organizationMember.findMany({
     where: {
       userId: { in: page.data.map((u) => u.id) },

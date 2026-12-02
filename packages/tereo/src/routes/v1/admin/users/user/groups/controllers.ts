@@ -27,5 +27,5 @@ export const listUserGroups = async (req: Request, res: Response) => {
       ? { id: g.organizationId, name: names.get(g.organizationId) ?? "" }
       : null,
   }));
-  res.json({ data, nextCursor: null });
+  res.json({ data, nextCursor: null, prevCursor: null });
 };

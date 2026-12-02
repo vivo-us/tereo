@@ -1,9 +1,10 @@
-import { ListLimitSchema } from "../../schemas.js";
+import { createCursorQuerySchema } from "../../../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
-export const ListMembersQuerySchema = z.object({
-  cursor: z.string().min(1).optional(),
-  limit: ListLimitSchema,
+export const ListMembersQuerySchema = createCursorQuerySchema({
+  sortFields: { addedAt: "createdAt" },
+  defaultSort: "addedAt",
+  defaultDir: "asc",
 });
 
 export const AddMembersSchema = z

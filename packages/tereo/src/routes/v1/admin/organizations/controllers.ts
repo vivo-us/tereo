@@ -7,7 +7,7 @@ import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -66,7 +66,7 @@ export const createOrganization = async (req: Request, res: Response) => {
 export const listOrganizations = async (req: Request, res: Response) => {
   const query = validateQuery(ListOrganizationsQuerySchema, req);
 
-  const where = applyCursorToWhere(query);
+  const { where, orderBy, direction } = pageWindow(query);
 
   const { includeArchived } = validateQuery(
     listOrganizationsExtraQuerySchema,
@@ -75,12 +75,12 @@ export const listOrganizations = async (req: Request, res: Response) => {
 
   const result = await db.organizations.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
     includeArchived,
   });
 
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map(formatOrganization) });
 };
 

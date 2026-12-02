@@ -61,7 +61,7 @@ EntityHistoryLimitParam:
   schema:
     type: integer
     minimum: 1
-    maximum: 1000
+    maximum: 200
     default: 50
 
 AuditFilterOperatorParam:

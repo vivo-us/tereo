@@ -4,6 +4,7 @@ interface CursorPage<T> {
   data: T[];
   hasMore: boolean;
   nextCursor: string | null;
+  prevCursor?: string | null;
 }
 
 /** Core's list endpoints cap `limit` at 200 and never return a total. */

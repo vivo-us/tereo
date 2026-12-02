@@ -51,16 +51,27 @@ export interface ListGroupsQuery {
   /** Include archived groups; by default they are left out. */
   includeArchived?: boolean;
   q?: string;
+  /** Default `createdAt`. */
+  sort?: "createdAt" | "name";
+  /** Default `asc`. */
+  sortDir?: "asc" | "desc";
+  /** Count the groups the filters match, as `total`. */
+  includeTotal?: boolean;
+  /** A page's `nextCursor` or `prevCursor`, read with the same filters. */
   cursor?: string;
-  /** 1 to 100, default 50. */
+  /** 1 to 200, default 50. */
   limit?: number;
 }
 
 export interface PaginatedGroups {
   data: Group[];
   nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
   hasMore: boolean;
   limit: number;
+  /** With `includeTotal`: the groups the filters match. */
+  total?: number;
 }
 
 export interface CreateGroupBody {
@@ -89,7 +100,12 @@ export interface GroupMember {
 }
 
 export interface ListGroupMembersQuery {
+  /** Default `addedAt`. */
+  sort?: "addedAt";
+  /** Default `asc`. */
+  sortDir?: "asc" | "desc";
   cursor?: string;
+  /** 1 to 200, default 50. */
   limit?: number;
 }
 
@@ -101,6 +117,8 @@ export interface ListUserGroupsQuery {
 export interface PaginatedGroupMembers {
   data: GroupMember[];
   nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
   hasMore: boolean;
   limit: number;
 }
@@ -122,6 +140,7 @@ export interface GroupRole {
 export interface GroupRolesResult {
   data: GroupRole[];
   nextCursor: null;
+  prevCursor: null;
 }
 
 export interface SetGroupRolesResult {
@@ -139,4 +158,5 @@ export interface UserGroup extends Group {
 export interface UserGroupsResult {
   data: UserGroup[];
   nextCursor: null;
+  prevCursor: null;
 }

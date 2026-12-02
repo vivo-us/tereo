@@ -7,7 +7,7 @@ import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -59,23 +59,22 @@ export const createRole = async (req: Request, res: Response) => {
 export const listRoles = async (req: Request, res: Response) => {
   const query = validateQuery(ListRolesQuerySchema, req);
 
-  const where = applyCursorToWhere(query);
+  const { where, orderBy, direction } = pageWindow(query);
 
   const { includeArchived, includeRetired } = validateQuery(
     listRolesExtraQuerySchema,
     req
   );
 
+  const retired = includeRetired ? {} : { retiredAt: null };
   const result = await db.roles.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
-    where: {
-      ...where,
-      ...(includeRetired ? {} : { retiredAt: null }),
-    },
+    orderBy,
+    where: { ...where, ...retired },
     includeArchived,
+    countWhere: query.includeTotal ? { ...query.where, ...retired } : undefined,
   });
 
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map(formatRole) });
 };

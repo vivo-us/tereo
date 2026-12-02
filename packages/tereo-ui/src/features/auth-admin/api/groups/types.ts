@@ -31,6 +31,7 @@ export interface GroupMembersPage {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  prevCursor?: string | null;
 }
 
 /** A user the directory put in a pushed group whom core could not add. */
@@ -47,6 +48,7 @@ export interface GroupSkippedMembersPage {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  prevCursor?: string | null;
 }
 
 export interface GroupRole {

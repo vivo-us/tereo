@@ -7,7 +7,7 @@ import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -63,12 +63,13 @@ export const createService = async (req: Request, res: Response) => {
 
 export const listServices = async (req: Request, res: Response) => {
   const query = validateQuery(ListServicesQuerySchema, req);
+  const { where, orderBy, direction } = pageWindow(query);
   const result = await db.services.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
-    where: { ...applyCursorToWhere(query), kind: "service" },
+    orderBy,
+    where: { ...where, kind: "service" },
   });
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({
     ...page,
     data: page.data.map(formatService),
@@ -78,11 +79,12 @@ export const listServices = async (req: Request, res: Response) => {
 /** Access rows across every service. */
 export const listServiceAccess = async (req: Request, res: Response) => {
   const query = validateQuery(ListServiceAccessQuerySchema, req);
+  const { where, orderBy, direction } = pageWindow(query);
   const result = await db.services.getAccessPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
-    where: applyCursorToWhere(query),
+    orderBy,
+    where,
   });
-  const page = buildCursorPageResponse(result, query);
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: await withDeciders(page.data) });
 };

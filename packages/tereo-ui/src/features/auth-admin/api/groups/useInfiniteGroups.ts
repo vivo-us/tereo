@@ -18,7 +18,8 @@ export const rewrite = (
   for (const [key, value] of new URLSearchParams(query)) {
     const filter = /^filter\[(.+)\]$/.exec(key);
     if (!filter) {
-      // Group lists have a fixed order; core has no sort options.
+      // The table doesn't sort group lists, so core's order stands:
+      // `createdAt`, oldest first.
       if (key !== "sort" && key !== "sortDir") params.append(key, value);
     } else if (!filter[1].endsWith("_op") && value !== "") {
       params.append(filter[1], value);

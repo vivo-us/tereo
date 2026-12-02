@@ -27,6 +27,7 @@ export interface ListPrefixesResponse {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  prevCursor?: string | null;
 }
 
 // Cache key convention: ["object-prefixes", bucketName, prefix].

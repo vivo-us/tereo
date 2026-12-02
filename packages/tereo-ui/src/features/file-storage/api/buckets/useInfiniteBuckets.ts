@@ -9,6 +9,7 @@ interface BucketListResponse {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  prevCursor?: string | null;
 }
 
 const normalizeQuery = (queryString: string): string => {

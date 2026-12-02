@@ -1,3 +1,4 @@
+import { BadRequestError } from "./errors.js";
 import { createHash } from "crypto";
 import { z } from "zod";
 import {
@@ -5,48 +6,105 @@ import {
   decodeCursor,
   buildCursorWhere,
   mergeCursorWhere,
+  orderByFor,
+  type CursorDirection,
   type CursorKeyResolver,
   type DecodedCursor,
+  type ParsedCursorQuery,
 } from "./parseQueryString.js";
+
+export interface ListCursorPayload {
+  sort: string;
+  sortDir: "asc" | "desc";
+  sortValue: unknown;
+  id: string | number;
+  /** Default `next`. */
+  direction?: CursorDirection;
+}
 
 export interface CursorSigner {
   decodeListCursor(
     raw: string,
     expected: { sort: string; sortDir: "asc" | "desc" }
   ): DecodedCursor;
-  encodeListCursor(payload: {
-    sort: string;
-    sortDir: "asc" | "desc";
-    sortValue: unknown;
-    id: string | number;
-  }): string;
-  applyCursorToWhere(
-    parsed: {
-      cursor: string | null;
-      sort: string;
-      sortDir: "asc" | "desc";
-      sortPrismaField: string;
-      sortNullable?: boolean;
-      tiebreaker: string;
-      where?: Record<string, unknown>;
-    },
-    additionalWhere?: Record<string, unknown>
-  ): Record<string, unknown> | undefined;
+  encodeListCursor(payload: ListCursorPayload): string;
+  /**
+   * The `where` and `orderBy` to read the page `parsed.cursor` points at:
+   * forward from a `next` cursor (or the first page), backward, in reversed
+   * order, from a `prev` one.
+   */
+  pageWindow(
+    parsed: CursorWindowQuery,
+    additionalWhere?: Record<string, unknown>,
+    options?: PageWindowOptions
+  ): CursorWindow;
+  /**
+   * The list response for rows read through `window`: rows in the list's
+   * order, `nextCursor` at the last, `prevCursor` at the first (null on the
+   * first page).
+   */
   buildCursorPageResponse<T extends Record<string, unknown>>(
-    result: { data: T[]; hasMore: boolean },
-    query: {
-      sort: string;
-      sortDir: "asc" | "desc";
-      sortPrismaField: string;
-      tiebreaker: string;
-      limit: number;
-    }
-  ): {
-    data: T[];
-    hasMore: boolean;
-    limit: number;
-    nextCursor: string | null;
-  };
+    result: CursorResult<T>,
+    query: CursorPageQuery,
+    window: Pick<CursorWindow, "direction">,
+    options?: PageResponseOptions<T>
+  ): CursorPage<T>;
+}
+
+/**
+ * For a sort value JSON can't carry as is (a bigint travels as a string),
+ * `decodeSortValue` turns the cursor's value back into the column's type.
+ */
+export interface PageWindowOptions {
+  decodeSortValue?: (k: unknown) => unknown;
+}
+
+/**
+ * `sortValue` reads a row's sort value when it isn't the row's
+ * `sortPrismaField` as JSON can carry it (a bigint, or a joined column).
+ */
+export interface PageResponseOptions<T> {
+  sortValue?: (row: T) => unknown;
+}
+
+export type CursorWindowQuery = Pick<
+  ParsedCursorQuery,
+  | "cursor"
+  | "sort"
+  | "sortDir"
+  | "sortPrismaField"
+  | "tiebreaker"
+  | "orderBy"
+  | "where"
+> & { sortNullable?: boolean };
+
+export interface CursorWindow {
+  where?: Record<string, unknown>;
+  orderBy: Array<Record<string, "asc" | "desc">>;
+  direction: CursorDirection;
+  /** The cursor read, for a list that pages in its own SQL. */
+  cursor?: DecodedCursor;
+}
+
+export type CursorPageQuery = Pick<
+  ParsedCursorQuery,
+  "cursor" | "sort" | "sortDir" | "sortPrismaField" | "tiebreaker" | "limit"
+>;
+
+export interface CursorPage<T> {
+  data: T[];
+  hasMore: boolean;
+  limit: number;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  /** The rows the filters match, when the list offers `includeTotal`. */
+  total?: number;
+}
+
+export interface CursorResult<T> {
+  data: T[];
+  hasMore: boolean;
+  total?: number;
 }
 
 /**
@@ -59,12 +117,14 @@ export interface CursorSigner {
  *
  * `listScope` names the list being paged — the request path — when a cursor
  * is minted and when it is read back; a cursor is refused on any other list,
- * even one with the same sort.
+ * even one with the same sort. `listFilters` does the same for the request's
+ * filters (`filterHash`).
  */
 export const createCursorSigner = (config: {
   env: Record<string, unknown>;
   prefix: string;
   listScope?: () => string | undefined;
+  listFilters?: () => string | undefined;
 }): CursorSigner => {
   const { env, prefix } = config;
 
@@ -105,95 +165,111 @@ export const createCursorSigner = (config: {
     raw: string,
     expected: { sort: string; sortDir: "asc" | "desc" }
   ): DecodedCursor =>
-    decodeCursor(raw, { ...expected, list: currentList() }, keyResolver);
+    decodeCursor(
+      raw,
+      { ...expected, list: currentList(), filters: config.listFilters?.() },
+      keyResolver
+    );
 
-  const encodeListCursor = (payload: {
-    sort: string;
-    sortDir: "asc" | "desc";
-    sortValue: unknown;
-    id: string | number;
-  }): string =>
+  const encodeListCursor = (payload: ListCursorPayload): string =>
     encodeCursor(
-      { ...payload, keyVersion: getActiveKeyVersion(), list: currentList() },
+      {
+        ...payload,
+        keyVersion: getActiveKeyVersion(),
+        list: currentList(),
+        filters: config.listFilters?.(),
+      },
       getActiveSecret()
     );
 
-  const applyCursorToWhere = (
-    parsed: {
-      cursor: string | null;
-      sort: string;
-      sortDir: "asc" | "desc";
-      sortPrismaField: string;
-      sortNullable?: boolean;
-      tiebreaker: string;
-      where?: Record<string, unknown>;
-    },
-    additionalWhere?: Record<string, unknown>
-  ): Record<string, unknown> | undefined => {
+  const pageWindow = (
+    parsed: CursorWindowQuery,
+    additionalWhere?: Record<string, unknown>,
+    options: PageWindowOptions = {}
+  ): CursorWindow => {
     const base = additionalWhere
       ? mergeCursorWhere(parsed.where, additionalWhere)
       : parsed.where;
-
-    if (!parsed.cursor) return base;
-
+    if (!parsed.cursor) {
+      return { where: base, orderBy: parsed.orderBy, direction: "next" };
+    }
     const decoded = decodeListCursor(parsed.cursor, {
       sort: parsed.sort,
       sortDir: parsed.sortDir,
     });
+    if (options.decodeSortValue) {
+      // A cursor with a valid tag but a value the column can't take (a
+      // non-numeric string for a bigint) is the client's fault, not a 500.
+      try {
+        decoded.k = options.decodeSortValue(decoded.k);
+      } catch {
+        throw new BadRequestError(
+          "invalid_cursor",
+          "Cursor payload is malformed"
+        );
+      }
+    }
     const cursorWhere = buildCursorWhere(
       decoded,
       parsed.sortPrismaField,
       parsed.tiebreaker,
       parsed.sortNullable
     );
-    return mergeCursorWhere(base, cursorWhere);
+    return {
+      where: mergeCursorWhere(base, cursorWhere),
+      orderBy: orderByFor(parsed, decoded.p),
+      direction: decoded.p,
+      cursor: decoded,
+    };
   };
 
   const buildCursorPageResponse = <T extends Record<string, unknown>>(
-    result: { data: T[]; hasMore: boolean },
-    query: {
-      sort: string;
-      sortDir: "asc" | "desc";
-      sortPrismaField: string;
-      tiebreaker: string;
-      limit: number;
-    }
-  ): {
-    data: T[];
-    hasMore: boolean;
-    limit: number;
-    nextCursor: string | null;
-  } => {
-    const lastRow = result.data[result.data.length - 1];
-    const tiebreakerValue = lastRow
-      ? (lastRow as Record<string, unknown>)[query.tiebreaker]
-      : undefined;
-    const nextCursor =
-      result.hasMore &&
-      lastRow &&
-      (typeof tiebreakerValue === "string" ||
-        typeof tiebreakerValue === "number")
-        ? encodeListCursor({
-            sort: query.sort,
-            sortDir: query.sortDir,
-            sortValue: (lastRow as Record<string, unknown>)[
-              query.sortPrismaField
-            ],
-            id: tiebreakerValue,
-          })
-        : null;
+    result: CursorResult<T>,
+    query: CursorPageQuery,
+    window: Pick<CursorWindow, "direction">,
+    options: PageResponseOptions<T> = {}
+  ): CursorPage<T> => {
+    const backward = window.direction === "prev";
+    // A backward read fetched its rows in reverse.
+    const data = backward ? [...result.data].reverse() : result.data;
+    const sortValueOf =
+      options.sortValue ?? ((row: T) => row[query.sortPrismaField]);
+    const at = (
+      row: T | undefined,
+      direction: CursorDirection
+    ): string | null => {
+      const id = row?.[query.tiebreaker];
+      if (!row || (typeof id !== "string" && typeof id !== "number")) {
+        return null;
+      }
+      return encodeListCursor({
+        sort: query.sort,
+        sortDir: query.sortDir,
+        sortValue: sortValueOf(row),
+        id,
+        direction,
+      });
+    };
+    const first = data[0];
+    const last = data[data.length - 1];
+    // Reading backward, `hasMore` says whether rows precede the page; the
+    // page it was read from follows it.
     return {
-      data: result.data,
-      hasMore: result.hasMore,
+      data,
+      hasMore: backward ? data.length > 0 : result.hasMore,
       limit: query.limit,
-      nextCursor,
+      nextCursor: backward || result.hasMore ? at(last, "next") : null,
+      prevCursor: (backward ? result.hasMore : query.cursor != null)
+        ? at(first, "prev")
+        : null,
+      ...(result.total !== undefined && { total: result.total }),
     };
   };
 
   return {
     decodeListCursor,
     encodeListCursor,
-    applyCursorToWhere,
+    pageWindow,
     buildCursorPageResponse,
   };
 };

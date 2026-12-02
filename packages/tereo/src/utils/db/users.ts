@@ -97,21 +97,26 @@ interface GetPaginatedOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
 }
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where } = options;
+  const { take, orderBy, where, countWhere } = options;
 
-  const rows = await prisma.user.findMany({
-    take: take + 1,
-    orderBy: orderBy as Record<string, "asc" | "desc">[],
-    where: where as Record<string, unknown>,
-  });
+  const [rows, total] = await Promise.all([
+    prisma.user.findMany({
+      take: take + 1,
+      orderBy: orderBy as Record<string, "asc" | "desc">[],
+      where: where as Record<string, unknown>,
+    }),
+    countWhere ? prisma.user.count({ where: countWhere }) : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = hasMore ? rows.slice(0, take) : rows;
 
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 export const create = async (

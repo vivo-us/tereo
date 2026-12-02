@@ -564,7 +564,7 @@ NotificationLogListItem:
 
 ListNotificationLogResponse:
   type: object
-  required: [data, hasMore, limit, nextCursor]
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -575,6 +575,8 @@ ListNotificationLogResponse:
     limit:
       type: integer
     nextCursor:
+      type: [string, "null"]
+    prevCursor:
       type: [string, "null"]
 
 NotificationLogDelivery:

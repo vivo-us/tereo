@@ -107,8 +107,6 @@ export const getWebhookEndpointsQuerySchema = createCursorQuerySchema({
     updatedAt: "updatedAt",
   },
   defaultSort: "createdAt",
-  defaultLimit: 25,
-  maxLimit: 100,
 });
 
 const booleanQuery = z.enum(["true", "false"]);

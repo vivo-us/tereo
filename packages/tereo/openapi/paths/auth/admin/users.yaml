@@ -16,7 +16,7 @@
       - `userType`: `equals` (`human`, `service_account`, `guest`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
       - `createdAt`: range only — `filter[createdAt_gte]`, `filter[createdAt_lte]` (ISO date)
 
-      **Sort fields:** `id` (default), `email`, `name`, `createdAt`, `isActive`
+      **Sort fields:** `id` (default), `email`, `name`, `createdAt`
       (`sortDir` defaults to `desc`)
 
       **Examples:**

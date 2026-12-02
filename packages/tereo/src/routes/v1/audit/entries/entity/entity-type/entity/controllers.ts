@@ -6,7 +6,7 @@ import {
   validateQuery,
 } from "../../../../../../../utils/validateReq.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../../../../utils/cursor.js";
 
@@ -16,7 +16,7 @@ export const getByEntity = async (req: Request, res: Response) => {
 
   // filter[organizationId] was already applied by resolveAuditOrganizationId.
   const { organizationId: _requested, ...filters } = query.where ?? {};
-  const where = applyCursorToWhere(
+  const { where, orderBy, direction } = pageWindow(
     { ...query, where: filters },
     {
       entityType: params.entityType,
@@ -28,8 +28,8 @@ export const getByEntity = async (req: Request, res: Response) => {
 
   const result = await db.auditLogEntries.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
-  res.json(buildCursorPageResponse(result, query));
+  res.json(buildCursorPageResponse(result, query, { direction }));
 };

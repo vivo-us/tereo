@@ -119,8 +119,6 @@ export const listQuerySchema = createCursorQuerySchema({
   },
   sortFields: { createdAt: "createdAt" },
   defaultSort: "createdAt",
-  defaultLimit: 50,
-  maxLimit: 200,
 });
 
 // The cursor schema reads a repeated key as a compound filter; a search takes

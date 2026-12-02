@@ -93,7 +93,7 @@ describe("GET /v1/admin/users/:id/reports", () => {
     const lone = await user();
     const res = await reports(lone, "?transitive=true");
     expect(res.status).toBe(HTTP_STATUS.OK);
-    expect(res.body).toEqual({ data: [], nextCursor: null });
+    expect(res.body).toEqual({ data: [], nextCursor: null, prevCursor: null });
   });
 
   it("unknown user is 404", async () => {

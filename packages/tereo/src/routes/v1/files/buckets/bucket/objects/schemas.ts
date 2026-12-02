@@ -95,8 +95,6 @@ export const listObjectsQuerySchema = createCursorQuerySchema({
     sizeBytes: "sizeBytes",
   },
   defaultSort: "createdAt",
-  defaultLimit: 100,
-  maxLimit: 1000,
 });
 
 // `deleted=true` lists a versioned bucket's deleted objects instead of its
@@ -112,7 +110,7 @@ export const listObjectsExtraQuerySchema = z.object({
 export const listPrefixesQuerySchema = z.object({
   prefix: pgText().max(1024).default(""),
   delimiter: pgText().min(1).max(4).default("/"),
-  limit: z.coerce.number().int().min(1).max(1000).default(100),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
   cursor: z.string().optional(),
 });
 

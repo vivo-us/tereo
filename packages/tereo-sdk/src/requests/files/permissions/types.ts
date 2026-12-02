@@ -46,6 +46,8 @@ export interface ListBucketPermissionsResponse {
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
 }
 
 export interface GrantBucketPermissionInput {

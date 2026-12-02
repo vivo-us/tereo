@@ -1,6 +1,7 @@
 // @module-tag int
 // @module-tag audit
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
+import { pageGetter, walkPages } from "../../../../support/paging.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import crypto from "crypto";
 import axios from "axios";
@@ -1310,5 +1311,61 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         ).toEqual(ids);
       }
     );
+  });
+
+  describe("paging", () => {
+    const runId = generateUniqueId();
+    const source = `test-paging-${runId}`;
+    let token: string;
+
+    beforeAll(async () => {
+      token = await getTestAccessToken();
+      for (let i = 0; i < 5; i++) {
+        const res = await axios.post(
+          `${BASE_URL}/entries`,
+          {
+            source,
+            organizationId: getTestOrgId(),
+            userId: getTestUserId(),
+            userEmail: `test-paging-${runId}@example.com`,
+            action: "UPDATE",
+            entityType: "Paged",
+            entityId: `paged-${i}`,
+            entityName: `paged-${runId}-${i}`,
+          },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        expect(res.status).toBe(201);
+      }
+    });
+
+    afterAll(async () => {
+      await cleanupTestEntities();
+    });
+
+    it.each([
+      ["a filtered list", {}],
+      ["a text search", { "filter[q]": `paged-${runId}` }],
+    ])(
+      "reads %s backward by prevCursor as forward",
+      async (_, extra: Record<string, string>) => {
+        const { forward, backward, first } = await walkPages(
+          pageGetter(`${BASE_URL}/entries`, token),
+          { "filter[source]": source, limit: "2", ...extra }
+        );
+        expect(first.prevCursor).toBeNull();
+        expect(forward.map((p) => p.length)).toEqual([2, 2, 1]);
+        expect(backward).toEqual([...forward].reverse());
+      }
+    );
+
+    it("refuses includeTotal, which this list does not offer", async () => {
+      const res = await axios.get(`${BASE_URL}/entries`, {
+        params: { "filter[source]": source, includeTotal: "true" },
+        headers: { Authorization: `Bearer ${token}` },
+        validateStatus: () => true,
+      });
+      expect(res.status).toBe(400);
+    });
   });
 });

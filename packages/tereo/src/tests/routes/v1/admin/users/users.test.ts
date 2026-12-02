@@ -123,6 +123,14 @@ describe("GET /v1/admin/users", () => {
     expect(data.error).toBe("invalid_cursor");
   });
 
+  // A boolean has no keyset to page past: Prisma refuses `gt`/`lt` on it.
+  it("refuses sort=isActive", async () => {
+    const response = await fetch(`${BASE_URL}/v1/admin/users?sort=isActive`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
+  });
+
   describe("sorted by name, some names null", () => {
     const tag = `nullsort-${generateUniqueId()}`.toLowerCase();
     let named: string[];

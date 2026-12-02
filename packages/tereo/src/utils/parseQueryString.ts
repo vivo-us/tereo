@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { BadRequestError } from "./errors.js";
 import { escapeLike } from "./db/like.js";
 import { z } from "zod";
@@ -230,9 +230,45 @@ const buildFilterClauses = (
   return clauses;
 };
 
-// 2 added `l`, the list the cursor was minted for. A version-1 cursor, which
-// a client could replay on another list with the same sort, is refused.
-const CURSOR_VERSION = 2;
+// 2 added `l`, the list the cursor was minted for; 3 added `f`, the filters it
+// was minted under, and `p`, the way it pages. Older cursors are refused: a
+// version-1 one could be replayed on another list, a version-2 one under
+// other filters.
+const CURSOR_VERSION = 3;
+
+/** Query parameters that page a list rather than filter it. */
+export const PAGING_PARAMS = [
+  "limit",
+  "cursor",
+  "sort",
+  "sortDir",
+  "includeTotal",
+] as const;
+
+const PAGING = new Set<string>(PAGING_PARAMS);
+
+/**
+ * A short hash of a request's filters: every query parameter but the paging
+ * ones and empty values, in key order. The raw query is hashed, not the
+ * parsed `where`, because some lists read flags (`includeArchived`,
+ * `deleted`) with a second schema.
+ */
+export const filterHash = (query: Record<string, unknown>): string => {
+  const filters = Object.keys(query)
+    .filter((key) => !PAGING.has(key))
+    .sort()
+    .flatMap((key) => {
+      const raw = query[key];
+      if (raw === undefined || raw === "") return [];
+      return [[key, Array.isArray(raw) ? raw.map(String) : String(raw)]];
+    });
+  return createHash("sha256")
+    .update(JSON.stringify(filters))
+    .digest("base64url")
+    .slice(0, 16);
+};
+
+export type CursorDirection = "next" | "prev";
 
 export interface DecodedCursor {
   v: number;
@@ -240,6 +276,11 @@ export interface DecodedCursor {
   // page through another list that sorts the same way. Absent when the cursor
   // was minted outside a request.
   l?: string;
+  // The filters it was minted under (`filterHash`), so it cannot page a list
+  // filtered differently. Absent when minted outside a request.
+  f?: string;
+  // `next` reads the rows after the cursor's row, `prev` the rows before.
+  p: CursorDirection;
   // Signing key version used to produce the HMAC. Embedded so cursors minted
   // under an older key stay verifiable after a key rotation — callers pass a
   // resolver to `decodeCursor` that maps version → secret.
@@ -282,12 +323,16 @@ export const encodeCursor = (
     id: string | number;
     keyVersion: number;
     list?: string;
+    filters?: string;
+    direction?: CursorDirection;
   },
   hmacSecret: string
 ): string => {
   const body: DecodedCursor = {
     v: CURSOR_VERSION,
     ...(payload.list !== undefined && { l: payload.list }),
+    ...(payload.filters !== undefined && { f: payload.filters }),
+    p: payload.direction ?? "next",
     kv: payload.keyVersion,
     s: payload.sort,
     d: payload.sortDir,
@@ -303,7 +348,12 @@ export const encodeCursor = (
 
 export const decodeCursor = (
   raw: string,
-  expected: { sort: string; sortDir: "asc" | "desc"; list?: string },
+  expected: {
+    sort: string;
+    sortDir: "asc" | "desc";
+    list?: string;
+    filters?: string;
+  },
   keyResolver: CursorKeyResolver
 ): DecodedCursor => {
   const parts = raw.split(".");
@@ -342,6 +392,15 @@ export const decodeCursor = (
       "Cursor belongs to another list"
     );
   }
+  if (decoded.f !== expected.filters) {
+    throw new BadRequestError(
+      "invalid_cursor",
+      "Cursor does not match the request's filters"
+    );
+  }
+  if (decoded.p !== "next" && decoded.p !== "prev") {
+    throw new BadRequestError("invalid_cursor", "Cursor direction invalid");
+  }
   if (decoded.s !== expected.sort || decoded.d !== expected.sortDir) {
     throw new BadRequestError(
       "invalid_cursor",
@@ -361,9 +420,17 @@ interface CursorQuerySchemaConfig {
   tiebreaker?: string;
   /** Keys of `sortFields` whose column can be NULL. */
   nullableSortFields?: string[];
+  /**
+   * Accept `includeTotal=true`, which answers with the count of rows the
+   * filters match. Only for lists small enough to count on every request;
+   * elsewhere the parameter is refused.
+   */
+  allowTotal?: boolean;
 }
 
 export interface ParsedCursorQuery {
+  /** `includeTotal=true` on a list that offers it. */
+  includeTotal: boolean;
   limit: number;
   sort: string;
   sortDir: "asc" | "desc";
@@ -375,9 +442,17 @@ export interface ParsedCursorQuery {
   where?: Record<string, unknown>;
 }
 
+const flip = (dir: "asc" | "desc"): "asc" | "desc" =>
+  dir === "asc" ? "desc" : "asc";
+
 /**
- * Build a Prisma `where` clause that advances past the given decoded cursor,
- * using keyset (tuple) comparison on (sortField, tiebreaker).
+ * Build a Prisma `where` clause that reads past the given decoded cursor,
+ * using keyset (tuple) comparison on (sortField, tiebreaker): the rows after
+ * its row for a `next` cursor, the rows before it for a `prev` one.
+ *
+ * A backward read is a forward read in the reversed order: the sort
+ * direction flips, and so does the tiebreaker's, which `pageWindow` orders
+ * descending to match.
  */
 export const buildCursorWhere = (
   decoded: DecodedCursor,
@@ -385,35 +460,58 @@ export const buildCursorWhere = (
   tiebreaker: string,
   nullable = false
 ): Record<string, unknown> => {
-  const op = decoded.d === "asc" ? "gt" : "lt";
+  const backward = decoded.p === "prev";
+  const dir = backward ? flip(decoded.d) : decoded.d;
+  const op = dir === "asc" ? "gt" : "lt";
   // When sorting by the tiebreaker itself, the field is unique — no second
   // disambiguation clause is needed (and emitting one would produce a
   // duplicate-key object literal that silently drops the equality clause).
   if (sortPrismaField === tiebreaker) {
     return { [sortPrismaField]: { [op]: decoded.k } };
   }
-  // The tiebreaker is always ordered asc (see `createCursorQuerySchema`), so
-  // forward-paging past the cursor row means `tiebreaker > decoded.id` even
-  // when the primary sort is desc. Reusing `op` here would advance the
-  // tiebreaker in the wrong direction on ties, returning already-seen rows.
-  const afterTie = { [tiebreaker]: { gt: decoded.id } };
+  // The tiebreaker is ordered asc reading forward (see
+  // `createCursorQuerySchema`) whatever the primary sort's direction, and
+  // desc reading backward, so its comparison follows the read's direction,
+  // not the sort's. Reusing `op` would step through ties the wrong way.
+  const pastTie = { [tiebreaker]: { [backward ? "lt" : "gt"]: decoded.id } };
   // Postgres puts NULLs last ascending and first descending, and no
   // comparison matches them, so they need their own clauses.
   if (decoded.k === null) {
     return {
       OR: [
-        { [sortPrismaField]: null, ...afterTie },
-        ...(decoded.d === "desc" ? [{ [sortPrismaField]: { not: null } }] : []),
+        { [sortPrismaField]: null, ...pastTie },
+        ...(dir === "desc" ? [{ [sortPrismaField]: { not: null } }] : []),
       ],
     };
   }
   return {
     OR: [
       { [sortPrismaField]: { [op]: decoded.k } },
-      { [sortPrismaField]: decoded.k, ...afterTie },
-      ...(nullable && decoded.d === "asc" ? [{ [sortPrismaField]: null }] : []),
+      { [sortPrismaField]: decoded.k, ...pastTie },
+      ...(nullable && dir === "asc" ? [{ [sortPrismaField]: null }] : []),
     ],
   };
+};
+
+/**
+ * The `orderBy` for a read in `direction`: the query's own order forward,
+ * the reverse of it (sort and tiebreaker both flipped) backward.
+ */
+export const orderByFor = (
+  query: Pick<
+    ParsedCursorQuery,
+    "orderBy" | "sortPrismaField" | "sortDir" | "tiebreaker"
+  >,
+  direction: CursorDirection
+): Array<Record<string, "asc" | "desc">> => {
+  if (direction === "next") return query.orderBy;
+  const order: Array<Record<string, "asc" | "desc">> = [
+    { [query.sortPrismaField]: flip(query.sortDir) },
+  ];
+  if (query.sortPrismaField !== query.tiebreaker) {
+    order.push({ [query.tiebreaker]: "desc" });
+  }
+  return order;
 };
 
 const parseFilters = (
@@ -538,6 +636,7 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
     maxLimit = 200,
     tiebreaker = "id",
     nullableSortFields = [],
+    allowTotal = false,
   } = config;
 
   const sortFieldKeys = Object.keys(sortFields);
@@ -554,10 +653,16 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
       cursor: z.string().optional(),
       sort: z.enum(sortFieldKeys as [string, ...string[]]).default(defaultSort),
       sortDir: z.enum(["asc", "desc"]).default(defaultDir),
+      // Strict: z.coerce.boolean() would read "false" as true.
+      includeTotal: allowTotal
+        ? z.enum(["true", "false"]).optional()
+        : z
+            .never({ message: "This list does not offer includeTotal" })
+            .optional(),
     })
     .passthrough()
     .transform((data, ctx): ParsedCursorQuery => {
-      const { limit, cursor, sort, sortDir, ...rest } = data;
+      const { limit, cursor, sort, sortDir, includeTotal, ...rest } = data;
       const sortPrismaField = sortFields[sort];
 
       const where =
@@ -571,6 +676,7 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
       }
 
       return {
+        includeTotal: includeTotal === "true",
         limit,
         sort,
         sortDir,

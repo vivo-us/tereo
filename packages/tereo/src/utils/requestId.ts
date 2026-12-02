@@ -20,6 +20,9 @@ interface RequestContext {
   requestId: string;
   ipAddress: string;
   path: string;
+  // Express 5 parses `req.query` on first read, so the context holds a getter
+  // rather than the parsed value.
+  query: () => Record<string, unknown>;
 }
 
 const requestContextStore = new AsyncLocalStorage<RequestContext>();
@@ -46,6 +49,11 @@ export function getRequestIpAddress(): string | undefined {
  */
 export function getRequestPath(): string | undefined {
   return requestContextStore.getStore()?.path;
+}
+
+/** The current request's parsed query string. Undefined outside a request. */
+export function getRequestQuery(): Record<string, unknown> | undefined {
+  return requestContextStore.getStore()?.query();
 }
 
 /** `/a/b/?x=1` → `/a/b`. */
@@ -117,7 +125,12 @@ export function createRequestIdMiddleware(
     const ipAddress = clientIp(req);
 
     requestContextStore.run(
-      { requestId, ipAddress, path: requestPath(req.originalUrl ?? req.url) },
+      {
+        requestId,
+        ipAddress,
+        path: requestPath(req.originalUrl ?? req.url),
+        query: () => req.query as Record<string, unknown>,
+      },
       next
     );
   };

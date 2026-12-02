@@ -17,7 +17,7 @@ import {
   redactWebhookUrl,
 } from "../../../../utils/webhookEndpointEvents.js";
 import {
-  applyCursorToWhere,
+  pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 import {
@@ -50,14 +50,14 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
             { ownerService: { is: { kind: "service" as const } } },
           ],
         };
-  const where = applyCursorToWhere(query, {
+  const { where, orderBy, direction } = pageWindow(query, {
     ...visible,
     ...(includeArchived || archivedFiltered ? {} : { archivedAt: null }),
   });
 
   const result = await db.webhookEndpoints.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
+    orderBy,
     where,
   });
 
@@ -68,7 +68,11 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
     formatWebhookEndpoint(ep, { hasDeliveries: withDeliveries.has(ep.id) })
   );
 
-  res.json(buildCursorPageResponse({ data, hasMore: result.hasMore }, query));
+  res.json(
+    buildCursorPageResponse({ data, hasMore: result.hasMore }, query, {
+      direction,
+    })
+  );
 };
 
 export const createWebhookEndpoint = async (req: Request, res: Response) => {

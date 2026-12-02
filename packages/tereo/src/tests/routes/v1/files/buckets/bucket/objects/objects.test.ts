@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag files
+import { pageGetter, walkPages } from "../../../../../../support/paging.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
 import { randomUUID } from "crypto";
@@ -50,6 +51,37 @@ describe("GET /v1/files/buckets/:name/objects and /objects/prefixes, POST /objec
     });
 
     describe("GET /buckets/:name/objects", () => {
+      it.each([
+        ["sizeBytes", "asc"],
+        ["sizeBytes", "desc"],
+        ["objectKey", "desc"],
+      ])(
+        "reads pages backward by prevCursor as forward, sorted by %s %s",
+        async (sort, sortDir) => {
+          const bucket = await createTestBucket(testToken, {
+            policy: "private",
+          });
+          // Three sizes tie, so page boundaries fall inside a tie.
+          const sizes = [5, 5, 5, 7, 7, 9, 3];
+          for (const [i, size] of sizes.entries()) {
+            await uploadTestObject(
+              testToken,
+              bucket.name,
+              `paged-${i}.txt`,
+              createTestFile("x".repeat(size), `paged-${i}.txt`, "text/plain")
+            );
+          }
+          const { forward, backward, first } = await walkPages(
+            pageGetter(`${BASE_URL}/buckets/${bucket.name}/objects`, testToken),
+            { sort, sortDir, limit: "3" }
+          );
+          expect(first.prevCursor).toBeNull();
+          expect(forward.map((p) => p.length)).toEqual([3, 3, 1]);
+          expect(new Set(forward.flat()).size).toBe(7);
+          expect(backward).toEqual([...forward].reverse());
+        }
+      );
+
       it("should list objects in bucket", async () => {
         // Upload a few test objects
         const file = createTestFile("Test content", "test.txt", "text/plain");
@@ -434,6 +466,14 @@ describe("GET /v1/files/buckets/:name/objects and /objects/prefixes, POST /objec
           "gone/b.txt",
         ]);
         expect(next.data.hasMore).toBe(false);
+
+        // The cursor is bound to `deleted=true`: the live list refuses it.
+        const live2 = await listObjects(
+          bucket.name,
+          `sort=objectKey&sortDir=asc&limit=1&cursor=${encodeURIComponent(deleted.data.nextCursor)}`
+        );
+        expect(live2.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        expect(live2.data.error).toBe("invalid_cursor");
 
         const filtered = await listObjects(
           bucket.name,
