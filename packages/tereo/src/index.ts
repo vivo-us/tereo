@@ -3,6 +3,7 @@ import { ProvisioningError, provision } from "./utils/provisioning/index.js";
 import { closeRedisEmitter } from "./websocket/emitters/redisEmitter.js";
 import { closeRedisConnection, initializeRedis } from "./utils/redis.js";
 import { closeWorkerQueues, startWorker, stopWorker } from "./worker.js";
+import { setDraining, startWorkerHealthServer } from "./utils/health.js";
 import { prepareAndRegisterCore } from "./utils/coreRegistration.js";
 import { loadKeys, startSigningKeyRefresh } from "./utils/keys.js";
 import { resealRowSecrets } from "./utils/resealRowSecrets.js";
@@ -32,7 +33,6 @@ import {
   initializeWebSocket,
   shutdownWebSocket,
 } from "./websocket/index.js";
-import { setDraining, startWorkerHealthServer } from "./utils/health.js";
 
 // In-flight HTTP requests and running jobs get this long, side by side,
 // before connections are forced closed and the workers abandoned. The rest of
