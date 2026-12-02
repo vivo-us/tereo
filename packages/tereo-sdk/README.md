@@ -177,6 +177,12 @@ retry never writes twice:
   `grantBucketPermission` and `restoreObjectVersion` — go through `CORE_ONCE_CLIENT`
   (`<CORE_CLIENT>:once`), which shares the token but fails at once on a 5xx or a dropped
   connection, since core may already have written. A 4xx, 429 included, is retried as usual.
+- Every `POST` carries an `Idempotency-Key`, one per call, reused by its retries. Core never
+  stores a response that holds a secret (a guest's password-setup link, a presigned URL, a share
+  token): when such a call's first attempt succeeded but its answer was lost, the retry gets
+  `409 idempotency_response_not_stored`, which the handler does not retry and the caller gets as a
+  `RequestError` with that `coreCode`. Look the result up, or make the call again, which issues a
+  new link or URL.
 
 When core answers 401 to the cached service token — revoked, or signed with a key core has since
 rotated — the SDK drops the token and retries the call once with a new one. A call whose body is a
@@ -204,7 +210,7 @@ up to a minute rather than at once. `start()` waits until Redis answers.
 
 Errors from core reach the caller as `RequestError`: `code` is the SDK's code for the call
 (`FS_0013`), `httpStatus` the status core answered with (undefined after a network failure) and
-`coreCode` core's `error` code (`not_found`, `idempotency_key_conflict`). `statusCode` stays 500, what
+`coreCode` core's `error` code (`not_found`, `idempotency_key_reused`). `statusCode` stays 500, what
 an app forwarding the error should answer. `getOriginalStatus(err)` and `getOriginalResponseData(err)`
 give the status and body. A 4xx (but 429) is logged at debug — often expected, as when `getUser`
 turns a 404 into `null` — and anything else at error. The auth middleware throws `UnauthorizedError` / `ForbiddenError` (both `HttpError`)

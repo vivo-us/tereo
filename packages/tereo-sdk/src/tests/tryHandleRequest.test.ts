@@ -126,6 +126,19 @@ describe("tryHandleRequest", () => {
     expect(purgeServiceToken).not.toHaveBeenCalled();
   });
 
+  it("hands a response core did not store back to the caller, once", async () => {
+    // A retry after a dropped connection, on a route whose response holds a
+    // secret: the first attempt succeeded and its answer cannot be replayed.
+    handleRequest.mockRejectedValue(
+      axiosError(409, { error: "idempotency_response_not_stored" })
+    );
+    const err = (await call()) as RequestError;
+
+    expect(handleRequest).toHaveBeenCalledTimes(1);
+    expect(err.httpStatus).toBe(409);
+    expect(err.coreCode).toBe("idempotency_response_not_stored");
+  });
+
   it("does not retry other statuses", async () => {
     handleRequest.mockRejectedValue(axiosError(403));
     await call();
