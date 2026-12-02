@@ -236,7 +236,7 @@ export const patchObject = async (
   id: string,
   input: PatchObjectInput,
   options: UpdateOptions
-): Promise<FileServiceObject> => {
+): Promise<WithEtag<FileServiceObject>> => {
   const res = await tryHandleRequest<FileServiceObject>(
     {
       clientName: CORE_CLIENT,
@@ -249,7 +249,7 @@ export const patchObject = async (
     "FS_0016",
     `Failed to patch object ${bucket}:${id}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 /**

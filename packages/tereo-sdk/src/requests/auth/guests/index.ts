@@ -54,7 +54,7 @@ export const extendGuest = async (
   userId: string,
   body: { expiresAt: string; name?: string },
   options: UpdateOptions
-): Promise<Guest> => {
+): Promise<WithEtag<Guest>> => {
   const res = await tryHandleRequest<Guest>(
     {
       clientName: CORE_CLIENT,
@@ -67,7 +67,7 @@ export const extendGuest = async (
     "AS_0103",
     `Failed to extend guest ${userId}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const issueGuestPasswordSetupLink = async (

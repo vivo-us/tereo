@@ -25,6 +25,11 @@ const { mockRedis, mockRequests } = vi.hoisted(() => {
         updateBucket: vi.fn(),
         transferBucketOwnership: vi.fn(),
         patchObject: vi.fn(),
+        getObject: vi.fn(),
+        getShare: vi.fn(),
+        updateShare: vi.fn(),
+        getBucketLifecyclePolicy: vi.fn(),
+        upsertBucketLifecyclePolicy: vi.fn(),
         deleteObject: vi.fn(),
       },
     },
@@ -133,6 +138,120 @@ describe("FileServiceClient", () => {
     expect(result).toMatchObject({ key: "new.txt" });
     expect(mockRedis.store.has("file-sdk:v1:object:b1/new.txt")).toBe(false);
     expect(mockRedis.store.has("file-sdk:v1:object:b1/other.txt")).toBe(true);
+  });
+});
+
+describe("FileServiceClient modify methods", () => {
+  const stale = () =>
+    Object.assign(new Error("stale"), {
+      httpStatus: 412,
+      coreCode: "precondition_failed",
+    });
+
+  it("modifyBucket reads core, not the cache, and updates under its ETag", async () => {
+    mockRedis.store.set(
+      "file-sdk:v1:bucket:b1",
+      JSON.stringify({ name: "b1", description: "cached", etag: '"old"' })
+    );
+    mockRequests.files.getBucket.mockResolvedValueOnce({
+      name: "b1",
+      description: " d ",
+      etag: '"v1"',
+    });
+    mockRequests.files.updateBucket.mockResolvedValueOnce({
+      name: "b1",
+      description: "d",
+      etag: '"v2"',
+    });
+    const client = new FileServiceClient();
+    const bucket = await client.modifyBucket("b1", (b) => ({
+      description: b.description?.trim(),
+    }));
+    expect(mockRequests.files.updateBucket).toHaveBeenCalledWith(
+      "b1",
+      { description: "d" },
+      { ifMatch: '"v1"' }
+    );
+    expect(bucket.etag).toBe('"v2"');
+    expect(mockRedis.store.has("file-sdk:v1:bucket:b1")).toBe(false);
+  });
+
+  it("modifyObject retries a 412 with the object read again", async () => {
+    mockRequests.files.getObject
+      .mockResolvedValueOnce({ id: "o", key: "a.txt", tags: [], etag: '"v1"' })
+      .mockResolvedValueOnce({
+        id: "o",
+        key: "a.txt",
+        tags: ["x"],
+        etag: '"v2"',
+      });
+    mockRequests.files.patchObject
+      .mockRejectedValueOnce(stale())
+      .mockResolvedValueOnce({ id: "o", key: "a.txt", etag: '"v3"' });
+    const client = new FileServiceClient();
+    await client.modifyObject("b1", "o", (o) => ({
+      tags: [...o.tags, "y"],
+    }));
+    expect(mockRequests.files.patchObject).toHaveBeenLastCalledWith(
+      "b1",
+      "o",
+      { tags: ["x", "y"] },
+      { ifMatch: '"v2"' }
+    );
+  });
+
+  it("modifyShare updates under the share's ETag", async () => {
+    mockRequests.files.getShare.mockResolvedValueOnce({
+      id: "s",
+      note: null,
+      etag: '"v1"',
+    });
+    mockRequests.files.updateShare.mockResolvedValueOnce({
+      id: "s",
+      note: "n",
+      etag: '"v2"',
+    });
+    const client = new FileServiceClient();
+    const share = await client.modifyShare("b1", "s", () => ({ note: "n" }));
+    expect(mockRequests.files.updateShare).toHaveBeenCalledWith(
+      "b1",
+      "s",
+      { note: "n" },
+      { ifMatch: '"v1"' }
+    );
+    expect(share.etag).toBe('"v2"');
+  });
+
+  it("modifyBucketLifecyclePolicy updates under the policy's ETag", async () => {
+    mockRequests.files.getBucketLifecyclePolicy.mockResolvedValueOnce({
+      expireObjectsAfterDays: 30,
+      enabled: true,
+      etag: '"v1"',
+    });
+    mockRequests.files.upsertBucketLifecyclePolicy.mockResolvedValueOnce({
+      enabled: false,
+      etag: '"v2"',
+    });
+    const client = new FileServiceClient();
+    await client.modifyBucketLifecyclePolicy("b1", (p) =>
+      p.enabled
+        ? { expireObjectsAfterDays: p.expireObjectsAfterDays, enabled: false }
+        : null
+    );
+    expect(mockRequests.files.upsertBucketLifecyclePolicy).toHaveBeenCalledWith(
+      "b1",
+      { expireObjectsAfterDays: 30, enabled: false },
+      { ifMatch: '"v1"' }
+    );
+  });
+
+  it("works in test mode without calling core", async () => {
+    const client = new FileServiceClient(undefined, true);
+    const bucket = await client.modifyBucket("b1", () => ({
+      policy: "public",
+    }));
+    expect(bucket.etag).toBe('"test"');
+    expect(mockRequests.files.getBucket).not.toHaveBeenCalled();
   });
 });
 

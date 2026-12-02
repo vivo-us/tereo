@@ -31,7 +31,7 @@ export const upsertBucketLifecyclePolicy = async (
   bucket: string,
   input: UpsertLifecyclePolicyInput,
   options: UpsertOptions
-): Promise<LifecyclePolicy> => {
+): Promise<WithEtag<LifecyclePolicy>> => {
   const res = await tryHandleRequest<LifecyclePolicy>(
     {
       clientName: CORE_CLIENT,
@@ -44,7 +44,7 @@ export const upsertBucketLifecyclePolicy = async (
     "FS_0091",
     `Failed to upsert lifecycle policy for bucket ${bucket}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const deleteBucketLifecyclePolicy = async (

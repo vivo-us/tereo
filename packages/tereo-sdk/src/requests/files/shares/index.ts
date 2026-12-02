@@ -80,7 +80,7 @@ export const updateShare = async (
   id: string,
   input: UpdateShareInput,
   options: UpdateOptions
-): Promise<Share> => {
+): Promise<WithEtag<Share>> => {
   const res = await tryHandleRequest<Share>(
     {
       clientName: CORE_CLIENT,
@@ -93,7 +93,7 @@ export const updateShare = async (
     "FS_0123",
     `Failed to update share ${id}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const revokeShare = async (

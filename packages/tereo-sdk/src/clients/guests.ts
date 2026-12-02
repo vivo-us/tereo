@@ -1,4 +1,4 @@
-import type { UpdateOptions } from "../utils/etag.js";
+import type { UpdateOptions, WithEtag } from "../utils/etag.js";
 import { requests } from "../handler.js";
 import type {
   Guest,
@@ -9,6 +9,11 @@ import type {
   PaginatedGuests,
   PasswordSetupLink,
 } from "../requests/auth/guests/types.js";
+import {
+  type ChangeFn,
+  type ModifyOptions,
+  readModifyWrite,
+} from "../utils/modify.js";
 
 const toIso = (at: Date | string): string =>
   at instanceof Date ? at.toISOString() : at;
@@ -43,6 +48,12 @@ const listParams = (options: ListGuestsOptions) => {
   return params;
 };
 
+/** What `GuestsClient.modify`'s change function returns. */
+export interface GuestChanges {
+  expiresAt: Date | string;
+  name?: string;
+}
+
 /**
  * Invites and manages guests: external people whose accounts expire. Needs
  * the `guest_inviter` role, and reaches only organizations the service acts
@@ -64,16 +75,21 @@ export class GuestsClient {
     return await requests.auth.listGuests(listParams(options));
   }
 
-  async get(userId: string): Promise<Guest> {
+  /** The guest with its `etag`, for `extend`'s `ifMatch`. */
+  async get(userId: string): Promise<WithEtag<Guest>> {
     return await requests.auth.getGuest(userId);
   }
 
-  /** Sets the guest's expiry, earlier or later; a past time ends access now. */
+  /**
+   * Sets the guest's expiry, earlier or later; a past time ends access now.
+   * `ifMatch` is the `etag` of the version read (`get`); a stale one is
+   * `412 precondition_failed`. `modify` handles that for you.
+   */
   async extend(
     userId: string,
     expiresAt: Date | string,
     opts: UpdateOptions & { name?: string }
-  ): Promise<Guest> {
+  ): Promise<WithEtag<Guest>> {
     return await requests.auth.extendGuest(
       userId,
       {
@@ -81,6 +97,35 @@ export class GuestsClient {
         ...(opts.name !== undefined && { name: opts.name }),
       },
       { ifMatch: opts.ifMatch }
+    );
+  }
+
+  /**
+   * Reads the guest, passes it to `change`, and extends with what `change`
+   * returns, under the version read; when someone else changed the guest in
+   * between, reads again and retries (a few attempts, then the `412` is
+   * thrown). `change` may run more than once, so it must have no side
+   * effects; returning `undefined` or `null` leaves the guest as it is.
+   *
+   * ```ts
+   * await core.guests.modify(id, (guest) =>
+   *   new Date(guest.expiresAt) < cutoff ? { expiresAt: cutoff } : undefined
+   * );
+   * ```
+   */
+  async modify(
+    userId: string,
+    change: ChangeFn<Guest, GuestChanges>,
+    options?: ModifyOptions
+  ): Promise<WithEtag<Guest>> {
+    return await readModifyWrite(
+      {
+        get: () => this.get(userId),
+        update: ({ expiresAt, name }, { ifMatch }) =>
+          this.extend(userId, expiresAt, { ifMatch, name }),
+      },
+      change,
+      options
     );
   }
 

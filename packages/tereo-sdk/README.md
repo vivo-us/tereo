@@ -120,6 +120,54 @@ the log. With `notify`, the content also sits in the app's own outbox table unti
 validates the rest (allowed senders, users, attachments) when the reaper relays the row; a 4xx
 other than 401, 403, 408, 409 or 429 dead-letters it.
 
+## Updating a resource
+
+Every update names the version it changes: core refuses one without `If-Match` (`428`) and one
+whose version is stale (`412 precondition_failed`), so two writers never overwrite each other
+unseen. `modify` takes care of it: it reads the resource, passes it to your function, and writes
+what the function returns under the version it read. When another writer got there first, it
+reads again and calls your function again on the new version, a few times before it throws the
+`412`. So the function may run more than once and must only compute the change, with no side
+effects; return `undefined` (or `null`) to leave the resource as it is.
+
+```ts
+import { createCoreClient, RequestError } from "@tereo-io/sdk";
+import { startFakeCore } from "@tereo-io/sdk/testing";
+
+const fake = await startFakeCore();
+const core = createCoreClient({ service: "product-service", ...fake.options });
+await core.start();
+
+const bucket = await core.files.modifyBucket("product-images", (current) =>
+  current.description === "Product photos"
+    ? undefined
+    : { description: "Product photos" }
+);
+console.assert(bucket.description === "Product photos");
+
+// By hand, for your own conflict handling: pass the `etag` of the version you read (a `get…`
+// or the last update's result) as `ifMatch`, and decide what a 412 means.
+try {
+  await core.files.updateBucket(
+    "product-images",
+    { policy: "public" },
+    { ifMatch: bucket.etag }
+  );
+} catch (err) {
+  if (!(err instanceof RequestError && err.httpStatus === 412)) throw err;
+  // Changed since it was read: read it again and decide.
+}
+
+await core.stop();
+await fake.close();
+```
+
+The `modify` methods: `guests.modify`, and `files.modifyBucket`, `modifyObject`, `modifyShare`
+and `modifyBucketLifecyclePolicy` (updates only; create a policy with
+`upsertBucketLifecyclePolicy(bucket, input, { ifNoneMatch: "*" })`). `readModifyWrite({ get, update }, change)`
+does the same for any other `get…` and update pair, such as a group's from `@tereo-io/sdk/handler`.
+`modifyBucket` reads core, not the cached `getBucket`, whose `etag` may be stale.
+
 ## `createCoreClient(options)`
 
 One per process — a second call throws until the first client is stopped.
@@ -225,8 +273,8 @@ The request handler and its transport-level types are published separately as
 ## Testing
 
 `@tereo-io/sdk/testing` exports `startFakeCore()`: an in-process stand-in for core that answers what
-the client needs to start, token introspection (with the `permissions` you give it), file uploads and
-notifications, and `501` naming the path for anything else. `fake.options` (core's URL, credentials
+the client needs to start, token introspection (with the `permissions` you give it), file uploads,
+reading and updating buckets (with ETags) and notifications, and `501` naming the path for anything else. `fake.options` (core's URL, credentials
 and an in-memory Redis from `ioredis-mock`, an optional peer to install) spreads into
 `createCoreClient`; `fake.db` records the outbox's SQL; `fake.requests` lists what was called;
 `fake.close()` stops it all. Every example in this README runs against it.

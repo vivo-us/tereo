@@ -70,7 +70,7 @@ export const updateBucket = async (
   name: string,
   input: UpdateBucketInput,
   options: UpdateOptions
-): Promise<Bucket> => {
+): Promise<WithEtag<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
@@ -83,7 +83,7 @@ export const updateBucket = async (
     "FS_0004",
     `Failed to update bucket ${name}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const deleteBucket = async (name: string): Promise<void> => {
@@ -119,7 +119,7 @@ export const transferBucketOwnership = async (
   name: string,
   userId: string,
   options: UpdateOptions
-): Promise<Bucket> => {
+): Promise<WithEtag<Bucket>> => {
   const res = await tryHandleRequest<Bucket>(
     {
       clientName: CORE_CLIENT,
@@ -132,5 +132,5 @@ export const transferBucketOwnership = async (
     "FS_0007",
     `Failed to transfer ownership of bucket ${name}`
   );
-  return res.data;
+  return withEtag(res);
 };

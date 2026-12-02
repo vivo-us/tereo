@@ -81,7 +81,7 @@ export const updateGroup = async (
   id: string,
   body: UpdateGroupBody,
   options: UpdateOptions
-): Promise<Group> => {
+): Promise<WithEtag<Group>> => {
   const res = await tryHandleRequest<Group>(
     {
       clientName: CORE_CLIENT,
@@ -94,7 +94,7 @@ export const updateGroup = async (
     "AS_0110",
     `Failed to update group ${id}`
   );
-  return res.data;
+  return withEtag(res);
 };
 
 export const archiveGroup = async (id: string): Promise<Group> => {
