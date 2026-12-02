@@ -5,6 +5,7 @@ import { errorHandler } from "../../../utils/errors.js";
 import { describe, it, expect, vi } from "vitest";
 import { Pool } from "pg";
 import {
+  onBeforeCommit,
   poolConfig,
   prisma,
   withStatementTimeout,
@@ -110,5 +111,42 @@ describe("statement timeouts", () => {
       await withStatementTimeout(120_000, (tx) => showStatementTimeout(tx))
     ).toBe("2min");
     expect(await showStatementTimeout(prisma)).toBe("30s");
+  });
+});
+
+describe("prisma.$transaction", () => {
+  it("runs before-commit hooks under a spy that calls through", async () => {
+    const original = prisma.$transaction.bind(prisma);
+    const ran: string[] = [];
+    const spy = vi.spyOn(prisma, "$transaction").mockImplementation(((
+      ...args: unknown[]
+    ) => {
+      ran.push("spy");
+      return (original as (...a: unknown[]) => unknown)(...args);
+    }) as never);
+    try {
+      await prisma.$transaction(async (tx) => {
+        onBeforeCommit(tx, async () => {
+          ran.push("hook");
+        });
+        ran.push("fn");
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(ran).toEqual(["spy", "fn", "hook"]);
+  });
+
+  it("still runs hooks once a spy is restored", async () => {
+    vi.spyOn(prisma, "$transaction").mockRestore();
+    let ran = false;
+    await prisma.$transaction(async (tx) => {
+      onBeforeCommit(tx, async () => {
+        ran = true;
+      });
+    });
+
+    expect(ran).toBe(true);
   });
 });

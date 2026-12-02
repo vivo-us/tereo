@@ -64,23 +64,25 @@ export const onBeforeCommit = (tx: Prisma.TransactionClient, hook: Hook) => {
 
 type Transaction = (arg: unknown, options?: unknown) => Promise<unknown>;
 
-const transactionWithHooks =
-  (target: PrismaClient): Transaction =>
-  (arg, options) => {
-    const transaction = target.$transaction.bind(target) as Transaction;
-    if (typeof arg !== "function") return transaction(arg, options);
-    const fn = arg as (tx: Prisma.TransactionClient) => Promise<unknown>;
-    return transaction(async (tx: Prisma.TransactionClient) => {
-      const result = await fn(tx);
-      for (const hook of beforeCommit.get(tx) ?? []) await hook();
-      return result;
-    }, options);
-  };
+// Installed on the client itself, over the `$transaction` it was built with,
+// so a spy or wrapper put on `prisma.$transaction` wraps this one and calls
+// through to it, never back into itself.
+const rawTransaction = client.$transaction.bind(client) as Transaction;
+const transactionWithHooks: Transaction = (arg, options) => {
+  if (typeof arg !== "function") return rawTransaction(arg, options);
+  const fn = arg as (tx: Prisma.TransactionClient) => Promise<unknown>;
+  return rawTransaction(async (tx: Prisma.TransactionClient) => {
+    const result = await fn(tx);
+    for (const hook of beforeCommit.get(tx) ?? []) await hook();
+    return result;
+  }, options);
+};
+(client as unknown as { $transaction: Transaction }).$transaction =
+  transactionWithHooks;
 
 const prisma: PrismaClient = new Proxy(client, {
   get(target, prop) {
     const tx = scopedClient.getStore();
-    if (!tx && prop === "$transaction") return transactionWithHooks(target);
     if (tx) {
       if (prop === "$transaction") {
         return (arg: unknown) =>
