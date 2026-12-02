@@ -16,12 +16,14 @@ configuration is not.
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| `tereo` | **The service** — auth (OAuth2/OIDC), file storage, webhook delivery and audit logging in one process, port 4001 |
-| `tereo-ui` | The admin UI (Vite + React): auth admin and My Account, file storage, webhooks and the audit log, talking to core directly. Ships in core's image and is served by core at `/`; port 4000 in development |
-| `@tereo-io/sdk` | The SDK app services use to reach core: `createCoreClient` gives `auth`, `files`, `webhooks` and `audit` over the service's one set of credentials. its types describe the service's provisioning document, and `core.outbox` writes audit entries and events in the app's own transactions |
-| `@tereo-io/mcp` | Serves an app service's tools over the Model Context Protocol, signed in through core: each tool names the permission it needs, so Claude and ChatGPT connectors see only what the user may call |
+| Package | Published | Description |
+|---------|-----------|-------------|
+| `tereo` | Image `ghcr.io/vivo-us/tereo`, chart `oci://ghcr.io/vivo-us/charts/tereo` | **The service** — auth (OAuth2/OIDC), file storage, webhook delivery and audit logging in one process, port 4001 |
+| `tereo-ui` | In core's image | The admin UI (Vite + React): auth admin and My Account, file storage, webhooks and the audit log, talking to core directly. Served by core at `/`; port 4000 in development |
+| `@tereo-io/sdk` | npm | The SDK app services use to reach core: `createCoreClient` gives `auth`, `files`, `webhooks` and `audit` over the service's one set of credentials. Its types describe the service's provisioning document, and `core.outbox` writes audit entries and events in the app's own transactions |
+| `@tereo-io/mcp` | npm | Serves an app service's tools over the Model Context Protocol, signed in through core: each tool names the permission it needs, so Claude and ChatGPT connectors see only what the user may call |
+| `@tereo-io/react` | npm | Signs an app's React UI in through core: OAuth with PKCE, a session shared by tabs, API clients that renew their token, permission checks and live updates from core's socket |
+| `tereo-e2e` | No | Browser tests of the admin UI against a real core, database and Redis |
 
 ## Getting started
 
@@ -109,12 +111,17 @@ npm run dev -w tereo-ui                      # http://localhost:4000
 ```
 
 Core's `.env` already points `UI_BASE_URL` at :4000, so logins, CORS and redirects work between the
-two. The dev server will not fall back to
+two. The UI logs in through the client core seeds under the fixed id `tereo-ui`; its redirect URIs
+are set from `UI_BASE_URL` on every start. The dev server will not fall back to
 another port; to move it, run `npm run dev -w tereo-ui -- --port 4013`, set core's
 `UI_BASE_URL` to match, and point `VITE_CORE_URL` in `.env.development.local` at core.
 
 The Docker core and a local one can share the database: outside production each adds its own UI
 callback to the login client and keeps the other's localhost callbacks, so both UIs log in.
+
+The UI's API docs page (`/docs`) renders core's bundled spec with Redoc; the UI's `dev` and `build`
+first run `openapi:sync`, which copies `packages/tereo/openapi/bundled-openapi.yaml` into its
+`public/openapi/` (gitignored).
 
 **Tests.** The suite starts its own server on port 4001 and uses a separate `core_test` database and
 Redis db 1, so stop `npm run dev` first. From the repo root:
@@ -135,7 +142,8 @@ npm run openapi:build -w tereo               # after changing the OpenAPI spec
 ```
 
 A change to `@tereo-io/sdk`, `@tereo-io/mcp`, `tereo` or `tereo-ui` also needs a version plan (`npm run version-plan`).
-The admin UI's components come from [`@kosmeo-ui/react`](https://github.com/kosmeo-ui/kosmeo-ui); library changes go there.
+The admin UI's components come from [`@kosmeo-ui/react`](https://github.com/vivo-us/kosmeo-ui); library changes go there.
+[CONTRIBUTING.md](CONTRIBUTING.md) has branch names, PR titles and the rest of the process.
 
 ### 4. Add an app service
 
@@ -168,7 +176,19 @@ that declares nothing, for integrations.)
 [packages/tereo/docs/provisioning.md](packages/tereo/docs/provisioning.md) covers the documents in
 full, and [registry.md](packages/tereo/docs/registry.md) what a declaration holds.
 
-### 5. Deploy to production
+### Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| `EADDRINUSE` on 4001 | The Docker `core` container and `npm run dev` (or the test suite) both use 4001; stop one |
+| `Port 4000 is already in use` from the UI | Free it, or move the dev server as in step 3 |
+| Lost the setup token | Restart core; it logs a new one while setup is pending. With `SETUP_TOKEN` set, core never logs it: use the value you set |
+| Core exits with `Invalid provisioning` | It lists every problem, naming the file and the variable or entry; see [provisioning](packages/tereo/docs/provisioning.md) |
+| UI login fails with `Invalid redirect URI` | Core's `UI_BASE_URL` must match where the UI runs (:4000 for `npm run dev`, `:4001` for the built UI); restart core after changing it |
+| `Cannot find module '…/prisma/generated/client/index.js'` | `npx prisma generate` in `packages/tereo` |
+| Core exits with a configuration error | The message names the variable; see [configuration](packages/tereo/docs/configuration.md) |
+
+## Deploy
 
 On Kubernetes, install the Helm chart, released with the image at the same version:
 `oci://ghcr.io/vivo-us/charts/tereo`. [charts/tereo](charts/tereo/README.md) covers the Secret
@@ -200,39 +220,37 @@ docker run --rm --env-file core.env ghcr.io/vivo-us/tereo:0.8.4 ./migrate-and-se
 Run it again with each new release's image before starting that release.
 
 The first start logs a setup token, as JSON from the `api` or `all` process; complete setup at
-`${PUBLIC_URL}/setup` as in step 2. In production, set `SETUP_TOKEN` instead (24+
+`${PUBLIC_URL}/setup` as in [Getting started, step 2](#2-create-the-first-admin). In production, set `SETUP_TOKEN` instead (24+
 characters, from your secret manager): core accepts that value and never logs a token, so none
 reaches shipped logs. `ROLE=api` and
 `ROLE=worker` split HTTP from the background workers; at least one process must run `all` or
 `worker`, or webhooks are never delivered. Health checks are `GET /health` on `PORT` (4001) for
 `api` and `all`, and on `WORKER_HEALTH_PORT` (4002) for `worker`.
 
-Every setting is in [packages/tereo/docs/configuration.md](packages/tereo/docs/configuration.md);
-the error codes the API returns are in [packages/tereo/docs/errors.md](packages/tereo/docs/errors.md).
-Notifications (email connections, sending, delivery) are in [packages/tereo/docs/notifications.md](packages/tereo/docs/notifications.md).
+**How the UI is served.** The image carries the UI's production build (`npm run build -w tereo-ui`,
+base `/`), which core serves from `UI_DIST_PATH` (by default `packages/tereo-ui/dist`) at its root.
+Core's own API is under `/v1`; `/oauth`, `/.well-known`, `/health`, `/ws` and `/assets` are core's
+too, and every other browser path gets the UI (`npm run check` in the UI refuses a route under one of
+those). The build calls core on its own origin. In production the `tereo-ui` login client's one
+callback, from `UI_BASE_URL`, replaces its list of redirect URIs.
 
-### Troubleshooting
+Every setting is in [configuration](packages/tereo/docs/configuration.md).
 
-| Symptom | Fix |
-|---------|-----|
-| `EADDRINUSE` on 4001 | The Docker `core` container and `npm run dev` (or the test suite) both use 4001; stop one |
-| `Port 4000 is already in use` from the UI | Free it, or move the dev server as in step 3 |
-| Lost the setup token | Restart core; it logs a new one while setup is pending. With `SETUP_TOKEN` set, core never logs it: use the value you set |
-| Core exits with `Invalid provisioning` | It lists every problem, naming the file and the variable or entry; see [provisioning](packages/tereo/docs/provisioning.md) |
-| UI login fails with `Invalid redirect URI` | Core's `UI_BASE_URL` must match where the UI runs (:4000 for `npm run dev`, `:4001` for the built UI); restart core after changing it |
-| `Cannot find module '…/prisma/generated/client/index.js'` | `npx prisma generate` in `packages/tereo` |
-| Core exits with a configuration error | The message names the variable; see [configuration](packages/tereo/docs/configuration.md) |
+## Documentation
 
-## How the UI is served
-
-In the image, core serves the UI's production build (`npm run build -w tereo-ui`, base
-`/`) from `UI_DIST_PATH`, by default `packages/tereo-ui/dist`, at its root. Core's own API is
-under `/v1`; `/oauth`, `/.well-known`, `/health`, `/ws` and `/assets` are core's too, and every other
-browser path gets the UI (`npm run check` in the UI refuses a route under one of those). The build calls core on its own origin. The UI's API docs page (`/docs`) renders core's
-bundled spec with Redoc; the UI's `dev` and `build` first run `openapi:sync`, which copies
-`packages/tereo/openapi/bundled-openapi.yaml` into its `public/openapi/` (gitignored). The
-UI logs in through the client core seeds under the fixed id `tereo-ui`; its redirect URIs
-are set from `UI_BASE_URL` on every start (in production that one callback replaces the list).
+- [Configuration](packages/tereo/docs/configuration.md): every environment variable
+- [Error codes](packages/tereo/docs/errors.md) the API returns
+- [Provisioning](packages/tereo/docs/provisioning.md) documents, and the [services and declarations](packages/tereo/docs/registry.md) they make
+- Areas: [auth](packages/tereo/docs/auth.md), [groups](packages/tereo/docs/groups.md),
+  [SCIM](packages/tereo/docs/scim.md), [sign-in branding](packages/tereo/docs/branding.md),
+  [integrations](packages/tereo/docs/integrations.md), [files](packages/tereo/docs/files.md),
+  [webhooks](packages/tereo/docs/webhooks.md), [notifications](packages/tereo/docs/notifications.md),
+  [audit](packages/tereo/docs/audit.md), [telemetry](packages/tereo/docs/telemetry.md)
+- [OpenAPI spec](packages/tereo/openapi/README.md), also rendered by the admin UI at `/docs`
+- [Helm chart](charts/tereo/README.md)
+- Packages: [`@tereo-io/sdk`](packages/tereo-sdk/README.md), [`@tereo-io/mcp`](packages/tereo-mcp/README.md),
+  [`@tereo-io/react`](packages/tereo-react/README.md), [end-to-end tests](packages/tereo-e2e/README.md)
+- [Code style](docs/code-style.md) and [contributing](CONTRIBUTING.md)
 
 ## Current state
 
@@ -288,3 +306,7 @@ release (0.1 → 0.2) may change the API, the SDK or the configuration; each pac
 | # | Gap | Notes |
 |---|-----|-------|
 | 1 | **Object storage** | Files are on local disk (`FILE_SERVICE_STORAGE_PATH`), so every core process must share one volume (a ReadWriteMany volume for more than one pod) until an S3 backend exists |
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
