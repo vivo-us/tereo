@@ -29,7 +29,7 @@
       optional.
 
       **Required permissions:**
-      - System: `file-service.objects.write` AND bucket-level `canWrite`
+      - System: `tereo.files.objects.write` AND bucket-level `canWrite`
 
       A retired bucket refuses new uploads (`409 bucket_retired`).
 
@@ -43,7 +43,7 @@
       `file-service.multipart.initiated` webhook event is emitted.
     operationId: initiateMultipart
     security:
-      - BearerAuth: [file-service.objects.write]
+      - BearerAuth: [tereo.files.objects.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - name: If-Match
@@ -87,7 +87,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_retired` - the bucket is read-only; `too_many_multipart_uploads` - the caller already has the most uploads allowed in progress in this bucket; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -123,10 +123,10 @@
       `404` for an unknown upload or one in another bucket.
 
       **Required permissions:**
-      - System: `file-service.objects.read` AND bucket-level `canRead`
+      - System: `tereo.files.objects.read` AND bucket-level `canRead`
     operationId: listMultipartParts
     security:
-      - BearerAuth: [file-service.objects.read]
+      - BearerAuth: [tereo.files.objects.read]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
@@ -154,7 +154,7 @@
         description: Forbidden - missing permission or grant on the bucket (or no such bucket), whatever the upload id
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Upload not found or in another bucket; a missing bucket only for a `file-service.admin` holder
+        description: Upload not found or in another bucket; a missing bucket only for a `tereo.files.admin` holder
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -169,9 +169,9 @@
       `400 upload_not_active`.
 
       **Required permissions:**
-      - System: `file-service.objects.delete`
+      - System: `tereo.files.objects.delete`
       - Bucket-level `canDelete` (aborting deletes staged parts and writes nothing)
-      - The caller must be the user who initiated the upload, or hold `file-service.admin`
+      - The caller must be the user who initiated the upload, or hold `tereo.files.admin`
 
       Aborting works on a retired bucket too: deletes go on there. On a
       bucket core declares for itself it is `409 bucket_managed_by_core`.
@@ -181,7 +181,7 @@
       `reason: aborted`.
     operationId: abortMultipart
     security:
-      - BearerAuth: [file-service.objects.delete]
+      - BearerAuth: [tereo.files.objects.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
@@ -197,7 +197,7 @@
         description: Forbidden - missing permission or grant on the bucket (or no such bucket), whatever the upload id; or not the upload's initiator
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Upload not found or in another bucket; a missing bucket only for a `file-service.admin` holder
+        description: Upload not found or in another bucket; a missing bucket only for a `tereo.files.admin` holder
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -243,11 +243,11 @@
       otherwise once it is staged, and the staged bytes are discarded.
 
       **Required permissions:**
-      - System: `file-service.objects.write` AND bucket-level `canWrite`
-      - The caller must be the user who initiated the upload, or hold `file-service.admin`
+      - System: `tereo.files.objects.write` AND bucket-level `canWrite`
+      - The caller must be the user who initiated the upload, or hold `tereo.files.admin`
     operationId: uploadMultipartPart
     security:
-      - BearerAuth: [file-service.objects.write]
+      - BearerAuth: [tereo.files.objects.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
@@ -282,7 +282,7 @@
         description: Forbidden - missing permission or grant on the bucket (or no such bucket), whatever the upload id; or not the upload's initiator
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Upload not found, not active, or in another bucket; a missing bucket only for a `file-service.admin` holder
+        description: Upload not found, not active, or in another bucket; a missing bucket only for a `tereo.files.admin` holder
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_retired` - the bucket is read-only; `bucket_managed_by_core` - the bucket is core's own and read-only through this API; `multipart_staged_bytes_exceeded` - the uploader's parts in progress would total more than `FILE_SERVICE_MAX_STAGED_MULTIPART_BYTES_PER_USER` (or the service-account setting)"
@@ -321,8 +321,8 @@
       result (for 24 hours); with different parts it is 404.
 
       **Required permissions:**
-      - System: `file-service.objects.write` AND bucket-level `canWrite`
-      - The caller must be the user who initiated the upload, or hold `file-service.admin`
+      - System: `tereo.files.objects.write` AND bucket-level `canWrite`
+      - The caller must be the user who initiated the upload, or hold `tereo.files.admin`
 
       `If-Match` and `If-None-Match` apply to the object at the upload's key,
       as on a single upload (`PUT` of an object): `If-None-Match: *` creates
@@ -340,7 +340,7 @@
       `file-service.object.version.created`.
     operationId: completeMultipart
     security:
-      - BearerAuth: [file-service.objects.write]
+      - BearerAuth: [tereo.files.objects.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/UploadIdParam"
@@ -423,7 +423,7 @@
         description: Forbidden - missing permission or grant on the bucket (or no such bucket), whatever the upload id; or not the upload's initiator
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: Upload not found, no longer active, or in another bucket; a missing bucket only for a `file-service.admin` holder
+        description: Upload not found, no longer active, or in another bucket; a missing bucket only for a `tereo.files.admin` holder
       "409":
         description: |
           Another complete of this upload is still running

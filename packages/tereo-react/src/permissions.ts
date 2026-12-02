@@ -1,10 +1,14 @@
 /** One permission, or a list of which any one suffices. */
 export type PermissionRequirement = string | readonly string[];
 
+// The superuser: `tereo.admin` from tereo 0.9.0 on, `admin` before it. Both
+// are accepted so this works against either core.
+const SUPERUSERS = ["tereo.admin", "admin"];
+
 const ADMIN_LEVEL = 5;
 
 const holdsPermission = (held: string[], required: string): boolean => {
-  if (held.includes("admin")) return true;
+  if (SUPERUSERS.some((name) => held.includes(name))) return true;
   if (held.includes(required)) return true;
 
   for (const userPerm of held) {
@@ -64,8 +68,8 @@ const hasPermissionLevel = (
 
   const userLevel = getPermissionLevel(userPermission);
   const requiredLevel = getPermissionLevel(requiredPermission);
-  // Off-ladder permissions (`webhooks.emit`, `services.approve`) are implied by
-  // nothing but themselves or an admin covering them.
+  // An action outside the ladder (`zz.items.approve`) is implied by nothing
+  // but itself or an admin covering it.
   if (requiredLevel === 0) return false;
   return userLevel >= requiredLevel;
 };

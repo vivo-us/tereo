@@ -72,7 +72,7 @@ const renderButton = () =>
   );
 
 beforeEach(() => {
-  authMock.permissions = ["roles.read"];
+  authMock.permissions = ["tereo.roles.read"];
   authMock.organizations = [
     { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
   ];
@@ -167,7 +167,7 @@ describe("ManageMemberOrgRolesButton", () => {
     );
   });
 
-  it("says roles.read is needed instead of offering an empty picker", async () => {
+  it("says tereo.roles.read is needed instead of offering an empty picker", async () => {
     authMock.permissions = [];
     renderButton();
     fireEvent.click(screen.getByTitle("Organization roles"));

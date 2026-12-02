@@ -20,7 +20,7 @@ import {
 interface GroupListProps {
   /** Lists one organization's groups, without the organization column. */
   organizationId?: string;
-  /** Whether the viewer may create groups here. Defaults to `groups.write`. */
+  /** Whether the viewer may create groups here. Defaults to `tereo.groups.write`. */
   canCreate?: boolean;
 }
 
@@ -33,7 +33,7 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
   const [showCreate, setShowCreate] = useState(false);
   // Each row carries only an organization id; names come from the list.
   const { data: organizations } = useAllOrganizations({
-    enabled: !organizationId && hasPermission("organizations.read"),
+    enabled: !organizationId && hasPermission("tereo.organizations.read"),
   });
 
   const orgName = (id: string) =>
@@ -126,7 +126,7 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
     [organizationId]
   );
 
-  const mayCreate = canCreate ?? hasPermission("groups.write");
+  const mayCreate = canCreate ?? hasPermission("tereo.groups.write");
 
   return (
     <Page fillHeight maxWidth="none" padded={false}>

@@ -10,7 +10,7 @@ const useInfiniteOrganizations = () => {
     axiosInstance: axios,
     endpoint: `/v1/admin/organizations`,
     queryKey: "organizations",
-    enabled: hasPermission("organizations.read"),
+    enabled: hasPermission("tereo.organizations.read"),
   });
 };
 

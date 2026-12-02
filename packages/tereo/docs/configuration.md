@@ -244,12 +244,12 @@ unknown one, is refused. A version is retired when the next activates, and keeps
 in `/.well-known/jwks.json`, for `JWT_ACCESS_TOKEN_TTL` plus the one-hour `id_token_hint` grace; past
 that it is dropped (and deleted on the next rotation).
 
-Rotate with `POST /v1/admin/signing-keys/rotate` (`settings.write`); `GET /v1/admin/signing-keys` lists the
-keys (`settings.read`). A new key is published in the JWKS at once and starts signing 150 seconds later
+Rotate with `POST /v1/admin/signing-keys/rotate` (`tereo.settings.write`); `GET /v1/admin/signing-keys` lists the
+keys (`tereo.settings.read`). A new key is published in the JWKS at once and starts signing 150 seconds later
 (`activatesAt` in the response): two of the per-minute refreshes every core process runs, plus a
 margin, so every process and every app service that refetches the JWKS knows the key before a token
 carries its `kid`. The previous key signs until then. `{ "immediate": true }`, for a compromised key,
-needs `admin` through a global role as well as `settings.write` (403 otherwise), since it signs
+needs `admin` through a global role as well as `tereo.settings.write` (403 otherwise), since it signs
 everyone out of their current tokens. It activates the new key at once and deletes every older version, a pending one included: tokens they
 signed, ID tokens sent as `id_token_hint` included, are refused from that moment, they leave the
 JWKS, and signed-in users get tokens from the new key on their next refresh (their refresh tokens are

@@ -66,8 +66,8 @@ export const BucketList = () => {
         width: "7rem",
         align: "center",
         cellElement: (bucket) => {
-          if (!hasPermission("file-service.buckets.delete")) return null;
-          const isAdmin = hasPermission("file-service.admin");
+          if (!hasPermission("tereo.files.buckets.delete")) return null;
+          const isAdmin = hasPermission("tereo.files.admin");
           if (!canDeleteBucket(bucket, user?.sub, isAdmin)) return null;
           return <DeleteBucketButton bucket={bucket} onDelete={reload} />;
         },
@@ -128,7 +128,7 @@ export const BucketList = () => {
     []
   );
 
-  if (!hasPermission("file-service.buckets.read")) return null;
+  if (!hasPermission("tereo.files.buckets.read")) return null;
   return (
     <Page fillHeight maxWidth="none">
       <InfiniteScroll<Bucket>
@@ -140,7 +140,7 @@ export const BucketList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("file-service.buckets.write")
+          hasPermission("tereo.files.buckets.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

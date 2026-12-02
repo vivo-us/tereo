@@ -28,8 +28,8 @@ export const GrantsPanel = ({
   } = useBrandingGrants(clientId);
   const add = useAddBrandingGrant(clientId);
   const revoke = useRevokeBrandingGrant(clientId);
-  // Searching users needs users.read; without it the id is entered directly.
-  const canSearchUsers = hasPermission("users.read");
+  // Searching users needs tereo.users.read; without it the id is entered directly.
+  const canSearchUsers = hasPermission("tereo.users.read");
   const [selected, setSelected] = useState<UserListItem | null>(null);
   const [manualId, setManualId] = useState("");
 

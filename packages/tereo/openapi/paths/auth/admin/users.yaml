@@ -30,7 +30,7 @@
       returns `400` (`invalid_request` / `invalid_cursor`).
     operationId: getAdminUsers
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -58,7 +58,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -90,7 +90,7 @@
       An `auth.user.created` webhook event is emitted.
     operationId: postAdminUsers
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     requestBody:
       required: true
       content:
@@ -117,7 +117,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.write permission
+        description: Forbidden - missing tereo.users.write permission
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: A user with this email already exists
@@ -133,7 +133,7 @@
     description: Returns a user, and what manages it when the admin API cannot change it, who they report to (`reportsTo`) and how many users report directly to them (`directReportCount`)
     operationId: getAdminUser
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -157,7 +157,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -190,7 +190,7 @@
       user, or reactivating a deactivated one needs a caller holding
       every permission the user holds, from global roles or roles in any
       organization (`403`, naming the permissions the caller lacks,
-      otherwise), and `organizations.write` when the user is an `owner` or
+      otherwise), and `tereo.organizations.write` when the user is an `owner` or
       `admin` member of any organization (`403` otherwise). The caller's permissions count from global roles only,
       capped by a delegated token's scopes: no core API scope reaches
       `admin`, so a third-party client's `core:admin` token cannot reset an
@@ -222,7 +222,7 @@
       `auth.user.sessions-revoked` event record them.
     operationId: patchAdminUser
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -252,7 +252,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.write permission, the user is a service's service account, or a password reset or email change of a user holding a permission the caller does not
+        description: Forbidden - missing tereo.users.write permission, the user is a service's service account, or a password reset or email change of a user holding a permission the caller does not
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -272,7 +272,7 @@
       null for a global group). Archived groups are left out unless `includeArchived=true`.
     operationId: getAdminUserGroups
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
@@ -296,7 +296,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -318,7 +318,7 @@
       the user is `422 reports_limit_exceeded`, never a truncated list.
     operationId: listAdminUserReports
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: transitive
@@ -348,7 +348,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "422":
@@ -388,7 +388,7 @@
       apps that let a manager see the records of everyone below them, so the caller's global permissions
       (global roles, cut down to a delegated token's ceiling) must cover every permission held in any
       scope, deactivated roles included, by the user and by everyone below them. A target holding an
-      organization owner or admin membership also needs `organizations.write`. Otherwise `403`, naming
+      organization owner or admin membership also needs `tereo.organizations.write`. Otherwise `403`, naming
       the lacking permissions. A change over the 10,000-user or 64-level bound is
       `422 reports_limit_exceeded`; the check is never skipped.
 
@@ -396,7 +396,7 @@
       audit entry and emits an `auth.user.reports-to-changed` webhook event.
     operationId: setAdminUserReportsTo
     security:
-      - BearerAuth: [users.reports.write]
+      - BearerAuth: [tereo.users.reports.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -425,7 +425,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.reports.write, or the caller lacks permissions held by the user or anyone below them (the error names them)
+        description: Forbidden - missing tereo.users.reports.write, or the caller lacks permissions held by the user or anyone below them (the error names them)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "422":
@@ -455,7 +455,7 @@
       on `PUT`. A change records an audit entry and emits an `auth.user.reports-to-changed` event.
     operationId: clearAdminUserReportsTo
     security:
-      - BearerAuth: [users.reports.write]
+      - BearerAuth: [tereo.users.reports.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -475,7 +475,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.reports.write permission
+        description: Forbidden - missing tereo.users.reports.write permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -500,7 +500,7 @@
       groups under `GET /v1/admin/users/{id}/groups`.
     operationId: getAdminUserRoles
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -524,7 +524,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -565,7 +565,7 @@
       An `auth.user.roles-changed` webhook event is emitted.
     operationId: putAdminUserRoles
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -595,7 +595,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.write permission, the user is a service's service account, or a new role grants a permission the caller does not hold
+        description: Forbidden - missing tereo.users.write permission, the user is a service's service account, or a new role grants a permission the caller does not hold
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: User not found
@@ -614,7 +614,7 @@
     description: Returns the permissions a user holds through their global roles. Roles scoped to an organization count only in that organization (its tokens and checks naming it), so they are not included.
     operationId: getAdminUserPermissions
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -638,7 +638,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -655,7 +655,7 @@
       `isCurrent` marks the session the calling token belongs to.
     operationId: getAdminUserSessions
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -679,7 +679,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -708,7 +708,7 @@
       An `auth.user.sessions-revoked` webhook event is emitted.
     operationId: deleteAdminUserSession
     security:
-      - BearerAuth: [users.delete]
+      - BearerAuth: [tereo.users.delete]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -733,7 +733,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.delete permission, or the user holds permissions the caller does not (or is an organization owner or admin and the caller lacks organizations.write)
+        description: Forbidden - missing tereo.users.delete permission, or the user holds permissions the caller does not (or is an organization owner or admin and the caller lacks tereo.organizations.write)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: User not found, or no active session with this id for the user
@@ -766,7 +766,7 @@
       `auth.user.sessions-revoked` webhook event is emitted.
     operationId: deleteAdminUserSessionsAll
     security:
-      - BearerAuth: [users.delete]
+      - BearerAuth: [tereo.users.delete]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -808,7 +808,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.delete permission
+        description: Forbidden - missing tereo.users.delete permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -823,7 +823,7 @@
     description: Returns TOTP configuration status for a user
     operationId: getAdminUserTotp
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -847,7 +847,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.read permission
+        description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -867,7 +867,7 @@
       token families end in the same transaction.
 
       Only a caller holding every permission the user holds (from global
-      roles or roles in any organization), and `organizations.write` when the
+      roles or roles in any organization), and `tereo.organizations.write` when the
       user is an `owner` or `admin` member of any organization, may reset it
       (`403`, naming what the caller lacks, otherwise); the caller's permissions count
       from global roles only, capped by a delegated token's scopes. The
@@ -881,7 +881,7 @@
       them.
     operationId: postAdminUserTotpReset
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -913,7 +913,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.write permission, the user is a service's service account, or the user holds a permission the caller does not
+        description: Forbidden - missing tereo.users.write permission, the user is a service's service account, or the user holds a permission the caller does not
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -1046,7 +1046,7 @@ auth.user.reports-to-changed:
     tags:
       - Admin - Users
     summary: User reporting line changed
-    description: Fired when a user's reports-to is set, changed or cleared by an admin. Not fired when the value does not change. Emitted under the default organization; read with `users.read`.
+    description: Fired when a user's reports-to is set, changed or cleared by an admin. Not fired when the value does not change. Emitted under the default organization; read with `tereo.users.read`.
     operationId: webhookUserReportsToChanged
     security: []
     parameters:
@@ -1201,7 +1201,7 @@ auth.user.created:
       Makes a guest a permanent user: `userType` becomes `human` and `expiresAt`
       is cleared. The id, organization membership, roles, password, grants and
       history are kept. The guest restrictions lift, so SSO sign-in, identity
-      linking and global roles are allowed afterwards. Needs `users.write` and,
+      linking and global roles are allowed afterwards. Needs `tereo.users.write` and,
       as for a credential reset, global permissions covering every permission
       the user holds (`403` naming those lacking). `404 not_a_guest` for a user
       who is not a guest. Promoting restores sign-in for a guest whose time had run out (`expiresAt` is cleared). A password change still required (`passwordChangeRequired`)
@@ -1222,7 +1222,7 @@ auth.user.created:
       An audit log entry is created and `auth.guest.promoted` is emitted.
     operationId: promoteAdminUser
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:

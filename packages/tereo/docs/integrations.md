@@ -9,8 +9,8 @@ cannot emit events: `POST /v1/webhooks/events` refuses it (`403`) whatever it ho
 It is a `core.services` row with `kind = 'integration'`, `namespace` null and an optional fixed
 `organization_id`, so it shares the service slug space (a slug is either a service or an
 integration, never core's) and its secret handling, and `/v1/admin/services` neither lists nor
-opens it. It lives under `/v1/admin/integrations` (`integrations.read` to read,
-`integrations.write` to change, `integrations.admin`; all global-only), and in the admin UI under
+opens it. It lives under `/v1/admin/integrations` (`tereo.integrations.read` to read,
+`tereo.integrations.write` to change, `tereo.integrations.admin`; all global-only), and in the admin UI under
 Integrations.
 
 ## Org-bound or platform
@@ -25,8 +25,8 @@ Integrations.
 | Webhook endpoints         | in its organization                                                                     | `organizationId: null`, sent every organization's events         |
 
 Binding to an organization makes the integration's account a member of it, so the caller needs
-`organizations.write` or to be an admin or owner of that organization, while it is active, on top
-of `integrations.write` (plain membership is not enough): otherwise `403 organization_not_permitted`,
+`tereo.organizations.write` or to be an admin or owner of that organization, while it is active, on top
+of `tereo.integrations.write` (plain membership is not enough): otherwise `403 organization_not_permitted`,
 whether or not the organization exists. Provisioning documents are not subject to this.
 
 The organization cannot be changed. A platform integration given a global role holds it
@@ -54,7 +54,7 @@ them. Two things decide whether step 5 succeeds:
   decides which are), or step 5 answers `400 not_org_assignable`. A system role is refused (`403`)
   and so is any role carrying `admin`.
 - You must hold every permission the roles carry ([Roles](#roles)), and step 6 needs
-  `services.approve` as well.
+  `tereo.services.access.write` as well.
 
 **In provisioning documents** steps 1 and 3–6 are one transaction: references resolve within the
 set, so the order of documents and entries does not matter ([provisioning](provisioning.md#applying)).
@@ -87,9 +87,9 @@ same rules as granting to a person:
 - **The approver holds what they grant**: the caller must hold every permission the roles carry
   (`403` naming those lacking), as in [auth](auth.md#granting-only-what-you-hold). Removing roles
   is not checked against what the caller holds.
-- An integration can never hold a role carrying the root `admin` permission, whoever grants it:
+- An integration can never hold a role carrying the root `tereo.admin` permission, whoever grants it:
   `403 role_not_allowed_for_integration`. Provisioning refuses one too, and a role an integration
-  holds cannot gain `admin` or be reactivated carrying it ([auth](auth.md)).
+  holds cannot gain `tereo.admin` or be reactivated carrying it ([auth](auth.md)).
 
 A change to roles revokes the integration's tokens, so the new set applies at once.
 
@@ -99,7 +99,7 @@ A change to roles revokes the integration's tokens, so the new set applies at on
 the integration may call: the token's `aud` lists them and they may introspect it. Each must be an
 app service that is not core; an integration, core or an unknown slug is `422 invalid_audience`. A
 change revokes its tokens. Naming a service lets it read the integration's tokens, so the caller
-needs `services.approve` too (`403` otherwise), as for a client's audience.
+needs `tereo.services.access.write` too (`403` otherwise), as for a client's audience.
 
 ## Secrets
 
@@ -131,9 +131,9 @@ integration uses org-assignable custom roles of the set; a platform one may also
 ## Webhooks they own
 
 An integration manages its own webhook endpoints through `/v1/webhooks/webhooks` with its token,
-with no `webhooks.*` permission; it sees and changes only the endpoints it owns, and delivery to
+with no `tereo.webhooks.*` permission; it sees and changes only the endpoints it owns, and delivery to
 them is gated on the integration's own read permissions. Others see them only with
-`webhooks.admin`, who may pause, archive, restore and delete them but not change or rotate them
+`tereo.webhooks.admin`, who may pause, archive, restore and delete them but not change or rotate them
 (`409 managed_by_integration`). The full rules are in [webhooks](webhooks.md#integration-owned-endpoints).
 
 ## Addressed events
@@ -147,5 +147,5 @@ permission. See [webhooks](webhooks.md#addressed-events).
 
 `core.integration.created`, `.updated` (rename, reactivate, roles or audiences changed),
 `.deactivated`, `.secret-regenerated` and `.previous-secret-revoked` are emitted under the default
-organization, read with `integrations.read`. Every write, provisioned or not, is audited (entity
+organization, read with `tereo.integrations.read`. Every write, provisioned or not, is audited (entity
 `Integration`), under the admin, or the system user for provisioning.

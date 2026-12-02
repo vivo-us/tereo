@@ -130,7 +130,7 @@ export const OrganizationList = () => {
     []
   );
 
-  if (!hasPermission("organizations.read")) return null;
+  if (!hasPermission("tereo.organizations.read")) return null;
 
   return (
     <Page fillHeight maxWidth="none">
@@ -143,7 +143,7 @@ export const OrganizationList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("organizations.write")
+          hasPermission("tereo.organizations.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

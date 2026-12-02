@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { SystemSettings } from "./types";
 import { useAxios } from "@/lib/auth";
 
-/** Pass `enabled: false` when the viewer lacks `settings.read`. */
+/** Pass `enabled: false` when the viewer lacks `tereo.settings.read`. */
 const useSettings = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const axios = useAxios("auth");
 

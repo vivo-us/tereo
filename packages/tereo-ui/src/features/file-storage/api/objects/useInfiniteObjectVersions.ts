@@ -49,7 +49,7 @@ const useInfiniteObjectVersions = (
 
   const enabled =
     (options?.enabled ?? true) &&
-    hasPermission("file-service.objects.read") &&
+    hasPermission("tereo.files.objects.read") &&
     !!bucketName &&
     !!objectId;
 

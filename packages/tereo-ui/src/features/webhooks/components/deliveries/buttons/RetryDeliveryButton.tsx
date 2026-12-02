@@ -26,7 +26,7 @@ const RetryDeliveryButton = ({
   const retryMutation = useRetryDelivery();
 
   if (
-    !hasPermission("webhooks.write") ||
+    !hasPermission("tereo.webhooks.write") ||
     endpoint.archivedAt ||
     endpoint.status !== "ACTIVE" ||
     delivery.status !== "FAILED"

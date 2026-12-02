@@ -30,7 +30,7 @@ const renderList = (data: unknown) => {
 };
 
 beforeEach(() => {
-  authMock.permissions = ["branding.read"];
+  authMock.permissions = ["tereo.branding.read"];
   authMock.axios.get.mockReset();
 });
 
@@ -50,14 +50,14 @@ describe("BrandingList", () => {
     expect(screen.queryByText("Default")).not.toBeInTheDocument();
   });
 
-  it("offers Brand a client only with branding.write", async () => {
+  it("offers Brand a client only with tereo.branding.write", async () => {
     renderList({ default: null, clients: [entry] });
     await screen.findByText("Web App");
     expect(screen.queryByText("Brand a client…")).not.toBeInTheDocument();
   });
 
   it("offers the clients core lists as brandable, without reading the clients list", async () => {
-    authMock.permissions = ["branding.read", "branding.write"];
+    authMock.permissions = ["tereo.branding.read", "tereo.branding.write"];
     const user = userEvent.setup();
     renderList({
       default: null,
@@ -82,7 +82,7 @@ describe("BrandingList", () => {
   });
 
   it("says so when there is nothing left to brand", async () => {
-    authMock.permissions = ["branding.read", "branding.write"];
+    authMock.permissions = ["tereo.branding.read", "tereo.branding.write"];
     const user = userEvent.setup();
     renderList({ default: null, clients: [entry], brandable: [] });
     await user.click(await screen.findByText("Brand a client…"));
@@ -94,7 +94,7 @@ describe("BrandingList", () => {
   });
 
   it("shows an error with a retry, not 'No branding yet', when loading fails", async () => {
-    authMock.permissions = ["branding.read", "branding.write"];
+    authMock.permissions = ["tereo.branding.read", "tereo.branding.write"];
     authMock.axios.get.mockRejectedValue(new Error("boom"));
     render(
       <QueryClientProvider

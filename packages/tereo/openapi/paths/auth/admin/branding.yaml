@@ -6,13 +6,13 @@
       - Admin - Branding
     summary: List branding profiles
     description: |
-      Needs `branding.read`. For a `branding.admin` holder: the default profile and every client's profile,
+      Needs `tereo.branding.read`. For a `tereo.branding.admin` holder: the default profile and every client's profile,
       `tereo-ui`'s included. For anyone else: the profiles of clients they own or hold an active grant on
       (never `tereo-ui`), and `default` is `null`. Clients without a profile are not in `clients`; those the
       caller may brand are in `brandable`.
     operationId: listBranding
     security:
-      - BearerAuth: [branding.read]
+      - BearerAuth: [tereo.branding.read]
     responses:
       "200":
         description: The profiles the caller may read
@@ -40,12 +40,12 @@
       - Admin - Branding
     summary: Get the default branding profile
     description: |
-      Needs `branding.admin`. The default profile: what every client inherits wherever its own profile is
+      Needs `tereo.branding.admin`. The default profile: what every client inherits wherever its own profile is
       `null`, and what sign-in pages show for a client with no profile. With no default, `own` is `null` and
       `effective` is stock Tereo. `inherited` is always `null` here.
     operationId: getDefaultBranding
     security:
-      - BearerAuth: [branding.admin]
+      - BearerAuth: [tereo.branding.admin]
     responses:
       "200":
         description: The default profile
@@ -73,15 +73,15 @@
     description: |
       Replaces the whole profile (created when none exists): an omitted field is `null`, which inherits. Text and
       colour limits are those of `BrandingProfileRequest`; an image slot is the `sha256` of an image uploaded with
-      `POST /v1/admin/branding/assets`, or `null`. Answers the profile as `GET` does. A provisioned profile is read-only here: `409 managed_by_provisioning`, with `provisionedFrom`, for everyone (`branding.admin` included).
+      `POST /v1/admin/branding/assets`, or `null`. Answers the profile as `GET` does. A provisioned profile is read-only here: `409 managed_by_provisioning`, with `provisionedFrom`, for everyone (`tereo.branding.admin` included).
 
       Stored images the profile no longer references expire after 24 hours unless another profile references
       them. An audit log entry (with the slots changed) is created and `auth.branding.updated` is emitted.
 
-      Needs `branding.admin`.
+      Needs `tereo.branding.admin`.
     operationId: putDefaultBranding
     security:
-      - BearerAuth: [branding.admin]
+      - BearerAuth: [tereo.branding.admin]
     requestBody:
       required: true
       content:
@@ -117,12 +117,12 @@
       - Admin - Branding
     summary: Delete the default branding profile
     description: |
-      Needs `branding.admin`. Removes the default, so clients without their own values show stock Tereo.
+      Needs `tereo.branding.admin`. Removes the default, so clients without their own values show stock Tereo.
       `404` when there is none. A provisioned profile is `409 managed_by_provisioning`. An audit log entry is
       created and `auth.branding.deleted` is emitted.
     operationId: deleteDefaultBranding
     security:
-      - BearerAuth: [branding.admin]
+      - BearerAuth: [tereo.branding.admin]
     responses:
       "204":
         description: Deleted
@@ -152,19 +152,19 @@
       - Admin - Branding
     summary: Get a client's branding profile
     description: |
-      Needs `branding.read` and, on the client, ownership, an active grant or `branding.admin`; `tereo-ui`'s
-      profile is `branding.admin`'s alone. `{id}` is the client's uuid, as in `/v1/admin/clients/{id}`.
+      Needs `tereo.branding.read` and, on the client, ownership, an active grant or `tereo.branding.admin`; `tereo-ui`'s
+      profile is `tereo.branding.admin`'s alone. `{id}` is the client's uuid, as in `/v1/admin/clients/{id}`.
       With no profile, `own` is `null` and `effective` is what the client inherits.
 
       `own` holds the profile's own values; `effective` the merge over the default profile (field by field,
       colour variable by colour variable); `inherited` the same without `own`, which a preview uses as its
       base; `sources` and `colorSources` say where each effective value comes from (`client`, `default` or
       `tereo`). `canEdit` is false for a provisioned profile or a caller who may only read; `canManageGrants`
-      is true for the owner and `branding.admin` holding `branding.write`, and `canViewGrants` (listing only)
-      for the owner and `branding.admin`; neither for `tereo-ui`.
+      is true for the owner and `tereo.branding.admin` holding `tereo.branding.write`, and `canViewGrants` (listing only)
+      for the owner and `tereo.branding.admin`; neither for `tereo-ui`.
     operationId: getClientBranding
     security:
-      - BearerAuth: [branding.read]
+      - BearerAuth: [tereo.branding.read]
     responses:
       "200":
         description: The profile
@@ -194,18 +194,18 @@
     description: |
       Replaces the whole profile (created when none exists): an omitted field is `null`, which inherits. Text and
       colour limits are those of `BrandingProfileRequest`; an image slot is the `sha256` of an image uploaded with
-      `POST /v1/admin/branding/assets`, or `null`. Answers the profile as `GET` does. A provisioned profile is read-only here: `409 managed_by_provisioning`, with `provisionedFrom`, for everyone (`branding.admin` included).
+      `POST /v1/admin/branding/assets`, or `null`. Answers the profile as `GET` does. A provisioned profile is read-only here: `409 managed_by_provisioning`, with `provisionedFrom`, for everyone (`tereo.branding.admin` included).
 
       Stored images the profile no longer references expire after 24 hours unless another profile references
       them. An audit log entry (with the slots changed) is created and `auth.branding.updated` is emitted.
 
 
-      Needs `branding.write` and, on the client, ownership, an active grant or `branding.admin`; `tereo-ui`'s
-      profile is `branding.admin`'s alone. `applyToConsole` is honoured only on the profile that applies to
+      Needs `tereo.branding.write` and, on the client, ownership, an active grant or `tereo.branding.admin`; `tereo-ui`'s
+      profile is `tereo.branding.admin`'s alone. `applyToConsole` is honoured only on the profile that applies to
       `tereo-ui`.
     operationId: putClientBranding
     security:
-      - BearerAuth: [branding.write]
+      - BearerAuth: [tereo.branding.write]
     requestBody:
       required: true
       content:
@@ -243,12 +243,12 @@
       - Admin - Branding
     summary: Delete a client's branding profile
     description: |
-      Needs `branding.write` and the same standing on the client as `PUT`. The client then inherits the
+      Needs `tereo.branding.write` and the same standing on the client as `PUT`. The client then inherits the
       default. `404` when the client or its profile does not exist. A provisioned profile is
       `409 managed_by_provisioning`. An audit log entry is created and `auth.branding.deleted` is emitted.
     operationId: deleteClientBranding
     security:
-      - BearerAuth: [branding.write]
+      - BearerAuth: [tereo.branding.write]
     responses:
       "204":
         description: Deleted
@@ -278,12 +278,12 @@
       - Admin - Branding
     summary: List a client's branding grants
     description: |
-      Needs `branding.read`, and the caller must own the client or hold `branding.admin`. Lists the active
+      Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Lists the active
       grants: users who may edit this client's branding and nothing else about it. A grantee cannot list or
-      change grants. `tereo-ui` takes no grants: `403` for everyone, `branding.admin` included.
+      change grants. `tereo-ui` takes no grants: `403` for everyone, `tereo.branding.admin` included.
     operationId: listBrandingGrants
     security:
-      - BearerAuth: [branding.read]
+      - BearerAuth: [tereo.branding.read]
     responses:
       "200":
         description: Active grants
@@ -311,13 +311,13 @@
       - Admin - Branding
     summary: Grant a user branding rights on a client
     description: |
-      Needs `branding.write`, and the caller must own the client or hold `branding.admin`. `tereo-ui` takes no
-      grants (`403`). The grantee needs `branding.write` themselves to use it. A deactivated user is
+      Needs `tereo.branding.write`, and the caller must own the client or hold `tereo.branding.admin`. `tereo-ui` takes no
+      grants (`403`). The grantee needs `tereo.branding.write` themselves to use it. A deactivated user is
       `400 user_inactive`; an unknown user `404`; a user who already holds an active grant `409 conflict`.
-      An audit log entry is created and `auth.branding.grant-added` is emitted (webhook subscribers need `branding.admin` to read it).
+      An audit log entry is created and `auth.branding.grant-added` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
     operationId: addBrandingGrant
     security:
-      - BearerAuth: [branding.write]
+      - BearerAuth: [tereo.branding.write]
     requestBody:
       required: true
       content:
@@ -360,12 +360,12 @@
       - Admin - Branding
     summary: Revoke a user's branding grant
     description: |
-      Needs `branding.write`, and the caller must own the client or hold `branding.admin`. Ends the grant
+      Needs `tereo.branding.write`, and the caller must own the client or hold `tereo.branding.admin`. Ends the grant
       (recording who and when). `404` when the user holds no active grant. An audit log entry is created and
-      `auth.branding.grant-revoked` is emitted (webhook subscribers need `branding.admin` to read it).
+      `auth.branding.grant-revoked` is emitted (webhook subscribers need `tereo.branding.admin` to read it).
     operationId: revokeBrandingGrant
     security:
-      - BearerAuth: [branding.write]
+      - BearerAuth: [tereo.branding.write]
     responses:
       "204":
         description: Revoked
@@ -391,7 +391,7 @@
       - Admin - Branding
     summary: Upload a branding image
     description: |
-      Needs `branding.write` and the right to edit at least one profile: `branding.admin`, or owner of (or
+      Needs `tereo.branding.write` and the right to edit at least one profile: `tereo.branding.admin`, or owner of (or
       active grantee on) a client other than the console client; otherwise `403`. Stores one image for a slot and answers its `sha256`, which a profile then
       references. The image belongs to no profile until one the caller may edit references it; an
       unreferenced image is deleted after 24 hours. Uploading the same bytes again reuses the stored image.
@@ -410,7 +410,7 @@
       slot's limit is `413 payload_too_large`.
     operationId: uploadBrandingAsset
     security:
-      - BearerAuth: [branding.write]
+      - BearerAuth: [tereo.branding.write]
     requestBody:
       required: true
       content:

@@ -63,7 +63,7 @@ beforeEach(() => {
 });
 
 describe("the group page route", () => {
-  it("opens for an organization admin without groups.*", async () => {
+  it("opens for an organization admin without tereo.groups.*", async () => {
     authMock.organizations = [
       { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
     ];
@@ -74,14 +74,14 @@ describe("the group page route", () => {
     ).toBeEnabled();
   });
 
-  it("opens for groups.read", async () => {
-    authMock.permissions = ["groups.read"];
+  it("opens for tereo.groups.read", async () => {
+    authMock.permissions = ["tereo.groups.read"];
     renderGroupPage();
 
     expect(await screen.findByText("Group Details")).toBeVisible();
   });
 
-  it("sends a plain member without groups.read to their account", async () => {
+  it("sends a plain member without tereo.groups.read to their account", async () => {
     authMock.organizations = [
       { id: "o1", name: "Acme", slug: "acme", memberRole: "member" },
     ];

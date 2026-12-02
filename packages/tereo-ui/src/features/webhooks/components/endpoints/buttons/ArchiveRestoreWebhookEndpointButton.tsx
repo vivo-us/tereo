@@ -28,7 +28,7 @@ const ArchiveRestoreWebhookEndpointButton = ({
   const archiveMutation = useArchiveWebhookEndpoint();
   const restoreMutation = useRestoreWebhookEndpoint();
 
-  if (!hasPermission("webhooks.archive")) return null;
+  if (!hasPermission("tereo.webhooks.archive")) return null;
 
   const isArchived = endpoint.archivedAt !== null;
   const isPending = archiveMutation.isPending || restoreMutation.isPending;

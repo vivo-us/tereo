@@ -55,7 +55,7 @@ describe("ConnectionList", () => {
   });
 
   it("lists connections with their default and disabled state", async () => {
-    authMock.permissions = ["notifications.read"];
+    authMock.permissions = ["tereo.notifications.deliveries.read"];
     renderWithProviders(<ConnectionList />);
     expect(await screen.findByText("Main SMTP")).toBeInTheDocument();
     expect(screen.getByText("Bulk")).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe("ConnectionList", () => {
   });
 
   it("shows a connection's latest delivery error", async () => {
-    authMock.permissions = ["notifications.read"];
+    authMock.permissions = ["tereo.notifications.deliveries.read"];
     renderWithProviders(<ConnectionList />);
 
     expect(
@@ -77,8 +77,8 @@ describe("ConnectionList", () => {
     ).toBeVisible();
   });
 
-  it("hides the admin controls without notifications.admin", async () => {
-    authMock.permissions = ["notifications.read"];
+  it("hides the admin controls without tereo.notifications.admin", async () => {
+    authMock.permissions = ["tereo.notifications.deliveries.read"];
     renderWithProviders(<ConnectionList />);
     await screen.findByText("Main SMTP");
     expect(screen.queryByRole("button", { name: /New connection/ })).toBeNull();
@@ -88,7 +88,10 @@ describe("ConnectionList", () => {
   });
 
   it("offers create, edit, test, default and delete to an admin", async () => {
-    authMock.permissions = ["notifications.read", "notifications.admin"];
+    authMock.permissions = [
+      "tereo.notifications.deliveries.read",
+      "tereo.notifications.admin",
+    ];
     renderWithProviders(<ConnectionList />);
     await screen.findByText("Main SMTP");
     expect(

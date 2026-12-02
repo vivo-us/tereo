@@ -9,15 +9,16 @@ export interface OrganizationChoice {
 }
 
 /**
- * Organizations a webhooks.admin can switch to: their memberships, plus every
- * organization when they also hold `organizations.read`.
+ * Organizations a tereo.webhooks.admin can switch to: their memberships, plus every
+ * organization when they also hold `tereo.organizations.read`.
  */
 const useOrganizationChoices = () => {
   const { hasPermission, organizations } = useAuth();
   const axios = useAxios("auth");
 
   const canListAll =
-    hasPermission("webhooks.admin") && hasPermission("organizations.read");
+    hasPermission("tereo.webhooks.admin") &&
+    hasPermission("tereo.organizations.read");
 
   const all = useQuery({
     queryKey: ["webhooks-organization-choices"],

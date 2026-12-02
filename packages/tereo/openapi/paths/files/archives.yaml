@@ -38,13 +38,13 @@
       An audit log entry is created for this action (`CREATE archiveRequest`).
 
       **Required permissions:**
-      - System: `file-service.objects.read` (always — the route requires it, public bucket or not)
-      - AND bucket-level `canRead` (not needed on a public bucket in the caller's organization, nor for `file-service.admin`)
+      - System: `tereo.files.objects.read` (always — the route requires it, public bucket or not)
+      - AND bucket-level `canRead` (not needed on a public bucket in the caller's organization, nor for `tereo.files.admin`)
 
       No webhook event is emitted.
     operationId: createArchive
     security:
-      - BearerAuth: [file-service.objects.read]
+      - BearerAuth: [tereo.files.objects.read]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     requestBody:
@@ -75,7 +75,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":

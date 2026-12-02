@@ -9,7 +9,7 @@ import {
 } from "@/features/webhooks/api/errorMessage";
 
 /**
- * `POST /webhooks/:id/deliveries/:deliveryId/retry` (`webhooks.write`) —
+ * `POST /webhooks/:id/deliveries/:deliveryId/retry` (`tereo.webhooks.write`) —
  * FAILED deliveries only, and not while the endpoint is archived. Resets the
  * delivery to PENDING and requeues it.
  */

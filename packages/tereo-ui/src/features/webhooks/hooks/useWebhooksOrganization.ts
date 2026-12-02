@@ -2,11 +2,11 @@ import { useSearchParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
 
-/** The URL search param that holds the organization a webhooks.admin is viewing. */
+/** The URL search param that holds the organization a tereo.webhooks.admin is viewing. */
 export const WEBHOOKS_ORG_PARAM = "org";
 
 export interface WebhooksOrganization {
-  /** Whether the user may view other organizations' webhooks (`webhooks.admin`). */
+  /** Whether the user may view other organizations' webhooks (`tereo.webhooks.admin`). */
   canSwitch: boolean;
   /** The organization requested in the URL, when it isn't the token's own. */
   overrideId: string | null;
@@ -18,14 +18,14 @@ export interface WebhooksOrganization {
 
 /**
  * The organization the webhooks section is scoped to: the token's own, or —
- * for webhooks.admin — the one named in `?org=`, which core receives as
+ * for tereo.webhooks.admin — the one named in `?org=`, which core receives as
  * `X-Organization-ID` (see `useWebhooksAxios`).
  */
 const useWebhooksOrganization = (): WebhooksOrganization => {
   const { hasPermission, currentOrganization } = useAuth();
   const [params] = useSearchParams();
 
-  const canSwitch = hasPermission("webhooks.admin");
+  const canSwitch = hasPermission("tereo.webhooks.admin");
   const requested = params.get(WEBHOOKS_ORG_PARAM);
   const ownId = currentOrganization?.id ?? null;
 

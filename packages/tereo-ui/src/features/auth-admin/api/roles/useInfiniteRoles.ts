@@ -11,7 +11,7 @@ const useInfiniteRoles = () => {
     axiosInstance: axios,
     endpoint: `/v1/admin/roles`,
     queryKey: "roles",
-    enabled: hasPermission("roles.read"),
+    enabled: hasPermission("tereo.roles.read"),
   });
 };
 

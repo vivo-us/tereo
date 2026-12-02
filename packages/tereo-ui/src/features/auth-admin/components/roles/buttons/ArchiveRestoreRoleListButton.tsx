@@ -27,7 +27,7 @@ const ArchiveRestoreRoleListButton = ({
 
   // System roles can never be archived or restored.
   if (role.isSystem) return null;
-  if (!hasPermission("roles.archive")) return null;
+  if (!hasPermission("tereo.roles.archive")) return null;
   // Archiving requires the role to be deactivated first — nothing to show while
   // it is still active and not yet archived.
   if (!isArchived && role.isActive) return null;

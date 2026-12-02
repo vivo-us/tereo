@@ -133,7 +133,7 @@
     description: |
       Emails the user a link confirming their address. The link is never in
       the response, so an admin cannot confirm an address for the user. Needs
-      `users.write`. `409 already_verified`, `409 user_not_verifiable` (service
+      `tereo.users.write`. `409 already_verified`, `409 user_not_verifiable` (service
       accounts, the system user, deactivated users, expired guests) or `409 email_not_configured`.
       Limited to 5 per hour per target user, whoever sends them (`429`): each
       send retires the link sent before; a refusal that sends nothing does not
@@ -144,7 +144,7 @@
       connection exists.
     operationId: sendAdminUserEmailVerification
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../components/auth/parameters.yaml#/UserIdParam"
     responses:

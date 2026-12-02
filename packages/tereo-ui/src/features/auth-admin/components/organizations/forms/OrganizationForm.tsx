@@ -43,7 +43,7 @@ export const OrganizationForm = ({
   );
   const [autoSlug, setAutoSlug] = useState(!organization);
   // Activating and deactivating is the platform's call, not an owner's.
-  const canSetStatus = useAuth().hasPermission("organizations.write");
+  const canSetStatus = useAuth().hasPermission("tereo.organizations.write");
 
   useEffect(() => {
     if (autoSlug && !organization) {

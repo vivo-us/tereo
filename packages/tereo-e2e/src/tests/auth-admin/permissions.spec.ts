@@ -27,7 +27,7 @@ test("a user sees only the sections their role grants, and no others by URL", as
   api,
   uid,
 }) => {
-  const { user } = await userWithPermissions(api, uid, ["webhooks.read"]);
+  const { user } = await userWithPermissions(api, uid, ["tereo.webhooks.read"]);
   const page = await signedInPage(browser, user.email, TEST_PASSWORD);
 
   const nav = topNav(page);
@@ -69,7 +69,7 @@ test("File Storage and Audit Log send a user without access to their account", a
   api,
   uid,
 }) => {
-  const { user } = await userWithPermissions(api, uid, ["webhooks.read"]);
+  const { user } = await userWithPermissions(api, uid, ["tereo.webhooks.read"]);
   const page = await signedInPage(browser, user.email, TEST_PASSWORD);
   for (const path of ["/file-storage/buckets", "/audit-log/entries"]) {
     await page.goto(path);
@@ -84,7 +84,9 @@ test("an admin's change to a role reaches its holder live, without a reload", as
   api,
   uid,
 }) => {
-  const { role, user } = await userWithPermissions(api, uid, ["webhooks.read"]);
+  const { role, user } = await userWithPermissions(api, uid, [
+    "tereo.webhooks.read",
+  ]);
   const userPage = await signedInPage(browser, user.email, TEST_PASSWORD);
   const nav = topNav(userPage);
   await expect(nav.getByRole("link", { name: "Webhooks" })).toBeVisible();

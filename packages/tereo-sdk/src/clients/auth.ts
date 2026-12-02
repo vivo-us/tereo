@@ -367,7 +367,7 @@ export class AuthServiceClient {
   /**
    * The groups the user belongs to, global and in any organization. Null when
    * core answers 404: no such user, or a core that predates groups. Needs
-   * `users.read` (the `user_resolver` role). Not cached.
+   * `tereo.users.read` (the `user_resolver` role). Not cached.
    *
    * In test mode (`createCoreClient({ testMode: true })`), returns no groups.
    */
@@ -390,7 +390,7 @@ export class AuthServiceClient {
    * Null when core answers 404 (no such user, or a core that predates the
    * hierarchy); any other failure rejects with a `RequestError`, including
    * `httpStatus` 422 when more than 10,000 users or 64 levels are below, so a
-   * list is never truncated. Needs `users.read` (`user_resolver`). Not cached.
+   * list is never truncated. Needs `tereo.users.read` (`user_resolver`). Not cached.
    *
    * In test mode (`createCoreClient({ testMode: true })`), returns no reports.
    */
@@ -409,7 +409,7 @@ export class AuthServiceClient {
 
   /**
    * A group by id, archived or not. Null when core answers 404. Needs
-   * `groups.read` (the `group_resolver` role): without it core answers 403
+   * `tereo.groups.read` (the `group_resolver` role): without it core answers 403
    * for every id, existing or not. Not cached.
    *
    * In test mode (`createCoreClient({ testMode: true })`), returns a stub for any id.

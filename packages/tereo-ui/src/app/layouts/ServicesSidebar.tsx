@@ -8,7 +8,7 @@ export const ServicesSidebar = () => {
 
   return (
     <Sidebar>
-      {hasPermission("services.read") && (
+      {hasPermission("tereo.services.read") && (
         <SidebarNavLink as={NavLink} to="/services/list" icon={faCubes}>
           Services
         </SidebarNavLink>

@@ -108,8 +108,8 @@ const GroupsTargetField = ({
 /** The provider's SCIM connection: enabling it, its base URL and its tokens. */
 export const ScimPanel = ({ providerId }: ScimPanelProps) => {
   const { hasPermission } = useAuth();
-  const canWrite = hasPermission("identity-providers.write");
-  const isGlobalAdmin = hasPermission("admin");
+  const canWrite = hasPermission("tereo.identity-providers.write");
+  const isGlobalAdmin = hasPermission("tereo.admin");
   const {
     data: connection,
     isLoading,

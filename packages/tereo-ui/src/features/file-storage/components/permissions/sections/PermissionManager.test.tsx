@@ -56,9 +56,9 @@ const grant = {
 
 beforeEach(() => {
   authMock.permissions = [
-    "file-service.permissions.read",
-    "file-service.permissions.write",
-    "file-service.permissions.delete",
+    "tereo.files.permissions.read",
+    "tereo.files.permissions.write",
+    "tereo.files.permissions.delete",
   ];
   authMock.axios.get.mockReset();
   authMock.axios.get.mockResolvedValue({

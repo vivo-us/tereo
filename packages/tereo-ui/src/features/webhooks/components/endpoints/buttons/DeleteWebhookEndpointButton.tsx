@@ -25,7 +25,8 @@ const DeleteWebhookEndpointButton = ({
 
   const deleteMutation = useDeleteWebhookEndpoint();
 
-  if (!hasPermission("webhooks.delete") || endpoint.hasDeliveries) return null;
+  if (!hasPermission("tereo.webhooks.delete") || endpoint.hasDeliveries)
+    return null;
 
   const handleDelete = () => {
     deleteMutation.mutate(endpoint.id, {

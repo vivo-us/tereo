@@ -126,13 +126,13 @@ export const UserDetail = () => {
   const id = userId ?? "";
   const { hasPermission } = useAuth();
   // Core's /admin/users/:id routes: PATCH, PUT roles and TOTP reset need
-  // users.write; revoking sessions and disabling TOTP need users.delete.
-  const canWrite = hasPermission("users.write");
-  const canDelete = hasPermission("users.delete");
-  const canWriteGuests = hasPermission("users.guests.write");
+  // tereo.users.write; revoking sessions and disabling TOTP need tereo.users.delete.
+  const canWrite = hasPermission("tereo.users.write");
+  const canDelete = hasPermission("tereo.users.delete");
+  const canWriteGuests = hasPermission("tereo.users.guests.write");
   const { canRead: canReadGroup } = useGroupAccess();
 
-  const canReadSettings = hasPermission("settings.read");
+  const canReadSettings = hasPermission("tereo.settings.read");
 
   const { data: user, isLoading: userLoading } = useUser(id);
   const { data: settings } = useSettings({ enabled: canReadSettings });
@@ -180,7 +180,7 @@ export const UserDetail = () => {
             ? [
                 <ExtendGuestButton key="extend" user={user} />,
                 // A guest who has set a password gets a new link only
-                // under users.write.
+                // under tereo.users.write.
                 ...(!user.hasPassword || canWrite
                   ? [<SendPasswordLinkButton key="link" user={user} />]
                   : []),
@@ -215,7 +215,7 @@ export const UserDetail = () => {
           user={user}
           exclusion={user.scimExcluded}
           // Core also needs a global admin: it hands the account back.
-          canRelease={canWrite && hasPermission("admin")}
+          canRelease={canWrite && hasPermission("tereo.admin")}
         />
       )}
       <Row>

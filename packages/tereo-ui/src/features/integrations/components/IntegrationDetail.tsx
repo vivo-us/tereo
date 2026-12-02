@@ -38,7 +38,7 @@ export const IntegrationDetail = () => {
   const { hasPermission } = useAuth();
   const { data: integration, isLoading } = useIntegration(integrationId ?? "");
   const { data: settings } = useSettings({
-    enabled: hasPermission("settings.read"),
+    enabled: hasPermission("tereo.settings.read"),
   });
   const updateIntegration = useUpdateIntegration();
 
@@ -63,7 +63,7 @@ export const IntegrationDetail = () => {
   }
 
   const orgBound = integration.organizationId !== null;
-  const canEndOverlap = hasPermission("integrations.write");
+  const canEndOverlap = hasPermission("tereo.integrations.write");
   // Provisioned integrations change in their document; only ending a secret
   // overlap early stays available here.
   const canWrite = canEndOverlap && !integration.provisioned;
@@ -73,7 +73,7 @@ export const IntegrationDetail = () => {
       ? new Date(integration.previousSecretExpiresAt)
       : null;
   const userLink = (user: UserRef) =>
-    hasPermission("admin") ? (
+    hasPermission("tereo.admin") ? (
       <Link
         className="v-link"
         to={`/auth-admin/users/${user.id}`}
@@ -161,7 +161,7 @@ export const IntegrationDetail = () => {
                 {
                   label: "Organization",
                   value: integration.organization ? (
-                    hasPermission("admin") ? (
+                    hasPermission("tereo.admin") ? (
                       <Link
                         className="v-link"
                         to={`/auth-admin/organizations/${integration.organization.id}`}

@@ -24,7 +24,7 @@ const DeleteRoleButton = ({ role, userCount }: DeleteRoleButtonProps) => {
 
   // System roles belong to the service that declares them; core refuses.
   if (role.isSystem) return null;
-  if (!hasPermission("roles.delete")) return null;
+  if (!hasPermission("tereo.roles.delete")) return null;
 
   const handleConfirm = () => {
     deleteMutation.mutate(role.id, {

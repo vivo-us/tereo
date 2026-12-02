@@ -5,7 +5,7 @@ import useCursorInfinite from "./useCursorInfinite";
 /**
  * `GET /v1/audit/entries/entity/:entityType/:entityId` — one entity's full
  * change history. Takes sort direction, limit and cursor, plus an organization
- * filter (an org id or `none`, audit-logs.admin only).
+ * filter (an org id or `none`, tereo.audit.admin only).
  */
 const useInfiniteEntityHistory = (
   entityType: string,

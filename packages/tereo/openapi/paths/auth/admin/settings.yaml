@@ -6,7 +6,7 @@
     description: Returns the system-wide 2FA settings and the active default rate limits (read-only).
     operationId: getAdminSettings
     security:
-      - BearerAuth: [settings.read]
+      - BearerAuth: [tereo.settings.read]
     responses:
       "200":
         description: System settings
@@ -25,7 +25,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing settings.read permission
+        description: Forbidden - missing tereo.settings.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -51,7 +51,7 @@
       An `auth.settings.updated` webhook event is emitted.
     operationId: patchAdminSettings
     security:
-      - BearerAuth: [settings.write]
+      - BearerAuth: [tereo.settings.write]
     requestBody:
       required: true
       content:
@@ -78,7 +78,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing settings.write permission, or a relaxed totpPolicy without a global admin
+        description: Forbidden - missing tereo.settings.write permission, or a relaxed totpPolicy without a global admin
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

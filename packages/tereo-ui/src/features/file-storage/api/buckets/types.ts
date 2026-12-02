@@ -88,7 +88,7 @@ export interface BucketPermissions {
   canDelete: boolean;
   /** Revoking a share someone else created; unlike `canDelete`, kept on a core bucket. */
   canRevokeShares: boolean;
-  /** Purging non-current versions; on a core bucket, `file-service.admin` only. */
+  /** Purging non-current versions; on a core bucket, `tereo.files.admin` only. */
   canPurgeVersions: boolean;
   coreManaged: boolean;
 }

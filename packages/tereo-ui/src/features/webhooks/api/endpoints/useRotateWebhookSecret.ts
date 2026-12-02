@@ -8,7 +8,7 @@ import {
 } from "@/features/webhooks/api/errorMessage";
 
 /**
- * `POST /webhooks/:id/rotate-secret` (`webhooks.admin`) — returns the
+ * `POST /webhooks/:id/rotate-secret` (`tereo.webhooks.admin`) — returns the
  * endpoint with its new, full signing secret. The old one keeps signing
  * until `previousSecretExpiresAt`.
  */

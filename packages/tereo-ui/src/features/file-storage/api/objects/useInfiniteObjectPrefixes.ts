@@ -23,7 +23,7 @@ const useInfiniteObjectPrefixes = (
 
   const enabled =
     (options?.enabled ?? true) &&
-    hasPermission("file-service.objects.read") &&
+    hasPermission("tereo.files.objects.read") &&
     !!bucketName;
 
   const query = useInfiniteQuery<ListPrefixesResponse, Error>({

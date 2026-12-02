@@ -99,7 +99,7 @@ export const IntegrationList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("integrations.write")
+          hasPermission("tereo.integrations.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

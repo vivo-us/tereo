@@ -25,7 +25,7 @@ const useInfiniteBuckets = (): UseInfiniteReturn<Bucket> => {
   const [queryString, setQueryString] = useState("limit=10");
   const lastQueryRef = useRef(queryString);
 
-  const enabled = hasPermission("file-service.buckets.read");
+  const enabled = hasPermission("tereo.files.buckets.read");
 
   const query = useInfiniteQuery<BucketListResponse, Error>({
     queryKey: [

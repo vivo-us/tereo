@@ -45,7 +45,7 @@ nothing else changed.
 
 ## Reads
 
-Reads need the core role `audit_reader` (`audit-logs.read`) or `audit_writer` in the service's
+Reads need the core role `audit_reader` (`tereo.audit.read`) or `audit_writer` in the service's
 `access.roles`. Core scopes them to the entries this service wrote — `source` its slug, written by
 its own client — in every organization and system-wide; `filter.source` naming another source
 gives an empty page, and `getById` of another service's entry is a 404. The SDK also sends

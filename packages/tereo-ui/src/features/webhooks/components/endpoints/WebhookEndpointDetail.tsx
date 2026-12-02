@@ -59,7 +59,7 @@ export const WebhookEndpointDetail = () => {
 
   useDocumentTitle(endpoint?.url);
 
-  if (!hasPermission("webhooks.read")) return null;
+  if (!hasPermission("tereo.webhooks.read")) return null;
 
   if (isLoading) {
     return (
@@ -99,7 +99,7 @@ export const WebhookEndpointDetail = () => {
           ...(endpoint.provisioned
             ? endpoint.status === "DISABLED" &&
               !endpoint.archivedAt &&
-              hasPermission("webhooks.write")
+              hasPermission("tereo.webhooks.write")
               ? [
                   <Button
                     key="re-enable"

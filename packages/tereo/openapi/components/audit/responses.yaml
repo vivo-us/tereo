@@ -21,7 +21,7 @@ AuditUnauthorizedResponse:
 AuditForbiddenResponse:
   description: |
     Forbidden - the token lacks the operation's permission, names an organization it may not
-    read or write, or has no `org_id` without holding `audit-logs.admin` (writes excepted for
+    read or write, or has no `org_id` without holding `tereo.audit.admin` (writes excepted for
     a service account) — or, `insufficient_scope`, a delegated token whose core API scopes do
     not include `core:audit` or `core:audit.read`
   headers:

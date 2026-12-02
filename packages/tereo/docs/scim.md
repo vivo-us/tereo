@@ -40,8 +40,8 @@ or the connection is inactive.
 
 ## Admin routes
 
-All under `/v1/admin/identity-providers/{id}/scim`. Reading needs `identity-providers.read`;
-changing needs `identity-providers.write`.
+All under `/v1/admin/identity-providers/{id}/scim`. Reading needs `tereo.identity-providers.read`;
+changing needs `tereo.identity-providers.write`.
 
 | Route                                       | Does                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -50,11 +50,11 @@ changing needs `identity-providers.write`.
 | `DELETE …/scim`                             | Removes it (`204`), with the exclusions of users unlinked from it, and makes its pushed groups local ([Delete and unlink](#delete-and-unlink)). `409 scim_users_exist` while it manages any user (including deleted resources: unlink them first)                                    |
 | `POST …/scim/tokens`                        | Mints a token (`201`, `{ id, token, createdAt }`); the value (`scim_…`) is in this response only. `409 scim_token_limit` at two unrevoked tokens                                                                                                                                     |
 | `DELETE …/scim/tokens/{tokenId}`            | Revokes one (`204`). `404` if unknown or already revoked                                                                                                                                                                                                                             |
-| `DELETE /v1/admin/users/{id}/scim`          | Unlinks a user (`users.write`, `204`): see [Unlink and release](#unlink-and-release). `404` if not managed or already unlinked                                                                                                                                                       |
-| `PUT /v1/admin/users/{id}/scim/release`     | Ends an unlinked user's exclusion (`users.write` and global `admin`, `204`). `404` if the user has no exclusion                                                                                                                                                                      |
+| `DELETE /v1/admin/users/{id}/scim`          | Unlinks a user (`tereo.users.write`, `204`): see [Unlink and release](#unlink-and-release). `404` if not managed or already unlinked                                                                                                                                                 |
+| `PUT /v1/admin/users/{id}/scim/release`     | Ends an unlinked user's exclusion (`tereo.users.write` and global `tereo.admin`, `204`). `404` if the user has no exclusion                                                                                                                                                          |
 
 Creating a connection, setting `isActive: true` and minting a token also need `admin` held through a
-global role (`403` otherwise), on top of `identity-providers.write`: see [Trust](#trust). Switching a
+global role (`403` otherwise), on top of `tereo.identity-providers.write`: see [Trust](#trust). Switching a
 connection off, revoking a token and deleting a connection do not. So do the provider changes listed
 under [Trust](#trust), once the provider has a connection. Each change is audited
 (`ScimConnection`, `ScimToken`; no new event types).
@@ -236,7 +236,7 @@ fields, and the account API has no profile-update route, so nothing else needs t
 
 ### Unlink and release
 
-`DELETE /v1/admin/users/{id}/scim` (`users.write`) ends SCIM's management of a user without
+`DELETE /v1/admin/users/{id}/scim` (`tereo.users.write`) ends SCIM's management of a user without
 deleting anything: the row stays with `unlinked_at` set and `external_id` cleared, and the same
 `scim_unlinked` audit entry is written. The user also leaves every group the connection pushed. The user keeps their state, inactive included, and is managed
 locally: `managedBy` is `null`, no `managed_by_scim` refusals, no admin hold. Until released they are
@@ -248,7 +248,7 @@ unassigned) therefore cannot override the admin.
 
 `PUT /v1/admin/users/{id}/scim/release` deletes the exclusion (`scim_released` audit entry). The
 IdP's next write naming the user adopts them under the normal adoption rules, which gives the
-provider's sign-in power over the account back, so it needs a global `admin` as enabling SCIM does.
+provider's sign-in power over the account back, so it needs a global `tereo.admin` as enabling SCIM does.
 
 ## Groups
 
@@ -442,10 +442,10 @@ selection and consent. See [auth.md](auth.md#no-matching-by-email).
 Enabling SCIM lets the provider sign in as any user it adopts in its domains, a platform admin
 included: the same power `ssoOnly` grants. So creating or re-enabling a connection and minting a
 token need `admin` through a global role (`assertMayGrantScim`) as well as
-`identity-providers.write`.
+`tereo.identity-providers.write`.
 
 Once a provider has a connection (active or not), the same power changes hands through the provider
-itself, so these also need a global `admin` (`assertMayRedirectScim`, decided under the provider's
+itself, so these also need a global `tereo.admin` (`assertMayRedirectScim`, decided under the provider's
 row lock):
 
 - `PATCH /v1/admin/identity-providers/{id}` changing `issuer` or `clientId`, or sending a

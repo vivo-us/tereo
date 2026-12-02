@@ -8,7 +8,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
 
       **Filter operators:**
@@ -76,7 +76,7 @@
         description: Forbidden - missing bucket-level canRead permission (private buckets only); or a delegated token whose core API scopes do not reach `/v1/files` (`insufficient_scope`), public bucket or not
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -98,7 +98,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectByKey
     security:
@@ -129,10 +129,10 @@
         description: Unauthorized - an invalid token, or no token for a private or missing bucket (`invalid_token`); a public bucket is served without one (`404` without a token while its organization is deactivated or archived)
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.objects.read permission or bucket-level canRead (private buckets only); or a delegated token whose core API scopes do not reach `/v1/files` (`insufficient_scope`), public bucket or not
+        description: Forbidden - missing tereo.files.objects.read permission or bucket-level canRead (private buckets only); or a delegated token whose core API scopes do not reach `/v1/files` (`insufficient_scope`), public bucket or not
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "No live object at this key in the bucket (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "No live object at this key in the bucket (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -152,7 +152,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: listObjectPrefixes
     security:
@@ -202,7 +202,7 @@
         description: Forbidden - missing bucket-level canRead permission (private buckets only); or a delegated token whose core API scopes do not reach `/v1/files` (`insufficient_scope`), public bucket or not
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -239,12 +239,12 @@
       they would flood subscribers on large folder deletes.
 
       **Required permissions:**
-      - System: `file-service.objects.delete` AND bucket-level `canDelete`
+      - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
       An audit log entry is created for each batch.
     operationId: bulkDeleteObjects
     security:
-      - BearerAuth: [file-service.objects.delete]
+      - BearerAuth: [tereo.files.objects.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     requestBody:
@@ -293,10 +293,10 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.objects.delete permission or bucket-level canDelete
+        description: Forbidden - missing tereo.files.objects.delete permission or bucket-level canDelete
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -327,9 +327,9 @@
       buckets with deep history.
 
       **Required permissions:**
-      - System: `file-service.objects.delete` AND bucket-level `canDelete`
+      - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
-      On a bucket core declares for itself only a `file-service.admin`
+      On a bucket core declares for itself only a `tereo.files.admin`
       holder may purge — the one write core takes there through this API.
       Its versioning stays on while it has history, so purging lets the next
       start turn it off. Anyone else gets `409 bucket_managed_by_core`.
@@ -337,7 +337,7 @@
       An audit log entry is created for each batch.
     operationId: purgeNonCurrentVersions
     security:
-      - BearerAuth: [file-service.objects.delete]
+      - BearerAuth: [tereo.files.objects.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
     responses:
@@ -369,13 +369,13 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.objects.delete permission or bucket-level canDelete
+        description: Forbidden - missing tereo.files.objects.delete permission or bucket-level canDelete
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
-        description: "`bucket_managed_by_core` - the bucket is core's own, and only a `file-service.admin` holder may purge it"
+        description: "`bucket_managed_by_core` - the bucket is core's own, and only a `tereo.files.admin` holder may purge it"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -396,7 +396,7 @@
       under `/v1/files/buckets/{name}/objects/by-id/{id}/...`.
 
       **Required permissions:**
-      - System: `file-service.objects.write` AND bucket-level `canWrite`
+      - System: `tereo.files.objects.write` AND bucket-level `canWrite`
 
       **Limits:**
       - Maximum file size: Configurable (default 100MB, `FILE_SERVICE_MAX_UPLOAD_SIZE_MB`)
@@ -461,7 +461,7 @@
       in a versioning-enabled bucket.
     operationId: uploadObject
     security:
-      - BearerAuth: [file-service.objects.write]
+      - BearerAuth: [tereo.files.objects.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectKeyParam"
@@ -569,10 +569,10 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.objects.write permission or bucket-level canWrite permission
+        description: Forbidden - missing tereo.files.objects.write permission or bucket-level canWrite permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         description: |
           A request with this `Idempotency-Key` is still in flight
@@ -641,7 +641,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: downloadObject
     security:
@@ -750,7 +750,7 @@
         description: Forbidden - missing bucket-level canRead permission (private buckets only); or a delegated token whose core API scopes do not reach `/v1/files` (`insufficient_scope`), public bucket or not
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Bucket, object, version or thumbnail not found, or the version is a delete marker (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Bucket, object, version or thumbnail not found, or the version is a delete marker (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "412":
         description: Precondition failed (`If-Match` or `If-Unmodified-Since`)
         content:
@@ -779,7 +779,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: headObject
     security:
@@ -857,9 +857,9 @@
       "401":
         description: Unauthorized - invalid access token (no body)
       "403":
-        description: Forbidden - missing file-service.objects.read permission or bucket-level canRead, private buckets only; or a delegated token whose core API scopes do not reach `/v1/files`, public bucket or not (no body)
+        description: Forbidden - missing tereo.files.objects.read permission or bucket-level canRead, private buckets only; or a delegated token whose core API scopes do not reach `/v1/files`, public bucket or not (no body)
       "404":
-        description: "Bucket, object, version or thumbnail not found, no body (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403` — or `401` without a token)"
+        description: "Bucket, object, version or thumbnail not found, no body (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403` — or `401` without a token)"
       "412":
         description: Precondition failed (`If-Match` or `If-Unmodified-Since`)
       "429":
@@ -882,7 +882,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectById
     security:
@@ -915,7 +915,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -945,8 +945,8 @@
       a property of the identity row.
 
       **Required permissions:**
-      - System: `file-service.objects.write` AND bucket-level `canWrite`
-      - Setting `deleteAfter` to a timestamp also takes `file-service.objects.delete` AND
+      - System: `tereo.files.objects.write` AND bucket-level `canWrite`
+      - Setting `deleteAfter` to a timestamp also takes `tereo.files.objects.delete` AND
         bucket-level `canDelete`, since the lifecycle sweep deletes the object then; clearing
         it (`null`) takes only write
 
@@ -959,7 +959,7 @@
       version was branched).
     operationId: patchObject
     security:
-      - BearerAuth: [file-service.objects.write]
+      - BearerAuth: [tereo.files.objects.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -992,7 +992,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "Conflict - rename target already exists as a live key in the bucket (`conflict`), or the bucket is retired (`bucket_retired`); `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -1011,13 +1011,13 @@
       version is removed and its blob reference released.
 
       **Required permissions:**
-      - System: `file-service.objects.delete` AND bucket-level `canDelete`
+      - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
       An audit log entry is written and, for a bucket in an organization, a
       `file-service.object.deleted` webhook is emitted.
     operationId: deleteObjectById
     security:
-      - BearerAuth: [file-service.objects.delete]
+      - BearerAuth: [tereo.files.objects.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1031,10 +1031,10 @@
         $ref: "../../components/files/responses.yaml#/FilesUnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing file-service.objects.delete permission or bucket-level canDelete permission
+        description: Forbidden - missing tereo.files.objects.delete permission or bucket-level canDelete permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -1056,9 +1056,9 @@
       `objectKey`, so the URL survives a subsequent PATCH rename.
 
       **Required permissions:**
-      - `operation=read`: `file-service.objects.read` AND bucket-level `canRead`
-      - `operation=write`: `file-service.objects.write` AND bucket-level `canWrite`
-        (the route requires `file-service.objects.read` for either operation)
+      - `operation=read`: `tereo.files.objects.read` AND bucket-level `canRead`
+      - `operation=write`: `tereo.files.objects.write` AND bucket-level `canWrite`
+        (the route requires `tereo.files.objects.read` for either operation)
 
       A TTL above `FILE_SERVICE_MAX_PRESIGN_TTL_SECONDS` (default 7 days) is
       rejected with `400 invalid_expiration`. A `write` URL for a retired
@@ -1069,7 +1069,7 @@
       An audit log entry (`presignedUrl`) is created for this action.
     operationId: presignObjectById
     security:
-      - BearerAuth: [file-service.objects.read, file-service.objects.write]
+      - BearerAuth: [tereo.files.objects.read, tereo.files.objects.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1102,7 +1102,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_retired` - the bucket is read-only; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -1127,7 +1127,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: listObjectVersionsById
     security:
@@ -1170,7 +1170,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1193,7 +1193,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectVersionById
     security:
@@ -1227,7 +1227,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1248,13 +1248,13 @@
       available on buckets with `versioningEnabled=true` (`400 versioning_disabled`).
 
       **Required permissions:**
-      - System: `file-service.objects.delete` AND bucket-level `canDelete`
+      - System: `tereo.files.objects.delete` AND bucket-level `canDelete`
 
       An audit log entry is created and, for a bucket in an organization, a
       `file-service.object.version.deleted` webhook event is emitted.
     operationId: deleteObjectVersionById
     security:
-      - BearerAuth: [file-service.objects.delete]
+      - BearerAuth: [tereo.files.objects.delete]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1270,7 +1270,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
@@ -1309,7 +1309,7 @@
 
       **Required permissions:**
       - **Public buckets**: No authentication required
-      - **Private buckets**: Authentication required with `file-service.objects.read` AND bucket-level `canRead`
+      - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: downloadObjectVersionById
     security:
@@ -1377,7 +1377,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Object, version, or version content not found (e.g. delete marker) (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Object, version, or version content not found (e.g. delete marker) (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "412":
         description: Precondition failed (`If-Match` or `If-Unmodified-Since`)
       "416":
@@ -1416,13 +1416,13 @@
       restore is `400 versioning_disabled`.
 
       **Required permissions:**
-      - System: `file-service.objects.write` AND bucket-level `canWrite`
+      - System: `tereo.files.objects.write` AND bucket-level `canWrite`
 
       An audit log entry is created and, for a bucket in an organization, a
       `file-service.object.version.restored` webhook event is emitted.
     operationId: restoreObjectVersionById
     security:
-      - BearerAuth: [file-service.objects.write]
+      - BearerAuth: [tereo.files.objects.write]
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
       - $ref: "../../components/files/parameters.yaml#/ObjectIdParam"
@@ -1452,7 +1452,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: "Not found (a missing bucket is `404` only for a `file-service.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+        description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`conflict` - undeleting an object whose key another object has taken since; `bucket_retired` - the bucket is read-only; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"

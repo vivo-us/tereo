@@ -17,7 +17,7 @@ const useConnections = () => {
   return useQuery({
     queryKey: CONNECTIONS_KEY,
     queryFn,
-    enabled: hasPermission("notifications.read"),
+    enabled: hasPermission("tereo.notifications.deliveries.read"),
   });
 };
 

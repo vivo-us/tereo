@@ -5,7 +5,7 @@ import type { ServiceSummary } from "./types";
 
 /**
  * Every registered service (core included), to label the permissions and
- * system roles each one declares. Needs `services.read`; without it callers
+ * system roles each one declares. Needs `tereo.services.read`; without it callers
  * fall back to showing the raw service id.
  */
 const useServices = () => {
@@ -19,7 +19,7 @@ const useServices = () => {
         sort: "name",
         sortDir: "asc",
       }),
-    enabled: hasPermission("services.read"),
+    enabled: hasPermission("tereo.services.read"),
     staleTime: 5 * 60 * 1000,
   });
 };

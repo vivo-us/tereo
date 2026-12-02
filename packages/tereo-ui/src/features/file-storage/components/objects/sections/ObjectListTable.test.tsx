@@ -50,8 +50,8 @@ const renderTable = () =>
 
 beforeEach(() => {
   authMock.permissions = [
-    "file-service.objects.read",
-    "file-service.shares.write",
+    "tereo.files.objects.read",
+    "tereo.files.shares.write",
   ];
   authMock.axios.get.mockReset();
 });

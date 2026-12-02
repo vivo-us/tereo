@@ -20,14 +20,14 @@ BearerAuth:
       and its permissions are the user's live ones cut down to the scopes'
       ceilings: `core:account` (`/v1/account`, `/ws`), `core:events` (`/ws` only),
       `core:organizations` (`GET /v1/account/organizations` only; ceiling
-      `organizations.support-access`), `core:admin` /
+      `tereo.organizations.support.write`), `core:admin` /
       `core:admin.read` (`/v1/admin`: `users`, `roles`, `permissions`, `clients`,
       `settings`, `organizations`, `services` — `.admin` / `.read`),
-      `core:files` / `core:files.read` (`file-service.admin` / the
+      `core:files` / `core:files.read` (`tereo.files.admin` / the
       `file-service.*.read` permissions), `core:audit` / `core:audit.read`
-      (`audit-logs.admin` / `audit-logs.read`), `core:webhooks` /
-      `core:webhooks.read` (`webhooks.admin` / `webhooks.read`,
-      `webhooks.event-types.read`). No scope opens `/v1/notifications`. An
+      (`tereo.audit.admin` / `tereo.audit.read`), `core:webhooks` /
+      `core:tereo.webhooks.read` (`tereo.webhooks.admin` / `tereo.webhooks.read`,
+      `tereo.webhooks.event-types.read`). No scope opens `/v1/notifications`. An
       organization member role is capped the same way.
     - any other client without core API scopes: 401 `invalid_token`.
 
@@ -35,14 +35,14 @@ BearerAuth:
     with `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"`.
 
     Permissions are hierarchical and domain-specific: `write` covers `read`,
-    `archive` covers `write`, `delete` covers `archive`, and a domain's `admin` (`webhooks.admin`,
-    `audit-logs.admin`, `file-service.admin`, …) covers every permission in
+    `archive` covers `write`, `delete` covers `archive`, and a domain's `admin` (`tereo.webhooks.admin`,
+    `tereo.audit.admin`, `tereo.files.admin`, …) covers every permission in
     that domain. In the auth area an operation's permission is the scope on
     `BearerAuth`; elsewhere it is listed in the operation's description.
 
     Files operations check two levels: the system permission
-    (`file-service.buckets.*`, `file-service.objects.*`,
-    `file-service.permissions.*`, `file-service.shares.*`) and the bucket-level
+    (`tereo.files.buckets.*`, `tereo.files.objects.*`,
+    `tereo.files.permissions.*`, `tereo.files.shares.*`) and the bucket-level
     grant (`canRead`, `canWrite`, `canDelete`).
 
 ClientCredentials:

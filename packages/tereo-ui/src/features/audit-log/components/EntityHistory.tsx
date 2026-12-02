@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 /**
  * `/audit-log/entity/:entityType/:entityId` — one entity's full history,
  * from core's entity endpoint. `?organizationId=<id>|none` reads another
- * organization's or system-wide history (audit-logs.admin).
+ * organization's or system-wide history (tereo.audit.admin).
  */
 export const EntityHistory = () => {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ export const EntityHistory = () => {
     entityType: string;
     entityId: string;
   }>();
-  const organizationFilter = hasPermission("audit-logs.admin")
+  const organizationFilter = hasPermission("tereo.audit.admin")
     ? searchParams.get("organizationId")
     : null;
   const history = useInfiniteEntityHistory(
@@ -29,7 +29,7 @@ export const EntityHistory = () => {
     organizationFilter
   );
 
-  if (!hasPermission("audit-logs.read")) return null;
+  if (!hasPermission("tereo.audit.read")) return null;
 
   // Entries carry the entity's display name as of when each was written; the
   // newest loaded one is the best label available.

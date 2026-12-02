@@ -32,10 +32,10 @@
 
       An audit log entry is created for this action.
 
-      **Required permission:** `notifications.send`
+      **Required permission:** `tereo.notifications.write`
     operationId: sendNotification
     security:
-      - BearerAuth: [notifications.send]
+      - BearerAuth: [tereo.notifications.write]
     requestBody:
       required: true
       content:
@@ -100,14 +100,14 @@
     description: |
       The status of one send, with its deliveries. `content` is not returned.
 
-      A caller with `notifications.send` sees the notifications it sent; any other id is a
+      A caller with `tereo.notifications.write` sees the notifications it sent; any other id is a
       `404`, whether or not it exists.
 
-      **Required permission:** `notifications.send` (own notifications) or `notifications.read`
+      **Required permission:** `tereo.notifications.write` (own notifications) or `tereo.notifications.deliveries.read`
     operationId: getNotification
     security:
-      - BearerAuth: [notifications.send]
-      - BearerAuth: [notifications.read]
+      - BearerAuth: [tereo.notifications.write]
+      - BearerAuth: [tereo.notifications.deliveries.read]
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationIdParam"
     responses:
@@ -130,7 +130,7 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - neither notifications.send nor notifications.read
+        description: Forbidden - neither tereo.notifications.write nor tereo.notifications.deliveries.read
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "429":

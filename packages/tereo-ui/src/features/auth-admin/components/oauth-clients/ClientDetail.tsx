@@ -49,9 +49,9 @@ export const ClientDetail = () => {
     );
   }
 
-  // Core lets a client's owner, or a clients.admin holder, change it.
+  // Core lets a client's owner, or a tereo.clients.admin holder, change it.
   const canManage =
-    client.ownerId === user?.sub || hasPermission("clients.admin");
+    client.ownerId === user?.sub || hasPermission("tereo.clients.admin");
 
   return (
     <Page padded fillHeight>
@@ -60,7 +60,7 @@ export const ClientDetail = () => {
         subtitle={`${client.clientType} client`}
         badges={client.provisioned ? <ProvisionedBadge /> : undefined}
         actions={[
-          ...(hasPermission("branding.read")
+          ...(hasPermission("tereo.branding.read")
             ? [
                 <Link
                   key="branding"
@@ -73,7 +73,7 @@ export const ClientDetail = () => {
           ...(client.service || client.provisioned || !canManage
             ? []
             : [
-                ...(hasPermission("clients.write")
+                ...(hasPermission("tereo.clients.write")
                   ? [
                       <EditClientButton key="edit" client={client} />,
                       <RegenerateSecretButton
@@ -82,7 +82,7 @@ export const ClientDetail = () => {
                       />,
                     ]
                   : []),
-                ...(hasPermission("clients.delete")
+                ...(hasPermission("tereo.clients.delete")
                   ? [<DeleteClientButton key="delete" client={client} />]
                   : []),
               ]),

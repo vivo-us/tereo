@@ -123,7 +123,7 @@ export const UserList = () => {
     []
   );
 
-  if (!hasPermission("users.read")) return null;
+  if (!hasPermission("tereo.users.read")) return null;
 
   return (
     <Page fillHeight maxWidth="none">
@@ -136,7 +136,7 @@ export const UserList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("users.write")
+          hasPermission("tereo.users.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

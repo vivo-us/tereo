@@ -25,7 +25,7 @@ const useClients = () => {
   return useQuery({
     queryKey: ["dashboard", "clients"],
     queryFn,
-    enabled: hasPermission("clients.read"),
+    enabled: hasPermission("tereo.clients.read"),
   });
 };
 

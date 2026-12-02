@@ -1,0 +1,101 @@
+// @module-tag unit
+// @module-tag auth
+import { RENAMED_PERMISSIONS } from "../../definitions/renamedPermissions.js";
+import { readdirSync, readFileSync } from "fs";
+import { describe, expect, it } from "vitest";
+import { fileURLToPath } from "url";
+import path from "path";
+
+// Core's permissions were renamed to `tereo.<area>.<level>` with no alias, so
+// an old name left in the code would refuse everyone. The table itself and
+// the migration that applies it are the only places old names may appear.
+const SRC = fileURLToPath(new URL("../..", import.meta.url));
+
+const listTs = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "tests" ? [] : listTs(full);
+    return entry.name.endsWith(".ts") ? [full] : [];
+  });
+
+const OLD = Object.keys(RENAMED_PERMISSIONS).filter((name) => name !== "admin");
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
+const OLD_LITERAL = new RegExp(`["'\`](${OLD.map(escape).join("|")})["'\`]`);
+
+// `"admin"` is also a role name and an org member role, so only the shapes
+// that test or grant it as a permission count.
+const OLD_SUPERUSER = new RegExp(
+  [
+    String.raw`[pP]ermissions?\.includes\(\s*"admin"\s*\)`,
+    String.raw`hasPermission\([^)]*,\s*"admin"\s*\)`,
+    String.raw`permissions:\s*\[\s*"admin"`,
+    String.raw`requirePermission\(\s*"admin"`,
+  ].join("|")
+);
+
+describe("permission names", () => {
+  it("no source file names a permission by its old name", () => {
+    const hits: string[] = [];
+    for (const file of listTs(SRC)) {
+      const rel = path.relative(SRC, file);
+      if (rel === path.join("definitions", "renamedPermissions.ts")) continue;
+      readFileSync(file, "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          if (OLD_LITERAL.test(line) || OLD_SUPERUSER.test(line)) {
+            hits.push(`${rel}:${i + 1}: ${line.trim()}`);
+          }
+        });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("no doc, spec or ui file names a permission by its old name", () => {
+    const repo = path.resolve(SRC, "../../..");
+    const roots = [
+      "README.md",
+      "packages/tereo/docs",
+      "packages/tereo/openapi",
+      "packages/tereo-ui/src",
+      "packages/tereo-sdk/README.md",
+      "packages/tereo-sdk/docs",
+      "packages/tereo-sdk/src",
+      "packages/tereo-react/src",
+      "packages/tereo-mcp/src",
+    ];
+    // Old names kept on purpose: the SDK's and react's checks also serve
+    // cores from before the rename, and their tests say so.
+    const allowed = new Set([
+      "packages/tereo/openapi/bundled-openapi.yaml",
+      "packages/tereo-sdk/src/tests/permissions.test.ts",
+      "packages/tereo-react/src/tests/permissions.test.ts",
+    ]);
+    // `webhooks.emit` and `notifications.send` are also SDK methods.
+    const names = OLD.filter(
+      (name) => name !== "webhooks.emit" && name !== "notifications.send"
+    );
+    const token = new RegExp(
+      `(?<![\\w.$-])(${names.map(escape).join("|")})(?![\\w-]|\\.\\w)`
+    );
+    const files = (rel: string): string[] => {
+      const full = path.join(repo, rel);
+      try {
+        return readdirSync(full, { withFileTypes: true }).flatMap((entry) =>
+          entry.name === "node_modules" ? [] : files(path.join(rel, entry.name))
+        );
+      } catch {
+        return /\.(md|ya?ml|ts|tsx|json)$/.test(rel) ? [rel] : [];
+      }
+    };
+    const hits: string[] = [];
+    for (const rel of roots.flatMap(files)) {
+      if (allowed.has(rel)) continue;
+      readFileSync(path.join(repo, rel), "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          if (token.test(line)) hits.push(`${rel}:${i + 1}: ${line.trim()}`);
+        });
+    }
+    expect(hits).toEqual([]);
+  });
+});

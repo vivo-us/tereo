@@ -63,9 +63,9 @@ export const GroupDetail = () => {
   // An organization's admins reach this page without these: link only to
   // pages the viewer can open.
   const { hasPermission } = useAuth();
-  const canReadUsers = hasPermission("users.read");
-  const canReadRoles = hasPermission("roles.read");
-  const canReadOrgs = hasPermission("organizations.read");
+  const canReadUsers = hasPermission("tereo.users.read");
+  const canReadRoles = hasPermission("tereo.roles.read");
+  const canReadOrgs = hasPermission("tereo.organizations.read");
   const [tab, setTab] = useState("members");
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState(false);

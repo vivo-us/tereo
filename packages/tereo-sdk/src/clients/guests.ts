@@ -45,7 +45,7 @@ const listParams = (options: ListGuestsOptions) => {
 /**
  * Invites and manages guests: external people whose accounts expire. Needs
  * the `guest_inviter` role, and reaches only organizations the service acts
- * in unless it holds `organizations.write`.
+ * in unless it holds `tereo.organizations.write`.
  */
 export class GuestsClient {
   async invite(input: InviteGuestInput): Promise<InviteGuestResult> {

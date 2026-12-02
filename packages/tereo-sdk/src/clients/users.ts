@@ -1,7 +1,7 @@
 import type { UserReportsTo } from "../requests/auth/users/types.js";
 import { requests } from "../handler.js";
 
-/** Admin actions on users. Needs `users.write` for the ones that change a user. */
+/** Admin actions on users. Needs `tereo.users.write` for the ones that change a user. */
 export class UsersClient {
   /** `testMode` makes every method resolve without calling core. */
   constructor(private readonly testMode = false) {}
@@ -22,7 +22,7 @@ export class UsersClient {
    * Makes `reportsToId` the user's manager, replacing any current one. Core
    * refuses loops, service accounts, the system user and a guest manager
    * (400), and answers 422 `reports_limit_exceeded` past its size bound. Needs
-   * `users.reports.write`, which no requestable role carries.
+   * `tereo.users.reports.write`, which no requestable role carries.
    *
    * In test mode (`createCoreClient({ testMode: true })`), resolves with no manager without calling core.
    */
@@ -36,7 +36,7 @@ export class UsersClient {
 
   /**
    * Clears who the user reports to; succeeds when none was set. Needs
-   * `users.reports.write`, which no requestable role carries.
+   * `tereo.users.reports.write`, which no requestable role carries.
    *
    * In test mode (`createCoreClient({ testMode: true })`), resolves without calling core.
    */

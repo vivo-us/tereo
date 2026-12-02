@@ -63,8 +63,8 @@ beforeEach(() => {
 });
 
 describe("GuestList", () => {
-  it("lists guests through the guest endpoint for users.guests.read alone", async () => {
-    authMock.permissions = ["users.guests.read"];
+  it("lists guests through the guest endpoint for tereo.users.guests.read alone", async () => {
+    authMock.permissions = ["tereo.users.guests.read"];
     renderList();
 
     const row = await rowOf("guest@example.com");
@@ -75,8 +75,11 @@ describe("GuestList", () => {
     );
   });
 
-  it("offers extend and a password link to users.guests.write", async () => {
-    authMock.permissions = ["users.guests.read", "users.guests.write"];
+  it("offers extend and a password link to tereo.users.guests.write", async () => {
+    authMock.permissions = [
+      "tereo.users.guests.read",
+      "tereo.users.guests.write",
+    ];
     renderList();
 
     const row = await rowOf("guest@example.com");
@@ -86,8 +89,11 @@ describe("GuestList", () => {
     ).toBeVisible();
   });
 
-  it("leaves out the link for a guest with a password without users.write", async () => {
-    authMock.permissions = ["users.guests.read", "users.guests.write"];
+  it("leaves out the link for a guest with a password without tereo.users.write", async () => {
+    authMock.permissions = [
+      "tereo.users.guests.read",
+      "tereo.users.guests.write",
+    ];
     renderList();
 
     const row = await rowOf("set@example.com");

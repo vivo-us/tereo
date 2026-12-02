@@ -6,7 +6,7 @@
     description: |
       Returns a paginated list of OAuth clients with filtering and sorting —
       login clients and services' clients alike (a service's client has
-      `service` set). Without `clients.admin`, only the clients the caller
+      `service` set). Without `tereo.clients.admin`, only the clients the caller
       owns are listed, as only those can be read one by one.
 
       **Filter operators:**
@@ -19,7 +19,7 @@
       (default direction `desc`)
     operationId: getAdminClients
     security:
-      - BearerAuth: [clients.read]
+      - BearerAuth: [tereo.clients.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -47,7 +47,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing clients.read permission
+        description: Forbidden - missing tereo.clients.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -71,7 +71,7 @@
       An `auth.client.created` webhook event is emitted.
     operationId: postAdminClients
     security:
-      - BearerAuth: [clients.write]
+      - BearerAuth: [tereo.clients.write]
     requestBody:
       required: true
       content:
@@ -99,7 +99,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing clients.write permission, or a non-empty `audience` without `services.approve`
+        description: Forbidden - missing tereo.clients.write permission, or a non-empty `audience` without `tereo.services.access.write`
       "422":
         $ref: "../../../components/auth/responses.yaml#/UnprocessableEntityResponse"
         description: An `audience` slug that names core or no service (`invalid_audience`)
@@ -114,10 +114,10 @@
     summary: Get client by ID
     description: |
       Returns an OAuth client (never its secret). Only its owner or a holder
-      of `clients.admin` may read it; anyone else gets `403 forbidden`.
+      of `tereo.clients.admin` may read it; anyone else gets `403 forbidden`.
     operationId: getAdminClient
     security:
-      - BearerAuth: [clients.read]
+      - BearerAuth: [tereo.clients.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     responses:
@@ -141,7 +141,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing clients.read permission, or the caller is neither the client's owner nor holds `clients.admin`
+        description: Forbidden - missing tereo.clients.read permission, or the caller is neither the client's owner nor holds `tereo.clients.admin`
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -154,7 +154,7 @@
     summary: Update client
     description: |
       Updates a login client. A service's client (`service` set) is refused
-      with `409`, as is a provisioned one (`409 managed_by_provisioning`). Only its owner or a holder of `clients.admin` may update it
+      with `409`, as is a provisioned one (`409 managed_by_provisioning`). Only its owner or a holder of `tereo.clients.admin` may update it
       (`403` otherwise). After the change a public client must
       still use only `authorization_code` / `refresh_token`
       (`400 invalid_request`) and have a redirect URI (`400 invalid_request`).
@@ -186,7 +186,7 @@
       An `auth.client.updated` webhook event is emitted.
     operationId: patchAdminClient
     security:
-      - BearerAuth: [clients.write]
+      - BearerAuth: [tereo.clients.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     requestBody:
@@ -216,7 +216,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing clients.write permission, the caller is neither the client's owner nor holds `clients.admin`, or the change sets or changes `audience` without `services.approve`
+        description: Forbidden - missing tereo.clients.write permission, the caller is neither the client's owner nor holds `tereo.clients.admin`, or the change sets or changes `audience` without `tereo.services.access.write`
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Client not found
@@ -238,7 +238,7 @@
       Deletes a login client. A service's client (`service` set) is refused
       with `409`, as is a provisioned one (`409 managed_by_provisioning`), and
       one whose branding profile is provisioned (`409 managed_by_provisioning`
-      with `provisionedFrom`, until the provisioning documents drop it). Only its owner or a holder of `clients.admin` may delete it
+      with `provisionedFrom`, until the provisioning documents drop it). Only its owner or a holder of `tereo.clients.admin` may delete it
       (`403` otherwise). The admin UI's login client (`tereo-ui`)
       cannot be deleted (`409`). The client's access tokens are
       revoked, and its service-account user, if any, is deactivated (never
@@ -250,7 +250,7 @@
       An `auth.client.deleted` webhook event is emitted.
     operationId: deleteAdminClient
     security:
-      - BearerAuth: [clients.delete]
+      - BearerAuth: [tereo.clients.delete]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     responses:
@@ -270,7 +270,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing clients.delete permission, or the caller is neither the client's owner nor holds `clients.admin`
+        description: Forbidden - missing tereo.clients.delete permission, or the caller is neither the client's owner nor holds `tereo.clients.admin`
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -290,8 +290,8 @@
       service's client (`service` set) is refused with `409`, as is a
       provisioned client (`409 managed_by_provisioning`); regenerate a service's
       under /v1/admin/services — checked first, so a service's client answers
-      `409` to anyone holding `clients.write`. Then an unknown id is `404`,
-      and only the client's owner or a holder of `clients.admin` may
+      `409` to anyone holding `tereo.clients.write`. Then an unknown id is `404`,
+      and only the client's owner or a holder of `tereo.clients.admin` may
       regenerate it (`403` otherwise). A public client has no secret
       (`400 invalid_request`).
 
@@ -299,7 +299,7 @@
       An `auth.client.secret-regenerated` webhook event is emitted.
     operationId: postAdminClientRegenerateSecret
     security:
-      - BearerAuth: [clients.write]
+      - BearerAuth: [tereo.clients.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/ClientIdParam"
     responses:
@@ -323,7 +323,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing clients.write permission, or the caller is neither the client's owner nor holds `clients.admin`
+        description: Forbidden - missing tereo.clients.write permission, or the caller is neither the client's owner nor holds `tereo.clients.admin`
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":

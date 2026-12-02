@@ -11,7 +11,7 @@ const useInfiniteShares = (bucketName: string): UseInfiniteReturn<Share> => {
   const [queryString, setQueryString] = useState("limit=25");
   const lastQueryRef = useRef(queryString);
 
-  const enabled = hasPermission("file-service.shares.read");
+  const enabled = hasPermission("tereo.files.shares.read");
 
   const query = useInfiniteQuery<ListSharesResponse, Error>({
     queryKey: [

@@ -296,8 +296,8 @@ describe("UserDetail", () => {
       expect(screen.getByText("Guest")).toBeVisible();
     });
 
-    it("hides all three without users.guests.write", async () => {
-      denied.add("users.guests.write");
+    it("hides all three without tereo.users.guests.write", async () => {
+      denied.add("tereo.users.guests.write");
       renderDetail(guest);
 
       await screen.findByText("User Details");
@@ -308,8 +308,8 @@ describe("UserDetail", () => {
       ).toBeNull();
     });
 
-    it("hides Promote without users.write", async () => {
-      denied.add("users.write");
+    it("hides Promote without tereo.users.write", async () => {
+      denied.add("tereo.users.write");
       renderDetail(guest);
 
       await screen.findByText("User Details");
@@ -422,8 +422,8 @@ describe("UserDetail", () => {
       expect(await screen.findByText("Connected Accounts")).toBeVisible();
     });
 
-    it("hides Unlink without users.write", async () => {
-      denied.add("users.write");
+    it("hides Unlink without tereo.users.write", async () => {
+      denied.add("tereo.users.write");
       renderDetail(scimUser);
 
       await screen.findByText(/Managed by SCIM/);
@@ -472,7 +472,7 @@ describe("UserDetail", () => {
       expect(invalidate).toHaveBeenCalledWith({ queryKey: ["users", "u1"] });
     });
 
-    it.each(["admin", "users.write"])(
+    it.each(["tereo.admin", "tereo.users.write"])(
       "hides Allow SCIM again without %s",
       async (permission) => {
         denied.add(permission);
@@ -533,8 +533,8 @@ describe("UserDetail", () => {
       ).toBeVisible();
     });
 
-    it("leaves the warning out and skips settings without settings.read", async () => {
-      denied.add("settings.read");
+    it("leaves the warning out and skips settings without tereo.settings.read", async () => {
+      denied.add("tereo.settings.read");
       renderDetail({ ...person, rateLimitPerSecond: 400 });
 
       await screen.findByText("User Details");

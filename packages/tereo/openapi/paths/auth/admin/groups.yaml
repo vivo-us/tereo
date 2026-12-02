@@ -12,14 +12,14 @@
       - `includeArchived`: `true` to list archived groups too; archived groups are left out by default
       - `q`: case-insensitive match on slug or name
 
-      **Authorization:** `groups.read`. Without it, the caller must name one organization in
-      `organizationId` and be an `admin` or `owner` of it (`organizations.write` also passes, as
+      **Authorization:** `tereo.groups.read`. Without it, the caller must name one organization in
+      `organizationId` and be an `admin` or `owner` of it (`tereo.organizations.write` also passes, as
       on the organization routes), and sees only its groups; an inactive organization's groups
-      stay readable this way. Every refusal is the same `403`, naming `groups.read`, whatever
+      stay readable this way. Every refusal is the same `403`, naming `tereo.groups.read`, whatever
       the organization or the caller's place in it.
     operationId: getAdminGroups
     security:
-      - BearerAuth: [groups.read]
+      - BearerAuth: [tereo.groups.read]
     parameters:
       - name: organizationId
         in: query
@@ -85,7 +85,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "Neither `groups.read`, nor `admin`/`owner` of the organization named, nor `organizations.write`"
+        description: "Neither `tereo.groups.read`, nor `admin`/`owner` of the organization named, nor `tereo.organizations.write`"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -103,17 +103,17 @@
 
       A body key not listed is refused (`400`).
 
-      **Authorization:** `groups.write`. Without it, an `admin` or `owner` of the organization
-      named in `organizationId` may create a group in it (`organizations.write` also passes, as
+      **Authorization:** `tereo.groups.write`. Without it, an `admin` or `owner` of the organization
+      named in `organizationId` may create a group in it (`tereo.organizations.write` also passes, as
       on the organization routes), unless the organization is inactive: there only
-      `groups.write` or `organizations.write` passes. A global group needs `groups.write`. Every
-      refusal of a caller without `groups.write` is the same `403`, naming `groups.write`.
+      `tereo.groups.write` or `tereo.organizations.write` passes. A global group needs `tereo.groups.write`. Every
+      refusal of a caller without `tereo.groups.write` is the same `403`, naming `tereo.groups.write`.
 
       An audit log entry is created for this action.
       An `auth.group.created` webhook event is emitted, and with `roleIds` an `auth.group.roles-changed`.
     operationId: postAdminGroups
     security:
-      - BearerAuth: [groups.write]
+      - BearerAuth: [tereo.groups.write]
     requestBody:
       required: true
       content:
@@ -157,14 +157,14 @@
     description: |
       Returns the group, archived or not, with its member count, `managedBy` and `skippedMemberCount`.
 
-      **Authorization:** `groups.read`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.read`. A caller without
-      `groups.read` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.read`. A caller without
+      `tereo.groups.read` gets `403` for a missing group as for one they cannot reach.
       An `admin` or `owner` of an inactive organization may still read its groups, but not of an archived one.
     operationId: getAdminGroup
     security:
-      - BearerAuth: [groups.read]
+      - BearerAuth: [tereo.groups.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -187,10 +187,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+        description: "No authority over the group (to a caller without the route's `tereo.groups.*` permission, the same `403` as for a missing group)"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -206,18 +206,18 @@
       provider pushes over SCIM keeps its `name` in the directory: changing it answers
       `409 managed_by_scim`, while `slug` and `description` stay here.
 
-      **Authorization:** `groups.write`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.write`. A caller without
-      `groups.write` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.write`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.write`. A caller without
+      `tereo.groups.write` gets `403` for a missing group as for one they cannot reach.
       On an inactive organization the org role is not enough: an `admin` or `owner`
-      gets `403`, and only `groups.write` or `organizations.write` passes.
+      gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action (none when nothing changes).
       An `auth.group.updated` webhook event is emitted.
     operationId: patchAdminGroup
     security:
-      - BearerAuth: [groups.write]
+      - BearerAuth: [tereo.groups.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     requestBody:
@@ -246,10 +246,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+        description: "No authority over the group (to a caller without the route's `tereo.groups.*` permission, the same `403` as for a missing group)"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`group_slug_taken`, `managed_by_provisioning`, `managed_by_scim` (a name change on a pushed group) or `resource_archived`"
@@ -271,18 +271,18 @@
       An organization `admin` (not `owner`) may not archive a group one of the organization's
       owners belongs to.
 
-      **Authorization:** `groups.archive`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.archive`. A caller without
-      `groups.archive` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.archive`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.archive`. A caller without
+      `tereo.groups.archive` gets `403` for a missing group as for one they cannot reach.
       On an inactive organization the org role is not enough: an `admin` or `owner`
-      gets `403`, and only `groups.archive` or `organizations.write` passes.
+      gets `403`, and only `tereo.groups.archive` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action.
       An `auth.group.archived` webhook event is emitted.
     operationId: postAdminGroupArchive
     security:
-      - BearerAuth: [groups.archive]
+      - BearerAuth: [tereo.groups.archive]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -305,10 +305,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without `groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to"
+        description: "No authority over the group (to a caller without `tereo.groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`already_archived`, `managed_by_provisioning`, or the last administrator would lose admin"
@@ -331,18 +331,18 @@
       An organization `admin` (not `owner`) may not restore a group one of the organization's
       owners belongs to.
 
-      **Authorization:** `groups.archive`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.archive`. A caller without
-      `groups.archive` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.archive`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.archive`. A caller without
+      `tereo.groups.archive` gets `403` for a missing group as for one they cannot reach.
       On an inactive organization the org role is not enough: an `admin` or `owner`
-      gets `403`, and only `groups.archive` or `organizations.write` passes.
+      gets `403`, and only `tereo.groups.archive` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action.
       An `auth.group.restored` webhook event is emitted.
     operationId: postAdminGroupRestore
     security:
-      - BearerAuth: [groups.archive]
+      - BearerAuth: [tereo.groups.archive]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -366,10 +366,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without `groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to"
+        description: "No authority over the group (to a caller without `tereo.groups.archive`, the same `403` as for a missing group), the grant check refuses, or an organization admin acting on a group an owner belongs to"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`not_archived` or `managed_by_provisioning`"
@@ -385,14 +385,14 @@
     description: |
       Returns a page of the group's members, in the order they were added.
 
-      **Authorization:** `groups.read`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.read`. A caller without
-      `groups.read` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.read`. A caller without
+      `tereo.groups.read` gets `403` for a missing group as for one they cannot reach.
       An `admin` or `owner` of an inactive organization may still read its groups, but not of an archived one.
     operationId: getAdminGroupMembers
     security:
-      - BearerAuth: [groups.read]
+      - BearerAuth: [tereo.groups.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
       - name: sort
@@ -431,10 +431,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+        description: "No authority over the group (to a caller without the route's `tereo.groups.*` permission, the same `403` as for a missing group)"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -457,18 +457,18 @@
       tokens of new members from a password-only sign-in are revoked when a group role requires
       two-factor authentication.
 
-      **Authorization:** `groups.write`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.write`. A caller without
-      `groups.write` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.write`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.write`. A caller without
+      `tereo.groups.write` gets `403` for a missing group as for one they cannot reach.
       On an inactive organization the org role is not enough: an `admin` or `owner`
-      gets `403`, and only `groups.write` or `organizations.write` passes.
+      gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action when anyone is added.
       `auth.group.members-added` webhook events are emitted, up to 1,000 user ids each.
     operationId: postAdminGroupMembers
     security:
-      - BearerAuth: [groups.write]
+      - BearerAuth: [tereo.groups.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     requestBody:
@@ -498,10 +498,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group); the grant check refuses; or an organization admin adding an owner"
+        description: "No authority over the group (to a caller without `tereo.groups.write`, the same `403` as for a missing group); the grant check refuses; or an organization admin adding an owner"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`not_org_member` (an organization's group, for any id outside the organization), `guest_not_allowed`, `service_account_not_allowed`, `system_user_not_allowed`, `managed_by_scim` (a pushed group), or `resource_archived` (restore the group first)"
@@ -521,18 +521,18 @@
       refused (`409`). An organization `admin` (not `owner`) may not remove one of the
       organization's owners.
 
-      **Authorization:** `groups.write`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.write`. A caller without
-      `groups.write` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.write`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.write`. A caller without
+      `tereo.groups.write` gets `403` for a missing group as for one they cannot reach.
       On an inactive organization the org role is not enough: an `admin` or `owner`
-      gets `403`, and only `groups.write` or `organizations.write` passes.
+      gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action.
       An `auth.group.members-removed` webhook event is emitted.
     operationId: deleteAdminGroupMember
     security:
-      - BearerAuth: [groups.write]
+      - BearerAuth: [tereo.groups.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
       - $ref: "../../../components/auth/parameters.yaml#/GroupMemberUserIdParam"
@@ -545,10 +545,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group) or the user, or an organization admin removing an owner"
+        description: "No authority over the group (to a caller without `tereo.groups.write`, the same `403` as for a missing group) or the user, or an organization admin removing an owner"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding `groups.write`; anyone else gets `403`), or the user is not a member"
+        description: "Group not found (to a caller holding `tereo.groups.write`; anyone else gets `403`), or the user is not a member"
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: "The last administrator would lose admin, or `managed_by_scim` (a pushed group)"
@@ -567,15 +567,15 @@
       push creates a new group. The group's recorded skipped members are deleted. 404 when the
       group is not pushed by SCIM.
 
-      **Authorization:** `groups.write`, or, for an organization's group, being an `admin` or
-      `owner` of that organization (`organizations.write` also passes, as on the organization
-      routes). A global group needs `groups.write`.
+      **Authorization:** `tereo.groups.write`, or, for an organization's group, being an `admin` or
+      `owner` of that organization (`tereo.organizations.write` also passes, as on the organization
+      routes). A global group needs `tereo.groups.write`.
 
       An audit log entry is created for this action (`metadata.action` `scim_unlinked`).
       An `auth.group.updated` webhook event is emitted.
     operationId: deleteAdminGroupScim
     security:
-      - BearerAuth: [groups.write]
+      - BearerAuth: [tereo.groups.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -587,7 +587,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group)"
+        description: "No authority over the group (to a caller without `tereo.groups.write`, the same `403` as for a missing group)"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "Group not found, or not pushed by SCIM"
@@ -608,11 +608,11 @@
       changes the group's members, and a record the directory removes is deleted. 404 when the
       group is not pushed by SCIM.
 
-      **Authorization:** `groups.read`, or, for an organization's group, being an `admin` or
-      `owner` of that organization (`organizations.write` also passes).
+      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an `admin` or
+      `owner` of that organization (`tereo.organizations.write` also passes).
     operationId: getAdminGroupScimSkippedMembers
     security:
-      - BearerAuth: [groups.read]
+      - BearerAuth: [tereo.groups.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
       - name: sort
@@ -644,7 +644,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without `groups.read`, the same `403` as for a missing group)"
+        description: "No authority over the group (to a caller without `tereo.groups.read`, the same `403` as for a missing group)"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "Group not found, or not pushed by SCIM"
@@ -660,14 +660,14 @@
     description: |
       Returns every role the group holds, whatever its state, by name.
 
-      **Authorization:** `groups.read`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.read`. A caller without
-      `groups.read` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.read`. A caller without
+      `tereo.groups.read` gets `403` for a missing group as for one they cannot reach.
       An `admin` or `owner` of an inactive organization may still read its groups, but not of an archived one.
     operationId: getAdminGroupRoles
     security:
-      - BearerAuth: [groups.read]
+      - BearerAuth: [tereo.groups.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     responses:
@@ -690,10 +690,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without the route's `groups.*` permission, the same `403` as for a missing group)"
+        description: "No authority over the group (to a caller without the route's `tereo.groups.*` permission, the same `403` as for a missing group)"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -715,18 +715,18 @@
       An organization `admin` (not `owner`) may not change the roles of a group one of the
       organization's owners belongs to.
 
-      **Authorization:** `groups.write`, or, for an organization's group, being an
-      `admin` or `owner` of that organization (`organizations.write` also passes, as on
-      the organization routes). A global group needs `groups.write`. A caller without
-      `groups.write` gets `403` for a missing group as for one they cannot reach.
+      **Authorization:** `tereo.groups.write`, or, for an organization's group, being an
+      `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
+      the organization routes). A global group needs `tereo.groups.write`. A caller without
+      `tereo.groups.write` gets `403` for a missing group as for one they cannot reach.
       On an inactive organization the org role is not enough: an `admin` or `owner`
-      gets `403`, and only `groups.write` or `organizations.write` passes.
+      gets `403`, and only `tereo.groups.write` or `tereo.organizations.write` passes.
 
       An audit log entry is created for this action when the roles change.
       An `auth.group.roles-changed` webhook event is emitted.
     operationId: putAdminGroupRoles
     security:
-      - BearerAuth: [groups.write]
+      - BearerAuth: [tereo.groups.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
     requestBody:
@@ -756,10 +756,10 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: "No authority over the group (to a caller without `groups.write`, the same `403` as for a missing group); the grant check refuses; a system role on an organization's group; or an organization admin changing the roles of a group an owner belongs to"
+        description: "No authority over the group (to a caller without `tereo.groups.write`, the same `403` as for a missing group); the grant check refuses; a system role on an organization's group; or an organization admin changing the roles of a group an owner belongs to"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
-        description: "Group not found (to a caller holding the route's `groups.*` permission; anyone else gets `403`)"
+        description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`managed_by_provisioning`, `resource_archived`, or the last administrator would lose admin"

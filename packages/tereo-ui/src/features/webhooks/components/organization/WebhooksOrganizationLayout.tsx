@@ -9,7 +9,7 @@ import useWebhooksOrganization, {
 } from "@/features/webhooks/hooks/useWebhooksOrganization";
 
 /**
- * Wraps the organization-scoped webhooks pages. For webhooks.admin it adds a
+ * Wraps the organization-scoped webhooks pages. For tereo.webhooks.admin it adds a
  * switcher that keeps the chosen organization in `?org=`.
  */
 export const WebhooksOrganizationLayout = () => (

@@ -8,7 +8,7 @@ export const IntegrationsSidebar = () => {
 
   return (
     <Sidebar>
-      {hasPermission("integrations.read") && (
+      {hasPermission("tereo.integrations.read") && (
         <SidebarNavLink as={NavLink} to="/integrations/list" icon={faHandshake}>
           Integrations
         </SidebarNavLink>

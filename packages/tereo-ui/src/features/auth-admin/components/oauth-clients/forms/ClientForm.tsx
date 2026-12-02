@@ -81,10 +81,11 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
 
   // Core refuses both settings on its own login client.
   const isCoreLoginClient = client?.clientId === CORE_LOGIN_CLIENT_ID;
-  // The picker lists services, which needs services.read; approve alone does
+  // The picker lists services, which needs tereo.services.read; approve alone does
   // not imply it.
   const canSetAudience =
-    hasPermission("services.approve") && hasPermission("services.read");
+    hasPermission("tereo.services.access.write") &&
+    hasPermission("tereo.services.read");
   const audienceOptions: AudienceOption[] = services.filter(
     (s) => s.id !== CORE_SERVICE_ID
   );

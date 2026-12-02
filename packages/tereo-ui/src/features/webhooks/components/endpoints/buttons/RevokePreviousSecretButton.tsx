@@ -19,7 +19,7 @@ const RevokePreviousSecretButton = ({
   const revokeMutation = useRevokePreviousWebhookSecret();
 
   if (
-    !hasPermission("webhooks.admin") ||
+    !hasPermission("tereo.webhooks.admin") ||
     endpoint.archivedAt ||
     !endpoint.previousSecretExpiresAt
   ) {

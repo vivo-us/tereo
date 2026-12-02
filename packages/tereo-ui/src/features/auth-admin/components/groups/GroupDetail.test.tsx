@@ -126,12 +126,12 @@ const renderDetail = (
 beforeEach(() => {
   authMock.axios.get.mockReset();
   authMock.permissions = [
-    "groups.read",
-    "groups.write",
-    "groups.archive",
-    "roles.read",
-    "users.read",
-    "organizations.read",
+    "tereo.groups.read",
+    "tereo.groups.write",
+    "tereo.groups.archive",
+    "tereo.roles.read",
+    "tereo.users.read",
+    "tereo.organizations.read",
   ];
   authMock.organizations = [];
 });
@@ -161,8 +161,8 @@ describe("GroupDetail", () => {
     ).toBeDisabled();
   });
 
-  it("offers no write controls without groups.write", async () => {
-    authMock.permissions = ["groups.read"];
+  it("offers no write controls without tereo.groups.write", async () => {
+    authMock.permissions = ["tereo.groups.read"];
     renderDetail(group);
 
     await screen.findByText("ada@example.com");
@@ -171,7 +171,7 @@ describe("GroupDetail", () => {
     expect(screen.queryByTitle("Remove")).toBeNull();
   });
 
-  it("lets an organization admin manage its group without groups.*", async () => {
+  it("lets an organization admin manage its group without tereo.groups.*", async () => {
     authMock.permissions = [];
     authMock.organizations = [
       { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
@@ -201,7 +201,7 @@ describe("GroupDetail", () => {
     );
   });
 
-  it("gives an organization admin without users/roles/organizations.read plain text", async () => {
+  it("gives an organization admin without users/roles/tereo.organizations.read plain text", async () => {
     authMock.permissions = [];
     authMock.organizations = [
       { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
@@ -266,11 +266,14 @@ describe("GroupDetail", () => {
 
   it("shows the error of a failed group load", async () => {
     renderDetail(group, roles, [], false, {
-      group: refusal(403, "The following permission is required: groups.read"),
+      group: refusal(
+        403,
+        "The following permission is required: tereo.groups.read"
+      ),
     });
     expect(
       await screen.findByText(
-        "The following permission is required: groups.read"
+        "The following permission is required: tereo.groups.read"
       )
     ).toBeVisible();
     expect(screen.queryByText("Group not found")).toBeNull();
@@ -337,21 +340,21 @@ describe("GroupDetail", () => {
       renderDetail(orgGroup, roles, [], false, {
         allRoles: refusal(
           403,
-          "The following permission is required: roles.read"
+          "The following permission is required: tereo.roles.read"
         ),
       });
       await openRoles();
 
       expect(
         await screen.findByText(
-          "The following permission is required: roles.read"
+          "The following permission is required: tereo.roles.read"
         )
       ).toBeVisible();
       expect(screen.getByRole("button", { name: "Save Roles" })).toBeDisabled();
       expect(screen.queryByLabelText(/archived or inactive/)).toBeNull();
     });
 
-    it("says roles.read is needed rather than offering a broken picker", async () => {
+    it("says tereo.roles.read is needed rather than offering a broken picker", async () => {
       authMock.permissions = [];
       authMock.organizations = [
         { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
@@ -359,7 +362,7 @@ describe("GroupDetail", () => {
       renderDetail(orgGroup);
       await openRoles();
 
-      expect(await screen.findByText("roles.read")).toBeVisible();
+      expect(await screen.findByText("tereo.roles.read")).toBeVisible();
       expect(screen.getByRole("button", { name: "Save Roles" })).toBeDisabled();
       expect(authMock.axios.get).not.toHaveBeenCalledWith(
         "/v1/admin/roles",
@@ -480,8 +483,8 @@ describe("GroupDetail", () => {
       expect(screen.getByLabelText(/^Slug/)).not.toHaveAttribute("readonly");
     });
 
-    it("offers no unlink without groups.write", async () => {
-      authMock.permissions = ["groups.read"];
+    it("offers no unlink without tereo.groups.write", async () => {
+      authMock.permissions = ["tereo.groups.read"];
       renderDetail(pushed);
 
       await screen.findByText("ada@example.com");

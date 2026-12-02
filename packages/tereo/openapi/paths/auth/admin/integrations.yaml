@@ -17,7 +17,7 @@
       **Sort fields:** `id` (default), `slug`, `name`, `createdAt`
     operationId: listAdminIntegrations
     security:
-      - BearerAuth: [integrations.read]
+      - BearerAuth: [tereo.integrations.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -45,7 +45,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.read permission
+        description: Forbidden - missing tereo.integrations.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -64,7 +64,7 @@
       its account is a member of the organization, and it holds org roles
       there. Without one it is a **platform** integration: no `org_id`, global
       roles. The organization is fixed at creation. Binding to an organization
-      puts an account in it, so it needs `organizations.write` or a caller who
+      puts an account in it, so it needs `tereo.organizations.write` or a caller who
       is an admin or owner of the organization, while it is active: otherwise
       `403 organization_not_permitted`,
       whether or not the organization exists.
@@ -78,7 +78,7 @@
       A `core.integration.created` webhook event is emitted.
     operationId: createAdminIntegration
     security:
-      - BearerAuth: [integrations.write]
+      - BearerAuth: [tereo.integrations.write]
     requestBody:
       required: true
       content:
@@ -105,7 +105,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.write permission, or `organization_not_permitted`
+        description: Forbidden - missing tereo.integrations.write permission, or `organization_not_permitted`
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The slug is taken
@@ -124,7 +124,7 @@
       organization when org-bound, global roles otherwise) and audience.
     operationId: getAdminIntegration
     security:
-      - BearerAuth: [integrations.read]
+      - BearerAuth: [tereo.integrations.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
@@ -147,7 +147,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.read permission
+        description: Forbidden - missing tereo.integrations.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
@@ -175,7 +175,7 @@
       `core.integration.updated` otherwise.
     operationId: updateAdminIntegration
     security:
-      - BearerAuth: [integrations.write]
+      - BearerAuth: [tereo.integrations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     requestBody:
@@ -204,7 +204,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.write permission
+        description: Forbidden - missing tereo.integrations.write permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
@@ -234,7 +234,7 @@
       A `core.integration.secret-regenerated` webhook event is emitted.
     operationId: regenerateAdminIntegrationSecret
     security:
-      - BearerAuth: [integrations.write]
+      - BearerAuth: [tereo.integrations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
@@ -257,7 +257,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.write permission
+        description: Forbidden - missing tereo.integrations.write permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
@@ -286,7 +286,7 @@
       A `core.integration.previous-secret-revoked` webhook event is emitted.
     operationId: revokeAdminIntegrationPreviousSecret
     security:
-      - BearerAuth: [integrations.write]
+      - BearerAuth: [tereo.integrations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     responses:
@@ -309,7 +309,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.write permission
+        description: Forbidden - missing tereo.integrations.write permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
@@ -339,7 +339,7 @@
       event is emitted when the roles change.
     operationId: setAdminIntegrationRoles
     security:
-      - BearerAuth: [integrations.write]
+      - BearerAuth: [tereo.integrations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     requestBody:
@@ -368,7 +368,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.write permission, a permission the caller does not hold, a system role for an org-bound integration, or a role carrying `admin` (`role_not_allowed_for_integration`)
+        description: Forbidden - missing tereo.integrations.write permission, a permission the caller does not hold, a system role for an org-bound integration, or a role carrying `admin` (`role_not_allowed_for_integration`)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
@@ -391,14 +391,14 @@
       service other than core (`422 invalid_audience`); an integration cannot
       be an audience. Its tokens are revoked when the audience changes.
       Naming a service lets it read the integration's tokens, so the caller
-      needs `services.approve` too (`403` otherwise), as for a client's
+      needs `tereo.services.access.write` too (`403` otherwise), as for a client's
       audience.
 
       An audit log entry is created and a `core.integration.updated` webhook
       event is emitted when the audience changes.
     operationId: setAdminIntegrationAudiences
     security:
-      - BearerAuth: [integrations.write]
+      - BearerAuth: [tereo.integrations.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IntegrationIdParam"
     requestBody:
@@ -427,7 +427,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing integrations.write or services.approve permission
+        description: Forbidden - missing tereo.integrations.write or tereo.services.access.write permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id

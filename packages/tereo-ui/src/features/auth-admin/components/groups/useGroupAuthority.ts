@@ -7,8 +7,8 @@ const isOrgAdmin = (o: { memberRole: string }) =>
 
 /**
  * Core lets an `admin` or `owner` of an organization (or
- * `organizations.write`) manage that organization's groups without the
- * `groups.*` permission; a global group needs it.
+ * `tereo.organizations.write`) manage that organization's groups without the
+ * `tereo.groups.*` permission; a global group needs it.
  */
 export const useGroupAccess = () => {
   const { hasPermission, organizations } = useAuth();
@@ -16,7 +16,7 @@ export const useGroupAccess = () => {
   const orgAuthority = useCallback(
     (orgId: string | null | undefined) =>
       !!orgId &&
-      (hasPermission("organizations.write") ||
+      (hasPermission("tereo.organizations.write") ||
         (organizations ?? []).some((o) => o.id === orgId && isOrgAdmin(o))),
     [hasPermission, organizations]
   );
@@ -26,11 +26,12 @@ export const useGroupAccess = () => {
       orgAuthority,
       /** Whether the viewer may open this group's page. */
       canRead: (group: Pick<Group, "organizationId">) =>
-        hasPermission("groups.read") || orgAuthority(group.organizationId),
+        hasPermission("tereo.groups.read") ||
+        orgAuthority(group.organizationId),
       /** Whether some group page may be open to the viewer. */
       canReadAny:
-        hasPermission("groups.read") ||
-        hasPermission("organizations.write") ||
+        hasPermission("tereo.groups.read") ||
+        hasPermission("tereo.organizations.write") ||
         (organizations ?? []).some(isOrgAdmin),
     }),
     [hasPermission, organizations, orgAuthority]
@@ -46,7 +47,7 @@ export const useGroupAuthority = (
   const authority = orgAuthority(group?.organizationId);
 
   return {
-    canWrite: hasPermission("groups.write") || authority,
-    canArchive: hasPermission("groups.archive") || authority,
+    canWrite: hasPermission("tereo.groups.write") || authority,
+    canArchive: hasPermission("tereo.groups.archive") || authority,
   };
 };

@@ -21,7 +21,7 @@ const DuplicateRoleButton = ({ role }: DuplicateRoleButtonProps) => {
 
   const duplicateMutation = useDuplicateRole();
 
-  if (!hasPermission("roles.write")) return null;
+  if (!hasPermission("tereo.roles.write")) return null;
 
   const handleOpen = () => {
     setName(`${role.name}_copy`);

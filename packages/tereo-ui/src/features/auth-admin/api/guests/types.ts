@@ -33,7 +33,7 @@ export interface GuestRoleOption {
   description: string | null;
 }
 
-/** `GET /v1/admin/guests/options`: what the invite form needs without roles.read. */
+/** `GET /v1/admin/guests/options`: what the invite form needs without tereo.roles.read. */
 export interface GuestOptions {
   roles: GuestRoleOption[];
   /** The defaults among `roles`: what a guest invited without `roles` gets. */

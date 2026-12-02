@@ -9,7 +9,7 @@
       it; check `expiresAt`.
     operationId: getAdminUserIdentities
     security:
-      - BearerAuth: [users.read]
+      - BearerAuth: [tereo.users.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     responses:
@@ -59,7 +59,7 @@
       Unlinking changes how the account is entered, so the credential-reset
       guard applies, as for identity invites: the caller must hold every
       permission the user holds, from global roles or roles in any
-      organization, and `organizations.write` when the user is an `owner` or
+      organization, and `tereo.organizations.write` when the user is an `owner` or
       `admin` member of any organization (`403`, naming what the caller
       lacks, otherwise). The caller's own permissions count from global roles only,
       capped by a delegated token's scopes.
@@ -75,7 +75,7 @@
       `auth.user.sessions-revoked` event.
     operationId: deleteAdminUserIdentity
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: identityId
@@ -100,7 +100,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.write permission, or the user holds a permission the caller does not
+        description: Forbidden - missing tereo.users.write permission, or the user holds a permission the caller does not
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -126,7 +126,7 @@
 
       An invite is a new way into the account, so the credential-reset guard
       applies: the caller must hold every permission the user holds, from
-      global roles or roles in any organization, and `organizations.write`
+      global roles or roles in any organization, and `tereo.organizations.write`
       when the user is an `owner` or `admin` member of any organization
       (`403`, naming what the caller lacks, otherwise). The caller's own permissions
       count from global roles only, capped by a delegated token's scopes. The
@@ -143,7 +143,7 @@
       `auth.user.identity-invite-created` webhook event is emitted.
     operationId: postAdminUserIdentityInvites
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
     requestBody:
@@ -173,7 +173,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing users.write permission, the user is a service account, or the user holds a permission the caller does not
+        description: Forbidden - missing tereo.users.write permission, the user is a service account, or the user holds a permission the caller does not
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No such user
@@ -196,7 +196,7 @@
       `auth.user.identity-invite-withdrawn` webhook event is emitted.
     operationId: deleteAdminUserIdentityInvite
     security:
-      - BearerAuth: [users.write]
+      - BearerAuth: [tereo.users.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - name: providerId

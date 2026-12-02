@@ -64,9 +64,9 @@ const ObjectVersionsModal = ({
   // canDelete.
   const { data: grant } = useBucketPermissions(show ? bucketName : undefined);
   const canRestore =
-    hasPermission("file-service.objects.write") && !!grant?.canWrite;
+    hasPermission("tereo.files.objects.write") && !!grant?.canWrite;
   const canDelete =
-    hasPermission("file-service.objects.delete") && !!grant?.canDelete;
+    hasPermission("tereo.files.objects.delete") && !!grant?.canDelete;
 
   // Restore creates a new ObjectVersion pointing at the source's blob — the
   // user shouldn't see that phantom row. Hide every version that carries a

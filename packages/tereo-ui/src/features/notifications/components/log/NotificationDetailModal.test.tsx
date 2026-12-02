@@ -63,7 +63,7 @@ const open = (data: unknown) => {
 
 describe("NotificationDetailModal", () => {
   beforeEach(() => {
-    authMock.permissions = ["notifications.read"];
+    authMock.permissions = ["tereo.notifications.deliveries.read"];
     authMock.axios.get.mockReset();
     authMock.axios.post.mockReset();
   });
@@ -103,7 +103,7 @@ describe("NotificationDetailModal", () => {
     ).toBeInTheDocument();
   });
 
-  it("hides Retry without notifications.admin", async () => {
+  it("hides Retry without tereo.notifications.admin", async () => {
     open(detail());
     await screen.findByText("Your invoice");
     expect(
@@ -112,7 +112,10 @@ describe("NotificationDetailModal", () => {
   });
 
   it("hides Retry when no delivery failed", async () => {
-    authMock.permissions = ["notifications.read", "notifications.admin"];
+    authMock.permissions = [
+      "tereo.notifications.deliveries.read",
+      "tereo.notifications.admin",
+    ];
     open(
       detail({ status: "sent", deliveries: [delivery({ status: "sent" })] })
     );
@@ -122,8 +125,11 @@ describe("NotificationDetailModal", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("retries through the endpoint with notifications.admin", async () => {
-    authMock.permissions = ["notifications.read", "notifications.admin"];
+  it("retries through the endpoint with tereo.notifications.admin", async () => {
+    authMock.permissions = [
+      "tereo.notifications.deliveries.read",
+      "tereo.notifications.admin",
+    ];
     authMock.axios.post.mockResolvedValue({ data: { requeued: 1 } });
     const user = userEvent.setup();
     open(detail());
@@ -136,7 +142,10 @@ describe("NotificationDetailModal", () => {
   });
 
   it("copes with nothing_to_retry", async () => {
-    authMock.permissions = ["notifications.read", "notifications.admin"];
+    authMock.permissions = [
+      "tereo.notifications.deliveries.read",
+      "tereo.notifications.admin",
+    ];
     authMock.axios.post.mockRejectedValue({
       response: {
         status: 409,

@@ -127,7 +127,8 @@ describe("RoleForm guest-assignable", () => {
   });
 
   it("shows role_not_guest_assignable at form level", () => {
-    const description = "Role holds permissions guests cannot have: users.read";
+    const description =
+      "Role holds permissions guests cannot have: tereo.users.read";
     const { error } = roleFormErrors(
       coreError(400, {
         error: "role_not_guest_assignable",

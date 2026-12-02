@@ -55,7 +55,7 @@ const useInfiniteSearchObjects = (
   const trimmed = searchTerm.trim();
   const enabled =
     (options?.enabled ?? true) &&
-    hasPermission("file-service.objects.read") &&
+    hasPermission("tereo.files.objects.read") &&
     !!bucketName &&
     trimmed.length > 0;
 

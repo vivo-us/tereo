@@ -10,7 +10,7 @@ export const WebhooksSidebar = () => {
 
   return (
     <Sidebar>
-      {hasPermission("webhooks.read") && (
+      {hasPermission("tereo.webhooks.read") && (
         <SidebarNavLink
           as={NavLink}
           to={{ pathname: "/webhooks/endpoints", search }}
@@ -19,7 +19,7 @@ export const WebhooksSidebar = () => {
           Endpoints
         </SidebarNavLink>
       )}
-      {hasPermission("webhooks.event-types.read") && (
+      {hasPermission("tereo.webhooks.event-types.read") && (
         <SidebarNavLink
           as={NavLink}
           to={{ pathname: "/webhooks/event-types", search }}

@@ -11,7 +11,7 @@ const useInfinitePermissions = () => {
     axiosInstance: axios,
     endpoint: `/v1/admin/permissions`,
     queryKey: "permissions",
-    enabled: hasPermission("permissions.read"),
+    enabled: hasPermission("tereo.permissions.read"),
   });
 };
 

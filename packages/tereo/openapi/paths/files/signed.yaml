@@ -76,8 +76,8 @@
       is present, the share must still be serveable (not revoked, expired or
       exhausted, its creator still active) on every hit. Otherwise, when
       `by` is present, the URL works only while its signer could still read
-      the object: an active user with `file-service.objects.read` and an
-      active read grant on the bucket (or `file-service.admin`); else `403`.
+      the object: an active user with `tereo.files.objects.read` and an
+      active read grant on the bucket (or `tereo.files.admin`); else `403`.
 
       A share's URL is single-use when the share has `maxDownloads`: the
       request that starts sending the content spends it, so one that fails
@@ -184,8 +184,8 @@
       **Authentication:** none — the HMAC signature is verified instead. A
       URL signed for `read` does not verify here. When `by` is present, the
       URL works only while its signer could still write the object: an
-      active user with `file-service.objects.write` and an active write
-      grant on the bucket (or `file-service.admin`); else `403`.
+      active user with `tereo.files.objects.write` and an active write
+      grant on the bucket (or `tereo.files.admin`); else `403`.
 
       The body is the file's bytes (not multipart). Its `Content-Type`
       header becomes the object's content type: a single `type/subtype`,
@@ -286,8 +286,8 @@
       share must still be serveable on every hit (and a capped share's URL
       is single-use, spent when the stream starts; `503` without Redis).
       Otherwise the archive's creator must still be able to read the bucket
-      (active, `file-service.objects.read` and an active read grant, or
-      `file-service.admin`); else `403`. Re-downloads within the URL's TTL
+      (active, `tereo.files.objects.read` and an active read grant, or
+      `tereo.files.admin`); else `403`. Re-downloads within the URL's TTL
       are allowed. The archive itself must not have expired.
 
       The response is streamed without `Content-Length`. If an error occurs

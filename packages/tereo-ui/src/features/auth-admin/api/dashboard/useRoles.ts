@@ -25,7 +25,7 @@ const useRoles = () => {
   return useQuery({
     queryKey: ["dashboard", "roles"],
     queryFn,
-    enabled: hasPermission("roles.read"),
+    enabled: hasPermission("tereo.roles.read"),
   });
 };
 

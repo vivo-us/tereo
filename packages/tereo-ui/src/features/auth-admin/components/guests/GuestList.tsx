@@ -20,8 +20,8 @@ import {
 } from "@kosmeo-ui/react";
 
 /**
- * Guests through the guest endpoints (users.guests.read), for guest managers
- * without users.read; core lists only the organizations they act in.
+ * Guests through the guest endpoints (tereo.users.guests.read), for guest managers
+ * without tereo.users.read; core lists only the organizations they act in.
  */
 export const GuestList = () => {
   const navigate = useNavigate();
@@ -30,15 +30,16 @@ export const GuestList = () => {
     useInfiniteGuests();
   const [showInvite, setShowInvite] = useState(false);
 
-  const canReadUsers = hasPermission("users.read");
-  const canWriteGuests = hasPermission("users.guests.write");
+  const canReadUsers = hasPermission("tereo.users.read");
+  const canWriteGuests = hasPermission("tereo.users.guests.write");
   // Core gives a guest who has set a password a new link only under
-  // users.write.
-  const canWriteUsers = hasPermission("users.write");
-  // organizations.write invites into any organization; everyone else only
+  // tereo.users.write.
+  const canWriteUsers = hasPermission("tereo.users.write");
+  // tereo.organizations.write invites into any organization; everyone else only
   // into one they belong to.
   const anyOrganization =
-    hasPermission("organizations.write") && hasPermission("organizations.read");
+    hasPermission("tereo.organizations.write") &&
+    hasPermission("tereo.organizations.read");
   const { data: allOrganizations } = useAllOrganizations({
     enabled: canWriteGuests && anyOrganization,
   });

@@ -86,7 +86,10 @@ const membership = (id: string) => ({
 
 describe("OrganizationDetail guest invites", () => {
   it("hides Invite Guest from a guest inviter outside the organization", async () => {
-    authMock.permissions = ["organizations.read", "users.guests.write"];
+    authMock.permissions = [
+      "tereo.organizations.read",
+      "tereo.users.guests.write",
+    ];
     authMock.organizations = [membership("o2")];
     renderDetail();
 
@@ -95,7 +98,10 @@ describe("OrganizationDetail guest invites", () => {
   });
 
   it("shows it to a guest inviter who belongs to the organization", async () => {
-    authMock.permissions = ["organizations.read", "users.guests.write"];
+    authMock.permissions = [
+      "tereo.organizations.read",
+      "tereo.users.guests.write",
+    ];
     authMock.organizations = [membership("o1")];
     renderDetail();
 
@@ -104,11 +110,11 @@ describe("OrganizationDetail guest invites", () => {
     ).toBeVisible();
   });
 
-  it("shows it to a guest inviter holding organizations.write", async () => {
+  it("shows it to a guest inviter holding tereo.organizations.write", async () => {
     authMock.permissions = [
-      "organizations.read",
-      "organizations.write",
-      "users.guests.write",
+      "tereo.organizations.read",
+      "tereo.organizations.write",
+      "tereo.users.guests.write",
     ];
     renderDetail();
 
@@ -120,7 +126,7 @@ describe("OrganizationDetail guest invites", () => {
 
 describe("OrganizationDetail groups", () => {
   it("lists the organization's groups on the Groups tab", async () => {
-    authMock.permissions = ["organizations.read", "groups.read"];
+    authMock.permissions = ["tereo.organizations.read", "tereo.groups.read"];
     renderDetail();
 
     fireEvent.click(await screen.findByRole("tab", { name: "Groups" }));
@@ -140,7 +146,7 @@ describe("OrganizationDetail groups", () => {
   });
 
   it("hides the tab from someone who cannot read the groups", async () => {
-    authMock.permissions = ["organizations.read"];
+    authMock.permissions = ["tereo.organizations.read"];
     renderDetail();
 
     await screen.findByText("Organization Details");

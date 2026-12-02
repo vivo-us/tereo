@@ -53,8 +53,8 @@ const GrantPermissionModal = ({
     [membersData]
   );
   // Without an organization, any user: searching `/v1/admin/users` needs
-  // `users.read`; without it, take the user id directly — core checks it.
-  const canSearchUsers = hasPermission("users.read");
+  // `tereo.users.read`; without it, take the user id directly — core checks it.
+  const canSearchUsers = hasPermission("tereo.users.read");
   const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null);
   const [manualUserId, setManualUserId] = useState("");
   const [formData, setFormData] = useState<GrantPermissionInput>({

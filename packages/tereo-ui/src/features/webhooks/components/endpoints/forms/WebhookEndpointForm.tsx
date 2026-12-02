@@ -129,7 +129,7 @@ export const WebhookEndpointForm = ({
   formId,
 }: WebhookEndpointFormProps) => {
   const { hasPermission } = useAuth();
-  const canReadEventTypes = hasPermission("webhooks.event-types.read");
+  const canReadEventTypes = hasPermission("tereo.webhooks.event-types.read");
   const { data: eventTypes = [], isLoading: eventTypesLoading } =
     useEventTypes();
 
@@ -281,7 +281,7 @@ export const WebhookEndpointForm = ({
           />
         ) : (
           <Alert variant="warning">
-            Selecting event types requires the webhooks.event-types.read
+            Selecting event types requires the tereo.webhooks.event-types.read
             permission.
           </Alert>
         )}

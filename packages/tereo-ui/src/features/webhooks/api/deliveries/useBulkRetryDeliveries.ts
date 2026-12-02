@@ -9,7 +9,7 @@ import {
 } from "@/features/webhooks/api/errorMessage";
 
 /**
- * `POST /webhooks/:id/deliveries/retry` (`webhooks.write`) — requeues the
+ * `POST /webhooks/:id/deliveries/retry` (`tereo.webhooks.write`) — requeues the
  * endpoint's FAILED deliveries matching the optional window and event type,
  * up to `limit` (default 100, max 1000). Returns `{ retriedCount }`.
  */

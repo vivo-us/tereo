@@ -23,10 +23,10 @@ export const ClientList = () => {
   const { hasPermission, user } = useAuth();
   const { data, hasMore, isLoading, onQueryChange, reload } =
     useInfiniteClients();
-  // Core deletes a client for its owner or a clients.admin holder, with
-  // clients.delete.
-  const mayDelete = hasPermission("clients.delete");
-  const isClientsAdmin = hasPermission("clients.admin");
+  // Core deletes a client for its owner or a tereo.clients.admin holder, with
+  // tereo.clients.delete.
+  const mayDelete = hasPermission("tereo.clients.delete");
+  const isClientsAdmin = hasPermission("tereo.clients.admin");
   const me = user?.sub;
   const [showCreateModal, setShowCreateModal] = useState(false);
 
@@ -107,7 +107,7 @@ export const ClientList = () => {
     [navigate, mayDelete, isClientsAdmin, me]
   );
 
-  // Without clients.admin, core lists only the clients the caller owns.
+  // Without tereo.clients.admin, core lists only the clients the caller owns.
   const menu: InfiniteScrollMenu = useMemo(
     () => ({
       title: isClientsAdmin ? "OAuth Clients" : "Your OAuth Clients",
@@ -146,7 +146,7 @@ export const ClientList = () => {
     [isClientsAdmin]
   );
 
-  if (!hasPermission("clients.read")) return null;
+  if (!hasPermission("tereo.clients.read")) return null;
 
   return (
     <Page fillHeight maxWidth="none">
@@ -159,7 +159,7 @@ export const ClientList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("clients.write")
+          hasPermission("tereo.clients.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

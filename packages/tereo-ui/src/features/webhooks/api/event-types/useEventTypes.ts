@@ -33,7 +33,7 @@ const useEventTypes = () => {
   return useQuery({
     queryKey: ["webhook-event-types", "all"],
     queryFn,
-    enabled: hasPermission("webhooks.event-types.read"),
+    enabled: hasPermission("tereo.webhooks.event-types.read"),
     staleTime: 60_000,
   });
 };

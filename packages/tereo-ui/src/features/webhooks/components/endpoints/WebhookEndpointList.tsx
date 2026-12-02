@@ -119,7 +119,7 @@ export const WebhookEndpointList = () => {
     []
   );
 
-  if (!hasPermission("webhooks.read")) return null;
+  if (!hasPermission("tereo.webhooks.read")) return null;
 
   return (
     <Page fillHeight maxWidth="none">
@@ -132,7 +132,7 @@ export const WebhookEndpointList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={
-          hasPermission("webhooks.write")
+          hasPermission("tereo.webhooks.write")
             ? () => setShowCreateModal(true)
             : undefined
         }

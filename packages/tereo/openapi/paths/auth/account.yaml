@@ -1137,7 +1137,7 @@ auth.user.recovery-codes-regenerated:
       Without `search`, only the caller's memberships. With `search` (2 to 100
       characters, matched case-insensitively against name and slug), the
       matching memberships; and, when the token holds
-      `organizations.support-access`, every matching active organization, with
+      `tereo.organizations.support.write`, every matching active organization, with
       `member: false` and `memberRole: null` for those the caller does not
       belong to. The permission comes from the caller's roles cut down to the
       token's ceiling: `core:organizations` carries it, `core:account` does

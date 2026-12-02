@@ -22,7 +22,8 @@ const EditWebhookEndpointButton = ({
 
   const updateMutation = useUpdateWebhookEndpoint();
 
-  if (!hasPermission("webhooks.write") || endpoint.archivedAt) return null;
+  if (!hasPermission("tereo.webhooks.write") || endpoint.archivedAt)
+    return null;
 
   const handleUpdate = (updateData: UpdateWebhookEndpointInput) => {
     if (Object.keys(updateData).length === 0) {

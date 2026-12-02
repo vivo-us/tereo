@@ -21,7 +21,7 @@
       accept only `true` or `false`; anything else is a `400`.
     operationId: getAdminRoles
     security:
-      - BearerAuth: [roles.read]
+      - BearerAuth: [tereo.roles.read]
     parameters:
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
@@ -51,7 +51,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.read permission
+        description: Forbidden - missing tereo.roles.read permission
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -75,7 +75,7 @@
       An `auth.role.created` webhook event is emitted.
     operationId: postAdminRoles
     security:
-      - BearerAuth: [roles.write]
+      - BearerAuth: [tereo.roles.write]
     requestBody:
       required: true
       content:
@@ -102,7 +102,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.write permission
+        description: Forbidden - missing tereo.roles.write permission
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: A custom role with this name already exists, archived ones included (`name_taken`)
@@ -120,7 +120,7 @@
       (they stay viewable, read-only).
     operationId: getAdminRole
     security:
-      - BearerAuth: [roles.read]
+      - BearerAuth: [tereo.roles.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -143,7 +143,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.read permission
+        description: Forbidden - missing tereo.roles.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -180,7 +180,7 @@
       `guestAssignable` (custom roles only) lets guest users hold the role. It
       is refused with `400 role_not_guest_assignable`, naming the permissions at
       fault, when the role holds one a guest may not: a permission that is not
-      org-assignable, or a core permission other than `file-service.objects.read`
+      org-assignable, or a core permission other than `tereo.files.objects.read`
       and `write`. Turning it off makes guests' assignments of the role inert.
       Flagging a role that requires 2FA revokes the password-only tokens of the
       guests holding it. A provisioned role is `409 managed_by_provisioning`.
@@ -190,7 +190,7 @@
       `auth.role.guest-assignable-changed` when `guestAssignable` changes.
     operationId: patchAdminRole
     security:
-      - BearerAuth: [roles.write]
+      - BearerAuth: [tereo.roles.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     requestBody:
@@ -219,7 +219,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.write permission, a field other than `requires2fa` was sent for a system role, or `requires2fa` was changed by a caller not holding every permission the role grants
+        description: Forbidden - missing tereo.roles.write permission, a field other than `requires2fa` was sent for a system role, or `requires2fa` was changed by a caller not holding every permission the role grants
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -269,7 +269,7 @@
       if the role had been taken from it.
     operationId: deleteAdminRole
     security:
-      - BearerAuth: [roles.delete]
+      - BearerAuth: [tereo.roles.delete]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -288,7 +288,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.delete permission, or the role is a system role
+        description: Forbidden - missing tereo.roles.delete permission, or the role is a system role
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -317,7 +317,7 @@
       set to the source role's id.
     operationId: duplicateAdminRole
     security:
-      - BearerAuth: [roles.write]
+      - BearerAuth: [tereo.roles.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     requestBody:
@@ -346,7 +346,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.write permission, or the source grants a permission the caller does not hold
+        description: Forbidden - missing tereo.roles.write permission, or the source grants a permission the caller does not hold
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -394,7 +394,7 @@
       An `auth.role.archived` webhook event is emitted.
     operationId: archiveAdminRole
     security:
-      - BearerAuth: [roles.archive]
+      - BearerAuth: [tereo.roles.archive]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -413,7 +413,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.archive permission, or the role is a system role
+        description: Forbidden - missing tereo.roles.archive permission, or the role is a system role
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role not found
@@ -455,7 +455,7 @@
       An `auth.role.restored` webhook event is emitted.
     operationId: restoreAdminRole
     security:
-      - BearerAuth: [roles.archive]
+      - BearerAuth: [tereo.roles.archive]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -478,7 +478,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.archive permission
+        description: Forbidden - missing tereo.roles.archive permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role not found
@@ -523,7 +523,7 @@
       An `auth.role.permissions-changed` webhook event is emitted.
     operationId: putAdminRolePermissions
     security:
-      - BearerAuth: [roles.write]
+      - BearerAuth: [tereo.roles.write]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     requestBody:
@@ -553,7 +553,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.write permission, the role is a system role, or an added permission is one the caller does not hold
+        description: Forbidden - missing tereo.roles.write permission, the role is a system role, or an added permission is one the caller does not hold
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
@@ -593,7 +593,7 @@
       `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
     operationId: getAdminRoleUsers
     security:
-      - BearerAuth: [roles.read]
+      - BearerAuth: [tereo.roles.read]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
     responses:
@@ -616,7 +616,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.read permission
+        description: Forbidden - missing tereo.roles.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "429":
@@ -633,7 +633,7 @@
       with `organizationId` the one scoped to that organization (each row of
       `GET /v1/admin/roles/{id}/users` names its `organizationId`). An
       org-scoped removal also takes the organization authority that setting
-      a member's roles does: `organizations.write`, or being an `admin` or
+      a member's roles does: `tereo.organizations.write`, or being an `admin` or
       `owner` of that organization while it is active (`403` otherwise) —
       and an organization `admin` cannot remove an `owner`'s role (`403`).
       The caller must also hold, in that organization, every permission the
@@ -658,7 +658,7 @@
       An `auth.role.user-removed` webhook event is emitted.
     operationId: deleteAdminRoleUser
     security:
-      - BearerAuth: [roles.delete]
+      - BearerAuth: [tereo.roles.delete]
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
       - name: userId
@@ -690,7 +690,7 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
-        description: Forbidden - missing roles.delete permission, the user is a service's service account, or (with `organizationId`) the caller has no authority over the organization or does not hold there every permission the role grants
+        description: Forbidden - missing tereo.roles.delete permission, the user is a service's service account, or (with `organizationId`) the caller has no authority over the organization or does not hold there every permission the role grants
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Role or user not found, or the user holds no assignment of the role in that scope

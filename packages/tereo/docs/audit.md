@@ -10,26 +10,26 @@ below ([SDK notes](../../tereo-sdk/docs/audit.md)).
 
 ## Permissions
 
-| Permission         | Covers                                                                                             |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| `audit-logs.read`  | Query entries                                                                                      |
-| `audit-logs.write` | Create entries (service-to-service)                                                                |
-| `audit-logs.admin` | All of the above, and reading or writing another organization's or system-wide entries (see below) |
+| Permission          | Covers                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `tereo.audit.read`  | Query entries                                                                                      |
+| `tereo.audit.write` | Create entries (service-to-service)                                                                |
+| `tereo.audit.admin` | All of the above, and reading or writing another organization's or system-wide entries (see below) |
 
-`audit-logs.delete` is declared but no route uses it: entries are never removable through the API.
+`tereo.audit.delete` is declared but no route uses it: entries are never removable through the API.
 
 ## Endpoints
 
 Paths are under `/v1/audit`.
 
-| Endpoint                                         | Method | Permission         | Description                      |
-| ------------------------------------------------ | ------ | ------------------ | -------------------------------- |
-| `/v1/audit/entries`                              | POST   | `audit-logs.write` | Create one entry                 |
-| `/v1/audit/entries/batch`                        | POST   | `audit-logs.write` | Create up to 1000 entries        |
-| `/v1/audit/entries`                              | GET    | `audit-logs.read`  | List with pagination and filters |
-| `/v1/audit/entries/facets`                       | GET    | `audit-logs.read`  | Values for the filter dropdowns  |
-| `/v1/audit/entries/:id`                          | GET    | `audit-logs.read`  | Get one entry                    |
-| `/v1/audit/entries/entity/:entityType/:entityId` | GET    | `audit-logs.read`  | Entity change history            |
+| Endpoint                                         | Method | Permission          | Description                      |
+| ------------------------------------------------ | ------ | ------------------- | -------------------------------- |
+| `/v1/audit/entries`                              | POST   | `tereo.audit.write` | Create one entry                 |
+| `/v1/audit/entries/batch`                        | POST   | `tereo.audit.write` | Create up to 1000 entries        |
+| `/v1/audit/entries`                              | GET    | `tereo.audit.read`  | List with pagination and filters |
+| `/v1/audit/entries/facets`                       | GET    | `tereo.audit.read`  | Values for the filter dropdowns  |
+| `/v1/audit/entries/:id`                          | GET    | `tereo.audit.read`  | Get one entry                    |
+| `/v1/audit/entries/entity/:entityType/:entityId` | GET    | `tereo.audit.read`  | Entity change history            |
 
 Reads return each entry with `user` and `writer` (`{ id, email, name }`, for `userId` and
 `writerUserId`) and `organization` (`{ id, name }`, `null` for a system-wide entry), loaded from
@@ -45,26 +45,26 @@ they were sent in; rather than rewrite the partitioned table, the `userEmail` fi
 Every read — list, get, entity history, facets — goes through `resolveAuditOrganizationId`
 (`src/middleware/organizationId.ts`), which sets `req.auditOrganizationId`:
 
-| Caller             | `filter[organizationId]`           | Reads                                           |
-| ------------------ | ---------------------------------- | ----------------------------------------------- |
-| any                | absent, token has `org_id`         | the token's organization                        |
-| `audit-logs.admin` | `<organization id>`                | that organization                               |
-| `audit-logs.admin` | `none`                             | system-wide entries (`organization_id IS NULL`) |
-| `audit-logs.admin` | absent, no `org_id`                | every organization                              |
-| app service        | absent                             | its own entries, every organization             |
-| app service        | `<organization id>` or `none`      | its own entries in that organization / none     |
-| anyone else        | their own organization's id        | the token's organization                        |
-| anyone else        | another id, `none`, or no `org_id` | `403`                                           |
+| Caller              | `filter[organizationId]`           | Reads                                           |
+| ------------------- | ---------------------------------- | ----------------------------------------------- |
+| any                 | absent, token has `org_id`         | the token's organization                        |
+| `tereo.audit.admin` | `<organization id>`                | that organization                               |
+| `tereo.audit.admin` | `none`                             | system-wide entries (`organization_id IS NULL`) |
+| `tereo.audit.admin` | absent, no `org_id`                | every organization                              |
+| app service         | absent                             | its own entries, every organization             |
+| app service         | `<organization id>` or `none`      | its own entries in that organization / none     |
+| anyone else         | their own organization's id        | the token's organization                        |
+| anyone else         | another id, `none`, or no `org_id` | `403`                                           |
 
-`audit-logs.admin` is checked hierarchically, so the root `admin` permission qualifies.
+`tereo.audit.admin` is checked hierarchically, so the root `tereo.admin` permission qualifies.
 
 An _app service_ is a client of a `kind = service` row (`callerService`, `src/utils/callerService.ts`)
-whose token has no `org_id` and does not cover `audit-logs.admin`. Its reads also get
+whose token has no `org_id` and does not cover `tereo.audit.admin`. Its reads also get
 `req.auditSourceScope` — `source` its slug and `writerUserId` its service account — which every
 read applies on top of the caller's filters: as an extra `AND` clause on the list (so
 `filter[source]=<another>` is an empty page), in the entity history's base `where`, on
-`getById` (another service's entry is a `404`) and on the facets. `audit-logs.read` is enough,
-through the requestable core role `audit_reader`; `audit_writer` (`audit-logs.write`) covers it.
+`getById` (another service's entry is a `404`) and on the facets. `tereo.audit.read` is enough,
+through the requestable core role `audit_reader`; `audit_writer` (`tereo.audit.write`) covers it.
 Entries with the service's slug but another writer are not its own and stay hidden. An
 integration's token without an `org_id` is not an app service and keeps the `403`. A person's
 session always carries an `org_id`, so the admin UI reaches system-wide entries — those
@@ -78,7 +78,7 @@ refused caller can't probe which organizations exist:
 
 | Caller                              | May write `organizationId`              |
 | ----------------------------------- | --------------------------------------- |
-| `audit-logs.admin`                  | any organization, or none (system-wide) |
+| `tereo.audit.admin`                 | any organization, or none (system-wide) |
 | token with `org_id`                 | that organization only                  |
 | app service, token without `org_id` | any organization, or none               |
 | anyone else, token without `org_id` | nothing                                 |
@@ -101,7 +101,7 @@ bound to it.
 
 `source` is self-reported, except for an app service: its client writes only entries whose
 `source` is its slug, and any other is `422 source_mismatch`, naming the slug (one refuses a
-whole batch). The reverse holds for everyone else, `audit-logs.admin` included: core's source
+whole batch). The reverse holds for everyone else, `tereo.audit.admin` included: core's source
 (`tereo`), core's slug (`core`) and every app service's slug are reserved for their owner, and an
 entry under one is `422 source_reserved`, naming them, so an entry under a service's slug was
 written by that service. It is not a `403`: no grant fixes it, so the SDK outbox dead-letters the row at once

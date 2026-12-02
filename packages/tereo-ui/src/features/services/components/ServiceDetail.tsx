@@ -38,7 +38,7 @@ export const ServiceDetail = () => {
   const { hasPermission } = useAuth();
   const { data: service, isLoading } = useService(serviceId ?? "");
   const { data: settings } = useSettings({
-    enabled: hasPermission("settings.read"),
+    enabled: hasPermission("tereo.settings.read"),
   });
   const updateService = useUpdateService();
 
@@ -63,7 +63,7 @@ export const ServiceDetail = () => {
   }
 
   const isCore = service.id === CORE_SERVICE_ID;
-  const canEndOverlap = !isCore && hasPermission("services.write");
+  const canEndOverlap = !isCore && hasPermission("tereo.services.write");
   const canWrite = canEndOverlap && !service.provisioned;
   const overlapUntil =
     service.previousSecretExpiresAt &&
@@ -71,7 +71,7 @@ export const ServiceDetail = () => {
       ? new Date(service.previousSecretExpiresAt)
       : null;
   const userLink = (user: UserRef) =>
-    hasPermission("admin") ? (
+    hasPermission("tereo.admin") ? (
       <Link
         className="v-link"
         to={`/auth-admin/users/${user.id}`}

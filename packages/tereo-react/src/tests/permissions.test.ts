@@ -31,4 +31,13 @@ describe("hasPermission", () => {
     expect(hasPermission(["a.read"], ["b.read", "c.read"])).toBe(false);
     expect(hasPermission(["a.read"], [])).toBe(false);
   });
+
+  it("treats tereo.admin, and admin from an older core, as the superuser", () => {
+    expect(hasPermission(["tereo.admin"], "zz.items.delete")).toBe(true);
+    expect(hasPermission(["admin"], "zz.items.delete")).toBe(true);
+    expect(
+      hasPermission(["tereo.files.admin"], "tereo.files.objects.read")
+    ).toBe(true);
+    expect(hasPermission(["tereo.files.admin"], "zz.items.read")).toBe(false);
+  });
 });

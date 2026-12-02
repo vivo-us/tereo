@@ -16,7 +16,7 @@ const useNotificationLogEntry = (id: string | null) => {
   return useQuery({
     queryKey: [LOG_KEY, "detail", id],
     queryFn,
-    enabled: !!id && hasPermission("notifications.read"),
+    enabled: !!id && hasPermission("tereo.notifications.deliveries.read"),
   });
 };
 

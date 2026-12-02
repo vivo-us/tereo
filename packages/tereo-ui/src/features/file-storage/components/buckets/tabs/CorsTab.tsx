@@ -76,7 +76,7 @@ const CorsTab = ({ bucket, canWrite }: CorsTabProps) => {
   }, [bucket.corsConfig]);
 
   const effectivelyWrite =
-    canWrite && hasPermission("file-service.buckets.write");
+    canWrite && hasPermission("tereo.files.buckets.write");
 
   const parsedOrigins = useMemo(
     () => splitCsv(form.allowedOrigins),

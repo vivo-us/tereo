@@ -50,15 +50,15 @@ reads them from `/oauth/introspect` (the SDK's `requireAuth`) or asks `/oauth/ch
 Core's API scopes (`definitions/coreScopes.ts`; seeded into `auth.scopes`, advertised in
 discovery) are per area, each with a read-only variant:
 
-| Scope                                  | Area                            | Ceiling                                                                                                  |
-| -------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `core:account`                         | `/v1/account`, `/ws`            | — (the user's own account)                                                                               |
-| `core:admin` / `core:admin.read`       | `/v1/admin`                     | `users`, `roles`, `permissions`, `clients`, `settings`, `organizations`, `services` — `.admin` / `.read` |
-| `core:files` / `core:files.read`       | `/v1/files`                     | `file-service.admin` / the four `file-service.*.read`                                                    |
-| `core:audit` / `core:audit.read`       | `/v1/audit`                     | `audit-logs.admin` / `audit-logs.read`                                                                   |
-| `core:webhooks` / `core:webhooks.read` | `/v1/webhooks`                  | `webhooks.admin` / `webhooks.read`, `webhooks.event-types.read`                                          |
-| `core:events`                          | `/ws`                           | — (the socket only: permission changes and its own session's end, nothing else)                          |
-| `core:organizations`                   | `GET /v1/account/organizations` | `organizations.support-access` ([Support access](#support-access))                                       |
+| Scope                                        | Area                            | Ceiling                                                                                                  |
+| -------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `core:account`                               | `/v1/account`, `/ws`            | — (the user's own account)                                                                               |
+| `core:admin` / `core:admin.read`             | `/v1/admin`                     | `users`, `roles`, `permissions`, `clients`, `settings`, `organizations`, `services` — `.admin` / `.read` |
+| `core:files` / `core:files.read`             | `/v1/files`                     | `tereo.files.admin` / the four `file-service.*.read`                                                     |
+| `core:audit` / `core:audit.read`             | `/v1/audit`                     | `tereo.audit.admin` / `tereo.audit.read`                                                                 |
+| `core:webhooks` / `core:tereo.webhooks.read` | `/v1/webhooks`                  | `tereo.webhooks.admin` / `tereo.webhooks.read`, `tereo.webhooks.event-types.read`                        |
+| `core:events`                                | `/ws`                           | — (the socket only: permission changes and its own session's end, nothing else)                          |
+| `core:organizations`                         | `GET /v1/account/organizations` | `tereo.organizations.support.write` ([Support access](#support-access))                                  |
 
 `/v1/notifications` has no scope: only core's UI and services reach it.
 
@@ -99,15 +99,15 @@ token still holds only what the user holds and the scope's ceiling covers.
 organizations, 50 per page by default, sorted by `name` or `slug` (default `name`, ascending), as
 `{ id, name, slug, memberRole, member }`. `search` (2 to 100 characters, case-insensitive on name
 and slug) filters them. Archived and inactive organizations never appear. For a holder of
-`organizations.support-access` whose token's ceiling covers it (`core:organizations`, or core's own UI), a search also returns non-member organizations (`member: false`,
+`tereo.organizations.support.write` whose token's ceiling covers it (`core:organizations`, or core's own UI), a search also returns non-member organizations (`member: false`,
 `memberRole: null`); without `search`, the list is memberships only.
 
 ### Support access
 
-`organizations.support-access` is a global-only permission (not org-assignable) that lets a
+`tereo.organizations.support.write` is a global-only permission (not org-assignable) that lets a
 person sign in **into any active, unarchived organization they are not a member of**, to help its
-users. Holders are whoever has a role carrying `organizations.support-access` directly, and root
-`admin`, which includes every permission, so platform admins have it too. It works at every point that picks an
+users. Holders are whoever has a role carrying `tereo.organizations.support.write` directly, and root
+`tereo.admin`, which includes every permission, so platform admins have it too. It works at every point that picks an
 organization (`org_id` on `/oauth/authorize`, the org picker, a login's organization hint) and when
 a code or refresh token is exchanged, so removing the permission ends the grant at the next refresh
 (`invalid_grant`, revoked as for a lost membership). The resulting token names the organization,
@@ -116,7 +116,7 @@ but its permissions are the person's **global** ones: the visit grants no organi
 Each time a code is issued for a non-member organization core writes an audit entry (entity
 `Organization`, under that organization: action `LOGIN`, `metadata.action` `support_access`,
 `client_id`, `sid`) and emits the event `auth.organization.support-access`
-(`{ userId, organizationId, clientId }`, read with `organizations.read`) in the same transaction, so
+(`{ userId, organizationId, clientId }`, read with `tereo.organizations.read`) in the same transaction, so
 the organization's webhooks and audit log show who came in. A refresh writes nothing more, nor
 does a silent re-issue (`prompt=none`) in the organization the SSO session already holds. Members
 switching into their own organization write neither; nor does someone whose permission was removed
@@ -254,7 +254,7 @@ cannot be deleted.
 
 **Audience and consent.** A login client carries two admin-set fields. `audience` lists the slugs
 of services its tokens may name: each must be an existing service other than core
-(`422 invalid_audience`), and changing it needs `services.approve` as well as `clients.write`.
+(`422 invalid_audience`), and changing it needs `tereo.services.access.write` as well as `tereo.clients.write`.
 `consentRequired` (default `true`) says whether a user approves the app on the consent screen after
 signing in. With `false`, the consent step is skipped everywhere a consent session would be made:
 silent authorize, org switch, and after a password login (and its TOTP step) or the org picker —
@@ -266,8 +266,8 @@ for. Core's own login client never asks and refuses a change to either field. Bo
 fields can come from the [provisioning file](provisioning.md), whose clients are read-only here
 (`409 managed_by_provisioning`).
 
-**Listing clients.** With `clients.read`, `GET /v1/admin/clients` lists the clients the caller owns,
-and `GET /v1/admin/clients/:id` reads one of them. With `clients.admin` as well, both show every
+**Listing clients.** With `tereo.clients.read`, `GET /v1/admin/clients` lists the clients the caller owns,
+and `GET /v1/admin/clients/:id` reads one of them. With `tereo.clients.admin` as well, both show every
 client — services', organizations' and login clients alike — with their metadata (name, type,
 redirect URIs, scopes, grant types, audience, owner, organization, service). No secret is ever
 returned; a client secret is shown once, when it is created or regenerated.
@@ -311,7 +311,7 @@ TOTP, organization selection, consent, code and token issue — is the password 
 do not change; they still send users to `/oauth/authorize` and receive core-signed tokens.
 
 Providers, domains and their default roles are managed under `/v1/admin/identity-providers`
-(permissions `identity-providers.read` / `identity-providers.write`, global only: a provider creates
+(permissions `tereo.identity-providers.read` / `tereo.identity-providers.write`, global only: a provider creates
 users and assigns roles) and in the admin UI under Identity providers. Delegated tokens cannot reach
 these routes: no `core:admin` scope ceiling covers `identity-providers`, so only the admin UI and
 service accounts holding the permission can manage providers.
@@ -325,7 +325,7 @@ In order, for a first provider (here `google`, at `https://core.example.com`):
    `callbackUrl`, which is predictable from the slug you will choose:
    `https://core.example.com/oauth/upstream/google/callback`. Copy the client ID and secret.
 2. **Create the provider in core**, in the admin UI (Identity providers) or with
-   `POST /v1/admin/identity-providers` (`identity-providers.write`):
+   `POST /v1/admin/identity-providers` (`tereo.identity-providers.write`):
 
    ```json
    {
@@ -456,7 +456,7 @@ They combine freely: "staff must use Google, and nobody joins automatically" is 
 `autoAccept`. Default roles must be roles assignable within an organization, and the admin setting
 them must be able to grant them, as when assigning roles to a user. An `autoAccept` domain adds
 members to its organization, so turning `autoAccept` on (on create or `PATCH`), or moving a domain
-that auto-accepts to another organization, needs `organizations.write` or to be an admin or owner of that organization while it is active
+that auto-accepts to another organization, needs `tereo.organizations.write` or to be an admin or owner of that organization while it is active
 (plain membership is not enough): otherwise `403 organization_not_permitted`. Domains are managed at
 `/v1/admin/identity-providers/{id}/domains`; `PATCH` changes only the fields sent, and `roleIds`
 replaces the set (roles the domain already hands out skip the grant check, except when the `PATCH`
@@ -470,7 +470,7 @@ transaction.
 **`ssoOnly` hands the domain's accounts to the provider.** The next password sign-in of an existing
 user at an SSO-only domain is force-linked to the provider and the password dropped (see _Linking
 from the account page and SSO-only domains_), so whoever controls the provider's issuer and client
-gets those accounts. `identity-providers.write` bounds nothing about those accounts, so only a
+gets those accounts. `tereo.identity-providers.write` bounds nothing about those accounts, so only a
 caller holding `admin` through a global role may make a domain SSO-only (on create or `PATCH`),
 change the `domain` of an SSO-only one, turn `ssoOnly` off or delete an SSO-only domain (the last
 two reopen the accounts to passwords), or change the `issuer` or `clientId` of a provider that has
@@ -493,7 +493,7 @@ in the request instead, once.
 **A SCIM connection grants the same power.** It lets the provider sign in as any user it adopts in its
 domains, a platform admin included, by `oid` or verified email. So creating or re-enabling a
 connection and minting its token need `admin` through a global role on top of
-`identity-providers.write` (403 otherwise). Once a provider has a connection (active or not), so do
+`tereo.identity-providers.write` (403 otherwise). Once a provider has a connection (active or not), so do
 the changes that would hand that power to someone else: changing its `issuer`, `clientId` or client
 secret, adding a domain or renaming one, and activating the provider (which resumes the connection);
 an issuer change is also refused while a SCIM user who has not yet signed in through the provider
@@ -677,7 +677,7 @@ provider actually required. If the provider allows password-only sign-in, or an 
 at it with a matching domain, a `countsAsMfa` provider hands them a login that skips every second
 factor in core. Enable it only for a provider whose MFA you administer, and leave it off for public
 providers. Since it bypasses even `admin`'s 2FA, only a caller holding `admin` through a global role
-may turn it on (on create or `PATCH`; 403 otherwise) — `identity-providers.write` alone may turn it
+may turn it on (on create or `PATCH`; 403 otherwise) — `tereo.identity-providers.write` alone may turn it
 off but not on. The trust is in who asserts the identity, so the same holds for a `PATCH` that
 changes the `issuer` or `clientId` of a provider that keeps `countsAsMfa` on. A user who still must enrol or verify TOTP does so through the same steps as after a
 password.
@@ -724,8 +724,8 @@ the `outbox` skill).
 Organizations and custom roles carry `archivedAt` and `isActive`. `isActive` is the operational pause
 toggle (PATCH-able; deactivating an org or role is what revokes tokens/sessions).
 
-- `POST /v1/admin/{organizations|roles}/:id/archive` + `/restore` under `organizations.archive` /
-  `roles.archive`. Archive 409s while `isActive=true` (deactivate first); restore returns the row
+- `POST /v1/admin/{organizations|roles}/:id/archive` + `/restore` under `tereo.organizations.archive` /
+  `tereo.roles.archive`. Archive 409s while `isActive=true` (deactivate first); restore returns the row
   still deactivated — nothing grants or authorizes again until an admin explicitly reactivates it.
 - Archived rows: hidden from admin lists by default (`includeArchived=true` shows them), viewable by
   id (read-only), all other mutations 409 via per-id router guards.
@@ -746,8 +746,8 @@ declaration ([registry.md](registry.md)). Admins cannot create, edit, archive or
 - Changing any role's `requires2fa` needs a caller holding every permission the role grants (403
   otherwise, as when granting them): the policy guards what the role gives, so only `admin` changes
   it on core's `admin` role.
-- A role held by an integration's account cannot come to grant `admin`, which integrations never
-  hold: adding `admin` to it (`PUT …/permissions`) or reactivating it while it carries `admin` is
+- A role held by an integration's account cannot come to grant `tereo.admin`, which integrations never
+  hold: adding `tereo.admin` to it (`PUT …/permissions`) or reactivating it while it carries `tereo.admin` is
   `403 role_not_allowed_for_integration`, naming the integrations. The role's row lock serializes
   the check with an integration taking the role.
 - Custom roles (`serviceId` null) are the admin's: any unretired permission can be added, and a
@@ -780,7 +780,7 @@ ceiling) — not the org-scoped roles an organization token also carries, which 
 organization. The organization route counts what the caller holds there.
 
 What a target already has is kept without the check, so a narrower admin can still edit a user or
-role a broader one set up. `users.write` alone can no longer give anyone, itself included, `admin`.
+role a broader one set up. `tereo.users.write` alone can no longer give anyone, itself included, `admin`.
 Adding a member (`POST /v1/admin/organizations/:id/members`) assigns no role, so it has nothing to check.
 Guest-assignable roles given through the guest endpoints are exempt ([Guest users](#guest-users)).
 
@@ -789,8 +789,8 @@ Taking power away is bounded the same way as a credential reset (below): deactiv
 (`PUT /v1/admin/users/:id/roles`, or one at a time with `DELETE /v1/admin/roles/:id/users/:userId`),
 ending one of their sessions (`DELETE /v1/admin/users/:id/sessions`)
 and ending all of them (`DELETE /v1/admin/users/:id/sessions/all`) need the caller's global
-permissions to cover every permission the user holds, in any scope (`assertMayDisempower`) — otherwise 403 naming those lacking. `users.write` alone cannot lock out or
-strip an administrator, nor `users.delete` sign one out, nor `roles.delete` take an administrator's
+permissions to cover every permission the user holds, in any scope (`assertMayDisempower`) — otherwise 403 naming those lacking. `tereo.users.write` alone cannot lock out or
+strip an administrator, nor `tereo.users.delete` sign one out, nor `tereo.roles.delete` take an administrator's
 `admin` role. Acting on yourself is not checked. Removing an org-scoped assignment
 (`DELETE /v1/admin/roles/:id/users/:userId?organizationId=`) is bounded instead as setting a
 member's org roles (`PUT /v1/admin/organizations/:id/members/:userId/roles`) is: organization
@@ -833,27 +833,27 @@ only its org-assignable permissions:
   every start until an admin replaces them.
 
 Core marks as org-assignable the permissions whose every use is confined to the token's
-organization: `file-service.{buckets,objects,permissions,shares}.*`, `webhooks.{read,write,archive,delete,emit}`,
-`webhooks.event-types.read`, and `audit-logs.{read,write}`. Everything that reaches past one
-organization is global-only: `admin`; `users.*`, `roles.*`, `permissions.read`, `clients.*`,
-`settings.*` and `services.*`; `organizations.*`, whose holders pass `requireOrgRole` for any
-organization; and `file-service.admin`, `webhooks.admin` and `audit-logs.admin`, which act on any
-organization. `audit-logs.delete` has no route yet and stays global-only until one shows its scope.
+organization: `tereo.files.{buckets,objects,permissions,shares}.*`, `tereo.webhooks.{read,write,archive,delete}`,
+`tereo.webhooks.events.write`, `tereo.webhooks.event-types.read`, and `tereo.audit.{read,write}`. Everything that reaches past one
+organization is global-only: `tereo.admin`; `tereo.users.*`, `tereo.roles.*`, `tereo.permissions.read`, `tereo.clients.*`,
+`tereo.settings.*` and `tereo.services.*`; `tereo.organizations.*`, whose holders pass `requireOrgRole` for any
+organization; and `tereo.files.admin`, `tereo.webhooks.admin` and `tereo.audit.admin`, which act on any
+organization. `tereo.audit.delete` has no route yet and stays global-only until one shows its scope.
 The list lives in `src/definitions/permissions.ts`.
 
 **Activation.** Changing an organization's `isActive` (`PATCH /v1/admin/organizations/:id`) needs
-`organizations.write`; an owner can no longer deactivate or reactivate it. An inactive organization
+`tereo.organizations.write`; an owner can no longer deactivate or reactivate it. An inactive organization
 is frozen for its members: `requireOrgRole` refuses every tier above `member` with 403 unless the
 caller has the platform permission, so owners and org admins cannot rename it, remove members,
 change member tiers, or assign roles. Members can still read it.
 
 **Members.** `POST /v1/admin/organizations/:id/members` needs the platform permission
-`organizations.write`; an organization's owners and admins cannot add anyone (403), though they
+`tereo.organizations.write`; an organization's owners and admins cannot add anyone (403), though they
 still change members' tiers and roles and remove them. It adds only an active person: core's system
 user, a service account or an inactive user is refused with 400 `user_not_addable`, as is a guest
 who already belongs to an organization; a guest joins only as `member` (400 `guest_tier`). An org admin
 does not manage an owner: changing an owner's tier (`PATCH …/members/:userId`) or roles
-(`PUT …/members/:userId/roles`) needs an owner or `organizations.write` (403 otherwise).
+(`PUT …/members/:userId/roles`) needs an owner or `tereo.organizations.write` (403 otherwise).
 
 **Scope of roles.** `GET /v1/account/me` and `/oauth/userinfo` list the same roles that give their
 permissions: global ones plus the token's organization's, unexpired, of an active, unarchived,
@@ -883,27 +883,27 @@ to let a manager see the records of everyone below them; core only stores and se
   user and for their reports. A SCIM-managed user can have one too: SCIM does not own it, and its
   enterprise `manager` attribute is not read yet.
 
-| Route                                                    | Permission            | Does                                                                                                                                  |
-| -------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `PUT /v1/admin/users/:id/reports-to` `{ userId }`        | `users.reports.write` | Set who the user reports to; `200 { userId, reportsTo }`                                                                              |
-| `DELETE /v1/admin/users/:id/reports-to`                  | `users.reports.write` | Clear it; `204`, also when none was set; not checked by the authority guard                                                           |
-| `GET /v1/admin/users/:id/reports?transitive=true\|false` | `users.read`          | Who reports to the user, directly or with `transitive=true` everyone below, ordered by depth then email; `{ data, nextCursor: null }` |
-| `GET /v1/admin/users/:id`                                | `users.read`          | Also carries `reportsTo` and `directReportCount`                                                                                      |
+| Route                                                    | Permission                  | Does                                                                                                                                  |
+| -------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUT /v1/admin/users/:id/reports-to` `{ userId }`        | `tereo.users.reports.write` | Set who the user reports to; `200 { userId, reportsTo }`                                                                              |
+| `DELETE /v1/admin/users/:id/reports-to`                  | `tereo.users.reports.write` | Clear it; `204`, also when none was set; not checked by the authority guard                                                           |
+| `GET /v1/admin/users/:id/reports?transitive=true\|false` | `tereo.users.read`          | Who reports to the user, directly or with `transitive=true` everyone below, ordered by depth then email; `{ data, nextCursor: null }` |
+| `GET /v1/admin/users/:id`                                | `tereo.users.read`          | Also carries `reportsTo` and `directReportCount`                                                                                      |
 
-**Permission.** `users.reports.write` ("Write Reporting Lines") is global-only (not org-assignable).
-`users.write` does not include it; `admin` and `users.admin` do, so it is inside the `core:admin` scope
-ceiling. The reads need `users.read`, which the `user_resolver` role carries.
+**Permission.** `tereo.users.reports.write` ("Write Reporting Lines") is global-only (not org-assignable).
+`tereo.users.write` does not include it; `admin` and `users.admin` do, so it is inside the `core:admin` scope
+ceiling. The reads need `tereo.users.read`, which the `user_resolver` role carries.
 
 **Authority guard.** Placing someone under a manager is a proxy for "may this caller widen someone's
 row access in apps", because apps let a manager see the records of everyone below them. So `PUT`
 needs the caller's **global** permissions (global roles, cut down to a delegated token's ceiling) to
 cover every permission held, in any scope and deactivated roles included, by the user and by
 everyone transitively below them; a target holding an organization owner or admin membership also
-needs `organizations.write`. Otherwise `403`, naming the lacking permissions ([Granting: only what you hold](#granting-only-what-you-hold)).
+needs `tereo.organizations.write`. Otherwise `403`, naming the lacking permissions ([Granting: only what you hold](#granting-only-what-you-hold)).
 A tree over the bound below is `422 reports_limit_exceeded`: the check is never skipped. Clearing
-is not checked. The guard compares permissions, not data: a holder of `users.reports.write` can
+is not checked. The guard compares permissions, not data: a holder of `tereo.users.reports.write` can
 still place under themselves any user holding no more than they do, and so see that user's records
-in apps. `users.reports.write` is therefore itself a sensitive grant.
+in apps. `tereo.users.reports.write` is therefore itself a sensitive grant.
 
 **Bounds, and why the read is not paginated.** `GET …/reports` returns the whole set on purpose
 (`nextCursor` is always `null`): callers need all of it or a refusal, so they fail closed. It
@@ -933,7 +933,7 @@ refresh families.
 **One organization, member tier.** A guest is a `member` of at most one organization with only
 org-scoped role assignments. A membership of an **archived** organization does not count
 (`guestOrganizationId`, `utils/guests.ts`): that guest belongs to none, is managed only with
-`organizations.write`, and may be invited into or added to another organization. The archived
+`tereo.organizations.write`, and may be invited into or added to another organization. The archived
 membership grants nothing (no token is issued for an inactive or archived organization, and the
 `memberships` scope skips it). Restoring the organization removes it from such a guest who has
 joined another meanwhile, with their roles and bucket grants there, audited and emitted as
@@ -973,28 +973,28 @@ holds for tokens, introspection, `check-permission`, `my-permissions` and 2FA sc
    a role makes guests' assignments inert at once (kept, granting nothing); flagging it again
    restores them.
 2. Of core's permissions a guest holds only `GUEST_CORE_PERMISSIONS`
-   (`definitions/guests.ts`): `file-service.objects.read` and `file-service.objects.write`. A core
+   (`definitions/guests.ts`): `tereo.files.objects.read` and `tereo.files.objects.write`. A core
    permission added later is closed to guests by default. Service permissions are not filtered here.
 
 Inert roles are hidden: the userinfo `roles` claim and `GET /v1/account/me` list only what counts.
 Credential-reset style guards (`assertMayTakeOverAccount` and the like) still count a guest's
 dormant permissions, so the guard cannot be sidestepped by un-flagging. Bucket grants are unchanged:
-a guest with `file-service.objects.read` sees only buckets that grant them `canRead`, and holds no
-`file-service.shares.*`, so cannot create shares.
+a guest with `tereo.files.objects.read` sees only buckets that grant them `canRead`, and holds no
+`tereo.files.shares.*`, so cannot create shares.
 
 ### Guest-assignable roles
 
 Core declares no guest role. Which roles guests may hold is a choice, from three sources:
 
-| Source         | How                                                                                                                               | Admin-editable                     |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Provisioning   | `guestAssignable: true` on a custom role in a document's `roles` ([provisioning.md](provisioning.md))                             | No (`409 managed_by_provisioning`) |
-| Admin API / UI | `PATCH /v1/admin/roles/:id { guestAssignable }` (`roles.write`) on an admin-made custom role; `POST /v1/admin/roles` takes it too | Yes                                |
-| Defaults       | `guests.defaultRoles` in one provisioning document                                                                                | Through the document               |
+| Source         | How                                                                                                                                     | Admin-editable                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Provisioning   | `guestAssignable: true` on a custom role in a document's `roles` ([provisioning.md](provisioning.md))                                   | No (`409 managed_by_provisioning`) |
+| Admin API / UI | `PATCH /v1/admin/roles/:id { guestAssignable }` (`tereo.roles.write`) on an admin-made custom role; `POST /v1/admin/roles` takes it too | Yes                                |
+| Defaults       | `guests.defaultRoles` in one provisioning document                                                                                      | Through the document               |
 
 Only **custom** roles (`serviceId` null) can be guest-assignable; a system role never is (a CHECK
 keeps the flag false). A guest-assignable role must be org-assignable and carry no core permission
-besides `file-service.objects.read` and `file-service.objects.write`. `PATCH`, and adding a permission
+besides `tereo.files.objects.read` and `tereo.files.objects.write`. `PATCH`, and adding a permission
 to a flagged role, refuse otherwise with 400 `role_not_guest_assignable`, naming the permissions at
 fault. Changing the flag, through the API or a document, emits `auth.role.guest-assignable-changed`.
 
@@ -1005,38 +1005,38 @@ and nothing more.
 
 ### Inviting, extending, promoting
 
-Permissions `users.guests.read` and `users.guests.write` are global-only. The core role
+Permissions `tereo.users.guests.read` and `tereo.users.guests.write` are global-only. The core role
 `guest_inviter` (requestable by a service in its provisioning document) holds both.
 
 **Organization scope.** The guest endpoints (`/v1/admin/guests`, reads and writes) reach only an
 organization the caller acts in: one they are a member of, or, for a service account, the one its
-client belongs to. A holder of `organizations.write` acts in every organization. The list shows
+client belongs to. A holder of `tereo.organizations.write` acts in every organization. The list shows
 only the guests in those organizations. An invite naming another organization is
 `403 organization_not_permitted`. On `/v1/admin/guests/:id` the scope is checked before the user is
-looked at (`getManagedGuest`): without `organizations.write`, a guest elsewhere or in no
+looked at (`getManagedGuest`): without `tereo.organizations.write`, a guest elsewhere or in no
 organization, a user who is not a guest and an unknown id all answer `404 not_a_guest`, so an
-outsider learns nothing about the user. Promotion is not scoped: it is a `users.write` action, and
-`users.write` is global.
+outsider learns nothing about the user. Promotion is not scoped: it is a `tereo.users.write` action, and
+`tereo.users.write` is global.
 
 **Granting.** "Granting: only what you hold" does not apply to guest-assignable roles given through
-the guest endpoints: flagging the role was the grant decision and `users.guests.write` the right to
+the guest endpoints: flagging the role was the grant decision and `tereo.users.guests.write` the right to
 apply it (a service account does not hold its own service's permissions). The ordinary role
 endpoints follow the normal rule, and the flag is itself a grant: turning `guestAssignable` on
 (`PATCH /v1/admin/roles/:id`) needs a caller whose global roles hold every permission the role
 carries (403 otherwise, naming those lacking).
 
-| Route                                                       | Permission                                                                                                     | Does                                                                                                                                                                                                                                                                                                       |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /v1/admin/guests`                                     | `users.guests.write`                                                                                           | Invite (below)                                                                                                                                                                                                                                                                                             |
-| `GET /v1/admin/guests`                                      | `users.guests.read`                                                                                            | List guests (also `GET /v1/admin/users?filter[userType]=guest`, `users.read`)                                                                                                                                                                                                                              |
-| `GET /v1/admin/guests/options`                              | `users.guests.write`                                                                                           | The invite form's data without `roles.read`: `{ roles, defaultRoleIds, maxTtlSeconds }`, the roles a guest may be given now                                                                                                                                                                                |
-| `GET /v1/admin/guests/:id`                                  | `users.guests.read`                                                                                            | One guest (the user plus `organizationId`, unwrapped); `404 not_a_guest` for a non-guest or one out of scope                                                                                                                                                                                               |
-| `PATCH /v1/admin/guests/:id { expiresAt, name? }`           | `users.guests.write`                                                                                           | Extend or shorten (`expiresAt` is a required RFC 3339 date-time, `null` is a 400; a time in the past ends access now); returns the guest. As `GET` for 404                                                                                                                                                 |
-| `POST /v1/admin/guests/:id/password-setup-link { notify? }` | `users.guests.write`; for a guest who has a password, also `users.write` and the "holds every permission" rule | Issue a fresh link; earlier ones die. `200 { url, expiresAt }`; `403 guest_has_password` when the guest has a password and the caller lacks `users.write`; `409 guest_not_usable` for a deactivated or expired guest, `409 sso_only_domain` for an email on an SSO-only domain, `409 email_not_configured` |
-| `POST /v1/admin/users/:id/promote`                          | `users.write` plus the "holds every permission the user holds" rule                                            | `userType = human`, `expiresAt = null`; id, membership, roles, password, grants and history kept; live setup links and forced-change grants retired. Returns the user. `409 password_not_user_set` while the password is one someone else chose. An expired guest can sign in again                        |
+| Route                                                       | Permission                                                                                                                 | Does                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /v1/admin/guests`                                     | `tereo.users.guests.write`                                                                                                 | Invite (below)                                                                                                                                                                                                                                                                                                   |
+| `GET /v1/admin/guests`                                      | `tereo.users.guests.read`                                                                                                  | List guests (also `GET /v1/admin/users?filter[userType]=guest`, `tereo.users.read`)                                                                                                                                                                                                                              |
+| `GET /v1/admin/guests/options`                              | `tereo.users.guests.write`                                                                                                 | The invite form's data without `tereo.roles.read`: `{ roles, defaultRoleIds, maxTtlSeconds }`, the roles a guest may be given now                                                                                                                                                                                |
+| `GET /v1/admin/guests/:id`                                  | `tereo.users.guests.read`                                                                                                  | One guest (the user plus `organizationId`, unwrapped); `404 not_a_guest` for a non-guest or one out of scope                                                                                                                                                                                                     |
+| `PATCH /v1/admin/guests/:id { expiresAt, name? }`           | `tereo.users.guests.write`                                                                                                 | Extend or shorten (`expiresAt` is a required RFC 3339 date-time, `null` is a 400; a time in the past ends access now); returns the guest. As `GET` for 404                                                                                                                                                       |
+| `POST /v1/admin/guests/:id/password-setup-link { notify? }` | `tereo.users.guests.write`; for a guest who has a password, also `tereo.users.write` and the "holds every permission" rule | Issue a fresh link; earlier ones die. `200 { url, expiresAt }`; `403 guest_has_password` when the guest has a password and the caller lacks `tereo.users.write`; `409 guest_not_usable` for a deactivated or expired guest, `409 sso_only_domain` for an email on an SSO-only domain, `409 email_not_configured` |
+| `POST /v1/admin/users/:id/promote`                          | `tereo.users.write` plus the "holds every permission the user holds" rule                                                  | `userType = human`, `expiresAt = null`; id, membership, roles, password, grants and history kept; live setup links and forced-change grants retired. Returns the user. `409 password_not_user_set` while the password is one someone else chose. An expired guest can sign in again                              |
 
 The admin UI's Auth Admin → Guests page lists guests through `GET /v1/admin/guests`, so
-`users.guests.read` alone reaches it, with extend and password-link actions; its invite form reads
+`tereo.users.guests.read` alone reaches it, with extend and password-link actions; its invite form reads
 `GET /v1/admin/guests/options` and offers only expiries within `maxTtlSeconds`.
 
 Every user the admin API and webhooks return carries `expiresAt` (null unless a guest),
@@ -1080,15 +1080,15 @@ in the future, no further than `GUEST_MAX_TTL_SECONDS` from now), and `initialAc
 The email is normalized, and a per-email advisory lock serializes concurrent invites. What happens
 depends on who holds the email:
 
-| Existing account                                            | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| none                                                        | Creates the guest, membership and roles (the default roles when `roles` is omitted), sets up initial access: `201 { user, created: true, passwordSetupUrl? }` (`user` carries `organizationId`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| a guest in the same organization or in none, expired or not | Extends (a guest in no organization first joins this one as a `member`, which needs `organizations.write`: otherwise `409 guest_unassigned`): `expiresAt` becomes the later value, and refresh tokens capped at the old expiry are lifted (each to its family's start plus `JWT_REFRESH_TOKEN_TTL`, capped at the new expiry). Roles named are added, none removed; omitted `roles` adds nothing (defaults apply only on create). Name and password are untouched; `initialAccess` applies only if they have no password and, on an SSO-only domain, no linked identity (the domain's forced link removes the password): `200 { user, created: false, passwordSetupUrl? }` |
-| a guest in another organization                             | `409 guest_in_other_organization`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| a human                                                     | `409 user_exists` with `userId`; the app grants that user directly                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| a service account, the system user or a deactivated user    | `409 user_not_invitable`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Existing account                                            | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| none                                                        | Creates the guest, membership and roles (the default roles when `roles` is omitted), sets up initial access: `201 { user, created: true, passwordSetupUrl? }` (`user` carries `organizationId`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| a guest in the same organization or in none, expired or not | Extends (a guest in no organization first joins this one as a `member`, which needs `tereo.organizations.write`: otherwise `409 guest_unassigned`): `expiresAt` becomes the later value, and refresh tokens capped at the old expiry are lifted (each to its family's start plus `JWT_REFRESH_TOKEN_TTL`, capped at the new expiry). Roles named are added, none removed; omitted `roles` adds nothing (defaults apply only on create). Name and password are untouched; `initialAccess` applies only if they have no password and, on an SSO-only domain, no linked identity (the domain's forced link removes the password): `200 { user, created: false, passwordSetupUrl? }` |
+| a guest in another organization                             | `409 guest_in_other_organization`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| a human                                                     | `409 user_exists` with `userId`; the app grants that user directly                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| a service account, the system user or a deactivated user    | `409 user_not_invitable`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
-The refusals above say whether the email has an account, so only a caller holding `users.read`
+The refusals above say whether the email has an account, so only a caller holding `tereo.users.read`
 (which lists every user anyway) gets them. Any other caller gets one `409 email_unavailable` for all
 of them, without `userId`.
 
@@ -1100,7 +1100,7 @@ one transaction with its audit entries and events. The guest events carry the us
 `organizationId`: `auth.guest.invited` (`roleIds`), `auth.guest.extended` (`previousExpiresAt`,
 `rolesAdded`, and `change`: `extended`, `shortened` or `ended`; also emitted by `PATCH`, with no
 roles added) and `auth.guest.promoted`. They are emitted under the **guest's organization** (null
-for a guest in none), not the default one: `users.guests.read` is scoped to the organizations one
+for a guest in none), not the default one: `tereo.users.guests.read` is scoped to the organizations one
 acts in, so only that organization's endpoints, and service endpoints of all organizations, receive
 them.
 
@@ -1263,7 +1263,7 @@ they were issued for: a later change of email voids them. The email ("Confirm yo
 is sensitive. They are sent by:
 
 - `POST /v1/account/email-verification` (own address; 1 per minute and 5 per hour per user, `429`);
-- `POST /v1/admin/users/:id/email-verification` (`users.write`; the link is never returned, so an
+- `POST /v1/admin/users/:id/email-verification` (`tereo.users.write`; the link is never returned, so an
   admin cannot confirm for the user; 5 per hour per target user, whoever sends them, `429`, since
   each send retires the link sent before);
 - an admin changing a user's email (`PATCH /v1/admin/users/:id`), which also marks the new address
@@ -1306,7 +1306,7 @@ The `totpPolicy` system setting (`PATCH /v1/admin/settings`) is `disabled`, `opt
   by it ([Guest users](#guest-users)).
 - `optional` — users may enrol; a user holding an active role with `requires2fa` must.
 
-`settings.write` may tighten the policy, but relaxing it (`required` to anything, `optional` to
+`tereo.settings.write` may tighten the policy, but relaxing it (`required` to anything, `optional` to
 `disabled`) needs `admin` through a global role (403 otherwise), checked in the change's
 transaction under a lock on the setting: `disabled` overrides every role's `requires2fa`, `admin`'s
 included, so no narrower permission bounds it.
@@ -1386,7 +1386,7 @@ and the UI signs in again with `max_age=0`): a stolen session or a third-party `
 must not strip the second factor or take the codes. Enabling and disabling end the user's other
 sessions in the transaction that makes the change, recorded as `sessions_revoked`. No admin route
 returns a user's codes. An admin with
-`users.write` resets a user's TOTP instead (`POST /v1/admin/users/:id/totp/reset`, the only admin
+`tereo.users.write` resets a user's TOTP instead (`POST /v1/admin/users/:id/totp/reset`, the only admin
 2FA route): TOTP is disabled and the recovery codes deleted, so the user enrols again — audited as
 `totp_reset`, with an `auth.user.totp-reset` event.
 
@@ -1408,12 +1408,12 @@ org-assignable permissions), counting deactivated roles too, since an admin can 
 (archived and retired ones do not count) — must be covered, hierarchically, by the caller's global permissions,
 cut down to their token's scope ceiling for a delegated token. The caller's org-scoped roles do not
 count, since the account reaches beyond that organization. Otherwise 403, naming the permissions the
-caller lacks: `users.write` alone resets only users who hold no more than `users.write`, and no
-third-party client's token (no core API scope reaches `admin`) resets an administrator. An `owner`
+caller lacks: `tereo.users.write` alone resets only users who hold no more than `tereo.users.write`, and no
+third-party client's token (no core API scope reaches `tereo.admin`) resets an administrator. An `owner`
 or `admin` membership in any organization (inactive and archived ones included) is authority no
-permission names, so it needs the caller to hold `organizations.write`, the global permission that
+permission names, so it needs the caller to hold `tereo.organizations.write`, the global permission that
 manages any organization's owners and admins (`requireOrgRole`): otherwise 403 naming
-`organizations.write`. The same rule covers deactivating, ending sessions of and removing roles from
+`tereo.organizations.write`. The same rule covers deactivating, ending sessions of and removing roles from
 another user (`assertMayDisempower`), and reactivating a deactivated user (`assertMayReactivate`),
 whose account comes back with all it holds. The system user and a service's account are refused, as
 on the other admin user routes.
@@ -1667,7 +1667,7 @@ All in Redis; limiters in `utils/rateLimit.ts`, instances in `middleware/rateLim
 - **Before authentication** — `rateLimitPreAuth`, per client IP, mounted ahead of `requireAuth` on `/v1/admin`, `/v1/account`, `/v1/files`, `/v1/audit`, `/v1/webhooks` and `/v1/notifications`, so floods of missing or bad tokens are bounded without verifying them.
 - **General** — `rateLimitGeneral`, after authentication: per user, per IP when anonymous, per OAuth client for internal service accounts.
   - **Defaults** come from `RATE_LIMIT_PER_SECOND`, `RATE_LIMIT_INTERNAL_PER_SECOND`, `RATE_LIMIT_PRE_AUTH_PER_SECOND` and `RATE_LIMIT_PRE_AUTH_INTERNAL_PER_SECOND` (see [configuration](configuration.md)). A pre-auth value below its general counterpart would make the general limit unreachable, so startup fails.
-  - **Per-user override** — `auth.users.rate_limit_per_second` (`rateLimitPerSecond`, 1–100000) replaces the caller's tier default, internal or external; null means the default. It never applies to anonymous requests. It is set with `PATCH /v1/admin/users/:id`, `/v1/admin/services/:id` and `/v1/admin/integrations/:id`, in the admin UI, and for provisioned services and integrations in the provisioning document (omitting it clears it). A change is audited and emitted as `auth.user.rate-limit-changed`. Lowering it takes effect on the next request, which is refused if the caller's count is already above the new value. Changing another user's limit through `PATCH /v1/admin/users/:id` needs `users.write` and is refused (403) when the target holds any permission the caller does not, as deactivation is; changing your own is allowed.
+  - **Per-user override** — `auth.users.rate_limit_per_second` (`rateLimitPerSecond`, 1–100000) replaces the caller's tier default, internal or external; null means the default. It never applies to anonymous requests. It is set with `PATCH /v1/admin/users/:id`, `/v1/admin/services/:id` and `/v1/admin/integrations/:id`, in the admin UI, and for provisioned services and integrations in the provisioning document (omitting it clears it). A change is audited and emitted as `auth.user.rate-limit-changed`. Lowering it takes effect on the next request, which is refused if the caller's count is already above the new value. Changing another user's limit through `PATCH /v1/admin/users/:id` needs `tereo.users.write` and is refused (403) when the target holds any permission the caller does not, as deactivation is; changing your own is allowed.
   - **Pre-auth caveat** — the per-IP pre-auth limit applies before the override is known, so an override above it does not help a single-IP external caller: raise `RATE_LIMIT_PRE_AUTH_PER_SECOND` as well. The active values are in `GET /v1/admin/settings` (`rateLimits`).
 - **Credentials** — counted before the credential is checked, atomically, and cleared by a success: login passwords per client and IP (`authFailure`, spent only by a submission that carries the login session's cookie, so a page elsewhere posting from a visitor's browser cannot use up the address's attempts; keyed by the body's `client_id` once that client is found — never by a header the login does not authenticate with, which a caller could vary per request; the key spans every account tried from that address, so a success only gives back its own attempt — clearing the count would let a login to one's own account wipe the failures against everyone else's) and per account (`loginAccountBackoff`: keyed on a hash of the normalised email, so unknown emails behave the same; five attempts, then a delay doubling from 1 s to 15 min — a backoff, not a lockout; `POST /v1/account/password` spends and clears the same backoff for its current-password check, beside its own per-user window, so a token for the account is no faster a way to guess its password than the login page); provider callbacks per IP once their round trip is consumed (see _Errors_ under _Sign in with an identity provider_); confidential-client secrets at `/oauth/token`, `/oauth/revoke` and `/oauth/introspect` per client and IP (`clientSecretFailure`: 10 wrong secrets per 5 min, keyed with the IP so one address cannot lock a client out for its other callers. Unlike the others it counts only failures — read before the secret is hashed, spent after a wrong one — so any number of concurrent correct secrets from one address, such as pods behind one NAT, pass. Once the count is full every attempt is refused before hashing, the right secret included, until the window expires: a correct secret cannot clear a full count, so a stale-secret pod sharing an address can hold the client off for up to 5 min. Concurrent wrong secrets can overshoot the limit by the burst, acceptable for high-entropy secrets); login 2FA setup per user; the forced password change per IP, once the grant and its cookie match (`passwordChangeFailure`); `/v1/account/password` and `/v1/account/totp/*` per user; setup per IP; share unlock per token and IP.
 - **Login 2FA** — `/oauth/totp/verify` and `/oauth/totp/recovery` share `totpBackoff`, per user, which nothing resets: a sliding 24-hour window (`createWindowedBackoffLimiter`) in which five attempts pass, then each next one waits a delay after the last that doubles from 1 s to an hour. Each attempt is spent before the code is checked; a right code takes back only its own, so the owner signing in hands an attacker who holds the password no fresh guesses, and the attacker gets some forty guesses a day at most. From the fifth attempt in the window every failure writes an audit entry (`User`, action `UPDATE`, `metadata.action` `totp_failures`, with `method` and `recentFailures`). The trade-off is the owner's access while an attacker keeps the delay at its cap: a browser holding the user's known-device cookie (set by a completed login) is let through the delay, its attempts still counting toward it, capped at 5 per hour per cookie (`knownDeviceTotp`); a browser without one competes with the attacker for the next attempt, at most an hour away, so an attacker who spends each one as it opens can keep the owner out until they sign in from a known device or an admin resets the password. A per-2FA-session limit would add nothing, since the password buys a new session. The setup verify (`/oauth/totp/setup/verify`), whose caller holds the secret, keeps a fixed 5 per 300 s per user (`totpSetupFailure`).

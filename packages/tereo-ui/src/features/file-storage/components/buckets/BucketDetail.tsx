@@ -78,7 +78,7 @@ export const BucketDetail = () => {
       </Page>
     );
   }
-  if (!hasPermission("file-service.buckets.read")) return null;
+  if (!hasPermission("tereo.files.buckets.read")) return null;
 
   const canWrite = !!permissions?.canWrite;
   const canDelete = !!permissions?.canDelete;
@@ -87,7 +87,7 @@ export const BucketDetail = () => {
   const canManage = canManageBucket(
     bucket,
     user?.sub,
-    hasPermission("file-service.admin")
+    hasPermission("tereo.files.admin")
   );
   // A retired bucket is read-only: core answers writes with 409.
   const retired = isBucketRetired(bucket);
@@ -95,10 +95,10 @@ export const BucketDetail = () => {
   // core bucket no one writes, so that is left to those who manage it, who
   // may list and revoke but not grant.
   const canSeeGrants =
-    hasPermission("file-service.permissions.read") &&
+    hasPermission("tereo.files.permissions.read") &&
     (canWrite || (bucket.coreManaged && canManage));
   const canEditBucket =
-    hasPermission("file-service.buckets.write") && canWrite && canManage;
+    hasPermission("tereo.files.buckets.write") && canWrite && canManage;
   // Purging is a destructive cleanup of historical version rows; only offer it
   // on versioning-enabled buckets (otherwise there is no history to purge).
   // Core may grant it where it refuses other deletes: an admin may clear a
@@ -135,12 +135,12 @@ export const BucketDetail = () => {
   // they can't change it. The inner sections pass `disabled` down to each input
   // based on their own write check, so this gate is just for visibility.
   const canShowBucketManagement =
-    hasPermission("file-service.buckets.read") && !!permissions?.canRead;
+    hasPermission("tereo.files.buckets.read") && !!permissions?.canRead;
 
   return (
     <Page padded fillHeight>
       <div className="t-bucket-detail-tabs-header">
-        {hasPermission("file-service.objects.read") && permissions?.canRead && (
+        {hasPermission("tereo.files.objects.read") && permissions?.canRead && (
           <TabButton
             active={activeTab === "objects"}
             onClick={() => setActiveTab("objects")}
@@ -162,7 +162,7 @@ export const BucketDetail = () => {
             Permissions
           </TabButton>
         )}
-        {hasPermission("file-service.shares.read") && permissions?.canRead && (
+        {hasPermission("tereo.files.shares.read") && permissions?.canRead && (
           <TabButton
             active={activeTab === "shares"}
             onClick={() => setActiveTab("shares")}
@@ -172,13 +172,13 @@ export const BucketDetail = () => {
         )}
       </div>
 
-      {hasPermission("file-service.objects.read") &&
+      {hasPermission("tereo.files.objects.read") &&
         permissions?.canRead &&
         activeTab === "objects" && <ObjectTree />}
       {canSeeGrants && activeTab === "permissions" && (
         <PermissionManager bucket={bucket} canManage={canManage} />
       )}
-      {hasPermission("file-service.shares.read") &&
+      {hasPermission("tereo.files.shares.read") &&
         permissions?.canRead &&
         activeTab === "shares" && <ShareManager bucketName={bucketName!} />}
       {activeTab === "details" && (

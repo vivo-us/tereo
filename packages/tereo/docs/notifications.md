@@ -13,18 +13,18 @@ adapters), `src/jobs/notification*.ts` and `src/routes/v1/notifications/`.
 
 All three are global-only.
 
-| Permission            | Covers                                                                                                |
-| --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `notifications.send`  | `POST /v1/notifications`, and reading one's own sends                                                 |
-| `notifications.read`  | Reading any notification (other senders' included), the log, channels and connections (never secrets) |
-| `notifications.admin` | Creating, changing, deleting and testing connections, setting the default, retrying. Includes `.read` |
+| Permission                            | Covers                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `tereo.notifications.write`           | `POST /v1/notifications`, and reading one's own sends                                                 |
+| `tereo.notifications.deliveries.read` | Reading any notification (other senders' included), the log, channels and connections (never secrets) |
+| `tereo.notifications.admin`           | Creating, changing, deleting and testing connections, setting the default, retrying. Includes `.read` |
 
-`notifications.send` sits outside the read/write/archive/delete/admin ladder
-(`utils/permissions.ts`): `notifications.admin` does **not** include it. To send, a caller needs
-`notifications.send` itself, or the global `admin` permission, which covers everything.
+To send, a caller needs `tereo.notifications.write`, or `tereo.notifications.admin` or `tereo.admin`,
+which include it. Reading deliveries is its own sub-area, `tereo.notifications.deliveries.read`:
+sending does not include it, nor it sending.
 
 An app service sends through the system role `notification_sender`, which holds
-`notifications.send`. Its provisioning document lists the role in `access.roles` ([provisioning](provisioning.md));
+`tereo.notifications.write`. Its provisioning document lists the role in `access.roles` ([provisioning](provisioning.md));
 until that is applied, its sends are refused.
 
 ## Channels
@@ -67,7 +67,7 @@ Sent over SMTP with nodemailer.
   `attachment_forbidden`, as does a sender whose account was deactivated or has expired, or whose
   token's organization was deactivated or archived, since accept; core's own sends read every bucket. As in the files API, a public
   bucket's history is not public: at accept, a version that is no longer current takes a grant on
-  the bucket (or `file-service.admin`), and is `attachment_not_found` without one. At send the
+  the bucket (or `tereo.files.admin`), and is `attachment_not_found` without one. At send the
   same holds for a version no longer current by then: without the grant, the delivery fails with
   `attachment_forbidden`.
 - An address named twice is sent to once, at the most visible `as` (`to` over `cc` over `bcc`).
@@ -127,7 +127,7 @@ Paths are under `/v1/admin/notifications/connections`.
 
 ### From the API
 
-`POST /v1/notifications`, `notifications.send`. Answers `202 { id, status: "pending" }`.
+`POST /v1/notifications`, `tereo.notifications.write`. Answers `202 { id, status: "pending" }`.
 
 ```json
 {
@@ -198,7 +198,7 @@ checked before the organization's existence so a refused caller can't probe ids:
 - A token with an `org_id` may name only that organization.
 - An app service's token without an `org_id` may name any.
 - Anyone else's token without an `org_id` (a person's, an integration's) may name none.
-- `notifications.admin` may name any.
+- `tereo.notifications.admin` may name any.
 - Leaving `organizationId` out (or null) is always allowed, and means the token's organization.
 - `notifyTx` is unrestricted.
 
@@ -216,7 +216,7 @@ same row:
   delivery's own automatic attempts are unaffected.
 
 The flag is never set for the caller: content is not inspected, and a send without it keeps its
-content while any delivery is unsent, where every `notifications.read` holder can read it in the
+content while any delivery is unsent, where every `tereo.notifications.deliveries.read` holder can read it in the
 admin log for up to the retention window. An app that mails one-time codes, magic sign-in links,
 invitations that sign the recipient in, or anything else that works as a credential should set
 it. `summary` (the email's subject) is kept either way, so keep the secret out of the subject.
@@ -264,7 +264,7 @@ List the role in the app's provisioning document, and once it is applied the app
 `GET /v1/notifications/:id` returns the notification, its `summary` and its deliveries (status,
 attempts, `lastError`, `providerMessageId`, `sentAt`). `summary` is one line from the channel's
 adapter (`summarize`; for email, the subject), written at accept and kept after the content is
-dropped, so the log can show what a send was. `notifications.read` sees any; `notifications.send`
+dropped, so the log can show what a send was. `tereo.notifications.deliveries.read` sees any; `tereo.notifications.write`
 only the caller's own. Another sender's id is `404`, the same as an unknown one.
 
 Notification `status` is `pending`, `sent` (every delivery sent), `failed` (every delivery failed)
@@ -333,11 +333,11 @@ it, and logs a warning. If that job has already claimed it again, the message ma
 
 Paths are under `/v1/admin/notifications`.
 
-| Method and path   | Permission            | Purpose                                                                |
-| ----------------- | --------------------- | ---------------------------------------------------------------------- |
-| `GET /`           | `notifications.read`  | The log, across organizations, newest first                            |
-| `GET /:id`        | `notifications.read`  | One notification with its deliveries; `content` is included while kept |
-| `POST /:id/retry` | `notifications.admin` | Re-queue the notification's `failed` deliveries                        |
+| Method and path   | Permission                            | Purpose                                                                |
+| ----------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| `GET /`           | `tereo.notifications.deliveries.read` | The log, across organizations, newest first                            |
+| `GET /:id`        | `tereo.notifications.deliveries.read` | One notification with its deliveries; `content` is included while kept |
+| `POST /:id/retry` | `tereo.notifications.admin`           | Re-queue the notification's `failed` deliveries                        |
 
 The list is cursor-paged: `?limit=` (default 50, at most 200) and `?cursor=`, answering
 `{ data, hasMore, limit, nextCursor, prevCursor }` (a cursor is read with the filters it was

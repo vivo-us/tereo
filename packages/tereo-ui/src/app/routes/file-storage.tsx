@@ -7,7 +7,7 @@ import { RequireAuth } from "@/features/auth";
 import { namedLazy } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (
-  <RequireAuth requiredPermission="file-service.buckets.read">
+  <RequireAuth requiredPermission="tereo.files.buckets.read">
     {element}
   </RequireAuth>
 );

@@ -135,7 +135,7 @@ export class CoreApi {
     return body.endpoint ?? body;
   }
 
-  /** Permission ids by exact name (e.g. `webhooks.read`), in the order given. */
+  /** Permission ids by exact name (e.g. `tereo.webhooks.read`), in the order given. */
   async permissionIds(names: string[]): Promise<string[]> {
     return Promise.all(
       names.map(async (name) => {

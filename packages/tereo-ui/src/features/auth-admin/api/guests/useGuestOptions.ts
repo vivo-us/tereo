@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { GuestOptions } from "./types";
 import { useAxios } from "@/lib/auth";
 
-/** Needs users.guests.write; pass `enabled: false` until it is needed. */
+/** Needs tereo.users.guests.write; pass `enabled: false` until it is needed. */
 const useGuestOptions = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const axios = useAxios("auth");
 

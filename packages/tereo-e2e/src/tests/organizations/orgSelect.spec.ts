@@ -8,12 +8,12 @@ test("a role granted within an organization applies only there, and a member of 
   api,
   uid,
 }) => {
-  // webhooks.read is org-assignable, and gates the Webhooks section.
+  // tereo.webhooks.read is org-assignable, and gates the Webhooks section.
   const role = await api.createRole({
     name: uid("org_webhooks").replace(/-/g, "_"),
     displayName: `Org Webhooks ${uid("r")}`,
   });
-  await api.setRolePermissions(role.id, ["webhooks.read"]);
+  await api.setRolePermissions(role.id, ["tereo.webhooks.read"]);
   const plain = await api.createOrganization(uid("org-plain"));
   const granted = await api.createOrganization(uid("org-granted"));
   const user = await api.createUser({ email: `${uid("two-orgs")}@e2e.test` });

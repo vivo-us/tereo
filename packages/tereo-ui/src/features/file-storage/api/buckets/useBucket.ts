@@ -14,7 +14,7 @@ const useBucket = (bucketName: string) => {
   return useQuery({
     queryKey: ["bucket", bucketName],
     queryFn,
-    enabled: !!bucketName && hasPermission("file-service.buckets.read"),
+    enabled: !!bucketName && hasPermission("tereo.files.buckets.read"),
   });
 };
 

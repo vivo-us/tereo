@@ -103,7 +103,7 @@ export const EventTypeList = () => {
     []
   );
 
-  if (!hasPermission("webhooks.event-types.read")) return null;
+  if (!hasPermission("tereo.webhooks.event-types.read")) return null;
 
   return (
     <Page fillHeight maxWidth="none">

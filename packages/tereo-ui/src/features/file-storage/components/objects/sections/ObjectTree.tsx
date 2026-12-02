@@ -127,13 +127,13 @@ const ObjectTree = () => {
     [bucketName, currentPrefix]
   );
 
-  if (!hasPermission("file-service.objects.read") || !permissions?.canRead) {
+  if (!hasPermission("tereo.files.objects.read") || !permissions?.canRead) {
     return null;
   }
 
   // Retired buckets are read-only: uploads get 409 bucket_retired.
   const canUpload =
-    hasPermission("file-service.objects.write") &&
+    hasPermission("tereo.files.objects.write") &&
     !!permissions?.canWrite &&
     !isBucketRetired(bucket);
 

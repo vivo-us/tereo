@@ -70,7 +70,7 @@ export interface Bucket {
   creator: UserRef;
   /**
    * The user who manages the bucket, while they hold an active grant on it.
-   * Starts as `createdBy`; changes only by a `file-service.admin` transfer.
+   * Starts as `createdBy`; changes only by a `tereo.files.admin` transfer.
    */
   ownerId: string;
   /** The user `ownerId` names. */
@@ -90,7 +90,7 @@ export interface Bucket {
   /**
    * Whether core declares the bucket for itself. Through the files API it is
    * read-only (`409 bucket_managed_by_core`): reads and revoking grants and
-   * shares go on, and a `file-service.admin` holder may purge old versions.
+   * shares go on, and a `tereo.files.admin` holder may purge old versions.
    */
   coreManaged: boolean;
   /** ISO timestamp of bucket creation. */
@@ -156,7 +156,7 @@ export interface MyBucketPermissions {
   canDelete: boolean;
   /** Revoking a share someone else created; unlike `canDelete`, kept on a core bucket. */
   canRevokeShares: boolean;
-  /** Purging non-current versions; on a core bucket, `file-service.admin` only. */
+  /** Purging non-current versions; on a core bucket, `tereo.files.admin` only. */
   canPurgeVersions: boolean;
   /** Whether core declares the bucket for itself; see `Bucket.coreManaged`. */
   coreManaged: boolean;

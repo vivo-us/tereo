@@ -5,7 +5,7 @@ import { RequireAuth } from "@/features/auth";
 import { namedLazy } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (
-  <RequireAuth requiredPermission="audit-logs.read">{element}</RequireAuth>
+  <RequireAuth requiredPermission="tereo.audit.read">{element}</RequireAuth>
 );
 
 export const auditLogRoute: RouteObject = {

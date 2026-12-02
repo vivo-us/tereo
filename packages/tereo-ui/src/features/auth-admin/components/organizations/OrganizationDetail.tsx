@@ -47,18 +47,19 @@ export const OrganizationDetail = () => {
 
   const isArchived = Boolean(organization?.archivedAt);
 
-  // Core lets organizations.write, or the caller's role in this
+  // Core lets tereo.organizations.write, or the caller's role in this
   // organization, through: an owner may edit it, an admin or owner may
-  // manage its members. Adding a member is organizations.write alone, and
-  // inviting a guest needs organizations.write or any membership here.
+  // manage its members. Adding a member is tereo.organizations.write alone, and
+  // inviting a guest needs tereo.organizations.write or any membership here.
   const myRole = organizations.find((o) => o.id === id)?.memberRole;
-  const canWrite = hasPermission("organizations.write");
+  const canWrite = hasPermission("tereo.organizations.write");
   const canInviteGuests =
-    hasPermission("users.guests.write") && (canWrite || myRole !== undefined);
+    hasPermission("tereo.users.guests.write") &&
+    (canWrite || myRole !== undefined);
   const canEdit = canWrite || myRole === "owner";
   const canManageMembers = canWrite || myRole === "owner" || myRole === "admin";
-  // Core lists an organization's groups to groups.read, or to its admins.
-  const canSeeGroups = hasPermission("groups.read") || canManageMembers;
+  // Core lists an organization's groups to tereo.groups.read, or to its admins.
+  const canSeeGroups = hasPermission("tereo.groups.read") || canManageMembers;
 
   const memberColumns: TableColumn<OrganizationMember>[] = useMemo(
     () => [
@@ -271,7 +272,7 @@ export const OrganizationDetail = () => {
                             organizationId={id}
                             canCreate={
                               !isArchived &&
-                              (hasPermission("groups.write") ||
+                              (hasPermission("tereo.groups.write") ||
                                 canManageMembers)
                             }
                           />

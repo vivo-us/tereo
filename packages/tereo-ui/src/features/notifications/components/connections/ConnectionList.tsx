@@ -37,7 +37,7 @@ const endpointOf = (c: NotificationConnection) => {
 
 export const ConnectionList = () => {
   const { hasPermission } = useAuth();
-  const canAdmin = hasPermission("notifications.admin");
+  const canAdmin = hasPermission("tereo.notifications.admin");
   const { data = [], isLoading, error } = useConnections();
   const setDefault = useSetDefaultConnection();
   const remove = useDeleteConnection();
@@ -159,7 +159,7 @@ export const ConnectionList = () => {
     [canAdmin, setDefault]
   );
 
-  if (!hasPermission("notifications.read")) return null;
+  if (!hasPermission("tereo.notifications.deliveries.read")) return null;
 
   return (
     <Page padded fillHeight>

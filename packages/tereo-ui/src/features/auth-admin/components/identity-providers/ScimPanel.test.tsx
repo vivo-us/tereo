@@ -68,7 +68,7 @@ const renderPanel = (conn: typeof connection | null) => {
 };
 
 beforeEach(() => {
-  authMock.permissions = ["admin"];
+  authMock.permissions = ["tereo.admin"];
   vi.mocked(toast.error).mockReset();
   Object.values(authMock.axios).forEach((fn) => fn.mockReset());
 });
@@ -249,8 +249,8 @@ describe("ScimPanel", () => {
     );
   });
 
-  it("shows no write controls without identity-providers.write", async () => {
-    authMock.permissions = ["identity-providers.read"];
+  it("shows no write controls without tereo.identity-providers.write", async () => {
+    authMock.permissions = ["tereo.identity-providers.read"];
     renderPanel(connection);
 
     await screen.findByText(connection.baseUrl);
@@ -368,15 +368,15 @@ describe("ScimPanel", () => {
     });
 
     it("is disabled for a caller who is not a global admin", async () => {
-      authMock.permissions = ["identity-providers.write"];
+      authMock.permissions = ["tereo.identity-providers.write"];
       renderPanel(connection);
 
       await screen.findByText(connection.baseUrl);
       expect(groupsField()).toBeDisabled();
     });
 
-    it("is disabled without identity-providers.write", async () => {
-      authMock.permissions = ["identity-providers.read"];
+    it("is disabled without tereo.identity-providers.write", async () => {
+      authMock.permissions = ["tereo.identity-providers.read"];
       renderPanel(connection);
 
       await screen.findByText(connection.baseUrl);

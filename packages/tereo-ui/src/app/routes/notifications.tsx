@@ -19,7 +19,7 @@ export const notificationsRoute: RouteObject = {
       path: "log",
       handle: { title: "Log" },
       element: (
-        <RequireAuth requiredPermission="notifications.read">
+        <RequireAuth requiredPermission="tereo.notifications.deliveries.read">
           {namedLazy(
             () =>
               import("@/features/notifications/components/log/NotificationLog"),
@@ -32,7 +32,7 @@ export const notificationsRoute: RouteObject = {
       path: "connections",
       handle: { title: "Connections" },
       element: (
-        <RequireAuth requiredPermission="notifications.read">
+        <RequireAuth requiredPermission="tereo.notifications.deliveries.read">
           {namedLazy(
             () =>
               import("@/features/notifications/components/connections/ConnectionList"),

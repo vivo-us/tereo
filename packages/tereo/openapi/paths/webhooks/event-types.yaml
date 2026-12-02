@@ -10,7 +10,7 @@
       documents), and one dropped from a declaration is retired.
 
       **Required permissions:**
-      - `webhooks.event-types.read`
+      - `tereo.webhooks.event-types.read`
 
       Each row names its declaring service (`serviceName`). Event types have
       no `id`: the name (`eventType`) is the key.
@@ -84,7 +84,7 @@
       Retrieves a single event type by its identifier, retired or not.
 
       **Required permissions:**
-      - `webhooks.event-types.read`
+      - `tereo.webhooks.event-types.read`
     operationId: getEventType
     security:
       - BearerAuth: []

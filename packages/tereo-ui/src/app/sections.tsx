@@ -56,7 +56,7 @@ export const SECTIONS: SectionDef[] = [
       to: "/file-storage",
       label: "File Storage",
       icon: faHdd,
-      permission: "file-service.buckets.read",
+      permission: "tereo.files.buckets.read",
     },
   },
   {
@@ -65,7 +65,7 @@ export const SECTIONS: SectionDef[] = [
       to: "/webhooks",
       label: "Webhooks",
       icon: faPlug,
-      permission: "webhooks.read",
+      permission: "tereo.webhooks.read",
     },
   },
   {
@@ -74,7 +74,7 @@ export const SECTIONS: SectionDef[] = [
       to: "/notifications",
       label: "Notifications",
       icon: faBell,
-      permission: "notifications.read",
+      permission: "tereo.notifications.deliveries.read",
     },
   },
   {
@@ -83,7 +83,7 @@ export const SECTIONS: SectionDef[] = [
       to: "/audit-log",
       label: "Audit Log",
       icon: faClipboardList,
-      permission: "audit-logs.read",
+      permission: "tereo.audit.read",
     },
   },
   {
@@ -92,7 +92,7 @@ export const SECTIONS: SectionDef[] = [
       to: "/services",
       label: "Services",
       icon: faCubes,
-      permission: "services.read",
+      permission: "tereo.services.read",
     },
   },
   {
@@ -101,7 +101,7 @@ export const SECTIONS: SectionDef[] = [
       to: "/integrations",
       label: "Integrations",
       icon: faHandshake,
-      permission: "integrations.read",
+      permission: "tereo.integrations.read",
     },
   },
 ];

@@ -24,7 +24,7 @@ const useInfiniteDeliveries = (endpointId: string) => {
     queryKey: deliveriesListKey(endpointId),
     orgId: organizationId,
     initialLimit: 25,
-    enabled: !!endpointId && hasPermission("webhooks.read"),
+    enabled: !!endpointId && hasPermission("tereo.webhooks.read"),
   });
 };
 

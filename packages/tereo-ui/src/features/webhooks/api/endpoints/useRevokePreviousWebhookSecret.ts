@@ -8,7 +8,7 @@ import {
 } from "@/features/webhooks/api/errorMessage";
 
 /**
- * `POST /webhooks/:id/revoke-previous-secret` (`webhooks.admin`) — the
+ * `POST /webhooks/:id/revoke-previous-secret` (`tereo.webhooks.admin`) — the
  * secret replaced by the last rotation stops signing deliveries now.
  */
 const useRevokePreviousWebhookSecret = () => {

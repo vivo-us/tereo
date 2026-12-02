@@ -8,12 +8,12 @@ export const NotificationsSidebar = () => {
 
   return (
     <Sidebar>
-      {hasPermission("notifications.read") && (
+      {hasPermission("tereo.notifications.deliveries.read") && (
         <SidebarNavLink as={NavLink} to="/notifications/log" icon={faList}>
           Log
         </SidebarNavLink>
       )}
-      {hasPermission("notifications.read") && (
+      {hasPermission("tereo.notifications.deliveries.read") && (
         <SidebarNavLink
           as={NavLink}
           to="/notifications/connections"
