@@ -41,7 +41,7 @@ const customHeaderNames = (headers: unknown): string[] =>
   headers && typeof headers === "object" ? Object.keys(headers).sort() : [];
 
 /**
- * Emits `webhook.endpoint.<action>`. An endpoint of all organizations has
+ * Emits `tereo.webhooks.endpoint.<action>`. An endpoint of all organizations has
  * none, so its events go to the endpoints of all organizations and its
  * owner's. Carries neither the signing secret nor custom header values.
  */
