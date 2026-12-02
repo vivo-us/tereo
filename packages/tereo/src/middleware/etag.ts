@@ -44,43 +44,79 @@ const representation = (read: RequestHandler, req: Request): Promise<unknown> =>
  * An update that requires `If-Match` with the current ETag of the resource
  * `read` returns (the update's own resource, or the parent a sub-collection
  * belongs to): missing is `428`, stale `412`. The check and the update run
- * holding a claim on that resource, so of two updates sent with the same
- * ETag one succeeds and the other gets `412`. The response carries the new
- * ETag.
+ * holding a claim on that resource; an update that finds the claim held waits
+ * for it, then checks against the version the first one left, so of two
+ * updates sent with the same ETag one succeeds and the other gets `412`. The
+ * response carries the new ETag.
+ *
+ * When `read` finds nothing or may not show it (`404`, `403`), there is no
+ * version to match: the update runs and decides itself (a `PUT` that creates, or its own `404`/`403`).
  */
 export const ifMatch = (read: RequestHandler): RequestHandler =>
   async function requireCurrentEtag(req, res, next) {
     const ifMatchHeader = req.header("If-Match");
     if (ifMatchHeader === undefined) throw new PreconditionRequiredError();
     const lock = `etag:${read.name}:${JSON.stringify(req.params)}`;
-    await withExclusiveClaim(
-      lock,
-      () =>
-        new PreconditionFailedError(
-          "The resource is being changed by another request; fetch it again and retry"
-        ),
-      async () => {
-        requireIfMatch(ifMatchHeader, etagOf(await representation(read, req)));
-        await new Promise<void>((resolve) => {
-          const json = res.json.bind(res);
-          res.json = (body: unknown) => {
-            res.json = json;
-            if (res.statusCode >= 300) {
-              json(body);
-              return res;
-            }
-            representation(read, req).then(
-              (current) => {
-                res.setHeader("ETag", etagOf(current));
-                json(body);
-              },
-              () => json(body)
-            );
-            return res;
-          };
-          res.once("close", () => resolve());
-          next();
-        });
+    const deadline = Date.now() + CLAIM_WAIT_MS;
+    for (;;) {
+      try {
+        return await withExclusiveClaim(
+          lock,
+          () => new ClaimHeld(),
+          () => checkAndRun(read, req, res, next, ifMatchHeader)
+        );
+      } catch (err) {
+        if (!(err instanceof ClaimHeld)) throw err;
+        if (Date.now() > deadline) {
+          throw new PreconditionFailedError(
+            "The resource is being changed by another request; fetch it again and retry"
+          );
+        }
+        await new Promise((r) => setTimeout(r, 25));
       }
-    );
+    }
   };
+
+const CLAIM_WAIT_MS = 10_000;
+
+class ClaimHeld extends Error {}
+
+const checkAndRun = async (
+  read: RequestHandler,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+  ifMatchHeader: string
+) => {
+  const current = await representation(read, req).catch((err: unknown) => {
+    if (
+      (err as { statusCode?: number }).statusCode === 404 ||
+      (err as { statusCode?: number }).statusCode === 403
+    )
+      return NOT_FOUND;
+    throw err;
+  });
+  if (current !== NOT_FOUND) requireIfMatch(ifMatchHeader, etagOf(current));
+  await new Promise<void>((resolve) => {
+    const json = res.json.bind(res);
+    res.json = (body: unknown) => {
+      res.json = json;
+      if (res.statusCode >= 300) {
+        json(body);
+        return res;
+      }
+      representation(read, req).then(
+        (current) => {
+          res.setHeader("ETag", etagOf(current));
+          json(body);
+        },
+        () => json(body)
+      );
+      return res;
+    };
+    res.once("close", () => resolve());
+    next();
+  });
+};
+
+const NOT_FOUND = Symbol("not found");
