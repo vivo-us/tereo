@@ -185,7 +185,8 @@ export const ifMatch = (
 /**
  * An update's `If-Match` check, inside its transaction, once the caller is
  * known to be allowed: no `If-Match` (or `*`) and no `If-None-Match: *` is
- * `428`, before anything is locked. Then `lock` takes the row lock (`SELECT … FOR UPDATE`, e.g. `lockRow`) on the resource the route's
+ * `428`, before anything is locked. Then `lock` takes the row lock (e.g.
+ * `lockRow`) on the resource the route's
  * `ifMatch(read)` reads, then the representation `read` returns is compared
  * with `If-Match` and a stale one is `412` before anything is written. With
  * the row locked, a writer of that row (another update, SCIM, provisioning, a
@@ -256,7 +257,11 @@ const UNREADABLE = Symbol("unreadable");
 
 /**
  * Locks the rows of `table` (schema-qualified, quoted: `"files"."buckets"`)
- * whose `column` is `value`, for the rest of `tx`.
+ * whose `column` is `value` against other writers, for the rest of `tx`.
+ * `NO KEY UPDATE`, the lock an `UPDATE` of non-key columns takes: a plain
+ * `FOR UPDATE` would also block inserts whose foreign key references the row
+ * (a refresh token of an organization being deactivated), which deadlocks
+ * when the update then waits on a lock that insert's transaction holds.
  */
 export const lockRow = (
   tx: Prisma.TransactionClient,
@@ -265,6 +270,6 @@ export const lockRow = (
   column = "id"
 ): Promise<unknown> =>
   tx.$queryRawUnsafe(
-    `SELECT 1 FROM ${table} WHERE "${column}" = $1 FOR UPDATE`,
+    `SELECT 1 FROM ${table} WHERE "${column}" = $1 FOR NO KEY UPDATE`,
     value
   );
