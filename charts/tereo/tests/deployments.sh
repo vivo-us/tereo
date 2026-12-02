@@ -31,6 +31,19 @@ helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
 [ "$(count "$out" 'kind: PodDisruptionBudget')" = 2 ] || fail 'not two PDBs'
 [ "$(count "$out" 'minAvailable: 1')" = 2 ] || fail 'PDBs do not keep one pod'
 
+# A budget on a lone pod would block every node drain.
+helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
+  --set api.replicaCount=1 --show-only templates/pdb.yaml >"$out" 2>&1 || true
+[ "$(count "$out" 'kind: PodDisruptionBudget')" = 1 ] ||
+  fail 'a PDB was rendered for a single-replica Deployment'
+has "$out" 'name: t-tereo-worker' 'the worker PDB is missing'
+
+if helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
+  --set worker.replicaCount=0 >"$out" 2>&1; then
+  fail 'rendered with no worker pod'
+fi
+has "$out" 'must each be at least 1' 'no message for worker.replicaCount 0'
+
 for old in replicaCount=3 resources.limits.memory=1Gi preStopSleepSeconds=5 worker.enabled=true; do
   if helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
     --set "$old" >"$out" 2>&1; then
