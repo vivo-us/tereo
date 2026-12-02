@@ -46,6 +46,11 @@ export default tseslint.config(
         { allowInterfaces: "always" },
       ],
       "@typescript-eslint/no-namespace": "off",
+      // `typeof import("…")` stays allowed: vi.importActual needs it.
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { fixStyle: "separate-type-imports", disallowTypeAnnotations: false },
+      ],
       // Pino serializes an Error, with its stack, only under `err`.
       "no-restricted-syntax": [
         "error",

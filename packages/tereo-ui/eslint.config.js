@@ -71,6 +71,11 @@ export default tseslint.config(
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+      // `typeof import("…")` stays allowed: vi.importActual needs it.
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { fixStyle: "separate-type-imports", disallowTypeAnnotations: false },
+      ],
       "import-x/no-restricted-paths": [
         "error",
         {
