@@ -135,11 +135,15 @@ IdempotencyKeyHeader:
   required: false
   description: |
     Makes the request safe to retry. The first response under a key (any
-    status below 500) is stored for 24 hours, per caller; a retry with the same
-    method, URL and body gets it again with `Idempotent-Replayed: true`. The
-    same key with a different request is `409 idempotency_key_reused`; a retry
-    while the first request still runs is `409 idempotency_key_in_progress`.
-    1 to 255 visible ASCII characters, else `400 invalid_idempotency_key`.
+    status below 500, with its body and its `Content-Type`, `Location`, `ETag`
+    and `Retry-After`) is stored for 24 hours, per caller, even when the client
+    has gone before it was sent; a retry with the same method, URL,
+    `X-Organization-ID` and body (on `multipart/form-data`, its fields and each
+    file's name, type and content) gets it again with
+    `Idempotent-Replayed: true`. The same key with a different request is
+    `409 idempotency_key_reused`; a retry while the first request still runs is
+    `409 idempotency_key_in_progress`. 1 to 255 visible ASCII characters, else
+    `400 invalid_idempotency_key`.
   schema:
     type: string
     minLength: 1

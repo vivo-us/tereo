@@ -61,17 +61,12 @@ LoginTotpSetupForbiddenResponse:
             enum: [totp_disabled, access_denied]
           error_description:
             type: string
-          request_id:
-            description: The request's ID, as in its `X-Request-Id` response header
-            type: string
         required:
           - error
           - error_description
-          - request_id
       example:
         error: "totp_disabled"
         error_description: "Two-factor authentication is disabled by the system administrator."
-        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 CheckPermissionForbiddenResponse:
   description: |
@@ -96,17 +91,12 @@ CheckPermissionForbiddenResponse:
             enum: [forbidden, access_denied]
           error_description:
             type: string
-          request_id:
-            description: The request's ID, as in its `X-Request-Id` response header
-            type: string
         required:
           - error
           - error_description
-          - request_id
       example:
         error: "forbidden"
         error_description: "This client may only ask about its own organization"
-        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 CrossOriginRefusedResponse:
   description: |
@@ -131,17 +121,12 @@ CrossOriginRefusedResponse:
             enum: [access_denied]
           error_description:
             type: string
-          request_id:
-            description: The request's ID, as in its `X-Request-Id` response header
-            type: string
         required:
           - error
           - error_description
-          - request_id
       example:
         error: "access_denied"
         error_description: "Cross-origin request refused: this origin may not act on this client's session"
-        request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
 
 OAuth2ErrorResponse:
   description: |

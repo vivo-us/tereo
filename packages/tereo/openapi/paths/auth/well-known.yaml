@@ -26,9 +26,9 @@
             schema:
               $ref: "../../components/auth/schemas.yaml#/OAuthAuthorizationServerMetadata"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 /.well-known/openid-configuration:
   get:
     tags:
@@ -57,9 +57,9 @@
             schema:
               $ref: "../../components/auth/schemas.yaml#/OpenIDConfiguration"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 /.well-known/jwks.json:
   get:
     tags:
@@ -90,6 +90,6 @@
             schema:
               $ref: "../../components/auth/schemas.yaml#/JWKS"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"

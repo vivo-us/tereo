@@ -45,7 +45,7 @@
                 - $ref: "../../components/auth/schemas.yaml#/PublicBranding"
                 - type: "null"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
 
 /oauth/branding/assets/{file}:
   get:
@@ -113,6 +113,6 @@
               type: string
               format: binary
       "404":
-        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        $ref: "../../components/responses.yaml#/ProtocolNotFoundResponse"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"

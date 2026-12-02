@@ -24,9 +24,9 @@
               items:
                 $ref: "../../components/auth/schemas.yaml#/UpstreamProviderSummary"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 
 /oauth/upstream/{slug}/start:
   get:
@@ -226,9 +226,9 @@
       "400":
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 
 /oauth/upstream/{slug}/callback:
   get:
@@ -346,6 +346,6 @@
             schema:
               type: string
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"

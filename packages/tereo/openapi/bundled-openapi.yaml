@@ -1183,9 +1183,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/OAuthAuthorizationServerMetadata'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /.well-known/openid-configuration:
     get:
       tags:
@@ -1214,9 +1214,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/OpenIDConfiguration'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /.well-known/jwks.json:
     get:
       tags:
@@ -1247,9 +1247,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/JWKS'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/branding:
     get:
       tags:
@@ -1295,7 +1295,7 @@ paths:
                   - $ref: '#/components/schemas/PublicBranding'
                   - type: 'null'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
   /oauth/branding/assets/{file}:
     get:
       tags:
@@ -1362,9 +1362,9 @@ paths:
                 type: string
                 format: binary
         '404':
-          $ref: '#/components/responses/NotFoundResponse'
+          $ref: '#/components/responses/ProtocolNotFoundResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
   /oauth/authorize:
     get:
       tags:
@@ -1597,9 +1597,9 @@ paths:
         '400':
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
     post:
       tags:
         - OAuth2/OIDC - Authorization
@@ -1744,11 +1744,11 @@ paths:
                     type: string
                     description: With `sso_required`, the slug of the provider to sign in with
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailableResponse'
+          $ref: '#/components/responses/ProtocolServiceUnavailableResponse'
   /oauth/upstream/providers:
     get:
       tags:
@@ -1775,9 +1775,9 @@ paths:
                 items:
                   $ref: '#/components/schemas/UpstreamProviderSummary'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/upstream/{slug}/start:
     get:
       tags:
@@ -1983,9 +1983,9 @@ paths:
         '400':
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/upstream/{slug}/callback:
     get:
       tags:
@@ -2102,9 +2102,9 @@ paths:
               schema:
                 type: string
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/consent:
     get:
       tags:
@@ -2147,9 +2147,9 @@ paths:
         '400':
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
     post:
       tags:
         - OAuth2/OIDC - Authorization
@@ -2214,9 +2214,9 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/org-select:
     get:
       tags:
@@ -2270,9 +2270,9 @@ paths:
         '400':
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/org-select/submit:
     post:
       tags:
@@ -2338,9 +2338,9 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/token:
     post:
       tags:
@@ -2478,9 +2478,9 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/introspect:
     post:
       tags:
@@ -2545,9 +2545,9 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/revoke:
     post:
       tags:
@@ -2623,9 +2623,9 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/userinfo:
     get:
       tags:
@@ -2660,7 +2660,7 @@ paths:
 
         **Required permissions:**
 
-        - None: this endpoint takes no bearer token
+        - None: any valid access token for a user, with the `openid` scope
       operationId: getUserInfo
       security:
         - BearerAuth: []
@@ -2679,13 +2679,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserInfoResponse'
         '401':
-          $ref: '#/components/responses/UnauthorizedResponse'
+          $ref: '#/components/responses/ProtocolUnauthorizedResponse'
         '403':
-          $ref: '#/components/responses/ForbiddenResponse'
+          $ref: '#/components/responses/ProtocolForbiddenResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
     post:
       tags:
         - OAuth2/OIDC - User Info
@@ -2697,7 +2697,7 @@ paths:
 
         **Required permissions:**
 
-        - None: this endpoint takes no bearer token
+        - None: any valid access token for a user, with the `openid` scope
       operationId: postUserInfo
       security:
         - BearerAuth: []
@@ -2716,13 +2716,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserInfoResponse'
         '401':
-          $ref: '#/components/responses/UnauthorizedResponse'
+          $ref: '#/components/responses/ProtocolUnauthorizedResponse'
         '403':
-          $ref: '#/components/responses/ForbiddenResponse'
+          $ref: '#/components/responses/ProtocolForbiddenResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/end-session:
     get:
       tags:
@@ -2893,9 +2893,9 @@ paths:
         '400':
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
     post:
       tags:
         - OAuth2/OIDC - Session
@@ -2966,9 +2966,9 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/end-session/confirm:
     get:
       tags:
@@ -3021,9 +3021,9 @@ paths:
         '400':
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
     post:
       tags:
         - OAuth2/OIDC - Session
@@ -3084,9 +3084,9 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/check-permission:
     post:
       tags:
@@ -3149,9 +3149,9 @@ paths:
         '403':
           $ref: '#/components/responses/CheckPermissionForbiddenResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/check-permission/batch:
     post:
       tags:
@@ -3194,9 +3194,9 @@ paths:
         '403':
           $ref: '#/components/responses/CheckPermissionForbiddenResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/totp/verify:
     post:
       tags:
@@ -3285,11 +3285,11 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailableResponse'
+          $ref: '#/components/responses/ProtocolServiceUnavailableResponse'
   /oauth/totp/recovery:
     post:
       tags:
@@ -3350,11 +3350,11 @@ paths:
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailableResponse'
+          $ref: '#/components/responses/ProtocolServiceUnavailableResponse'
   /oauth/password-change:
     post:
       tags:
@@ -3400,14 +3400,14 @@ paths:
             X-RateLimit-Reset:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '400':
-          $ref: '#/components/responses/BadRequestResponse'
+          $ref: '#/components/responses/ProtocolBadRequestResponse'
           description: '`invalid_request` (with `issues`, e.g. the password rules), `password_unchanged`, `invalid_change_grant` or `change_expired`'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailableResponse'
+          $ref: '#/components/responses/ProtocolServiceUnavailableResponse'
   /oauth/totp/setup:
     post:
       tags:
@@ -3461,9 +3461,9 @@ paths:
         '403':
           $ref: '#/components/responses/LoginTotpSetupForbiddenResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
   /oauth/totp/setup/verify:
     post:
       tags:
@@ -3517,11 +3517,11 @@ paths:
         '403':
           $ref: '#/components/responses/LoginTotpSetupForbiddenResponse'
         '429':
-          $ref: '#/components/responses/RateLimitResponse'
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
-          $ref: '#/components/responses/ServerErrorResponse'
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailableResponse'
+          $ref: '#/components/responses/ProtocolServiceUnavailableResponse'
   /v1/account/me:
     get:
       tags:
@@ -25297,11 +25297,15 @@ components:
       required: false
       description: |
         Makes the request safe to retry. The first response under a key (any
-        status below 500) is stored for 24 hours, per caller; a retry with the same
-        method, URL and body gets it again with `Idempotent-Replayed: true`. The
-        same key with a different request is `409 idempotency_key_reused`; a retry
-        while the first request still runs is `409 idempotency_key_in_progress`.
-        1 to 255 visible ASCII characters, else `400 invalid_idempotency_key`.
+        status below 500, with its body and its `Content-Type`, `Location`, `ETag`
+        and `Retry-After`) is stored for 24 hours, per caller, even when the client
+        has gone before it was sent; a retry with the same method, URL,
+        `X-Organization-ID` and body (on `multipart/form-data`, its fields and each
+        file's name, type and content) gets it again with
+        `Idempotent-Replayed: true`. The same key with a different request is
+        `409 idempotency_key_reused`; a retry while the first request still runs is
+        `409 idempotency_key_in_progress`. 1 to 255 visible ASCII characters, else
+        `400 invalid_idempotency_key`.
       schema:
         type: string
         minLength: 1
@@ -26574,6 +26578,111 @@ components:
               request_id:
                 description: The request's ID, as in its `X-Request-Id` response header
                 type: string
+    ProtocolRateLimitResponse:
+      description: Too many requests
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/Retry-After'
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: A standardized error code indicating rate limit has been exceeded
+                type: string
+                enum:
+                  - too_many_requests
+              error_description:
+                description: A human-readable explanation specific to this occurrence of the error
+                type: string
+                example: Rate limit exceeded. Try again in 1 seconds.
+              retry_after:
+                description: Time in seconds to wait before retrying
+                type: integer
+                minimum: 0
+                example: 1
+            required:
+              - error
+              - error_description
+    ProtocolServerErrorResponse:
+      description: Internal server error
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: Server error code
+                type: string
+                enum:
+                  - server_error
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+            required:
+              - error
+              - error_description
+    ProtocolNotFoundResponse:
+      description: Not found
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: Not found error code
+                type: string
+                enum:
+                  - not_found
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+            required:
+              - error
+              - error_description
+    ProtocolServiceUnavailableResponse:
+      description: |
+        The credential limiter cannot reach Redis, so the attempt is refused rather
+        than counted nowhere. Retry later.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/Retry-After'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                enum:
+                  - temporarily_unavailable
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+            required:
+              - error
+              - error_description
     CrossOriginRefusedResponse:
       description: |
         Forbidden (`access_denied`) - the request uses a client's credential
@@ -26598,17 +26707,64 @@ components:
                   - access_denied
               error_description:
                 type: string
-              request_id:
-                description: The request's ID, as in its `X-Request-Id` response header
+            required:
+              - error
+              - error_description
+          example:
+            error: access_denied
+            error_description: 'Cross-origin request refused: this origin may not act on this client''s session'
+    ProtocolUnauthorizedResponse:
+      description: Unauthorized - missing, invalid, expired or revoked access token; a token whose session (refresh token) was revoked, rotated or superseded, or whose client was deleted (both also clear the `trt_{client_id}` / `tsi_{client_id}` cookies); an inactive user; or a token issued to a client other than core's UI or a service, without core API scopes (not for core's API — see `BearerAuth`)
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: Unauthorized error code
+                type: string
+                enum:
+                  - unauthorized
+                  - invalid_token
+              error_description:
+                description: A human-readable explanation of the error
                 type: string
             required:
               - error
               - error_description
-              - request_id
-          example:
-            error: access_denied
-            error_description: 'Cross-origin request refused: this origin may not act on this client''s session'
-            request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
+    ProtocolForbiddenResponse:
+      description: Forbidden - insufficient permissions (`forbidden`), or a delegated token whose core API scopes do not reach this area (`insufficient_scope`, with a `WWW-Authenticate` challenge naming the scopes that would)
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: Forbidden error code
+                type: string
+                enum:
+                  - forbidden
+                  - insufficient_scope
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+            required:
+              - error
+              - error_description
     CheckPermissionForbiddenResponse:
       description: |
         Forbidden - `forbidden` when the client may not ask about this user or
@@ -26634,17 +26790,49 @@ components:
                   - access_denied
               error_description:
                 type: string
-              request_id:
-                description: The request's ID, as in its `X-Request-Id` response header
-                type: string
             required:
               - error
               - error_description
-              - request_id
           example:
             error: forbidden
             error_description: This client may only ask about its own organization
-            request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
+    ProtocolBadRequestResponse:
+      description: Invalid request - validation error
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: A standardized error code
+                type: string
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+              issues:
+                description: On `invalid_request`, each failed check, for showing under its field
+                type: array
+                items:
+                  type: object
+                  required:
+                    - path
+                    - message
+                  properties:
+                    path:
+                      description: The dotted field (`roleIds.0`); empty for the whole value
+                      type: string
+                    message:
+                      type: string
+            required:
+              - error
+              - error_description
     LoginTotpSetupForbiddenResponse:
       description: |
         Forbidden - `totp_disabled` while the system 2FA policy (`totpPolicy`)
@@ -26670,17 +26858,12 @@ components:
                   - access_denied
               error_description:
                 type: string
-              request_id:
-                description: The request's ID, as in its `X-Request-Id` response header
-                type: string
             required:
               - error
               - error_description
-              - request_id
           example:
             error: totp_disabled
             error_description: Two-factor authentication is disabled by the system administrator.
-            request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
     AccountForbiddenResponse:
       description: |
         Forbidden (`insufficient_scope`) - a delegated token whose core API

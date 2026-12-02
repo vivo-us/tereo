@@ -51,9 +51,9 @@
       "400":
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
 
 /oauth/org-select/submit:
   post:
@@ -120,6 +120,6 @@
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
       "429":
-        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
