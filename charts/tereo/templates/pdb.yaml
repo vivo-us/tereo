@@ -1,0 +1,17 @@
+{{- range $component := list "api" "worker" }}
+{{- with (index $.Values $component).podDisruptionBudget }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "tereo.fullname" $ }}{{ if eq $component "worker" }}-worker{{ end }}
+  labels:
+    {{- include "tereo.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  {{- toYaml . | nindent 2 }}
+  selector:
+    matchLabels:
+      {{- include "tereo.selectorLabels" (dict "root" $ "component" $component) | nindent 6 }}
+{{- end }}
+{{- end }}

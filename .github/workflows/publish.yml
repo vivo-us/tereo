@@ -152,6 +152,35 @@ jobs:
           # job and skip the chart push and tag.
           cache-to: type=gha,mode=max,ignore-error=true
 
+      # The migrate image the chart's hook Job and compose run: same tags.
+      - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        if: steps.version.outputs.release == 'true'
+        id: meta-migrate
+        with:
+          context: git
+          images: ghcr.io/${{ github.repository }}-migrate
+          tags: |
+            type=semver,pattern={{version}},value=${{ steps.version.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.title=tereo-migrate
+            org.opencontainers.image.description=Tereo's database migrations and seed, run once per deploy
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        if: steps.version.outputs.release == 'true'
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: migrate
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-migrate.outputs.tags }}
+          labels: ${{ steps.meta-migrate.outputs.labels }}
+          annotations: ${{ steps.meta-migrate.outputs.annotations }}
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
       - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
         if: steps.version.outputs.release == 'true'
         with:

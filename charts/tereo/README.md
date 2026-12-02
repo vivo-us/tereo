@@ -95,55 +95,72 @@ is a complete example.
 
 ## How it runs
 
-- **Migrations.** A Job runs the image's `migrate-and-seed.sh` as a pre-install and pre-upgrade
+- **Migrations.** A Job runs the migrate image (`ghcr.io/vivo-us/tereo-migrate`, same tag as core's) as a pre-install and pre-upgrade
   hook, so the schema is current before core's pods start. ArgoCD runs it as a PreSync hook.
 - **Files.** Core keeps file blobs on a volume (`persistence`), kept when the release is
-  uninstalled. More than one core pod needs it to be `ReadWriteMany`: set `replicaCount` above 1
-  or `worker.enabled` only on such a volume (or an `existingClaim` you know is shared).
-- **Workers.** By default one Deployment runs everything (`ROLE=all`). `worker.enabled` splits the
-  background workers into their own Deployment (`ROLE=worker`, health on port 4002).
+  uninstalled. Every api and worker pod mounts it, so it is `ReadWriteMany` (see _Two
+  Deployments_).
+- **Workers.** The background workers run in their own Deployment (`ROLE=worker`, health on port
+  4002); the API pods run `ROLE=api`.
 - **External secrets.** The ExternalSecret is a hook too, ahead of the migration Job, so the
   Secret exists before anything reads it. It is recreated on each upgrade; the Secret it fills is
   orphaned and retained, so running pods never lose it.
 - **Uninstall** leaves the files claim, and with `secrets.externalSecret` the ExternalSecret and its
   Secret, since Helm does not delete hooks. A reinstall picks them up again; delete them by hand to
   remove the app for good.
-- **Probes.** The startup probe is `/health`, which waits for Postgres and Redis. Readiness is
-  `/health/ready`, which drops only once core starts shutting down: a Postgres slowed by load
-  would otherwise fail every pod at once and empty the Service. Liveness only checks the port, so
-  an outage does not restart core. Point an external load balancer's health check at
-  `/health/ready` too.
-- **Stopping.** An API pod sleeps `preStopSleepSeconds` (5) before core gets SIGTERM, so the ingress
+- **Probes.** Startup and liveness are `/health/live`, which only asks whether the process
+  answers, so a Postgres or Redis outage does not restart core. Readiness is `/health/ready`,
+  which fails while core starts and once it starts shutting down, never for a dependency: a
+  Postgres slowed by load would otherwise fail every pod at once and empty the Service. Point an
+  external load balancer's health check at `/health/ready` too.
+- **Stopping.** An API pod sleeps `api.preStopSleepSeconds` (5) before core gets SIGTERM, so the ingress
   has stopped routing to it before it shuts down. Raise it if your ingress is slower to notice.
   Core then has 30 seconds: it drains requests and stops its jobs for up to
   `SHUTDOWN_TIMEOUT_SECONDS` (25), then closes its connections. Raising that (in `env`) needs a
   longer grace period than the chart sets.
 
-## More than one API pod
+## Two Deployments
 
-Core keeps no session in memory: rate limits, socket.io's cross-pod messages and the job queues are
-in Redis, and each scheduled job runs once however many pods there are. Two things need setting:
+The chart runs core as two Deployments: `api` (`ROLE=api`, core's HTTP API, the admin UI and
+`/ws`) and `worker` (`ROLE=worker`: jobs, the outbox, webhook and notification delivery, websocket
+messages; health on port 4002). Each defaults to 2 replicas, with a PodDisruptionBudget keeping one
+pod available and a preferred pod anti-affinity spreading them across nodes (`affinity` replaces
+it). Core keeps no session in memory: rate limits, socket.io's cross-pod messages and the job
+queues are in Redis, and each scheduled job runs once however many pods there are. Clients reach
+`/ws` over WebSocket only, so no sticky sessions are needed.
 
-- **A `ReadWriteMany` files volume**, shared by every pod (see _Files_ above).
-- **Sticky sessions for socket.io's long-polling fallback.** Clients connect by WebSocket first, which
-  needs nothing. A client that cannot falls back to long-polling, and every request of that session
-  must reach the pod that opened it; without stickiness most of them reach another pod and fail with
-  400, and that client gets no live updates. With Traefik, set it on the Service:
+Every pod mounts the files volume, so it must be **`ReadWriteMany`** (the default
+`persistence.accessModes`), or an `existingClaim` you know is shared. Rendering fails on a
+`ReadWriteOnce` volume. Check your storage class offers ReadWriteMany before installing.
+[`ci/replicas-values.yaml`](https://github.com/vivo-us/tereo/blob/master/charts/tereo/ci/replicas-values.yaml)
+is a complete example.
 
-  ```yaml
-  replicaCount: 3
-  service:
-    annotations:
-      traefik.ingress.kubernetes.io/service.sticky.cookie: "true"
-      traefik.ingress.kubernetes.io/service.sticky.cookie.name: tereo_affinity
-      traefik.ingress.kubernetes.io/service.sticky.cookie.secure: "true"
-      traefik.ingress.kubernetes.io/service.sticky.cookie.httponly: "true"
-  ```
+## Postgres and Redis in production
 
-  With ingress-nginx, on the Ingress: `ingress.annotations` with
-  `nginx.ingress.kubernetes.io/affinity: cookie`.
-  [`ci/replicas-values.yaml`](https://github.com/vivo-us/tereo/blob/master/charts/tereo/ci/replicas-values.yaml)
-  is a complete example, with the pods spread across nodes.
+The chart deploys neither. Core expects:
+
+- **Postgres** with high availability (a managed service or an operator with failover) and
+  point-in-time-recovery backups. Every connection sets `statement_timeout` to
+  `DB_STATEMENT_TIMEOUT_MS` (30 s); work known to take longer raises it for its own transaction.
+  Keep (api + worker replicas) × `DB_POOL_MAX` under `max_connections`, with room for migrations.
+- **Redis** with persistence (AOF) and failover (Sentinel: `redis.sentinels` and
+  `redis.masterName`), and `maxmemory-policy noeviction`: the job queues must not be evicted. Every
+  command times out after `REDIS_COMMAND_TIMEOUT_MS` (2 s).
+
+## Upgrading from the single-Deployment layout
+
+Values written for earlier charts fail rendering with the key's new name:
+
+| Old                   | New                                                 |
+| --------------------- | --------------------------------------------------- |
+| `replicaCount`        | `api.replicaCount`                                  |
+| `resources`           | `api.resources` (`worker.resources` defaults to it) |
+| `preStopSleepSeconds` | `api.preStopSleepSeconds`                           |
+| `worker.enabled`      | removed: the worker Deployment always runs          |
+
+The default files volume is now `ReadWriteMany`. An existing release on a `ReadWriteOnce` claim
+must move to a shared one first (or set `persistence.existingClaim` to a shared claim). Sticky-session
+annotations for socket.io are no longer needed and can be removed.
 
 ## Provisioning
 

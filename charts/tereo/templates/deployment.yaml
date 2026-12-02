@@ -1,8 +1,6 @@
 {{- include "tereo.validate" . }}
-{{- $roles := list (dict "component" "api" "role" (ternary "api" "all" .Values.worker.enabled) "replicas" .Values.replicaCount "port" 4001 "resources" .Values.resources) }}
-{{- if .Values.worker.enabled }}
-{{- $roles = append $roles (dict "component" "worker" "role" "worker" "replicas" .Values.worker.replicaCount "port" 4002 "resources" (default .Values.resources .Values.worker.resources)) }}
-{{- end }}
+{{- $roles := list (dict "component" "api" "role" "api" "replicas" .Values.api.replicaCount "port" 4001 "resources" .Values.api.resources) }}
+{{- $roles = append $roles (dict "component" "worker" "role" "worker" "replicas" .Values.worker.replicaCount "port" 4002 "resources" (default .Values.api.resources .Values.worker.resources)) }}
 {{- range $roles }}
 ---
 apiVersion: apps/v1
@@ -45,7 +43,7 @@ spec:
       # The preStop sleep counts against the grace period; core's own drain
       # (SHUTDOWN_TIMEOUT_SECONDS, 25 s by default, then closing Redis and the
       # database) needs the 30 s after SIGTERM.
-      terminationGracePeriodSeconds: {{ add 30 (int $.Values.preStopSleepSeconds) }}
+      terminationGracePeriodSeconds: {{ add 30 (int $.Values.api.preStopSleepSeconds) }}
       {{- end }}
       securityContext:
         {{- toYaml $.Values.podSecurityContext | nindent 8 }}
@@ -66,20 +64,23 @@ spec:
           ports:
             - name: http
               containerPort: {{ .port }}
-          # Liveness only asks whether the process answers: /health reports
-          # 503 while Postgres or Redis is down, which a restart cannot fix.
-          # Readiness drops only for shutdown: a dependency slow under load
-          # would fail every pod at once and pull them all from the Service.
+          # Liveness only asks whether the process answers (/health/live):
+          # a Postgres or Redis outage is not fixed by a restart. Readiness
+          # (/health/ready) drops while starting and for shutdown, never for a
+          # dependency: one slow under load would fail every pod at once and
+          # pull them all from the Service.
           startupProbe:
             httpGet:
-              path: /health
+              path: /health/live
               port: http
             periodSeconds: 5
             failureThreshold: 36
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /health/live
               port: http
             periodSeconds: 20
+            timeoutSeconds: 5
             failureThreshold: 3
           readinessProbe:
             httpGet:
@@ -87,13 +88,13 @@ spec:
               port: http
             periodSeconds: 10
             timeoutSeconds: 5
-          {{- if and (eq .component "api") (gt (int $.Values.preStopSleepSeconds) 0) }}
+          {{- if and (eq .component "api") (gt (int $.Values.api.preStopSleepSeconds) 0) }}
           # The pod leaves the Service's endpoints as this starts, but the
           # ingress takes a moment to notice; core serves until then.
           lifecycle:
             preStop:
               exec:
-                command: ["sleep", "{{ int $.Values.preStopSleepSeconds }}"]
+                command: ["sleep", "{{ int $.Values.api.preStopSleepSeconds }}"]
           {{- end }}
           securityContext:
             {{- toYaml $.Values.securityContext | nindent 12 }}
@@ -124,10 +125,19 @@ spec:
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with $.Values.affinity }}
       affinity:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- if $.Values.affinity }}
+        {{- toYaml $.Values.affinity | nindent 8 }}
+        {{- else }}
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    {{- include "tereo.selectorLabels" (dict "root" $ "component" .component) | nindent 20 }}
+        {{- end }}
       {{- with $.Values.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}

@@ -140,58 +140,60 @@ secrets:
     # ExternalSecret `dataFrom` entries.
     dataFrom: []
 
-# Runs the image's migrate-and-seed.sh (migrations, then the idempotent seed)
+# Runs the migrate image (migrations, then the idempotent seed)
 # as a Helm hook before each install and upgrade. Under ArgoCD it runs as a
 # PreSync hook.
 migrations:
   enabled: true
+  # The migrate image: the Prisma CLI, core's migrations and seed. Released
+  # with the app image under the same tags.
+  image:
+    repository: ghcr.io/vivo-us/tereo-migrate
+    # Defaults to the chart's appVersion.
+    tag: ""
+    pullPolicy: IfNotPresent
   backoffLimit: 2
   activeDeadlineSeconds: 600
   resources: {}
 
-# Core keeps file blobs on this volume. More than one core pod (replicaCount
-# above 1, or worker.enabled) needs a ReadWriteMany volume.
+# Core keeps file blobs on this volume, which every api and worker pod mounts:
+# it must be ReadWriteMany (or an existingClaim you know is shared).
 persistence:
   enabled: true
   existingClaim: ""
   storageClass: ""
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   size: 10Gi
 
-# The API pods. With worker.enabled false they also run the background
-# workers (ROLE=all).
-replicaCount: 1
+# The API pods (ROLE=api): core's HTTP API, the admin UI and /ws.
+api:
+  replicaCount: 2
+  # Seconds an API pod keeps serving after it is told to stop, so the ingress
+  # has stopped sending it requests before core shuts down. 0 disables it.
+  preStopSleepSeconds: 5
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  podDisruptionBudget:
+    minAvailable: 1
 
-# A separate Deployment for the background workers (ROLE=worker), leaving the
-# API pods ROLE=api.
+# The background workers (ROLE=worker): jobs, the outbox, webhook and
+# notification delivery, websocket messages.
 worker:
-  enabled: false
-  replicaCount: 1
+  replicaCount: 2
+  # Empty: the api's resources.
   resources: {}
-
-resources:
-  requests:
-    cpu: 100m
-    memory: 256Mi
-  limits:
-    memory: 1Gi
+  podDisruptionBudget:
+    minAvailable: 1
 
 service:
   type: ClusterIP
   port: 80
-  # More than one API pod needs sticky sessions for socket.io's polling
-  # fallback (see the README). With Traefik:
-  #   traefik.ingress.kubernetes.io/service.sticky.cookie: "true"
-  #   traefik.ingress.kubernetes.io/service.sticky.cookie.name: tereo_affinity
-  #   traefik.ingress.kubernetes.io/service.sticky.cookie.secure: "true"
-  #   traefik.ingress.kubernetes.io/service.sticky.cookie.httponly: "true"
-  # ingress-nginx does it from the Ingress instead (ingress.annotations).
   annotations: {}
-
-# Seconds an API pod keeps serving after it is told to stop, so the ingress has
-# stopped sending it requests before core shuts down. 0 disables the delay.
-preStopSleepSeconds: 5
 
 ingress:
   enabled: false
@@ -229,4 +231,6 @@ securityContext:
 
 nodeSelector: {}
 tolerations: []
+# Empty: each Deployment prefers to spread its pods across nodes (preferred
+# pod anti-affinity on kubernetes.io/hostname). Set to replace that.
 affinity: {}

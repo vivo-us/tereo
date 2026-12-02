@@ -68,6 +68,43 @@ COPY packages/tereo/src ./packages/tereo/src
 RUN npx tsc -b packages/tereo
 
 # ---------------------------------------------------------------------------
+# Migrate: ghcr.io/vivo-us/tereo-migrate. Applies migrations with the Prisma
+# CLI, then runs the idempotent seed, which is core's compiled code. Run once
+# per deploy (compose's `migrate` service, the chart's hook Job), never by
+# the app image.
+# ---------------------------------------------------------------------------
+FROM node:26-alpine AS migrate
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY packages/tereo/package.json ./packages/tereo/
+COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
+
+RUN --mount=type=cache,target=/root/.npm,sharing=shared \
+    npm ci --workspace=tereo --omit=optional && \
+    cd packages/tereo && npx --no-install prisma --version
+
+COPY packages/tereo/prisma.config.ts ./packages/tereo/
+COPY packages/tereo/prisma ./packages/tereo/prisma/
+COPY --from=build /app/packages/tereo/prisma/generated ./packages/tereo/prisma/generated
+COPY --from=build /app/packages/tereo-sdk/dist ./packages/tereo-sdk/dist
+COPY --from=build /app/packages/tereo/dist ./packages/tereo/dist
+COPY docker/migrate-and-seed.sh ./packages/tereo/
+
+RUN chmod +x packages/tereo/migrate-and-seed.sh && \
+    addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+USER nodejs
+
+WORKDIR /app/packages/tereo
+
+ENV NODE_ENV=production
+
+CMD ["./migrate-and-seed.sh"]
+
+# ---------------------------------------------------------------------------
 # Runtime: production dependencies and compiled output only.
 # ---------------------------------------------------------------------------
 FROM node:26-alpine AS runtime
@@ -80,24 +117,20 @@ RUN apk add --no-cache dumb-init wget
 COPY package.json package-lock.json ./
 COPY packages/tereo/package.json ./packages/tereo/
 COPY packages/tereo-sdk/package.json ./packages/tereo-sdk/
-COPY packages/tereo/prisma.config.ts ./packages/tereo/
-COPY packages/tereo/prisma ./packages/tereo/prisma/
 
+# No Prisma CLI here (it is a dev dependency): migrations run from the
+# migrate image. The client was generated in the build stage.
 RUN --mount=type=cache,target=/root/.npm,sharing=shared \
-    npm ci --workspace=tereo --omit=dev
+    npm ci --workspace=tereo --omit=dev --omit=optional
 
-RUN cd packages/tereo && npx prisma generate
-
+COPY --from=build /app/packages/tereo/prisma/generated ./packages/tereo/prisma/generated
 COPY --from=build /app/packages/tereo-sdk/dist ./packages/tereo-sdk/dist
 COPY --from=build /app/packages/tereo/dist ./packages/tereo/dist
 # UI_DIST_PATH's default: the UI's build beside core, as in the monorepo.
 COPY --from=ui /app/packages/tereo-ui/dist ./packages/tereo-ui/dist
 
-COPY docker/migrate-and-seed.sh ./packages/tereo/
-
 # File storage lives on a volume; only it is writable by the app user.
-RUN chmod +x packages/tereo/migrate-and-seed.sh && \
-    addgroup -g 1001 -S nodejs && \
+RUN addgroup -g 1001 -S nodejs && \
     adduser -S nodejs -u 1001 && \
     mkdir -p /app/storage/temp && \
     chown -R nodejs:nodejs /app/storage
@@ -118,11 +151,12 @@ ENV FILE_SERVICE_TEMP_PATH="/app/storage/temp"
 
 VOLUME ["/app/storage"]
 
-# ROLE=worker has no API; it answers /health on WORKER_HEALTH_PORT.
+# Readiness, not the dependency probe: a Postgres outage must not restart
+# every container. ROLE=worker has no API; it answers on WORKER_HEALTH_PORT.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD if [ "$ROLE" = "worker" ]; then port="${WORKER_HEALTH_PORT:-4002}"; \
       else port="${PORT:-4001}"; fi; \
-      wget --quiet --tries=1 --spider "http://localhost:$port/health" || exit 1
+      wget --quiet --tries=1 --spider "http://localhost:$port/health/ready" || exit 1
 
 EXPOSE 4001 4002
 

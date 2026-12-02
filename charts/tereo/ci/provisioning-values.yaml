@@ -4,8 +4,6 @@ secrets:
   # Holds DATABASE_URL, CORE_KEK, REDIS_URL, and the secrets named by
   # secretFrom below (ALPHA_CLIENT_SECRET, ...).
   existingSecret: tereo-secrets
-worker:
-  enabled: true
 persistence:
   accessModes:
     - ReadWriteMany

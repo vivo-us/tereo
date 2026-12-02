@@ -34,6 +34,10 @@ app.kubernetes.io/component: {{ .component }}
 {{- printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) }}
 {{- end }}
 
+{{- define "tereo.migrateImage" -}}
+{{- printf "%s:%s" .Values.migrations.image.repository (default .Chart.AppVersion .Values.migrations.image.tag) }}
+{{- end }}
+
 {{- define "tereo.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
 {{- default (include "tereo.fullname" .) .Values.serviceAccount.name }}
@@ -85,8 +89,16 @@ files: blobs live on the volume, so every core pod must share it.
 {{- if and .Values.networkPolicy.enabled (not .Values.networkPolicy.ingressFrom) }}
 {{- fail "networkPolicy.ingressFrom is required when networkPolicy.enabled: with no peer listed, nothing could reach core, the ingress included" }}
 {{- end }}
-{{- if not (regexMatch "^[0-9]+$" (toString .Values.preStopSleepSeconds)) }}
-{{- fail "preStopSleepSeconds must be a whole number of seconds, 0 or more" }}
+{{- range $old, $new := dict "replicaCount" "api.replicaCount" "resources" "api.resources" "preStopSleepSeconds" "api.preStopSleepSeconds" }}
+{{- if hasKey $.Values $old }}
+{{- fail (printf "%s moved to %s: the chart now runs separate api and worker Deployments (see the README's upgrade notes)" $old $new) }}
+{{- end }}
+{{- end }}
+{{- if hasKey .Values.worker "enabled" }}
+{{- fail "worker.enabled was removed: the chart always runs a worker Deployment (worker.replicaCount, default 2)" }}
+{{- end }}
+{{- if not (regexMatch "^[0-9]+$" (toString .Values.api.preStopSleepSeconds)) }}
+{{- fail "api.preStopSleepSeconds must be a whole number of seconds, 0 or more" }}
 {{- end }}
 {{- if and (not .Values.secrets.externalSecret.enabled) (not .Values.secrets.existingSecret) }}
 {{- fail "set secrets.existingSecret, or enable secrets.externalSecret, for DATABASE_URL, CORE_KEK and Redis" }}
@@ -97,13 +109,13 @@ files: blobs live on the volume, so every core pod must share it.
 {{- if ne (empty .Values.redis.sentinels) (empty .Values.redis.masterName) }}
 {{- fail "set both redis.sentinels and redis.masterName for Sentinel, or neither" }}
 {{- end }}
-{{- $pods := add (int .Values.replicaCount) (ternary (int .Values.worker.replicaCount) 0 .Values.worker.enabled) }}
+{{- $pods := add (int .Values.api.replicaCount) (int .Values.worker.replicaCount) }}
 {{- if gt (int $pods) 1 }}
 {{- if not .Values.persistence.enabled }}
-{{- fail "more than one core pod (replicaCount above 1, or worker.enabled) needs persistence: core keeps files on the volume, which every pod must share" }}
+{{- fail "more than one core pod (the api and worker Deployments together) needs persistence: core keeps files on the volume, which every pod must share" }}
 {{- end }}
 {{- if and (not .Values.persistence.existingClaim) (not (has "ReadWriteMany" .Values.persistence.accessModes)) }}
-{{- fail "more than one core pod (replicaCount above 1, or worker.enabled) needs persistence.accessModes to include ReadWriteMany: core keeps files on the volume" }}
+{{- fail "more than one core pod (the api and worker Deployments together) needs persistence.accessModes to include ReadWriteMany: core keeps files on the volume" }}
 {{- end }}
 {{- end }}
 {{- end }}
