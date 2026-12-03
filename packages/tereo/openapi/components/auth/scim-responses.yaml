@@ -1,0 +1,118 @@
+# Error responses of /scim/v2: SCIM error bodies (RFC 7644 §3.12) with
+# `application/scim+json`, not core's `Error`.
+
+ScimBadRequestResponse:
+  description: |
+    Bad request (RFC 7644 §3.12): `scimType` `invalidValue`, `invalidFilter`,
+    `invalidSyntax`, `invalidPath` or `tooMany`, as the operation says.
+  headers:
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimUnauthorizedResponse:
+  description: |
+    A missing, unknown or revoked SCIM token, an inactive connection or an inactive
+    provider. Checked before anything else: a bad body without a valid token is a `401`.
+  headers:
+    WWW-Authenticate:
+      description: "`Bearer` (RFC 6750 §3)"
+      schema:
+        type: string
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimForbiddenResponse:
+  description: |
+    The connection's groups target is `none`, so it pushes no groups. A request with an
+    invalid body or filter gets its `400` first.
+  headers:
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimNotFoundResponse:
+  description: |
+    The resource does not exist or the connection cannot see it (guests, service
+    accounts, users another connection manages or an admin unlinked, accounts outside
+    the provider's domains, groups another connection pushed).
+  headers:
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimConflictResponse:
+  description: |
+    `scimType: uniqueness`, or a conflict without a `scimType`, as the operation says.
+  headers:
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimPayloadTooLargeResponse:
+  description: The body is over 1 MB
+  headers:
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimRateLimitResponse:
+  description: |
+    Rate limited: per IP before the token is checked, then per connection
+    (`RATE_LIMIT_INTERNAL_PER_SECOND`).
+  headers:
+    Retry-After:
+      $ref: "../headers.yaml#/Retry-After"
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimServerErrorResponse:
+  description: Internal server error
+  headers:
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimServiceUnavailableResponse:
+  description: The rate limiter cannot reach Redis, so the request is refused. Retry later.
+  headers:
+    Retry-After:
+      $ref: "../headers.yaml#/Retry-After"
+    Cache-Control:
+      $ref: "#/ScimNoStoreHeader"
+  content:
+    application/scim+json:
+      schema:
+        $ref: "./scim-schemas.yaml#/ScimError"
+
+ScimNoStoreHeader:
+  description: "`no-store` on every SCIM error"
+  schema:
+    type: string
+    const: no-store

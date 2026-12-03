@@ -895,7 +895,13 @@ tags:
   - name: Admin - Identity Provider Domains
     description: Admin endpoints for the email domains a provider claims — organization, default roles, auto-accept and SSO-only
   - name: Admin - Identity Provider SCIM
-    description: Admin endpoints for a provider's SCIM connection, its tokens and groups target, and for unlinking a managed user. The `/scim/v2` protocol endpoints are described in `docs/scim.md`
+    description: Admin endpoints for a provider's SCIM connection, its tokens and groups target, and for unlinking a managed user. The `/scim/v2` protocol endpoints are under the SCIM 2.0 tags
+  - name: SCIM 2.0 - Discovery
+    description: The SCIM service's configuration, resource types and schemas (RFC 7644 §4, RFC 7643 §5–7), for an identity provider's SCIM connection
+  - name: SCIM 2.0 - Users
+    description: An identity provider creates, updates and deactivates core's users (RFC 7644 §3, RFC 7643 §4.1). See `docs/scim.md`
+  - name: SCIM 2.0 - Groups
+    description: An identity provider pushes groups and their members (RFC 7644 §3, RFC 7643 §4.2). See `docs/scim.md`
   - name: Admin - Guests
     description: Admin endpoints for guest users — temporary single-organization logins that invite, extend, expire and promote
   - name: Password Setup
@@ -1021,6 +1027,9 @@ x-tagGroups:
       - Admin - Identity Providers
       - Admin - Identity Provider Domains
       - Admin - Identity Provider SCIM
+      - SCIM 2.0 - Discovery
+      - SCIM 2.0 - Users
+      - SCIM 2.0 - Groups
       - Admin - Settings
       - Admin - Services
       - Admin - Integrations
@@ -1278,6 +1287,20 @@ paths:
     $ref: "./paths/auth/admin/identity-provider-scim.yaml#/~1admin~1users~1{id}~1scim"
   /v1/admin/users/{id}/scim/release:
     $ref: "./paths/auth/admin/identity-provider-scim.yaml#/~1admin~1users~1{id}~1scim~1release"
+  /scim/v2/ServiceProviderConfig:
+    $ref: "./paths/auth/scim.yaml#/~1scim~1v2~1ServiceProviderConfig"
+  /scim/v2/ResourceTypes:
+    $ref: "./paths/auth/scim.yaml#/~1scim~1v2~1ResourceTypes"
+  /scim/v2/Schemas:
+    $ref: "./paths/auth/scim.yaml#/~1scim~1v2~1Schemas"
+  /scim/v2/Users:
+    $ref: "./paths/auth/scim.yaml#/~1scim~1v2~1Users"
+  /scim/v2/Users/{id}:
+    $ref: "./paths/auth/scim.yaml#/~1scim~1v2~1Users~1{id}"
+  /scim/v2/Groups:
+    $ref: "./paths/auth/scim.yaml#/~1scim~1v2~1Groups"
+  /scim/v2/Groups/{id}:
+    $ref: "./paths/auth/scim.yaml#/~1scim~1v2~1Groups~1{id}"
   /v1/admin/identity-providers/{id}/domains:
     $ref: "./paths/auth/admin/identity-providers.yaml#/~1admin~1identity-providers~1{id}~1domains"
   /v1/admin/identity-providers/{id}/domains/{domainId}:
@@ -1462,6 +1485,8 @@ components:
       $ref: "./components/security.yaml#/BearerAuth"
     ClientCredentials:
       $ref: "./components/security.yaml#/ClientCredentials"
+    ScimBearer:
+      $ref: "./components/security.yaml#/ScimBearer"
 
   parameters:
     LimitParam:

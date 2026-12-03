@@ -237,7 +237,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.organizations.read`, or the organization role `member` (or higher) in the organization `{id}` names
     operationId: getAdminOrganization
     security:
       - BearerAuth: []
@@ -299,7 +299,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.organizations.write`, or the organization role `owner` (or higher) in the organization `{id}` names
     operationId: patchAdminOrganization
     security:
       - BearerAuth: []
@@ -520,7 +520,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.organizations.read`, or the organization role `member` (or higher) in the organization `{id}` names
     operationId: getAdminOrganizationMembers
     security:
       - BearerAuth: []
@@ -680,11 +680,11 @@
       An audit log entry is created for this action.
       A `tereo.auth.organization.member-updated` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `tereo.admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.organizations.write`, or the organization role `admin` (or higher) in the organization `{id}` names
     operationId: patchAdminOrganizationMember
     security:
       - BearerAuth: []
@@ -776,11 +776,11 @@
       An audit log entry is created for this action.
       A `tereo.auth.organization.member-removed` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `tereo.admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.organizations.write`, or the organization role `admin` (or higher) in the organization `{id}` names
     operationId: deleteAdminOrganizationMember
     security:
       - BearerAuth: []
@@ -863,7 +863,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.organizations.read`, or the organization role `member` (or higher) in the organization `{id}` names
     operationId: getAdminOrganizationMemberRoles
     security:
       - BearerAuth: []
@@ -944,11 +944,11 @@
       An audit log entry is created for this action.
       A `tereo.auth.organization.member-roles-changed` webhook event is emitted.
 
-      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+      **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.organizations.write`, or the organization role `admin` (or higher) in the organization `{id}` names
     operationId: putAdminOrganizationMemberRoles
     security:
       - BearerAuth: []

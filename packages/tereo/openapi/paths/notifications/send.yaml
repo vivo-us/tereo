@@ -32,8 +32,6 @@
 
       An audit log entry is created for this action.
 
-      **Required permission:** `tereo.notifications.write`
-
       **Required permissions:**
 
       - `tereo.notifications.write`
@@ -108,11 +106,9 @@
       A caller with `tereo.notifications.write` sees the notifications it sent; any other id is a
       `404`, whether or not it exists.
 
-      **Required permission:** `tereo.notifications.write` (own notifications) or `tereo.notifications.deliveries.read`
-
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.notifications.write` (the caller's own notifications) or `tereo.notifications.deliveries.read` (any)
     operationId: getNotification
     security:
       - BearerAuth: []
