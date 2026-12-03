@@ -1,3 +1,5 @@
+// @module-tag unit
+// @module-tag platform
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const row = { id: "org-1", name: "Acme", slug: "acme", code: "ACME" };

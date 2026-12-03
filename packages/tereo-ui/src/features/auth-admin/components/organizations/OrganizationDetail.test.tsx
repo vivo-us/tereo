@@ -134,7 +134,7 @@ describe("OrganizationDetail groups", () => {
     expect(await screen.findByText("Support")).toBeVisible();
     expect(
       authMock.axios.get.mock.calls.some(([url]) =>
-        String(url).includes("organizationId=o1")
+        decodeURIComponent(String(url)).includes("filter[organizationId]=o1")
       )
     ).toBe(true);
     // Core hides archived groups unless includeArchived is set.
