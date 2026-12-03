@@ -28,3 +28,5 @@ packages/tereo-ui/public/openapi/
 packages/tereo-sdk/provisioning.schema.json
 # The README examples check (scripts/check-readme-examples.ts) with --keep
 .readme-examples/
+
+.claude/settings.local.json

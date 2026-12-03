@@ -15,3 +15,6 @@ Production dependencies under licenses outside the allowlist, approved in licens
 - nodemailer: MIT-0. https://github.com/nodemailer/nodemailer
 - decko (MIT), stickyfill (MIT) and url-template (BSD-2-Clause), bundled into the admin UI through
   Redoc; their package.json files don't declare these licenses.
+
+The admin UI also bundles Font Awesome Free icons (free-solid directly, free-regular through
+@kosmeo-ui/react): the icons are CC-BY-4.0, the code MIT. https://fontawesome.com/license/free
