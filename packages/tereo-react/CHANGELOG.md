@@ -1,3 +1,37 @@
+## 0.2.0 (2026-12-03)
+
+### 🚀 Features
+
+- Runtime and deployment. ([#87](https://github.com/vivo-us/tereo/pull/87))
+
+  - **Helm chart (breaking values).** In the default `mode: split`, core runs as two Deployments, `api` (`ROLE=api`) and `worker` (`ROLE=worker`, health on port 4002), 2 replicas each, with preferred pod anti-affinity on `kubernetes.io/hostname` (`affinity` replaces it) and a PodDisruptionBudget (`podDisruptionBudget.minAvailable: 1`) for each Deployment of more than one pod. `replicaCount`, `resources` and `preStopSleepSeconds` moved under `api` (`worker.resources` defaults to `api.resources`); `worker.enabled` is gone, and each `replicaCount` must be at least 1. Old values fail rendering with the new key's name. The files volume defaults to `ReadWriteMany`, and rendering fails if a `ReadWriteOnce` claim would be mounted by more than one pod (an existing claim keeps its access modes). `mode: single` runs one `ROLE=all` pod instead, with no worker Deployment, PodDisruptionBudget or anti-affinity, for a `ReadWriteOnce` volume. Probes: startup and liveness `/health/live`, readiness `/health/ready`.
+  - **Migrate image (breaking for custom deploys).** Migrations and the seed run from `ghcr.io/vivo-us/tereo-migrate` (same tags as the app image); the app image no longer carries the Prisma CLI or `migrate-and-seed.sh`. Jobs or compose files that ran `./migrate-and-seed.sh` in the app image must switch to the migrate image.
+  - **Health.** New `GET /health/live`. `/health/ready` is unchanged (core listens only once start-up has finished). The image's `HEALTHCHECK` uses `/health/ready`.
+  - **Errors.** Every error body of core's own API carries `request_id`, the same as `X-Request-ID`. OAuth/OIDC and SCIM error bodies keep their RFC shape. A statement past `DB_STATEMENT_TIMEOUT_MS` (default 30 s) answers `503 query_timeout`. `docs/errors.md` lists every code under its status.
+  - **Timeouts.** Postgres `statement_timeout` on every connection (`DB_STATEMENT_TIMEOUT_MS`); every Redis command times out after `REDIS_COMMAND_TIMEOUT_MS` (2 s) except BullMQ workers and subscribers.
+  - **Body limits.** The webhooks API's JSON and form bodies drop from 1mb to 100kb, except `/v1/webhooks/events` (10mb), and audit entries from 1mb to 256kb, except `/v1/audit/entries/batch` (10mb). Unchanged: notifications 10mb; files 1mb (5mb for creating an archive and completing a multipart upload); SCIM 1mb; `/oauth`, `/.well-known`, `/v1/account`, `/v1/admin`, `/v1/setup`, password reset and setup and email verification 10kb. Over the limit is `413 payload_too_large`; file uploads keep their own limits.
+  - **Websockets.** WebSocket transport only (no long polling, no sticky sessions). A refused handshake's `connect_error` message is a snake_case code (`unauthorized`, `invalid_token`, `too_many_connections`, ...). A change writes its messages to the outbox in its own transaction; once it commits, the worker sends them (within about a quarter of a second), and nothing is sent for a change that rolled back. API pods never emit. Sticky-session ingress annotations are no longer needed.
+  - **`@tereo-io/sdk`** exports `@tereo-io/sdk/realtime`: the socket path, events and payloads, room names and refusal codes. Core depends on it.
+  - **`@tereo-io/react`** connects over WebSocket only, takes the refusal codes from the SDK (and still understands older cores' messages), and has `@tereo-io/sdk` as a peer dependency.
+
+- The npm packages ship only their built code (no `src/`, tests or source maps) and declare `engines.node >=22`. Packages their types need are peer dependencies rather than dependencies: the SDK's `ioredis` (required) and `express` (optional), and mcp's `zod` (required) and `ioredis` (optional). The SDK adds `@tereo-io/sdk/testing`, whose `startFakeCore()` stands in for core in tests and examples (`ioredis-mock` is its optional peer), and logs through `pino-pretty` as a stream outside production. `@tereo-io/react` sends a `reconnected` event when the events socket comes back after a network drop (not after core closes it for an expired token) and refetches every active query. Every README example runs. The admin UI refuses routes under `/scim`, uses `react-router`, and keeps its test helpers in `src/testing/`. ([#85](https://github.com/vivo-us/tereo/pull/85))
+- `hasPermission` treats `tereo.admin`, the superuser's name from tereo 0.9.0 on, as covering every permission, as well as `admin`, its name before. Take this release before upgrading core to 0.9.0, so a `tereo.admin` holder keeps every permission in your service. ([#88](https://github.com/vivo-us/tereo/pull/88))
+
+### 🩹 Fixes
+
+- Repository tooling only: formatting, `import type` for type-only imports in the SDK's source, and READMEs that say the packages run on Node 22 or later and are tested on 26. No change to the published API. ([#83](https://github.com/vivo-us/tereo/pull/83))
+- The published types import `express` and `react` types, so `@types/express` (optional in the SDK, like `express`) and `@types/react` are now declared as peer dependencies. The SDK's `@types/node` is `^22`, matching `engines`. ([#93](https://github.com/vivo-us/tereo/pull/93))
+- Signing out no longer races core's session-revoked event: the events socket could deliver it before end-session answered, aborting end-session (so the SSO session survived) and leaving a blank page. `endLocalSession` now does nothing while a sign-out is under way in the page. ([#95](https://github.com/vivo-us/tereo/pull/95))
+- VIVO is now the copyright holder in `NOTICE` and the `author` of every package. `tereo` and `tereo-ui` declare `"license": "Apache-2.0"`. `.env.example` lists every variable core reads, and `configuration.md` explains `SERVICE_NAME` and `SIGNING_KEYS`. No code or API changes. ([#82](https://github.com/vivo-us/tereo/pull/82))
+
+### ⚠️  Breaking Changes
+
+- Breaking: `@tereo-io/sdk` is now a required peer dependency, and live events are WebSocket-only. ([#93](https://github.com/vivo-us/tereo/pull/93))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.1.2 (2026-11-30)
 
 ### 🩹 Fixes
