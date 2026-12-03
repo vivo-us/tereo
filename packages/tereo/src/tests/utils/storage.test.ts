@@ -7,7 +7,6 @@ import { encryptBuffer } from "../support/pure/blobCrypto.js";
 import { PayloadTooLargeError } from "../../utils/errors.js";
 import { blobStore } from "../../utils/blobStore/index.js";
 import { PassThrough, Readable } from "stream";
-import type { ReadStream } from "fs";
 import fs from "fs/promises";
 import crypto from "crypto";
 import path from "path";
@@ -20,35 +19,27 @@ import {
   stagePart,
 } from "../../utils/storage.js";
 
-// Records every file stream storage opens, so a test can see it was closed.
-vi.mock("fs", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("fs")>();
-  const createReadStream = ((
-    ...args: Parameters<typeof actual.createReadStream>
-  ) => {
-    const stream = actual.createReadStream(...args);
-    opened.push(stream);
-    return stream;
-  }) as typeof actual.createReadStream;
-  return {
-    ...actual,
-    default: { ...actual, createReadStream },
-    createReadStream,
-  };
-});
-
-const opened = vi.hoisted(() => [] as ReadStream[]);
-
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 describe("openBlobStream", () => {
   let dir: string;
+  // Every file stream storage opens, so a test can see it was closed. Spied
+  // on the store, not mocked in "fs": a setup file may load the store (and
+  // its "fs" binding) before this file's mocks apply.
+  const opened: Readable[] = [];
 
   beforeAll(async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), "blob-stream-"));
+    const openRead = blobStore.openRead.bind(blobStore);
+    vi.spyOn(blobStore, "openRead").mockImplementation((...args) => {
+      const stream = openRead(...args);
+      opened.push(stream);
+      return stream;
+    });
   });
 
   afterAll(async () => {
+    vi.restoreAllMocks();
     await fs.rm(dir, { recursive: true, force: true });
   });
 
