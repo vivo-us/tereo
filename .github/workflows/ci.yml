@@ -21,11 +21,28 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
-      # A PR or a push to master runs only the projects it affects (NX_BASE and
-      # NX_HEAD come from nx-set-shas). The version-bump branch, started by
-      # hand, has no earlier run to compare with and runs every project.
-      NX_SCOPE: ${{ github.event_name == 'workflow_dispatch' && 'run-many' || 'affected' }}
+      # A PR runs only the projects it affects (NX_BASE and NX_HEAD come from
+      # nx-set-shas). A push to master and the version-bump branch, started by
+      # hand, run every project.
+      NX_SCOPE: ${{ github.event_name == 'pull_request' && 'affected' || 'run-many' }}
+
+    # The shadow database for the Prisma drift check.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: core
+          POSTGRES_PASSWORD: core
+          POSTGRES_DB: shadow
+        ports:
+          - 5452:5432
+        options: >-
+          --health-cmd "pg_isready -U core -d shadow"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -37,6 +54,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           check-latest: true
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -59,6 +77,29 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      # Replays the migrations into a scratch database and diffs the result
+      # with schema.prisma. The partitioned tables' primary keys include the
+      # partition column in the migrations but not in the schema, so Prisma
+      # always reports those two; anything else is drift.
+      - name: Check migrations match the Prisma schema
+        working-directory: packages/tereo
+        run: |
+          npx prisma migrate diff \
+            --from-migrations prisma/migrations \
+            --to-schema prisma/schema.prisma \
+            --script > "$RUNNER_TEMP/drift.sql"
+          drift=$(grep -vE '^(--.*|[[:space:]]*)$' "$RUNNER_TEMP/drift.sql" |
+            grep -vE '^ALTER TABLE "(audit"\."audit_log_entries|webhooks"\."webhook_deliveries)" DROP CONSTRAINT "(audit_log_entries|webhook_deliveries)_pkey",$' |
+            grep -vE '^ADD CONSTRAINT "(audit_log_entries|webhook_deliveries)_pkey" PRIMARY KEY \("id"\);$' || true)
+          if [ -n "$drift" ]; then
+            echo "prisma/schema.prisma and the migrations differ:"
+            cat "$RUNNER_TEMP/drift.sql"
+            exit 1
+          fi
+        env:
+          DATABASE_URL: postgresql://core:core@localhost:5452/postgres
+          SHADOW_DATABASE_URL: postgresql://core:core@localhost:5452/shadow
 
       # Lints, then bundles; the committed bundle must match the source.
       - name: Lint and bundle OpenAPI spec
