@@ -79,7 +79,7 @@ export interface GetPaginatedOptions {
    * caller (`pageWindow`). The page is read past it in `orderBy`'s direction,
    * so a backward read passes the reversed order.
    */
-  sizeBytesCursor?: { sizeBytes: bigint; id: string };
+  sizeBytesCursor?: { sizeBytes: bigint; id: string; inclusive?: boolean };
   /** The window's `countWhere`: count the objects it matches, as `total`. */
   countWhere?: Prisma.ObjectWhereInput;
 }
@@ -329,7 +329,9 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     // and descending reading backward: the direction `orderBy` gives `id`.
     const idDir = orderBy?.find((entry) => "id" in entry)?.id ?? "asc";
     const idDirection = Prisma.raw(idDir === "asc" ? "ASC" : "DESC");
-    const idOp = Prisma.raw(idDir === "asc" ? ">" : "<");
+    const idOp = Prisma.raw(
+      (idDir === "asc" ? ">" : "<") + (sizeBytesCursor?.inclusive ? "=" : "")
+    );
 
     const baseJoin = Prisma.sql`
       FROM "files"."objects" o

@@ -21,6 +21,8 @@ export interface ListCursorPayload {
   id: string | number;
   /** Default `next`. */
   direction?: CursorDirection;
+  /** Reads the row at `sortValue` and `id` too, not only those past it. */
+  inclusive?: boolean;
 }
 
 export interface CursorSigner {
@@ -42,7 +44,10 @@ export interface CursorSigner {
   /**
    * The list response for rows read through `window`: rows in the list's
    * order, `nextCursor` at the last, `prevCursor` at the first (null on the
-   * first page).
+   * first page). `hasMore` says whether a page follows this one: on a page
+   * read backward it does, the page the cursor was taken from. A page with
+   * no rows mints its cursors where the request's cursor stood, reading that
+   * row too, so an empty page still leads back and forth without a skip.
    */
   buildCursorPageResponse<T extends Record<string, unknown>>(
     result: CursorResult<T>,
@@ -269,19 +274,50 @@ export const createCursorSigner = (config: {
         direction,
       });
     };
+    // Where the request's cursor stood, reading its row too: for a page
+    // with no row of its own to mint a cursor at.
+    const atRequestCursor = (direction: CursorDirection): string | null => {
+      if (query.cursor == null) return null;
+      const read = decodeListCursor(query.cursor, {
+        sort: query.sort,
+        sortDir: query.sortDir,
+      });
+      return encodeListCursor({
+        sort: query.sort,
+        sortDir: query.sortDir,
+        sortValue: read.k,
+        id: read.id,
+        direction,
+        inclusive: true,
+      });
+    };
     const first = data[0];
     const last = data[data.length - 1];
-    // Reading backward, `hasMore` says whether rows precede the page; the
-    // page it was read from follows it.
+    const total = result.total !== undefined && { total: result.total };
+    if (backward) {
+      // `result.hasMore` says whether rows precede the page. The page the
+      // cursor was taken from follows it.
+      return {
+        data,
+        hasMore: true,
+        limit: query.limit,
+        nextCursor: last ? at(last, "next") : atRequestCursor("next"),
+        prevCursor: result.hasMore ? at(first, "prev") : null,
+        ...total,
+      };
+    }
     return {
       data,
-      hasMore: backward ? data.length > 0 : result.hasMore,
+      hasMore: result.hasMore,
       limit: query.limit,
-      nextCursor: backward || result.hasMore ? at(last, "next") : null,
-      prevCursor: (backward ? result.hasMore : query.cursor != null)
-        ? at(first, "prev")
-        : null,
-      ...(result.total !== undefined && { total: result.total }),
+      nextCursor: result.hasMore ? at(last, "next") : null,
+      prevCursor:
+        query.cursor == null
+          ? null
+          : first
+            ? at(first, "prev")
+            : atRequestCursor("prev"),
+      ...total,
     };
   };
 

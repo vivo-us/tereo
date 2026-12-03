@@ -65,13 +65,16 @@ export const pageLoadedRows = <T extends Record<string, unknown>>(
     compareValues(aid, bid);
   const ordered = [...rows].sort((a, b) => compare(key(a), key(b)));
   const { cursor } = window;
+  // An inclusive cursor reads its own row too.
+  const past = (r: T, sign: 1 | -1) => {
+    const c = sign * compare(key(r), [cursor!.k, cursor!.id]);
+    return c > 0 || (c === 0 && cursor!.i === true);
+  };
   const read = !cursor
     ? ordered
     : window.direction === "prev"
-      ? ordered
-          .filter((r) => compare(key(r), [cursor.k, cursor.id]) < 0)
-          .reverse()
-      : ordered.filter((r) => compare(key(r), [cursor.k, cursor.id]) > 0);
+      ? ordered.filter((r) => past(r, -1)).reverse()
+      : ordered.filter((r) => past(r, 1));
   return {
     data: read.slice(0, query.limit),
     hasMore: read.length > query.limit,

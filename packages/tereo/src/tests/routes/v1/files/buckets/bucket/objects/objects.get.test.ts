@@ -129,6 +129,7 @@ describe("GET /v1/files/buckets/:name/objects sorted by sizeBytes", () => {
     expect(res.status).toBe(HTTP_STATUS.OK);
     return res.data as {
       data: { id: string }[];
+      hasMore: boolean;
       nextCursor: string | null;
       prevCursor: string | null;
     };
@@ -151,5 +152,24 @@ describe("GET /v1/files/buckets/:name/objects sorted by sizeBytes", () => {
       backward.unshift(...current.data.map((o) => o.id));
     }
     expect(backward).toEqual(expected);
+  });
+
+  it("leads an empty previous page back to the rows it was read from", async () => {
+    const [firstTie] = [...ties].sort();
+    const second = await page((await page()).nextCursor!);
+    expect(second.data.map((o) => o.id)).toEqual([firstTie]);
+    const del = await axios.delete(
+      `${BASE_URL}/buckets/${bucket}/objects/by-id/${big}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        validateStatus: () => true,
+      }
+    );
+    expect(del.status).toBe(HTTP_STATUS.NO_CONTENT);
+
+    const empty = await page(second.prevCursor!);
+    expect(empty).toMatchObject({ data: [], hasMore: true, prevCursor: null });
+    const back = await page(empty.nextCursor!);
+    expect(back.data.map((o) => o.id)).toEqual([firstTie]);
   });
 });

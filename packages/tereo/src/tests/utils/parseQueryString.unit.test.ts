@@ -222,6 +222,28 @@ describe("buildCursorWhere", () => {
       id: { gt: "k" },
     });
   });
+
+  it.each([
+    ["forward", "next", { OR: [{ n: { gt: 5 } }, { n: 5, id: { gte: "m" } }] }],
+    [
+      "backward",
+      "prev",
+      { OR: [{ n: { lt: 5 } }, { n: 5, id: { lte: "m" } }] },
+    ],
+  ] as const)(
+    "reads %s from an inclusive cursor's own row on",
+    (_name, p, where) => {
+      expect(
+        buildCursorWhere({ ...cursor("asc", 5, p), i: true }, "n", "id")
+      ).toEqual(where);
+    }
+  );
+
+  it("reads an inclusive cursor's row when the sort is the tie-breaker", () => {
+    expect(
+      buildCursorWhere({ ...cursor("desc", "k", "next"), i: true }, "id", "id")
+    ).toEqual({ id: { lte: "k" } });
+  });
 });
 
 describe("includeTotal", () => {

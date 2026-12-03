@@ -108,6 +108,7 @@ export const listObjects = async (req: Request, res: Response) => {
         ? {
             sizeBytes: window.cursor.k as bigint,
             id: String(window.cursor.id),
+            inclusive: window.cursor.i === true,
           }
         : undefined,
   });

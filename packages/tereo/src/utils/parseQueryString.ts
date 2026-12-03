@@ -289,6 +289,10 @@ export interface DecodedCursor {
   d: "asc" | "desc";
   k: unknown;
   id: string | number;
+  // Set when the read includes the cursor's own row: a cursor minted where a
+  // page had no row of its own to stand on (an empty page), at the position of
+  // the cursor that read it.
+  i?: true;
 }
 
 export type CursorKeyResolver = (keyVersion: number) => string | null;
@@ -325,6 +329,7 @@ export const encodeCursor = (
     list?: string;
     filters?: string;
     direction?: CursorDirection;
+    inclusive?: boolean;
   },
   hmacSecret: string
 ): string => {
@@ -341,6 +346,7 @@ export const encodeCursor = (
         ? payload.sortValue.toISOString()
         : payload.sortValue,
     id: payload.id,
+    ...(payload.inclusive && { i: true as const }),
   };
   const b64 = Buffer.from(JSON.stringify(body), "utf8").toString("base64url");
   return `${b64}.${signCursor(b64, hmacSecret)}`;
@@ -495,17 +501,22 @@ export const buildCursorWhere = (
   const backward = decoded.p === "prev";
   const dir = backward ? flip(decoded.d) : decoded.d;
   const op = dir === "asc" ? "gt" : "lt";
+  // An inclusive cursor reads its own row too: only the comparison that
+  // singles that row out (the tiebreaker's) takes the equal case.
+  const orEqual = decoded.i === true ? "e" : "";
   // When sorting by the tiebreaker itself, the field is unique — no second
   // disambiguation clause is needed (and emitting one would produce a
   // duplicate-key object literal that silently drops the equality clause).
   if (sortPrismaField === tiebreaker) {
-    return atPath(sortPrismaField, { [op]: decoded.k });
+    return atPath(sortPrismaField, { [op + orEqual]: decoded.k });
   }
   // The tiebreaker is ordered asc reading forward (see
   // `createCursorQuerySchema`) whatever the primary sort's direction, and
   // desc reading backward, so its comparison follows the read's direction,
   // not the sort's. Reusing `op` would step through ties the wrong way.
-  const pastTie = { [tiebreaker]: { [backward ? "lt" : "gt"]: decoded.id } };
+  const pastTie = {
+    [tiebreaker]: { [(backward ? "lt" : "gt") + orEqual]: decoded.id },
+  };
   // Postgres puts NULLs last ascending and first descending, and no
   // comparison matches them, so they need their own clauses.
   if (decoded.k === null) {
