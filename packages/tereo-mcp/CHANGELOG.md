@@ -1,3 +1,20 @@
+## 0.3.0 (2026-12-03)
+
+### 🩹 Fixes
+
+- The npm packages ship only their built code (no `src/`, tests or source maps) and declare `engines.node >=22`. Packages their types need are peer dependencies rather than dependencies: the SDK's `ioredis` (required) and `express` (optional), and mcp's `zod` (required) and `ioredis` (optional). The SDK adds `@tereo-io/sdk/testing`, whose `startFakeCore()` stands in for core in tests and examples (`ioredis-mock` is its optional peer), and logs through `pino-pretty` as a stream outside production. `@tereo-io/react` sends a `reconnected` event when the events socket comes back after a network drop (not after core closes it for an expired token) and refetches every active query. Every README example runs. The admin UI refuses routes under `/scim`, uses `react-router`, and keeps its test helpers in `src/testing/`. ([#85](https://github.com/vivo-us/tereo/pull/85))
+- Repository tooling only: formatting, `import type` for type-only imports in the SDK's source, and READMEs that say the packages run on Node 22 or later and are tested on 26. No change to the published API. ([#83](https://github.com/vivo-us/tereo/pull/83))
+- The published types import `express` and `react` types, so `@types/express` (optional in the SDK, like `express`) and `@types/react` are now declared as peer dependencies. The SDK's `@types/node` is `^22`, matching `engines`. ([#93](https://github.com/vivo-us/tereo/pull/93))
+- VIVO is now the copyright holder in `NOTICE` and the `author` of every package. `tereo` and `tereo-ui` declare `"license": "Apache-2.0"`. `.env.example` lists every variable core reads, and `configuration.md` explains `SERVICE_NAME` and `SIGNING_KEYS`. No code or API changes. ([#82](https://github.com/vivo-us/tereo/pull/82))
+
+### ⚠️  Breaking Changes
+
+- Breaking: `zod` is now a required peer dependency, and the package requires `@tereo-io/sdk` `^0.6.0`. ([#93](https://github.com/vivo-us/tereo/pull/93))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.2.2 (2026-11-30)
 
 ### 🩹 Fixes
