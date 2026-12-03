@@ -250,3 +250,14 @@ export const listExistingIds = async (
     where: { id: { in: ids } },
     select: { id: true },
   });
+
+/** The users with these ids, whatever their state. */
+export const listByIds = (ids: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).user.findMany({ where: { id: { in: ids } } });
+
+/** What says whether the user's account is usable, or null with no user. */
+export const findAccountState = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).user.findUnique({
+    where: { id },
+    select: { isActive: true, expiresAt: true },
+  });

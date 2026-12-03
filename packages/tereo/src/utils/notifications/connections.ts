@@ -3,7 +3,7 @@ import type { ConnectionView } from "./channels/types.js";
 import { openRowSecret } from "../sealedSecrets.js";
 import { getAdapter } from "./channels/index.js";
 import { BadRequestError } from "../errors.js";
-import { prisma } from "../db/prisma.js";
+import db from "../db/index.js";
 
 export const connectionSecretName = (id: string) =>
   `notification-connection:${id}`;
@@ -50,12 +50,11 @@ export const openConnectionSecrets = async (
     connection.secrets
   );
   if (resealed !== null) {
-    // Only while the row still holds what was read: a concurrent edit wins.
-    // A reseal is not an edit, so updatedAt stays.
-    await prisma.$executeRaw`
-      UPDATE "notifications"."connections"
-      SET "secrets" = ${resealed}
-      WHERE "id" = ${connection.id}::uuid AND "secrets" = ${connection.secrets}`;
+    await db.notificationConnections.resealSecrets(
+      connection.id,
+      resealed,
+      connection.secrets
+    );
   }
   return adapter.secretsSchema.parse(JSON.parse(value));
 };

@@ -119,3 +119,44 @@ export const isReferenced = async (id: string, tx: Tx = prisma) => {
   ]);
   return notification !== null || delivery !== null;
 };
+
+/** Serialises changes to a channel's default across transactions. */
+export const lockChannel = (channel: string, tx: Tx) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`notification-connections:${channel}`}))`;
+
+/** How many of the channel's connections there are besides `id`. */
+export const countOthersInChannel = (
+  channel: NotificationChannel,
+  id: string,
+  tx: Tx
+) =>
+  tx.notificationConnection.count({
+    where: { channel, id: { not: id } },
+  });
+
+/**
+ * Writes secrets resealed under the current KEK, only while the row still
+ * holds `previous`: a concurrent edit wins. A reseal is not an edit, so
+ * updatedAt stays.
+ */
+export const resealSecrets = async (
+  id: string,
+  resealed: string,
+  previous: string
+): Promise<void> => {
+  await prisma.$executeRaw`
+      UPDATE "notifications"."connections"
+      SET "secrets" = ${resealed}
+      WHERE "id" = ${id}::uuid AND "secrets" = ${previous}`;
+};
+
+/** The connection, or null when there is none with this id. */
+export const findById = (id: string, tx: Tx = prisma) =>
+  tx.notificationConnection.findUnique({ where: { id } });
+
+/** The connection's slug, or null when there is none with this id. */
+export const findSlug = (id: string, tx: Tx = prisma) =>
+  tx.notificationConnection.findUnique({
+    where: { id },
+    select: { slug: true },
+  });

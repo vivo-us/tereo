@@ -65,10 +65,6 @@ export const parseWith = <T>(
   );
 };
 
-/** Serialises changes to a channel's default across transactions. */
-export const lockChannel = (tx: Tx, channel: string) =>
-  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`notification-connections:${channel}`}))`;
-
 export const record = async (
   tx: Tx,
   auth: AuditLogInput["auth"],

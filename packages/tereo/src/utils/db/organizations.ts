@@ -71,6 +71,13 @@ export const getNames = async (ids: string[]): Promise<Map<string, string>> => {
   return new Map(rows.map((o) => [o.id, o.name]));
 };
 
+/** The organization's id when it is active and not archived, else null. */
+export const findActiveId = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.findFirst({
+    where: { id, isActive: true, archivedAt: null },
+    select: { id: true },
+  });
+
 /** Which of `ids` name an organization, archived included. */
 export const listExistingIds = async (
   ids: string[],

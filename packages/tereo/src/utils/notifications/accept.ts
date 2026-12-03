@@ -9,7 +9,6 @@ import { toConnectionView } from "./connections.js";
 import { hasNul, pgText } from "../pgInput.js";
 import { isUsableAccount } from "../users.js";
 import type { Prisma } from "../db/prisma.js";
-import { prisma } from "../db/prisma.js";
 import db from "../db/index.js";
 import { z } from "zod";
 import {
@@ -159,15 +158,12 @@ const parseRecipient = (
 const resolveRecipients = async (
   adapter: Adapter,
   requested: RequestedRecipient[],
-  client: Tx
+  client: Tx | undefined
 ): Promise<ResolvedRecipient<Record<string, unknown>>[]> => {
   const ids = [
     ...new Set(requested.flatMap((r) => (r.userId ? [r.userId] : []))),
   ];
-  const users =
-    ids.length === 0
-      ? []
-      : await client.user.findMany({ where: { id: { in: ids } } });
+  const users = ids.length === 0 ? [] : await db.users.listByIds(ids, client);
   const byId = new Map(users.map((u) => [u.id, u]));
 
   const missing = ids.filter((id) => !byId.has(id));
@@ -214,7 +210,7 @@ const resolveAttachments = async (
   sender: Sender,
   adapter: Adapter,
   attachments: NonNullable<NotificationInput["attachments"]>,
-  client: Tx
+  client: Tx | undefined
 ): Promise<StoredAttachment[]> => {
   if (attachments.length === 0) return [];
   if (adapter.maxAttachmentBytes === null) {
@@ -241,25 +237,15 @@ const resolveAttachments = async (
         );
       }
     }
-    const bucket = await client.bucket.findFirst({
-      where: { name: a.bucket, deletedAt: null },
-      select: { id: true, policy: true },
-    });
+    const bucket = await db.buckets.findLivePolicyByName(a.bucket, client);
     if (!bucket) throw attachmentNotFound(a);
-    const object = await client.object.findFirst({
-      where: {
-        id: a.objectId,
-        bucketId: bucket.id,
-        deletedAt: null,
-        thumbnailFor: null,
-      },
-      select: { objectKey: true },
-    });
+    const object = await db.objects.findLiveKey(a.objectId, bucket.id, client);
     if (!object) throw attachmentNotFound(a);
-    const version = await client.objectVersion.findFirst({
-      where: { id: a.versionId, objectId: a.objectId, deletedAt: null },
-      include: { contentBlob: true },
-    });
+    const version = await db.objectVersions.findLiveWithBlob(
+      a.versionId,
+      a.objectId,
+      client
+    );
     if (!version || version.isDeleteMarker || !version.contentBlob) {
       throw attachmentNotFound(a);
     }
@@ -307,7 +293,7 @@ const resolveAttachments = async (
 export async function validateNotification(
   sender: Sender,
   raw: NotificationInput,
-  client: Tx = prisma
+  client?: Tx
 ): Promise<ValidatedNotification> {
   const { sensitive = false, ...publicInput } = raw;
   const parsed = notificationInputSchema.safeParse(publicInput);
@@ -401,10 +387,8 @@ export async function validateNotification(
   }
   if (
     organizationId &&
-    !(await client.organization.findUnique({
-      where: { id: organizationId },
-      select: { id: true },
-    }))
+    (await db.organizations.listExistingIds([organizationId], client))
+      .length === 0
   ) {
     throw new BadRequestError(
       "unknown_organization",

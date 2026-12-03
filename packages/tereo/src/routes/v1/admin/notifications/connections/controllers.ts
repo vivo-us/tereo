@@ -1,4 +1,5 @@
 import { getAdapter } from "../../../../../utils/notifications/channels/index.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { ConflictError } from "../../../../../utils/errors.js";
 import { validateUser } from "../../../../../utils/auth.js";
@@ -6,7 +7,6 @@ import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {
   formatConnection,
-  lockChannel,
   parseWith,
   record,
   seal,
@@ -53,8 +53,8 @@ export const createConnection = async (req: Request, res: Response) => {
       ? undefined
       : parseWith(adapter.secretsSchema, body.secrets, "invalid_secrets");
 
-  const created = await db.$transaction(async (tx) => {
-    await lockChannel(tx, body.channel);
+  const created = await withTransaction(async (tx) => {
+    await db.notificationConnections.lockChannel(body.channel, tx);
     if (
       await db.notificationConnections.getBySlug(body.channel, body.slug, tx)
     ) {

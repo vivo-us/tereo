@@ -420,3 +420,13 @@ export const organizationInStanding = async (organizationId: string) =>
   (await prisma.organization.count({
     where: { id: organizationId, isActive: true, archivedAt: null },
   })) > 0;
+
+/** A live bucket's id and policy, by name. */
+export const findLivePolicyByName = (
+  name: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findFirst({
+    where: { name, deletedAt: null },
+    select: { id: true, policy: true },
+  });

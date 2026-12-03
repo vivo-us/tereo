@@ -1,3 +1,4 @@
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import { NotificationIdParamsSchema } from "./schemas.js";
@@ -39,7 +40,7 @@ export const retryNotification = async (req: Request, res: Response) => {
     );
   }
 
-  const requeued = await db.$transaction(async (tx) => {
+  const requeued = await withTransaction(async (tx) => {
     const count = await db.notifications.requeueFailed(
       tx,
       notification.id,

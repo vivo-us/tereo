@@ -8,15 +8,6 @@ export const DB_BOUNDARY_ALLOWLIST: Record<
   string,
   "8b" | "8c" | "8d" | "8e" | "8f"
 > = {
-  // 8b
-  "jobs/notificationDelivery.ts": "8b",
-  "routes/v1/admin/notifications/connections/connection/controllers.ts": "8b",
-  "routes/v1/admin/notifications/connections/controllers.ts": "8b",
-  "routes/v1/admin/notifications/log/notification/controllers.ts": "8b",
-  "routes/v1/notifications/controllers.ts": "8b",
-  "utils/notifications/accept.ts": "8b",
-  "utils/notifications/connectionAdmin.ts": "8b",
-  "utils/notifications/connections.ts": "8b",
   // 8c
   "jobs/webhookDelivery.ts": "8c",
   "routes/v1/webhooks/events/controllers.ts": "8c",

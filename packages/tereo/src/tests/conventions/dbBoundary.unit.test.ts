@@ -24,7 +24,7 @@ const CALL = new RegExp(
     String.raw`\$queryRaw`,
     String.raw`\$executeRaw`,
     String.raw`\bPrisma\.(sql|join|raw)\b`,
-    String.raw`\b(tx|prisma)\.[a-z]\w*\.(${MODEL_OPS})\(`,
+    String.raw`\b(tx|prisma|client)\.[a-z]\w*\.(${MODEL_OPS})\(`,
     String.raw`\bprisma\.\$\w+`,
   ].join("|")
 );
@@ -101,6 +101,7 @@ describe("the db boundary", () => {
     "const where = Prisma.sql`id = ${id}`;",
     "await tx.user.findMany({ where });",
     "await tx.oAuthClient.update({ where, data });",
+    "await client.bucket.findFirst({ where });",
     "await prisma.user.findFirst({ where });",
     "await prisma.$disconnect();",
     'export { prisma } from "./db/prisma.js";',

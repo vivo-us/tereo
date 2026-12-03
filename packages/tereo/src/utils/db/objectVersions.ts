@@ -465,3 +465,55 @@ const softDelete = async (
   }
   return version;
 };
+
+/** A version of `objectId` not deleted, with its content blob. */
+export const findLiveWithBlob = (
+  id: string,
+  objectId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).objectVersion.findFirst({
+    where: { id, objectId, deletedAt: null },
+    include: { contentBlob: true },
+  });
+
+/**
+ * Of these versions, those no longer current in a public bucket, with the
+ * bucket's name.
+ */
+export const listPublicHistory = (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).objectVersion.findMany({
+    where: {
+      id: { in: ids },
+      isCurrent: false,
+      object: { bucket: { policy: "public" } },
+    },
+    select: { object: { select: { bucket: { select: { name: true } } } } },
+  });
+
+/**
+ * The version with its content blob, while neither it, its object nor its
+ * bucket (named `bucketName`) is deleted and it is no delete marker.
+ */
+export const findStored = (
+  id: string,
+  objectId: string,
+  bucketName: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).objectVersion.findFirst({
+    where: {
+      id,
+      objectId,
+      deletedAt: null,
+      isDeleteMarker: false,
+      object: {
+        deletedAt: null,
+        bucket: { name: bucketName, deletedAt: null },
+      },
+    },
+    include: { contentBlob: true },
+  });

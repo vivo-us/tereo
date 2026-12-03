@@ -1852,3 +1852,14 @@ export const releaseBucketBlobRefsBatch = async (
     };
   });
 };
+
+/** A live object's key, in `bucketId`, unless it is a thumbnail. */
+export const findLiveKey = (
+  id: string,
+  bucketId: number,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).object.findFirst({
+    where: { id, bucketId, deletedAt: null, thumbnailFor: null },
+    select: { objectKey: true },
+  });
