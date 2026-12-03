@@ -172,18 +172,40 @@ async function clearFirstSeenMissing(
 }
 
 /**
+ * Delete a file no row points at, re-checked under the blob's lock: the
+ * upload that placed it holds that lock from before placing until it commits,
+ * so its row is seen here. With none pointing at a unique location now, none
+ * ever will — no other upload is issued it — and the delete follows the
+ * commit. A reusable location is checked and deleted under the lock.
+ */
+async function deleteUnreferenced(
+  hash: string,
+  location: string
+): Promise<boolean> {
+  if (blobStore.isReusable(location)) {
+    return await db.contentBlobs.deleteReusableUnderLock(hash, location);
+  }
+  const unreferenced = await withTransaction(async (tx) => {
+    await db.contentBlobs.lockHash(hash, tx);
+    const current = await db.contentBlobs.getByHash(hash, tx);
+    return !current || !blobStore.sameBlob(current.fsPath, location);
+  });
+  return unreferenced && (await blobStore.delete(location));
+}
+
+/**
  * Process up to `batchLimit` files from the current (shard, sub) cursor. The
  * caller iterates ticks until `hasMore=false` OR the shard's per-run ceiling
  * is hit.
  *
  * Deletion protocol:
- *   1. On every scanned file with no matching content_blobs row, upsert a
+ *   1. On every scanned file no content_blobs row points at, upsert a
  *      "first-seen-missing" timestamp in Redis (HSETNX so repeat observations
  *      keep the original ts).
  *   2. Only unlink the file if the first-seen timestamp is at least
  *      MIN_AGE_MS old. First observation = skip; subsequent observations a
  *      day+ later = delete.
- *   3. If a file IS in the DB, clear any stale first-seen entry for it.
+ *   3. If a row points at the file, clear any stale first-seen entry for it.
  *
  * This replaces the previous mtime check, which could be tricked by backup
  * restores / container image bakes / cross-FS copies producing files whose
@@ -207,7 +229,7 @@ async function tickShard(
       return { cursor: resume, hasMore: true, processed };
     }
     resume = listing.cursor;
-    const { hash: name, location } = listing;
+    const { name, hash, location } = listing;
     const sub = listing.cursor.sub!;
     // Removed since it was listed (a racing cleanup): not scanned, and not
     // noted as missing a row.
@@ -215,34 +237,25 @@ async function tickShard(
     counters.scanned++;
     processed++;
 
-    // A blob's name under the sharded layout is its hash. PK lookup.
     counters.dbChecked++;
-    const row = await db.contentBlobs.getByHash(name);
-    if (row) {
+    const row = await db.contentBlobs.getByHash(hash);
+    if (row && blobStore.sameBlob(row.fsPath, location)) {
       // The blob is referenced — drop any stale "seen missing" bookkeeping so
       // a later orphan is aged from fresh instead of inheriting an old ts.
       await clearFirstSeenMissing(shard, sub, name);
       continue;
     }
 
-    // No DB row. Record when we first noticed and only delete if we've
-    // seen it missing for at least MIN_AGE_MS. This is the sole safety
+    // No row points at it. Record when we first noticed and only delete if
+    // we've seen it missing for at least MIN_AGE_MS. This is the sole safety
     // window — mtime is no longer consulted.
     const firstSeen = await touchFirstSeenMissing(shard, sub, name, now);
     if (now - firstSeen < MIN_AGE_MS) continue;
 
     try {
-      // Re-check and delete under the blob's lock: an upload creating the
-      // row holds it from before it places its blob until it commits, so
-      // its row is seen here or its blob lands after the delete.
-      const removed = await withTransaction(async (tx) => {
-        await db.contentBlobs.lockHash(name, tx);
-        if (await db.contentBlobs.getByHash(name, tx)) return false;
-        // False when someone else (manual cleanup, another worker) already
-        // removed it.
-        return await blobStore.delete(location);
-      });
-      if (removed) counters.removed++;
+      // The delete is false when someone else (manual cleanup, another
+      // worker) already removed the file.
+      if (await deleteUnreferenced(hash, location)) counters.removed++;
       // Clean up the seen-missing entry after a delete so the hash doesn't
       // accumulate dead keys for already-removed blobs.
       await clearFirstSeenMissing(shard, sub, name);

@@ -16,10 +16,12 @@ export interface BlobListCursor {
 
 export interface BlobListing {
   /**
-   * The stored name: a blob's hash. Anything else kept among the blobs (a
-   * copy a crash left behind) is listed too, under a name no row has, so
-   * reconciliation removes it.
+   * The stored name, which no other placed blob ever has. Anything else kept
+   * among the blobs (a copy a crash left behind) is listed too, under a name
+   * no row's location has, so reconciliation removes it.
    */
+  name: string;
+  /** The hash the name starts with. */
   hash: string;
   location: BlobLocation;
   /** Resumes the listing after this blob. */
@@ -33,7 +35,11 @@ export interface BlobListing {
 export interface BlobStore {
   ensureReady(): Promise<void>;
 
-  /** The location a blob with this hash is placed at. */
+  /**
+   * A new location for a blob with this hash, different at every call. A
+   * location is never placed at again once deleted, so a delete can run after
+   * the transaction that removed or never committed its row.
+   */
   locationFor(hash: string): BlobLocation;
   /**
    * Move a scratch file to `location`, replacing what is there. The location
@@ -50,6 +56,17 @@ export interface BlobStore {
   exists(location: BlobLocation): Promise<boolean>;
   /** Resolves false when the blob was already gone. */
   delete(location: BlobLocation): Promise<boolean>;
+  /**
+   * Whether two locations name the same stored blob, even when the storage
+   * root they were issued under is spelled differently now.
+   */
+  sameBlob(a: BlobLocation, b: BlobLocation): boolean;
+  /**
+   * Whether a blob may be placed at this location again: one issued before
+   * locations were unique, which a running older version still issues. Its
+   * delete must stay under the blob's lock, in the transaction that checks it.
+   */
+  isReusable(location: BlobLocation): boolean;
 
   /** The shards (first two hash characters) that hold blobs, sorted. */
   listShards(): Promise<string[]>;

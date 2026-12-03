@@ -55,7 +55,7 @@ async function listNames(
 
 /**
  * Blobs and multipart parts as files under `root()`, read at each call: a blob at
- * `blobs/{hash[0:2]}/{hash[2:4]}/{hash}`, a part at
+ * `blobs/{hash[0:2]}/{hash[2:4]}/{hash}.{generation}`, a part at
  * `multipart/{uploadId}/{partNumber}.{nonce}`. A location is the file's path.
  */
 export function createDiskBlobStore(root: () => string): BlobStore {
@@ -68,17 +68,22 @@ export function createDiskBlobStore(root: () => string): BlobStore {
       await fs.mkdir(blobsRoot(), { recursive: true });
     },
 
+    // Blobs placed before locations were unique are named by the hash alone.
     locationFor(hash) {
       if (hash.length < 4) {
         throw new Error("Hash too short for sharding");
       }
-      return path.join(blobsRoot(), hash.slice(0, 2), hash.slice(2, 4), hash);
+      const generation = crypto.randomBytes(8).toString("hex");
+      return path.join(
+        blobsRoot(),
+        hash.slice(0, 2),
+        hash.slice(2, 4),
+        `${hash}.${generation}`
+      );
     },
 
     // Only the writer that created the blob's row calls this, holding the
-    // blob's lock (`contentBlobs.attach`): a file already at the path then
-    // belongs to no row — a write that rolled back, or an orphan whose row
-    // was just deleted — so nothing reads it under the row's key material.
+    // blob's lock (`contentBlobs.attach`), at a location of its own.
     //
     // The staged file is fsynced first, so a crash can't leave a short file
     // at the content address for later reads to serve. A staged file on
@@ -131,6 +136,16 @@ export function createDiskBlobStore(root: () => string): BlobStore {
 
     delete: unlinkIfPresent,
 
+    // A file's name carries its hash and generation, so it alone tells one
+    // placed blob from another, wherever the root was when it was issued.
+    sameBlob(a, b) {
+      return path.basename(a) === path.basename(b);
+    },
+
+    isReusable(location) {
+      return !path.basename(location).includes(".");
+    },
+
     listShards() {
       // Only sharded names: stragglers like lost+found are not shards.
       return listNames(
@@ -153,12 +168,13 @@ export function createDiskBlobStore(root: () => string): BlobStore {
         const after = sub === cursor.sub ? cursor.afterFile : undefined;
         const subPath = path.join(shardPath, sub);
         const names = await listNames(subPath, (e) => e.isFile());
-        for (const hash of names) {
-          if (after && hash <= after) continue;
+        for (const name of names) {
+          if (after && name <= after) continue;
           yield {
-            hash,
-            location: path.join(subPath, hash),
-            cursor: { sub, afterFile: hash },
+            name,
+            hash: name.split(".")[0],
+            location: path.join(subPath, name),
+            cursor: { sub, afterFile: name },
           };
         }
       }
