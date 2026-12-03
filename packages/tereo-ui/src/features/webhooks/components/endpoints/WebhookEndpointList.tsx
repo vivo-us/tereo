@@ -2,6 +2,8 @@ import useInfiniteWebhookEndpoints from "@/features/webhooks/api/endpoints/useIn
 import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
 import CreateWebhookEndpointModal from "./modals/CreateWebhookEndpointModal";
 import { EndpointStatusBadges } from "@/features/webhooks/components/badges";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
+import { InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import "@/features/webhooks/components/styles.css";
@@ -9,13 +11,6 @@ import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import {
-  InfiniteScroll,
-  Page,
-  TableCellLink,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 const summarizeEventTypes = (eventTypes: string[]) => {
   if (eventTypes.length <= 2) return eventTypes.join(", ");

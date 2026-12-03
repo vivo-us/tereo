@@ -4,6 +4,7 @@
 }
 
 .t-brand-page {
+  background-image: var(--t-brand-bg-image, none);
   background-size: cover;
   background-position: center;
 }
@@ -62,6 +63,7 @@
 
 .t-brand-split-image {
   display: none;
+  background-image: var(--t-brand-bg-image, none);
   background-size: cover;
   background-position: center;
 }

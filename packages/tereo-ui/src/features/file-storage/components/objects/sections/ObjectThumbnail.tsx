@@ -2,9 +2,10 @@ import ObjectImagePreviewModal from "@/features/file-storage/components/objects/
 import useObjectThumbnail from "@/features/file-storage/api/objects/useObjectThumbnail";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFile } from "@fortawesome/free-solid-svg-icons";
-import { useState, type MouseEvent } from "react";
 import useOnScreen from "@/hooks/useOnScreen";
 import { Button } from "@kosmeo-ui/react";
+import type { MouseEvent } from "react";
+import { useState } from "react";
 
 interface ObjectThumbnailProps {
   bucketName: string;

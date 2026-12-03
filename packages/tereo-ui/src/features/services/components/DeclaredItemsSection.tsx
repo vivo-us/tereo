@@ -1,6 +1,9 @@
+import { BorderedSection, Col, Table, Tabs } from "@kosmeo-ui/react";
 import formatHours from "@/features/services/formatHours";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { RetirementBadge } from "./StatusBadges";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useState } from "react";
 import type {
   DeclaredBucket,
   DeclaredEventType,
@@ -9,13 +12,6 @@ import type {
   Retirable,
   ServiceDetail,
 } from "@/features/services/api/types";
-import {
-  BorderedSection,
-  Col,
-  Table,
-  Tabs,
-  type TableColumn,
-} from "@kosmeo-ui/react";
 
 const statusColumn = <T extends Retirable>(): TableColumn<T> => ({
   title: "Status",

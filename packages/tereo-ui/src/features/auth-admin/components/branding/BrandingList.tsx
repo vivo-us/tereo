@@ -4,6 +4,7 @@ import { useStockColors } from "@/components/branding/useStockColors";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -16,6 +17,8 @@ import {
   Page,
   Select,
   Spinner,
+  Table,
+  TableCellLink,
 } from "@kosmeo-ui/react";
 
 /** Core lists the clients without a profile that the caller may brand. */
@@ -42,6 +45,31 @@ const ClientPicker = ({
       onChange={onChange}
     />
   );
+
+interface Row {
+  key: string;
+  name: string;
+  to: string;
+  clientId: string;
+  provisioned?: boolean;
+  updatedAt: string;
+}
+
+const columns: TableColumn<Row>[] = [
+  {
+    title: "Name",
+    cellElement: (r) => (
+      <>
+        <TableCellLink as={Link} to={r.to}>
+          {r.name}
+        </TableCellLink>{" "}
+        {r.provisioned && <ProvisionedBadge />}
+      </>
+    ),
+  },
+  { title: "Client ID", dataKey: "clientId" },
+  { title: "Updated", dataKey: "updatedAt" },
+];
 
 export const BrandingList = () => {
   useStockColors();
@@ -81,6 +109,30 @@ export const BrandingList = () => {
     );
   }
 
+  const rows: Row[] = [
+    ...(data?.default
+      ? [
+          {
+            key: "default",
+            name: "Default",
+            to: "/auth-admin/branding/default",
+            clientId: "—",
+            provisioned: data.default.provisioned,
+            updatedAt: data.default.updatedAt
+              ? formatDateTime(data.default.updatedAt)
+              : "—",
+          },
+        ]
+      : []),
+    ...(data?.clients ?? []).map((c) => ({
+      key: c.id,
+      name: c.name,
+      to: `/auth-admin/branding/clients/${c.id}`,
+      clientId: c.clientId,
+      provisioned: c.provisioned,
+      updatedAt: formatDateTime(c.updatedAt),
+    })),
+  ];
   const empty = !data?.default && !data?.clients.length;
 
   return (
@@ -112,43 +164,7 @@ export const BrandingList = () => {
       {empty ? (
         <EmptyState layout="block">No branding yet</EmptyState>
       ) : (
-        <table className="t-branding-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Client ID</th>
-              <th>Updated</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data?.default && (
-              <tr>
-                <td>
-                  <Link to="/auth-admin/branding/default">Default</Link>{" "}
-                  {data.default.provisioned && <ProvisionedBadge />}
-                </td>
-                <td>—</td>
-                <td>
-                  {data.default.updatedAt
-                    ? formatDateTime(data.default.updatedAt)
-                    : "—"}
-                </td>
-              </tr>
-            )}
-            {data?.clients.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  <Link to={`/auth-admin/branding/clients/${c.id}`}>
-                    {c.name}
-                  </Link>{" "}
-                  {c.provisioned && <ProvisionedBadge />}
-                </td>
-                <td>{c.clientId}</td>
-                <td>{formatDateTime(c.updatedAt)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Table columns={columns} rows={rows} rowKey={(r) => r.key} />
       )}
       <Modal
         show={picking}

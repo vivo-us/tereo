@@ -65,6 +65,8 @@ export const ImageField = ({
       <label htmlFor={id}>{label}</label>
       {src && <img src={src} alt={`${label} preview`} />}
       {!readOnly && (
+        // Not kosmeo's FileUpload/FileDropZone: they keep a picked-file list or take
+        // no disabled/id, but this uploads at once and is labelled by the field.
         <input
           id={id}
           type="file"

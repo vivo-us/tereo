@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BRANDING_COLOR_TOKENS } from "./colorTokens";
+import { useEffect, useRef, useState } from "react";
 import type { EffectiveBranding } from "./types";
 import { isSafeColorValue } from "./colorValue";
 import { BrandingContext } from "./useBranding";
 import { usePublicAxios } from "@/lib/auth";
 import { brandingImageUrl } from "./urls";
+import type { ReactNode } from "react";
 import "./styles.css";
 import {
   BRANDING_STYLE_ID,

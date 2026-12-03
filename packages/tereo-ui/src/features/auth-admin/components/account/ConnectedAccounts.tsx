@@ -7,6 +7,7 @@ import { isReauthRequired, restartLoginFresh } from "@/lib/upstream/reauth";
 import { upstreamErrorMessage } from "@/lib/upstream/upstreamErrors";
 import useUpstreamProviders from "@/hooks/useUpstreamProviders";
 import { formatDateTime } from "@/utils/formatDate";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -17,7 +18,6 @@ import {
   EmptyState,
   SectionHeader,
   Table,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 const ACCOUNT_PATH = "/account";

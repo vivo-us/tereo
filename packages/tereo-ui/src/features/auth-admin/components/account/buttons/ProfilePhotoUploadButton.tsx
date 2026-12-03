@@ -1,5 +1,4 @@
 import useUploadPhoto from "@/features/auth-admin/api/account/useUploadPhoto";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera } from "@fortawesome/free-solid-svg-icons";
 import "@/features/auth-admin/components/account/styles.css";
 import { useEffect, useState } from "react";
@@ -8,6 +7,7 @@ import {
   Alert,
   Button,
   FileUpload,
+  IconButton,
   ImagePreview,
   Modal,
 } from "@kosmeo-ui/react";
@@ -70,13 +70,15 @@ const ProfilePhotoUploadButton = ({
   return (
     <>
       {variant === "icon" ? (
-        <button
-          className="t-profile-photo-edit-btn"
-          onClick={() => setShow(true)}
-          title="Change photo"
-        >
-          <FontAwesomeIcon icon={faCamera} />
-        </button>
+        <span className="t-profile-photo-edit">
+          <IconButton
+            icon={faCamera}
+            size="sm"
+            aria-label="Change photo"
+            title="Change photo"
+            onClick={() => setShow(true)}
+          />
+        </span>
       ) : (
         <Button variant="secondary" size="sm" onClick={() => setShow(true)}>
           {photoUrl ? "Change Photo" : "Upload Photo"}

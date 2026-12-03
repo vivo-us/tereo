@@ -1,17 +1,11 @@
 import ObjectVersionsModal from "@/features/file-storage/components/objects/modals/ObjectVersionsModal";
+import useInfiniteDeletedObjects from "@/features/file-storage/api/objects/useInfiniteDeletedObjects";
+import type { DeletedObject } from "@/features/file-storage/api/objects/useInfiniteDeletedObjects";
+import { IconButton, InfiniteScroll, RowActions } from "@kosmeo-ui/react";
+import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import { faClockRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { formatDateTime } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
-import useInfiniteDeletedObjects, {
-  type DeletedObject,
-} from "@/features/file-storage/api/objects/useInfiniteDeletedObjects";
-import {
-  IconButton,
-  InfiniteScroll,
-  RowActions,
-  type InfiniteScrollMenu,
-  type TableColumn,
-} from "@kosmeo-ui/react";
 
 interface DeletedObjectsTableProps {
   bucketName: string;

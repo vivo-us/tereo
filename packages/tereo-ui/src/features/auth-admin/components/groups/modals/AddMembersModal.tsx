@@ -138,6 +138,7 @@ const AddMembersModal = ({
             {picked.map((p) => (
               <Badge key={p.id} variant="secondary">
                 {p.label}{" "}
+                {/* Badge's onRemove has a fixed aria-label (no removeLabel prop), so the raw button stays until kosmeo-ui adds one. */}
                 <button
                   type="button"
                   className="t-group-picked-remove"

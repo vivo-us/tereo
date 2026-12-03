@@ -1,6 +1,7 @@
 import useInfiniteIdentityProviders from "@/features/auth-admin/api/identity-providers/useInfiniteIdentityProviders";
 import type { IdentityProvider } from "@/features/auth-admin/api/identity-providers/types";
 import CreateIdentityProviderModal from "./modals/CreateIdentityProviderModal";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -13,7 +14,6 @@ import {
   Spinner,
   Table,
   TableCellLink,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 const columns: TableColumn<IdentityProvider>[] = [

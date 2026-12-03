@@ -1,6 +1,7 @@
-import { useAuth, type PermissionRequirement } from "@/lib/auth";
+import type { PermissionRequirement } from "@/lib/auth";
 import { Navigate } from "react-router";
 import type { ReactNode } from "react";
+import { useAuth } from "@/lib/auth";
 
 interface RequireAuthProps {
   children: ReactNode;

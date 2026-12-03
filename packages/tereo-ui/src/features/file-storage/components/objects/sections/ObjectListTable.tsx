@@ -12,12 +12,14 @@ import CreateShareModal from "@/features/file-storage/components/shares/modals/C
 import useBucketPermissions from "@/features/file-storage/api/buckets/useBucketPermissions";
 import { isBucketRetired } from "@/features/file-storage/api/buckets/bucketOwnership";
 import useCreateArchive from "@/features/file-storage/api/archives/useCreateArchive";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { TableColumn, TableRow } from "@kosmeo-ui/react";
+import { useCallback, useMemo, useState } from "react";
 import { formatDateTime } from "@/utils/formatDate";
 import ObjectThumbnail from "./ObjectThumbnail";
 import formatBytes from "@/utils/formatBytes";
+import type { ReactNode } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "@/lib/auth";
 import type {
@@ -35,8 +37,6 @@ import {
   IconButton,
   InfiniteScroll,
   RowActions,
-  type TableColumn,
-  type TableRow,
 } from "@kosmeo-ui/react";
 
 interface ObjectListTableProps {

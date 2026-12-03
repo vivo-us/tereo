@@ -1,10 +1,9 @@
+import type { PrefixEntry } from "@/features/file-storage/api/objects/useObjectPrefixes";
+import useObjectPrefixes from "@/features/file-storage/api/objects/useObjectPrefixes";
 import { Button, IconButton, Input, Spinner } from "@kosmeo-ui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMemo, useState } from "react";
 import "./styles.css";
-import useObjectPrefixes, {
-  type PrefixEntry,
-} from "@/features/file-storage/api/objects/useObjectPrefixes";
 import {
   faChevronDown,
   faChevronRight,

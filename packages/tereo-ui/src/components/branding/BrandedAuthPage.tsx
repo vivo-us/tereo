@@ -36,8 +36,10 @@ export const BrandedAuthPage = ({
   const links = authScope
     ? (branding?.footerLinks ?? []).filter((l) => isSafeUrl(l.url))
     : [];
+  // The image's URL is per-organization runtime data, so it goes in a custom
+  // property that the stylesheet paints.
   const background: CSSProperties | undefined = backgroundUrl
-    ? { backgroundImage: cssUrl(backgroundUrl) }
+    ? ({ "--t-brand-bg-image": cssUrl(backgroundUrl) } as CSSProperties)
     : undefined;
   const alt = appName ?? "Tereo";
 
@@ -93,7 +95,7 @@ export const BrandedAuthPage = ({
           <div
             className="t-brand-split-image"
             data-testid="brand-split-image"
-            // eslint-disable-next-line no-restricted-syntax -- runtime per-organization branding image; no stylesheet can know the URL
+            // eslint-disable-next-line no-restricted-syntax -- sets the --t-brand-bg-image custom property from runtime branding
             style={background}
             aria-hidden="true"
           />
@@ -110,7 +112,7 @@ export const BrandedAuthPage = ({
     <div
       className="k-auth-page t-brand-page"
       data-brand-layout="centered"
-      // eslint-disable-next-line no-restricted-syntax -- runtime per-organization branding image; no stylesheet can know the URL
+      // eslint-disable-next-line no-restricted-syntax -- sets the --t-brand-bg-image custom property from runtime branding
       style={background}
     >
       {card}

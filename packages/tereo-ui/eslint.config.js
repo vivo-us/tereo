@@ -71,7 +71,7 @@ export default tseslint.config(
       ],
       "@typescript-eslint/consistent-type-imports": [
         "error",
-        { prefer: "type-imports", fixStyle: "inline-type-imports" },
+        { prefer: "type-imports", fixStyle: "separate-type-imports" },
       ],
       "@typescript-eslint/no-explicit-any": "error",
       "import-x/no-restricted-paths": ["error", { zones: boundaries }],

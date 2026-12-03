@@ -12,6 +12,7 @@ import useDocumentTitle from "@/hooks/useDocumentTitle";
 import AddMemberModal from "./modals/AddMemberModal";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { useParams, Link } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -29,7 +30,6 @@ import {
   Spinner,
   Table,
   Tabs,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 export const OrganizationDetail = () => {

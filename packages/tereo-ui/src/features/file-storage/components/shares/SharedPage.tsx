@@ -50,9 +50,13 @@ const SharedPage = () => {
     );
     const shareUrl = `${baseUrl}/shared/${encodeURIComponent(token)}`;
     const controller = new AbortController();
-    fetch(shareUrl, { method: "HEAD", signal: controller.signal })
+    axios
+      .head(`/shared/${encodeURIComponent(token)}`, {
+        signal: controller.signal,
+        validateStatus: () => true,
+      })
       .then((res) => {
-        if (res.ok) {
+        if (res.status >= 200 && res.status < 300) {
           setState({ kind: "downloading" });
           window.location.replace(shareUrl);
           return;

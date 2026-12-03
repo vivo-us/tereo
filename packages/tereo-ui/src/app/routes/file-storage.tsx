@@ -2,9 +2,10 @@ import { FileStorageSidebar } from "@/app/layouts/FileStorageSidebar";
 import { BucketDetail, BucketList } from "@/features/file-storage";
 import { UploadTrackerProvider } from "@/features/file-storage";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
-import { Navigate, type RouteObject } from "react-router";
 import { UploadTracker } from "@/features/file-storage";
+import type { RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
+import { Navigate } from "react-router";
 import { suspended } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (

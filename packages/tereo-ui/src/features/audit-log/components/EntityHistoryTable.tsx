@@ -1,7 +1,8 @@
-import { InfiniteScroll, type InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { AuditLogEntry } from "@/features/audit-log/types";
+import type { InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import AuditLogDetailModal from "./AuditLogDetailModal";
+import { InfiniteScroll } from "@kosmeo-ui/react";
 import { entityHistoryColumns } from "./columns";
 import { useMemo, useState } from "react";
 

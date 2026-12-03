@@ -1,4 +1,5 @@
 import useDecideServiceAccess from "@/features/services/api/useDecideServiceAccess";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { AccessStatusBadge } from "./StatusBadges";
 import { AccessDecision } from "./AccessDecision";
 import { AccessTarget } from "./AccessTarget";
@@ -13,7 +14,6 @@ import {
   Col,
   RowActions,
   Table,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 interface ServiceAccessSectionProps {

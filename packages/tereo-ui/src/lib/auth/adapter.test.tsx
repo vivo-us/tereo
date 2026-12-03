@@ -2,8 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CoreAuthProvider, useAuth, useAxios } from "@/lib/auth";
 import { renderHook, waitFor } from "@testing-library/react";
-import axios, { type AxiosAdapter } from "axios";
+import type { AxiosAdapter } from "axios";
 import type { ReactNode } from "react";
+import axios from "axios";
 
 const USERINFO = {
   sub: "u1",

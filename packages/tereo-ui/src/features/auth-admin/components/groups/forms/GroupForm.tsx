@@ -1,16 +1,12 @@
+import { errorCodeOf, errorDescriptionOf, issuesOf } from "@/utils/apiErrors";
 import { Col, Form, Input, Select, TextArea } from "@kosmeo-ui/react";
+import type { FieldIssue } from "@/utils/apiErrors";
 import { useState } from "react";
 import type {
   CreateGroupInput,
   Group,
   UpdateGroupInput,
 } from "@/features/auth-admin/api/groups/types";
-import {
-  errorCodeOf,
-  errorDescriptionOf,
-  issuesOf,
-  type FieldIssue,
-} from "@/utils/apiErrors";
 
 // Core's rule for a group slug (routes/v1/admin/groups/schemas.ts). The "-"
 // is escaped: browsers compile `pattern` with the v flag, which needs it.

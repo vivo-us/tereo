@@ -1,11 +1,9 @@
+import type { CoreError } from "@/features/notifications/api/errorMessage";
+import { errorMessage } from "@/features/notifications/api/errorMessage";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LOG_KEY } from "./useInfiniteNotificationLog";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
-import {
-  errorMessage,
-  type CoreError,
-} from "@/features/notifications/api/errorMessage";
 
 /**
  * `POST /v1/admin/notifications/:id/retry` (`tereo.notifications.admin`) — requeues

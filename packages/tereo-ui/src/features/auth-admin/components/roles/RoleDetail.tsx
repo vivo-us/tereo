@@ -14,6 +14,7 @@ import DeleteRoleButton from "./buttons/DeleteRoleButton";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import EditRoleButton from "./buttons/EditRoleButton";
 import { PageHeader } from "@/components/PageHeader";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { useParams, Link } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
@@ -35,7 +36,6 @@ import {
   Spinner,
   Table,
   TagCard,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 export const RoleDetail = () => {

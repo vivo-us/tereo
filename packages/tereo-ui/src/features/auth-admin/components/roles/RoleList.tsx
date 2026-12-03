@@ -1,5 +1,7 @@
 import ArchiveRestoreRoleListButton from "./buttons/ArchiveRestoreRoleListButton";
 import useInfiniteRoles from "@/features/auth-admin/api/roles/useInfiniteRoles";
+import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { Role } from "@/features/auth-admin/api/roles/types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
@@ -10,14 +12,6 @@ import useServices from "@/hooks/useServices";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  TableCellLink,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 export const RoleList = () => {
   const navigate = useNavigate();

@@ -1,16 +1,11 @@
 import useInfiniteEventTypes from "@/features/webhooks/api/event-types/useInfiniteEventTypes";
+import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import type { EventTypeRow } from "@/features/webhooks/api/types";
 import { formatDate, formatDateTime } from "@/utils/formatDate";
+import { Badge, InfiniteScroll, Page } from "@kosmeo-ui/react";
 import "@/features/webhooks/components/styles.css";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  type InfiniteScrollMenu,
-  type TableColumn,
-} from "@kosmeo-ui/react";
 
 /**
  * Read-only: event types are declared in their services' provisioning documents and retire a

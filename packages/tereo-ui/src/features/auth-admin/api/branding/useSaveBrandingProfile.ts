@@ -1,13 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { AdminProfileBody, BrandingTarget } from "./types";
 import { brandingErrorMessage } from "./brandingErrors";
 import { ifMatch, isConflict } from "@/lib/etag";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
-import {
-  targetPath,
-  type AdminProfileBody,
-  type BrandingTarget,
-} from "./types";
+import { targetPath } from "./types";
 
 const useSaveBrandingProfile = (target: BrandingTarget) => {
   const queryClient = useQueryClient();

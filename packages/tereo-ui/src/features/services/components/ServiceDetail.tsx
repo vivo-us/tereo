@@ -10,12 +10,13 @@ import { RateLimitField } from "@/components/RateLimitField";
 import useService from "@/features/services/api/useService";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { PageHeader } from "@/components/PageHeader";
-import { userLabel, type UserRef } from "@/lib/refs";
 import { CORE_SERVICE_ID } from "@/lib/coreService";
 import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
 import { Link, useParams } from "react-router";
 import useSettings from "@/hooks/useSettings";
+import type { UserRef } from "@/lib/refs";
+import { userLabel } from "@/lib/refs";
 import { useAuth } from "@/lib/auth";
 import { etagOf } from "@/lib/etag";
 import {

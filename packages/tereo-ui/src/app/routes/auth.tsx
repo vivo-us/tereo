@@ -1,6 +1,7 @@
 import { BrandingProvider } from "@/components/branding";
-import { Outlet, type RouteObject } from "react-router";
 import { SharedPage } from "@/features/file-storage";
+import type { RouteObject } from "react-router";
+import { Outlet } from "react-router";
 import { suspended } from "./lazy";
 import {
   AuthCallback,

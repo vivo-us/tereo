@@ -1,11 +1,9 @@
 import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
+import type { CoreError } from "@/features/webhooks/api/errorMessage";
 import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { errorMessage } from "@/features/webhooks/api/errorMessage";
 import { toast } from "react-toastify";
-import {
-  errorMessage,
-  type CoreError,
-} from "@/features/webhooks/api/errorMessage";
 
 /** `POST /webhooks/:id/archive` (`tereo.webhooks.archive`). */
 const useArchiveWebhookEndpoint = () => {

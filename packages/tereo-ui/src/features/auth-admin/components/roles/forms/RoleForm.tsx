@@ -1,17 +1,13 @@
 import { Checkbox, Col, Form, Input, Select, TextArea } from "@kosmeo-ui/react";
+import { errorCodeOf, errorDescriptionOf, issuesOf } from "@/utils/apiErrors";
 import "@/features/auth-admin/components/roles/styles.css";
+import type { FieldIssue } from "@/utils/apiErrors";
 import { useState } from "react";
 import type {
   Role,
   CreateRoleInput,
   UpdateRoleInput,
 } from "@/features/auth-admin/api/roles/types";
-import {
-  errorCodeOf,
-  errorDescriptionOf,
-  issuesOf,
-  type FieldIssue,
-} from "@/utils/apiErrors";
 
 // Core's rule for a role name (routes/v1/admin/roles/schemas.ts). The "-"
 // is escaped: browsers compile `pattern` with the v flag, which needs it.

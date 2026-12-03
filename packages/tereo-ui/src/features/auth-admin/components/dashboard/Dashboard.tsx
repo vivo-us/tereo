@@ -3,6 +3,7 @@ import useClients from "@/features/auth-admin/api/dashboard/useClients";
 import useUsers from "@/features/auth-admin/api/dashboard/useUsers";
 import useRoles from "@/features/auth-admin/api/dashboard/useRoles";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { StatCardIconVariant } from "@kosmeo-ui/react";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDate } from "@/utils/formatDate";
 import { useAuth } from "@/lib/auth";
@@ -25,7 +26,6 @@ import {
   Row,
   Spinner,
   StatCard,
-  type StatCardIconVariant,
 } from "@kosmeo-ui/react";
 
 // Core's lists are cursor-paginated without totals; one page of up to 200

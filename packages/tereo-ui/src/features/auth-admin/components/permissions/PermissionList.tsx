@@ -1,5 +1,7 @@
 import useInfinitePermissions from "@/features/auth-admin/api/permissions/useInfinitePermissions";
 import type { Permission } from "@/features/auth-admin/api/permissions/types";
+import { InfiniteScroll, Page, TableCellButton } from "@kosmeo-ui/react";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import useServices from "@/hooks/useServices";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -7,13 +9,6 @@ import PermissionDetailModal, {
   OrgAssignableBadge,
   PermissionStatusBadge,
 } from "./modals/PermissionDetailModal";
-import {
-  InfiniteScroll,
-  Page,
-  TableCellButton,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 // Read-only: permissions are declared in code by the service that owns them
 // and applied from their provisioning documents. Admins compose custom roles from them.

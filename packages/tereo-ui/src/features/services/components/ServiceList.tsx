@@ -1,4 +1,6 @@
 import useInfiniteServices from "@/features/services/api/useInfiniteServices";
+import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
+import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import type { ServiceListItem } from "@/features/services/api/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import CreateServiceModal from "./modals/CreateServiceModal";
@@ -8,14 +10,6 @@ import { ServiceStatusBadge } from "./StatusBadges";
 import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  TableCellLink,
-  type InfiniteScrollMenu,
-  type TableColumn,
-} from "@kosmeo-ui/react";
 
 export const ServiceList = () => {
   const navigate = useNavigate();

@@ -1,6 +1,8 @@
 import useInfiniteDeliveries from "@/features/webhooks/api/deliveries/useInfiniteDeliveries";
 import { DeliveryStatusBadge } from "@/features/webhooks/components/badges";
+import { Button, InfiniteScroll, TableCellButton } from "@kosmeo-ui/react";
 import BulkRetryDeliveriesModal from "./modals/BulkRetryDeliveriesModal";
+import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import RetryDeliveryButton from "./buttons/RetryDeliveryButton";
 import DeliveryDetailModal from "./modals/DeliveryDetailModal";
 import { formatDateTime } from "@/utils/formatDate";
@@ -11,13 +13,6 @@ import type {
   WebhookDelivery,
   WebhookEndpoint,
 } from "@/features/webhooks/api/types";
-import {
-  Button,
-  InfiniteScroll,
-  TableCellButton,
-  type InfiniteScrollMenu,
-  type TableColumn,
-} from "@kosmeo-ui/react";
 
 interface DeliveryListProps {
   endpoint: WebhookEndpoint;

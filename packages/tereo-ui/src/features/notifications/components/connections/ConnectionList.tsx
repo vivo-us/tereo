@@ -7,6 +7,7 @@ import { TestConnectionModal } from "./TestConnectionModal";
 import "@/features/notifications/components/styles.css";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -28,7 +29,6 @@ import {
   RowActions,
   Spinner,
   Table,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 const endpointOf = (c: NotificationConnection) => {

@@ -1,6 +1,8 @@
 import useInfiniteBuckets from "@/features/file-storage/api/buckets/useInfiniteBuckets";
 import { canDeleteBucket } from "@/features/file-storage/api/buckets/bucketOwnership";
+import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { Bucket } from "@/features/file-storage/api/buckets/types";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import DeleteBucketButton from "./buttons/DeleteBucketButton";
 import CreateBucketModal from "./modals/CreateBucketModal";
 import BucketOriginBadges from "./BucketOriginBadges";
@@ -8,14 +10,6 @@ import { Link, useNavigate } from "react-router";
 import formatBytes from "@/utils/formatBytes";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  TableCellLink,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 export const BucketList = () => {
   const navigate = useNavigate();

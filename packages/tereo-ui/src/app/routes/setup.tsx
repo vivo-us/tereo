@@ -1,4 +1,4 @@
-import { type RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 import { SetupPage } from "@/features/setup";
 import { suspended } from "./lazy";
 

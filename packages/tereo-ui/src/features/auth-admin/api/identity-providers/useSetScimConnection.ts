@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type IF_ABSENT, ifMatch, isConflict } from "@/lib/etag";
+import { ifMatch, isConflict } from "@/lib/etag";
 import type { ScimGroupsTarget } from "./types";
 import { identityErrorMessage } from "./errors";
+import type { IF_ABSENT } from "@/lib/etag";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
 

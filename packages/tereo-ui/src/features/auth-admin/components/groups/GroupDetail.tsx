@@ -3,7 +3,6 @@ import useGroupMembers from "@/features/auth-admin/api/groups/useGroupMembers";
 import ArchiveRestoreGroupButton from "./buttons/ArchiveRestoreGroupButton";
 import useGroupRoles from "@/features/auth-admin/api/groups/useGroupRoles";
 import RemoveGroupMemberButton from "./buttons/RemoveGroupMemberButton";
-import { errorDescriptionOf, type CoreError } from "@/utils/apiErrors";
 import UnlinkGroupScimButton from "./buttons/UnlinkGroupScimButton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
@@ -12,10 +11,13 @@ import { formatDate, formatDateTime } from "@/utils/formatDate";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { useGroupAuthority } from "./useGroupAuthority";
+import { errorDescriptionOf } from "@/utils/apiErrors";
 import GroupRolesModal from "./modals/GroupRolesModal";
 import AddMembersModal from "./modals/AddMembersModal";
 import EditGroupModal from "./modals/EditGroupModal";
 import { PageHeader } from "@/components/PageHeader";
+import type { TableColumn } from "@kosmeo-ui/react";
+import type { CoreError } from "@/utils/apiErrors";
 import { useParams, Link } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -40,7 +42,6 @@ import {
   Spinner,
   Table,
   Tabs,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 export const GroupDetail = () => {

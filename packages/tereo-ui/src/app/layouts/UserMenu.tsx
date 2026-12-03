@@ -37,6 +37,8 @@ export const UserMenu = () => {
   return (
     <div ref={menuRef} className="t-user-menu-container">
       <LoadingOverlay show={isLoggingOut} message="Signing out..." />
+      {/* Not kosmeo's Dropdown: its trigger is a Button (no round avatar), it sets
+          no aria-expanded and its menu has no menu role or Escape handling. */}
       <button
         className="t-avatar-btn"
         aria-label="User menu"

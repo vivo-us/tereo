@@ -132,11 +132,16 @@ export const ColorFields = ({
               const unset = !swatch && !own;
               return (
                 <div key={token} className="t-color-row">
+                  {/* Not kosmeo's ColorPicker: it has no disabled/readOnly, rejects the
+                      rgb()/hsl() values accepted here, and cannot show an inherited
+                      value in the swatch or an unset swatch. */}
                   <input
                     type="color"
                     aria-label={`${token.slice(4)} picker`}
                     className={unset ? "t-color-unset" : undefined}
                     data-unset={unset ? "true" : undefined}
+                    // A colour input's value must be #rrggbb, never empty, so these
+                    // two literals only stand in for "no colour"; data-unset marks them.
                     value={swatch ?? (own ? "#808080" : "#000000")}
                     disabled={readOnly}
                     onChange={(e) => set(token, e.target.value)}

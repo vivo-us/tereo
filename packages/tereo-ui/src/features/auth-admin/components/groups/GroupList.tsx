@@ -1,5 +1,7 @@
 import useInfiniteGroups from "@/features/auth-admin/api/groups/useInfiniteGroups";
+import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import ArchiveRestoreGroupButton from "./buttons/ArchiveRestoreGroupButton";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { Group } from "@/features/auth-admin/api/groups/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
@@ -8,14 +10,6 @@ import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  TableCellLink,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 interface GroupListProps {
   /** Lists one organization's groups, without the organization column. */

@@ -1,8 +1,9 @@
 import { IntegrationDetail, IntegrationList } from "@/features/integrations";
 import { IntegrationsSidebar } from "@/app/layouts/IntegrationsSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
-import { Navigate, type RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
+import { Navigate } from "react-router";
 import { suspended } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (

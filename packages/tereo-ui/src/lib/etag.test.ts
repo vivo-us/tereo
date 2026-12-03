@@ -1,5 +1,6 @@
-import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
+import type { InternalAxiosRequestConfig } from "axios";
 import { describe, expect, it, vi } from "vitest";
+import axios, { AxiosError } from "axios";
 import {
   etagOf,
   ifMatch,

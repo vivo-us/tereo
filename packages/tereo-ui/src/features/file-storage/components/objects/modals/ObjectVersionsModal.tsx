@@ -1,15 +1,15 @@
+import useInfiniteObjectVersions from "@/features/file-storage/api/objects/useInfiniteObjectVersions";
+import type { ObjectVersion } from "@/features/file-storage/api/objects/useInfiniteObjectVersions";
 import useRestoreObjectVersion from "@/features/file-storage/api/objects/useRestoreObjectVersion";
 import useDeleteObjectVersion from "@/features/file-storage/api/objects/useDeleteObjectVersion";
 import useBucketPermissions from "@/features/file-storage/api/buckets/useBucketPermissions";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { formatDateTime } from "@/utils/formatDate";
 import formatBytes from "@/utils/formatBytes";
 import { useMemo, useState } from "react";
 import { userLabel } from "@/lib/refs";
 import { useAuth } from "@/lib/auth";
-import useInfiniteObjectVersions, {
-  type ObjectVersion,
-} from "@/features/file-storage/api/objects/useInfiniteObjectVersions";
 import {
   Badge,
   Button,
@@ -17,8 +17,6 @@ import {
   IconButton,
   InfiniteScroll,
   RowActions,
-  type TableColumn,
-  type InfiniteScrollMenu,
   Modal,
 } from "@kosmeo-ui/react";
 

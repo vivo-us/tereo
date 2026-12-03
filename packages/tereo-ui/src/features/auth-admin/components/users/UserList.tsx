@@ -1,4 +1,6 @@
 import useInfiniteUsers from "@/features/auth-admin/api/users/useInfiniteUsers";
+import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import { UserStatusBadge, userTypeLabel } from "./UserStatusBadge";
 import type { User } from "@/features/auth-admin/api/users/types";
 import CreateUserModal from "./modals/CreateUserModal";
@@ -6,14 +8,6 @@ import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  TableCellLink,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 export const UserList = () => {
   const navigate = useNavigate();

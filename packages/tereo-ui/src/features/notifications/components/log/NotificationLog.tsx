@@ -4,6 +4,7 @@ import { NotificationStatusBadge, STATUS_LABEL } from "./badges";
 import "@/features/notifications/components/styles.css";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { recipientsText } from "./recipients";
 import { useMemo, useState } from "react";
 import { userLabel } from "@/lib/refs";
@@ -25,7 +26,6 @@ import {
   Spinner,
   Table,
   TableCellButton,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 const STATUSES: NotificationStatus[] = ["pending", "sent", "partial", "failed"];

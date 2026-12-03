@@ -1,4 +1,5 @@
-import { Select, type Size } from "@kosmeo-ui/react";
+import type { Size } from "@kosmeo-ui/react";
+import { Select } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
 

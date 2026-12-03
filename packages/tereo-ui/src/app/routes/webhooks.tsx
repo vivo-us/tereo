@@ -1,7 +1,8 @@
 import { WebhooksSidebar } from "@/app/layouts/WebhooksSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
-import { Navigate, type RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
+import { Navigate } from "react-router";
 import { suspended } from "./lazy";
 import {
   EventTypeList,

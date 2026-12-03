@@ -1,8 +1,9 @@
-import { PREVIEW_PAGES, PreviewBody, type PreviewPage } from "./previewPages";
 import { BRANDING_COLOR_TOKENS } from "@/components/branding/colorTokens";
 import { BrandingProvider } from "@/components/branding/BrandingProvider";
 import type { EffectiveBranding } from "@/components/branding/types";
 import { STOCK_COLORS } from "@/components/branding/stockColors";
+import { PREVIEW_PAGES, PreviewBody } from "./previewPages";
+import type { PreviewPage } from "./previewPages";
 import type { CSSProperties } from "react";
 import { Button } from "@kosmeo-ui/react";
 import { useState } from "react";
