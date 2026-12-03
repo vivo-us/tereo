@@ -102,7 +102,7 @@ Read [README.md](README.md) first; its _Current state_ section lists what is don
   what Prisma cannot express — range partitioning, partial and opclass indexes, CHECK constraints. On
   the partitioned tables (`audit_log_entries`, `webhook_deliveries`, and `notifications` and
   `deliveries` in the `notifications` schema) Prisma will emit a PK-reset statement Postgres
-  rejects; delete only that statement.
+  rejects; delete only that statement. The first migration (`20261013000000_init`) is a schema-dump baseline, not Prisma output; never edit it (its checksum is recorded wherever it ran). CI checks that `schema.prisma` matches the migrations.
 - **Database boundary**: Prisma is used only inside `utils/db/` (`db` is the one object); everything
   else calls it. `tests/conventions/dbBoundary.unit.test.ts` enforces it.
 - **Transactions**: open them with `withTransaction` (`utils/db/prisma.ts`); it refuses to nest.
