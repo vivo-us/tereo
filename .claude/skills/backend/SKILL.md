@@ -27,8 +27,15 @@ Postgres database with a schema per area: `auth`, `files`, `webhooks`, `notifica
 (OAuth 2.0/OIDC, users, organizations, roles, groups, SCIM), files, webhooks, notifications, audit,
 plus setup and the service registry/provisioning. Tereo **owns** the outbox: it writes audit entries
 with `logAuditTx(tx, …)` and events with `emitTx(tx, …)` (`utils/outbox.ts`), not the SDK, and opens
-transactions with `withTransaction` (`utils/transaction.ts`, which refuses to nest); files not yet
-moved behind `db` are listed in `tests/conventions/dbBoundary.allowlist.ts` (#80). Core's permissions are
+transactions with `withTransaction` (`utils/transaction.ts`, which refuses to nest except under
+`withDbClient`; a helper takes the caller's `tx`, optional for "no transaction"). Nothing outside
+`utils/db/` reaches Prisma — no client import, `$transaction`, raw SQL or `tx.<model>` call;
+`tests/conventions/dbBoundary.unit.test.ts` holds it, with no allowlist; a plain write by id is the
+table's generic `updateById(id, data, tx)`. Lists page through `pageWindow` (`utils/cursor.ts`) and
+`findPage` (`utils/db/page.ts`), and every collection GET offers `includeTotal`
+(`tests/conventions/listShape.unit.test.ts`). Websocket messages are written in the change's
+transaction (`notify…Tx` / `disconnect…Tx`, `utils/realtime.ts`) and sent only by the worker
+(`tests/conventions/socketEmits.unit.test.ts`). Core's permissions are
 `tereo.<area>.<level>` (`tereo.users.read`, `tereo.files.admin`); `definitions/renamedPermissions.ts` maps their old names.
 Core's permissions, system roles, buckets and event types are declared in `src/definitions/`
 (`CORE_DECLARATION`) and registered by `registerCore()` on every start; app services declare theirs

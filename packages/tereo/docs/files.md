@@ -7,7 +7,7 @@ written out in full.
 Core capabilities: bucket management, dual permission model, SHA-256 content-addressable deduplication, storage quotas, access logging, envelope encryption at rest, object versioning, ETag-conditional requests, multipart uploads, presigned URLs, shares, per-bucket CORS + rate limiting, webhook emission, lifecycle/retention policies, and thumbnail generation.
 
 Mutations pair their audit entry and webhook event with the business write — `logAuditTx(tx, …)`
-and `emitTx(tx, …)` from `src/utils/outbox.ts`, inside the mutation's `db.$transaction` (see the
+and `emitTx(tx, …)` from `src/utils/outbox.ts`, inside the mutation's `withTransaction` (see the
 `outbox` skill).
 
 ## Layout

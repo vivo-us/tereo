@@ -167,7 +167,7 @@ and `features/activity/hooks/useLiveActivity.ts`, which subscribe through it.
 <!-- project: core's reserved prefixes are `RESERVED_PREFIXES` in
 `packages/tereo/src/utils/ui.ts` (`/v1`, `/oauth`, `/.well-known`, `/health`, `/ws`, `/assets`, `/scim`);
 the UI's `npm run check` runs `scripts/check-routes.mjs`, which refuses a route under one of them
-(its own copy of the list lacks `/scim` until #80 adds it). -->
+(its own copy of the list, `/scim` included, kept in step with core's). -->
 
 ## Toasts and Icons
 

@@ -716,7 +716,7 @@ everyone behind that address.
 
 ## Transactional Outbox
 
-Mutations open `db.$transaction(async (tx) => ...)` and pair the audit entry and webhook event with
+Mutations open `withTransaction(async (tx) => ...)` and pair the audit entry and webhook event with
 the business write via `logAuditTx(tx, ...)` and `emitTx(tx, ...)` from `src/utils/outbox.ts` (see
 the `outbox` skill).
 

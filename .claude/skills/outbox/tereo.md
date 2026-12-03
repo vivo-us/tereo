@@ -97,8 +97,8 @@ export const updateThing = async (req: Request, res: Response) => {
 
 **Boundary rule**: controllers open transactions with `withTransaction` from `utils/transaction.ts`,
 which refuses to open one inside another (pass `tx` down instead); nothing outside `utils/db/` calls
-Prisma (`tests/conventions/dbBoundary.unit.test.ts`; files not yet moved are in its allowlist, and
-`db.$transaction` delegates to `withTransaction` until #80 removes it). Mutation helpers in
+Prisma (`tests/conventions/dbBoundary.unit.test.ts`, no exceptions; there is no `db.$transaction`).
+Mutation helpers in
 `utils/db/{model}.ts` take a trailing `tx?: Prisma.TransactionClient`, required for a write that
 must join the caller's transaction.
 

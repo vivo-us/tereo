@@ -41,8 +41,8 @@ own `logAuditTx(tx, …)` / `emitTx(tx, …)`, still inside `withTransaction`.
 <!-- project: tereo is that exception. Core writes with `logAuditTx(tx, …)` / `emitTx(tx, …)`
 (`packages/tereo/src/utils/outbox.ts`) into its own `core.outbox`, dispatched in-process by
 `createOutboxReaper` in `worker.ts`; its event types are in `src/definitions/eventTypes.ts`. It opens
-transactions with `withTransaction` (`utils/transaction.ts`; `db.$transaction` delegates to it
-until #80 removes it), and writes websocket messages
+transactions with `withTransaction` (`utils/transaction.ts`, which refuses to nest; there is no
+`db.$transaction`), and writes websocket messages
 as `socket` rows of `core.outbox` in the change's transaction (`notify…Tx(tx, …)` /
 `disconnect…Tx(tx, …)` in `utils/realtime.ts`); the worker's socket reaper lane is the only sender
 (polled every 250 ms, woken by a commit in its own process), and API pods never emit. Tereo also maintains the
