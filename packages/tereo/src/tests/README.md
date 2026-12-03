@@ -16,6 +16,8 @@ and lists the offending paths when one breaks.
 | behaviour spanning several routes              | `flows/<area>/<flow>.test.ts` (one folder per area, not nested)    |
 | checks on the repo's own conventions           | `conventions/<name>.unit.test.ts`                                  |
 
+`conventions/listShape.test.ts` is the one convention test that is `int`: it calls the real list routes to check their response shape.
+
 Not tests: `setup/` (`globalSetup.ts`, `setup.ts`, `testEnv.ts`, `tags.ts`), `support/` (shared
 helpers; `support/pure/` holds those with no database, server or Redis), `fixtures/` (static data and
 child-process scripts).

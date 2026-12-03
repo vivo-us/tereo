@@ -21,7 +21,11 @@ export const create = async (data: CreateAccessLogInput) => {
   });
 };
 
-/** Deletes up to `limit` rows written before `cutoff`. Returns how many. */
+/**
+ * Deletes up to `limit` rows written before `cutoff`. Returns how many. The
+ * table stays unpartitioned, unlike the other append-only tables, so retention
+ * is batched deletes on the `timestamp` index (see docs/files.md).
+ */
 export const deleteBefore = async (
   cutoff: Date,
   limit: number

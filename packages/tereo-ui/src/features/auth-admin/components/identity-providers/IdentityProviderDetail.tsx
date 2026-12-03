@@ -69,12 +69,12 @@ export const IdentityProviderDetail = () => {
               { label: "Name", value: provider.displayName },
               {
                 label: "Slug",
-                value: <span className="v-mono">{provider.slug}</span>,
+                value: <span className="k-mono">{provider.slug}</span>,
               },
               { label: "Issuer", value: provider.issuer },
               {
                 label: "Client ID",
-                value: <span className="v-mono">{provider.clientId}</span>,
+                value: <span className="k-mono">{provider.clientId}</span>,
               },
               { label: "Client Secret", value: "Stored, never shown" },
               { label: "Scopes", value: provider.scopes.join(" ") || "-" },

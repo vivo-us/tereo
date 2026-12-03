@@ -123,9 +123,9 @@ The list takes `filter[field]` / `filter[field_op]` on `source`, `userId`, `writ
 `userEmail` (equals or contains, both ignoring case — see below), `action`, `entityType`, `entityId`, `entityName`, `ipAddress`,
 `correlationId` and `createdAt` (`_gte` / `_lte`), plus `metadata[<key>_equals|contains]=<value>`
 on top-level metadata keys. Entity history takes `source`, `userId`, `writerUserId`, `userEmail`,
-`action` and `createdAt`. The full list is in the OpenAPI spec (`openapi/paths/audit/entries.yaml`). A range can be given as
-`filter[createdAt_gte]` / `filter[createdAt_lte]` or as `filter[createdAt]` + `filter[createdAt_op]`
-(repeated for both bounds), in any mix and order; the bounds combine
+`action` and `createdAt`. The full list is in the OpenAPI spec (`openapi/paths/audit/entries.yaml`). A range is written in the key,
+`filter[createdAt_gte]` / `filter[createdAt_lte]` (a range operator as a `filter[createdAt_op]`
+value is a `400`); repeating a bound adds a clause, and the bounds combine
 (`src/utils/parseQueryString.ts`). A `metadata[...]` param of another form, or repeated, is a
 `400` rather than ignored; a metadata key is at most 100 characters, its value at most 500, and a
 request takes at most 20 metadata filters. Every list's filter values share the bounds in the
@@ -181,6 +181,12 @@ under a 5-second `lock_timeout` (`PARTITION_DDL_LOCK_TIMEOUT_MS`; `runPartitionD
 read they give up with a warning rather than queue every audited insert behind themselves, and the
 next run retries. A create that gives up skips the later days too; with partitions made 7 days
 ahead, a skipped run costs nothing. A partition that already exists takes no lock.
+
+**Why daily.** All four partitioned tables (audit entries, webhook deliveries, notifications and their
+deliveries) take a row per audited write, delivery attempt or notification, so a month of any of them is
+too large to drop in one statement without holding `ACCESS EXCLUSIVE` on the parent for long; a day
+is small enough to drop quickly under the 5-second `lock_timeout`, and retention (`AUDIT_RETENTION_DAYS` and its
+siblings) is then exact to the day. The cost is a few hundred partitions per table at the default retentions.
 
 All of them go through `ensureDailyPartitions` (`src/utils/partitions.ts`), which uses
 `CREATE TABLE IF NOT EXISTS … PARTITION OF`. Two processes starting together can both pass the

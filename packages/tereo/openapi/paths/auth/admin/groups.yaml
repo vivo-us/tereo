@@ -6,14 +6,12 @@
     description: |
       Returns a page of groups, ordered by id, with each group's member count, `managedBy` and `skippedMemberCount`.
 
-      **Filters:**
-      - `organizationId`: an organization's id for its groups, or `global` for groups with none
-      - `definitionSource`: `local` (made through this API), `provisioned` (declared in provisioning documents) or `scim` (pushed by an identity provider)
-      - `includeArchived`: `true` to list archived groups too; archived groups are left out by default
-      - `q`: case-insensitive match on slug or name
+      **Filters:** `filter[organizationId]`, `filter[definitionSource]` and `filter[q]` (below), and
+      the flag `includeArchived`: `true` to list archived groups too; archived groups are left out by
+      default. The bare `organizationId`, `definitionSource` and `q` of earlier releases are a `400`.
 
       **Authorization:** `tereo.groups.read`. Without it, the caller must name one organization in
-      `organizationId` and be an `admin` or `owner` of it (`tereo.organizations.write` also passes, as
+      `filter[organizationId]` and be an `admin` or `owner` of it (`tereo.organizations.write` also passes, as
       on the organization routes), and sees only its groups; an inactive organization's groups
       stay readable this way. Every refusal is the same `403`, naming `tereo.groups.read`, whatever
       the organization or the caller's place in it.
@@ -25,18 +23,44 @@
     security:
       - BearerAuth: []
     parameters:
-      - name: organizationId
+      - name: filter[organizationId]
         in: query
         required: false
-        description: An organization's id (UUID), or `global`
+        description: "An organization's id for its groups, or `global` for groups with none. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
         schema:
           type: string
-      - name: definitionSource
+        x-generated: filters
+      - name: filter[definitionSource]
         in: query
         required: false
+        description: "`local` (made through this API), `provisioned` (declared in provisioning documents) or `scim` (pushed by an identity provider). Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
         schema:
           type: string
-          enum: [local, provisioned, scim]
+          enum:
+            - local
+            - provisioned
+            - scim
+        x-generated: filters
+      - name: filter[definitionSource_op]
+        in: query
+        required: false
+        description: "The operator of `filter[definitionSource]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[q]
+        in: query
+        required: false
+        description: "Case-insensitive match on slug or name. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        x-generated: filters
       - name: includeArchived
         in: query
         required: false
@@ -45,13 +69,6 @@
           type: string
           enum: ["true", "false"]
           default: "false"
-      - name: q
-        in: query
-        required: false
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 255
       - name: sort
         in: query
         required: false

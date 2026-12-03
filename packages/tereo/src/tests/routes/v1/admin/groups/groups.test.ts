@@ -164,7 +164,7 @@ describe("GET /v1/admin/groups", () => {
 
     const inOrg = await adminApi(
       "GET",
-      `/groups?organizationId=${orgId}`,
+      `/groups?filter[organizationId]=${orgId}`,
       admin
     );
     expect(inOrg.status).toBe(HTTP_STATUS.OK);
@@ -174,14 +174,14 @@ describe("GET /v1/admin/groups", () => {
 
     const globals = await adminApi(
       "GET",
-      `/groups?organizationId=global&q=${marker}`,
+      `/groups?filter[organizationId]=global&filter[q]=${marker}`,
       admin
     );
     expect(globals.body.data.map((g: ApiGroup) => g.id)).toEqual([global.id]);
 
     const first = await adminApi(
       "GET",
-      `/groups?organizationId=${orgId}&limit=1`,
+      `/groups?filter[organizationId]=${orgId}&limit=1`,
       admin
     );
     expect(first.body.data).toHaveLength(1);
@@ -189,7 +189,7 @@ describe("GET /v1/admin/groups", () => {
     expect(first.body.nextCursor).toEqual(expect.any(String));
     const second = await adminApi(
       "GET",
-      `/groups?organizationId=${orgId}&limit=1&cursor=${encodeURIComponent(first.body.nextCursor)}`,
+      `/groups?filter[organizationId]=${orgId}&limit=1&cursor=${encodeURIComponent(first.body.nextCursor)}`,
       admin
     );
     expect(second.body.data).toHaveLength(1);
@@ -205,7 +205,7 @@ describe("GET /v1/admin/groups", () => {
 
     const both = await adminApi(
       "GET",
-      `/groups?organizationId=${orgId}&includeArchived=true`,
+      `/groups?filter[organizationId]=${orgId}&includeArchived=true`,
       admin
     );
     expect(both.body.data.map((g: ApiGroup) => g.id).sort()).toEqual(
@@ -213,7 +213,7 @@ describe("GET /v1/admin/groups", () => {
     );
     const unarchived = await adminApi(
       "GET",
-      `/groups?organizationId=${orgId}`,
+      `/groups?filter[organizationId]=${orgId}`,
       admin
     );
     expect(unarchived.body.data.map((g: ApiGroup) => g.id)).toEqual([live.id]);
@@ -230,13 +230,13 @@ describe("GET /v1/admin/groups", () => {
     const totals = { nextTotal: 2, omittedWithoutFlag: true };
     expect(
       await readTotals("/v1/admin/groups", admin, {
-        organizationId: orgId,
+        "filter[organizationId]": orgId,
         limit: "1",
       })
     ).toEqual({ total: 2, ...totals });
     expect(
       await readTotals("/v1/admin/groups", admin, {
-        organizationId: orgId,
+        "filter[organizationId]": orgId,
         includeArchived: "true",
         limit: "2",
       })
@@ -250,7 +250,11 @@ describe("GET /v1/admin/groups", () => {
     const token = await getTestPrincipalToken({ userId, permissions: [] });
     await joinOrg(orgId, userId, "admin");
 
-    const own = await adminApi("GET", `/groups?organizationId=${orgId}`, token);
+    const own = await adminApi(
+      "GET",
+      `/groups?filter[organizationId]=${orgId}`,
+      token
+    );
     expect(own.status).toBe(HTTP_STATUS.OK);
     expect(own.body.data.map((g: ApiGroup) => g.id)).toEqual([group.id]);
 
@@ -258,7 +262,7 @@ describe("GET /v1/admin/groups", () => {
     expect(all.status).toBe(HTTP_STATUS.FORBIDDEN);
     const other = await adminApi(
       "GET",
-      `/groups?organizationId=${await newOrg()}`,
+      `/groups?filter[organizationId]=${await newOrg()}`,
       token
     );
     expect(other.status).toBe(HTTP_STATUS.FORBIDDEN);
@@ -270,7 +274,7 @@ describe("GET /v1/admin/groups", () => {
     track(await postGroup(admin, { organizationId: orgId }));
     const first = await adminApi(
       "GET",
-      `/groups?organizationId=${orgId}&limit=1`,
+      `/groups?filter[organizationId]=${orgId}&limit=1`,
       admin
     );
     const res = await adminApi(
@@ -294,7 +298,7 @@ describe("GET /v1/admin/groups for pushed groups", () => {
 
     const res = await adminApi(
       "GET",
-      `/groups?organizationId=${c.organizationId}&limit=100`,
+      `/groups?filter[organizationId]=${c.organizationId}&limit=100`,
       admin
     );
     expect(res.status).toBe(HTTP_STATUS.OK);
@@ -315,6 +319,17 @@ describe("GET /v1/admin/groups for pushed groups", () => {
     });
   });
 
+  it("refuses the bare names the filters had", async () => {
+    for (const query of [
+      "organizationId=global",
+      "definitionSource=scim",
+      "q=x",
+    ]) {
+      const res = await adminApi("GET", `/groups?${query}`, admin);
+      expect(res.status, query).toBe(400);
+    }
+  });
+
   it("filters by definitionSource=scim", async () => {
     const c = await orgConnection();
     const pushed = await pushedGroup(c, []);
@@ -322,7 +337,7 @@ describe("GET /v1/admin/groups for pushed groups", () => {
 
     const res = await adminApi(
       "GET",
-      `/groups?definitionSource=scim&organizationId=${c.organizationId}`,
+      `/groups?filter[definitionSource]=scim&filter[organizationId]=${c.organizationId}`,
       admin
     );
     expect(res.status).toBe(HTTP_STATUS.OK);

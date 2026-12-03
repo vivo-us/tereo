@@ -1,6 +1,7 @@
 import { faBook } from "@fortawesome/free-solid-svg-icons";
+import { ApiDocsPage } from "@/features/api-docs";
 import { type RouteObject } from "react-router";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
 
 // One spec at full width: no SectionLayout, so no section sidebar. Redoc's own
 // operations menu does the navigating. Like `/account`, it's outside SECTIONS
@@ -8,14 +9,7 @@ import { namedLazy } from "./lazy";
 export const docsRoute: RouteObject = {
   path: "docs",
   handle: { title: "API Docs" },
-  element: (
-    <main className="t-main">
-      {namedLazy(
-        () => import("@/features/api-docs/components/ApiDocsPage"),
-        "ApiDocsPage"
-      )}
-    </main>
-  ),
+  element: <main className="t-main">{suspended(ApiDocsPage)}</main>,
 };
 
 export const docsNav = {

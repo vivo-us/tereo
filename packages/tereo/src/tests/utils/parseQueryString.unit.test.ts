@@ -43,43 +43,45 @@ describe("parseQueryString filters", () => {
     ).toEqual(range);
   });
 
-  it("merges a suffix bound with an _op bound in either order", () => {
-    expect(
-      where({
-        "filter[createdAt_lte]": B,
-        "filter[createdAt]": A,
-        "filter[createdAt_op]": "gte",
-      })
-    ).toEqual(range);
-    expect(
-      where({
-        "filter[createdAt]": A,
-        "filter[createdAt_op]": "gte",
-        "filter[createdAt_lte]": B,
-      })
-    ).toEqual(range);
+  it("refuses a range operator as an _op value", () => {
+    for (const op of ["gte", "lte", "gt", "lt"]) {
+      expect(() =>
+        where({ "filter[createdAt]": A, "filter[createdAt_op]": op })
+      ).toThrow(/range/i);
+    }
   });
 
-  it("merges repeated _op bounds into one range", () => {
-    expect(
-      where({
-        "filter[createdAt]": [A, B],
-        "filter[createdAt_op]": ["gte", "lte"],
-      })
-    ).toEqual(range);
-  });
-
-  it("puts clashing clauses for one field in AND", () => {
-    expect(
-      where({
-        "filter[createdAt_gte]": A,
-        "filter[createdAt]": B,
-        "filter[createdAt_op]": "gte",
-      })
-    ).toEqual({
+  it("adds a clause for each repeat of a range key", () => {
+    expect(where({ "filter[createdAt_gte]": [A, B] })).toEqual({
       createdAt: { gte: new Date(A) },
       AND: [{ createdAt: { gte: new Date(B) } }],
     });
+    expect(() => where({ "filter[createdAt_gte]": [A, "nope"] })).toThrow();
+  });
+
+  it("refuses a query on a list with no filters", () => {
+    const bare = createCursorQuerySchema({
+      sortFields: { id: "id" },
+      defaultSort: "id",
+    });
+    expect(bare.parse({ limit: "5" }).where).toBeUndefined();
+    expect(() => bare.parse({ "filter[name]": "x" })).toThrow(/not allowed/);
+    expect(() => bare.parse({ "filter[name_op]": "equals" })).toThrow(
+      /not allowed/
+    );
+  });
+
+  it("refuses an _op key with an unknown field or no value beside it", () => {
+    expect(() => where({ "filter[bogus_op]": "equals" })).toThrow(
+      /not allowed/
+    );
+    expect(() => where({ "filter[name_op]": "contains" })).toThrow(/needs/);
+    expect(() => where({ "filter[name_gte_op]": "contains" })).toThrow(
+      /not allowed/
+    );
+    expect(
+      where({ "filter[name]": "x", "filter[name_op]": "contains" })
+    ).toEqual({ name: { contains: "x", mode: "insensitive" } });
   });
 
   it("never folds a case-insensitive clause into another", () => {

@@ -189,8 +189,156 @@
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
       - $ref: "../../components/audit/parameters.yaml#/SearchParam"
-      - $ref: "../../components/audit/parameters.yaml#/AuditFilterValueParam"
-      - $ref: "../../components/audit/parameters.yaml#/AuditFilterOperatorParam"
+      - name: filter[source]
+        in: query
+        required: false
+        description: "Filter by `source`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[source_op]
+        in: query
+        required: false
+        description: "The operator of `filter[source]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[userId]
+        in: query
+        required: false
+        description: "Filter by `userId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[writerUserId]
+        in: query
+        required: false
+        description: "Filter by `writerUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[userEmail]
+        in: query
+        required: false
+        description: "Filter by `userEmail`. Operators: `equals`, `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[userEmail_op]
+        in: query
+        required: false
+        description: "The operator of `filter[userEmail]`: `equals`, `contains`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - contains
+          default: equals
+        x-generated: filters
+      - name: filter[action]
+        in: query
+        required: false
+        description: "Filter by `action`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - CREATE
+            - UPDATE
+            - DELETE
+            - MERGE
+            - ARCHIVE
+            - RESTORE
+            - LOGIN
+            - LOGOUT
+        x-generated: filters
+      - name: filter[action_op]
+        in: query
+        required: false
+        description: "The operator of `filter[action]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[entityType]
+        in: query
+        required: false
+        description: "Filter by `entityType`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[entityType_op]
+        in: query
+        required: false
+        description: "The operator of `filter[entityType]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[entityId]
+        in: query
+        required: false
+        description: "Filter by `entityId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[entityName]
+        in: query
+        required: false
+        description: "Filter by `entityName`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[entityName_op]
+        in: query
+        required: false
+        description: "The operator of `filter[entityName]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
+      - name: filter[ipAddress]
+        in: query
+        required: false
+        description: "Filter by `ipAddress`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[correlationId]
+        in: query
+        required: false
+        description: "Filter by `correlationId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[createdAt_gte]
+        in: query
+        required: false
+        description: "`createdAt` at or after this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[createdAt_lte]
+        in: query
+        required: false
+        description: "`createdAt` at or before this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
     responses:
       "200":
         description: Paginated list of audit log entries
@@ -475,8 +623,99 @@
       - $ref: "../../components/audit/parameters.yaml#/AuditSortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
-      - $ref: "../../components/audit/parameters.yaml#/AuditFilterValueParam"
-      - $ref: "../../components/audit/parameters.yaml#/AuditFilterOperatorParam"
+      - name: filter[source]
+        in: query
+        required: false
+        description: "Filter by `source`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[source_op]
+        in: query
+        required: false
+        description: "The operator of `filter[source]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[userId]
+        in: query
+        required: false
+        description: "Filter by `userId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[writerUserId]
+        in: query
+        required: false
+        description: "Filter by `writerUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[userEmail]
+        in: query
+        required: false
+        description: "Filter by `userEmail`. Operators: `equals`, `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[userEmail_op]
+        in: query
+        required: false
+        description: "The operator of `filter[userEmail]`: `equals`, `contains`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - contains
+          default: equals
+        x-generated: filters
+      - name: filter[action]
+        in: query
+        required: false
+        description: "Filter by `action`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - CREATE
+            - UPDATE
+            - DELETE
+            - MERGE
+            - ARCHIVE
+            - RESTORE
+            - LOGIN
+            - LOGOUT
+        x-generated: filters
+      - name: filter[action_op]
+        in: query
+        required: false
+        description: "The operator of `filter[action]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[createdAt_gte]
+        in: query
+        required: false
+        description: "`createdAt` at or after this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[createdAt_lte]
+        in: query
+        required: false
+        description: "`createdAt` at or before this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
     responses:
       "200":
         description: Paginated list of audit log entries for the entity

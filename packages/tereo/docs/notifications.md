@@ -46,7 +46,7 @@ Sent over SMTP with nodemailer.
   with `invalid_settings`. So are port 465 with `starttls` and port 587 with `tls`, which never
   connect (465 expects TLS from the first byte), the same way, stored connections included.
 - `GET /v1/admin/notifications/connections` answers a page of the connections (by `slug`, the
-  default, or `createdAt`, ties by id, across channels; `channel` narrows it and is bound to the cursor), and gives each one a
+  default, or `createdAt`, ties by id, across channels; `filter[channel]` narrows it and is bound to the cursor), and gives each one a
   `lastDeliveryError`
   (`{ message, at }`): the error of its newest delivery attempt in the last day when that attempt
   failed or is waiting to retry, so a broken connection shows without opening a notification.
@@ -399,7 +399,7 @@ be retried until retention removes it. Once every delivery is sent it is gone.
 
 ## Retention
 
-Notifications and deliveries are dropped by day partition after 30 days, by a daily job that first
+Notifications and deliveries are dropped by day partition after `NOTIFICATION_RETENTION_DAYS` (30 by default), by a daily job that first
 creates the next seven days' partitions, each under a 5-second `lock_timeout` (one that finds its
 table locked is left for the next run). A partition is detached and dropped in one transaction
 under the same `lock_timeout`; one that fails, finds its table locked or deadlocks with a write

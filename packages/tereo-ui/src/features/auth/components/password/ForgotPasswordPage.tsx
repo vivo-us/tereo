@@ -1,7 +1,7 @@
 import useRequestPasswordReset from "@/features/auth/api/password/useRequestPasswordReset";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { Alert, Button, Col, Input } from "@kosmeo-ui/react";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useState } from "react";
 
 const TRY_AGAIN =
@@ -41,7 +41,7 @@ export const ForgotPasswordPage = () => {
   };
 
   const back = (
-    <Link className="v-link" to={backToSignIn(location.state)}>
+    <Link className="k-link" to={backToSignIn(location.state)}>
       Back to sign in
     </Link>
   );

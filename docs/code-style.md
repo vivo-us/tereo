@@ -29,16 +29,16 @@ Enforced by Prettier. Key settings:
 
 ## Naming
 
-| Thing                            | Convention                                      | Example                                  |
-| -------------------------------- | ----------------------------------------------- | ---------------------------------------- |
-| Variables / functions            | camelCase                                       | `getUserById`, `isActive`                |
-| Classes / interfaces / types     | PascalCase                                      | `RegistryClient`, `AuditLogEntry`        |
-| React components                 | PascalCase                                      | `BucketList`, `CreateServiceButton`      |
-| Files (backend)                  | camelCase                                       | `coreRegistration.ts`, `bucketAccess.ts` |
-| Files (frontend)                 | PascalCase for components, camelCase for hooks  | `BucketList.tsx`, `useCreateBucket.ts`   |
-| Database fields                  | camelCase (Prisma maps to snake_case in the DB) | `createdAt`, `organizationId`            |
-| Environment variables            | SCREAMING_SNAKE_CASE                            | `REDIS_URL`, `CORE_CLIENT_ID`            |
-| CSS classes (`@kosmeo-ui/react`) | `v-` prefix + kebab-case                        | `v-button`, `v-modal-content`            |
+| Thing                            | Convention                                      | Example                                |
+| -------------------------------- | ----------------------------------------------- | -------------------------------------- |
+| Variables / functions            | camelCase                                       | `getUserById`, `isActive`              |
+| Classes / interfaces / types     | PascalCase                                      | `CoreClient`, `AuditLogEntry`          |
+| React components                 | PascalCase                                      | `BucketList`, `CreateServiceButton`    |
+| Files (backend)                  | camelCase                                       | `bucketAccess.ts`, `cursorSigner.ts`   |
+| Files (frontend)                 | PascalCase for components, camelCase for hooks  | `BucketList.tsx`, `useCreateBucket.ts` |
+| Database fields                  | camelCase (Prisma maps to snake_case in the DB) | `createdAt`, `organizationId`          |
+| Environment variables            | SCREAMING_SNAKE_CASE                            | `REDIS_URL`, `CORE_CLIENT_ID`          |
+| CSS classes (`@kosmeo-ui/react`) | `k-` prefix + kebab-case                        | `k-button`, `k-flex`                   |
 
 ## Error Handling
 
@@ -81,9 +81,9 @@ service fails to start with a clear error when a required variable is missing. `
 
 ## Frontend CSS
 
-- CSS classes inside `@kosmeo-ui/react` use the `v-` prefix: `v-button`, `v-input`, `v-modal`.
-- Use CSS custom properties (`--primary-color`, `--text-size-sm`) for theming — no `v-` prefix on
-  custom properties.
+- CSS classes inside `@kosmeo-ui/react` use the `k-` prefix: `k-button`, `k-flex`, `k-text`.
+- Use `@kosmeo-ui/react`'s CSS custom properties (`--k-background-color`, `--k-border-color`)
+  for theming.
 - **No inline `style={{}}`** — every component gets a class and a rule in its `styles.css`. Acceptable
   inline cases: feeding a user-supplied color into a CSS custom property the rule reads,
   runtime-computed measurements, library escape hatches.
@@ -119,7 +119,7 @@ Two exceptions keep code working: side-effect imports that come before every oth
 
 ```sh
 npm run sort-imports                                  # every package's src/
-npx tsx scripts/sort-imports.ts <file-or-dir>...      # specific paths
+node scripts/sort-imports.ts <file-or-dir>...         # specific paths
 ```
 
 To sort on save in VS Code, install _Run on Save_ (`emeraldwalk.runonsave`) and add to your
@@ -131,7 +131,7 @@ To sort on save in VS Code, install _Run on Save_ (`emeraldwalk.runonsave`) and 
     "commands": [
       {
         "match": "\\.(ts|tsx)$",
-        "cmd": "npx tsx ${workspaceFolder}/scripts/sort-imports.ts ${file}",
+        "cmd": "node ${workspaceFolder}/scripts/sort-imports.ts ${file}",
         "isAsync": true,
         "silent": true
       }
@@ -142,11 +142,13 @@ To sort on save in VS Code, install _Run on Save_ (`emeraldwalk.runonsave`) and 
 
 ## Releases
 
-Every package is versioned with Nx release version plans, in three release groups:
+Every package is versioned with Nx release version plans, in four release groups:
 
 - `sdk`: `@tereo-io/sdk`, published to npm and tagged `@tereo-io/sdk@<version>`.
 - `mcp`: `@tereo-io/mcp`, published to npm and tagged `@tereo-io/mcp@<version>`. A release of the
   SDK bumps it by a patch and raises its `@tereo-io/sdk` peer range to the new version.
+- `react`: `@tereo-io/react`, published to npm and tagged `@tereo-io/react@<version>`. A release of
+  the SDK likewise bumps it by a patch and raises its `@tereo-io/sdk` peer range.
 - `core`: `tereo` and `tereo-ui`, which share one version because they ship as one image. It is
   tagged `tereo@<version>`, and neither package is published to npm.
 

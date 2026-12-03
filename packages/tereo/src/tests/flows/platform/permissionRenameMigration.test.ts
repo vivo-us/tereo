@@ -12,7 +12,7 @@ import type pg from "pg";
 // The permission rename against a database holding core's old names, a
 // custom role and an app service from before it.
 
-const MIGRATION = "20261202120000_rename_core_permissions";
+const MIGRATION = "20261202120001_rename_core_permissions";
 const APP_SERVICE_ID = randomUUID();
 
 // Notifications as accepted before the rename: a delegated sender's ceiling

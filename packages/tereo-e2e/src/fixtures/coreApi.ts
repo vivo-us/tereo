@@ -253,7 +253,7 @@ export class CoreApi {
     const slug = "e2e-mail";
     const existing = await json<{ data: { slug: string }[] }>(
       await this.request.get("admin/notifications/connections", {
-        params: { channel: "email" },
+        params: { "filter[channel]": "email" },
       })
     );
     if (existing.data.some((c) => c.slug === slug)) return;

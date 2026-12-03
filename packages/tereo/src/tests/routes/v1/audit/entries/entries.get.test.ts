@@ -369,8 +369,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         const response = await axios.get(`${BASE_URL}/entries`, {
           params: {
             "filter[source]": source,
-            "filter[createdAt]": from,
-            "filter[createdAt_op]": "gte",
+            "filter[createdAt_gte]": from,
           },
           headers: { Authorization: `Bearer ${token}` },
           validateStatus: () => true,
@@ -393,8 +392,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         const response = await axios.get(`${BASE_URL}/entries`, {
           params: {
             "filter[source]": source,
-            "filter[createdAt]": future,
-            "filter[createdAt_op]": "lte",
+            "filter[createdAt_lte]": future,
           },
           headers: { Authorization: `Bearer ${token}` },
           validateStatus: () => true,
@@ -1041,7 +1039,7 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         expect(result.ids).toEqual([]);
       });
 
-      it("applies both bounds of a range whatever their form or order", async () => {
+      it("applies both bounds of a range whatever their order", async () => {
         const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
         const yesterday = new Date(Date.now() - DAY_MS).toISOString();
         const matches = [ids.inName, ids.inChanges, ids.inMetadata].sort();
@@ -1049,24 +1047,21 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
         const current = await list({
           "filter[q]": term,
           "filter[createdAt_lte]": new Date(Date.now() + DAY_MS).toISOString(),
-          "filter[createdAt]": hourAgo,
-          "filter[createdAt_op]": "gte",
+          "filter[createdAt_gte]": hourAgo,
         });
         expect(current.status).toBe(HTTP_STATUS.OK);
         expect(current.ids.sort()).toEqual(matches);
 
-        // The lte bound must survive the later _op key, not be replaced by it.
+        // Each bound narrows on its own; neither replaces the other.
         const past = await list({
           "filter[createdAt_lte]": yesterday,
-          "filter[createdAt]": "2000-01-01",
-          "filter[createdAt_op]": "gte",
+          "filter[createdAt_gte]": "2000-01-01",
         });
         expect(past.status).toBe(HTTP_STATUS.OK);
         expect(past.ids).toEqual([]);
 
         const pastReversed = await list({
-          "filter[createdAt]": "2000-01-01",
-          "filter[createdAt_op]": "gte",
+          "filter[createdAt_gte]": "2000-01-01",
           "filter[createdAt_lte]": yesterday,
         });
         expect(pastReversed.status).toBe(HTTP_STATUS.OK);

@@ -3,7 +3,8 @@ import useShare from "@/features/file-storage/api/shares/useShare";
 import "@/features/file-storage/components/shares/styles.css";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
-import { useEffect, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useState } from "react";
 import type {
   Share,
   UpdateShareInput,
@@ -53,7 +54,7 @@ const EditShareModal = ({
   const [urlFilename, setUrlFilename] = useState("");
   const [note, setNote] = useState("");
 
-  useEffect(() => {
+  useOnChange([edited], () => {
     if (!edited) return;
     setPasswordMode("leave");
     setPassword("");
@@ -63,7 +64,7 @@ const EditShareModal = ({
     setMaxDownloads(edited.maxDownloads ?? 1);
     setUrlFilename(edited.urlFilename ?? "");
     setNote(edited.note ?? "");
-  }, [edited]);
+  });
 
   if (!share) return null;
 

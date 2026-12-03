@@ -79,7 +79,7 @@ const BulkRetryDeliveriesModal = ({
     >
       <Form onSubmit={handleSubmit} id="bulk-retry-deliveries-form">
         <Col>
-          <p className="t-webhook-help v-muted-text">
+          <p className="t-webhook-help k-muted-text">
             Failed deliveries matching these filters are reset and queued again.
             Leave a field empty to not filter on it.
           </p>

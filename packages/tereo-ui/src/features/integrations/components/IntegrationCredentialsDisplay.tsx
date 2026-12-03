@@ -24,7 +24,7 @@ export const IntegrationCredentialsDisplay = ({
       label="Core URL"
       value={<SecretDisplay value={env.CORE_URL} />}
     />
-    <p className="v-help-text">
+    <p className="k-help-text">
       The external party requests tokens from core with the client credentials
       grant, using these values.
     </p>

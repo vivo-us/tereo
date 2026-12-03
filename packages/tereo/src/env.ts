@@ -3,6 +3,7 @@ import { DEFAULT_UI_DIST_PATH, resolveUiBaseUrl } from "./utils/ui.js";
 import { redisEnvFields, refineRedisEnv } from "./utils/redisEnv.js";
 import { cursorSigningEnvFields } from "./utils/cursorSigner.js";
 import { keyEnvFields, refineKeyEnv } from "./utils/keyEnv.js";
+import { BlockList, isIP } from "node:net";
 import path from "path";
 import { z } from "zod";
 
@@ -26,6 +27,47 @@ const corsOrigins = z.string().transform((val) =>
         .map((s) => s.trim())
         .filter(Boolean)
 );
+
+// A comma-separated list of CIDRs; any entry that is not one refuses the start,
+// since a silently skipped entry would change who gets the internal rate tier.
+const cidrList = z
+  .string()
+  .optional()
+  .transform((val, ctx) => {
+    const cidrs: Array<[string, number, "ipv4" | "ipv6"]> = [];
+    for (const raw of (val ?? "").split(",")) {
+      const entry = raw.trim();
+      if (!entry) continue;
+      const [address, prefixText, ...extra] = entry.split("/");
+      const family = isIP(address ?? "");
+      const prefix = Number(prefixText);
+      let valid =
+        family !== 0 &&
+        extra.length === 0 &&
+        prefixText !== undefined &&
+        /^\d+$/.test(prefixText);
+      if (valid) {
+        try {
+          new BlockList().addSubnet(
+            address!,
+            prefix,
+            family === 6 ? "ipv6" : "ipv4"
+          );
+        } catch {
+          valid = false;
+        }
+      }
+      if (!valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `"${entry}" is not a CIDR such as 10.0.0.0/8 or fc00::/7`,
+        });
+        return z.NEVER;
+      }
+      cidrs.push([address!, prefix, family === 6 ? "ipv6" : "ipv4"]);
+    }
+    return cidrs.length > 0 ? cidrs : undefined;
+  });
 
 // Keys are optional here: `loadKeys()` (utils/keys.ts) fills any that env
 // leaves unset from `core.secrets`, generating them on first start.
@@ -365,6 +407,10 @@ const EnvFields = z
     // How often each node checks its sockets' tokens again and closes those no
     // longer active; 0 turns the check off.
     WEBSOCKET_REVALIDATE_INTERVAL_SECONDS: int(0, HOUR, 60),
+    // Sockets one user may hold on one process, and all users together; a
+    // handshake past either is refused with `too_many_connections`.
+    WEBSOCKET_MAX_CONNECTIONS_PER_USER: int(1, 1000, 20),
+    WEBSOCKET_MAX_CONNECTIONS: int(1, 1_000_000, 10_000),
     // Absolute lifetime of a refresh-token family, from the code exchange;
     // rotation keeps the family's original expiry.
     JWT_REFRESH_TOKEN_TTL: int(1, 365 * DAY, 30 * DAY),
@@ -540,6 +586,8 @@ const EnvFields = z
     // How long a PENDING delivery may go untouched before the sweep queues it
     // again: one written while Redis was down was never queued.
     WEBHOOK_STALE_DELIVERY_SECONDS: int(1, DAY, 300),
+    // How long a delivery row is kept before its daily partition is dropped.
+    WEBHOOK_DELIVERY_RETENTION_DAYS: int(1, 3650, 90),
 
     // -------------------------------------------------------------------------
     // rate limits
@@ -553,6 +601,9 @@ const EnvFields = z
     // above, so users behind one NAT reach their own limits first.
     RATE_LIMIT_PRE_AUTH_PER_SECOND: int(1, 100_000, 300),
     RATE_LIMIT_PRE_AUTH_INTERNAL_PER_SECOND: int(1, 100_000, 1000),
+    // CIDRs whose service-account callers get the internal tier. Replaces the
+    // defaults (RFC 1918, loopback, fc00::/7, fe80::/10) when set.
+    INTERNAL_NETWORK_CIDRS: cidrList,
 
     // -------------------------------------------------------------------------
     // outbox
@@ -578,6 +629,9 @@ const EnvFields = z
     // Lets an SMTP connection use `security: "none"`, sending mail and the
     // password in the clear (a local mail catcher).
     ALLOW_PLAINTEXT_SMTP: bool("false"),
+    // How long a notification and its deliveries are kept before their daily
+    // partitions are dropped.
+    NOTIFICATION_RETENTION_DAYS: int(1, 3650, 30),
   })
   .superRefine((val, ctx) => {
     refineRedisEnv(val, ctx);

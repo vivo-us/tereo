@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { redirectTo } from "@/features/auth";
+import { redirectTo } from "@/lib/redirectTo";
 import { useAxios } from "@/lib/auth";
 
 /** Starts linking a provider: core answers with where to send the browser. */

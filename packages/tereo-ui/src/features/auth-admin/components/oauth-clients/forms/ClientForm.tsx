@@ -1,5 +1,6 @@
 import { CORE_LOGIN_CLIENT_ID } from "@/features/auth-admin/constants";
-import { CORE_SERVICE_ID, useServices } from "@/features/services";
+import { CORE_SERVICE_ID } from "@/lib/coreService";
+import useServices from "@/hooks/useServices";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import type {
@@ -228,7 +229,7 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
           checked={liveEvents}
           onChange={(e) => setLiveEvents(e.target.checked)}
         />
-        <p className="v-muted-text">
+        <p className="k-muted-text">
           Users signed in through this client can receive live permission and
           session updates from core.
         </p>

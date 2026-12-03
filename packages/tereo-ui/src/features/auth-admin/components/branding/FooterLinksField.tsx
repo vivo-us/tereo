@@ -1,5 +1,5 @@
+import type { BrandingFooterLink } from "@/components/branding/types";
 import { Button, Input, RadioGroup } from "@kosmeo-ui/react";
-import type { BrandingFooterLink } from "@/features/auth";
 import {
   FOOTER_LABEL_MAX,
   FOOTER_LINKS_MAX,

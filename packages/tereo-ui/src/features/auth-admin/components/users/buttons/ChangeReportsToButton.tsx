@@ -1,9 +1,9 @@
-import UserTypeahead from "@/features/auth-admin/components/users/UserTypeahead";
 import useSetReportsTo from "@/features/auth-admin/api/users/useSetReportsTo";
 import type { UserDetail } from "@/features/auth-admin/api/users/types";
-import type { UserListItem } from "@/features/auth-admin/types/user";
+import UserTypeahead from "@/components/UserTypeahead/UserTypeahead";
 import useUser from "@/features/auth-admin/api/users/useUser";
 import { useEditVersion } from "@/hooks/useEditVersion";
+import type { UserListItem } from "@/lib/types/user";
 import { Button, Modal } from "@kosmeo-ui/react";
 import { useState } from "react";
 

@@ -148,7 +148,7 @@ export const verifyAccessToken = (
       complete: true,
     });
     if (!isAccessTokenPayload(payload)) return null;
-    return isAccessTokenTyp(header.typ, payload.iat) ? payload : null;
+    return isAccessTokenTyp(header.typ) ? payload : null;
   } catch {
     return null;
   }
@@ -157,29 +157,14 @@ export const verifyAccessToken = (
 /** RFC 9068 section 2.1: the `typ` header of a JWT access token. */
 const ACCESS_TOKEN_TYP = "at+jwt";
 
-const STARTED_AT = Math.floor(Date.now() / 1000);
-// Covers the old replicas of a rolling deploy, which still issue untyped
-// tokens after this one starts.
-const UNTYPED_GRACE_SECONDS = 5 * 60;
-
 /**
- * `at+jwt` (RFC 9068 section 4 also allows the `application/` form). Tokens
- * from before access tokens carried it have `JWT`; one is accepted only if
- * issued before this process started (plus a rollout's grace), so the
- * overlap lasts one access-token lifetime. The payload shape check still
- * refuses an ID token, which also has `JWT`.
- * TODO(2026-11-15): drop the untyped case once every deployment has run
- * a release with typed tokens for longer than JWT_ACCESS_TOKEN_TTL.
+ * `at+jwt` (RFC 9068 section 4 also allows the `application/` form). An ID
+ * token is typed `JWT` and is refused here as well as by its payload shape.
  */
-const isAccessTokenTyp = (typ: unknown, iat: number): boolean => {
-  if (typeof typ === "string") {
-    const t = typ.toLowerCase();
-    if (t === ACCESS_TOKEN_TYP || t === `application/${ACCESS_TOKEN_TYP}`) {
-      return true;
-    }
-    if (t !== "jwt") return false;
-  }
-  return iat < STARTED_AT + UNTYPED_GRACE_SECONDS;
+const isAccessTokenTyp = (typ: unknown): boolean => {
+  if (typeof typ !== "string") return false;
+  const t = typ.toLowerCase();
+  return t === ACCESS_TOKEN_TYP || t === `application/${ACCESS_TOKEN_TYP}`;
 };
 
 // ID tokens share the signing key and issuer but carry no jti, client_id or

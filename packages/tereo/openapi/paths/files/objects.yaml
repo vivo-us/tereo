@@ -43,8 +43,45 @@
       - $ref: "../../components/parameters.yaml#/CursorParam"
       - $ref: "../../components/files/parameters.yaml#/FilesSortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
-      - $ref: "../../components/parameters.yaml#/FilterValueParam"
-      - $ref: "../../components/files/parameters.yaml#/FilesFilterOperatorParam"
+      - name: filter[objectKey]
+        in: query
+        required: false
+        description: "Filter by `objectKey`. Operators: `contains`, `startsWith`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          maxLength: 1024
+        x-generated: filters
+      - name: filter[objectKey_op]
+        in: query
+        required: false
+        description: "The operator of `filter[objectKey]`: `contains`, `startsWith`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - startsWith
+            - equals
+          default: equals
+        x-generated: filters
+      - name: filter[contentType]
+        in: query
+        required: false
+        description: "Filter by `contentType`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          maxLength: 255
+        x-generated: filters
+      - name: filter[contentType_op]
+        in: query
+        required: false
+        description: "The operator of `filter[contentType]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
       - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - name: deleted
         in: query

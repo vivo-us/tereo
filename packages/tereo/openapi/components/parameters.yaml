@@ -70,31 +70,6 @@ IncludeArchivedParam:
     enum: ["true", "false"]
     default: "false"
 
-FilterValueParam:
-  name: filter[field]
-  in: query
-  description: |
-    Filter value. Replace `field` with the field name to filter on.
-    See endpoint description for available filter fields and operators.
-  schema:
-    type: string
-    maxLength: 500
-
-FilterOperatorParam:
-  name: filter[field_op]
-  in: query
-  description: |
-    Filter operator. Replace `field` with the field name.
-    Supported operators: `equals`, `contains`, `in`, `gte`, `lte`, `gt`, `lt`, `startsWith`, `endsWith`.
-    `contains`, `startsWith` and `endsWith` ignore case and match the value literally
-    (`%`, `_` and `\` are not wildcards).
-    For range operators (gte/lte/gt/lt), use `filter[field_gte]` format instead.
-    Defaults to `equals` if not specified.
-  schema:
-    type: string
-    enum: [equals, contains, in, gte, lte, gt, lt, startsWith, endsWith]
-    default: equals
-
 # Headers on outbound webhook deliveries (see components/webhook-schemas.yaml)
 WebhookIdHeader:
   name: X-Webhook-Id

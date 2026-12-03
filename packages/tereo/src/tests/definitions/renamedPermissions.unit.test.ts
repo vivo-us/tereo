@@ -102,7 +102,7 @@ describe("renamed permissions", () => {
     const sql = readFileSync(
       fileURLToPath(
         new URL(
-          "../../../prisma/migrations/20261202120000_rename_core_permissions/migration.sql",
+          "../../../prisma/migrations/20261202120001_rename_core_permissions/migration.sql",
           import.meta.url
         )
       ),

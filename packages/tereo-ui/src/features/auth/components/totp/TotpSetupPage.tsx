@@ -3,7 +3,7 @@ import useVerifyTotpSetup from "@/features/auth/api/totp/useVerifyTotpSetup";
 import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import type { StepperStep, StepperStatus } from "@kosmeo-ui/react";
 import { pickOAuthParams } from "@/features/auth/api/oauthParams";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { QRCodeSVG } from "qrcode.react";

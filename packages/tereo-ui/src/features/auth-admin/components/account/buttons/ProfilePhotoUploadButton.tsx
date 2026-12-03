@@ -117,7 +117,7 @@ const ProfilePhotoUploadButton = ({
               ) : null
             }
           />
-          <p className="v-help-text">
+          <p className="k-help-text">
             Supported formats: JPEG, PNG, GIF, WebP. Max size: 5MB.
           </p>
         </div>

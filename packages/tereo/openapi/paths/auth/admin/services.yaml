@@ -24,8 +24,42 @@
       - $ref: "../../../components/parameters.yaml#/CursorParam"
       - $ref: "../../../components/parameters.yaml#/SortParam"
       - $ref: "../../../components/parameters.yaml#/SortDirParam"
-      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
-      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
+      - name: filter[slug]
+        in: query
+        required: false
+        description: "Filter by `slug`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[slug_op]
+        in: query
+        required: false
+        description: "The operator of `filter[slug]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
+      - name: filter[name]
+        in: query
+        required: false
+        description: "Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[name_op]
+        in: query
+        required: false
+        description: "The operator of `filter[name]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
       - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
@@ -155,8 +189,74 @@
       - $ref: "../../../components/parameters.yaml#/CursorParam"
       - $ref: "../../../components/parameters.yaml#/SortParam"
       - $ref: "../../../components/parameters.yaml#/SortDirParam"
-      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
-      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
+      - name: filter[status]
+        in: query
+        required: false
+        description: "Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - approved
+            - revoked
+        x-generated: filters
+      - name: filter[status_op]
+        in: query
+        required: false
+        description: "The operator of `filter[status]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[kind]
+        in: query
+        required: false
+        description: "Filter by `kind`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - role
+            - audience
+        x-generated: filters
+      - name: filter[kind_op]
+        in: query
+        required: false
+        description: "The operator of `filter[kind]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[serviceId]
+        in: query
+        required: false
+        description: "Filter by `serviceId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[target]
+        in: query
+        required: false
+        description: "Filter by `target`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[target_op]
+        in: query
+        required: false
+        description: "The operator of `filter[target]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
       - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":

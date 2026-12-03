@@ -1566,6 +1566,7 @@ enum BucketPolicy {
   public
   private
 
+  @@map("bucket_policy")
   @@schema("files")
 }
 
@@ -1616,6 +1617,7 @@ enum WebhookEndpointStatus {
   PAUSED
   DISABLED
 
+  @@map("webhook_endpoint_status")
   @@schema("webhooks")
 }
 
@@ -1624,6 +1626,7 @@ enum WebhookDeliveryStatus {
   SUCCESS
   FAILED
 
+  @@map("webhook_delivery_status")
   @@schema("webhooks")
 }
 
@@ -1734,6 +1737,7 @@ enum Action {
   LOGIN
   LOGOUT
 
+  @@map("action")
   @@schema("audit")
 }
 
@@ -1962,6 +1966,7 @@ model ServiceAccess {
 enum NotificationChannel {
   email
 
+  @@map("notification_channel")
   @@schema("notifications")
 }
 
@@ -1971,6 +1976,7 @@ enum NotificationStatus {
   partial
   failed
 
+  @@map("notification_status")
   @@schema("notifications")
 }
 
@@ -1980,6 +1986,7 @@ enum NotificationDeliveryStatus {
   sent
   failed
 
+  @@map("notification_delivery_status")
   @@schema("notifications")
 }
 

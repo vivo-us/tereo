@@ -301,9 +301,11 @@ describe("/v1/admin/signing-keys", () => {
       });
 
       for (const kid of ["not-a-core-key", newKid]) {
+        // Typed like core's own tokens, so the kid alone decides.
         const forged = jwt.sign(claims, privateKey, {
           algorithm: "RS256",
           keyid: kid,
+          header: { alg: "RS256", typ: "at+jwt" },
         });
         expect((await listKeys(forged)).status).toBe(HTTP_STATUS.UNAUTHORIZED);
       }
@@ -311,8 +313,7 @@ describe("/v1/admin/signing-keys", () => {
 
     it("refuses a token with no kid, even when correctly signed", async () => {
       const claims = jwt.decode(adminToken) as jwt.JwtPayload;
-      // Typed like core's own tokens: an untyped "JWT" is honoured only for
-      // tokens issued in the server's first minutes, so the kid alone decides.
+      // Typed like core's own tokens, so the kid alone decides.
       const header = { alg: "RS256" as const, typ: "at+jwt" };
       const withKid = jwt.sign(claims, oldPrivateKey, {
         algorithm: "RS256",

@@ -1,7 +1,7 @@
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/testing/render";
-import { CORE_SERVICE_ID } from "@/features/services";
+import { CORE_SERVICE_ID } from "@/lib/coreService";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
 import { authMock } from "@/testing/authMock";

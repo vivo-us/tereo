@@ -1,18 +1,19 @@
 import usePasswordResetStatus from "@/features/auth/api/password/usePasswordResetStatus";
-import useUpstreamProviders from "@/features/auth/api/upstream/useUpstreamProviders";
-import { upstreamErrorMessage } from "@/features/auth/api/upstream/upstreamErrors";
-import { upstreamStartUrl } from "@/features/auth/api/upstream/upstreamUrls";
 import { oauthErrorMessage } from "@/features/auth/api/oauthErrorMessage";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { BrandedAuthPage, useBranding } from "@/features/auth/branding";
 import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
+import { upstreamErrorMessage } from "@/lib/upstream/upstreamErrors";
+import { BrandedAuthPage, useBranding } from "@/components/branding";
 import { pickOAuthParams } from "@/features/auth/api/oauthParams";
-import { redirectTo } from "@/features/auth/api/redirectTo";
+import { LoginFormView } from "@/components/login/LoginFormView";
+import useUpstreamProviders from "@/hooks/useUpstreamProviders";
+import { upstreamStartUrl } from "@/lib/upstream/upstreamUrls";
 import useLogin from "@/features/auth/api/login/useLogin";
-import { LoginFormView } from "./LoginFormView";
+import useOnChange from "@/hooks/useOnChange";
+import { redirectTo } from "@/lib/redirectTo";
 import { Alert, Col } from "@kosmeo-ui/react";
-import { useState, useEffect } from "react";
 import { isAxiosError } from "axios";
+import { useState } from "react";
 
 export const LoginPage = () => {
   const [searchParams] = useSearchParams();
@@ -29,13 +30,13 @@ export const LoginPage = () => {
 
   const oauthParams = pickOAuthParams(searchParams);
 
-  useEffect(() => {
+  useOnChange([searchParams], () => {
     const urlError = searchParams.get("error");
     const errorDescription = searchParams.get("error_description");
     if (urlError) {
       setError(upstreamErrorMessage(urlError) || errorDescription || urlError);
     }
-  }, [searchParams]);
+  });
 
   if (!oauthParams.client_id) {
     return (

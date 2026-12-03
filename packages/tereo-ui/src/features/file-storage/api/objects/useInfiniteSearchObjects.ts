@@ -1,7 +1,7 @@
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
-import { useCallback, useRef } from "react";
 
 export interface SearchObjectResult {
   id: string;
@@ -85,7 +85,9 @@ const useInfiniteSearchObjects = (
   });
 
   const queryRef = useRef(query);
-  queryRef.current = query;
+  useLayoutEffect(() => {
+    queryRef.current = query;
+  });
 
   // InfiniteScroll fires onQueryChange in two cases: (1) initial mount /
   // filter change with offset=0, and (2) scroll-to-bottom with offset>0.

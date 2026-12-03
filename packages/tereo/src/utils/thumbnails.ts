@@ -228,11 +228,15 @@ export async function generateThumbnails(
           return true;
         });
       } catch (txErr) {
-        await db.contentBlobs.releaseStaged(saved).catch(() => {});
+        await db.contentBlobs.releaseStaged(saved).catch((err) => {
+          logger.warn({ err }, "Releasing staged thumbnail blobs failed");
+        });
         throw txErr;
       }
       if (!stored) {
-        await db.contentBlobs.releaseStaged(saved).catch(() => {});
+        await db.contentBlobs.releaseStaged(saved).catch((err) => {
+          logger.warn({ err }, "Releasing staged thumbnail blobs failed");
+        });
         logger.info(
           { parentObjectId: input.parentObjectId },
           "Thumbnail job: parent deleted or replaced; skipping"

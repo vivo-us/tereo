@@ -1,10 +1,10 @@
 import { emptyDraft } from "@/features/auth-admin/api/branding/types";
-import type { EffectiveBranding } from "@/features/auth";
+import type { EffectiveBranding } from "@/components/branding/types";
+import { STOCK_COLORS } from "@/components/branding/stockColors";
 import { render, screen } from "@testing-library/react";
 import { BrandingPreview } from "./BrandingPreview";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { STOCK_COLORS } from "@/features/auth";
 import { readFileSync } from "node:fs";
 import env from "@/lib/env";
 

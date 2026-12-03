@@ -1,9 +1,10 @@
 import useSetIntegrationAudiences from "@/features/integrations/api/useSetIntegrationAudiences";
 import useIntegration from "@/features/integrations/api/useIntegration";
 import type { Integration } from "@/features/integrations/api/types";
-import { CORE_SERVICE_ID, useServices } from "@/features/services";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
+import { CORE_SERVICE_ID } from "@/lib/coreService";
+import useServices from "@/hooks/useServices";
 import { isConflict } from "@/lib/etag";
 import { useState } from "react";
 import {

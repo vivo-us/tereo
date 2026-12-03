@@ -4,8 +4,9 @@ import type { Integration } from "@/features/integrations/api/types";
 import { Button, Form, Input, Modal } from "@kosmeo-ui/react";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
-import { useEffect, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
 import { toast } from "react-toastify";
+import { useState } from "react";
 
 const FORM_ID = "rename-integration-form";
 
@@ -21,9 +22,9 @@ const RenameIntegrationButton = ({
   // The name as read when the modal opened, until a conflict reloads it.
   const version = useEditVersion(useIntegration(integration.id, show), show);
   const edited = version.data;
-  useEffect(() => {
+  useOnChange([edited], () => {
     if (edited) setName(edited.name);
-  }, [edited]);
+  });
 
   const open = () => {
     setName(integration.name);

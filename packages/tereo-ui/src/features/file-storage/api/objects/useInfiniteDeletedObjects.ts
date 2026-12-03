@@ -1,7 +1,7 @@
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
-import { useCallback, useRef } from "react";
 
 /** An object deleted in a versioned bucket; restoring a version undeletes it. */
 export interface DeletedObject {
@@ -69,7 +69,9 @@ const useInfiniteDeletedObjects = (
   });
 
   const queryRef = useRef(query);
-  queryRef.current = query;
+  useLayoutEffect(() => {
+    queryRef.current = query;
+  });
 
   // InfiniteScroll asks for the next page with offset > 0; the first page is
   // driven by `enabled`.

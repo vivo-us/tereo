@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { useEffect, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useState } from "react";
 import { EditFieldset } from ".";
 
 interface Query {
@@ -14,9 +15,9 @@ interface Query {
 const NameForm = ({ query }: { query: Query }) => {
   const version = useEditVersion({ ...query, refetch: vi.fn() });
   const [name, setName] = useState("placeholder");
-  useEffect(() => {
+  useOnChange([version.data], () => {
     if (version.data) setName(version.data.name);
-  }, [version.data]);
+  });
   return (
     <EditFieldset ready={version.ready}>
       <input

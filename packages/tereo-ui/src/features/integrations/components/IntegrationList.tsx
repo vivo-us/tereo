@@ -43,7 +43,7 @@ export const IntegrationList = () => {
       {
         title: "Slug",
         dataKey: "slug",
-        cellElement: (i) => <span className="v-mono">{i.slug}</span>,
+        cellElement: (i) => <span className="k-mono">{i.slug}</span>,
       },
       {
         title: "Organization",

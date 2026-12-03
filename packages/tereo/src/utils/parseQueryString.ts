@@ -12,14 +12,18 @@ type Operator =
   | "gt"
   | "lt"
   | "startsWith"
-  | "endsWith"
-  | "has";
+  | "endsWith";
 
-interface FilterConfig {
+/** Ranges are spelled in the key (`filter[x_gte]`), never as an `_op` value. */
+const RANGE_OPERATORS = new Set(["gte", "lte", "gt", "lt"]);
+
+export interface FilterConfig {
   /** Allowed operators for this field */
   operators: Operator[];
   /** Zod schema to validate the filter value */
   schema: z.ZodType;
+  /** What the filter matches, for the OpenAPI parameter's description. */
+  description?: string;
   /** The Prisma field path (defaults to the filter key) */
   prismaField?: string;
   /**
@@ -163,6 +167,14 @@ const buildFilterClauses = (
     const value = values[i];
     const operator = operators[i];
 
+    if (RANGE_OPERATORS.has(operator)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [operatorKey],
+        message: `Write a range as "filter[${filterKey}_${operator}]", not as an operator`,
+      });
+      return [];
+    }
     if (!filterConfig.operators.includes(operator as Operator)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -443,6 +455,12 @@ export interface ParsedCursorQuery {
   cursor: string | null;
   orderBy: Array<Record<string, "asc" | "desc">>;
   where?: Record<string, unknown>;
+  /**
+   * The validated clauses of each filter (`{ equals: v }`, `{ in: [...] }`,
+   * range clauses under the field's name), for a controller that must read a
+   * value itself, such as a permission check on `filter[organizationId]`.
+   */
+  filterClauses: Record<string, Record<string, unknown>[]>;
 }
 
 const flip = (dir: "asc" | "desc"): "asc" | "desc" =>
@@ -561,8 +579,12 @@ const parseFilters = (
   rest: Record<string, unknown>,
   filters: Record<string, FilterConfig>,
   ctx: z.RefinementCtx
-): Record<string, unknown> => {
+): {
+  where: Record<string, unknown>;
+  filterClauses: Record<string, Record<string, unknown>[]>;
+} => {
   const where: Record<string, unknown> = {};
+  const filterClauses: Record<string, Record<string, unknown>[]> = {};
   const filterRegex = /^filter\[(.+?)\]$/;
   // Clauses per Prisma field, merged once every key is read so the result
   // doesn't depend on the order of the query string.
@@ -579,7 +601,26 @@ const parseFilters = (
     if (!match || rawValue === undefined || rawValue === "") continue;
 
     const filterKey = match[1];
-    if (filterKey.endsWith("_op")) continue;
+    // An `_op` key belongs to the field it names, which must be allowed and
+    // present: the field's own pass reads and checks the operator.
+    if (filterKey.endsWith("_op") && !filterFor(filterKey)) {
+      const base = filterKey.slice(0, -"_op".length);
+      const baseValue = rest[`filter[${base}]`];
+      if (!filterFor(base)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `Filter field "${base}" is not allowed`,
+        });
+      } else if (baseValue === undefined || baseValue === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `"${key}" needs "filter[${base}]"`,
+        });
+      }
+      continue;
+    }
 
     const rangeMatch = filterKey.match(/^(.+?)_(gte|lte|gt|lt)$/);
     if (rangeMatch) {
@@ -604,20 +645,35 @@ const parseFilters = (
         continue;
       }
 
-      if (!checkValueLength(rawValue, filterConfig, fieldName, key, ctx)) {
-        continue;
-      }
-      const valueResult = filterConfig.schema.safeParse(rawValue);
-      if (!valueResult.success) {
-        valueResult.error.issues.forEach((issue) => {
-          ctx.addIssue({ ...issue, path: [key] });
+      // A repeated key adds a clause; every clause must hold.
+      const values = Array.isArray(rawValue) ? rawValue : [rawValue];
+      if (values.length > MAX_CLAUSES_PER_FILTER) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `At most ${MAX_CLAUSES_PER_FILTER} values for "${fieldName}"`,
         });
         continue;
       }
-
-      addClauses(filterConfig.prismaField || fieldName, [
-        { [operator]: valueResult.data },
-      ]);
+      const rangeClauses: Record<string, unknown>[] = [];
+      let valid = true;
+      for (const value of values) {
+        if (!checkValueLength(value, filterConfig, fieldName, key, ctx)) {
+          valid = false;
+          continue;
+        }
+        const valueResult = filterConfig.schema.safeParse(value);
+        if (!valueResult.success) {
+          valueResult.error.issues.forEach((issue) => {
+            ctx.addIssue({ ...issue, path: [key] });
+          });
+          valid = false;
+          continue;
+        }
+        rangeClauses.push({ [operator]: valueResult.data });
+      }
+      if (valid)
+        addClauses(filterConfig.prismaField || fieldName, rangeClauses);
       continue;
     }
 
@@ -642,6 +698,7 @@ const parseFilters = (
       ctx
     );
     if (clauses.length === 0) continue;
+    filterClauses[filterKey] = clauses;
 
     if (filterConfig.toWhere) {
       if (!Array.isArray(where.AND)) where.AND = [];
@@ -659,8 +716,18 @@ const parseFilters = (
   for (const [field, clauses] of fieldClauses) {
     mergeClausesIntoWhere(where, field, clauses);
   }
-  return where;
+  return { where, filterClauses };
 };
+
+const declaredFilters = new WeakMap<object, Record<string, FilterConfig>>();
+
+/**
+ * The filters a schema from `createCursorQuerySchema` declares. The OpenAPI
+ * documents them as parameters; a convention test holds the two together.
+ */
+export const filtersOf = (
+  schema: object
+): Record<string, FilterConfig> | undefined => declaredFilters.get(schema);
 
 /**
  * Creates a Zod schema for cursor-paginated list endpoints.
@@ -689,7 +756,7 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
     throw new Error(`defaultSort "${defaultSort}" is not in sortFields`);
   }
 
-  return z
+  const schema = z
     .object({
       limit: z.coerce.number().int().min(1).max(maxLimit).default(defaultLimit),
       cursor: z.string().optional(),
@@ -703,8 +770,8 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
       const { limit, cursor, sort, sortDir, includeTotal, ...rest } = data;
       const sortPrismaField = sortFields[sort];
 
-      const where =
-        Object.keys(filters).length > 0 ? parseFilters(rest, filters, ctx) : {};
+      // Always: a list with no filters refuses every `filter[...]`.
+      const { where, filterClauses } = parseFilters(rest, filters, ctx);
 
       const orderBy: Array<Record<string, "asc" | "desc">> = [
         orderOn(sortPrismaField, sortDir as "asc" | "desc"),
@@ -724,8 +791,11 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
         cursor: cursor ?? null,
         orderBy,
         where: Object.keys(where).length > 0 ? where : undefined,
+        filterClauses,
       };
     });
+  declaredFilters.set(schema, filters);
+  return schema;
 };
 
 /**

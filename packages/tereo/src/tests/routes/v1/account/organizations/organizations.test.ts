@@ -230,7 +230,7 @@ describe("GET /v1/account/organizations", () => {
     const token = await loginToken(f.user, "openid core:organizations");
     await f.joinAll();
 
-    const page = await list(token, `?search=${f.tag.toUpperCase()}`);
+    const page = await list(token, `?filter[q]=${f.tag.toUpperCase()}`);
     const byId = new Map(page.data.map((o) => [o.id, o]));
     expect([...byId.keys()].sort()).toEqual(
       [f.mine.id, f.owned.id, f.other.id].sort()
@@ -248,7 +248,7 @@ describe("GET /v1/account/organizations", () => {
     });
 
     // By slug as well as name.
-    const bySlug = await list(token, `?search=other-${f.tag}`);
+    const bySlug = await list(token, `?filter[q]=other-${f.tag}`);
     expect(bySlug.data.map((o) => o.id)).toEqual([f.other.id]);
 
     // Without search, memberships only.
@@ -261,11 +261,11 @@ describe("GET /v1/account/organizations", () => {
     const f = await fixture();
     const token = await loginToken(f.user, "openid core:organizations");
     await f.joinAll();
-    const page = await list(token, `?search=${f.tag}`);
+    const page = await list(token, `?filter[q]=${f.tag}`);
     expect(page.data.map((o) => o.id).sort()).toEqual(
       [f.mine.id, f.owned.id].sort()
     );
-    const owned = await list(token, `?search=owned-${f.tag}`);
+    const owned = await list(token, `?filter[q]=owned-${f.tag}`);
     expect(owned.data.map((o) => o.id)).toEqual([f.owned.id]);
   });
 
@@ -277,7 +277,7 @@ describe("GET /v1/account/organizations", () => {
     });
     const token = await loginToken(f.user, "openid core:account");
     await f.joinAll();
-    const page = await list(token, `?search=${f.tag}`);
+    const page = await list(token, `?filter[q]=${f.tag}`);
     expect(page.data.map((o) => o.id).sort()).toEqual(
       [f.mine.id, f.owned.id].sort()
     );
@@ -286,15 +286,13 @@ describe("GET /v1/account/organizations", () => {
   it("refuses a search shorter than two characters", async () => {
     const user = await createTestUser();
     const token = await loginToken(user, "openid core:organizations");
-    const res = await call(token, "/v1/account/organizations?search=a");
+    const res = await call(token, "/v1/account/organizations?filter[q]=a");
     expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
     const error = (await res.json()) as {
       error?: string;
       error_description?: string;
     };
     expect(error.error).toBe("invalid_request");
-    expect(error.error_description).toMatch(
-      /^Invalid request query\. search: /
-    );
+    expect(error.error_description).toMatch(/filter\[q\]/);
   });
 });

@@ -67,7 +67,7 @@ export const OrganizationDetail = () => {
         title: "Email",
         dataKey: "user",
         cellElement: (member) => (
-          <Link to={`/auth-admin/users/${member.user.id}`} className="v-link">
+          <Link to={`/auth-admin/users/${member.user.id}`} className="k-link">
             {member.user.email}
           </Link>
         ),

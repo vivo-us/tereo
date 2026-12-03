@@ -5,9 +5,9 @@ import { TrackedWorker } from "./workerRegistry.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
 import type { Worker } from "bullmq";
+import env from "../env.js";
 
 const JOB_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
-const RETENTION_DAYS = 90;
 const FUTURE_DAYS = 7;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -43,7 +43,9 @@ async function processDeliveryRetention(): Promise<void> {
   const today = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
   );
-  const cutoff = new Date(today.getTime() - RETENTION_DAYS * MS_PER_DAY);
+  const cutoff = new Date(
+    today.getTime() - env.WEBHOOK_DELIVERY_RETENTION_DAYS * MS_PER_DAY
+  );
 
   const created = await ensureDailyPartitions(
     "webhooks",
@@ -124,7 +126,7 @@ export async function startDeliveryRetentionWorker(): Promise<void> {
   logger.info(
     {
       intervalMs: JOB_INTERVAL_MS,
-      retentionDays: RETENTION_DAYS,
+      retentionDays: env.WEBHOOK_DELIVERY_RETENTION_DAYS,
     },
     "Delivery retention worker started"
   );

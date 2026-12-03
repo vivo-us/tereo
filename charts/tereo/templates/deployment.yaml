@@ -43,12 +43,11 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if eq .component "api" }}
-      # The preStop sleep counts against the grace period; core's own drain
-      # (SHUTDOWN_TIMEOUT_SECONDS, 25 s by default, then closing Redis and the
-      # database) needs the 30 s after SIGTERM.
-      terminationGracePeriodSeconds: {{ add 30 (int $.Values.api.preStopSleepSeconds) }}
-      {{- end }}
+      # Core's own drain (SHUTDOWN_TIMEOUT_SECONDS, 25 s by default, then
+      # closing Redis and the database) must fit before SIGKILL: the grace
+      # period is that timeout, a 5 s margin, and for the API the preStop sleep,
+      # which counts against it.
+      terminationGracePeriodSeconds: {{ add (int (default 25 $.Values.env.SHUTDOWN_TIMEOUT_SECONDS)) 5 (ternary (int $.Values.api.preStopSleepSeconds) 0 (eq .component "api")) }}
       securityContext:
         {{- toYaml $.Values.podSecurityContext | nindent 8 }}
       containers:

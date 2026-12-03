@@ -5,7 +5,6 @@ import SendVerificationEmailButton from "./buttons/SendVerificationEmailButton";
 import useUserSessions from "@/features/auth-admin/api/users/useUserSessions";
 import useUserGroups from "@/features/auth-admin/api/groups/useUserGroups";
 import useUpdateUser from "@/features/auth-admin/api/users/useUpdateUser";
-import useSettings from "@/features/auth-admin/api/settings/useSettings";
 import RevokeAllSessionsButton from "./buttons/RevokeAllSessionsButton";
 import useUserRoles from "@/features/auth-admin/api/users/useUserRoles";
 import SendPasswordLinkButton from "./buttons/SendPasswordLinkButton";
@@ -27,6 +26,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { UserReportsCard } from "./UserReportsCard";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router";
+import useSettings from "@/hooks/useSettings";
 import { useAuth } from "@/lib/auth";
 import { etagOf } from "@/lib/etag";
 import "./sessions.css";
@@ -65,7 +65,7 @@ const ManagedNotice = ({
     return (
       <Alert variant="secondary">
         Managed by SCIM:{" "}
-        <Link to={`/identity-providers/${manager.id}`} className="v-link">
+        <Link to={`/identity-providers/${manager.id}`} className="k-link">
           {manager.name}
         </Link>{" "}
         creates and updates this user, so its name and email cannot be edited
@@ -92,7 +92,7 @@ const ManagedNotice = ({
   return (
     <Alert variant="secondary">
       The account of the {manager.kind}{" "}
-      <Link to={`/${section}/${manager.id}`} className="v-link">
+      <Link to={`/${section}/${manager.id}`} className="k-link">
         {manager.name}
       </Link>
       . Its status, roles and secret are managed there.
@@ -484,7 +484,7 @@ export const UserDetail = () => {
                     {canReadGroup(g) ? (
                       <Link
                         to={`/auth-admin/groups/${g.id}`}
-                        className="v-link"
+                        className="k-link"
                       >
                         {g.name}
                       </Link>

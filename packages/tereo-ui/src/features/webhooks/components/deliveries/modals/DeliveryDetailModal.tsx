@@ -79,7 +79,7 @@ const DeliveryDetail = ({ delivery }: { delivery: WebhookDelivery }) => (
     <Col size="sm">
       <InfoRow
         label="Delivery ID"
-        value={<span className="v-mono">{delivery.id}</span>}
+        value={<span className="k-mono">{delivery.id}</span>}
       />
       <InfoRow
         label="Status"
@@ -87,12 +87,12 @@ const DeliveryDetail = ({ delivery }: { delivery: WebhookDelivery }) => (
       />
       <InfoRow
         label="Event Type"
-        value={<span className="v-mono">{delivery.eventType}</span>}
+        value={<span className="k-mono">{delivery.eventType}</span>}
       />
       <InfoRow label="Attempts" value={delivery.attempts} />
       <InfoRow
         label="Response Status"
-        value={delivery.httpStatus ?? <span className="v-muted-text">—</span>}
+        value={delivery.httpStatus ?? <span className="k-muted-text">—</span>}
       />
       <InfoRow label="Created" value={formatDateTime(delivery.createdAt)} />
       <InfoRow
@@ -101,7 +101,7 @@ const DeliveryDetail = ({ delivery }: { delivery: WebhookDelivery }) => (
           delivery.lastAttemptAt ? (
             formatDateTime(delivery.lastAttemptAt)
           ) : (
-            <span className="v-muted-text">Not attempted yet</span>
+            <span className="k-muted-text">Not attempted yet</span>
           )
         }
       />

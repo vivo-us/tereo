@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
-import type { EffectiveBranding } from "@/features/auth/branding";
-import { makeBranding } from "@/features/auth/branding/fixtures";
 import { render, screen, waitFor } from "@testing-library/react";
-import { BrandingProvider } from "@/features/auth/branding";
+import type { EffectiveBranding } from "@/components/branding";
+import { makeBranding } from "@/components/branding/fixtures";
+import { BrandingProvider } from "@/components/branding";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { authMock } from "@/testing/authMock";

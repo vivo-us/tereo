@@ -7,12 +7,18 @@ const DEFAULT_ORG_CODE = DEFAULT_ORGANIZATION.code;
 const DEFAULT_ORG_SLUG = DEFAULT_ORGANIZATION.slug;
 const DEFAULT_ORG_NAME = DEFAULT_ORGANIZATION.name;
 
+// The id never changes, but the cached name and slug do (setup renames the
+// organization), so the entry is reloaded in the background once it is old.
+const DEFAULT_ORG_TTL_MS = 10 * 60_000;
+
 let cachedDefaultOrg: {
   id: string;
   name: string;
   slug: string;
   code: string;
 } | null = null;
+let cachedAt = 0;
+let refreshing = false;
 
 /**
  * Called at server startup (after seed creates the row). Found by its fixed
@@ -51,6 +57,7 @@ export async function ensureDefaultOrganization(): Promise<{
     slug: org.slug,
     code: org.code,
   };
+  cachedAt = Date.now();
   return cachedDefaultOrg;
 }
 
@@ -63,6 +70,16 @@ export function getDefaultOrganizationId(): string {
     throw new Error(
       "Default organization not loaded — ensureDefaultOrganization() must run before any webhook emission"
     );
+  }
+  if (!refreshing && Date.now() - cachedAt > DEFAULT_ORG_TTL_MS) {
+    refreshing = true;
+    ensureDefaultOrganization()
+      .catch((err) => {
+        logger.warn({ err }, "Could not reload the default organization");
+      })
+      .finally(() => {
+        refreshing = false;
+      });
   }
   return cachedDefaultOrg.id;
 }

@@ -1,13 +1,7 @@
+import type { ServiceSummary } from "@/lib/types/service";
 import type { UserRef } from "@/lib/refs";
 
-/** The fields of core's service record the auth admin screens use. */
-export interface ServiceSummary {
-  id: string;
-  slug: string;
-  name: string;
-  namespace: string;
-  isActive: boolean;
-}
+export type { ServiceSummary };
 
 /** A service as `GET /admin/services` returns it. */
 export interface Service extends ServiceSummary {

@@ -95,7 +95,7 @@ export const ClientDetail = () => {
             items={[
               {
                 label: "Client ID",
-                value: <span className="v-mono">{client.clientId}</span>,
+                value: <span className="k-mono">{client.clientId}</span>,
               },
               { label: "Name", value: client.name },
               ...(client.service
@@ -127,7 +127,7 @@ export const ClientDetail = () => {
                         <span>
                           {client.owner.name || client.owner.email}
                           {client.owner.name && (
-                            <span className="v-mono v-muted-text t-owner-email">
+                            <span className="k-mono k-muted-text t-owner-email">
                               ({client.owner.email})
                             </span>
                           )}
@@ -177,7 +177,7 @@ export const ClientDetail = () => {
                 {
                   label: "Email",
                   value: (
-                    <span className="v-mono">
+                    <span className="k-mono">
                       {client.serviceAccountUser.email}
                     </span>
                   ),
@@ -194,7 +194,7 @@ export const ClientDetail = () => {
             {client.redirectUris.length ? (
               <ul className="t-uri-list">
                 {client.redirectUris.map((uri, i) => (
-                  <li key={i} className="v-mono">
+                  <li key={i} className="k-mono">
                     {uri}
                   </li>
                 ))}
@@ -208,7 +208,7 @@ export const ClientDetail = () => {
               <h3>Post-Logout Redirect URIs</h3>
               <ul className="t-uri-list">
                 {client.postLogoutRedirectUris.map((uri, i) => (
-                  <li key={i} className="v-mono">
+                  <li key={i} className="k-mono">
                     {uri}
                   </li>
                 ))}
@@ -234,7 +234,7 @@ export const ClientDetail = () => {
               <h3>Audience</h3>
               <ul className="t-uri-list">
                 {client.audience.map((aud, i) => (
-                  <li key={i} className="v-mono">
+                  <li key={i} className="k-mono">
                     {aud}
                   </li>
                 ))}

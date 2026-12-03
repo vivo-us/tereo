@@ -26,6 +26,15 @@ has "$out" 'value: worker' 'no ROLE=worker pod'
 [ "$(count "$out" 'path: /health/ready')" = 2 ] ||
   fail 'readiness probes are not /health/ready on both Deployments'
 
+# 25 s drain + 5 s margin (+ the API's 5 s preStop sleep), following
+# env.SHUTDOWN_TIMEOUT_SECONDS.
+has "$out" 'terminationGracePeriodSeconds: 35' 'api grace period is not 25 + 5 + 5'
+has "$out" 'terminationGracePeriodSeconds: 30' 'worker grace period is not 25 + 5'
+helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
+  --set env.SHUTDOWN_TIMEOUT_SECONDS=60 --show-only templates/deployment.yaml >"$out"
+has "$out" 'terminationGracePeriodSeconds: 70' 'api grace period ignores SHUTDOWN_TIMEOUT_SECONDS'
+has "$out" 'terminationGracePeriodSeconds: 65' 'worker grace period ignores SHUTDOWN_TIMEOUT_SECONDS'
+
 helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
   --show-only templates/pdb.yaml >"$out"
 [ "$(count "$out" 'kind: PodDisruptionBudget')" = 2 ] || fail 'not two PDBs'

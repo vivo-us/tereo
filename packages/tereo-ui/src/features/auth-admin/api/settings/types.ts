@@ -1,16 +1,6 @@
-export type TotpPolicy = "disabled" | "optional" | "required";
+import type { SystemSettings, TotpPolicy } from "@/lib/types/settings";
 
-export interface SystemSettings {
-  totpPolicy: TotpPolicy;
-  totpRecoveryCodeCount: number;
-  /** The requests per second each tier of caller gets by default. */
-  rateLimits: {
-    perSecond: number;
-    internalPerSecond: number;
-    preAuthPerSecond: number;
-    preAuthInternalPerSecond: number;
-  };
-}
+export type { SystemSettings, TotpPolicy };
 
 export interface UpdateSettingsInput {
   totpPolicy?: TotpPolicy;

@@ -1,7 +1,7 @@
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { ListSharesResponse, Share } from "./types";
-import { useCallback, useRef, useState } from "react";
 import { useAuth, useAxios } from "@/lib/auth";
 
 const useInfiniteShares = (bucketName: string): UseInfiniteReturn<Share> => {
@@ -36,7 +36,9 @@ const useInfiniteShares = (bucketName: string): UseInfiniteReturn<Share> => {
   });
 
   const queryRef = useRef(query);
-  queryRef.current = query;
+  useLayoutEffect(() => {
+    queryRef.current = query;
+  });
 
   const onQueryChange = useCallback((newQueryString: string) => {
     const params = new URLSearchParams(newQueryString);

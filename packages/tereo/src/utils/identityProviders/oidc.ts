@@ -1,6 +1,7 @@
 import { onIdentityProviderInvalidate } from "../cacheBroadcast.js";
 import { assertExternalTargetSafe } from "../ssrfGuard.js";
 import { openProviderSecret } from "./clientSecret.js";
+import { BoundedCache } from "../boundedCache.js";
 import { UpstreamAuthError } from "./errors.js";
 import { BadRequestError } from "../errors.js";
 import { emailSchema } from "../email.js";
@@ -26,7 +27,8 @@ interface Discovered {
   config: client.Configuration;
 }
 
-const discovered = new Map<string, Discovered>();
+// Bounded and expiring, so metadata an issuer rotated is fetched again.
+const discovered = new BoundedCache<Discovered>(500, 60 * 60_000);
 
 onIdentityProviderInvalidate((id) => {
   discovered.delete(id);

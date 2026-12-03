@@ -55,7 +55,7 @@ export const ClientList = () => {
         title: "Owner",
         dataKey: "ownerId",
         cellElement: (client) => {
-          if (!client.owner) return <span className="v-muted-text">—</span>;
+          if (!client.owner) return <span className="k-muted-text">—</span>;
           return <span>{client.owner.name || client.owner.email}</span>;
         },
       },
@@ -85,9 +85,9 @@ export const ClientList = () => {
         align: "center",
         cellElement: (client) =>
           client.serviceAccountUser ? (
-            <span className="v-muted-text">✓</span>
+            <span className="k-muted-text">✓</span>
           ) : (
-            <span className="v-muted-text">—</span>
+            <span className="k-muted-text">—</span>
           ),
       },
       {
@@ -104,7 +104,7 @@ export const ClientList = () => {
           ) : null,
       },
     ],
-    [navigate, mayDelete, isClientsAdmin, me]
+    [mayDelete, isClientsAdmin, me]
   );
 
   // Without tereo.clients.admin, core lists only the clients the caller owns.

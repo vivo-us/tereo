@@ -50,8 +50,30 @@
       - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - $ref: "../../components/parameters.yaml#/SortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
-      - $ref: "../../components/parameters.yaml#/FilterValueParam"
-      - $ref: "../../components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam"
+      - name: filter[source]
+        in: query
+        required: false
+        description: "Filter by `source`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[eventType]
+        in: query
+        required: false
+        description: "Filter by `eventType`. Operators: `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[retired]
+        in: query
+        required: false
+        description: "Filter by `retired`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - "true"
+            - "false"
+        x-generated: filters
     responses:
       "200":
         description: Paginated list of event types

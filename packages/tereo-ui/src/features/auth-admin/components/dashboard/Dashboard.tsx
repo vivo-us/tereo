@@ -135,7 +135,7 @@ export const Dashboard = () => {
                         <li key={u.id}>
                           <Link to={`/auth-admin/users/${u.id}`}>
                             <span className="t-recent-name">{u.email}</span>
-                            <span className="v-help-text">
+                            <span className="k-help-text">
                               {formatDate(u.createdAt)}
                             </span>
                           </Link>
@@ -161,7 +161,7 @@ export const Dashboard = () => {
                         <li key={client.id}>
                           <Link to={`/auth-admin/oauth-clients/${client.id}`}>
                             <span className="t-recent-name">{client.name}</span>
-                            <span className="v-help-text">
+                            <span className="k-help-text">
                               {client.clientType}
                             </span>
                           </Link>

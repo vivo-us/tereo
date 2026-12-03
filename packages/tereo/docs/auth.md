@@ -97,10 +97,10 @@ token still holds only what the user holds and the scope's ceiling covers.
 
 `GET /v1/account/organizations` (`core:account` or `core:organizations`) lists the caller's active
 organizations, 50 per page by default, sorted by `name` or `slug` (default `name`, ascending), as
-`{ id, name, slug, memberRole, member }`. `search` (2 to 100 characters, case-insensitive on name
-and slug) filters them. Archived and inactive organizations never appear. For a holder of
-`tereo.organizations.support.write` whose token's ceiling covers it (`core:organizations`, or core's own UI), a search also returns non-member organizations (`member: false`,
-`memberRole: null`); without `search`, the list is memberships only.
+`{ id, name, slug, memberRole, member }`. `filter[q]` (2 to 100 characters, case-insensitive on name
+and slug) filters them (the bare `search` of earlier releases is a `400`). Archived and inactive organizations never appear. For a holder of
+`tereo.organizations.support.write` whose token's ceiling covers it (`core:organizations`, or core's own UI), a `filter[q]` search also returns non-member organizations (`member: false`,
+`memberRole: null`); without `filter[q]`, the list is memberships only.
 
 ### Support access
 
@@ -177,10 +177,8 @@ Outside core's resource routes:
 
 Access tokens are RS256 JWTs with the header `typ: at+jwt` (RFC 9068), carrying `jti`, `client_id`,
 `sub` and `scope`. Verification requires both the typ and that shape, so an ID token (typ `JWT`, no
-`jti`/`client_id`/`scope`) never passes as an access token. A token typed `JWT` from before the
-change is accepted only if its `iat` is before the verifying process started (plus five minutes for
-the old replicas of a rolling deploy), which bounds the overlap to one access-token lifetime. This
-compatibility case is temporary.
+`jti`/`client_id`/`scope`) never passes as an access token. A token without that typ — one issued by a core from before 0.8 — is refused (`401`); its client
+refreshes.
 
 A refresh token is issued at the code exchange only to a client with the `refresh_token` grant
 type. The UI's client always has it.

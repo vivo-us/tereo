@@ -1,5 +1,6 @@
 import type { Redis } from "ioredis";
 import { logger } from "./logger.js";
+import type { z } from "zod";
 
 let client: Redis | null = null;
 let namespace = "";
@@ -54,11 +55,21 @@ const withinDeadline = <T>(command: Promise<T>): Promise<T> => {
   return Promise.race([command, timedOut]).finally(() => clearTimeout(timer));
 };
 
-// Caches are an optimisation: a Redis failure falls through to core.
-export const safeCacheGet = async <T>(key: string): Promise<T | undefined> => {
+// Caches are an optimisation: a Redis failure falls through to core, and so
+// does an entry that is not JSON or does not match `schema`.
+export const safeCacheGet = async <T>(
+  key: string,
+  schema: z.ZodType
+): Promise<T | undefined> => {
   try {
     const raw = await withinDeadline(getCacheRedis().get(scoped(key)));
-    return raw === null ? undefined : (JSON.parse(raw) as T);
+    if (raw === null) return undefined;
+    const parsed = schema.safeParse(JSON.parse(raw));
+    if (!parsed.success) {
+      logger.warn({ key }, "Cache entry is malformed; falling through");
+      return undefined;
+    }
+    return parsed.data as T;
   } catch (err) {
     logger.warn({ key, err }, "Cache read failed; falling through");
     return undefined;
@@ -95,8 +106,8 @@ export class ScopedCache {
     return `${this.prefix}${suffix}`;
   }
 
-  get<T>(suffix: string): Promise<T | undefined> {
-    return safeCacheGet<T>(this.key(suffix));
+  get<T>(suffix: string, schema: z.ZodType): Promise<T | undefined> {
+    return safeCacheGet<T>(this.key(suffix), schema);
   }
 
   set(suffix: string, value: unknown, ttlSeconds: number): Promise<void> {

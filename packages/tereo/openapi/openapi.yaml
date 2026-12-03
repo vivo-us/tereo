@@ -627,7 +627,7 @@ info:
       urlencoded form) is `400 invalid_request` on every route
     - `payload_too_large` - A JSON or form body over the body parser's limit (`413`, every route):
       10 MB under `/v1/files`, `/v1/webhooks` and `/v1/audit`, 10 KB for the auth routes
-    - `uri_too_long` - The URL's path (not its query string) is over 8 KiB, in bytes as sent
+    - `uri_too_long` - The URL's path is over 8 KiB or its query string over 64 KiB, in bytes as sent
       (`414`, every route)
     - `invalid_token` / `unauthorized` - Missing, invalid, expired or revoked access token, a
       token whose session was revoked, rotated or superseded or whose client was deleted, or an
@@ -1500,10 +1500,6 @@ components:
       $ref: "./components/parameters.yaml#/IncludeTotalParam"
     IncludeRetiredParam:
       $ref: "./components/auth/parameters.yaml#/IncludeRetiredParam"
-    FilterValueParam:
-      $ref: "./components/parameters.yaml#/FilterValueParam"
-    FilterOperatorParam:
-      $ref: "./components/parameters.yaml#/FilterOperatorParam"
     WebhookIdHeader:
       $ref: "./components/parameters.yaml#/WebhookIdHeader"
     WebhookEventHeader:
@@ -1538,8 +1534,6 @@ components:
       $ref: "./components/files/parameters.yaml#/FilesUserIdParam"
     UploadIdempotencyKeyHeader:
       $ref: "./components/files/parameters.yaml#/UploadIdempotencyKeyHeader"
-    FilesFilterOperatorParam:
-      $ref: "./components/files/parameters.yaml#/FilesFilterOperatorParam"
     ShareIdParam:
       $ref: "./components/files/parameters.yaml#/ShareIdParam"
     SignedOpParam:
@@ -1558,8 +1552,6 @@ components:
       $ref: "./components/files/parameters.yaml#/SignedByParam"
     WebhooksLimitParam:
       $ref: "./components/webhooks/parameters.yaml#/WebhooksLimitParam"
-    WebhooksFilterOperatorParam:
-      $ref: "./components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam"
     WebhooksIdParam:
       $ref: "./components/webhooks/parameters.yaml#/WebhooksIdParam"
     EventTypeParam:
@@ -1570,10 +1562,6 @@ components:
       $ref: "./components/webhooks/parameters.yaml#/DeliveryIdParam"
     AuditSortParam:
       $ref: "./components/audit/parameters.yaml#/AuditSortParam"
-    AuditFilterValueParam:
-      $ref: "./components/audit/parameters.yaml#/AuditFilterValueParam"
-    AuditFilterOperatorParam:
-      $ref: "./components/audit/parameters.yaml#/AuditFilterOperatorParam"
     AuditIdParam:
       $ref: "./components/audit/parameters.yaml#/AuditIdParam"
     EntityTypeParam:
@@ -1588,8 +1576,6 @@ components:
       $ref: "./components/audit/parameters.yaml#/SearchParam"
     NotificationConnectionIdParam:
       $ref: "./components/notifications/parameters.yaml#/NotificationConnectionIdParam"
-    NotificationChannelFilterParam:
-      $ref: "./components/notifications/parameters.yaml#/NotificationChannelFilterParam"
     NotificationIdParam:
       $ref: "./components/notifications/parameters.yaml#/NotificationIdParam"
 

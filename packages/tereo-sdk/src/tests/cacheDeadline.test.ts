@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthServiceClient } from "../clients/auth.js";
 import type { Redis } from "ioredis";
+import { z } from "zod";
 import {
   CACHE_COMMAND_TIMEOUT_MS,
   safeCacheDel,
@@ -44,7 +45,7 @@ afterEach(() => {
 describe("cache commands against a Redis that does not answer", () => {
   it("waits for a command up to the deadline", async () => {
     const pending = await settledWithin(
-      safeCacheGet("k"),
+      safeCacheGet("k", z.unknown()),
       CACHE_COMMAND_TIMEOUT_MS - 1
     );
     expect(pending.settled).toBe(false);
@@ -53,7 +54,7 @@ describe("cache commands against a Redis that does not answer", () => {
 
   it("treats a read past the deadline as a miss", async () => {
     const { settled, result } = await settledWithin(
-      safeCacheGet("k"),
+      safeCacheGet("k", z.unknown()),
       CACHE_COMMAND_TIMEOUT_MS
     );
     expect(settled).toBe(true);
@@ -102,7 +103,25 @@ describe("cache commands against a Redis that answers", () => {
       } as unknown as Redis,
       "svc"
     );
-    expect(await safeCacheGet("k")).toEqual({ a: 1 });
+    expect(await safeCacheGet("k", z.unknown())).toEqual({ a: 1 });
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("treats an entry that is not JSON or does not match the schema as a miss", async () => {
+    const store = new Map([
+      ["svc:bad", "{not json"],
+      ["svc:odd", JSON.stringify({ a: "x" })],
+      ["svc:ok", JSON.stringify({ a: 1 })],
+    ]);
+    useCacheRedis(
+      {
+        get: vi.fn(async (key: string) => store.get(key) ?? null),
+      } as unknown as Redis,
+      "svc"
+    );
+    const schema = z.object({ a: z.number() });
+    expect(await safeCacheGet("bad", schema)).toBeUndefined();
+    expect(await safeCacheGet("odd", schema)).toBeUndefined();
+    expect(await safeCacheGet("ok", schema)).toEqual({ a: 1 });
   });
 });

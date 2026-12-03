@@ -3,6 +3,9 @@ import type { ConnectedIdentity } from "@/features/auth-admin/api/identity-provi
 import { identityErrorMessage } from "@/features/auth-admin/api/identity-providers/errors";
 import useAccountIdentities from "@/features/auth-admin/api/account/useAccountIdentities";
 import useConnectIdentity from "@/features/auth-admin/api/account/useConnectIdentity";
+import { isReauthRequired, restartLoginFresh } from "@/lib/upstream/reauth";
+import { upstreamErrorMessage } from "@/lib/upstream/upstreamErrors";
+import useUpstreamProviders from "@/hooks/useUpstreamProviders";
 import { formatDateTime } from "@/utils/formatDate";
 import { useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
@@ -16,12 +19,6 @@ import {
   Table,
   type TableColumn,
 } from "@kosmeo-ui/react";
-import {
-  isReauthRequired,
-  restartLoginFresh,
-  upstreamErrorMessage,
-  useUpstreamProviders,
-} from "@/features/auth";
 
 const ACCOUNT_PATH = "/account";
 

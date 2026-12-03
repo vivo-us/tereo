@@ -1,21 +1,81 @@
-// Public API barrel for the auth feature.
-// Cross-feature consumers must import only from this file.
+import { lazy } from "react";
 
-export { default as LoginButton } from "./components/login/LoginButton";
+// Public API barrel for the auth feature.
+
 export { OrgSwitcher } from "./components/org-select/OrgSwitcher";
-export { useConsoleBranding } from "./branding/useConsoleBranding";
-export { useStockColors } from "./branding/useStockColors";
 export { RequireAuth } from "./components/RequireAuth";
-export { default as useUpstreamProviders } from "./api/upstream/useUpstreamProviders";
-export { upstreamErrorMessage } from "./api/upstream/upstreamErrors";
-export { isReauthRequired, restartLoginFresh } from "./api/upstream/reauth";
-export { upstreamStartUrl } from "./api/upstream/upstreamUrls";
-export { redirectTo } from "./api/redirectTo";
-export { BRANDING_COLOR_TOKENS } from "./branding/colorTokens";
-export { COLOR_VALUE_MAX, isSafeColorValue } from "./branding/colorValue";
-export type { BrandingFooterLink, EffectiveBranding } from "./branding/types";
-export { BrandingProvider } from "./branding/BrandingProvider";
-export { BrandedAuthPage } from "./branding/BrandedAuthPage";
-export { brandingImageUrl } from "./branding/urls";
-export { LoginFormView } from "./components/login/LoginFormView";
-export { STOCK_COLORS } from "./branding/stockColors";
+
+// Page components load as separate chunks, one per route.
+export const AuthCallback = lazy(() =>
+  import("./components/AuthCallback").then((m) => ({ default: m.AuthCallback }))
+);
+
+export const ChangePasswordPage = lazy(() =>
+  import("./components/password/ChangePasswordPage").then((m) => ({
+    default: m.ChangePasswordPage,
+  }))
+);
+
+export const ConsentPage = lazy(() =>
+  import("./components/consent/ConsentPage").then((m) => ({
+    default: m.ConsentPage,
+  }))
+);
+
+export const ForgotPasswordPage = lazy(() =>
+  import("./components/password/ForgotPasswordPage").then((m) => ({
+    default: m.ForgotPasswordPage,
+  }))
+);
+
+export const LinkRequiredPage = lazy(() =>
+  import("./components/login/LinkRequiredPage").then((m) => ({
+    default: m.LinkRequiredPage,
+  }))
+);
+
+export const LoginPage = lazy(() =>
+  import("./components/login/LoginPage").then((m) => ({ default: m.LoginPage }))
+);
+
+export const LogoutPage = lazy(() =>
+  import("./components/logout/LogoutPage").then((m) => ({
+    default: m.LogoutPage,
+  }))
+);
+
+export const OrgSelectPage = lazy(() =>
+  import("./components/org-select/OrgSelectPage").then((m) => ({
+    default: m.OrgSelectPage,
+  }))
+);
+
+export const SetPasswordPage = lazy(() =>
+  import("./components/password/SetPasswordPage").then((m) => ({
+    default: m.SetPasswordPage,
+  }))
+);
+
+export const TotpChallengePage = lazy(() =>
+  import("./components/totp/TotpChallengePage").then((m) => ({
+    default: m.TotpChallengePage,
+  }))
+);
+
+export const TotpRecoveryPage = lazy(() =>
+  import("./components/totp/TotpRecoveryPage").then((m) => ({
+    default: m.TotpRecoveryPage,
+  }))
+);
+
+export const TotpSetupPage = lazy(() =>
+  import("./components/totp/TotpSetupPage").then((m) => ({
+    default: m.TotpSetupPage,
+  }))
+);
+
+export const VerifyEmailPage = lazy(() =>
+  import("./components/email/VerifyEmailPage").then((m) => ({
+    default: m.VerifyEmailPage,
+  }))
+);

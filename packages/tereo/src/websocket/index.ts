@@ -94,13 +94,14 @@ const catchDroppedCommands = (client: Redis, role: "pub" | "sub") => {
   }
 };
 
-/** Sockets one user may hold on one node. */
-const MAX_SOCKETS_PER_USER = 20;
 const MAX_MESSAGE_BYTES = 16 * 1024;
 const socketsPerUser = new Map<string, number>();
+/** Slots held on this node, across users; the sum of `socketsPerUser`. */
+let socketsOnNode = 0;
 
 /**
- * Takes one of the user's slots for the socket, or refuses it. Counted at
+ * Takes one of the user's slots, and one of the node's, for the socket, or
+ * refuses it. Counted at
  * the handshake, so handshakes in flight together cannot pass the cap. The
  * slot is freed once, at the socket's disconnect or its connection's close:
  * a client gone before the handshake finished never connects, and only the
@@ -112,7 +113,10 @@ const claimSocketSlot = (
 ) => {
   const { userId } = socket.data;
   const held = socketsPerUser.get(userId) ?? 0;
-  if (held >= MAX_SOCKETS_PER_USER) {
+  if (
+    held >= env.WEBSOCKET_MAX_CONNECTIONS_PER_USER ||
+    socketsOnNode >= env.WEBSOCKET_MAX_CONNECTIONS
+  ) {
     next(refusal("too_many_connections"));
     return;
   }
@@ -122,10 +126,12 @@ const claimSocketSlot = (
     return;
   }
   socketsPerUser.set(userId, held + 1);
+  socketsOnNode++;
   let released = false;
   const release = () => {
     if (released) return;
     released = true;
+    socketsOnNode--;
     const left = (socketsPerUser.get(userId) ?? 1) - 1;
     if (left > 0) socketsPerUser.set(userId, left);
     else socketsPerUser.delete(userId);
@@ -241,7 +247,7 @@ export const initializeWebSocket = async (server: HttpServer) => {
     io.on("connection", async (socket) => {
       const authSocket = socket as AuthenticatedSocket;
       const { userId, jti, sid, exp, orgId, clientId } = authSocket.data;
-      logger.debug(`User ${userId} connected to auth WebSocket`);
+      logger.debug({ userId }, "User connected to auth WebSocket");
       authSocket.join([
         userRoom(userId),
         ...(authSocket.data.accountEvents ? [userAccountRoom(userId)] : []),

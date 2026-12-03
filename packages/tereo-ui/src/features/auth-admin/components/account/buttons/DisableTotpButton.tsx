@@ -1,5 +1,5 @@
 import useDisableAccountTotp from "@/features/auth-admin/api/account/useDisableAccountTotp";
-import { isReauthRequired, restartLoginFresh } from "@/features/auth";
+import { isReauthRequired, restartLoginFresh } from "@/lib/upstream/reauth";
 import { Alert, Button, Col, Input, Modal } from "@kosmeo-ui/react";
 import { totpErrorMessage } from "./totpErrorMessage";
 import { toast } from "react-toastify";

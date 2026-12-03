@@ -95,7 +95,7 @@ export const GroupDetail = () => {
         dataKey: "email",
         cellElement: (member) =>
           canReadUsers ? (
-            <Link to={`/auth-admin/users/${member.userId}`} className="v-link">
+            <Link to={`/auth-admin/users/${member.userId}`} className="k-link">
               {member.email}
             </Link>
           ) : (
@@ -169,7 +169,7 @@ export const GroupDetail = () => {
         dataKey: "displayName",
         cellElement: (role) =>
           canReadRoles ? (
-            <Link to={`/auth-admin/roles/${role.id}`} className="v-link">
+            <Link to={`/auth-admin/roles/${role.id}`} className="k-link">
               {role.displayName}
             </Link>
           ) : (
@@ -284,7 +284,7 @@ export const GroupDetail = () => {
                 ) : canReadOrgs ? (
                   <Link
                     to={`/auth-admin/organizations/${group.organizationId}`}
-                    className="v-link"
+                    className="k-link"
                   >
                     Organization
                   </Link>
@@ -333,7 +333,7 @@ export const GroupDetail = () => {
                         title="Members"
                         actions={
                           managedBy ? (
-                            <span className="v-muted-text">
+                            <span className="k-muted-text">
                               Members are managed by {managedBy.providerName}.
                             </span>
                           ) : canWrite ? (
@@ -376,7 +376,7 @@ export const GroupDetail = () => {
                       {managedBy && hasSkipped && (
                         <>
                           <SectionHeader title="Skipped members" />
-                          <p className="v-muted-text">
+                          <p className="k-muted-text">
                             Add them to the organization, then push the group
                             again from the directory.
                           </p>

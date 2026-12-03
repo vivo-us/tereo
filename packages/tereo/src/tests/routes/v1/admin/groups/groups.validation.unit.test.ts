@@ -114,26 +114,45 @@ describe("group schemas", () => {
 
   describe("ListGroupsFiltersSchema", () => {
     it.each([
-      ["organizationId global", { organizationId: "global" }],
-      ["an organization id", { organizationId: ID }],
-      ["definitionSource provisioned", { definitionSource: "provisioned" }],
-      ["includeArchived true", { includeArchived: "true" }],
-    ])("accepts %s", (_label, query) => {
-      expect(ListGroupsFiltersSchema.safeParse(query).success).toBe(true);
+      ["organizationId global", { "filter[organizationId]": "global" }],
+      ["an organization id", { "filter[organizationId]": ID }],
+      [
+        "definitionSource in",
+        {
+          "filter[definitionSource]": "scim,local",
+          "filter[definitionSource_op]": "in",
+        },
+      ],
+      ["q", { "filter[q]": "ops" }],
+    ])("lists accept %s", (_label, query) => {
+      expect(ListGroupsQuerySchema.safeParse(query).success).toBe(true);
     });
 
     it.each([
+      ["an unknown definitionSource", { "filter[definitionSource]": "x" }],
+      ["a non-uuid organizationId", { "filter[organizationId]": "org" }],
+      ["an empty q", { "filter[q]": " " }],
+    ])("lists reject %s", (_label, query) => {
+      // An empty value is skipped as absent; whitespace is not.
+      expect(ListGroupsQuerySchema.safeParse(query).success).toBe(false);
+    });
+
+    it.each([["includeArchived true", { includeArchived: "true" }]])(
+      "accepts %s",
+      (_label, query) => {
+        expect(ListGroupsFiltersSchema.safeParse(query).success).toBe(true);
+      }
+    );
+
+    it.each([
       ["includeArchived yes", { includeArchived: "yes" }, ["includeArchived"]],
+      ["the bare organizationId", { organizationId: ID }, ["organizationId"]],
       [
-        "an unknown definitionSource",
-        { definitionSource: "x" },
+        "the bare definitionSource",
+        { definitionSource: "scim" },
         ["definitionSource"],
       ],
-      [
-        "a non-uuid organizationId",
-        { organizationId: "org" },
-        ["organizationId"],
-      ],
+      ["the bare q", { q: "x" }, ["q"]],
     ])("rejects %s", (_label, query, path) => {
       const result = ListGroupsFiltersSchema.safeParse(query);
       expect(result.success).toBe(false);

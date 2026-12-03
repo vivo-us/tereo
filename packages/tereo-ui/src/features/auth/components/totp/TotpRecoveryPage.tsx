@@ -2,9 +2,10 @@ import useVerifyRecoveryCode from "@/features/auth/api/totp/useVerifyRecoveryCod
 import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import { Button, Alert, Input, Col } from "@kosmeo-ui/react";
 import { flowSearch } from "@/features/auth/api/oauthParams";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useSearchParams, Link } from "react-router";
 import { useState, useEffect, useRef } from "react";
+import useOnChange from "@/hooks/useOnChange";
 import {
   isExpiredFlowError,
   oauthErrorMessage,
@@ -25,13 +26,13 @@ export const TotpRecoveryPage = () => {
     inputRef.current?.focus();
   }, []);
 
-  useEffect(() => {
+  useOnChange([searchParams], () => {
     const urlError = searchParams.get("error");
     const errorDescription = searchParams.get("error_description");
     if (urlError) {
       setError(errorDescription || urlError);
     }
-  }, [searchParams]);
+  });
 
   if (!sessionToken) return <SessionExpired />;
   if (expired) return <SessionExpired message={expired} />;

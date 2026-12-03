@@ -1,10 +1,10 @@
 import useSetIntegrationRoles from "@/features/integrations/api/useSetIntegrationRoles";
 import useIntegration from "@/features/integrations/api/useIntegration";
-import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
 import type { Integration } from "@/features/integrations/api/types";
-import type { Role } from "@/features/auth-admin/api/roles/types";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
+import useAllRoles from "@/hooks/useAllRoles";
+import type { Role } from "@/lib/types/role";
 import { isConflict } from "@/lib/etag";
 import { useState } from "react";
 import {

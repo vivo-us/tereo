@@ -1,10 +1,10 @@
 import useInfiniteAuditLogEntries from "@/features/audit-log/api/useInfiniteAuditLogEntries";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useAuditLogFacets from "@/features/audit-log/api/useAuditLogFacets";
 import { adminAuditLogColumns, auditLogColumns } from "./columns";
 import type { AuditLogEntry } from "@/features/audit-log/types";
 import { InfiniteScroll, Page } from "@kosmeo-ui/react";
 import AuditLogDetailModal from "./AuditLogDetailModal";
-import { useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import {
@@ -37,19 +37,15 @@ export const AuditLogList = () => {
   // back/forward) or new dropdown options arrive — not when this page wrote
   // them after the user applied.
   const urlFilters = filterKey(searchParams);
-  const writtenFiltersRef = useRef<string | null>(null);
-  const menuSourceRef = useRef<string | null>(null);
-  const menuFacetsRef = useRef(facets);
+  const [writtenFilters, setWrittenFilters] = useState<string | null>(null);
+  const [menuInputs, setMenuInputs] = useState({ source: urlFilters, facets });
   if (
-    menuSourceRef.current === null ||
-    urlFilters !== writtenFiltersRef.current ||
-    menuFacetsRef.current !== facets
+    menuInputs.facets !== facets ||
+    (menuInputs.source !== urlFilters && urlFilters !== writtenFilters)
   ) {
-    menuSourceRef.current = urlFilters;
-    menuFacetsRef.current = facets;
+    setMenuInputs({ source: urlFilters, facets });
   }
-  const menuSource = menuSourceRef.current;
-  const menuFacets = menuFacetsRef.current;
+  const { source: menuSource, facets: menuFacets } = menuInputs;
   const organizationOptions = useMemo(
     () =>
       isAdmin ? organizations.map(({ id, name }) => ({ id, name })) : undefined,
@@ -67,19 +63,19 @@ export const AuditLogList = () => {
   // InfiniteScroll reports its query once with empty filters before the
   // menu's filters land; don't let that wipe the URL.
   const skipNextWriteRef = useRef(true);
-  const lastMenuRef = useRef(menu);
-  if (lastMenuRef.current !== menu) {
-    lastMenuRef.current = menu;
+  useLayoutEffect(() => {
     skipNextWriteRef.current = true;
-  }
+  }, [menu]);
 
   // Kept in refs so `handleQueryChange` stays stable: InfiniteScroll re-sends
   // its query whenever that callback changes, and the hook reads a repeated
   // query as "fetch the next page".
   const searchParamsRef = useRef(searchParams);
-  searchParamsRef.current = searchParams;
   const setSearchParamsRef = useRef(setSearchParams);
-  setSearchParamsRef.current = setSearchParams;
+  useLayoutEffect(() => {
+    searchParamsRef.current = searchParams;
+    setSearchParamsRef.current = setSearchParams;
+  });
 
   const handleQueryChange = useCallback(
     (queryString: string) => {
@@ -91,7 +87,7 @@ export const AuditLogList = () => {
       const current = searchParamsRef.current;
       const next = searchParamsFromQuery(queryString, current);
       const nextFilters = filterKey(next);
-      writtenFiltersRef.current = nextFilters;
+      setWrittenFilters(nextFilters);
       if (nextFilters !== filterKey(current)) {
         setSearchParamsRef.current(next, { replace: true });
       }

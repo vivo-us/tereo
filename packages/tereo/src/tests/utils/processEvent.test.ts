@@ -161,6 +161,32 @@ describe("dispatchOutboxEvent and emitWithIdempotency", () => {
       ).rejects.toBeInstanceOf(PermanentDispatchError);
     });
 
+    it.each([
+      ["not JSON", "{oops"],
+      ["JSON of another shape", JSON.stringify({ result: 1 })],
+    ])(
+      "answers 409 idempotency_key_in_progress for a stored value that is %s",
+      async (_label, value) => {
+        const redis = getRedisClient();
+        const ev = {
+          ...event("never.registered.malformed"),
+          idempotencyKey: crypto.randomUUID(),
+        };
+        const key = `webhook-service:idempotency:${SYSTEM_USER_ID}:${ev.organizationId}:${ev.eventType}:${ev.idempotencyKey}`;
+        await redis.set(key, value, "EX", 60);
+        try {
+          await expect(
+            emitWithIdempotency(ev, { userId: SYSTEM_USER_ID, email: null })
+          ).rejects.toMatchObject({
+            statusCode: 409,
+            code: "idempotency_key_in_progress",
+          });
+        } finally {
+          await redis.del(key);
+        }
+      }
+    );
+
     it("holds an emit's idempotency key only briefly while its request runs", async () => {
       // A process that dies mid-request never releases its claim; one held for
       // the whole 24h result TTL would 409 every retry for a day.

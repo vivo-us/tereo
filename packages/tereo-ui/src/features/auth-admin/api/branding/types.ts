@@ -1,4 +1,7 @@
-import type { BrandingFooterLink, EffectiveBranding } from "@/features/auth";
+import type {
+  BrandingFooterLink,
+  EffectiveBranding,
+} from "@/components/branding/types";
 
 export type BrandingSource = "client" | "default" | "tereo";
 export type BrandingLayout = "centered" | "split";

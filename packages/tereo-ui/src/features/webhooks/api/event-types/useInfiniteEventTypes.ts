@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
@@ -37,7 +37,9 @@ const useInfiniteEventTypes = (): UseInfiniteReturn<EventTypeRow> => {
   });
 
   const queryRef = useRef(query);
-  queryRef.current = query;
+  useLayoutEffect(() => {
+    queryRef.current = query;
+  });
 
   const onQueryChange = useCallback((newQueryString: string) => {
     const params = new URLSearchParams(newQueryString);

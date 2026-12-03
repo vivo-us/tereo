@@ -36,7 +36,7 @@
   word-break: break-word;
   font-family: monospace;
   font-size: 0.85rem;
-  background: var(--color-surface-muted, rgba(127, 127, 127, 0.1));
+  background: var(--k-background-color-light);
   border-radius: 0.25rem;
 }
 

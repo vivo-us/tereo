@@ -8,6 +8,7 @@ import { readAllPages } from "../utils/pages.js";
 import { logger } from "../utils/logger.js";
 import { UsersClient } from "./users.js";
 import crypto from "crypto";
+import { z } from "zod";
 import type {
   Group,
   ListUserGroupsQuery,
@@ -57,6 +58,17 @@ declare global {
 const AUTH_CACHE_PREFIX = buildCachePrefix("auth-sdk");
 const INTROSPECT_CACHE_TTL_SECONDS = 60;
 const MAX_INTROSPECT_CACHE_TTL_SECONDS = 300;
+
+// Cached entries are checked for the fields read first; an entry that fails is
+// a miss, fetched from core again.
+const CachedUser = z.looseObject({
+  exists: z.boolean(),
+  user: z.looseObject({ id: z.string() }).optional(),
+});
+const CachedOrganization = z.looseObject({
+  exists: z.boolean(),
+  org: z.looseObject({ id: z.string() }).optional(),
+});
 
 /**
  * How long an active introspection may be cached: never past the token's
@@ -133,7 +145,10 @@ export class AuthServiceClient {
     const cacheKey = tokenCacheKey(token);
 
     if (caching) {
-      const cached = await safeCacheGet<IntrospectionResponse>(cacheKey);
+      const cached = await safeCacheGet<IntrospectionResponse>(
+        cacheKey,
+        z.looseObject({ active: z.boolean() })
+      );
       if (cached) return cached;
     }
 
@@ -208,7 +223,7 @@ export class AuthServiceClient {
     const cached = await safeCacheGet<{
       exists: boolean;
       user?: AuthServiceUser;
-    }>(cacheKey);
+    }>(cacheKey, CachedUser);
     if (cached) {
       return cached.exists && cached.user ? cached.user : null;
     }
@@ -259,7 +274,7 @@ export class AuthServiceClient {
         const cached = await safeCacheGet<{
           exists: boolean;
           user?: AuthServiceUser;
-        }>(userCacheKey(userId));
+        }>(userCacheKey(userId), CachedUser);
         if (cached) {
           result.set(userId, cached.exists && cached.user ? cached.user : null);
         } else if (UUID_RE.test(userId)) {
@@ -339,7 +354,7 @@ export class AuthServiceClient {
     const cached = await safeCacheGet<{
       exists: boolean;
       org?: AuthServiceOrganization;
-    }>(cacheKey);
+    }>(cacheKey, CachedOrganization);
     if (cached) {
       return cached.exists && cached.org ? cached.org : null;
     }

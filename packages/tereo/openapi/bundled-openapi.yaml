@@ -627,7 +627,7 @@ info:
       urlencoded form) is `400 invalid_request` on every route
     - `payload_too_large` - A JSON or form body over the body parser's limit (`413`, every route):
       10 MB under `/v1/files`, `/v1/webhooks` and `/v1/audit`, 10 KB for the auth routes
-    - `uri_too_long` - The URL's path (not its query string) is over 8 KiB, in bytes as sent
+    - `uri_too_long` - The URL's path is over 8 KiB or its query string over 64 KiB, in bytes as sent
       (`414`, every route)
     - `invalid_token` / `unauthorized` - Missing, invalid, expired or revoked access token, a
       token whose session was revoked, rotated or superseded or whose client was deleted, or an
@@ -1112,6 +1112,9 @@ paths:
         default organization and its renaming; `tereo.auth.user.created`,
         `tereo.auth.user.roles-changed` and `tereo.auth.organization.member-added` webhook
         events are emitted.
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The single-use setup token already makes a repeat a refusal.
 
         **Required permissions:**
 
@@ -3594,7 +3597,7 @@ paths:
         token with `core:account` or `core:organizations` (the latter reaches
         nothing else). Archived and inactive organizations are never listed.
 
-        Without `search`, only the caller's memberships. With `search` (2 to 100
+        Without `filter[q]`, only the caller's memberships. With `filter[q]` (2 to 100
         characters, matched case-insensitively against name and slug), the
         matching memberships; and, when the token holds
         `tereo.organizations.support.write`, every matching active organization, with
@@ -3630,13 +3633,15 @@ paths:
               - asc
               - desc
             default: asc
-        - name: search
+        - name: filter[q]
           in: query
-          description: Case-insensitive match on name or slug, 2 to 100 characters (`400` otherwise).
+          required: false
+          description: 'Case-insensitive match on name or slug, 2 to 100 characters (`400` otherwise). Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
           schema:
             type: string
             minLength: 2
             maxLength: 100
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -5000,8 +5005,96 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[id]
+          in: query
+          required: false
+          description: 'Filter by `id`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[id_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[id]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[email]
+          in: query
+          required: false
+          description: 'Filter by `email`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[email_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[email]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[isActive]
+          in: query
+          required: false
+          description: 'Filter by `isActive`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
+        - name: filter[userType]
+          in: query
+          required: false
+          description: 'Filter by `userType`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - human
+              - guest
+              - service_account
+          x-generated: filters
+        - name: filter[createdAt_gte]
+          in: query
+          required: false
+          description: '`createdAt` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_lte]
+          in: query
+          required: false
+          description: '`createdAt` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -6533,8 +6626,70 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[organizationId]
+          in: query
+          required: false
+          description: 'Filter by `organizationId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[email]
+          in: query
+          required: false
+          description: 'Filter by `email`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[email_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[email]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[isActive]
+          in: query
+          required: false
+          description: 'Filter by `isActive`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
+        - name: filter[expiresAt_gte]
+          in: query
+          required: false
+          description: '`expiresAt` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[expiresAt_lte]
+          in: query
+          required: false
+          description: '`expiresAt` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_gte]
+          in: query
+          required: false
+          description: '`createdAt` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_lte]
+          in: query
+          required: false
+          description: '`createdAt` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -6829,6 +6984,9 @@ paths:
         ends the user's other sessions. An audit entry is written and
         `tereo.auth.user.password-reset-requested` is emitted when a link is issued.
 
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The answer is the same for any address, so a repeat is harmless.
+
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
@@ -6905,6 +7063,9 @@ paths:
         link for an address the user has since left) is the same `404`, counted
         against the caller's IP (`429` past 10 misses per 900 seconds).
 
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. It only reads the one-time token.
+
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
@@ -6953,6 +7114,9 @@ paths:
         requests with one token, one succeeds). Ends no session. Public, with
         the same uniform `404` and per-IP limit as inspect. An audit entry is
         written and `tereo.auth.user.email-verified` is emitted (`via: link`).
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The one-time token is spent by the first success.
 
         **Required permissions:**
 
@@ -7098,6 +7262,9 @@ paths:
         for either, an email address now on an SSO-only domain), is the same `404`, and counts against the caller's IP
         (`429` past the limit, `503` when the limiter cannot reach Redis).
 
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. It only reads the one-time token.
+
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
@@ -7157,6 +7324,9 @@ paths:
         (the uniform `404`) once the user's email domain is SSO-only. An audit
         log entry is created and `tereo.auth.user.password-set` is emitted, with
         `via` set to `setup` or `reset` (never carrying the password). The UI then offers a sign-in at `/`.
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The one-time token is spent by the first success.
 
         **Required permissions:**
 
@@ -7299,8 +7469,60 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[clientId]
+          in: query
+          required: false
+          description: 'Filter by `clientId`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[clientId_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[clientId]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[clientType]
+          in: query
+          required: false
+          description: 'Filter by `clientType`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - confidential
+              - public
+          x-generated: filters
+        - name: filter[ownerId]
+          in: query
+          required: false
+          description: 'Filter by `ownerId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -7661,14 +7883,12 @@ paths:
       description: |
         Returns a page of groups, ordered by id, with each group's member count, `managedBy` and `skippedMemberCount`.
 
-        **Filters:**
-        - `organizationId`: an organization's id for its groups, or `global` for groups with none
-        - `definitionSource`: `local` (made through this API), `provisioned` (declared in provisioning documents) or `scim` (pushed by an identity provider)
-        - `includeArchived`: `true` to list archived groups too; archived groups are left out by default
-        - `q`: case-insensitive match on slug or name
+        **Filters:** `filter[organizationId]`, `filter[definitionSource]` and `filter[q]` (below), and
+        the flag `includeArchived`: `true` to list archived groups too; archived groups are left out by
+        default. The bare `organizationId`, `definitionSource` and `q` of earlier releases are a `400`.
 
         **Authorization:** `tereo.groups.read`. Without it, the caller must name one organization in
-        `organizationId` and be an `admin` or `owner` of it (`tereo.organizations.write` also passes, as
+        `filter[organizationId]` and be an `admin` or `owner` of it (`tereo.organizations.write` also passes, as
         on the organization routes), and sees only its groups; an inactive organization's groups
         stay readable this way. Every refusal is the same `403`, naming `tereo.groups.read`, whatever
         the organization or the caller's place in it.
@@ -7680,21 +7900,44 @@ paths:
       security:
         - BearerAuth: []
       parameters:
-        - name: organizationId
+        - name: filter[organizationId]
           in: query
           required: false
-          description: An organization's id (UUID), or `global`
+          description: 'An organization''s id for its groups, or `global` for groups with none. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
           schema:
             type: string
-        - name: definitionSource
+          x-generated: filters
+        - name: filter[definitionSource]
           in: query
           required: false
+          description: '`local` (made through this API), `provisioned` (declared in provisioning documents) or `scim` (pushed by an identity provider). Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
           schema:
             type: string
             enum:
               - local
               - provisioned
               - scim
+          x-generated: filters
+        - name: filter[definitionSource_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[definitionSource]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[q]
+          in: query
+          required: false
+          description: 'Case-insensitive match on slug or name. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 255
+          x-generated: filters
         - name: includeArchived
           in: query
           required: false
@@ -7705,13 +7948,6 @@ paths:
               - 'true'
               - 'false'
             default: 'false'
-        - name: q
-          in: query
-          required: false
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 255
         - name: sort
           in: query
           required: false
@@ -8569,8 +8805,60 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[displayName]
+          in: query
+          required: false
+          description: 'Filter by `displayName`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[displayName_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[displayName]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[isActive]
+          in: query
+          required: false
+          description: 'Filter by `isActive`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
+        - name: filter[serviceId]
+          in: query
+          required: false
+          description: 'Filter by `serviceId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeArchivedParam'
         - $ref: '#/components/parameters/IncludeRetiredParam'
         - $ref: '#/components/parameters/IncludeTotalParam'
@@ -9460,8 +9748,70 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[slug]
+          in: query
+          required: false
+          description: 'Filter by `slug`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[slug_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[slug]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[code]
+          in: query
+          required: false
+          description: 'Filter by `code`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[code_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[code]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[isActive]
+          in: query
+          required: false
+          description: 'Filter by `isActive`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeArchivedParam'
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
@@ -10406,8 +10756,60 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[displayName]
+          in: query
+          required: false
+          description: 'Filter by `displayName`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[displayName_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[displayName]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[serviceId]
+          in: query
+          required: false
+          description: 'Filter by `serviceId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[orgAssignable]
+          in: query
+          required: false
+          description: 'Filter by `orgAssignable`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeRetiredParam'
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
@@ -11514,8 +11916,60 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[slug]
+          in: query
+          required: false
+          description: 'Filter by `slug`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[slug_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[slug]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[organizationId]
+          in: query
+          required: false
+          description: 'Filter by `organizationId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[isActive]
+          in: query
+          required: false
+          description: 'Filter by `isActive`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -12573,8 +13027,42 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[slug]
+          in: query
+          required: false
+          description: 'Filter by `slug`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[slug_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[slug]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -12703,8 +13191,74 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilterOperatorParam'
+        - name: filter[status]
+          in: query
+          required: false
+          description: 'Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - approved
+              - revoked
+          x-generated: filters
+        - name: filter[status_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[status]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[kind]
+          in: query
+          required: false
+          description: 'Filter by `kind`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - role
+              - audience
+          x-generated: filters
+        - name: filter[kind_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[kind]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[serviceId]
+          in: query
+          required: false
+          description: 'Filter by `serviceId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[target]
+          in: query
+          required: false
+          description: 'Filter by `target`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[target_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[target]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -13358,8 +13912,93 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/FilesSortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - name: filter[name]
+          in: query
+          required: false
+          description: 'Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            minLength: 1
+          x-generated: filters
+        - name: filter[name_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[name]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[description]
+          in: query
+          required: false
+          description: 'Filter by `description`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            minLength: 1
+          x-generated: filters
+        - name: filter[description_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[description]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[policy]
+          in: query
+          required: false
+          description: 'Filter by `policy`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - public
+              - private
+          x-generated: filters
+        - name: filter[policy_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[policy]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[currentUsageBytes_gte]
+          in: query
+          required: false
+          description: '`currentUsageBytes` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[currentUsageBytes_lte]
+          in: query
+          required: false
+          description: '`currentUsageBytes` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[currentUsageBytes_gt]
+          in: query
+          required: false
+          description: '`currentUsageBytes` after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[currentUsageBytes_lt]
+          in: query
+          required: false
+          description: '`currentUsageBytes` before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -13976,8 +14615,45 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/FilesSortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - name: filter[objectKey]
+          in: query
+          required: false
+          description: 'Filter by `objectKey`. Operators: `contains`, `startsWith`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            maxLength: 1024
+          x-generated: filters
+        - name: filter[objectKey_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[objectKey]`: `contains`, `startsWith`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - startsWith
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[contentType]
+          in: query
+          required: false
+          description: 'Filter by `contentType`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            maxLength: 255
+          x-generated: filters
+        - name: filter[contentType_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[contentType]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
         - name: deleted
           in: query
@@ -16005,8 +16681,55 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/FilesSortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - name: filter[userId]
+          in: query
+          required: false
+          description: 'Filter by `userId`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[userId_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[userId]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[canRead]
+          in: query
+          required: false
+          description: 'Filter by `canRead`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
+        - name: filter[canWrite]
+          in: query
+          required: false
+          description: 'Filter by `canWrite`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
+        - name: filter[canDelete]
+          in: query
+          required: false
+          description: 'Filter by `canDelete`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -16283,8 +17006,78 @@ paths:
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/FilesSortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - name: filter[kind]
+          in: query
+          required: false
+          description: 'Filter by `kind`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - OBJECT
+              - ARCHIVE
+          x-generated: filters
+        - name: filter[kind_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[kind]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[objectId]
+          in: query
+          required: false
+          description: 'Filter by `objectId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[createdByUserId]
+          in: query
+          required: false
+          description: 'Filter by `createdByUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[revokedAt]
+          in: query
+          required: false
+          description: 'Filter by `revokedAt`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[revokedAt_gte]
+          in: query
+          required: false
+          description: '`revokedAt` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[revokedAt_lte]
+          in: query
+          required: false
+          description: '`revokedAt` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[revokedAt_gt]
+          in: query
+          required: false
+          description: '`revokedAt` after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[revokedAt_lt]
+          in: query
+          required: false
+          description: '`revokedAt` before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
         - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
@@ -16798,6 +17591,9 @@ paths:
         never with the password) when it uses up its address's `(token, ip)`
         window, or when it was checked during the per-token delay; other wrong
         passwords leave no entry.
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. A repeat unlocks again.
 
         **Required permissions:**
 
@@ -17333,8 +18129,70 @@ paths:
         - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/WebhooksFilterOperatorParam'
+        - name: filter[status]
+          in: query
+          required: false
+          description: 'Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - ACTIVE
+              - PAUSED
+              - DISABLED
+          x-generated: filters
+        - name: filter[status_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[status]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[url]
+          in: query
+          required: false
+          description: 'Filter by `url`. Operators: `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[description]
+          in: query
+          required: false
+          description: 'Filter by `description`. Operators: `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[eventType]
+          in: query
+          required: false
+          description: 'Filter by `eventType`. Operators: `equals`, `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[eventType_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[eventType]`: `equals`, `contains`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - contains
+            default: equals
+          x-generated: filters
+        - name: filter[archived]
+          in: query
+          required: false
+          description: 'Filter by `archived`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
         - $ref: '#/components/parameters/WebhooksIncludeArchivedParam'
       responses:
         '200':
@@ -17985,8 +18843,49 @@ paths:
         - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/WebhooksFilterOperatorParam'
+        - name: filter[status]
+          in: query
+          required: false
+          description: 'Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - PENDING
+              - SUCCESS
+              - FAILED
+          x-generated: filters
+        - name: filter[status_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[status]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[eventType]
+          in: query
+          required: false
+          description: 'Filter by `eventType`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_gte]
+          in: query
+          required: false
+          description: '`createdAt` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_lte]
+          in: query
+          required: false
+          description: '`createdAt` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
       responses:
         '200':
           description: Paginated list of webhook deliveries
@@ -18247,8 +19146,30 @@ paths:
         - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
-        - $ref: '#/components/parameters/FilterValueParam'
-        - $ref: '#/components/parameters/WebhooksFilterOperatorParam'
+        - name: filter[source]
+          in: query
+          required: false
+          description: 'Filter by `source`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[eventType]
+          in: query
+          required: false
+          description: 'Filter by `eventType`. Operators: `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[retired]
+          in: query
+          required: false
+          description: 'Filter by `retired`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          x-generated: filters
       responses:
         '200':
           description: Paginated list of event types
@@ -18793,8 +19714,156 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/OrganizationFilterParam'
         - $ref: '#/components/parameters/SearchParam'
-        - $ref: '#/components/parameters/AuditFilterValueParam'
-        - $ref: '#/components/parameters/AuditFilterOperatorParam'
+        - name: filter[source]
+          in: query
+          required: false
+          description: 'Filter by `source`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[source_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[source]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[userId]
+          in: query
+          required: false
+          description: 'Filter by `userId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[writerUserId]
+          in: query
+          required: false
+          description: 'Filter by `writerUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[userEmail]
+          in: query
+          required: false
+          description: 'Filter by `userEmail`. Operators: `equals`, `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[userEmail_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[userEmail]`: `equals`, `contains`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - contains
+            default: equals
+          x-generated: filters
+        - name: filter[action]
+          in: query
+          required: false
+          description: 'Filter by `action`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - CREATE
+              - UPDATE
+              - DELETE
+              - MERGE
+              - ARCHIVE
+              - RESTORE
+              - LOGIN
+              - LOGOUT
+          x-generated: filters
+        - name: filter[action_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[action]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[entityType]
+          in: query
+          required: false
+          description: 'Filter by `entityType`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[entityType_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[entityType]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[entityId]
+          in: query
+          required: false
+          description: 'Filter by `entityId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[entityName]
+          in: query
+          required: false
+          description: 'Filter by `entityName`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[entityName_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[entityName]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[ipAddress]
+          in: query
+          required: false
+          description: 'Filter by `ipAddress`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[correlationId]
+          in: query
+          required: false
+          description: 'Filter by `correlationId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_gte]
+          in: query
+          required: false
+          description: '`createdAt` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_lte]
+          in: query
+          required: false
+          description: '`createdAt` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
       responses:
         '200':
           description: Paginated list of audit log entries
@@ -19075,8 +20144,99 @@ paths:
         - $ref: '#/components/parameters/AuditSortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/OrganizationFilterParam'
-        - $ref: '#/components/parameters/AuditFilterValueParam'
-        - $ref: '#/components/parameters/AuditFilterOperatorParam'
+        - name: filter[source]
+          in: query
+          required: false
+          description: 'Filter by `source`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[source_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[source]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[userId]
+          in: query
+          required: false
+          description: 'Filter by `userId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[writerUserId]
+          in: query
+          required: false
+          description: 'Filter by `writerUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[userEmail]
+          in: query
+          required: false
+          description: 'Filter by `userEmail`. Operators: `equals`, `contains`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[userEmail_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[userEmail]`: `equals`, `contains`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - contains
+            default: equals
+          x-generated: filters
+        - name: filter[action]
+          in: query
+          required: false
+          description: 'Filter by `action`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - CREATE
+              - UPDATE
+              - DELETE
+              - MERGE
+              - ARCHIVE
+              - RESTORE
+              - LOGIN
+              - LOGOUT
+          x-generated: filters
+        - name: filter[action_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[action]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[createdAt_gte]
+          in: query
+          required: false
+          description: '`createdAt` at or after this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[createdAt_lte]
+          in: query
+          required: false
+          description: '`createdAt` at or before this value. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
       responses:
         '200':
           description: Paginated list of audit log entries for the entity
@@ -19544,7 +20704,7 @@ paths:
         - Admin - Notifications
       summary: List notification connections
       description: |
-        Returns a page of the connections, optionally of one channel (`channel`, bound to the
+        Returns a page of the connections, optionally of one channel (`filter[channel]`, bound to the
         cursor), by `slug` (default) or `createdAt`. Secrets are never returned.
 
         **Required permission:** `tereo.notifications.deliveries.read`
@@ -19557,7 +20717,15 @@ paths:
         - BearerAuth:
             - tereo.notifications.deliveries.read
       parameters:
-        - $ref: '#/components/parameters/NotificationChannelFilterParam'
+        - name: filter[channel]
+          in: query
+          required: false
+          description: 'Only the connections of this channel. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - email
+          x-generated: filters
         - name: sort
           in: query
           required: false
@@ -25478,38 +26646,6 @@ components:
           - 'true'
           - 'false'
         default: 'false'
-    FilterValueParam:
-      name: filter[field]
-      in: query
-      description: |
-        Filter value. Replace `field` with the field name to filter on.
-        See endpoint description for available filter fields and operators.
-      schema:
-        type: string
-        maxLength: 500
-    FilterOperatorParam:
-      name: filter[field_op]
-      in: query
-      description: |
-        Filter operator. Replace `field` with the field name.
-        Supported operators: `equals`, `contains`, `in`, `gte`, `lte`, `gt`, `lt`, `startsWith`, `endsWith`.
-        `contains`, `startsWith` and `endsWith` ignore case and match the value literally
-        (`%`, `_` and `\` are not wildcards).
-        For range operators (gte/lte/gt/lt), use `filter[field_gte]` format instead.
-        Defaults to `equals` if not specified.
-      schema:
-        type: string
-        enum:
-          - equals
-          - contains
-          - in
-          - gte
-          - lte
-          - gt
-          - lt
-          - startsWith
-          - endsWith
-        default: equals
     WebhookIdHeader:
       name: X-Webhook-Id
       in: header
@@ -25694,28 +26830,6 @@ components:
         type: string
         minLength: 1
         maxLength: 255
-    FilesFilterOperatorParam:
-      name: filter[field_op]
-      in: query
-      description: |
-        Filter operator. Replace `field` with the field name.
-        Supported operators: `equals`, `contains`, `in`, `gte`, `lte`, `gt`, `lt`, `startsWith`, `endsWith`;
-        each operation lists the ones each field allows. `in` takes a comma-separated list.
-        Range operators (gte/lte/gt/lt) can also be written as `filter[field_gte]=value`.
-        Defaults to `equals` if not specified.
-      schema:
-        type: string
-        enum:
-          - equals
-          - contains
-          - in
-          - gte
-          - lte
-          - gt
-          - lt
-          - startsWith
-          - endsWith
-        default: equals
     ShareIdParam:
       name: id
       in: path
@@ -25801,25 +26915,6 @@ components:
         minimum: 1
         maximum: 200
         default: 50
-    WebhooksFilterOperatorParam:
-      name: filter[field_op]
-      in: query
-      description: |
-        Filter operator. Replace `field` with the field name.
-        Supported operators: `equals`, `contains` (case-insensitive), `in`
-        (comma-separated values), and `gte` / `lte` for date ranges — which are
-        usually written as their own keys, `filter[field_gte]` / `filter[field_lte]`.
-        Defaults to `equals` if not specified. An operator or field the endpoint
-        does not list is a 400.
-      schema:
-        type: string
-        enum:
-          - equals
-          - contains
-          - in
-          - gte
-          - lte
-        default: equals
     WebhooksIdParam:
       name: id
       in: path
@@ -25870,38 +26965,6 @@ components:
         enum:
           - createdAt
         default: createdAt
-    AuditFilterValueParam:
-      name: filter[field]
-      in: query
-      description: |
-        Filter value. Replace `field` with the field name to filter on.
-        See endpoint description for available filter fields and operators;
-        a field the endpoint does not list is a `400`. With the `in` operator the
-        value is a comma-separated list. Repeating a key
-        (`filter[x]=a&filter[x]=b`) ANDs the clauses, pairing each value with the
-        `filter[x_op]` at the same position (or one operator for all).
-        `createdAt` takes an ISO 8601 date or date-time, usually as
-        `filter[createdAt_gte]` / `filter[createdAt_lte]`; the two bounds combine
-        into one range whatever their order in the query string.
-      schema:
-        type: string
-    AuditFilterOperatorParam:
-      name: filter[field_op]
-      in: query
-      description: |
-        Filter operator. Replace `field` with the field name.
-        Supported operators: `equals`, `contains`, `in`, `gte`, `lte` — each field
-        allows only the ones its endpoint lists; any other is a `400`.
-        Defaults to `equals` if not specified. `contains` is case-insensitive.
-      schema:
-        type: string
-        enum:
-          - equals
-          - contains
-          - in
-          - gte
-          - lte
-        default: equals
     AuditIdParam:
       name: id
       in: path
@@ -25979,12 +27042,6 @@ components:
       schema:
         type: string
         format: uuid
-    NotificationChannelFilterParam:
-      name: channel
-      in: query
-      required: false
-      schema:
-        $ref: '#/components/schemas/NotificationChannel'
     NotificationIdParam:
       name: id
       in: path

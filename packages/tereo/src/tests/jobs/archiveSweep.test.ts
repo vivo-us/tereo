@@ -140,4 +140,21 @@ describe("processArchiveSweepTick", () => {
       [live.id, expired.id, revoked.id].sort()
     );
   });
+
+  it("audits an archive once when two sweeps run at the same time", async () => {
+    const graceMs = env.FILE_SERVICE_SHARE_RETENTION_DAYS * DAY_MS;
+    const lapsed = await createArchive(new Date(Date.now() - graceMs - DAY_MS));
+
+    await Promise.all([processArchiveSweepTick(), processArchiveSweepTick()]);
+
+    const entries = (
+      await prisma.auditLogEntry.findMany({
+        where: { entityType: "archiveSweep", entityId: String(bucketId) },
+      })
+    ).filter((e) => JSON.stringify(e.metadata).includes(lapsed.id));
+    expect(entries).toHaveLength(1);
+    expect(
+      await prisma.archiveRequest.findUnique({ where: { id: lapsed.id } })
+    ).toBeNull();
+  });
 });

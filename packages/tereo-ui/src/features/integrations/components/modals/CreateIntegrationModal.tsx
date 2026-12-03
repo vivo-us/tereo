@@ -1,8 +1,8 @@
 import { IntegrationCredentialsDisplay } from "@/features/integrations/components/IntegrationCredentialsDisplay";
-import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import useCreateIntegration from "@/features/integrations/api/useCreateIntegration";
 import type { CreatedIntegration } from "@/features/integrations/api/types";
 import { Button, Col, Form, Input, Modal, Select } from "@kosmeo-ui/react";
+import useAllOrganizations from "@/hooks/useAllOrganizations";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useState } from "react";
@@ -126,7 +126,7 @@ const CreateIntegrationModal = ({
               ]}
               onChange={(value) => setOrganizationId(value ?? PLATFORM)}
             />
-            <p className="v-help-text">
+            <p className="k-help-text">
               The organization is fixed once set. An org-bound integration works
               inside that organization with org roles; a platform one gets
               global roles.

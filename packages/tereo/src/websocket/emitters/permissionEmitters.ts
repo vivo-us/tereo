@@ -75,7 +75,7 @@ export const notifyUsersRolesChanged = (userIds: string[]) => {
 export const notifyRolePermissionsChanged = async (roleId: string) => {
   const affectedUserIds = await db.roles.getUserIdsByRoleId(roleId);
   if (affectedUserIds.length === 0) {
-    logger.debug(`No users affected by role ${roleId} permission change`);
+    logger.debug({ roleId }, "No users affected by role permission change");
     return;
   }
 
@@ -88,7 +88,7 @@ export const notifyRolePermissionsChanged = async (roleId: string) => {
 export const notifyRoleStatusChanged = async (roleId: string) => {
   const affectedUserIds = await db.roles.getUserIdsByRoleId(roleId);
   if (affectedUserIds.length === 0) {
-    logger.debug(`No users affected by role ${roleId} status change`);
+    logger.debug({ roleId }, "No users affected by role status change");
     return;
   }
 

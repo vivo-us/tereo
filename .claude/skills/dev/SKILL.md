@@ -75,7 +75,7 @@ Run with `npx nx run tereo:<target>`, or across projects with `npx nx run-many -
 | Project | Targets |
 | ------- | ------- |
 | `tereo` | `generate` (prisma generate), `build`, `check` (both after `^build` + `generate`), `dev` (no telemetry `--import`; prefer `npm run dev`), `test`, `test:unit`, `test:docker` (`./docker/test/run.sh`), `docker` (builds the image, UI included), `clean` |
-| `@tereo-io/sdk` | `build`, `check`, `test`, `test:docker`, `clean` |
+| `@tereo-io/sdk`, `@tereo-io/mcp`, `@tereo-io/react` | `build`, `check`, `test`, `test:unit`, `clean` |
 | `@tereo-io/mcp`, `@tereo-io/react` | `build`, `check`, `test` |
 | `tereo-ui` | `build` (`vite build` → `dist/`, base `/`), `check` (tsc and `scripts/check-routes.mjs`), `dev` (`vite`, :4000), `test`, `clean` |
 | `tereo-e2e` | `e2e` |
@@ -167,13 +167,13 @@ source; a unit test fails when it is stale. Restart the test stack's Tereo so it
 
 ## Docker (services)
 
-| Command                                     | Purpose                                                 |
-| ------------------------------------------- | ------------------------------------------------------- |
-| `docker compose up -d postgres redis tereo` | Backing services for `npm run dev`                      |
-| `docker compose up --build`                 | The whole stack, built from source                      |
-| `docker compose logs -f tereo`              | Tail the service                                        |
-| `docker compose down`                       | Stop, keep data                                         |
-| `docker compose down -v`                    | Stop **and delete** the database and volumes; ask first |
+| Command                               | Purpose                                                 |
+| ------------------------------------- | ------------------------------------------------------- |
+| `docker compose up -d postgres redis` | Backing services for `npm run dev`                      |
+| `docker compose up --build`           | The whole stack, built from source                      |
+| `docker compose logs -f core`         | Tail the service                                        |
+| `docker compose down`                 | Stop, keep data                                         |
+| `docker compose down -v`              | Stop **and delete** the database and volumes; ask first |
 
 ## Troubleshooting
 

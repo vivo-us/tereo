@@ -31,7 +31,7 @@ const PermissionDetailModal = ({
         items={[
           {
             label: "Name",
-            value: <span className="v-mono">{permission.name}</span>,
+            value: <span className="k-mono">{permission.name}</span>,
           },
           { label: "Display Name", value: permission.displayName },
           { label: "Description", value: permission.description || "-" },

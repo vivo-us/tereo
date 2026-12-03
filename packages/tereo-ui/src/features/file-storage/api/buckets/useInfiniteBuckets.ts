@@ -1,6 +1,6 @@
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
 import { useAuth, useAxios } from "@/lib/auth";
 import type { Bucket } from "./types";
 
@@ -50,7 +50,9 @@ const useInfiniteBuckets = (): UseInfiniteReturn<Bucket> => {
   });
 
   const queryRef = useRef(query);
-  queryRef.current = query;
+  useLayoutEffect(() => {
+    queryRef.current = query;
+  });
 
   const onQueryChange = useCallback((newQueryString: string) => {
     const normalized = normalizeQuery(newQueryString);

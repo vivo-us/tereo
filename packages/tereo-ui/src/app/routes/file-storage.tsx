@@ -1,10 +1,11 @@
 import { FileStorageSidebar } from "@/app/layouts/FileStorageSidebar";
+import { BucketDetail, BucketList } from "@/features/file-storage";
 import { UploadTrackerProvider } from "@/features/file-storage";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
 import { UploadTracker } from "@/features/file-storage";
 import { RequireAuth } from "@/features/auth";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (
   <RequireAuth requiredPermission="tereo.files.buckets.read">
@@ -31,22 +32,11 @@ export const fileStorageRoute: RouteObject = {
     {
       path: "buckets",
       handle: { title: "Buckets" },
-      element: canRead(
-        namedLazy(
-          () => import("@/features/file-storage/components/buckets/BucketList"),
-          "BucketList"
-        )
-      ),
+      element: canRead(suspended(BucketList)),
     },
     {
       path: "buckets/:bucketName",
-      element: canRead(
-        namedLazy(
-          () =>
-            import("@/features/file-storage/components/buckets/BucketDetail"),
-          "BucketDetail"
-        )
-      ),
+      element: canRead(suspended(BucketDetail)),
     },
   ],
 };
