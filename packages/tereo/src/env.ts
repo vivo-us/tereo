@@ -446,6 +446,9 @@ const EnvFields = z
     // A JSON provisioning document, or a folder of them, declaring the
     // services, login clients and custom roles core applies at start.
     PROVISIONING_PATH: z.string().optional(),
+    // Retired for PROVISIONING_PATH; read only to warn that it is ignored
+    // (`stalePathWarnings`).
+    PROVISIONING_FILE: z.string().optional(),
     // The admin UI's build, served at the root when present (the Docker image has
     // it). Missing, core serves the API alone.
     UI_DIST_PATH: z.string().default(DEFAULT_UI_DIST_PATH),

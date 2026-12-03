@@ -76,11 +76,7 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
       if (running) throw new Error("Server is already running");
       running = true;
       setDraining(false);
-      const stale = stalePathWarnings({
-        ...env,
-        PROVISIONING_FILE: process.env.PROVISIONING_FILE,
-      });
-      for (const warning of stale) logger.warn(warning);
+      for (const warning of stalePathWarnings(env)) logger.warn(warning);
 
       // Before anything signs, verifies or decrypts.
       await loadKeys();

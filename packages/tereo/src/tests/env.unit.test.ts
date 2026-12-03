@@ -437,6 +437,9 @@ const OUTSIDE_SCHEMA = new Set([
 // Not variables: `SIGNING_KEYS` gathers the `*_SIGNING_KEY_V{n}` keys by name.
 const NOT_VARIABLES = new Set(["SIGNING_KEYS"]);
 
+// Retired: read only to warn that they are ignored, so not offered.
+const RETIRED = new Set(["PROVISIONING_FILE"]);
+
 const listed = (): Set<string> => {
   const names = new Set<string>();
   for (const line of readFileSync(EXAMPLE, "utf8").split("\n")) {
@@ -450,7 +453,8 @@ describe(".env.example", () => {
   it("lists every env variable", () => {
     const names = listed();
     const missing = Object.keys(EnvShape.shape).filter(
-      (name) => !NOT_VARIABLES.has(name) && !names.has(name)
+      (name) =>
+        !NOT_VARIABLES.has(name) && !RETIRED.has(name) && !names.has(name)
     );
     expect(missing).toEqual([]);
     expect(names.has("CURSOR_SIGNING_KEY_V1")).toBe(true);
