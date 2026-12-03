@@ -20,11 +20,17 @@
  * - resource-scoped access (organization membership, bucket grants,
  *   ownership): those belong in the routes' own `.permissions` files.
  *
+ * That every unlisted route has a permission gate and every listed one
+ * exists is checked over the source, in
+ * `conventions/routeAuthorization.unit.test.ts`; that the OpenAPI documents
+ * exactly the mounted routes, in `conventions/openapiRoutes.unit.test.ts`.
+ *
  * CORS preflights (`app.options` in `app.ts`) are mounted on the app, not
  * under `routes/`, so they are outside the table by design.
  */
 import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
 import { getTestPrincipalToken } from "../support/principals.js";
+import { staticRoutes } from "../support/pure/staticRoutes.js";
 import { hasPermission } from "../../utils/permissions.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CORE_URL } from "../support/coreUrl.js";
@@ -37,7 +43,7 @@ import {
   RESOURCE_SCOPED,
   SIGNED_IN_ONLY,
   type Allowlist,
-} from "../support/routeAllowlists.js";
+} from "../support/pure/routeAllowlists.js";
 
 const PARAM = "00000000-0000-7000-8000-000000000000";
 
@@ -122,12 +128,29 @@ describe("route table", () => {
     ]);
   });
 
-  it("lists only routes that exist", () => {
-    const table = new Set(routes.map(({ method, path }) => key(method, path)));
-    const missing = [...PUBLIC, ...SIGNED_IN_ONLY, ...RESOURCE_SCOPED]
-      .map(([method, path]) => key(method, path))
-      .filter((entry) => !table.has(entry));
-    expect(missing).toEqual([]);
+  // The unit convention tests read routes from the source; this keeps that
+  // reading true to what core mounts.
+  it("matches the table read from the source", () => {
+    const view = (r: {
+      method: string;
+      path: string;
+      gated: boolean;
+      idempotent: boolean;
+      noStore: boolean;
+    }) => ({
+      method: r.method,
+      path: r.path,
+      gated: r.gated,
+      idempotent: r.idempotent,
+      noStore: r.noStore,
+    });
+    const order = (a: { method: string; path: string }, b: typeof a) =>
+      key(a.method, a.path).localeCompare(key(b.method, b.path));
+    expect(staticRoutes().map(view).sort(order)).toEqual(
+      routes
+        .map((r) => view({ ...r, gated: r.permissions.length > 0 }))
+        .sort(order)
+    );
   });
 });
 
@@ -217,32 +240,6 @@ describe("OpenAPI matches the routes", () => {
     op.parameters
       ?.map(resolve)
       .find((p) => p.in === "header" && p.name === name);
-
-  it("documents only routes that exist", () => {
-    const orphans = operations
-      .filter(
-        (o) =>
-          !routes.some(
-            (r) => r.method === o.method && norm(r.path) === norm(o.path)
-          )
-      )
-      .map((o) => `${o.method.toUpperCase()} ${o.path}`);
-    expect(orphans).toEqual([]);
-  });
-
-  it("documents every route that exists, except SCIM's", () => {
-    // SCIM (RFC 7644) is documented in docs/scim.md, not in the OpenAPI. A
-    // HEAD is its GET's, which the spec documents once.
-    const undocumented = routes
-      .filter(
-        (r) =>
-          !r.path.startsWith("/scim/") &&
-          !documented(r) &&
-          !(r.method === "head" && documented({ ...r, method: "get" }))
-      )
-      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
-    expect(undocumented).toEqual([]);
-  });
 
   // The permissions a request must hold, less any another of them includes
   // (a gate's `read` under the route's own `write`): what the spec names.

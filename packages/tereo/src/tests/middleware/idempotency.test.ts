@@ -1,19 +1,11 @@
 // @module-tag int
 // @module-tag platform
 
-import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
 import { getTestPrincipalToken } from "../support/principals.js";
-import { beforeAll, describe, expect, it } from "vitest";
 import { BASE_URL } from "../support/auth/constants.js";
 import { prisma } from "../../utils/db/prisma.js";
+import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import {
-  IDEMPOTENCY_EXEMPT,
-  UNAUTHENTICATED_POSTS,
-  PROTOCOL,
-  PUBLIC,
-  type Allowlist,
-} from "../support/routeAllowlists.js";
 
 const PERMISSIONS = ["tereo.roles.write", "tereo.groups.write"];
 
@@ -259,117 +251,5 @@ describe("Idempotency-Key on a route whose response holds a secret", () => {
     const other = await post("/v1/admin/clients", auth, clientBody(), key);
     expect(other.status).toBe(409);
     expect((await other.json()).error).toBe("idempotency_key_reused");
-  });
-});
-
-let routes: RouteEntry[];
-
-beforeAll(async () => {
-  routes = await collectRoutes();
-});
-
-const listed = (list: Allowlist, route: RouteEntry) =>
-  list.some(([method, path]) => method === route.method && path === route.path);
-
-const unmatched = (list: Allowlist) =>
-  list
-    .filter(
-      ([method, path]) =>
-        !routes.some((r) => r.method === method && r.path === path)
-    )
-    .map(([method, path]) => `${method.toUpperCase()} ${path}`);
-
-describe("Idempotency-Key on every authenticated POST", () => {
-  it("runs the idempotent middleware on every POST that takes a bearer token", () => {
-    const missing = routes
-      .filter(
-        (r) =>
-          r.method === "post" &&
-          !r.idempotent &&
-          !listed(UNAUTHENTICATED_POSTS, r) &&
-          !listed(PROTOCOL, r) &&
-          !listed(IDEMPOTENCY_EXEMPT, r)
-      )
-      .map((r) => `POST ${r.path}`);
-    expect(missing).toEqual([]);
-  });
-
-  it("leaves protocol routes as their RFCs define them", () => {
-    const touched = routes
-      .filter((r) => r.idempotent && listed(PROTOCOL, r))
-      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
-    expect(touched).toEqual([]);
-  });
-
-  it("lists every SCIM route as a protocol route", () => {
-    const unlisted = routes
-      .filter((r) => r.path.startsWith("/scim/") && !listed(PROTOCOL, r))
-      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
-    expect(unlisted).toEqual([]);
-  });
-
-  it("names only routes that exist", () => {
-    expect(unmatched(PROTOCOL)).toEqual([]);
-    expect(unmatched(IDEMPOTENCY_EXEMPT)).toEqual([]);
-    expect(unmatched(UNAUTHENTICATED_POSTS)).toEqual([]);
-  });
-
-  it("lists each unauthenticated POST as a deliberate exception, and only those", () => {
-    // Anonymous callers have no key scope, and the bodies hold secrets
-    // (passwords, one-time tokens): see docs/errors.md.
-    const unlisted = routes
-      .filter(
-        (r) =>
-          r.method === "post" &&
-          !r.idempotent &&
-          listed(PUBLIC, r) &&
-          !listed(PROTOCOL, r) &&
-          !listed(UNAUTHENTICATED_POSTS, r)
-      )
-      .map((r) => `POST ${r.path}`);
-    expect(unlisted).toEqual([]);
-    const signedIn = routes
-      .filter((r) => r.idempotent && listed(UNAUTHENTICATED_POSTS, r))
-      .map((r) => `POST ${r.path}`);
-    expect(signedIn).toEqual([]);
-  });
-
-  it("keeps protocol routes out of the other exemption lists", () => {
-    const both = routes
-      .filter((r) => listed(PROTOCOL, r) && listed(IDEMPOTENCY_EXEMPT, r))
-      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
-    expect(both).toEqual([]);
-  });
-});
-
-describe("routes whose response holds a secret", () => {
-  it("run idempotentNoStore", () => {
-    const noStore = routes
-      .filter((r) => r.noStore)
-      .map((r) => `${r.method.toUpperCase()} ${r.path}`)
-      .sort();
-    expect(noStore).toEqual(
-      [
-        "POST /v1/account/identities",
-        "POST /v1/account/photo",
-        "POST /v1/account/totp/recovery-codes",
-        "POST /v1/account/totp/setup",
-        "POST /v1/account/totp/setup/verify",
-        "POST /v1/admin/clients",
-        "POST /v1/admin/clients/:id/regenerate-secret",
-        "POST /v1/admin/guests",
-        "POST /v1/admin/guests/:id/password-setup-link",
-        "POST /v1/admin/identity-providers/:id/scim/tokens",
-        "POST /v1/admin/integrations",
-        "POST /v1/admin/integrations/:id/regenerate-secret",
-        "POST /v1/admin/services",
-        "POST /v1/admin/services/:id/regenerate-secret",
-        "POST /v1/files/buckets/:name/archives",
-        "POST /v1/files/buckets/:name/objects/by-id/:id/presign",
-        "POST /v1/files/buckets/:name/shares",
-        "POST /v1/webhooks/webhooks",
-        "POST /v1/webhooks/webhooks/:id/rotate-secret",
-      ].sort()
-    );
   });
 });

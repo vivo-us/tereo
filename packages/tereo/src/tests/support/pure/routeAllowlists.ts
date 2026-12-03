@@ -1,4 +1,4 @@
-import type { RouteMethod } from "./routeTable.js";
+import type { RouteMethod } from "./staticRoutes.js";
 
 export type Allowlist = ReadonlyArray<readonly [RouteMethod, string, string]>;
 
@@ -396,9 +396,11 @@ export const SIGNED_IN_ONLY: Allowlist = [
 ];
 
 /**
- * Routes whose 403 for a token without permissions comes from a check on the
- * resource (organization membership, a bucket grant), not from a permission
- * gate. Only the status is asserted for them.
+ * Routes that authorize in their controller, not with `requirePermission`:
+ * their 403 for a token without permissions comes from a check on the
+ * resource (organization membership, a bucket grant) or on one of several
+ * permissions. Only the status is asserted for them. Each one's OpenAPI
+ * operation names the permission or grant in its Required permissions block.
  */
 export const RESOURCE_SCOPED: Allowlist = [
   [
@@ -505,6 +507,21 @@ export const RESOURCE_SCOPED: Allowlist = [
     "put",
     "/v1/admin/groups/:id/roles",
     "tereo.groups.write, or for an organization's group an admin or owner of its organization; a missing group is refused like an inaccessible one",
+  ],
+  [
+    "delete",
+    "/v1/admin/groups/:id/scim",
+    "tereo.groups.write, or for an organization's group an admin or owner of its organization; a missing group is refused like an inaccessible one",
+  ],
+  [
+    "get",
+    "/v1/admin/groups/:id/scim/skipped-members",
+    "tereo.groups.read, or for an organization's group an admin or owner of its organization; a missing group is refused like an inaccessible one",
+  ],
+  [
+    "get",
+    "/v1/notifications/:id",
+    "One of two permissions, which requirePermission cannot express: tereo.notifications.write for the caller's own notifications, tereo.notifications.deliveries.read for any",
   ],
   [
     "get",

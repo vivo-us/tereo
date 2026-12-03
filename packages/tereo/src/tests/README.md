@@ -110,7 +110,12 @@ requires (`AREA_BY_PATH` in `tags.ts`, longest prefix wins). Detail tags are opt
   400 has core's error shape.
 - **Auth enforcement**: `routes/routes.permissions.test.ts` walks every mounted route and asserts
   401 without a token and 403 with a token without permissions. Per-route files test only
-  route-specific authorization (`.permissions`).
+  route-specific authorization (`.permissions`). The unit convention tests read the routes from
+  the source (`support/pure/staticRoutes.ts`, which `routes.permissions` checks against the
+  mounted table): every route has a permission gate or is listed with its reason in
+  `support/pure/routeAllowlists.ts` (`routeAuthorization`), every POST takes an `Idempotency-Key`
+  or is an exception (`idempotencyExemptions`), and the OpenAPI documents exactly the mounted
+  routes (`openapiRoutes`).
 - **Side effects**: one test per mutation for its audit entry, outbox event or delivery.
   Read emitted events with `emittedEvents` (`support/outboxLog.ts`), never from `core.outbox`: the
   server's reaper deletes a row once it has dispatched it. Deliveries land in no fixed order, so
