@@ -11,9 +11,9 @@
 
 # ---------------------------------------------------------------------------
 # UI: the admin UI's build (base /). No VITE_CORE_URL: the build calls core on
-# its own origin.
+# its own origin. Static files: built once, on the build machine's platform.
 # ---------------------------------------------------------------------------
-FROM node:26-alpine AS ui
+FROM --platform=$BUILDPLATFORM node:26-alpine AS ui
 
 WORKDIR /app
 
@@ -40,9 +40,12 @@ COPY packages/tereo/openapi ./packages/tereo/openapi
 RUN npm run build -w tereo-ui
 
 # ---------------------------------------------------------------------------
-# Build: core, compiled with dev dependencies.
+# Build: core, compiled with dev dependencies. Its output (compiled JS and the
+# Prisma client, JS and WebAssembly) runs on any platform, so it is built once,
+# on the build machine's: Prisma's schema parser fails under QEMU on Node 26,
+# and emulation is slow.
 # ---------------------------------------------------------------------------
-FROM node:26-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 
 WORKDIR /app
 
