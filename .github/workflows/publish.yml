@@ -162,6 +162,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}},value=${{ steps.version.outputs.version }}
             type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }}
+            type=raw,value=latest
           labels: |
             org.opencontainers.image.title=tereo-migrate
             org.opencontainers.image.description=Tereo's database migrations and seed, run once per deploy
