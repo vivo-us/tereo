@@ -5,7 +5,6 @@ import type { WebhookScope } from "./webhookOwnership.js";
 import { canReadBucket } from "./bucketAccess.js";
 import { hasPermission } from "./permissions.js";
 import { capToCeiling } from "./coreAccess.js";
-import { prisma } from "./db/prisma.js";
 import db from "./db/index.js";
 import {
   ForbiddenError,
@@ -71,16 +70,10 @@ const actsAsOrgAdmin = async (
   if (hasPermission(reader.permissions, "tereo.organizations.write")) {
     return true;
   }
-  const member = await prisma.organizationMember.findFirst({
-    where: {
-      userId: reader.userId,
-      organizationId,
-      memberRole: { in: ["admin", "owner"] },
-      organization: { isActive: true, archivedAt: null },
-    },
-    select: { id: true },
-  });
-  return member !== null;
+  return db.organizations.isActiveMember(reader.userId, organizationId, [
+    "admin",
+    "owner",
+  ]);
 };
 
 /** Whether `event` is a group event of the organization it is emitted in. */
@@ -134,20 +127,9 @@ const actingPermissions = async (
   userId: string,
   organizationId: string | null
 ): Promise<string[] | null> => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { isActive: true },
-  });
-  if (!user?.isActive) return null;
+  if (!(await db.users.isActive(userId))) return null;
   if (!organizationId) return db.roles.getUserPermissions(userId, null);
-  const member = await prisma.organizationMember.findFirst({
-    where: {
-      userId,
-      organizationId,
-      organization: { isActive: true, archivedAt: null },
-    },
-    select: { id: true },
-  });
+  const member = await db.organizations.isActiveMember(userId, organizationId);
   return db.roles.getUserPermissions(userId, member ? organizationId : null);
 };
 

@@ -6,7 +6,6 @@ import { emitEventSchema, batchEmitEventSchema } from "./schemas.js";
 import { CORE_SERVICE_ID } from "../../../../definitions/index.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateBody } from "../../../../utils/validateReq.js";
-import { prisma } from "../../../../utils/db/prisma.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
@@ -26,10 +25,7 @@ import {
  * Unregistered event types pass here and are refused with a 400 later.
  */
 const assertMayEmit = async (auth: AuthContext, eventTypes: string[]) => {
-  const owners = await prisma.eventType.findMany({
-    where: { eventType: { in: [...new Set(eventTypes)] } },
-    select: { eventType: true, serviceId: true },
-  });
+  const owners = await db.eventTypes.listOwners([...new Set(eventTypes)]);
 
   const coreOwned = owners.filter((e) => e.serviceId === CORE_SERVICE_ID);
   if (coreOwned.length > 0) {
@@ -68,10 +64,7 @@ const assertMayEmit = async (auth: AuthContext, eventTypes: string[]) => {
 /** Every organization named must exist; archived ones still count. */
 const assertOrganizationsExist = async (organizationIds: string[]) => {
   const ids = [...new Set(organizationIds)];
-  const found = await prisma.organization.findMany({
-    where: { id: { in: ids } },
-    select: { id: true },
-  });
+  const found = await db.organizations.listExistingIds(ids);
   const known = new Set(found.map((o) => o.id));
   const missing = ids.filter((id) => !known.has(id));
   if (missing.length > 0) {

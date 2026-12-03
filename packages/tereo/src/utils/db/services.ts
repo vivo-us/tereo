@@ -143,3 +143,10 @@ export const getIntegrationsPaginated = async (options: PageOptions) => {
 };
 
 export type IntegrationRow = Awaited<ReturnType<typeof getIntegration>>;
+
+/** The services and integrations these slugs name, by id and slug. */
+export const listBySlugs = (slugs: string[]) =>
+  prisma.service.findMany({
+    where: { slug: { in: slugs } },
+    select: { id: true, slug: true },
+  });

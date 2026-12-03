@@ -1,24 +1,10 @@
 // Files that still reach Prisma outside utils/db/ (a value import of the
-// client, `$transaction`, raw SQL, or a model call on `tx`/`prisma`), each
-// tagged with the commit of PR 8 (#80) that moves it behind `db`: 8b
-// notifications, 8c webhooks, 8d files, 8e platform, 8f auth. The boundary
+// client, `$transaction`, raw SQL, or a model call on `tx`, `prisma` or
+// `client`), each tagged with the commit of PR 8 (#80) that moves it behind
+// `db`: 8d files, 8e platform, 8f auth. The boundary
 // test fails on an unlisted file that reaches Prisma and on a listed one that
 // no longer does; 8f empties the list and deletes this file.
-export const DB_BOUNDARY_ALLOWLIST: Record<
-  string,
-  "8b" | "8c" | "8d" | "8e" | "8f"
-> = {
-  // 8c
-  "jobs/webhookDelivery.ts": "8c",
-  "routes/v1/webhooks/events/controllers.ts": "8c",
-  "routes/v1/webhooks/webhooks/controllers.ts": "8c",
-  "routes/v1/webhooks/webhooks/webhook/controllers.ts": "8c",
-  "routes/v1/webhooks/webhooks/webhook/deliveries/controllers.ts": "8c",
-  "routes/v1/webhooks/webhooks/webhook/deliveries/delivery/controllers.ts":
-    "8c",
-  "utils/processEvent.ts": "8c",
-  "utils/webhookAccess.ts": "8c",
-  "utils/webhookSecrets.ts": "8c",
+export const DB_BOUNDARY_ALLOWLIST: Record<string, "8d" | "8e" | "8f"> = {
   // 8d
   "jobs/archiveSweep.ts": "8d",
   "jobs/diskBlobReconciliation.ts": "8d",

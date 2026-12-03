@@ -261,3 +261,15 @@ export const findAccountState = (id: string, tx?: Prisma.TransactionClient) =>
     where: { id },
     select: { isActive: true, expiresAt: true },
   });
+
+/** Whether the user exists and is active. */
+export const isActive = async (
+  id: string,
+  tx?: Prisma.TransactionClient
+): Promise<boolean> => {
+  const user = await (tx ?? prisma).user.findUnique({
+    where: { id },
+    select: { isActive: true },
+  });
+  return user?.isActive === true;
+};

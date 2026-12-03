@@ -354,3 +354,76 @@ export const findActiveByOrgAndEvent = async (
   });
   return rows.map(withEventTypes);
 };
+
+// ============================================
+// SIGNING SECRETS
+// ============================================
+
+/** An endpoint's id and its stored (sealed or not) signing secrets. */
+export interface StoredEndpointSecrets {
+  id: string;
+  signingSecret: string;
+  previousSigningSecret: string | null;
+  previousSecretExpiresAt: Date | null;
+}
+
+/**
+ * Writes the current secret back resealed, while it still holds `stored`:
+ * a rotation meanwhile wins. A reseal is not an edit, so updatedAt stays.
+ */
+export const resealSigningSecret = (
+  id: string,
+  resealed: string,
+  hint: string,
+  stored: string
+) =>
+  prisma.$executeRaw`
+          UPDATE "webhooks"."webhook_endpoints"
+          SET "signing_secret" = ${resealed},
+              "signing_secret_hint" = COALESCE("signing_secret_hint", ${hint})
+          WHERE "id" = ${id}::uuid AND "signing_secret" = ${stored}`;
+
+/** `resealSigningSecret` for the previous secret. */
+export const resealPreviousSigningSecret = (
+  id: string,
+  resealed: string,
+  stored: string
+) =>
+  prisma.$executeRaw`
+          UPDATE "webhooks"."webhook_endpoints"
+          SET "previous_signing_secret" = ${resealed}
+          WHERE "id" = ${id}::uuid AND "previous_signing_secret" = ${stored}`;
+
+/**
+ * Clears every previous secret past its overlap. Not an edit, so updatedAt
+ * stays. Returns how many endpoints it cleared.
+ */
+export const clearExpiredPreviousSecrets = () =>
+  prisma.$executeRaw`
+    UPDATE "webhooks"."webhook_endpoints"
+    SET "previous_signing_secret" = NULL, "previous_secret_expires_at" = NULL
+    WHERE "previous_signing_secret" IS NOT NULL
+      AND ("previous_secret_expires_at" IS NULL
+        OR "previous_secret_expires_at" <= now())`;
+
+/**
+ * A page, by id after `after`, of the endpoints whose current secret, or
+ * previous one while it still signs, is not stored like `prefix`.
+ */
+export const listSecretsNotLike = (
+  prefix: string,
+  after: string,
+  limit: number
+) =>
+  prisma.$queryRaw<StoredEndpointSecrets[]>`
+      SELECT "id"::text AS "id",
+             "signing_secret" AS "signingSecret",
+             "previous_signing_secret" AS "previousSigningSecret",
+             "previous_secret_expires_at" AS "previousSecretExpiresAt"
+      FROM "webhooks"."webhook_endpoints"
+      WHERE "id" > ${after}::uuid
+        AND ("signing_secret" NOT LIKE ${prefix}
+          OR ("previous_signing_secret" NOT LIKE ${prefix}
+            AND "previous_secret_expires_at" > now()))
+      ORDER BY "id"
+      LIMIT ${limit}`;

@@ -7,6 +7,7 @@ import { formatWebhookEndpoint } from "../../../../utils/transformers.js";
 import { assertMaySubscribe } from "../../../../utils/webhookAccess.js";
 import { webhookScope } from "../../../../utils/webhookOwnership.js";
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { BadRequestError } from "../../../../utils/errors.js";
@@ -102,7 +103,7 @@ export const createWebhookEndpoint = async (req: Request, res: Response) => {
   }
   await assertMaySubscribe(auth, organizationId, registered);
 
-  const { endpoint, signingSecret } = await db.$transaction(async (tx) => {
+  const { endpoint, signingSecret } = await withTransaction(async (tx) => {
     const created = await db.webhookEndpoints.create(
       {
         organizationId,

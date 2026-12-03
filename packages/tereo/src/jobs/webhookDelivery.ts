@@ -2,6 +2,7 @@ import { emitEndpointEventTx } from "../utils/webhookEndpointEvents.js";
 import { openEndpointSecrets } from "../utils/webhookSecrets.js";
 import { mayResendDelivery } from "../utils/webhookAccess.js";
 import { signatureHeader } from "../utils/webhookSigning.js";
+import { withTransaction } from "../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
@@ -367,7 +368,7 @@ async function handleFinalFailure(endpointId: string): Promise<void> {
     await db.webhookEndpoints.incrementConsecutiveFailures(endpointId);
   if (updated.consecutiveFailures < AUTO_DISABLE_THRESHOLD) return;
 
-  const disabled = await db.$transaction(async (tx) => {
+  const disabled = await withTransaction(async (tx) => {
     if (!(await db.webhookEndpoints.deactivate(endpointId, tx))) return false;
     await logAuditTx(tx, {
       auth: { userId: SYSTEM_USER_ID, email: null },

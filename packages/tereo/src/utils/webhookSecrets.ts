@@ -1,6 +1,6 @@
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
 import { randomBytes } from "crypto";
+import db from "./db/index.js";
 import {
   previousSecretExpiry,
   type EndpointSigningSecrets,
@@ -61,18 +61,18 @@ const openColumn = async (
     stored
   );
   if (resealed !== null) {
-    // Conditional: a rotation meanwhile wins. A reseal is not an edit, so
-    // updatedAt stays.
     await (column === "signingSecret"
-      ? prisma.$executeRaw`
-          UPDATE "webhooks"."webhook_endpoints"
-          SET "signing_secret" = ${resealed},
-              "signing_secret_hint" = COALESCE("signing_secret_hint", ${secretHint(value)})
-          WHERE "id" = ${endpointId}::uuid AND "signing_secret" = ${stored}`
-      : prisma.$executeRaw`
-          UPDATE "webhooks"."webhook_endpoints"
-          SET "previous_signing_secret" = ${resealed}
-          WHERE "id" = ${endpointId}::uuid AND "previous_signing_secret" = ${stored}`);
+      ? db.webhookEndpoints.resealSigningSecret(
+          endpointId,
+          resealed,
+          secretHint(value),
+          stored
+        )
+      : db.webhookEndpoints.resealPreviousSigningSecret(
+          endpointId,
+          resealed,
+          stored
+        ));
   }
   return value;
 };
@@ -116,13 +116,7 @@ const SEAL_PAGE_SIZE = 100;
  * no plaintext (or old-KEK) copy of it is left behind.
  */
 export const sealWebhookSecrets = async (): Promise<number> => {
-  // Not an edit, so updatedAt stays.
-  const cleared = await prisma.$executeRaw`
-    UPDATE "webhooks"."webhook_endpoints"
-    SET "previous_signing_secret" = NULL, "previous_secret_expires_at" = NULL
-    WHERE "previous_signing_secret" IS NOT NULL
-      AND ("previous_secret_expires_at" IS NULL
-        OR "previous_secret_expires_at" <= now())`;
+  const cleared = await db.webhookEndpoints.clearExpiredPreviousSecrets();
   if (cleared > 0) {
     logger.info(
       { endpoints: cleared },
@@ -134,18 +128,11 @@ export const sealWebhookSecrets = async (): Promise<number> => {
   let sealed = 0;
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    const rows = await prisma.$queryRaw<StoredSecrets[]>`
-      SELECT "id"::text AS "id",
-             "signing_secret" AS "signingSecret",
-             "previous_signing_secret" AS "previousSigningSecret",
-             "previous_secret_expires_at" AS "previousSecretExpiresAt"
-      FROM "webhooks"."webhook_endpoints"
-      WHERE "id" > ${after}::uuid
-        AND ("signing_secret" NOT LIKE ${prefix}
-          OR ("previous_signing_secret" NOT LIKE ${prefix}
-            AND "previous_secret_expires_at" > now()))
-      ORDER BY "id"
-      LIMIT ${SEAL_PAGE_SIZE}`;
+    const rows = await db.webhookEndpoints.listSecretsNotLike(
+      prefix,
+      after,
+      SEAL_PAGE_SIZE
+    );
     for (const row of rows) {
       try {
         await openEndpointSecrets(row);

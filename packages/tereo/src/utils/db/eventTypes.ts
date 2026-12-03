@@ -62,3 +62,17 @@ export const readPermissions = async (
   });
   return new Map(rows.map((r) => [r.eventType, r.readPermission]));
 };
+
+/** Each of `eventTypes` that exists, retired or not, with its state. */
+export const listStates = (eventTypes: string[]) =>
+  prisma.eventType.findMany({
+    where: { eventType: { in: eventTypes } },
+    select: { eventType: true, retiredAt: true, readPermission: true },
+  });
+
+/** Each of `eventTypes` that exists, with the service declaring it. */
+export const listOwners = (eventTypes: string[]) =>
+  prisma.eventType.findMany({
+    where: { eventType: { in: eventTypes } },
+    select: { eventType: true, serviceId: true },
+  });

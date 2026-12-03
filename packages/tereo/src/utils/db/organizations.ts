@@ -294,6 +294,28 @@ export const hasManagingMembership = async (
   return row !== null;
 };
 
+/**
+ * Whether the user is a member of the organization while it is active, and
+ * with `roles`, in one of those roles.
+ */
+export const isActiveMember = async (
+  userId: string,
+  organizationId: string,
+  roles?: ("member" | "admin" | "owner")[],
+  tx?: Prisma.TransactionClient
+): Promise<boolean> => {
+  const member = await (tx ?? prisma).organizationMember.findFirst({
+    where: {
+      userId,
+      organizationId,
+      ...(roles && { memberRole: { in: roles } }),
+      organization: { isActive: true, archivedAt: null },
+    },
+    select: { id: true },
+  });
+  return member !== null;
+};
+
 export const getUserOrganizations = async (userId: string) => {
   // Archived ⇒ inactive, so excluding archived orgs changes nothing for
   // current callers (they all filter isActive) — it just guarantees a future
