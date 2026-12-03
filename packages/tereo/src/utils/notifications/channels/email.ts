@@ -1,5 +1,6 @@
 import { BlockedAddressError, resolveSafeAddresses } from "../../ssrfGuard.js";
 import nodemailer, { type Transporter } from "nodemailer";
+import { BoundedCache } from "../../boundedCache.js";
 import { isAllowedSender } from "../addresses.js";
 import { BadRequestError } from "../../errors.js";
 import { isUsableAccount } from "../../users.js";
@@ -120,10 +121,13 @@ type Options = z.infer<typeof recipientOptionsSchema>;
 
 const RANK = { to: 0, cc: 1, bcc: 2 } as const;
 
-// The transport pins the resolved IP, so an entry is rebuilt after a while to
-// follow DNS changes.
+// The transport pins the resolved IP, so an entry expires after a while and is
+// rebuilt to follow DNS changes. One entry per connection, capped in total.
 const TRANSPORT_TTL_MS = 5 * 60_000;
-const transports = new Map<string, { transport: Transporter; at: number }>();
+const transports = new BoundedCache<{
+  fingerprint: string;
+  transport: Transporter;
+}>(500, TRANSPORT_TTL_MS);
 
 // Everything the transport is built from, so an edit to the connection (or a
 // change of the env flag) yields a new key.
@@ -146,11 +150,9 @@ async function transportFor(
   secrets: Secrets
 ): Promise<Transporter> {
   const s = connection.settings;
-  const key = `${connection.id}:${transportFingerprint(connection, secrets)}`;
-  const cached = transports.get(key);
-  if (cached && Date.now() - cached.at < TRANSPORT_TTL_MS) {
-    return cached.transport;
-  }
+  const fingerprint = transportFingerprint(connection, secrets);
+  const cached = transports.get(connection.id);
+  if (cached?.fingerprint === fingerprint) return cached.transport;
 
   let host = s.host;
   if (!env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS) {
@@ -190,13 +192,8 @@ async function transportFor(
     tls: { servername: s.host },
   });
 
-  for (const [k, old] of transports) {
-    if (k.startsWith(`${connection.id}:`)) {
-      old.transport.close();
-      transports.delete(k);
-    }
-  }
-  transports.set(key, { transport, at: Date.now() });
+  cached?.transport.close();
+  transports.set(connection.id, { fingerprint, transport });
   return transport;
 }
 
