@@ -1,4 +1,5 @@
 import { UserType } from "../../../prisma/generated/client/index.js";
+import { logger } from "../../utils/logger.js";
 import db from "../../utils/db/index.js";
 import env from "../../env.js";
 import {
@@ -28,7 +29,7 @@ export async function seedDefaultScopes() {
   for (const { name, description } of CORE_SCOPES) {
     await db.scopes.upsertDescription(name, description);
   }
-  console.error("Ensured default scopes exist");
+  logger.info("Ensured default scopes exist");
 }
 
 /**
@@ -46,7 +47,7 @@ export async function seedSystemUser() {
     userType: UserType.service_account,
     isActive: true,
   });
-  console.error(`System user ready (${user.id})`);
+  logger.info({ userId: user.id }, "System user ready");
   return user;
 }
 
@@ -80,8 +81,10 @@ export async function seedDefaultClient() {
     ]);
     const client = await db.clients.getRowByClientId(clientId);
     if (count === 1) {
-      console.error(`Created OAuth client: ${clientId}`);
-      console.error(`  Redirect URIs: ${config.redirectUris.join(", ")}`);
+      logger.info(
+        { clientId, redirectUris: config.redirectUris },
+        "Created the login client"
+      );
       return client;
     }
     existing = client;
@@ -101,8 +104,7 @@ export async function seedDefaultClient() {
     grantTypes: config.grantTypes,
     scopes: [...new Set([...existing.scopes, ...config.scopes])],
   });
-  console.error(`Ensured OAuth client: ${clientId}`);
-  console.error(`  Redirect URIs: ${redirectUris.join(", ")}`);
+  logger.info({ clientId, redirectUris }, "Ensured the login client");
   return client;
 }
 
@@ -114,7 +116,7 @@ export async function seedDefaultOrganization() {
   const { id, name, slug, code } = DEFAULT_ORGANIZATION;
   const existing = await db.organizations.findRow(id);
   if (existing) {
-    console.error("Default organization already exists");
+    logger.info({ organizationId: id }, "Default organization already exists");
     return existing;
   }
   // ON CONFLICT DO NOTHING: a seed or core start running at the same time
@@ -123,6 +125,6 @@ export async function seedDefaultOrganization() {
     { id, name, slug, code, isDefault: true },
   ]);
   const org = await db.organizations.getRow(id);
-  console.error(`Ensured default organization (${org.id})`);
+  logger.info({ organizationId: org.id }, "Ensured default organization");
   return org;
 }

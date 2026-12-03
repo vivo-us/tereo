@@ -1,4 +1,5 @@
 import { ensureDailyPartitions } from "../../utils/partitions.js";
+import { logger } from "../../utils/logger.js";
 
 /**
  * Daily partitions for the partitioned tables, `days` either side of
@@ -6,10 +7,12 @@ import { ensureDailyPartitions } from "../../utils/partitions.js";
  * seed makes sure writes work before the worker first runs.
  */
 export async function ensurePartitions(days = 7): Promise<void> {
-  console.error("Creating partitions...");
   await ensureDailyPartitions("audit", -days, days);
   await ensureDailyPartitions("webhooks", -days, days);
   await ensureDailyPartitions("notifications", -days, days);
   await ensureDailyPartitions("notificationDeliveries", -days, days);
-  console.error(`  ${days * 2 + 1} days for audit, webhooks and notifications`);
+  logger.info(
+    { days: days * 2 + 1 },
+    "Ensured partitions for audit, webhooks and notifications"
+  );
 }
