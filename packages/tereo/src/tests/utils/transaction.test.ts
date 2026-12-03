@@ -61,6 +61,33 @@ describe("withTransaction", () => {
     expect(await exists(id)).toBe(false);
   });
 
+  it("lets work started inside a transaction open one after it has ended", async () => {
+    let later!: Promise<{ id: string }>;
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await withTransaction(async () => {
+      later = gate.then(() => withTransaction((tx) => insertRow(tx)));
+    });
+    expect(inTransaction()).toBe(false);
+    release();
+    const row = await later;
+    expect(await exists(row.id)).toBe(true);
+  });
+
+  it("ends the marker when the transaction rolls back", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let later!: Promise<boolean>;
+    await expect(
+      withTransaction(async () => {
+        later = gate.then(() => inTransaction());
+        throw new Error("boom");
+      })
+    ).rejects.toThrow("boom");
+    release();
+    expect(await later).toBe(false);
+  });
+
   it("joins the transaction a read runs on through withDbClient", async () => {
     const row = await withTransaction((tx) =>
       withDbClient(tx, () => withTransaction((inner) => insertRow(inner)))

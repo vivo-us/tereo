@@ -126,6 +126,51 @@ const prisma: PrismaClient = new Proxy(client, {
   },
 });
 
+// The transaction `withTransaction` opened that the current code runs in.
+// Work started inside one and still running after it ends (a timer, a promise
+// nobody awaits) inherits this store, so it is marked done rather than
+// trusted to be cleared.
+type OpenTransaction = { done: boolean };
+const openTransaction = new AsyncLocalStorage<OpenTransaction>();
+
+/** True inside a `withTransaction` callback, until its transaction ends. */
+export const inTransaction = (): boolean => {
+  const open = openTransaction.getStore();
+  return open !== undefined && !open.done;
+};
+
+/**
+ * Runs `fn` in one database transaction: committed when it resolves, rolled
+ * back (and its error rethrown) when it throws. Pass `tx` to every `db` call
+ * that belongs to it. A transaction never opens inside another: an inner
+ * helper takes the caller's `tx` instead. The one exception is a read run on
+ * a transaction's client (`withDbClient`, an update's If-Match check), which
+ * joins that transaction as Prisma's client does there.
+ */
+export const withTransaction = async <T>(
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: {
+    maxWait?: number;
+    timeout?: number;
+    isolationLevel?: Prisma.TransactionIsolationLevel;
+  }
+): Promise<T> => {
+  const scoped = scopedTransaction();
+  if (scoped) return fn(scoped);
+  if (inTransaction()) {
+    throw new Error("withTransaction called inside a transaction");
+  }
+  const open: OpenTransaction = { done: false };
+  try {
+    return await prisma.$transaction(
+      (tx) => openTransaction.run(open, () => fn(tx)),
+      options
+    );
+  } finally {
+    open.done = true;
+  }
+};
+
 export const disconnectDatabase = async (): Promise<void> => {
   await prisma.$disconnect();
   await pool.end();
