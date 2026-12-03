@@ -1,6 +1,6 @@
 {
   "name": "tereo-ui",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "description": "Admin UI for Tereo — auth, files, webhooks and audit log",
   "author": "VIVO",

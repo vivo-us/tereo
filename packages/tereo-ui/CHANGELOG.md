@@ -1,3 +1,19 @@
+## 0.9.2 (2026-12-03)
+
+### 🩹 Fixes
+
+- Admin UI: follows the frontend standards more closely. The branding list, the email connection form's checkbox, and the profile photo button use kosmeo-ui components; the share page and the API docs probe use axios rather than `fetch`; the sign-in page's background image goes through a CSS custom property; type imports are separate `import type` statements. ([#99](https://github.com/vivo-us/tereo/pull/99))
+- Blob files are deleted after the transaction that decided it commits, never inside it, so a future object-store backend makes no network call under an open transaction. Each write that creates a blob places it at a new location (`{hash}.{generation}`; existing blobs keep theirs), which is never reused, so a delete after commit cannot remove a re-upload of the same content. Disk reconciliation now also removes a file of a live hash that its row does not point at. `PROVISIONING_FILE` is read through the env schema, and the seed logs through Pino instead of the console; it no longer prints a JSON summary to stdout. ([#101](https://github.com/vivo-us/tereo/pull/101))
+- The OpenAPI now matches how core authorizes: ([#102](https://github.com/vivo-us/tereo/pull/102))
+
+  - **Group, organization and notification reads say what they need.** The 21 operations that authorize in their controller (`/v1/admin/groups/**`, `/v1/admin/organizations/{id}/**`, `GET /v1/notifications/{id}`) name the permission or organization role in their Required permissions block instead of "any signed-in user".
+  - **Public-bucket object reads take a token or none** (`security: [{}, { BearerAuth: [] }]`), as the routes do.
+  - **SCIM 2.0 is in the spec.** The 15 `/scim/v2` operations are documented with their RFC 7643/7644 shapes, the `ScimBearer` security scheme, SCIM error bodies and `application/scim+json`.
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.9.1 (2026-12-03)
 
 ### 🩹 Fixes
