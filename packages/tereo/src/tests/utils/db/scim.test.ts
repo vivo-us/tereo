@@ -231,22 +231,41 @@ describe("db.scim", () => {
 
   describe("lookups by exact value", () => {
     // Under enable_seqscan = off a plan names an index only when one fits.
-    const plan = async (sql: string, ...values: unknown[]) =>
-      await prisma.$transaction(async (tx) => {
-        await tx.$executeRawUnsafe("SET LOCAL enable_seqscan = off");
-        const rows = await tx.$queryRawUnsafe<{ "QUERY PLAN": string }[]>(
-          `EXPLAIN ${sql}`,
-          ...values
-        );
-        return rows.map((r) => r["QUERY PLAN"]).join("\n");
-      });
+    // `hide` drops indexes for the plan alone (the transaction rolls back):
+    // on scim_users the connection_id index costs the same as the key
+    // indexes, so which one a plan names would be the planner's tie-break.
+    const ROLLBACK = new Error("rollback");
+    const CONNECTION_INDEX = "scim_users_connection_id_idx";
+    const plan = async (
+      sql: string,
+      values: unknown[],
+      hide: string[] = []
+    ) => {
+      let text = "";
+      await prisma
+        .$transaction(async (tx) => {
+          await tx.$executeRawUnsafe("SET LOCAL enable_seqscan = off");
+          for (const index of hide) {
+            await tx.$executeRawUnsafe(`DROP INDEX "auth"."${index}"`);
+          }
+          const rows = await tx.$queryRawUnsafe<{ "QUERY PLAN": string }[]>(
+            `EXPLAIN ${sql}`,
+            ...values
+          );
+          text = rows.map((r) => r["QUERY PLAN"]).join("\n");
+          throw ROLLBACK;
+        })
+        .catch((err: unknown) => {
+          if (err !== ROLLBACK) throw err;
+        });
+      return text;
+    };
 
     it("can find a user by email through users_email_key", async () => {
       expect(
-        await plan(
-          `SELECT * FROM "auth"."users" WHERE "email" = $1`,
-          `x-${run}@example.com`
-        )
+        await plan(`SELECT * FROM "auth"."users" WHERE "email" = $1`, [
+          `x-${run}@example.com`,
+        ])
       ).toContain("users_email_key");
     });
 
@@ -254,8 +273,8 @@ describe("db.scim", () => {
       expect(
         await plan(
           `SELECT * FROM "auth"."scim_users" WHERE "connection_id" = $1::uuid AND "user_name_key" = $2`,
-          randomUUID(),
-          `x-${run}`
+          [randomUUID(), `x-${run}`],
+          [CONNECTION_INDEX]
         )
       ).toContain("scim_users_connection_user_name_key");
     });
@@ -264,8 +283,8 @@ describe("db.scim", () => {
       expect(
         await plan(
           `SELECT * FROM "auth"."scim_users" WHERE "connection_id" = $1::uuid AND "external_id" = $2`,
-          randomUUID(),
-          `x-${run}`
+          [randomUUID(), `x-${run}`],
+          [CONNECTION_INDEX]
         )
       ).toContain("scim_users_connection_external_id_key");
     });
