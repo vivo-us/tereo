@@ -1,11 +1,11 @@
-import { validateQuery } from "../../../../../utils/validateReq.js";
+import { validateQuery } from "../../../../utils/validateReq.js";
 import { ListNotificationsQuerySchema } from "./schemas.js";
-import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
+import db from "../../../../utils/db/index.js";
 import {
   pageWindow,
   buildCursorPageResponse,
-} from "../../../../../utils/cursor.js";
+} from "../../../../utils/cursor.js";
 
 export const listNotifications = async (req: Request, res: Response) => {
   const query = validateQuery(ListNotificationsQuerySchema, req);

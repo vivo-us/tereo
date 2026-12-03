@@ -1,17 +1,14 @@
-import { withTransaction } from "../../../../../../utils/transaction.js";
-import { validateParams } from "../../../../../../utils/validateReq.js";
-import { validateUser } from "../../../../../../utils/auth.js";
+import { ConflictError, NotFoundError } from "../../../../../utils/errors.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
+import { validateParams } from "../../../../../utils/validateReq.js";
+import { validateUser } from "../../../../../utils/auth.js";
 import { NotificationIdParamsSchema } from "./schemas.js";
-import db from "../../../../../../utils/db/index.js";
+import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
-import {
-  ConflictError,
-  NotFoundError,
-} from "../../../../../../utils/errors.js";
 import {
   enqueueNotificationTx,
   logAuditTx,
-} from "../../../../../../utils/outbox.js";
+} from "../../../../../utils/outbox.js";
 
 export const getNotification = async (req: Request, res: Response) => {
   const { id } = validateParams(NotificationIdParamsSchema, req);
