@@ -93,16 +93,5 @@ export const revokePreviousSecretTx = async (
   tx: Prisma.TransactionClient,
   clientRowId: string
 ) => {
-  await tx.$executeRaw`
-    UPDATE "auth"."oauth_clients"
-    SET "retired_secret_hashes" = CASE
-          WHEN "previous_secret_hash" IS NULL
-            OR "previous_secret_hash" = ANY ("retired_secret_hashes")
-          THEN "retired_secret_hashes"
-          ELSE array_append("retired_secret_hashes", "previous_secret_hash")
-        END,
-        "previous_secret_hash" = NULL,
-        "previous_secret_expires_at" = NULL,
-        "updated_at" = now()
-    WHERE "id" = ${clientRowId}::uuid`;
+  await db.clients.revokePreviousSecret(clientRowId, tx);
 };

@@ -1,6 +1,7 @@
 // @module-tag int
 // @module-tag auth
 import { removeFromOrgGroupsTx } from "../../../../../../utils/groups.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
 import { emittedEvents } from "../../../../../support/outboxLog.js";
 import { prisma } from "../../../../../../utils/db/prisma.js";
@@ -45,7 +46,7 @@ describe("SCIM group change audit and events", () => {
       where: { groupId: id },
     });
 
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       await db.users.lockAuthority(user.id, tx);
       await tx.organizationMember.deleteMany({
         where: { organizationId: c.organizationId, userId: user.id },

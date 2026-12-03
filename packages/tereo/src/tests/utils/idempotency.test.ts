@@ -3,6 +3,7 @@
 // @module-tag race
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { discardScratchFile } from "../../utils/scratchFiles.js";
+import { withTransaction } from "../../utils/transaction.js";
 import { FIXTURE_USER_IDS } from "../support/principals.js";
 import { blobStore } from "../../utils/blobStore/index.js";
 import { saveBlobBuffer } from "../../utils/storage.js";
@@ -245,7 +246,7 @@ describe("withIdempotency", () => {
         async (persist) => {
           const saved = await saveBlobBuffer(Buffer.from(`body ${key}`));
           try {
-            return await db.$transaction(async (tx) => {
+            return await withTransaction(async (tx) => {
               const upsert = await db.objects.upsertWithBlob(
                 {
                   bucketId: bucket.id,

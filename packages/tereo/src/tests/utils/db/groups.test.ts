@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag auth
+import { withTransaction } from "../../../utils/transaction.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { ConflictError } from "../../../utils/errors.js";
 import { prisma } from "../../../utils/db/prisma.js";
@@ -98,7 +99,7 @@ describe("db.groups", () => {
     const g = await make("members", orgA);
     const u1 = await ensureTestUser(randomUUID());
     const u2 = await ensureTestUser(randomUUID());
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       expect(await db.groups.addMembers(g.id, [u1], actorId, tx)).toEqual([u1]);
       const added = await db.groups.addMembers(g.id, [u1, u2], actorId, tx);
       expect(added).toEqual([u2]);
@@ -106,7 +107,7 @@ describe("db.groups", () => {
     expect((await db.groups.getMemberIds(g.id)).sort()).toEqual(
       [u1, u2].sort()
     );
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       expect(
         await db.groups.removeMembers(g.id, [u1, randomUUID()], tx)
       ).toEqual([u1]);
@@ -118,7 +119,7 @@ describe("db.groups", () => {
     const r1 = await makeRole("r1");
     const r2 = await makeRole("r2");
     const r3 = await makeRole("r3");
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       expect(
         await db.groups.replaceRoles(g.id, [r1.id, r2.id], actorId, tx)
       ).toEqual({ added: [r1.id, r2.id].sort(), removed: [] });
@@ -141,7 +142,7 @@ describe("db.groups", () => {
     const inA = await make("ug-a", orgA);
     const inB = await make("ug-b", orgB);
     const gone = await make("ug-gone", orgA);
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       for (const g of [global, inA, inB, gone])
         await db.groups.addMembers(g.id, [u], actorId, tx);
     });

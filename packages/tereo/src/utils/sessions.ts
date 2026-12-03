@@ -137,7 +137,7 @@ export const endUserSessions = async (
     ? ((await db.refreshTokens.getById(keepRefreshTokenId))?.authCodeId ?? null)
     : null;
 
-  return await db.$transaction(
+  return await withTransaction(
     async (tx) => {
       await prepare?.(tx);
       await db.users.lockForSessionEnd(tx, { userIds: [userId] });
@@ -266,7 +266,7 @@ export const endBrowserSessions = async (
     revoked: RevokedBrowserSessions
   ) => Promise<void>
 ): Promise<void> => {
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, sessions);
     const revoked = await revokeBrowserSessions(tx, sessions);
     await record?.(tx, revoked);
@@ -294,7 +294,7 @@ export const endSession = async (
     await db.userSessions.getIdByRefreshTokenId(refreshTokenId),
   ].filter((id): id is string => id !== null);
 
-  const revoked = await db.$transaction(
+  const revoked = await withTransaction(
     async (tx) => {
       await prepare?.(tx);
       await db.users.lockForSessionEnd(tx, {
@@ -371,7 +371,7 @@ const endOrganizationTokens = async (
   record: RecordRevocation | undefined,
   finish: PrepareRevocation
 ) => {
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, { userIds: [userId] });
     const userSessionIds = await db.userSessions.getIdsByUserAndOrganization(
       userId,

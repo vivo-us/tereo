@@ -3,6 +3,7 @@ import { LOGIN_CLIENT, SYSTEM_USER_ID } from "../definitions/index.js";
 import { notifyRevokedTx, revokeBrowserSessions } from "./sessions.js";
 import { maySelectOrganization } from "./supportAccess.js";
 import { recordSessionsRevoked } from "./sessionEvents.js";
+import { withTransaction } from "./transaction.js";
 import type { Request, Response } from "express";
 import { emitTx, logAuditTx } from "./outbox.js";
 import type { Prisma } from "./db/prisma.js";
@@ -163,7 +164,7 @@ export const issueAuthorizationCode = async (
 
   const cookieToken = getUserSessionFromCookie(req, client.clientId);
 
-  const issued = await db.$transaction(async (tx) => {
+  const issued = await withTransaction(async (tx) => {
     // The user's row before any SSO session row, in the order every
     // session end takes them; the sessions are read under the lock, so a
     // logout that committed first is seen.

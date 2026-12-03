@@ -6,6 +6,7 @@ import { connect, received, type TestSocket } from "../support/socket.js";
 import { BASE_URL, HTTP_STATUS } from "../support/auth/constants.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma, type Prisma } from "../../utils/db/prisma.js";
+import { withTransaction } from "../../utils/transaction.js";
 import { createTestGuest } from "../support/auth/guests.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { setAsideAdmins } from "../support/adminGuard.js";
@@ -46,7 +47,7 @@ const newGroup = async (
   roleIds: string[] = [],
   definitionSource: "local" | "provisioned" = "local"
 ) => {
-  const { group } = await db.$transaction((tx) =>
+  const { group } = await withTransaction((tx) =>
     createGroup(
       PROVISIONING,
       {
@@ -93,7 +94,7 @@ describe("addMembers", () => {
     const { user: guest } = await createTestGuest({ organizationId: org });
 
     const err = await refusal(() =>
-      db.$transaction((tx) =>
+      withTransaction((tx) =>
         addMembers(PROVISIONING, group.id, [guest.id], tx)
       )
     );
@@ -124,7 +125,7 @@ describe("addMembers", () => {
     });
 
     const err = await refusal(() =>
-      db.$transaction((tx) =>
+      withTransaction((tx) =>
         addMembers(PROVISIONING, group.id, [account.id], tx)
       )
     );
@@ -135,7 +136,7 @@ describe("addMembers", () => {
   it("addMembers refuses the system user", async () => {
     const group = await newGroup(null);
     const err = await refusal(() =>
-      db.$transaction((tx) =>
+      withTransaction((tx) =>
         addMembers(PROVISIONING, group.id, [SYSTEM_USER_ID], tx)
       )
     );
@@ -149,7 +150,7 @@ describe("addMembers", () => {
     const user = await createTestUser();
 
     const err = await refusal(() =>
-      db.$transaction((tx) => addMembers(PROVISIONING, group.id, [user.id], tx))
+      withTransaction((tx) => addMembers(PROVISIONING, group.id, [user.id], tx))
     );
     expect(err.statusCode).toBe(409);
     expect(err.code).toBe("not_org_member");
@@ -162,13 +163,13 @@ describe("addMembers", () => {
     const actor = await adminActor(["tereo.groups.write"]);
 
     const err = await refusal(() =>
-      db.$transaction((tx) => addMembers(actor, group.id, [user.id], tx))
+      withTransaction((tx) => addMembers(actor, group.id, [user.id], tx))
     );
     expect(err.statusCode).toBe(403);
     expect(await db.groups.getMemberIds(group.id)).toEqual([]);
 
     const allowed = await adminActor(["tereo.groups.write", GROUP_PERMISSION]);
-    const change = await db.$transaction((tx) =>
+    const change = await withTransaction((tx) =>
       addMembers(allowed, group.id, [user.id], tx)
     );
     expect(change.added).toEqual([user.id]);
@@ -183,7 +184,7 @@ describe("addMembers", () => {
     const actor = await adminActor([], "admin");
 
     const err = await refusal(() =>
-      db.$transaction((tx) => addMembers(actor, group.id, [owner.id], tx))
+      withTransaction((tx) => addMembers(actor, group.id, [owner.id], tx))
     );
     expect(err.statusCode).toBe(403);
   });
@@ -213,7 +214,7 @@ describe("removeMembers and the last admin", () => {
     });
     const user = await createTestUser();
     const group = await newGroup(null, [adminRole.id]);
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       addMembers(PROVISIONING, group.id, [user.id], tx)
     );
     // Holds admin, as stripping an admin needs, but as a service account,
@@ -225,7 +226,7 @@ describe("removeMembers and the last admin", () => {
     });
 
     const err = await refusal(() =>
-      db.$transaction((tx) => removeMembers(actor, group.id, [user.id], tx))
+      withTransaction((tx) => removeMembers(actor, group.id, [user.id], tx))
     );
     expect(err.statusCode).toBe(409);
     expect(await db.groups.getMemberIds(group.id)).toEqual([user.id]);
@@ -242,7 +243,7 @@ describe("roles", () => {
     const role = await roleGranting(["tereo.groups.read"]);
 
     const err = await refusal(() =>
-      db.$transaction((tx) =>
+      withTransaction((tx) =>
         setGroupRoles(PROVISIONING, group.id, [role.id], tx)
       )
     );
@@ -263,7 +264,7 @@ describe("roles", () => {
     });
 
     const err = await refusal(() =>
-      db.$transaction((tx) =>
+      withTransaction((tx) =>
         setGroupRoles(PROVISIONING, orgGroup.id, [role.id], tx)
       )
     );
@@ -273,7 +274,7 @@ describe("roles", () => {
     );
     expect(await db.groups.getRoleIds(orgGroup.id)).toEqual([]);
 
-    const accepted = await db.$transaction((tx) =>
+    const accepted = await withTransaction((tx) =>
       setGroupRoles(PROVISIONING, globalGroup.id, [role.id], tx)
     );
     expect(accepted.added).toEqual([role.id]);
@@ -282,7 +283,7 @@ describe("roles", () => {
   it("setGroupRoles refuses an unknown role with unknown_role", async () => {
     const group = await newGroup(null);
     const err = await refusal(() =>
-      db.$transaction((tx) =>
+      withTransaction((tx) =>
         setGroupRoles(PROVISIONING, group.id, [randomUUID()], tx)
       )
     );
@@ -292,13 +293,13 @@ describe("roles", () => {
   it("adding a requires2fa role to a group revokes members' password-only access tokens", async () => {
     const user = await createTestUser();
     const group = await newGroup(null);
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       addMembers(PROVISIONING, group.id, [user.id], tx)
     );
     const jti = await passwordOnlyToken(user.id);
     const role = await roleGranting([GROUP_PERMISSION], { requires2fa: true });
 
-    const change = await db.$transaction((tx) =>
+    const change = await withTransaction((tx) =>
       setGroupRoles(PROVISIONING, group.id, [role.id], tx)
     );
     expect(change.added).toEqual([role.id]);
@@ -314,7 +315,7 @@ describe("roles", () => {
     const user = await createTestUser();
     const role = await roleGranting();
     const group = await newGroup(null, [role.id]);
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       addMembers(PROVISIONING, group.id, [user.id], tx)
     );
     expect(await db.roles.getUserPermissions(user.id)).toContain(
@@ -322,7 +323,7 @@ describe("roles", () => {
     );
 
     const actor = await adminActor(["tereo.groups.archive", GROUP_PERMISSION]);
-    const change = await db.$transaction((tx) =>
+    const change = await withTransaction((tx) =>
       archiveGroup(actor, group.id, tx)
     );
     expect(change.affectedUserIds).toEqual([user.id]);
@@ -334,7 +335,7 @@ describe("roles", () => {
   it("restoreGroup refuses an org group whose role gained a non-org-assignable permission while archived", async () => {
     const role = await roleGranting();
     const group = await newGroup(await newOrg(), [role.id]);
-    await db.$transaction((tx) => archiveGroup(PROVISIONING, group.id, tx));
+    await withTransaction((tx) => archiveGroup(PROVISIONING, group.id, tx));
     const globalOnly = await prisma.permission.findUniqueOrThrow({
       where: { name: "tereo.groups.read" },
     });
@@ -343,7 +344,7 @@ describe("roles", () => {
     });
 
     const err = await refusal(() =>
-      db.$transaction((tx) => restoreGroup(PROVISIONING, group.id, tx))
+      withTransaction((tx) => restoreGroup(PROVISIONING, group.id, tx))
     );
     expect(err.statusCode).toBe(400);
     expect(err.code).toBe("role_not_org_assignable");
@@ -362,16 +363,16 @@ describe("provisioned groups", () => {
       (tx: Prisma.TransactionClient) => setGroupRoles(actor, group.id, [], tx),
       (tx: Prisma.TransactionClient) => archiveGroup(actor, group.id, tx),
     ]) {
-      const err = await refusal(() => db.$transaction(attempt));
+      const err = await refusal(() => withTransaction(attempt));
       expect(err.code).toBe("managed_by_provisioning");
     }
 
     const user = await createTestUser();
-    const added = await db.$transaction((tx) =>
+    const added = await withTransaction((tx) =>
       addMembers(actor, group.id, [user.id], tx)
     );
     expect(added.added).toEqual([user.id]);
-    const removed = await db.$transaction((tx) =>
+    const removed = await withTransaction((tx) =>
       removeMembers(actor, group.id, [user.id], tx)
     );
     expect(removed.removed).toEqual([user.id]);
@@ -385,7 +386,7 @@ describe("organization membership", () => {
     const globalGroup = await newGroup(null);
     const user = await createTestUser();
     await joinOrg(org, user.id);
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       await addMembers(PROVISIONING, orgGroup.id, [user.id], tx);
       await addMembers(PROVISIONING, globalGroup.id, [user.id], tx);
     });

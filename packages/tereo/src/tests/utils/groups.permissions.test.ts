@@ -3,6 +3,7 @@
 import { ensureDefaultOrganization } from "../../utils/defaultOrganization.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma, type Prisma } from "../../utils/db/prisma.js";
+import { withTransaction } from "../../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { setAsideAdmins } from "../support/adminGuard.js";
 import { createScimConnection } from "../support/scim.js";
@@ -46,7 +47,7 @@ const refusal = async (fn: () => Promise<unknown>): Promise<AppError> => {
 };
 
 const run = <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) =>
-  db.$transaction(fn);
+  withTransaction(fn);
 
 type Connection = Awaited<ReturnType<typeof createScimConnection>>;
 

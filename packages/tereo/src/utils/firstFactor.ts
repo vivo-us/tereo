@@ -2,6 +2,7 @@ import type { AuthorizeRequestParams } from "./authorization.js";
 import { handlePostAuthOrgSelection } from "./orgSelection.js";
 import type { StepWriter } from "./db/loginFlows.js";
 import { issueKnownDevice } from "./knownDevice.js";
+import { withTransaction } from "./transaction.js";
 import type { Request, Response } from "express";
 import { OAuth2Error } from "./errors.js";
 import db from "./db/index.js";
@@ -76,7 +77,7 @@ export interface FirstFactorContinuation {
 export const writeStepWhilePasswordIs =
   (userId: string, passwordHash: string): StepWriter =>
   (write) =>
-    db.$transaction(async (tx) => {
+    withTransaction(async (tx) => {
       await db.users.lockForTokenIssue(userId, tx);
       const user = await db.users.get(userId, tx);
       if (user.passwordHash !== passwordHash) {

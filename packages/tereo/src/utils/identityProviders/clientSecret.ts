@@ -1,6 +1,6 @@
 import { openRowSecret } from "../sealedSecrets.js";
 import type { IdentityProvider } from "./types.js";
-import { prisma } from "../db/prisma.js";
+import db from "../db/index.js";
 
 export const clientSecretName = (providerId: string): string =>
   `identity-provider:${providerId}`;
@@ -15,10 +15,11 @@ export const openProviderSecret = async (
   );
   if (resealed) {
     // Only over the value we opened: an admin may have replaced it meanwhile.
-    await prisma.identityProvider.updateMany({
-      where: { id: provider.id, clientSecret: provider.clientSecret },
-      data: { clientSecret: resealed },
-    });
+    await db.identityProviders.resealClientSecret(
+      provider.id,
+      provider.clientSecret,
+      resealed
+    );
   }
   return value;
 };

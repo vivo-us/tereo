@@ -1,6 +1,5 @@
 // @module-tag unit
 // @module-tag platform
-import { DB_BOUNDARY_ALLOWLIST } from "./dbBoundary.allowlist.js";
 import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "url";
@@ -17,7 +16,7 @@ const IMPORT =
   /(?:import|export)\s+(type\s+)?\{([^}]*)\}\s+from\s+"([^"]+)"|import\s+(type\s+)?\*\s+as\s+\w+\s+from\s+"([^"]+)"/g;
 
 const MODEL_OPS =
-  "findUnique|findUniqueOrThrow|findFirst|findFirstOrThrow|findMany|create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany|count|aggregate|groupBy";
+  "findUnique|findUniqueOrThrow|findFirst|findFirstOrThrow|findMany|create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany|count|aggregate|groupBy";
 const CALL = new RegExp(
   [
     String.raw`\.\$transaction\(`,
@@ -78,12 +77,6 @@ const files = readdirSync(SRC, { recursive: true, encoding: "utf8" })
       f !== "utils/transaction.ts"
   );
 
-const offenders = new Map(
-  files
-    .map((f) => [f, violations(f, readFileSync(path.join(SRC, f), "utf8"))])
-    .filter(([, found]) => found.length > 0) as [string, string[]][]
-);
-
 describe("the db boundary", () => {
   it("finds the source files", () => {
     expect(files.length).toBeGreaterThan(100);
@@ -123,17 +116,10 @@ describe("the db boundary", () => {
     expect(violations("utils/example.ts", code)).toEqual([]);
   });
 
-  it("no file outside the allowlist reaches Prisma", () => {
-    const unlisted = [...offenders]
-      .filter(([f]) => !(f in DB_BOUNDARY_ALLOWLIST))
-      .flatMap(([, found]) => found);
-    expect(unlisted).toEqual([]);
-  });
-
-  it("every allowlisted file still does", () => {
-    const clean = Object.keys(DB_BOUNDARY_ALLOWLIST)
-      .filter((f) => !offenders.has(f))
-      .map((f) => `remove ${f} from DB_BOUNDARY_ALLOWLIST`);
-    expect(clean).toEqual([]);
+  it("no file outside utils/db reaches Prisma", () => {
+    const found = files.flatMap((f) =>
+      violations(f, readFileSync(path.join(SRC, f), "utf8"))
+    );
+    expect(found).toEqual([]);
   });
 });

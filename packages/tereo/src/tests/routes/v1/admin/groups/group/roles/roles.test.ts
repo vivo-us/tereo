@@ -1,6 +1,7 @@
 // @module-tag int
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createGroup } from "../../../../../../../utils/groups.js";
 import db from "../../../../../../../utils/db/index.js";
@@ -188,7 +189,7 @@ describe("/v1/admin/groups/:id/roles", () => {
   });
 
   it("returns 409 managed_by_provisioning for a provisioned group", async () => {
-    const { group } = await db.$transaction((tx) =>
+    const { group } = await withTransaction((tx) =>
       createGroup(
         PROVISIONING,
         { organizationId: null, slug: groupSlug("prov"), name: "Provisioned" },

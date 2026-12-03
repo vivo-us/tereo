@@ -5,6 +5,7 @@ import type { AuthContext } from "../../middleware/auth.js";
 import { uniqueViolationFields } from "../prismaErrors.js";
 import { emailDomain, normalizeEmail } from "../email.js";
 import { assertAdminRemains } from "../adminGuard.js";
+import { withTransaction } from "../transaction.js";
 import { notifyGroupChangeTx } from "../groups.js";
 import type { ScimUserInput } from "./mapping.js";
 import type { ScimUserLink } from "../db/scim.js";
@@ -311,7 +312,7 @@ const settle = async (
     });
     return { user: updated, link: link as ScimUserLink };
   }
-  return await db.$transaction(
+  return await withTransaction(
     async (tx) => {
       await recheck(tx);
       await writeLink(tx);
@@ -490,7 +491,7 @@ export const createScimUser = async (
     if (existing) {
       return await claim(ctx, existing.id, { ...input, email, userName });
     }
-    return await db.$transaction(async (tx) => {
+    return await withTransaction(async (tx) => {
       if (await db.scim.findLiveConflict(ctx.connection.id, conflictKey, tx)) {
         throw uniqueness();
       }
@@ -623,7 +624,7 @@ export const unlinkScimUser = async (
   auth: AuthContext,
   userId: string
 ): Promise<void> => {
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.users.lockAuthority(userId, tx);
     await db.users.lockForSignInChange(userId, tx);
     const user = await db.users.get(userId, tx);
@@ -666,7 +667,7 @@ export const releaseScimUser = async (
   locked: <T>(tx: Tx, lock: () => Promise<T>) => Promise<T> = (_tx, lock) =>
     lock()
 ): Promise<void> => {
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await assertMayGrantScim(auth, tx);
     await locked(tx, () => db.users.lockForSignInChange(userId, tx));
     const user = await db.users.get(userId, tx);

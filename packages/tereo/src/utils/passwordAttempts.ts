@@ -1,8 +1,8 @@
 import { redisCommand, redisKey } from "./redis.js";
+import { withTransaction } from "./transaction.js";
 import { logPasswordFailure } from "./audit.js";
 import { logAuditTx } from "./outbox.js";
 import type { Request } from "express";
-import db from "./db/index.js";
 
 // From this many wrong passwords in a row, each one is audited.
 const AUDIT_AFTER_FAILURES = 5;
@@ -64,7 +64,7 @@ export const beginPasswordAttempt = (
       consecutiveFailures: failures,
     });
     if (failures < AUDIT_AFTER_FAILURES) return;
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       logAuditTx(tx, {
         auth: { userId: user.id, email: user.email },
         action: "UPDATE",

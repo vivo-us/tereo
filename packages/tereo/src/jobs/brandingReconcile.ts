@@ -1,4 +1,5 @@
 import { invalidateBranding } from "../utils/branding/resolve.js";
+import { withTransaction } from "../utils/transaction.js";
 import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import { isShuttingDown } from "./jobUtils.js";
@@ -25,30 +26,25 @@ const JOB_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export async function processBrandingReconcile(
   now: Date = new Date()
 ): Promise<number> {
-  const marked = await db.$transaction(async (tx) => {
+  const marked = await withTransaction(async (tx) => {
     // Lock the candidates, skipping any a profile save holds: that save is
     // about to reference it. The references are read in a fresh statement
     // after the lock, so a save that committed meanwhile is seen.
-    const candidates = await tx.$queryRaw<{ id: string }[]>`
-      SELECT o."id" FROM "files"."objects" o
-      JOIN "files"."buckets" b ON b."id" = o."bucket_id"
-      WHERE b."name" = ${BRANDING_BUCKET}
-        AND o."deleted_at" IS NULL
-        AND o."delete_after" IS NULL
-      ORDER BY o."id"
-      FOR UPDATE OF o SKIP LOCKED
-    `;
+    const candidates = await db.objects.lockUnexpiringInBucket(
+      BRANDING_BUCKET,
+      tx
+    );
     if (candidates.length === 0) return 0;
     const referenced = await db.brandingProfiles.referencedObjectIds(tx);
     const orphaned = candidates
       .map((row) => row.id)
       .filter((id) => !referenced.has(id));
     if (orphaned.length === 0) return 0;
-    return await tx.$executeRaw`
-      UPDATE "files"."objects"
-      SET "delete_after" = ${new Date(now.getTime() + BRANDING_IMAGE_GRACE_MS)}
-      WHERE "id" = ANY(${orphaned}::uuid[])
-    `;
+    return await db.objects.setDeleteAfter(
+      orphaned,
+      new Date(now.getTime() + BRANDING_IMAGE_GRACE_MS),
+      tx
+    );
   });
   if (marked > 0) await invalidateBranding();
   return marked;

@@ -1,5 +1,4 @@
 import * as notificationConnections from "./notificationConnections.js";
-import type { Prisma } from "../../../prisma/generated/client/index.js";
 import * as orgSelectionSessions from "./orgSelectionSessions.js";
 import * as passwordChangeGrants from "./passwordChangeGrants.js";
 import * as idempotencyRecords from "./idempotencyRecords.js";
@@ -20,7 +19,6 @@ import * as notifications from "./notifications.js";
 import * as organizations from "./organizations.js";
 import * as refreshTokens from "./refreshTokens.js";
 import * as outboxFanouts from "./outboxFanouts.js";
-import { withTransaction } from "../transaction.js";
 import * as serviceAccess from "./serviceAccess.js";
 import * as upstreamAuth from "./upstreamAuth.js";
 import * as accessTokens from "./accessTokens.js";
@@ -54,16 +52,9 @@ import * as totp from "./totp.js";
 
 export { disconnectDatabase } from "./prisma.js";
 
-// Kept while callers move to `withTransaction` (#80); 8f removes it.
-const $transaction = <T>(
-  fn: (tx: Prisma.TransactionClient) => Promise<T>,
-  options?: { maxWait?: number; timeout?: number }
-): Promise<T> => withTransaction(fn, options);
-
 // One namespace per table group. `permissions` are auth's role permissions;
 // `bucketPermissions` are per-bucket grants.
 export default {
-  $transaction,
   // auth
   accessTokens,
   authorizationCode,

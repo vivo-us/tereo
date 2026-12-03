@@ -3,7 +3,7 @@ import { getByClientUuid, getDefault } from "../db/brandingProfiles.js";
 import { LOGIN_CLIENT } from "../../definitions/loginClient.js";
 import type { BrandingFields } from "./schema.js";
 import { BoundedCache } from "../boundedCache.js";
-import { prisma } from "../db/prisma.js";
+import db from "../db/index.js";
 import {
   broadcastBrandingInvalidate,
   onBrandingInvalidate,
@@ -83,10 +83,7 @@ export const liveKeys = async (profiles: BrandingProfile[]) => {
   }
   const keys = new Map<string, string>();
   if (ids.size === 0) return keys;
-  const objects = await prisma.object.findMany({
-    where: { id: { in: [...ids] }, deletedAt: null },
-    select: { id: true, objectKey: true },
-  });
+  const objects = await db.objects.listLiveKeys([...ids]);
   for (const o of objects) keys.set(o.id, o.objectKey);
   return keys;
 };
@@ -125,10 +122,7 @@ export async function resolveBranding(
   if (hit !== undefined) return hit;
 
   const startedAt = generation;
-  const client = await prisma.oAuthClient.findUnique({
-    where: { clientId: id },
-    select: { id: true },
-  });
+  const client = await db.clients.findIdByClientId(id);
   if (!client) {
     if (startedAt === generation) unknown.set(id, true);
     return (await loadDefault()).branding;

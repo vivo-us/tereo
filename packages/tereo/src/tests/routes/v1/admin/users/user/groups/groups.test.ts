@@ -1,9 +1,9 @@
 // @module-tag int
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import db from "../../../../../../../utils/db/index.js";
 import { randomUUID } from "node:crypto";
 import {
   HTTP_STATUS,
@@ -40,7 +40,7 @@ const groupWith = async (
   userId: string,
   organizationId: string | null = null
 ) => {
-  const group = await db.$transaction(async (tx) => {
+  const group = await withTransaction(async (tx) => {
     const { group } = await createGroup(
       PROVISIONING,
       { organizationId, slug: groupSlug("user"), name: "Member of" },
@@ -101,7 +101,7 @@ describe("GET /v1/admin/users/:id/groups", () => {
   it("leaves archived groups out unless includeArchived=true", async () => {
     const user = (await createTestUser()).id;
     const group = await groupWith(user);
-    await db.$transaction((tx) => archiveGroup(PROVISIONING, group.id, tx));
+    await withTransaction((tx) => archiveGroup(PROVISIONING, group.id, tx));
 
     const live = await adminApi("GET", `/users/${user}/groups`, reader);
     expect(live.body.data).toEqual([]);
@@ -117,7 +117,7 @@ describe("GET /v1/admin/users/:id/groups", () => {
     const user = (await createTestUser()).id;
     const groups: Awaited<ReturnType<typeof groupWith>>[] = [];
     for (let i = 0; i < 5; i++) groups.push(await groupWith(user));
-    await db.$transaction((tx) => archiveGroup(PROVISIONING, groups[4].id, tx));
+    await withTransaction((tx) => archiveGroup(PROVISIONING, groups[4].id, tx));
     const path = `/v1/admin/users/${user}/groups`;
 
     const all = await walkPages(path, reader, {
@@ -142,7 +142,7 @@ describe("GET /v1/admin/users/:id/groups", () => {
     const user = (await createTestUser()).id;
     const groups: Awaited<ReturnType<typeof groupWith>>[] = [];
     for (let i = 0; i < 3; i++) groups.push(await groupWith(user));
-    await db.$transaction((tx) => archiveGroup(PROVISIONING, groups[2].id, tx));
+    await withTransaction((tx) => archiveGroup(PROVISIONING, groups[2].id, tx));
     const path = `/v1/admin/users/${user}/groups`;
 
     expect(await readTotals(path, reader, { limit: "1" })).toEqual({

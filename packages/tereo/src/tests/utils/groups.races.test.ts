@@ -5,6 +5,7 @@ import { ensureDefaultOrganization } from "../../utils/defaultOrganization.js";
 import { BASE_URL, HTTP_STATUS } from "../support/auth/constants.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { holdLocks, waitForLockWait } from "../support/dbLocks.js";
+import { withTransaction } from "../../utils/transaction.js";
 import { createTestUser } from "../support/auth/users.js";
 import { prisma } from "../../utils/db/prisma.js";
 import { AppError } from "../../utils/errors.js";
@@ -37,7 +38,7 @@ const GROUP_LOCK = `%FROM "auth"."groups"%FOR UPDATE%`;
 const AUTHORITY_LOCK = "%pg_advisory_xact_lock%";
 
 const newGroup = async (organizationId: string | null) => {
-  const { group } = await db.$transaction((tx) =>
+  const { group } = await withTransaction((tx) =>
     createGroup(
       PROVISIONING,
       {
@@ -77,7 +78,7 @@ describe("group races", () => {
       const group = await newGroup(null);
       const member = await createTestUser();
       const newcomer = await createTestUser();
-      await db.$transaction((tx) =>
+      await withTransaction((tx) =>
         addMembers(PROVISIONING, group.id, [member.id], tx)
       );
       const role = await roleGranting();
@@ -86,11 +87,11 @@ describe("group races", () => {
         db.groups.lockGroup(group.id, tx)
       );
       const add = () =>
-        db.$transaction((tx) =>
+        withTransaction((tx) =>
           addMembers(PROVISIONING, group.id, [newcomer.id], tx)
         );
       const set = () =>
-        db.$transaction((tx) =>
+        withTransaction((tx) =>
           setGroupRoles(PROVISIONING, group.id, [role.id], tx)
         );
       // Postgres grants the row lock in the order the two queued for it.
@@ -144,7 +145,7 @@ describe("group races", () => {
       );
       const add = () =>
         outcome(
-          db.$transaction((tx) =>
+          withTransaction((tx) =>
             addMembers(PROVISIONING, group.id, [user.id], tx)
           )
         );
@@ -188,7 +189,7 @@ describe("group races", () => {
     // permission change gives it; only there is that read exact.
     const group = await newGroup(null);
     const role = await roleGranting();
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       setGroupRoles(PROVISIONING, group.id, [role.id], tx)
     );
 
@@ -197,9 +198,9 @@ describe("group races", () => {
         tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('core:admin-remains', 0))`
     );
     let settled = false;
-    const pending = db
-      .$transaction((tx) => setGroupRoles(PROVISIONING, group.id, [], tx))
-      .finally(() => (settled = true));
+    const pending = withTransaction((tx) =>
+      setGroupRoles(PROVISIONING, group.id, [], tx)
+    ).finally(() => (settled = true));
     try {
       await waitForLockWait("%core:admin-remains%", 5_000);
       expect(settled).toBe(false);
@@ -218,7 +219,7 @@ describe("group races", () => {
       const org = await ensureTestOrganization(`group-race-${randomUUID()}`);
       const group = await newGroup(org);
       const role = await roleGranting();
-      await db.$transaction((tx) =>
+      await withTransaction((tx) =>
         setGroupRoles(PROVISIONING, group.id, [role.id], tx)
       );
       await prisma.group.update({
@@ -279,7 +280,7 @@ describe("group races", () => {
         await db.roles.setPermissions(role.id, permissionIds, tx);
       });
       const pending = outcome(
-        db.$transaction((tx) => restoreGroup(PROVISIONING, group.id, tx))
+        withTransaction((tx) => restoreGroup(PROVISIONING, group.id, tx))
       );
       await waitForLockWait(ROLE_SHARE_LOCK);
       await release();
@@ -301,7 +302,7 @@ describe("group races", () => {
       await db.groups.setArchived(group.id, new Date(), tx);
     });
     const pending = outcome(
-      db.$transaction((tx) => setGroupRoles(actor, group.id, [role.id], tx))
+      withTransaction((tx) => setGroupRoles(actor, group.id, [role.id], tx))
     );
     await waitForLockWait(GROUP_LOCK);
     await release();

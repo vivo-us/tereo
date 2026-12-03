@@ -1,10 +1,10 @@
 import { knownDeviceTotp, totpBackoff } from "../middleware/rateLimit.js";
 import type { BackoffAttempt } from "./rateLimit.js";
+import { withTransaction } from "./transaction.js";
 import { knownDeviceFor } from "./knownDevice.js";
 import { logAuditTx } from "./outbox.js";
 import type { Request } from "express";
 import { logger } from "./logger.js";
-import db from "./db/index.js";
 
 // Past this many attempts in totpBackoff's window, each failure is audited.
 const AUDIT_AFTER_ATTEMPTS = 5;
@@ -56,7 +56,7 @@ export const beginTotpAttempt = async (
         "Login 2FA verification failed"
       );
       if (attempt.attempts < AUDIT_AFTER_ATTEMPTS) return;
-      await db.$transaction((tx) =>
+      await withTransaction((tx) =>
         logAuditTx(tx, {
           auth: { userId: user.id, email: user.email },
           action: "UPDATE",

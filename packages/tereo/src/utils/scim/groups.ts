@@ -2,9 +2,10 @@ import type { Group } from "../../../prisma/generated/client/index.js";
 import { resolveGroupOps, type GroupPatchOp } from "./groupPatch.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import type { ScimGroupLink } from "../db/scimGroups.js";
-import { prisma, type Prisma } from "../db/prisma.js";
+import { withTransaction } from "../transaction.js";
 import type { ScimGroupFilter } from "./filter.js";
 import type { ScimContext } from "./context.js";
+import type { Prisma } from "../db/prisma.js";
 import { logAuditTx } from "../outbox.js";
 import db from "../db/index.js";
 import {
@@ -73,11 +74,7 @@ const findLink = async (ctx: ScimContext, groupId: string, tx?: Tx) => {
 };
 
 const membersOf = async (groupId: string, tx?: Tx) => {
-  const rows = await (tx ?? prisma).groupMember.findMany({
-    where: { groupId },
-    orderBy: { userId: "asc" },
-    select: { user: { select: { id: true, name: true } } },
-  });
+  const rows = await db.scimGroups.listMemberRefs(groupId, tx);
   return rows.map((r) => r.user);
 };
 
@@ -230,7 +227,7 @@ export const createScimGroup = async (
   const prefix = withSlugSuffix(base, 99999).slice(0, -"-99999".length);
   for (let attempt = 1; attempt <= SLUG_RACE_ATTEMPTS; attempt++) {
     try {
-      const view = await db.$transaction(async (tx) => {
+      const view = await withTransaction(async (tx) => {
         const connection = await db.scim.lockConnectionForGroups(
           ctx.connection.id,
           tx
@@ -363,7 +360,7 @@ export const deleteScimGroup = async (
 ): Promise<void> => {
   requireEnabled(ctx.connection.groupsTarget);
   const link = await findLink(ctx, groupId);
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     let archived: GroupChange | null = null;
     const group = await db.groups.getAny(link.groupId, tx);
     if (!group.archivedAt) {
@@ -401,7 +398,7 @@ const changeScimGroup = async (
   if (ops.length === 0) {
     return await getScimGroup(ctx, groupId, { members: true });
   }
-  const view = await db.$transaction(async (tx) => {
+  const view = await withTransaction(async (tx) => {
     const connection = await db.scim.lockConnectionForGroups(
       ctx.connection.id,
       tx

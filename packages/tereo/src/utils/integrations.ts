@@ -7,8 +7,8 @@ import { assertOrgAssignableRoles } from "./orgRoleAssignment.js";
 import type { AuthContext } from "../middleware/auth.js";
 import type { IntegrationRow } from "./db/services.js";
 import { CORE_SERVICE } from "../definitions/index.js";
-import { prisma, type Prisma } from "./db/prisma.js";
 import { emitTx, logAuditTx } from "./outbox.js";
+import type { Prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
 import db from "./db/index.js";
 import {
@@ -109,14 +109,14 @@ export const createIntegrationTx = async (
 ): Promise<IntegrationRow> => {
   const { slug, name, organizationId } = input;
   assertSlugUnreserved(slug);
-  if (await tx.service.findUnique({ where: { slug } })) {
+  if (await db.services.findBySlug(slug, tx)) {
     throw new ConflictError(
       `A service or integration with slug "${slug}" already exists`,
       "slug_taken"
     );
   }
   const email = serviceAccountEmail(slug);
-  if (await tx.user.findUnique({ where: { email } })) {
+  if (await db.users.findByExactEmail(email, tx)) {
     throw new ConflictError(`A user with email "${email}" already exists`);
   }
   if (organizationId) {
@@ -131,8 +131,8 @@ export const createIntegrationTx = async (
     }
   }
 
-  const client = await tx.oAuthClient.create({
-    data: {
+  const client = await db.clients.insert(
+    {
       clientId: input.clientId,
       clientSecret: input.clientSecretHash,
       clientType: "confidential",
@@ -145,18 +145,20 @@ export const createIntegrationTx = async (
       organizationId,
       provisioned: input.provisioned,
     },
-  });
-  const user = await tx.user.create({
-    data: {
+    tx
+  );
+  const user = await db.users.insert(
+    {
       email,
       name,
       passwordHash: "!",
       userType: UserType.service_account,
       oauthClientId: client.id,
     },
-  });
-  const created = await tx.service.create({
-    data: {
+    tx
+  );
+  const created = await db.services.insert(
+    {
       slug,
       name,
       kind: "integration",
@@ -166,7 +168,8 @@ export const createIntegrationTx = async (
       createdBy: actor.userId,
       provisioned: input.provisioned,
     },
-  });
+    tx
+  );
   if (organizationId) {
     await db.organizations.addMember(organizationId, user.id, undefined, tx);
   }
@@ -200,21 +203,16 @@ export const updateIntegrationTx = async (
   actor: IntegrationActor,
   auditMetadata?: Record<string, unknown>
 ): Promise<IntegrationRow> => {
-  await tx.service.update({
-    where: { id: existing.id },
-    data: { name: body.name, isActive: body.isActive },
-  });
+  await db.services.updateById(
+    existing.id,
+    { name: body.name, isActive: body.isActive },
+    tx
+  );
   if (body.isActive !== undefined) {
-    await tx.user.update({
-      where: { id: existing.accountUserId },
-      data: { isActive: body.isActive },
-    });
+    await db.users.setActive(existing.accountUserId, body.isActive, tx);
   }
   if (body.name !== undefined) {
-    await tx.oAuthClient.update({
-      where: { id: existing.clientRowId },
-      data: { name: body.name },
-    });
+    await db.clients.updateById(existing.clientRowId, { name: body.name }, tx);
   }
   if (body.isActive === false) {
     await db.accessTokens.revokeByClientId(existing.clientRowId, tx);
@@ -272,12 +270,11 @@ export const setIntegrationRolesTx = async (
 ): Promise<boolean> => {
   const wanted = [...new Set(roleIds)];
   const orgId = integration.organizationId;
-  const heldIds = (
-    await tx.userRole.findMany({
-      where: { userId: integration.accountUserId, organizationId: orgId },
-      select: { roleId: true },
-    })
-  ).map((ur) => ur.roleId);
+  const heldIds = await db.roles.listHeldRoleIds(
+    integration.accountUserId,
+    orgId,
+    tx
+  );
   const held = new Set(heldIds);
   const added = wanted.filter((id) => !held.has(id));
 
@@ -386,15 +383,9 @@ export const setIntegrationAudiencesTx = async (
     );
   }
 
-  const client = await tx.oAuthClient.findUniqueOrThrow({
-    where: { id: integration.clientRowId },
-    select: { audience: true },
-  });
+  const client = await db.clients.getAudience(integration.clientRowId, tx);
   if (sameSet(client.audience, audience)) return false;
-  await tx.oAuthClient.update({
-    where: { id: integration.clientRowId },
-    data: { audience },
-  });
+  await db.clients.updateById(integration.clientRowId, { audience }, tx);
   await db.accessTokens.revokeByClientId(integration.clientRowId, tx);
 
   await logAuditTx(tx, {
@@ -417,17 +408,8 @@ export const setIntegrationAudiencesTx = async (
  * /admin/integrations (or by provisioning), not through the organization's
  * member routes.
  */
-export const assertNotIntegrationAccount = async (
-  userId: string,
-  tx: Tx = prisma
-) => {
-  const integration = await tx.service.findFirst({
-    where: {
-      kind: "integration",
-      client: { serviceAccountUser: { id: userId } },
-    },
-    select: { id: true },
-  });
+export const assertNotIntegrationAccount = async (userId: string, tx?: Tx) => {
+  const integration = await db.services.findIntegrationByAccount(userId, tx);
   if (integration) {
     throw new ForbiddenError(
       "This user is an integration's account; manage it under /admin/integrations"

@@ -4,6 +4,7 @@ import type { NormalizedIdentity } from "../../../utils/identityProviders/types.
 import { ensureDefaultOrganization } from "../../../utils/defaultOrganization.js";
 import { createTestRole, createTestUser } from "../../support/auth/users.js";
 import { ensureTestOrganization } from "../../support/principals.js";
+import { withTransaction } from "../../../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../../../definitions/index.js";
 import { prisma } from "../../../utils/db/prisma.js";
 import { manage } from "../../support/scimUsers.js";
@@ -573,7 +574,7 @@ describe("linkIdentity", () => {
     await invite(user.id, provider.id);
     const id = identity({ email: "Linked@Example.TEST" });
 
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       linkIdentity(
         tx,
         { userId: user.id, email: user.email },

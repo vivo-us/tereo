@@ -45,8 +45,7 @@ const uiBase = () => env.UI_BASE_URL.replace(/\/$/, "");
 export const lockUser = (tx: Prisma.TransactionClient, userId: string) =>
   // Two issues for one user serialise here: the second would otherwise hit
   // the one-live-token index.
-  tx.$executeRaw`
-    SELECT 1 FROM "auth"."users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+  db.users.lockForLinkIssue(userId, tx);
 
 // Without a connection, a send is queued and never leaves.
 export const assertEmailConfigured = async (tx?: Prisma.TransactionClient) => {
@@ -321,10 +320,7 @@ export const markEmailVerified = async (
     email?: string;
   }
 ): Promise<boolean> => {
-  const { count } = await tx.user.updateMany({
-    where: { id: userId, emailVerifiedAt: null, ...(email && { email }) },
-    data: { emailVerifiedAt: new Date() },
-  });
+  const { count } = await db.users.markEmailVerified(userId, email, tx);
   if (count === 0) return false;
 
   const user = await db.users.get(userId, tx);
