@@ -1,7 +1,7 @@
+import { endLocalSession, resetSignOutState, signOut } from "../signOut.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveConfig, setActiveConfig } from "../config.js";
 import { isLoggedOut, markSignedIn } from "../markers.js";
-import { endLocalSession, signOut } from "../signOut.js";
 import { readTokens } from "../tokens.js";
 import axios from "axios";
 
@@ -63,6 +63,7 @@ beforeEach(() => {
     },
   });
   setActiveConfig(config);
+  resetSignOutState();
   post.mockReset();
   post.mockImplementation(async () => {
     markedAtFirstCall ??= isLoggedOut();
@@ -203,6 +204,27 @@ describe("endLocalSession", () => {
     expect(readTokens()).toBeNull();
     expect(localStorage.getItem(config.keys.signedIn)).toBeNull();
     expect(isLoggedOut()).toBe(true);
+    expect(href).toBe("/ui/signed-out");
+  });
+
+  it("does nothing while a sign-out here is under way, which leaves by itself", async () => {
+    storeTokens(idTokenExpiring(now() + 600));
+    let endSession!: () => void;
+    post.mockImplementation(async (url: string) => {
+      if (url.endsWith("/oauth/end-session")) {
+        await new Promise<void>((resolve) => (endSession = resolve));
+      }
+      return {};
+    });
+
+    const signingOut = signOut();
+    await vi.waitFor(() => expect(urlsCalled()).toHaveLength(2));
+    // Core's revocation reaches the events socket before end-session answers.
+    endLocalSession();
+    expect(href).toBe("");
+
+    endSession();
+    await signingOut;
     expect(href).toBe("/ui/signed-out");
   });
 });

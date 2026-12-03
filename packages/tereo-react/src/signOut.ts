@@ -18,8 +18,20 @@ const usableIdTokenHint = (idToken?: string): string | undefined => {
   return now - exp > ID_TOKEN_HINT_GRACE_SECONDS ? undefined : idToken;
 };
 
+// Set for the rest of the page's life once a sign-out starts. Revoking the
+// refresh token makes core push `auth:session:revoked` for this session, and
+// the events socket can deliver it before end-session answers: leaving then
+// would abort end-session (keeping the SSO session) and race this navigation.
+let signingOut = false;
+
+/** For tests: a new page starts with no sign-out under way. */
+export const resetSignOutState = (): void => {
+  signingOut = false;
+};
+
 /** Ends the session at core, clears local state and leaves the app. */
 export const signOut = async (): Promise<void> => {
+  signingOut = true;
   const { coreUrl, clientId, requestTimeoutMs, signedOutPath, basePath } =
     activeConfig();
   const options = {
@@ -77,6 +89,8 @@ export const signOut = async (): Promise<void> => {
  * The logged-out marker keeps the dead refresh cookie from being tried.
  */
 export const endLocalSession = (): void => {
+  // A sign-out in progress here clears the session and leaves by itself.
+  if (signingOut) return;
   const { signedOutPath, basePath } = activeConfig();
   markLoggedOut();
   writeTokens(null);
