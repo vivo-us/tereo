@@ -12,8 +12,8 @@ import useLogin from "@/features/auth/api/login/useLogin";
 import useOnChange from "@/hooks/useOnChange";
 import { redirectTo } from "@/lib/redirectTo";
 import { Alert, Col } from "@kosmeo-ui/react";
-import { useState } from "react";
 import { isAxiosError } from "axios";
+import { useState } from "react";
 
 export const LoginPage = () => {
   const [searchParams] = useSearchParams();

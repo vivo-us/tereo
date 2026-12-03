@@ -3,9 +3,9 @@ import { useUploadTracker } from "@/features/file-storage/hooks/useUploadTracker
 import { faFolderPlus, faFolderOpen } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "@/features/file-storage/components/objects/styles.css";
-import { useMemo, useState } from "react";
 import useOnChange from "@/hooks/useOnChange";
 import formatBytes from "@/utils/formatBytes";
+import { useMemo, useState } from "react";
 import {
   BorderedSection,
   Button,

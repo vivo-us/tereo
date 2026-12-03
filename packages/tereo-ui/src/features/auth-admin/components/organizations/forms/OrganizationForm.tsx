@@ -1,7 +1,7 @@
 import { Col, Form, Input, Select } from "@kosmeo-ui/react";
 import useOnChange from "@/hooks/useOnChange";
-import { useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useState } from "react";
 import type {
   Organization,
   CreateOrganizationInput,

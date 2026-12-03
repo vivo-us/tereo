@@ -5,8 +5,8 @@ import useService from "@/features/services/api/useService";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import useOnChange from "@/hooks/useOnChange";
-import { useState } from "react";
 import { toast } from "react-toastify";
+import { useState } from "react";
 
 const FORM_ID = "rename-service-form";
 
