@@ -46,7 +46,7 @@ export const listGuests = async (req: Request, res: Response) => {
   const query = validateQuery(ListGuestsQuerySchema, req);
 
   const visible = await visibleGuestsWhere(auth);
-  const { where, orderBy, direction } = pageWindow(query, {
+  const { where, orderBy, direction, countWhere } = pageWindow(query, {
     userType: "guest",
     ...(visible && { AND: [visible] }),
   });
@@ -55,6 +55,7 @@ export const listGuests = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

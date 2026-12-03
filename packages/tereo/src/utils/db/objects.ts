@@ -5,6 +5,7 @@ import * as objectVersions from "./objectVersions.js";
 import * as contentBlobs from "./contentBlobs.js";
 import { escapeLike } from "./like.js";
 import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 import {
   assertWritePreconditions,
   type EtagPreconditions,
@@ -79,6 +80,8 @@ export interface GetPaginatedOptions {
    * so a backward read passes the reversed order.
    */
   sizeBytesCursor?: { sizeBytes: bigint; id: string };
+  /** The window's `countWhere`: count the objects it matches, as `total`. */
+  countWhere?: Prisma.ObjectWhereInput;
 }
 
 /**
@@ -293,9 +296,10 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     orderBy,
     where: additionalWhere,
     sizeBytesCursor,
+    countWhere,
   } = options;
 
-  const where: Prisma.ObjectWhereInput = {
+  const scope: Prisma.ObjectWhereInput = {
     bucketId,
     deletedAt: null,
     thumbnailFor: null,
@@ -304,8 +308,13 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     versions: {
       some: { isCurrent: true, deletedAt: null, isDeleteMarker: false },
     },
-    ...additionalWhere,
   };
+  // Every live object has its current version's blob, so the size-sorted
+  // path, which joins them, lists the rows this counts.
+  const countTotal = async () =>
+    countWhere === undefined
+      ? undefined
+      : await prisma.object.count({ where: { AND: [scope, countWhere] } });
 
   const sizeBytesDir = findSizeBytesSort(orderBy);
 
@@ -335,16 +344,17 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
       ? Prisma.sql`AND (cb."size_bytes" ${op} ${sizeBytesCursor.sizeBytes} OR (cb."size_bytes" = ${sizeBytesCursor.sizeBytes} AND o."id" ${op} ${sizeBytesCursor.id}::uuid))`
       : Prisma.empty;
 
-    // Over-fetch by one to detect hasMore without a COUNT(*).
-    const idRows = await prisma.$queryRaw<
-      { id: string; size_bytes: bigint }[]
-    >(Prisma.sql`
-      SELECT o."id", cb."size_bytes"
-      ${baseJoin}
-      ${cursorClause}
-      ORDER BY cb."size_bytes" ${direction}, o."id" ${direction}
-      LIMIT ${take + 1}
-    `);
+    // Over-fetch by one to detect hasMore.
+    const [idRows, counted] = await Promise.all([
+      prisma.$queryRaw<{ id: string; size_bytes: bigint }[]>(Prisma.sql`
+        SELECT o."id", cb."size_bytes"
+        ${baseJoin}
+        ${cursorClause}
+        ORDER BY cb."size_bytes" ${direction}, o."id" ${direction}
+        LIMIT ${take + 1}
+      `),
+      countTotal(),
+    ]);
 
     const hasMore = idRows.length > take;
     const pageRows = hasMore ? idRows.slice(0, take) : idRows;
@@ -362,21 +372,27 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
         .filter((o): o is ObjectWithCurrent => o !== undefined);
     }
 
-    return { data: objects, hasMore };
+    return {
+      data: objects,
+      hasMore,
+      ...(counted !== undefined && { total: counted }),
+    };
   }
 
-  // Over-fetch by one to detect hasMore without a COUNT(*).
-  const rows = await prisma.object.findMany({
-    where,
-    take: take + 1,
-    orderBy: orderBy || { objectKey: "asc" },
-    include: currentVersionInclude,
-  });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-
-  return { data, hasMore };
+  return await findPage<ObjectWithCurrent, Prisma.ObjectWhereInput>(
+    {
+      take,
+      orderBy: orderBy ?? [{ objectKey: "asc" }],
+      where: additionalWhere,
+      countWhere,
+    },
+    {
+      scope,
+      findMany: (q) =>
+        prisma.object.findMany({ ...q, include: currentVersionInclude }),
+      count: (q) => prisma.object.count(q),
+    }
+  );
 };
 
 /**
@@ -387,22 +403,22 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
 export const getDeletedPaginated = async (
   options: Omit<GetPaginatedOptions, "sizeBytesCursor">
 ) => {
-  const { bucketId, take, orderBy, where: additionalWhere } = options;
-  const rows = await prisma.object.findMany({
-    where: {
-      bucketId,
-      deletedAt: { not: null },
-      thumbnailFor: null,
-      versions: {
-        some: { isCurrent: true, deletedAt: null, isDeleteMarker: true },
-      },
-      ...additionalWhere,
-    },
-    take: take + 1,
-    orderBy: orderBy || { objectKey: "asc" },
-  });
-  const hasMore = rows.length > take;
-  return { data: hasMore ? rows.slice(0, take) : rows, hasMore };
+  const { bucketId, take, orderBy, where, countWhere } = options;
+  return await findPage(
+    { take, orderBy: orderBy ?? [{ objectKey: "asc" }], where, countWhere },
+    {
+      scope: {
+        bucketId,
+        deletedAt: { not: null },
+        thumbnailFor: null,
+        versions: {
+          some: { isCurrent: true, deletedAt: null, isDeleteMarker: true },
+        },
+      } satisfies Prisma.ObjectWhereInput,
+      findMany: (q) => prisma.object.findMany(q),
+      count: (q) => prisma.object.count(q),
+    }
+  );
 };
 
 export const createIdentity = async (
@@ -1482,6 +1498,58 @@ export const listPrefixes = async (
     lastFolderSegment: foldersHasMore && lastFolder ? lastFolder.segment : null,
     lastObjectKey: objectsHasMore && lastObject ? lastObject.key : null,
   };
+};
+
+/**
+ * How many entries `listPrefixes` returns under `prefix` across every page:
+ * its folders (each distinct segment up to the next delimiter) and its leaf
+ * objects, counted by the same conditions as the listing's two queries.
+ */
+export const countPrefixEntries = async (
+  bucketId: number,
+  prefix: string,
+  delimiter: string
+): Promise<number> => {
+  const [row] = await prisma.$queryRaw<{ folders: bigint; leaves: bigint }[]>(
+    Prisma.sql`
+    WITH under AS (
+      SELECT
+        o."id",
+        substring(o."object_key" FROM (char_length(${prefix}) + 1)) AS tail
+      FROM "files"."objects" o
+      WHERE o."bucket_id" = ${bucketId}
+        AND o."deleted_at" IS NULL
+        AND o."thumbnail_for" IS NULL
+        AND o."object_key" LIKE (${escapeLike(prefix)} || '%')
+    )
+    SELECT
+      (
+        SELECT count(DISTINCT substring(u.tail FOR (position(${delimiter} IN u.tail) + char_length(${delimiter}) - 1)))
+        FROM under u
+        INNER JOIN "files"."object_versions" ov
+          ON ov."object_id" = u."id"
+          AND ov."is_current" = true
+          AND ov."deleted_at" IS NULL
+          AND ov."is_delete_marker" = false
+        INNER JOIN "files"."content_blobs" cb
+          ON cb."hash" = ov."content_blob_hash"
+        WHERE position(${delimiter} IN u.tail) > 0
+      )::bigint AS "folders",
+      (
+        SELECT count(*)
+        FROM under u
+        WHERE position(${delimiter} IN u.tail) = 0
+          AND EXISTS (
+            SELECT 1 FROM "files"."object_versions" ov
+            WHERE ov."object_id" = u."id"
+              AND ov."is_current" = true
+              AND ov."deleted_at" IS NULL
+              AND ov."is_delete_marker" = false
+          )
+      )::bigint AS "leaves"
+  `
+  );
+  return Number(row.folders) + Number(row.leaves);
 };
 
 export const getThumbnail = async (parentId: string, size: string) => {

@@ -1,3 +1,4 @@
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
 import type { OrgRef, ServiceRef, UserRef } from "../../refs.js";
 
 /**
@@ -99,21 +100,14 @@ export interface Bucket {
   updatedAt: string;
 }
 
-export interface ListBucketsOptions {
+export interface ListBucketsOptions extends ListQuery {
   limit?: number;
   cursor?: string;
   sort?: "name" | "description" | "policy" | "currentUsageBytes" | "createdAt";
   sortDir?: "asc" | "desc";
 }
 
-export interface ListBucketsResponse {
-  data: Bucket[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type ListBucketsResponse = ListPage<Bucket>;
 
 export interface CreateBucketInput {
   /** Bucket name (3-63 chars, lowercase alphanumeric + hyphens). */

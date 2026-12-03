@@ -53,6 +53,11 @@ export type {
 /** Options for `query()`. Mirrors the service's filter/sort surface. */
 export interface AuditLogQueryOptions {
   limit?: number;
+  /**
+   * Adds `total`: the entries the filters match across every page. Ask on
+   * the first page only; over a great many entries the count is slow.
+   */
+  includeTotal?: boolean;
   /** Opaque cursor from the prior page's `nextCursor`. Omit for the first page. */
   cursor?: string;
   sort?: "createdAt";
@@ -85,6 +90,8 @@ export interface AuditLogQueryOptions {
 
 export interface AuditLogEntityQueryOptions {
   limit?: number;
+  /** Adds `total`: the entity's entries across every page. */
+  includeTotal?: boolean;
   cursor?: string;
   sort?: "createdAt";
   sortDir?: "asc" | "desc";

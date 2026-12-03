@@ -481,13 +481,14 @@ export const listShares = async (req: Request, res: Response) => {
   const bucket = await getGrantedBucket(auth, name, "read");
   setAccessLog(res, { bucketId: bucket.id, operation: "LIST_SHARES" });
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const result = await db.shares.getPaginated({
     bucketId: bucket.id,
     take: query.limit,
     orderBy: orderBy as Prisma.ShareOrderByWithRelationInput[],
     where: where as Prisma.ShareWhereInput,
+    countWhere: countWhere as Prisma.ShareWhereInput | undefined,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

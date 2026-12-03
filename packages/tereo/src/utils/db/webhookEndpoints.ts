@@ -1,6 +1,7 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { newEndpointSecret } from "../webhookSecrets.js";
 import type { GetPaginatedOptions } from "./types.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 import { userRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
@@ -96,20 +97,14 @@ export const getForUpdate = async (
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where: filterWhere } = options;
-  const where = filterWhere ?? {};
-
-  const rows = await prisma.webhookEndpoint.findMany({
-    where,
-    take: take + 1,
-    orderBy,
-    include,
-  });
-
-  const hasMore = rows.length > take;
-  const data = (hasMore ? rows.slice(0, take) : rows).map(withEventTypes);
-
-  return { data, hasMore };
+  const page = await findPage(
+    options as PageArgs<Prisma.WebhookEndpointWhereInput>,
+    {
+      findMany: (q) => prisma.webhookEndpoint.findMany({ ...q, include }),
+      count: (q) => prisma.webhookEndpoint.count(q),
+    }
+  );
+  return { ...page, data: page.data.map(withEventTypes) };
 };
 
 /**

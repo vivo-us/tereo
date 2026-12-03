@@ -578,6 +578,8 @@ ListNotificationLogResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 NotificationLogDelivery:
   description: A delivery with the provider's reply, as the log shows it.

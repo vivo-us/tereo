@@ -64,10 +64,31 @@ describe("list pages", () => {
   });
 
   it("toListPage keeps every other field", () => {
-    expect(toListPage({ ...olderCorePage, total: 3 })).toEqual({
+    const page = { ...olderCorePage, total: 3 };
+    expect(toListPage(page)).toEqual({
       ...olderCorePage,
       total: 3,
       prevCursor: null,
     });
+  });
+});
+
+describe("list totals", () => {
+  it.each(LISTS)("%s passes core's total through", async (_name, list) => {
+    tryHandleRequest.mockResolvedValue({
+      data: { ...olderCorePage, prevCursor: null, total: 7 },
+    });
+    expect(await list()).toMatchObject({ total: 7 });
+  });
+
+  it("sends includeTotal on the requests that take a query", async () => {
+    tryHandleRequest.mockResolvedValue({ data: olderCorePage });
+    await listGroups({ includeTotal: true });
+    await listBuckets({ includeTotal: true });
+    await listObjects("b", { includeTotal: true });
+    await listUserReports("u", { includeTotal: true });
+    for (const [config] of tryHandleRequest.mock.calls) {
+      expect(config.params).toMatchObject({ includeTotal: true });
+    }
   });
 });

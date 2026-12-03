@@ -1,3 +1,4 @@
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
 import type { UserRef } from "../../refs.js";
 
 export type ShareKind = "OBJECT" | "ARCHIVE";
@@ -93,7 +94,7 @@ export interface UpdateShareInput {
   note?: string | null;
 }
 
-export interface ListSharesOptions {
+export interface ListSharesOptions extends ListQuery {
   limit?: number;
   cursor?: string;
   sort?: "createdAt" | "expiresAt" | "downloadCount";
@@ -101,11 +102,4 @@ export interface ListSharesOptions {
   [key: `filter[${string}]`]: string | undefined;
 }
 
-export interface ListSharesResponse {
-  data: Share[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type ListSharesResponse = ListPage<Share>;

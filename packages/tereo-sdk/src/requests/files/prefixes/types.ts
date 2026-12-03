@@ -1,4 +1,6 @@
-export interface ListPrefixesOptions {
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
+
+export interface ListPrefixesOptions extends ListQuery {
   prefix?: string;
   delimiter?: string;
   limit?: number;
@@ -39,11 +41,4 @@ export type PrefixListEntry = PrefixEntry | PrefixObjectEntry;
  * (type "prefix"), followed by leaf objects (type "object"). Cursor advances
  * through both sub-streams in a single pass.
  */
-export interface ListPrefixesResponse {
-  data: PrefixListEntry[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type ListPrefixesResponse = ListPage<PrefixListEntry>;

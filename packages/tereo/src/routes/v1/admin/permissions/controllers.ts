@@ -16,7 +16,7 @@ import {
 export const listPermissions = async (req: Request, res: Response) => {
   const query = validateQuery(ListPermissionsQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const { includeRetired } = validateQuery(
     listPermissionsExtraQuerySchema,
@@ -27,6 +27,7 @@ export const listPermissions = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
     includeRetired,
   });
 

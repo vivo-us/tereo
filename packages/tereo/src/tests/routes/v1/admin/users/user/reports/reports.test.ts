@@ -2,7 +2,6 @@
 // @module-tag auth
 import { getTestPrincipalToken } from "../../../../../../support/principals.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
-import { getPage, walkPages } from "../../../../../../support/pages.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
 import { adminApi } from "../../../../../../support/groups.js";
@@ -10,6 +9,11 @@ import {
   HTTP_STATUS,
   NON_EXISTENT_UUID,
 } from "../../../../../../support/auth/constants.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../../support/pages.js";
 
 const userIds: string[] = [];
 let reader: string;
@@ -142,6 +146,19 @@ describe("GET /v1/admin/users/:id/reports", () => {
     });
     expect(direct.status).toBe(HTTP_STATUS.BAD_REQUEST);
     expect(direct.body.error).toBe("invalid_cursor");
+  });
+
+  it("counts everyone below, or only direct reports, with includeTotal", async () => {
+    const { d } = await tree();
+    const path = `/v1/admin/users/${d}/reports`;
+    expect(
+      await readTotals(path, reader, { transitive: "true", limit: "3" })
+    ).toEqual({ total: 4, nextTotal: 4, omittedWithoutFlag: true });
+    expect(await readTotals(path, reader)).toEqual({
+      total: 1,
+      nextTotal: 1,
+      omittedWithoutFlag: true,
+    });
   });
 
   it("refuses a limit over 200", async () => {

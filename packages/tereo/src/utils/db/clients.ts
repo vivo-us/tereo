@@ -146,41 +146,46 @@ interface GetPaginatedOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
 }
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where } = options;
+  const { take, orderBy, where, countWhere } = options;
 
-  const rows = await prisma.oAuthClient.findMany({
-    take: take + 1,
-    orderBy: orderBy,
-    where,
-    include: {
-      owner: {
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          userType: true,
+  const [rows, total] = await Promise.all([
+    prisma.oAuthClient.findMany({
+      take: take + 1,
+      orderBy: orderBy,
+      where,
+      include: {
+        owner: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            userType: true,
+          },
         },
-      },
-      serviceAccountUser: {
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          userType: true,
+        serviceAccountUser: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            userType: true,
+          },
         },
+        service: { select: { id: true, slug: true, name: true } },
+        organization: orgRefSelect,
       },
-      service: { select: { id: true, slug: true, name: true } },
-      organization: orgRefSelect,
-    },
-  });
+    }),
+    countWhere ? prisma.oAuthClient.count({ where: countWhere }) : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = hasMore ? rows.slice(0, take) : rows;
 
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 export const create = async (

@@ -9,11 +9,12 @@ import {
 
 export const listNotifications = async (req: Request, res: Response) => {
   const query = validateQuery(ListNotificationsQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.notifications.list({
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   res.json(buildCursorPageResponse(result, query, { direction }));
 };

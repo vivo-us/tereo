@@ -70,11 +70,12 @@ export const createIntegration = async (req: Request, res: Response) => {
 
 export const listIntegrations = async (req: Request, res: Response) => {
   const query = validateQuery(ListIntegrationsQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.services.getIntegrationsPaginated({
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map(formatIntegration) });

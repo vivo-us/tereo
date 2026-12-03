@@ -2,6 +2,7 @@ import type { BucketPolicy } from "../../../prisma/generated/client/index.js";
 import { orgRefSelect, serviceRefSelect, userRefSelect } from "../refs.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 import {
   ConflictError,
   NotFoundError,
@@ -31,8 +32,10 @@ export interface UpdateBucketInput {
 export interface GetPaginatedOptions {
   userId: string;
   take: number;
-  orderBy?: Record<string, "asc" | "desc">[];
+  orderBy: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The window's `countWhere`: count the buckets it matches, as `total`. */
+  countWhere?: Record<string, unknown>;
   isAdmin?: boolean;
 }
 
@@ -128,25 +131,22 @@ export const getPaginated = async (
     );
   }
 
-  const baseWhere: Prisma.BucketWhereInput = filterWhere
-    ? {
-        deletedAt: null,
-        AND: [...and, filterWhere as Prisma.BucketWhereInput],
-      }
-    : { deletedAt: null, AND: and };
-
-  // Over-fetch by one to detect hasMore without a count(*)
-  const rows = await prisma.bucket.findMany({
-    where: baseWhere,
-    take: take + 1,
-    orderBy,
-    include: withRefs,
-  });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-
-  return { data, hasMore };
+  return await findPage<
+    Prisma.BucketGetPayload<{ include: typeof withRefs }>,
+    Prisma.BucketWhereInput
+  >(
+    {
+      take,
+      orderBy,
+      where: filterWhere as Prisma.BucketWhereInput | undefined,
+      countWhere: options.countWhere as Prisma.BucketWhereInput | undefined,
+    },
+    {
+      scope: { deletedAt: null, AND: and },
+      findMany: (q) => prisma.bucket.findMany({ ...q, include: withRefs }),
+      count: (q) => prisma.bucket.count(q),
+    }
+  );
 };
 
 export const create = async (

@@ -239,6 +239,7 @@ export type {
   UpsertOptions,
   WithVersion,
 } from "./utils/etag.js";
+export type { ListPage, ListQuery } from "./utils/pages.js";
 
 // --- Errors ------------------------------------------------------------------
 

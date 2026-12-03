@@ -533,26 +533,26 @@ info:
 
     ### Pagination
 
-    All list endpoints use **cursor-based keyset pagination**. Pass the `nextCursor` from the
-    previous response as the `cursor` parameter to fetch the next page; omit `cursor` on the first
-    request. Cursors are HMAC-signed opaque strings bound to the list that minted them (its
-    request path, so one endpoint's or bucket's cursor does not page another's) and to the
-    requested `sort` + `sortDir`; tampering, or replay on another list or sort, returns
-    `400 invalid_cursor`. Cursors issued before this binding are refused the same way; start the
-    list again.
+    All list endpoints use **cursor-based keyset pagination** (standard 5.15). Pass a page's
+    `nextCursor` as the `cursor` parameter to read the page after it, or its `prevCursor` to read
+    the page before it; omit `cursor` on the first request. Cursors are HMAC-signed opaque strings
+    bound to the list that minted them (its request path, so one endpoint's or bucket's cursor
+    does not page another's), to the requested `sort` + `sortDir`, and to the request's filters;
+    tampering, or replay on another list, sort or filters, returns `400 invalid_cursor`.
 
     ```
     GET /v1/webhooks/webhooks?limit=50
     GET /v1/webhooks/webhooks?limit=50&cursor=<nextCursor>
     ```
 
-    Response shape: `{ data, hasMore, limit, nextCursor }`. There is no `total` count —
-    `COUNT(*)` is not cheap on the partitioned `webhook_deliveries` table at scale.
-
-    Each list operation documents its `limit` default and maximum. For example:
-    - **Webhooks**: default 25 (webhooks, deliveries) or 50 (event types); maximum 100
-      (webhooks, deliveries) or 200 (event types)
-    - **Audit**: default 50; maximum 200 (entries list) or 1000 (entity history)
+    Response shape: `{ data, hasMore, limit, nextCursor, prevCursor }`. `limit` defaults to 50 and
+    is at most 200 on every list. Every list takes `limit`, `cursor`, `sort`, `sortDir` and
+    `includeTotal`; `includeTotal=true` adds `total`, how many rows the filters match across every
+    page. Ask for it on the first page only: it is counted again on every request that asks, and
+    on the largest lists (audit entries, the notification log, webhook deliveries, a bucket's
+    objects and prefixes) a count over a great many rows is slow. The object prefix listing reads
+    forward only, in a fixed order: it takes no `sort` or `sortDir`, and its `prevCursor` is
+    always null.
 
     ### Filtering
 
@@ -3613,6 +3613,7 @@ paths:
             type: string
             minLength: 2
             maxLength: 100
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of organizations
@@ -4918,6 +4919,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of users
@@ -5207,6 +5209,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of the user's groups
@@ -5284,6 +5287,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of the users below the user
@@ -6339,6 +6343,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of guests
@@ -7104,6 +7109,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of clients
@@ -7534,6 +7540,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of groups
@@ -7919,6 +7926,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of members
@@ -8159,6 +8167,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of skipped members
@@ -8225,6 +8234,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of the group's roles
@@ -8371,6 +8381,7 @@ paths:
         - $ref: '#/components/parameters/FilterOperatorParam'
         - $ref: '#/components/parameters/IncludeArchivedParam'
         - $ref: '#/components/parameters/IncludeRetiredParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of roles
@@ -9170,6 +9181,7 @@ paths:
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
         - $ref: '#/components/parameters/IncludeArchivedParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of organizations
@@ -10093,6 +10105,7 @@ paths:
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
         - $ref: '#/components/parameters/IncludeRetiredParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of permissions
@@ -11096,6 +11109,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of integrations
@@ -12129,6 +12143,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of services
@@ -12258,6 +12273,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of access rows
@@ -12912,6 +12928,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of buckets
@@ -13507,6 +13524,10 @@ paths:
         - `?filter[contentType]=image/jpeg` (defaults to equals)
         - `?sort=createdAt&sortDir=desc`
 
+        **Total:** `includeTotal=true` adds `total`, the objects the filters match across every
+        page. Counting a bucket with a great many objects is slow: ask for it on the first page
+        only.
+
         **Deleted objects:** `?deleted=true` lists the bucket's deleted objects instead — those
         deleted while versioning was on, whose current version is a delete marker — as
         `DeletedObject`s, with the same filters, sorts (but `sizeBytes`) and pagination. Restoring a
@@ -13525,6 +13546,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - name: deleted
           in: query
           description: '`true` lists deleted objects (`ListDeletedObjectsResponse`) instead of live ones'
@@ -13578,6 +13600,12 @@ paths:
         not contain the `delimiter`. Folders and leaf objects are each ordered
         by name, ascending; there is no sort parameter.
 
+        It pages forward only, in that fixed order: it takes no `sort` or
+        `sortDir`, and `prevCursor` is always null. `includeTotal=true` adds
+        `total`, the folders and leaf objects under the prefix across every
+        page; counting a prefix over a great many objects is slow, so ask for
+        it on the first page only.
+
         **Required permissions:**
         - **Public buckets**: No authentication required
         - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
@@ -13604,6 +13632,7 @@ paths:
             default: /
         - $ref: '#/components/parameters/FilesLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Combined folder + leaf listing under the prefix.
@@ -14643,6 +14672,7 @@ paths:
               - createdAt
             default: createdAt
         - $ref: '#/components/parameters/SortDirParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of versions
@@ -15545,6 +15575,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of bucket permissions
@@ -15822,6 +15853,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of shares
@@ -16866,6 +16898,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WebhooksLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
@@ -17485,6 +17518,10 @@ paths:
       description: |
         Returns a paginated list of delivery attempts for a specific webhook endpoint.
 
+        `includeTotal=true` adds `total`, the deliveries the filters match across every page. This
+        list can hold a very large number of rows, and counting them may then be slow: ask for a
+        total on the first page only.
+
         **Required permissions:**
         - `tereo.webhooks.read`
 
@@ -17513,6 +17550,7 @@ paths:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/WebhooksLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
@@ -17774,6 +17812,7 @@ paths:
             maximum: 200
             default: 50
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
@@ -18244,6 +18283,10 @@ paths:
       description: |
         Returns a paginated list of audit log entries with optional filtering and sorting.
 
+        `includeTotal=true` adds `total`, the entries the filters match across every page. This
+        list can hold a very large number of rows, and counting them may then be slow: ask for a
+        total on the first page only.
+
         **Required permission:** `tereo.audit.read`
 
         Results are scoped to the organization in the bearer token's `org_id`. An
@@ -18313,6 +18356,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/AuditSortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/OrganizationFilterParam'
@@ -18595,6 +18639,7 @@ paths:
         - $ref: '#/components/parameters/EntityIdParam'
         - $ref: '#/components/parameters/EntityHistoryLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/AuditSortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/OrganizationFilterParam'
@@ -18779,9 +18824,13 @@ paths:
       summary: List the notification log
       description: |
         Every send across organizations, newest first, with cursor pagination
-        (`{ data, hasMore, limit, nextCursor }`). Message content is left out of the list; each
-        entry carries its `summary` (for email, the subject) and `sentAt`, when its latest
-        delivery was sent.
+        (`{ data, hasMore, limit, nextCursor, prevCursor }`). Message content is left out of the
+        list; each entry carries its `summary` (for email, the subject) and `sentAt`, when its
+        latest delivery was sent.
+
+        `includeTotal=true` adds `total`, the sends the filters match across every page. This
+        list can hold a very large number of rows, and counting them may then be slow: ask for a
+        total on the first page only.
 
         Filters: `filter[channel]`, `filter[status]` (`pending`, `sent`, `partial`, `failed`; `in`
         takes several), `filter[senderUserId]`, `filter[recipient]` (matches any delivery's
@@ -18799,6 +18848,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - name: sort
           in: query
           required: false
@@ -24922,6 +24972,21 @@ components:
           - 'true'
           - 'false'
         default: 'false'
+    IncludeTotalParam:
+      name: includeTotal
+      in: query
+      description: |
+        When `true`, the response carries `total`: how many rows the request's
+        filters match across every page, ignoring `cursor`. Ask on the first page
+        only; the count is run again on every page that asks. Must be `true` or
+        `false`; any other value is a `400 invalid_request`.
+      required: false
+      schema:
+        type: string
+        enum:
+          - 'true'
+          - 'false'
+        default: 'false'
     IncludeRetiredParam:
       name: includeRetired
       in: query
@@ -27491,6 +27556,12 @@ components:
           type: string
         displayName:
           type: string
+    ListTotal:
+      description: |
+        With `includeTotal=true`, how many rows the request's filters match across
+        every page, ignoring `cursor`. Absent otherwise.
+      type: integer
+      minimum: 0
     HealthStatus:
       type: object
       required:
@@ -28928,6 +28999,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     RoleAssignment:
       description: A direct role assignment within an organization, whatever the role's state (used in the organization member roles endpoints)
       allOf:
@@ -29389,6 +29462,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     Role:
       type: object
       required:
@@ -29806,6 +29881,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     UserGroupsResponse:
       type: object
       description: Cursor-paginated list of the groups a user belongs to, global and in any organization
@@ -29842,6 +29919,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateGroupRequest:
       type: object
       additionalProperties: false
@@ -29941,6 +30020,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     AddGroupMembersRequest:
       type: object
       additionalProperties: false
@@ -30012,6 +30093,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     SetGroupRolesRequest:
       type: object
       additionalProperties: false
@@ -30252,6 +30335,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     Organization:
       type: object
       required:
@@ -30443,6 +30528,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     OrganizationMembersResponse:
       type: object
       required:
@@ -30571,6 +30658,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     SystemSettings:
       type: object
       required:
@@ -31322,6 +31411,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     PaginatedServiceAccessResponse:
       type: object
       required:
@@ -31351,6 +31442,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     WebhookEvent:
       type: object
       description: |
@@ -32005,6 +32098,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -32370,6 +32465,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -32505,6 +32602,8 @@ components:
             objects) and pages forward only; read it again from the start to go
             back.
           type: 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -32737,6 +32836,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -33202,6 +33303,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -33499,6 +33602,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -33947,6 +34052,8 @@ components:
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
           examples:
             - eyJ2IjoxLCJrdiI6MSwicyI6ImNyZWF0ZWRBdCJ9.abc...
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -34098,6 +34205,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -34207,6 +34316,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -34806,6 +34917,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -35292,6 +35405,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     NotificationLogDelivery:
       description: A delivery with the provider's reply, as the log shows it.
       allOf:
@@ -35724,6 +35839,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     UserIdentity:
       type: object
       description: A user's account at an identity provider
@@ -35952,6 +36069,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     SetReportsToRequest:
       type: object
       required:
@@ -36088,6 +36207,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     GuestInitialAccess:
       description: How the guest first gets in.
       oneOf:
@@ -36387,6 +36508,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     IdentityProvider:
       type: object
       description: An upstream identity provider. The client secret is write-only and never returned.
@@ -36917,6 +37040,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIntegrationRequest:
       type: object
       required:
@@ -37570,6 +37695,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore

@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError } from "../errors.js";
 import { uniqueViolationFields } from "../prismaErrors.js";
+import { findPage, type PageArgs } from "./page.js";
 import { prisma } from "./prisma.js";
 import type {
   GroupDefinitionSource,
@@ -36,12 +37,7 @@ export interface ListGroupsOptions {
 }
 
 /** One page of a keyset-paged list (`pageWindow`). */
-export interface PageOptions<Where> {
-  take: number;
-  orderBy: Array<Record<string, "asc" | "desc">>;
-  /** The list's filters and the cursor's keyset clause. */
-  where?: Where;
-}
+export type PageOptions<Where> = PageArgs<Where>;
 
 const SLUG_TAKEN = "A group with this slug already exists here";
 
@@ -202,16 +198,20 @@ export const listMembers = async (
   opts: PageOptions<Prisma.GroupMemberWhereInput>,
   tx?: Prisma.TransactionClient
 ) => {
-  const rows = await (tx ?? prisma).groupMember.findMany({
-    where: { ...opts.where, groupId },
-    orderBy: opts.orderBy,
-    take: opts.take + 1,
-    include: {
-      user: { select: { id: true, email: true, name: true, isActive: true } },
-    },
+  const db = tx ?? prisma;
+  return await findPage(opts, {
+    scope: { groupId },
+    findMany: (q) =>
+      db.groupMember.findMany({
+        ...q,
+        include: {
+          user: {
+            select: { id: true, email: true, name: true, isActive: true },
+          },
+        },
+      }),
+    count: (q) => db.groupMember.count(q),
   });
-  const hasMore = rows.length > opts.take;
-  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };
 
 /** Adds those not yet members; returns the ids actually added. */
@@ -336,17 +336,14 @@ export const listUserGroupsPage = async (
   userId: string,
   opts: { includeArchived: boolean } & PageOptions<Prisma.GroupWhereInput>
 ) => {
-  const rows = await prisma.group.findMany({
-    where: {
-      ...opts.where,
+  return await findPage(opts, {
+    scope: {
       members: { some: { userId } },
       ...(opts.includeArchived ? {} : { archivedAt: null }),
     },
-    orderBy: opts.orderBy,
-    take: opts.take + 1,
+    findMany: (q) => prisma.group.findMany(q),
+    count: (q) => prisma.group.count(q),
   });
-  const hasMore = rows.length > opts.take;
-  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };
 
 /** Ids of the organization's groups the user belongs to, archived included. */
@@ -389,12 +386,13 @@ export const listRolesPage = async (
   groupId: string,
   opts: PageOptions<Prisma.RoleWhereInput>
 ) => {
-  const rows = await prisma.role.findMany({
-    where: { ...opts.where, groupRoles: { some: { groupId } } },
-    select: { id: true, name: true, displayName: true, serviceId: true },
-    orderBy: opts.orderBy,
-    take: opts.take + 1,
+  return await findPage(opts, {
+    scope: { groupRoles: { some: { groupId } } },
+    findMany: (q) =>
+      prisma.role.findMany({
+        ...q,
+        select: { id: true, name: true, displayName: true, serviceId: true },
+      }),
+    count: (q) => prisma.role.count(q),
   });
-  const hasMore = rows.length > opts.take;
-  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };

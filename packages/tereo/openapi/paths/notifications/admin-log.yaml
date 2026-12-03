@@ -5,9 +5,13 @@
     summary: List the notification log
     description: |
       Every send across organizations, newest first, with cursor pagination
-      (`{ data, hasMore, limit, nextCursor }`). Message content is left out of the list; each
-      entry carries its `summary` (for email, the subject) and `sentAt`, when its latest
-      delivery was sent.
+      (`{ data, hasMore, limit, nextCursor, prevCursor }`). Message content is left out of the
+      list; each entry carries its `summary` (for email, the subject) and `sentAt`, when its
+      latest delivery was sent.
+
+      `includeTotal=true` adds `total`, the sends the filters match across every page. This
+      list can hold a very large number of rows, and counting them may then be slow: ask for a
+      total on the first page only.
 
       Filters: `filter[channel]`, `filter[status]` (`pending`, `sent`, `partial`, `failed`; `in`
       takes several), `filter[senderUserId]`, `filter[recipient]` (matches any delivery's
@@ -25,6 +29,7 @@
     parameters:
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - name: sort
         in: query
         required: false

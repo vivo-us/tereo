@@ -2,7 +2,6 @@
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
-import { getPage, walkPages } from "../../../../../../support/pages.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import db from "../../../../../../../utils/db/index.js";
 import { randomUUID } from "node:crypto";
@@ -27,6 +26,11 @@ import {
   PROVISIONING,
   type ApiGroup,
 } from "../../../../../../support/groups.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../../support/pages.js";
 
 const groupIds: string[] = [];
 let reader: string;
@@ -132,6 +136,23 @@ describe("GET /v1/admin/users/:id/groups", () => {
     });
     expect(other.status).toBe(HTTP_STATUS.BAD_REQUEST);
     expect(other.body.error).toBe("invalid_cursor");
+  });
+
+  it("counts the user's groups, under the same includeArchived, with includeTotal", async () => {
+    const user = (await createTestUser()).id;
+    const groups: Awaited<ReturnType<typeof groupWith>>[] = [];
+    for (let i = 0; i < 3; i++) groups.push(await groupWith(user));
+    await db.$transaction((tx) => archiveGroup(PROVISIONING, groups[2].id, tx));
+    const path = `/v1/admin/users/${user}/groups`;
+
+    expect(await readTotals(path, reader, { limit: "1" })).toEqual({
+      total: 2,
+      nextTotal: 2,
+      omittedWithoutFlag: true,
+    });
+    expect(
+      await readTotals(path, reader, { limit: "2", includeArchived: "true" })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 
   it("defaults to 50 groups a page and refuses a limit over 200", async () => {

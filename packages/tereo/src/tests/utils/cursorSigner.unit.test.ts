@@ -214,6 +214,43 @@ describe("createCursorSigner", () => {
       });
     });
 
+    it("counts over the filters without the cursor, only when asked", () => {
+      const cursor = at("c", "next");
+      expect(
+        signer.pageWindow({ ...query, cursor, includeTotal: true }).countWhere
+      ).toEqual({ name: "x" });
+      expect(
+        signer.pageWindow({
+          ...query,
+          cursor: null,
+          where: undefined,
+          includeTotal: true,
+        }).countWhere
+      ).toEqual({});
+      expect(
+        signer.pageWindow({ ...query, cursor }).countWhere
+      ).toBeUndefined();
+    });
+
+    it("answers total when asked, and refuses a read that counted none", () => {
+      const window = signer.pageWindow({ ...query, cursor: null });
+      const asked = { ...query, cursor: null, includeTotal: true };
+      expect(
+        signer.buildCursorPageResponse(
+          { data: [row("a")], hasMore: false, total: 1 },
+          asked,
+          window
+        ).total
+      ).toBe(1);
+      expect(() =>
+        signer.buildCursorPageResponse(
+          { data: [row("a")], hasMore: false },
+          asked,
+          window
+        )
+      ).toThrow("counted none");
+    });
+
     it("gives an empty page reached by a cursor no cursors", () => {
       const cursor = at("c", "next");
       const page = signer.buildCursorPageResponse(

@@ -1,3 +1,4 @@
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
 import type { Readable } from "stream";
 
 /**
@@ -47,7 +48,7 @@ export interface FileServiceObject {
   updatedAt?: string;
 }
 
-export interface ListObjectsOptions {
+export interface ListObjectsOptions extends ListQuery {
   limit?: number;
   /** Opaque cursor from a prior response's `nextCursor`. Omit on first call. */
   cursor?: string;
@@ -67,14 +68,7 @@ export interface ListObjectsOptions {
   deleted?: boolean;
 }
 
-export interface ListObjectsResponse {
-  data: FileServiceObject[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type ListObjectsResponse = ListPage<FileServiceObject>;
 
 /** Body shape for `PATCH /buckets/:name/objects/by-id/:id`. */
 export interface PatchObjectInput {

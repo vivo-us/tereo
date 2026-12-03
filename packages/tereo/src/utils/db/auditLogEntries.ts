@@ -1,6 +1,7 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { orgRefSelect, userRefSelect } from "../refs.js";
 import type { GetPaginatedOptions } from "./types.js";
+import { findPage, type PageArgs } from "./page.js";
 import { runPartitionDdl } from "./partitionDdl.js";
 import { NotFoundError } from "../errors.js";
 import { escapeLike } from "./like.js";
@@ -61,22 +62,12 @@ export const getById = async (
   return entry;
 };
 
-export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where: filterWhere } = options;
-  const where = filterWhere ?? {};
-
-  const rows = await prisma.auditLogEntry.findMany({
-    where,
-    take: take + 1,
-    orderBy,
-    include: withNames,
+export const getPaginated = (options: GetPaginatedOptions) =>
+  findPage(options as PageArgs<Prisma.AuditLogEntryWhereInput>, {
+    findMany: (q) =>
+      prisma.auditLogEntry.findMany({ ...q, include: withNames }),
+    count: (q) => prisma.auditLogEntry.count(q),
   });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-
-  return { data, hasMore };
-};
 
 // ============================================
 // TEXT SEARCH
@@ -220,7 +211,7 @@ const compileWhere = (where: Record<string, unknown>): Prisma.Sql => {
 export const searchPaginated = async (
   options: GetPaginatedOptions & { q: string }
 ) => {
-  const { take, orderBy, where, q } = options;
+  const { take, orderBy, where, countWhere, q } = options;
   const [primary] = orderBy;
   if (!primary || !("createdAt" in primary)) {
     throw new Error("Search sorts by createdAt only");
@@ -240,18 +231,28 @@ export const searchPaginated = async (
       ? Prisma.sql`${column}::text ILIKE ${pattern}`
       : Prisma.sql`(${column}::text ILIKE ${pattern} OR ${column}::text ILIKE ${jsonPattern})`;
 
-  const matches = await prisma.$queryRaw<{ id: string; created_at: string }[]>`
-    SELECT "id",
-           to_char("created_at", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "created_at"
-    FROM "audit"."audit_log_entries"
-    WHERE ${compileWhere(where ?? {})}
-      AND ("entity_name" ILIKE ${pattern}
+  const matching = Prisma.sql`("entity_name" ILIKE ${pattern}
         OR ${inJson(Prisma.raw('"changes"'))}
-        OR ${inJson(Prisma.raw('"metadata"'))})
-    ORDER BY "created_at" ${dir}, "id" ${tieDir}
-    LIMIT ${take + 1}
-  `;
-  if (matches.length === 0) return { data: [], hasMore: false };
+        OR ${inJson(Prisma.raw('"metadata"'))})`;
+
+  const [matches, total] = await Promise.all([
+    prisma.$queryRaw<{ id: string; created_at: string }[]>`
+      SELECT "id",
+             to_char("created_at", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "created_at"
+      FROM "audit"."audit_log_entries"
+      WHERE ${compileWhere(where ?? {})} AND ${matching}
+      ORDER BY "created_at" ${dir}, "id" ${tieDir}
+      LIMIT ${take + 1}
+    `,
+    countWhere === undefined
+      ? undefined
+      : prisma.$queryRaw<{ n: bigint }[]>`
+          SELECT count(*) AS "n" FROM "audit"."audit_log_entries"
+          WHERE ${compileWhere(countWhere)} AND ${matching}
+        `.then(([row]) => Number(row.n)),
+  ]);
+  const counted = total === undefined ? {} : { total };
+  if (matches.length === 0) return { data: [], hasMore: false, ...counted };
 
   // The time bounds let Postgres skip every partition outside the page.
   const times = matches.map((m) => m.created_at).sort();
@@ -264,7 +265,11 @@ export const searchPaginated = async (
     include: withNames,
   });
 
-  return { data: rows.slice(0, take), hasMore: rows.length > take };
+  return {
+    data: rows.slice(0, take),
+    hasMore: rows.length > take,
+    ...counted,
+  };
 };
 
 const METADATA_KEY_SAMPLE_ROWS = 5000;

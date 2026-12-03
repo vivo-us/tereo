@@ -3,6 +3,7 @@
 // @module-tag security
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../../../support/pages.js";
 import { randomUUID } from "crypto";
 import axios from "axios";
 import {
@@ -196,6 +197,33 @@ describe("GET and POST /v1/files/buckets/:name/shares", () => {
     });
 
     describe("List + Get + Update", () => {
+      it("counts the shares the filters match with includeTotal", async () => {
+        const own = await createTestBucket(token, { policy: "private" });
+        const id = await uploadTestObjectAndGetId(
+          token,
+          own.name,
+          "counted.txt",
+          createTestFile("counted", "counted.txt", "text/plain")
+        );
+        for (let i = 0; i < 3; i++) {
+          const res = await axios.post(
+            `${BASE_URL}/buckets/${own.name}/shares`,
+            { kind: "OBJECT", objectId: id },
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          expect(res.status).toBe(HTTP_STATUS.CREATED);
+        }
+        const path = `/v1/files/buckets/${own.name}/shares`;
+        expect(await readTotals(path, token, { limit: "2" })).toEqual({
+          total: 3,
+          nextTotal: 3,
+          omittedWithoutFlag: true,
+        });
+        expect(
+          (await readTotals(path, token, { "filter[kind]": "ARCHIVE" })).total
+        ).toBe(0);
+      });
+
       it("GET /shares lists shares for a bucket", async () => {
         const list = await axios.get(
           `${BASE_URL}/buckets/${bucket.name}/shares`,

@@ -188,11 +188,11 @@ export const list = async (req: Request, res: Response) => {
     ...(and.length > 0 && { AND: and }),
   };
 
-  const { where, orderBy, direction } = pageWindow({
+  const { where, orderBy, direction, countWhere } = pageWindow({
     ...query,
     where: baseFilter,
   });
-  const page = { take: query.limit, orderBy, where };
+  const page = { take: query.limit, orderBy, where, countWhere };
 
   const result =
     q === undefined

@@ -16,7 +16,6 @@ export const BooleanFlagSchema = z
   .transform((v) => v === "true");
 
 export const ListGroupsQuerySchema = createCursorQuerySchema({
-  allowTotal: true,
   sortFields: { createdAt: "createdAt", name: "name" },
   defaultSort: "createdAt",
   defaultDir: "asc",

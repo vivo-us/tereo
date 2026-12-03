@@ -399,6 +399,8 @@ ListBucketsResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -657,6 +659,8 @@ ListObjectsResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -722,6 +726,8 @@ ListDeletedObjectsResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -861,6 +867,8 @@ ListObjectPrefixesResponse:
         objects) and pages forward only; read it again from the start to go
         back.
       type: "null"
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -1074,6 +1082,8 @@ ListObjectVersionsResponse:
     prevCursor:
       type: [string, "null"]
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -1624,6 +1634,8 @@ ListPermissionsResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -2039,6 +2051,8 @@ ListSharesResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required: [data, hasMore, limit, nextCursor, prevCursor]
 
 PasswordRequiredResponse:

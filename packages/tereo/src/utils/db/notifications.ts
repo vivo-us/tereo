@@ -1,5 +1,6 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { runPartitionDdl } from "./partitionDdl.js";
+import { findPage, type PageArgs } from "./page.js";
 import { userRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
 
@@ -47,6 +48,8 @@ export interface ListOptions {
   take: number;
   orderBy: Prisma.NotificationOrderByWithRelationInput[];
   where?: Prisma.NotificationWhereInput;
+  /** Set only when the caller asked for a total. */
+  countWhere?: Prisma.NotificationWhereInput;
 }
 
 /**
@@ -54,28 +57,31 @@ export interface ListOptions {
  * is the latest delivery's, null until one is sent.
  */
 export const list = async (options: ListOptions) => {
-  const rows = await prisma.notification.findMany({
-    take: options.take + 1,
-    orderBy: options.orderBy,
-    where: options.where,
-    omit: { content: true, senderAccess: true },
-    include: {
-      deliveries: {
-        select: { sentAt: true },
-        orderBy: { sentAt: { sort: "desc", nulls: "last" } },
-        take: 1,
-      },
-      sender: userRefSelect,
-    },
-  });
-  const hasMore = rows.length > options.take;
-  const page = hasMore ? rows.slice(0, options.take) : rows;
+  const page = await findPage(
+    options as PageArgs<Prisma.NotificationWhereInput>,
+    {
+      findMany: (q) =>
+        prisma.notification.findMany({
+          ...q,
+          omit: { content: true, senderAccess: true },
+          include: {
+            deliveries: {
+              select: { sentAt: true },
+              orderBy: { sentAt: { sort: "desc", nulls: "last" } },
+              take: 1,
+            },
+            sender: userRefSelect,
+          },
+        }),
+      count: (q) => prisma.notification.count(q),
+    }
+  );
   return {
-    data: page.map(({ deliveries, ...row }) => ({
+    ...page,
+    data: page.data.map(({ deliveries, ...row }) => ({
       ...row,
       sentAt: deliveries[0]?.sentAt ?? null,
     })),
-    hasMore,
   };
 };
 

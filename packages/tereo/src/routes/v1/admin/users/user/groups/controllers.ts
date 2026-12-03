@@ -22,12 +22,13 @@ export const listUserGroups = async (req: Request, res: Response) => {
   const { includeArchived } = validateQuery(UserGroupsFiltersSchema, req);
   await db.users.get(id);
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.groups.listUserGroupsPage(id, {
     includeArchived,
     take: query.limit,
     where,
     orderBy,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   const names = await db.organizations.getNames(

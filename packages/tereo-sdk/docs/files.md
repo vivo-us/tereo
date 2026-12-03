@@ -13,8 +13,11 @@ Reads take the object **key**; mutations take the object's stable UUID **`id`**,
 renames. Holding only a key, call `resolveKey(bucket, key)` to get the object (and its `id`), or
 `null`.
 
-Listings are cursor-paged: `{ data, hasMore, limit, nextCursor }`; pass `nextCursor` back as
-`cursor`.
+Listings are cursor-paged: `{ data, hasMore, limit, nextCursor, prevCursor }` (`ListPage`); pass
+`nextCursor` back as `cursor` for the next page, or `prevCursor` for the one before (`null` on the
+first page). Every listing's options take `includeTotal: true`, which adds `total`: the rows the
+filters match across every page. Ask on the first page only; counting a large bucket's objects is
+slow.
 
 ## Objects
 

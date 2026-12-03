@@ -12,6 +12,20 @@ export interface Page<T> {
   nextCursor: string | null;
 }
 
+/** The paging parameters every core list takes (standard 5.15). */
+export interface ListQuery {
+  /** 1 to 200, default 50. */
+  limit?: number;
+  /** A page's `nextCursor` or `prevCursor`, read with the same sort and filters. */
+  cursor?: string;
+  sortDir?: "asc" | "desc";
+  /**
+   * Adds `total` to the page: the rows the filters match across every page.
+   * Ask on the first page only; on the largest lists a count is slow.
+   */
+  includeTotal?: boolean;
+}
+
 /** One page of a core list (standard 5.15). */
 export interface ListPage<T> {
   data: T[];
@@ -21,13 +35,17 @@ export interface ListPage<T> {
   nextCursor: string | null;
   /** Reads the page before this one; `null` on the first page. */
   prevCursor: string | null;
+  /** With `includeTotal`: the rows the filters match across every page. */
+  total?: number;
 }
 
 /**
  * A page as core sent it, normalised: a core older than `prevCursor` leaves
  * it out, and the page then says `null`, as it does on a first page.
  */
-export const toListPage = <P extends { prevCursor?: string | null }>(
+export const toListPage = <
+  P extends { data: unknown; prevCursor?: string | null },
+>(
   page: P
 ): P & { prevCursor: string | null } => ({
   ...page,

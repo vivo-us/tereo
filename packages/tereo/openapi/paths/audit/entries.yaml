@@ -111,6 +111,10 @@
     description: |
       Returns a paginated list of audit log entries with optional filtering and sorting.
 
+      `includeTotal=true` adds `total`, the entries the filters match across every page. This
+      list can hold a very large number of rows, and counting them may then be slow: ask for a
+      total on the first page only.
+
       **Required permission:** `tereo.audit.read`
 
       Results are scoped to the organization in the bearer token's `org_id`. An
@@ -180,6 +184,7 @@
     parameters:
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - $ref: "../../components/audit/parameters.yaml#/AuditSortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"
@@ -466,6 +471,7 @@
       - $ref: "../../components/audit/parameters.yaml#/EntityIdParam"
       - $ref: "../../components/audit/parameters.yaml#/EntityHistoryLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - $ref: "../../components/audit/parameters.yaml#/AuditSortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/audit/parameters.yaml#/OrganizationFilterParam"

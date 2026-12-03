@@ -40,7 +40,7 @@ export const listDeliveries = async (req: Request, res: Response) => {
 
   await getVisibleEndpoint(id, auth, scope);
 
-  const { where, orderBy, direction } = pageWindow(query, {
+  const { where, orderBy, direction, countWhere } = pageWindow(query, {
     webhookEndpointId: id,
   });
 
@@ -48,6 +48,7 @@ export const listDeliveries = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const data = await redactUnreadable(auth, scope, result.data);

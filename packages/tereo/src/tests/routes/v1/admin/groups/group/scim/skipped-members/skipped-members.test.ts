@@ -7,6 +7,7 @@ import { createTestUser } from "../../../../../../../support/auth/users.js";
 import { withoutRequestId } from "../../../../../../../support/http.js";
 import { prisma } from "../../../../../../../../utils/db/prisma.js";
 import { walkPages } from "../../../../../../../support/paging.js";
+import { readTotals } from "../../../../../../../support/pages.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import {
   globalConnection,
@@ -81,6 +82,23 @@ describe("GET /v1/admin/groups/:id/scim/skipped-members", () => {
     } while (cursor);
     expect(pages).toBe(2);
     expect(seen.sort()).toEqual(users.map((u) => u.id).sort());
+  });
+
+  it("counts the skipped members on every page with includeTotal", async () => {
+    const c = await orgConnection();
+    const users = [
+      await createTestUser(),
+      await createTestUser(),
+      await createTestUser(),
+    ];
+    const { id } = await pushedGroup(
+      c,
+      [],
+      users.map((u) => u.id)
+    );
+    expect(
+      await readTotals(`/v1/admin${listPath(id)}`, admin, { limit: "2" })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 
   it("refuses a cursor it did not sign, a raw id included", async () => {

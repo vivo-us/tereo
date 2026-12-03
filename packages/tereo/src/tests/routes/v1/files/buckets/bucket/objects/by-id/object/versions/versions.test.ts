@@ -2,6 +2,7 @@
 // @module-tag files
 import { getTestPrincipalToken } from "../../../../../../../../../support/principals.js";
 import { prisma } from "../../../../../../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../../../../../../support/pages.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "crypto";
 import axios from "axios";
@@ -14,6 +15,7 @@ import {
   getTestAccessToken,
   getTestUserId,
   uploadTestObject,
+  versionedObject,
 } from "../../../../../../../../../support/files.js";
 
 describe("GET /v1/files/buckets/:name/objects/by-id/:id/versions", () => {
@@ -136,5 +138,22 @@ describe("GET /v1/files/buckets/:name/objects/by-id/:id/versions", () => {
       expect(rows.find((r) => r.isCurrent)?.createdBy).toBe(otherUserId);
       expect(rows.find((r) => !r.isCurrent)?.createdBy).toBe(getTestUserId());
     });
+  });
+
+  it("counts the object's versions with includeTotal, on every page", async () => {
+    const { bucket, objectId } = await versionedObject(testToken);
+    await uploadTestObject(
+      testToken,
+      bucket.name,
+      "o.txt",
+      createTestFile(`v3 ${randomUUID()}`)
+    );
+    expect(
+      await readTotals(
+        `/v1/files/buckets/${bucket.name}/objects/by-id/${objectId}/versions`,
+        testToken,
+        { limit: "2" }
+      )
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 });

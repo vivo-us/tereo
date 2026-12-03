@@ -1,5 +1,5 @@
 import { getRequestPath, getRequestQuery } from "./requestId.js";
-import { filterHash } from "./parseQueryString.js";
+import { filterHash, valueAtPath } from "./parseQueryString.js";
 import env from "../env.js";
 import {
   createCursorSigner,
@@ -43,8 +43,9 @@ const compareValues = (a: unknown, b: unknown): number =>
 
 /**
  * A page of rows already read in full, for a bounded list no query pages by
- * keyset (a recursive one): the rows after a `next` cursor's row, or before
- * a `prev` one, cut as `pageWindow`'s `where` and `orderBy` would cut them.
+ * keyset (a recursive one, or one held in memory): the rows after a `next`
+ * cursor's row, or before a `prev` one, cut as `pageWindow`'s `where` and
+ * `orderBy` would cut them, with every row counted as `total` when asked.
  * Feed the result to `buildCursorPageResponse` with the same `window`.
  */
 export const pageLoadedRows = <T extends Record<string, unknown>>(
@@ -53,7 +54,7 @@ export const pageLoadedRows = <T extends Record<string, unknown>>(
   window: Pick<CursorWindow, "direction" | "cursor">
 ): CursorResult<T> => {
   const key = (row: T): [unknown, unknown] => [
-    row[query.sortPrismaField],
+    valueAtPath(row, query.sortPrismaField),
     row[query.tiebreaker],
   ];
   const compare = (
@@ -74,5 +75,6 @@ export const pageLoadedRows = <T extends Record<string, unknown>>(
   return {
     data: read.slice(0, query.limit),
     hasMore: read.length > query.limit,
+    ...(query.includeTotal && { total: rows.length }),
   };
 };

@@ -3,6 +3,7 @@ import type { Prisma } from "../../../prisma/generated/client/index.js";
 import type { Group } from "../../../prisma/generated/client/index.js";
 import type { ScimGroupFilter } from "../scim/filter.js";
 import type { PageOptions } from "./groups.js";
+import { findPage } from "./page.js";
 import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
@@ -263,12 +264,13 @@ export const listSkipped = async (
   scimGroupId: string,
   opts: PageOptions<Prisma.ScimGroupSkippedMemberWhereInput>
 ) => {
-  const rows = await prisma.scimGroupSkippedMember.findMany({
-    where: { ...opts.where, scimGroupId },
-    include: { user: { select: { email: true, name: true } } },
-    orderBy: opts.orderBy,
-    take: opts.take + 1,
+  return await findPage(opts, {
+    scope: { scimGroupId },
+    findMany: (q) =>
+      prisma.scimGroupSkippedMember.findMany({
+        ...q,
+        include: { user: { select: { email: true, name: true } } },
+      }),
+    count: (q) => prisma.scimGroupSkippedMember.count(q),
   });
-  const hasMore = rows.length > opts.take;
-  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };

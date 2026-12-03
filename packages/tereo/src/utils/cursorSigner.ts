@@ -7,6 +7,7 @@ import {
   buildCursorWhere,
   mergeCursorWhere,
   orderByFor,
+  valueAtPath,
   type CursorDirection,
   type CursorKeyResolver,
   type DecodedCursor,
@@ -76,7 +77,7 @@ export type CursorWindowQuery = Pick<
   | "tiebreaker"
   | "orderBy"
   | "where"
-> & { sortNullable?: boolean };
+> & { sortNullable?: boolean; includeTotal?: boolean };
 
 export interface CursorWindow {
   where?: Record<string, unknown>;
@@ -84,12 +85,18 @@ export interface CursorWindow {
   direction: CursorDirection;
   /** The cursor read, for a list that pages in its own SQL. */
   cursor?: DecodedCursor;
+  /**
+   * With `includeTotal`, the `where` to count `total` over: the window's
+   * filters without the cursor's keyset clause (`{}` when there are none).
+   * Absent otherwise, so a `db` function counts only when it is set.
+   */
+  countWhere?: Record<string, unknown>;
 }
 
 export type CursorPageQuery = Pick<
   ParsedCursorQuery,
   "cursor" | "sort" | "sortDir" | "sortPrismaField" | "tiebreaker" | "limit"
->;
+> & { includeTotal?: boolean };
 
 export interface CursorPage<T> {
   data: T[];
@@ -190,8 +197,14 @@ export const createCursorSigner = (config: {
     const base = additionalWhere
       ? mergeCursorWhere(parsed.where, additionalWhere)
       : parsed.where;
+    const count = parsed.includeTotal ? { countWhere: base ?? {} } : {};
     if (!parsed.cursor) {
-      return { where: base, orderBy: parsed.orderBy, direction: "next" };
+      return {
+        where: base,
+        orderBy: parsed.orderBy,
+        direction: "next",
+        ...count,
+      };
     }
     const decoded = decodeListCursor(parsed.cursor, {
       sort: parsed.sort,
@@ -220,6 +233,7 @@ export const createCursorSigner = (config: {
       orderBy: orderByFor(parsed, decoded.p),
       direction: decoded.p,
       cursor: decoded,
+      ...count,
     };
   };
 
@@ -229,11 +243,16 @@ export const createCursorSigner = (config: {
     window: Pick<CursorWindow, "direction">,
     options: PageResponseOptions<T> = {}
   ): CursorPage<T> => {
+    if (query.includeTotal && result.total === undefined) {
+      // Every list offers includeTotal; one whose read left it out is a bug.
+      throw new Error("The list was asked for a total and counted none");
+    }
     const backward = window.direction === "prev";
     // A backward read fetched its rows in reverse.
     const data = backward ? [...result.data].reverse() : result.data;
     const sortValueOf =
-      options.sortValue ?? ((row: T) => row[query.sortPrismaField]);
+      options.sortValue ??
+      ((row: T) => valueAtPath(row, query.sortPrismaField));
     const at = (
       row: T | undefined,
       direction: CursorDirection

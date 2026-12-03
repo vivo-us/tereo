@@ -43,6 +43,7 @@
       - $ref: "../../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../../components/parameters.yaml#/FilterValueParam"
       - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of users
@@ -328,6 +329,7 @@
           default: asc
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: A page of the user's groups
@@ -401,6 +403,7 @@
           default: asc
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: A page of the users below the user

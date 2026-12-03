@@ -30,6 +30,8 @@ interface GetPaginatedOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
   /** Include archived rows (default false). Admin listing only. */
   includeArchived?: boolean;
 }
@@ -120,26 +122,28 @@ export const getByCodeAny = async (code: string) => {
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where, includeArchived } = options;
+  const { take, orderBy, where, countWhere, includeArchived } = options;
 
   // The archive guard spreads LAST so no caller-supplied filter can
   // override it.
-  const whereClause = {
-    ...where,
-    ...(includeArchived ? {} : { archivedAt: null }),
-  };
+  const guard = includeArchived ? {} : { archivedAt: null };
 
-  const rows = await prisma.organization.findMany({
-    take: take + 1,
-    orderBy: orderBy as Record<string, "asc" | "desc">[],
-    where: whereClause,
-    include: { _count: { select: { members: true } } },
-  });
+  const [rows, total] = await Promise.all([
+    prisma.organization.findMany({
+      take: take + 1,
+      orderBy: orderBy as Record<string, "asc" | "desc">[],
+      where: { ...where, ...guard },
+      include: { _count: { select: { members: true } } },
+    }),
+    countWhere
+      ? prisma.organization.count({ where: { ...countWhere, ...guard } })
+      : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = hasMore ? rows.slice(0, take) : rows;
 
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 export const create = async (
@@ -359,33 +363,44 @@ export const searchActive = async (options: {
   orderBy: Record<string, "asc" | "desc">[];
   /** The page's cursor clause. */
   where?: Record<string, unknown>;
+  /** The window without the cursor's clause: given, `total` counts it. */
+  countWhere?: Record<string, unknown>;
 }) => {
-  const { userId, membersOnly, search, take, orderBy, where } = options;
-  const rows = await prisma.organization.findMany({
-    take: take + 1,
-    orderBy,
-    where: {
-      AND: [
-        (where ?? {}) as Prisma.OrganizationWhereInput,
-        { isActive: true, archivedAt: null },
-        membersOnly ? { members: { some: { userId } } } : {},
-        search
-          ? {
-              OR: [
-                { name: { contains: search, mode: "insensitive" } },
-                { slug: { contains: search, mode: "insensitive" } },
-              ],
-            }
-          : {},
-      ],
-    },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      members: { where: { userId }, select: { memberRole: true } },
-    },
+  const { userId, membersOnly, search, take, orderBy, where, countWhere } =
+    options;
+  const scoped = (
+    clause: Record<string, unknown> | undefined
+  ): Prisma.OrganizationWhereInput => ({
+    AND: [
+      (clause ?? {}) as Prisma.OrganizationWhereInput,
+      { isActive: true, archivedAt: null },
+      membersOnly ? { members: { some: { userId } } } : {},
+      search
+        ? {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { slug: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : {},
+    ],
   });
+  const [rows, total] = await Promise.all([
+    prisma.organization.findMany({
+      take: take + 1,
+      orderBy,
+      where: scoped(where),
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        members: { where: { userId }, select: { memberRole: true } },
+      },
+    }),
+    countWhere
+      ? prisma.organization.count({ where: scoped(countWhere) })
+      : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = (hasMore ? rows.slice(0, take) : rows).map(
@@ -394,7 +409,7 @@ export const searchActive = async (options: {
       memberRole: members[0]?.memberRole ?? null,
     })
   );
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 export const addMember = async (

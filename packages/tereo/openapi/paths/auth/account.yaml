@@ -1265,6 +1265,7 @@ tereo.auth.user.recovery-codes-regenerated:
           type: string
           minLength: 2
           maxLength: 100
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: A page of organizations

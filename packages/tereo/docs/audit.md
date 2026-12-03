@@ -209,8 +209,10 @@ Both list endpoints use cursor-based keyset pagination. Response shape:
 page). Cursors are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`) bound to the
 list that minted them (its request path), the requested `sort` + `sortDir` and the request's
 filters (every query parameter but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`);
-tampering, or replay on another list, sort or set of filters, returns `400 invalid_cursor`. There
-is no `total` — `COUNT(*)` is not cheap on a partitioned table.
+tampering, or replay on another list, sort or set of filters, returns `400 invalid_cursor`.
+`includeTotal=true` adds `total`, the entries the filters (and a `filter[q]` search) match across
+every page, counted within the caller's organization and source scope. Counting a partitioned
+table over a wide window is slow: ask on the first page only, and bound `filter[createdAt_*]`.
 
 ## Environment Variables
 

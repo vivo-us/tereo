@@ -43,6 +43,20 @@ SortDirParam:
     enum: [asc, desc]
     default: desc
 
+IncludeTotalParam:
+  name: includeTotal
+  in: query
+  description: |
+    When `true`, the response carries `total`: how many rows the request's
+    filters match across every page, ignoring `cursor`. Ask on the first page
+    only; the count is run again on every page that asks. Must be `true` or
+    `false`; any other value is a `400 invalid_request`.
+  required: false
+  schema:
+    type: string
+    enum: ["true", "false"]
+    default: "false"
+
 IncludeArchivedParam:
   name: includeArchived
   in: query

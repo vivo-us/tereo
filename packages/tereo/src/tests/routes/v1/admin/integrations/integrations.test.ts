@@ -6,6 +6,7 @@ import { tokenResponse } from "../../../../support/clientToken.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import { CORE_URL } from "../../../../support/coreUrl.js";
+import { readTotals } from "../../../../support/pages.js";
 import { fetchJson } from "../../../../support/http.js";
 import { randomBytes, randomUUID } from "crypto";
 import {
@@ -245,6 +246,19 @@ describe("POST /v1/admin/integrations and GET /v1/admin/integrations", () => {
         (await api("PATCH", `/v1/admin/services/${created.id}`, { name: "x" }))
           .status
       ).toBe(404);
+    });
+
+    it("counts the filtered integrations with includeTotal", async () => {
+      const org = await ensureTestOrganization(`integrations-${randomUUID()}`);
+      for (let i = 0; i < 3; i++) {
+        await createIntegration({ organizationId: org });
+      }
+      expect(
+        await readTotals("/v1/admin/integrations", adminToken, {
+          limit: "2",
+          "filter[organizationId]": org,
+        })
+      ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
     });
   });
 

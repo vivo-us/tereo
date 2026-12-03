@@ -68,3 +68,33 @@ export const walkPages = async (
     ],
   };
 };
+
+/**
+ * Reads the list's first page with `includeTotal=true`, and a second page
+ * when there is one, and returns the `total` each answered (they must be
+ * the same: the count ignores the cursor); reads it once more without the
+ * flag and returns whether that page left `total` out.
+ */
+export const readTotals = async (
+  path: string,
+  token: string,
+  query: Record<string, string> = {}
+) => {
+  const first = await getPage(path, token, { ...query, includeTotal: "true" });
+  if (first.status !== 200) throw new Error(JSON.stringify(first.body));
+  const next = first.body.nextCursor
+    ? await getPage(path, token, {
+        ...query,
+        includeTotal: "true",
+        cursor: first.body.nextCursor,
+      })
+    : null;
+  const plain = await getPage(path, token, query);
+  const totalOf = (page: ListPage | null) =>
+    (page?.body as { total?: number } | undefined)?.total;
+  return {
+    total: totalOf(first),
+    nextTotal: next ? totalOf(next) : totalOf(first),
+    omittedWithoutFlag: plain.status === 200 && !("total" in plain.body),
+  };
+};

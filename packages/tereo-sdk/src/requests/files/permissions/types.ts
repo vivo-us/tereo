@@ -1,3 +1,4 @@
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
 import type { UserRef } from "../../refs.js";
 
 /**
@@ -34,21 +35,14 @@ export interface BucketPermission {
   granter: UserRef | null;
 }
 
-export interface ListBucketPermissionsOptions {
+export interface ListBucketPermissionsOptions extends ListQuery {
   limit?: number;
   cursor?: string;
   sort?: "userId" | "grantedAt";
   sortDir?: "asc" | "desc";
 }
 
-export interface ListBucketPermissionsResponse {
-  data: BucketPermission[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type ListBucketPermissionsResponse = ListPage<BucketPermission>;
 
 export interface GrantBucketPermissionInput {
   /** User id to grant the permission to. */

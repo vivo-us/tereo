@@ -420,16 +420,13 @@ interface CursorQuerySchemaConfig {
   tiebreaker?: string;
   /** Keys of `sortFields` whose column can be NULL. */
   nullableSortFields?: string[];
-  /**
-   * Accept `includeTotal=true`, which answers with the count of rows the
-   * filters match. Only for lists small enough to count on every request;
-   * elsewhere the parameter is refused.
-   */
-  allowTotal?: boolean;
 }
 
 export interface ParsedCursorQuery {
-  /** `includeTotal=true` on a list that offers it. */
+  /**
+   * `includeTotal=true`: the response carries `total`, the rows the filters
+   * match on every page. Every list offers it.
+   */
   includeTotal: boolean;
   limit: number;
   sort: string;
@@ -444,6 +441,41 @@ export interface ParsedCursorQuery {
 
 const flip = (dir: "asc" | "desc"): "asc" | "desc" =>
   dir === "asc" ? "desc" : "asc";
+
+/**
+ * `{ user: { email: value } }` for the field `user.email`: a sort field may
+ * name a column of a related row (one per row), which Prisma filters and
+ * orders by nested objects.
+ */
+export const atPath = (
+  field: string,
+  value: unknown
+): Record<string, unknown> =>
+  field
+    .split(".")
+    .reduceRight<unknown>((inner, key) => ({ [key]: inner }), value) as Record<
+    string,
+    unknown
+  >;
+
+/** A row's value at a sort field's path (`user.email`). */
+export const valueAtPath = (row: unknown, field: string): unknown =>
+  field
+    .split(".")
+    .reduce<unknown>(
+      (value, key) =>
+        value === null || value === undefined
+          ? undefined
+          : (value as Record<string, unknown>)[key],
+      row
+    );
+
+/** One `orderBy` entry; a nested one is typed as Prisma reads it loosely. */
+const orderOn = (
+  field: string,
+  dir: "asc" | "desc"
+): Record<string, "asc" | "desc"> =>
+  atPath(field, dir) as Record<string, "asc" | "desc">;
 
 /**
  * Build a Prisma `where` clause that reads past the given decoded cursor,
@@ -467,7 +499,7 @@ export const buildCursorWhere = (
   // disambiguation clause is needed (and emitting one would produce a
   // duplicate-key object literal that silently drops the equality clause).
   if (sortPrismaField === tiebreaker) {
-    return { [sortPrismaField]: { [op]: decoded.k } };
+    return atPath(sortPrismaField, { [op]: decoded.k });
   }
   // The tiebreaker is ordered asc reading forward (see
   // `createCursorQuerySchema`) whatever the primary sort's direction, and
@@ -479,16 +511,16 @@ export const buildCursorWhere = (
   if (decoded.k === null) {
     return {
       OR: [
-        { [sortPrismaField]: null, ...pastTie },
-        ...(dir === "desc" ? [{ [sortPrismaField]: { not: null } }] : []),
+        { ...atPath(sortPrismaField, null), ...pastTie },
+        ...(dir === "desc" ? [atPath(sortPrismaField, { not: null })] : []),
       ],
     };
   }
   return {
     OR: [
-      { [sortPrismaField]: { [op]: decoded.k } },
-      { [sortPrismaField]: decoded.k, ...pastTie },
-      ...(nullable && dir === "asc" ? [{ [sortPrismaField]: null }] : []),
+      atPath(sortPrismaField, { [op]: decoded.k }),
+      { ...atPath(sortPrismaField, decoded.k), ...pastTie },
+      ...(nullable && dir === "asc" ? [atPath(sortPrismaField, null)] : []),
     ],
   };
 };
@@ -506,7 +538,7 @@ export const orderByFor = (
 ): Array<Record<string, "asc" | "desc">> => {
   if (direction === "next") return query.orderBy;
   const order: Array<Record<string, "asc" | "desc">> = [
-    { [query.sortPrismaField]: flip(query.sortDir) },
+    orderOn(query.sortPrismaField, flip(query.sortDir)),
   ];
   if (query.sortPrismaField !== query.tiebreaker) {
     order.push({ [query.tiebreaker]: "desc" });
@@ -636,7 +668,6 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
     maxLimit = 200,
     tiebreaker = "id",
     nullableSortFields = [],
-    allowTotal = false,
   } = config;
 
   const sortFieldKeys = Object.keys(sortFields);
@@ -654,11 +685,7 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
       sort: z.enum(sortFieldKeys as [string, ...string[]]).default(defaultSort),
       sortDir: z.enum(["asc", "desc"]).default(defaultDir),
       // Strict: z.coerce.boolean() would read "false" as true.
-      includeTotal: allowTotal
-        ? z.enum(["true", "false"]).optional()
-        : z
-            .never({ message: "This list does not offer includeTotal" })
-            .optional(),
+      includeTotal: z.enum(["true", "false"]).optional(),
     })
     .passthrough()
     .transform((data, ctx): ParsedCursorQuery => {
@@ -669,7 +696,7 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
         Object.keys(filters).length > 0 ? parseFilters(rest, filters, ctx) : {};
 
       const orderBy: Array<Record<string, "asc" | "desc">> = [
-        { [sortPrismaField]: sortDir as "asc" | "desc" },
+        orderOn(sortPrismaField, sortDir as "asc" | "desc"),
       ];
       if (sortPrismaField !== tiebreaker) {
         orderBy.push({ [tiebreaker]: "asc" });

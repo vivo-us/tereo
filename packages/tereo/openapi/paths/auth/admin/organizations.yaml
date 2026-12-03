@@ -34,6 +34,7 @@
       - $ref: "../../../components/parameters.yaml#/FilterValueParam"
       - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of organizations

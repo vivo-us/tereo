@@ -25,9 +25,13 @@ export const listBuckets = async (req: Request, res: Response) => {
 
   // `currentUsageBytes` is a BigInt, which the cursor carries as a string.
   const byUsage = query.sort === "currentUsageBytes";
-  const { where, orderBy, direction } = pageWindow(query, undefined, {
-    decodeSortValue: byUsage ? (k) => BigInt(k as string) : undefined,
-  });
+  const { where, orderBy, direction, countWhere } = pageWindow(
+    query,
+    undefined,
+    {
+      decodeSortValue: byUsage ? (k) => BigInt(k as string) : undefined,
+    }
+  );
 
   const result = await db.buckets.getPaginated({
     userId: auth.userId,
@@ -36,6 +40,7 @@ export const listBuckets = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(

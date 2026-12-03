@@ -2,6 +2,7 @@ import { isUsableAccount } from "../users.js";
 import { NotFoundError } from "../errors.js";
 import { userRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 import type {
   Prisma,
   ShareKind,
@@ -36,6 +37,8 @@ export interface GetPaginatedOptions {
   take: number;
   orderBy?: Prisma.ShareOrderByWithRelationInput[];
   where?: Prisma.ShareWhereInput;
+  /** The window's `countWhere`: count the shares it matches, as `total`. */
+  countWhere?: Prisma.ShareWhereInput;
 }
 
 const includeTargets = {
@@ -281,22 +284,27 @@ export const atomicIncrementDownloads = async (
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { bucketId, take, orderBy, where: filterWhere } = options;
-
-  const where: Prisma.ShareWhereInput = filterWhere
-    ? { AND: [{ bucketId }, filterWhere] }
-    : { bucketId };
-
-  const rows = await prisma.share.findMany({
-    where,
-    take: take + 1,
-    orderBy: orderBy ?? [{ createdAt: "desc" }],
-    include: includeTargets,
-  });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-  return { data, hasMore };
+  const { bucketId, take, orderBy, where, countWhere } = options;
+  return await findPage(
+    {
+      take,
+      orderBy: (orderBy ?? [{ createdAt: "desc" }]) as Array<
+        Record<string, "asc" | "desc">
+      >,
+      where,
+      countWhere,
+    },
+    {
+      scope: { bucketId } as Prisma.ShareWhereInput,
+      findMany: (q) =>
+        prisma.share.findMany({
+          ...q,
+          orderBy: q.orderBy as Prisma.ShareOrderByWithRelationInput[],
+          include: includeTargets,
+        }),
+      count: (q) => prisma.share.count(q),
+    }
+  );
 };
 
 /**

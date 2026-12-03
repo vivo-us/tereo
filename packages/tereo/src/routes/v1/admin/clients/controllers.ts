@@ -86,7 +86,7 @@ export const listClients = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const query = validateQuery(ListClientsQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(
+  const { where, orderBy, direction, countWhere } = pageWindow(
     query,
     canManageAllClients(auth) ? {} : { ownerId: auth.userId }
   );
@@ -95,6 +95,7 @@ export const listClients = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

@@ -1531,6 +1531,8 @@ UserReportsResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 CreateUserRequest:
   type: object
@@ -1615,6 +1617,8 @@ PaginatedUsersResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 RoleAssignment:
   description: A direct role assignment within an organization, whatever the role's state (used in the organization member roles endpoints)
@@ -2135,6 +2139,8 @@ PaginatedClientsResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 # Admin - Role Schemas
 Role:
@@ -2452,6 +2458,8 @@ PaginatedRolesResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 # Admin - Permission Schemas
 Permission:
@@ -2538,6 +2546,8 @@ PaginatedPermissionsResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 # Admin - Organization Schemas
 Organization:
@@ -2715,6 +2725,8 @@ PaginatedOrganizationsResponse:
     prevCursor:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 OrganizationMembersResponse:
   type: object
@@ -3447,6 +3459,8 @@ PaginatedServicesResponse:
     prevCursor:
       type: [string, "null"]
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 Integration:
   type: object
@@ -3674,6 +3688,8 @@ AccountOrganizationsResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 PaginatedIntegrationsResponse:
   type: object
@@ -3700,6 +3716,8 @@ PaginatedIntegrationsResponse:
     prevCursor:
       type: [string, "null"]
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 PaginatedServiceAccessResponse:
   type: object
@@ -3726,6 +3744,8 @@ PaginatedServiceAccessResponse:
     prevCursor:
       type: [string, "null"]
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 # Health
 HealthStatus:
@@ -4283,6 +4303,8 @@ PaginatedGuestsResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 GuestOptionsResponse:
   type: object
@@ -4979,6 +5001,8 @@ ListGroupsResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 UserGroupsResponse:
   type: object
@@ -5006,6 +5030,8 @@ UserGroupsResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 CreateGroupRequest:
   type: object
@@ -5085,6 +5111,8 @@ ListGroupMembersResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 AddGroupMembersRequest:
   type: object
@@ -5143,6 +5171,8 @@ ListGroupRolesResponse:
       type: [string, "null"]
     prevCursor:
       type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 SetGroupRolesRequest:
   type: object
@@ -5397,6 +5427,8 @@ ListScimSkippedMembersResponse:
     prevCursor:
       type: [string, "null"]
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 CreatedScimToken:
   type: object

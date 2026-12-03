@@ -341,7 +341,9 @@ Paths are under `/v1/admin/notifications`.
 
 The list is cursor-paged: `?limit=` (default 50, at most 200) and `?cursor=`, answering
 `{ data, hasMore, limit, nextCursor, prevCursor }` (a cursor is read with the filters it was
-minted under). Lists leave `content` out. Each entry carries `summary` (for
+minted under). `includeTotal=true` adds `total`, the sends the filters match across every page; the
+log is partitioned by day and may be very large, so ask on the first page only. Lists leave
+`content` out. Each entry carries `summary` (for
 email, the subject) and `sentAt`, when its most recently sent delivery went out (null until one
 has). Filters:
 

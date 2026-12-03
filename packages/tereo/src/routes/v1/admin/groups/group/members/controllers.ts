@@ -20,11 +20,12 @@ export const listMembers = async (req: Request, res: Response) => {
   const { group } = await loadAuthorizedGroup(req, "read");
   const query = validateQuery(ListMembersQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.groups.listMembers(group.id, {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({

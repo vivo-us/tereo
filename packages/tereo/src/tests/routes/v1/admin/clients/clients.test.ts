@@ -8,6 +8,7 @@ import { createTestClient } from "../../../../support/auth/clients.js";
 import { generateUniqueId } from "../../../../support/auth/crypto.js";
 import { makeServiceOf } from "../../../../support/testService.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { createHash } from "node:crypto";
 import {
@@ -90,6 +91,26 @@ describe("GET /v1/admin/clients", () => {
     expect(response.status).toBe(HTTP_STATUS.OK);
     const data = (await response.json()) as ClientsListResponse;
     expect(data.data?.map((c) => c.id)).toEqual([own.id]);
+  });
+
+  it("counts the clients the caller may see with includeTotal", async () => {
+    const owner = await createTestUser();
+    const ownerToken = await getTestPrincipalToken({
+      userId: owner.id,
+      permissions: ["tereo.clients.read"],
+    });
+    for (let i = 0; i < 3; i++) await createTestClient({ ownerId: owner.id });
+    await createTestClient();
+
+    expect(
+      await readTotals("/v1/admin/clients", ownerToken, { limit: "2" })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
+    expect(
+      await readTotals("/v1/admin/clients", adminToken, {
+        limit: "2",
+        "filter[ownerId]": owner.id,
+      })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 });
 

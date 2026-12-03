@@ -49,13 +49,13 @@ export const createUser = async (req: Request, res: Response) => {
 export const listUsers = async (req: Request, res: Response) => {
   const query = validateQuery(ListUsersQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const result = await db.users.getPaginated({
     take: query.limit,
     orderBy,
     where,
-    countWhere: query.includeTotal ? (query.where ?? {}) : undefined,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

@@ -54,6 +54,7 @@
     parameters:
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - $ref: "../../components/parameters.yaml#/SortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/parameters.yaml#/FilterValueParam"
@@ -684,6 +685,10 @@
     description: |
       Returns a paginated list of delivery attempts for a specific webhook endpoint.
 
+      `includeTotal=true` adds `total`, the deliveries the filters match across every page. This
+      list can hold a very large number of rows, and counting them may then be slow: ask for a
+      total on the first page only.
+
       **Required permissions:**
       - `tereo.webhooks.read`
 
@@ -712,6 +717,7 @@
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIdParam"
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - $ref: "../../components/parameters.yaml#/SortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/parameters.yaml#/FilterValueParam"

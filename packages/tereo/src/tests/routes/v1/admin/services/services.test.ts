@@ -4,6 +4,7 @@ import { getTestPrincipalToken } from "../../../../support/principals.js";
 import { SYSTEM_USER_ID } from "../../../../../definitions/index.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
 import { CORE_URL } from "../../../../support/coreUrl.js";
+import { readTotals } from "../../../../support/pages.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { fetchJson } from "../../../../support/http.js";
 import { randomBytes } from "crypto";
@@ -291,6 +292,28 @@ describe("POST /v1/admin/services, GET /v1/admin/services and GET /v1/admin/serv
       expect(revoked.body.data.map((a: { id: string }) => a.id)).toEqual([
         first.access[0].id,
       ]);
+    });
+
+    it("counts the filtered services and access rows with includeTotal", async () => {
+      const marker = newSlug();
+      for (let i = 0; i < 3; i++) {
+        await addService(adminToken, { slug: `${marker}-${i}` });
+      }
+      expect(
+        await readTotals("/v1/admin/services", adminToken, {
+          limit: "2",
+          "filter[slug]": marker,
+          "filter[slug_op]": "contains",
+        })
+      ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
+
+      const { service } = await withAccess();
+      expect(
+        await readTotals("/v1/admin/services/access", adminToken, {
+          limit: "1",
+          "filter[serviceId]": service.id,
+        })
+      ).toEqual({ total: 2, nextTotal: 2, omittedWithoutFlag: true });
     });
 
     it("refuses the access list without tereo.services.read, or with a bad status", async () => {

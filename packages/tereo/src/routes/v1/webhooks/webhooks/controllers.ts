@@ -52,7 +52,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
             { ownerService: { is: { kind: "service" as const } } },
           ],
         };
-  const { where, orderBy, direction } = pageWindow(query, {
+  const { where, orderBy, direction, countWhere } = pageWindow(query, {
     ...visible,
     ...(includeArchived || archivedFiltered ? {} : { archivedAt: null }),
   });
@@ -61,6 +61,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const withDeliveries = await db.webhookDeliveries.endpointsWithDeliveries(
@@ -71,7 +72,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
   );
 
   res.json(
-    buildCursorPageResponse({ data, hasMore: result.hasMore }, query, {
+    buildCursorPageResponse({ ...result, data }, query, {
       direction,
     })
   );

@@ -26,31 +26,35 @@ interface GetPaginatedOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
   /** Include retired rows (default false). */
   includeRetired?: boolean;
 }
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where, includeRetired } = options;
+  const { take, orderBy, where, countWhere, includeRetired } = options;
 
   // The retirement guard spreads LAST so no caller-supplied filter can
   // override it.
-  const whereClause = {
-    ...where,
-    ...(includeRetired ? {} : { retiredAt: null }),
-  };
+  const guard = includeRetired ? {} : { retiredAt: null };
 
-  const rows = await prisma.permission.findMany({
-    take: take + 1,
-    orderBy: orderBy as Record<string, "asc" | "desc">[],
-    where: whereClause,
-    include: withService,
-  });
+  const [rows, total] = await Promise.all([
+    prisma.permission.findMany({
+      take: take + 1,
+      orderBy: orderBy as Record<string, "asc" | "desc">[],
+      where: { ...where, ...guard },
+      include: withService,
+    }),
+    countWhere
+      ? prisma.permission.count({ where: { ...countWhere, ...guard } })
+      : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = (hasMore ? rows.slice(0, take) : rows).map(flattenService);
 
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 /** Active (not retired) permissions among `ids`. */

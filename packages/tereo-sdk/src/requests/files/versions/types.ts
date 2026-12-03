@@ -1,4 +1,5 @@
 import type { FileServiceObjectMetadata } from "../objects/types.js";
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
 import type { UserRef } from "../../refs.js";
 
 export interface ObjectVersion {
@@ -23,19 +24,12 @@ export interface ObjectVersion {
   creator: UserRef | null;
 }
 
-export interface ListObjectVersionsOptions {
+export interface ListObjectVersionsOptions extends ListQuery {
   limit?: number;
   cursor?: string;
 }
 
-export interface ListObjectVersionsResponse {
-  data: ObjectVersion[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type ListObjectVersionsResponse = ListPage<ObjectVersion>;
 
 export interface RestoreObjectVersionResponse {
   versionId: string;

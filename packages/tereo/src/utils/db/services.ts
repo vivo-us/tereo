@@ -56,29 +56,51 @@ interface PageOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
 }
 
+/** Services (kind `service`). */
 export const getPaginated = async (options: PageOptions) => {
-  const rows = await prisma.service.findMany({
-    take: options.take + 1,
-    orderBy: options.orderBy,
-    where: options.where,
-    include: withClient,
-  });
+  const kind = { kind: "service" as const };
+  const [rows, total] = await Promise.all([
+    prisma.service.findMany({
+      take: options.take + 1,
+      orderBy: options.orderBy,
+      where: { ...options.where, ...kind },
+      include: withClient,
+    }),
+    options.countWhere
+      ? prisma.service.count({ where: { ...options.countWhere, ...kind } })
+      : undefined,
+  ]);
   const hasMore = rows.length > options.take;
-  return { data: hasMore ? rows.slice(0, options.take) : rows, hasMore };
+  return {
+    data: hasMore ? rows.slice(0, options.take) : rows,
+    hasMore,
+    total,
+  };
 };
 
 /** Access rows across every service, each with the service it belongs to. */
 export const getAccessPaginated = async (options: PageOptions) => {
-  const rows = await prisma.serviceAccess.findMany({
-    take: options.take + 1,
-    orderBy: options.orderBy,
-    where: options.where,
-    include: { service: { select: { id: true, slug: true, name: true } } },
-  });
+  const [rows, total] = await Promise.all([
+    prisma.serviceAccess.findMany({
+      take: options.take + 1,
+      orderBy: options.orderBy,
+      where: options.where,
+      include: { service: { select: { id: true, slug: true, name: true } } },
+    }),
+    options.countWhere
+      ? prisma.serviceAccess.count({ where: options.countWhere })
+      : undefined,
+  ]);
   const hasMore = rows.length > options.take;
-  return { data: hasMore ? rows.slice(0, options.take) : rows, hasMore };
+  return {
+    data: hasMore ? rows.slice(0, options.take) : rows,
+    hasMore,
+    total,
+  };
 };
 
 export type ServiceWithClient = Awaited<ReturnType<typeof get>>;
@@ -132,14 +154,24 @@ export const getIntegration = async (
 };
 
 export const getIntegrationsPaginated = async (options: PageOptions) => {
-  const rows = await prisma.service.findMany({
-    take: options.take + 1,
-    orderBy: options.orderBy,
-    where: { ...options.where, kind: "integration" },
-    include: integrationInclude,
-  });
+  const kind = { kind: "integration" as const };
+  const [rows, total] = await Promise.all([
+    prisma.service.findMany({
+      take: options.take + 1,
+      orderBy: options.orderBy,
+      where: { ...options.where, ...kind },
+      include: integrationInclude,
+    }),
+    options.countWhere
+      ? prisma.service.count({ where: { ...options.countWhere, ...kind } })
+      : undefined,
+  ]);
   const hasMore = rows.length > options.take;
-  return { data: hasMore ? rows.slice(0, options.take) : rows, hasMore };
+  return {
+    data: hasMore ? rows.slice(0, options.take) : rows,
+    hasMore,
+    total,
+  };
 };
 
 export type IntegrationRow = Awaited<ReturnType<typeof getIntegration>>;

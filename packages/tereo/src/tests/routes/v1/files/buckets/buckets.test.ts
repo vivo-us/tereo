@@ -3,6 +3,7 @@
 import { pageGetter, walkPages } from "../../../../support/paging.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { randomUUID } from "crypto";
 import axios from "axios";
 import {
@@ -236,6 +237,21 @@ describe("GET and POST /v1/files/buckets", () => {
         expect(bucket.policy).toBeDefined();
         expect(bucket.currentUsageBytes).toBeDefined();
       });
+    });
+
+    it("counts the buckets the filters match with includeTotal", async () => {
+      const token = await getTestAccessToken();
+      const tag = `total-${generateUniqueId()}`;
+      for (let i = 0; i < 3; i++) {
+        await createTestBucket(token, { name: `${tag}-${i}` });
+      }
+      expect(
+        await readTotals("/v1/files/buckets", token, {
+          "filter[name]": tag,
+          "filter[name_op]": "contains",
+          limit: "2",
+        })
+      ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
     });
 
     describe("GET /buckets paging", () => {

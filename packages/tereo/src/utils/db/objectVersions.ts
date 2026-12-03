@@ -3,6 +3,7 @@ import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { BadRequestError, NotFoundError } from "../errors.js";
 import * as contentBlobs from "./contentBlobs.js";
 import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 
 export interface CreateVersionInput {
   objectId: string;
@@ -22,6 +23,8 @@ export interface ListVersionsOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The window's `countWhere`: count the versions it matches, as `total`. */
+  countWhere?: Record<string, unknown>;
 }
 
 /**
@@ -82,28 +85,24 @@ export const getByVersionId = async (
 };
 
 export const listPaginated = async (options: ListVersionsOptions) => {
-  const baseWhere: Prisma.ObjectVersionWhereInput = {
-    objectId: options.objectId,
-    deletedAt: null,
-  };
-
-  const where: Prisma.ObjectVersionWhereInput = options.where
-    ? {
-        AND: [baseWhere, options.where as Prisma.ObjectVersionWhereInput],
-      }
-    : baseWhere;
-
-  const rows = await prisma.objectVersion.findMany({
-    where,
-    take: options.take + 1,
-    orderBy: options.orderBy ?? [{ createdAt: "desc" }],
-    include: { contentBlob: true },
-  });
-
-  const hasMore = rows.length > options.take;
-  const data = hasMore ? rows.slice(0, options.take) : rows;
-
-  return { data, hasMore };
+  return await findPage(
+    {
+      take: options.take,
+      orderBy: options.orderBy ?? [{ createdAt: "desc" }],
+      where: options.where as Prisma.ObjectVersionWhereInput | undefined,
+      countWhere: options.countWhere as
+        Prisma.ObjectVersionWhereInput | undefined,
+    },
+    {
+      scope: {
+        objectId: options.objectId,
+        deletedAt: null,
+      } satisfies Prisma.ObjectVersionWhereInput,
+      findMany: (q) =>
+        prisma.objectVersion.findMany({ ...q, include: { contentBlob: true } }),
+      count: (q) => prisma.objectVersion.count(q),
+    }
+  );
 };
 
 /**

@@ -4,7 +4,9 @@
 import { BASE_URL, HTTP_STATUS } from "../../../../support/auth/constants.js";
 import { getAccessTokenForUser } from "../../../../support/auth/login.js";
 import { createTestClient } from "../../../../support/auth/clients.js";
+import { generateUniqueId } from "../../../../support/auth/crypto.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import {
   CORE_SERVICE,
@@ -78,6 +80,33 @@ describe("GET /v1/admin/permissions", () => {
     ).json()) as PermissionsListResponse;
     expect(shown.data).toHaveLength(1);
     expect(shown.data[0].retiredAt).not.toBeNull();
+  });
+
+  it("counts the filtered permissions, retired only when included, with includeTotal", async () => {
+    const marker = `Total ${generateUniqueId()}`;
+    const made = [];
+    for (let i = 0; i < 3; i++) {
+      made.push(await createTestPermission({ displayName: `${marker} ${i}` }));
+    }
+    await prisma.permission.update({
+      where: { id: made[2].id },
+      data: { retiredAt: new Date() },
+    });
+    const query = {
+      limit: "1",
+      "filter[displayName]": marker,
+      "filter[displayName_op]": "contains",
+    };
+
+    expect(
+      await readTotals("/v1/admin/permissions", adminToken, query)
+    ).toEqual({ total: 2, nextTotal: 2, omittedWithoutFlag: true });
+    expect(
+      await readTotals("/v1/admin/permissions", adminToken, {
+        ...query,
+        includeRetired: "true",
+      })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 });
 

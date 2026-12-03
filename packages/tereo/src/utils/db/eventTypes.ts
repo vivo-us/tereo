@@ -1,5 +1,6 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import type { GetPaginatedOptions } from "./types.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
 
@@ -28,20 +29,11 @@ export const getByEventType = async (eventType: string) => {
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where: filterWhere } = options;
-  const where = filterWhere ?? {};
-
-  const rows = await prisma.eventType.findMany({
-    where,
-    take: take + 1,
-    orderBy,
-    include: withService,
+  const page = await findPage(options as PageArgs<Prisma.EventTypeWhereInput>, {
+    findMany: (q) => prisma.eventType.findMany({ ...q, include: withService }),
+    count: (q) => prisma.eventType.count(q),
   });
-
-  const hasMore = rows.length > take;
-  const data = (hasMore ? rows.slice(0, take) : rows).map(withServiceName);
-
-  return { data, hasMore };
+  return { ...page, data: page.data.map(withServiceName) };
 };
 
 /** Those of `eventTypes` that exist and are not retired — subscribable. */

@@ -73,12 +73,13 @@ export const listObjects = async (req: Request, res: Response) => {
         "Deleted objects cannot be sorted by sizeBytes"
       );
     }
-    const { where, orderBy, direction } = pageWindow(query);
+    const { where, orderBy, direction, countWhere } = pageWindow(query);
     const result = await db.objects.getDeletedPaginated({
       bucketId: bucket.id,
       take: query.limit,
       orderBy,
       where,
+      countWhere,
     });
     const page = buildCursorPageResponse(result, query, { direction });
     const named = (await isBucketReader(req, bucket.name))
@@ -101,6 +102,7 @@ export const listObjects = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy: window.orderBy,
     where: bySize ? query.where : window.where,
+    countWhere: window.countWhere,
     sizeBytesCursor:
       bySize && window.cursor
         ? {
@@ -154,15 +156,20 @@ export const listObjectPrefixes = async (req: Request, res: Response) => {
     exhausted = { folders: both?.fd === true, objects: both?.od === true };
   }
 
-  const result = await db.objects.listPrefixes(
-    bucket.id,
-    query.prefix,
-    query.delimiter,
-    query.limit,
-    folderCursor,
-    objectCursor,
-    exhausted
-  );
+  const [result, total] = await Promise.all([
+    db.objects.listPrefixes(
+      bucket.id,
+      query.prefix,
+      query.delimiter,
+      query.limit,
+      folderCursor,
+      objectCursor,
+      exhausted
+    ),
+    query.includeTotal
+      ? db.objects.countPrefixEntries(bucket.id, query.prefix, query.delimiter)
+      : undefined,
+  ]);
 
   const hasMore = result.foldersHasMore || result.objectsHasMore;
   const nextCursor = hasMore
@@ -194,6 +201,7 @@ export const listObjectPrefixes = async (req: Request, res: Response) => {
     limit: query.limit,
     nextCursor,
     prevCursor: null,
+    ...(total !== undefined && { total }),
   });
 };
 

@@ -68,6 +68,7 @@
           default: asc
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: "A page of groups"
@@ -450,6 +451,7 @@
           default: asc
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: "A page of members"
@@ -687,6 +689,7 @@
           default: asc
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: "A page of skipped members"
@@ -750,6 +753,7 @@
           default: asc
       - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: "A page of the group's roles"

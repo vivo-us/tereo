@@ -2,6 +2,8 @@ import { describe, expectTypeOf, it } from "vitest";
 import type {
   InvalidAuditEntryError,
   InvalidRequestInputError,
+  ListPage,
+  ListQuery,
   UnknownEventTypeError,
 } from "../index.js";
 import {
@@ -56,5 +58,13 @@ describe("public types", () => {
     expectTypeOf<Page>().not.toBeAny();
     expectTypeOf<Page["data"]>().not.toBeAny();
     expectTypeOf<Page["nextCursor"]>().toEqualTypeOf<string | null>();
+    expectTypeOf<Page["prevCursor"]>().toEqualTypeOf<string | null>();
+    expectTypeOf<Page["total"]>().toEqualTypeOf<number | undefined>();
+    expectTypeOf<ListPage<string>["total"]>().toEqualTypeOf<
+      number | undefined
+    >();
+    expectTypeOf<ListQuery["includeTotal"]>().toEqualTypeOf<
+      boolean | undefined
+    >();
   });
 });

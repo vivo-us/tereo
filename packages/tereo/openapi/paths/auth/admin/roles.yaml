@@ -36,6 +36,7 @@
       - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
       - $ref: "../../../components/auth/parameters.yaml#/IncludeRetiredParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of roles

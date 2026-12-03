@@ -63,11 +63,12 @@ export const createService = async (req: Request, res: Response) => {
 
 export const listServices = async (req: Request, res: Response) => {
   const query = validateQuery(ListServicesQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.services.getPaginated({
     take: query.limit,
     orderBy,
-    where: { ...where, kind: "service" },
+    where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({
@@ -79,11 +80,12 @@ export const listServices = async (req: Request, res: Response) => {
 /** Access rows across every service. */
 export const listServiceAccess = async (req: Request, res: Response) => {
   const query = validateQuery(ListServiceAccessQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.services.getAccessPaginated({
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: await withDeciders(page.data) });

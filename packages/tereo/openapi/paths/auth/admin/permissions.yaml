@@ -35,6 +35,7 @@
       - $ref: "../../../components/parameters.yaml#/FilterValueParam"
       - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
       - $ref: "../../../components/auth/parameters.yaml#/IncludeRetiredParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of permissions

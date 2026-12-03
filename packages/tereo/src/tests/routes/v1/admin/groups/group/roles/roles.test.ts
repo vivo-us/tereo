@@ -1,7 +1,6 @@
 // @module-tag int
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
-import { getPage, walkPages } from "../../../../../../support/pages.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createGroup } from "../../../../../../../utils/groups.js";
 import db from "../../../../../../../utils/db/index.js";
@@ -29,6 +28,11 @@ import {
   roleGranting,
   type ApiGroup,
 } from "../../../../../../support/groups.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../../support/pages.js";
 
 const groupIds: string[] = [];
 let admin: string;
@@ -100,6 +104,20 @@ describe("/v1/admin/groups/:id/roles", () => {
     const etag = (await getPage(`/v1/admin/groups/${group.id}`, admin)).etag;
     expect(etag).toBeTruthy();
     expect(pages.map((p) => p.etag)).toEqual([etag, etag, etag]);
+  });
+
+  it("counts the group's roles on every page with includeTotal", async () => {
+    const roles = await Promise.all(
+      Array.from({ length: 3 }, () => roleGranting())
+    );
+    const group = track(
+      await postGroup(admin, { roleIds: roles.map((r) => r.id) })
+    );
+    expect(
+      await readTotals(`/v1/admin/groups/${group.id}/roles`, admin, {
+        limit: "2",
+      })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 
   it("defaults to 50 roles a page and refuses a limit over 200", async () => {

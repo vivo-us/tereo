@@ -66,7 +66,7 @@ export const createOrganization = async (req: Request, res: Response) => {
 export const listOrganizations = async (req: Request, res: Response) => {
   const query = validateQuery(ListOrganizationsQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const { includeArchived } = validateQuery(
     listOrganizationsExtraQuerySchema,
@@ -77,6 +77,7 @@ export const listOrganizations = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
     includeArchived,
   });
 

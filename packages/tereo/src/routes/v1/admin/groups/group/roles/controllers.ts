@@ -29,9 +29,14 @@ import {
 export const listGroupRoles = async (req: Request, res: Response) => {
   const { group } = await loadAuthorizedGroup(req, "read");
   const query = validateQuery(ListGroupRolesQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await withParentEtag(req, res, getGroup, groupVersion, () =>
-    db.groups.listRolesPage(group.id, { take: query.limit, where, orderBy })
+    db.groups.listRolesPage(group.id, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    })
   );
   res.json(buildCursorPageResponse(result, query, { direction }));
 };
