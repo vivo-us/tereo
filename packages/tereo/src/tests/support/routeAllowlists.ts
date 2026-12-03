@@ -601,11 +601,6 @@ export const IDEMPOTENCY_EXEMPT: Allowlist = [
     "/v1/files/buckets/:name/multipart/:uploadId/complete",
     "Requires its own Idempotency-Key and stores the result in the completing transaction",
   ],
-  [
-    "post",
-    "/v1/account/photo",
-    "A multipart file upload: the middleware hashes JSON bodies, not files",
-  ],
 ];
 
 /**

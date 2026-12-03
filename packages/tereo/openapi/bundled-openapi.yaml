@@ -3988,6 +3988,10 @@ paths:
         **Required permissions:**
 
         - None: any signed-in user
+
+        **Idempotency:** the response holds a signed URL, which is never stored.
+        A retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAccountPhoto
       security:
         - BearerAuth: []
@@ -4026,6 +4030,7 @@ paths:
                   photoUrl:
                     type: string
                     description: Presigned file URL for the uploaded photo (1h TTL)
+                    x-secret: true
                   fileName:
                     type: string
                     description: Original filename
@@ -4070,6 +4075,8 @@ paths:
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
           $ref: '#/components/responses/AccountForbiddenResponse'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictResponse'
         '413':
           description: The file is larger than `PROFILE_PHOTO_MAX_SIZE_MB`, or the form carries more than 10 fields besides the file or a field over 1 KB (`payload_too_large`)
           headers:
@@ -4097,6 +4104,8 @@ paths:
           $ref: '#/components/responses/RateLimitResponse'
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
     delete:
       tags:
         - Account - Profile

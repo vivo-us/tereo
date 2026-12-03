@@ -195,6 +195,48 @@ describe("POST /v1/account/photo", () => {
     await waitFor(async () => (await updates()) === 2, 10_000);
   });
 
+  it("takes an Idempotency-Key: a retry is not run again, nor its signed URL stored", async () => {
+    const photoUser = await createTestUser();
+    const token = await getAccessTokenForUser(photoUser, testClient);
+    const bytes = crypto.getRandomValues(new Uint8Array(64));
+    const upload = (key: string, content: Uint8Array<ArrayBuffer>) => {
+      const form = new FormData();
+      form.append("file", new Blob([content], { type: "image/png" }), "me.png");
+      return fetch(`${BASE_URL}/v1/account/photo`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": key },
+        body: form,
+      });
+    };
+    const photoId = async () =>
+      (
+        await prisma.user.findUniqueOrThrow({
+          where: { id: photoUser.id },
+        })
+      ).photoObjectId;
+    const key = crypto.randomUUID();
+
+    const first = await upload(key, bytes);
+    expect(first.status).toBe(HTTP_STATUS.CREATED);
+    const stored = await photoId();
+
+    const retry = await upload(key, bytes);
+    expect(retry.status).toBe(409);
+    expect(((await retry.json()) as ErrorResponse).error).toBe(
+      "idempotency_response_not_stored"
+    );
+    const other = await upload(key, crypto.getRandomValues(new Uint8Array(64)));
+    expect(other.status).toBe(409);
+    expect(((await other.json()) as ErrorResponse).error).toBe(
+      "idempotency_key_reused"
+    );
+    expect(await photoId()).toBe(stored);
+    const record = await prisma.idempotencyRecord.findFirstOrThrow({
+      where: { createdBy: photoUser.id, key },
+    });
+    expect(record).toMatchObject({ responseStatus: 201, responseBody: null });
+  });
+
   it(
     "leaves exactly one photo after concurrent uploads of different types",
     { tags: ["race"] },

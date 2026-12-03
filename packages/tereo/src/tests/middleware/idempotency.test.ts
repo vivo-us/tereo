@@ -329,6 +329,7 @@ describe("routes whose response holds a secret", () => {
     expect(noStore).toEqual(
       [
         "POST /v1/account/identities",
+        "POST /v1/account/photo",
         "POST /v1/account/totp/recovery-codes",
         "POST /v1/account/totp/setup",
         "POST /v1/account/totp/setup/verify",
