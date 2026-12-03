@@ -1,9 +1,9 @@
 // @module-tag int
 // @module-tag platform
 // @module-tag security
+import { MAX_PATH_BYTES, MAX_QUERY_BYTES } from "../../middleware/uriLength.js";
 import { getTestAccessToken as getAuditToken } from "../support/audit.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { MAX_PATH_BYTES } from "../../middleware/uriLength.js";
 import { createTestClient } from "../support/auth/clients.js";
 import { CORE_URL } from "../support/coreUrl.js";
 import {
@@ -30,9 +30,15 @@ describe("uriLength", () => {
     await expectUriTooLong(res);
   });
 
-  it("doesn't limit the query string", async () => {
-    const res = await fetch(`${CORE_URL}/health?x=${"a".repeat(64 * 1024)}`);
+  it("accepts a query string up to the limit", async () => {
+    const query = `x=${"a".repeat(MAX_QUERY_BYTES - 2)}`;
+    const res = await fetch(`${CORE_URL}/health?${query}`);
     expect(res.status).toBe(200);
+  });
+
+  it("answers 414 for a query string over the limit", async () => {
+    const query = `x=${"a".repeat(MAX_QUERY_BYTES - 1)}`;
+    await expectUriTooLong(await fetch(`${CORE_URL}/health?${query}`));
   });
 
   it("counts bytes, not characters", async () => {
