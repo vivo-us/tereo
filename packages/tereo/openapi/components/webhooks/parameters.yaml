@@ -38,21 +38,6 @@ DeliveryIdParam:
     type: string
     format: uuid
 
-WebhooksFilterOperatorParam:
-  name: filter[field_op]
-  in: query
-  description: |
-    Filter operator. Replace `field` with the field name.
-    Supported operators: `equals`, `contains` (case-insensitive), `in`
-    (comma-separated values), and `gte` / `lte` for date ranges — which are
-    usually written as their own keys, `filter[field_gte]` / `filter[field_lte]`.
-    Defaults to `equals` if not specified. An operator or field the endpoint
-    does not list is a 400.
-  schema:
-    type: string
-    enum: [equals, contains, in, gte, lte]
-    default: equals
-
 WebhooksIncludeArchivedParam:
   name: includeArchived
   in: query

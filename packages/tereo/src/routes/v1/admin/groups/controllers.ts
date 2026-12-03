@@ -31,24 +31,22 @@ export const listGroups = async (req: Request, res: Response) => {
   const query = validateQuery(ListGroupsQuerySchema, req);
   const filters = validateQuery(ListGroupsFiltersSchema, req);
   if (!hasPermission(auth.permissions, "tereo.groups.read")) {
-    if (!filters.organizationId || filters.organizationId === "global") {
+    const organizationId = query.filterClauses.organizationId?.[0]?.equals;
+    if (typeof organizationId !== "string" || organizationId === "global") {
       throw new ForbiddenError(
         "The following permission is required: tereo.groups.read"
       );
     }
-    await requireGroupOrgAdmin(req, filters.organizationId, "read");
+    await requireGroupOrgAdmin(req, organizationId, "read");
   }
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.groups.list({
-    organizationId: filters.organizationId,
-    definitionSource: filters.definitionSource,
     includeArchived: filters.includeArchived,
-    q: filters.q,
-    includeTotal: query.includeTotal,
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: await formatGroups(page.data) });

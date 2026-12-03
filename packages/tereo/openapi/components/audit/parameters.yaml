@@ -38,22 +38,6 @@ EntityIdParam:
     minLength: 1
     maxLength: 500
 
-AuditFilterValueParam:
-  name: filter[field]
-  in: query
-  description: |
-    Filter value. Replace `field` with the field name to filter on.
-    See endpoint description for available filter fields and operators;
-    a field the endpoint does not list is a `400`. With the `in` operator the
-    value is a comma-separated list. Repeating a key
-    (`filter[x]=a&filter[x]=b`) ANDs the clauses, pairing each value with the
-    `filter[x_op]` at the same position (or one operator for all).
-    `createdAt` takes an ISO 8601 date or date-time, usually as
-    `filter[createdAt_gte]` / `filter[createdAt_lte]`; the two bounds combine
-    into one range whatever their order in the query string.
-  schema:
-    type: string
-
 EntityHistoryLimitParam:
   name: limit
   in: query
@@ -63,19 +47,6 @@ EntityHistoryLimitParam:
     minimum: 1
     maximum: 200
     default: 50
-
-AuditFilterOperatorParam:
-  name: filter[field_op]
-  in: query
-  description: |
-    Filter operator. Replace `field` with the field name.
-    Supported operators: `equals`, `contains`, `in`, `gte`, `lte` — each field
-    allows only the ones its endpoint lists; any other is a `400`.
-    Defaults to `equals` if not specified. `contains` is case-insensitive.
-  schema:
-    type: string
-    enum: [equals, contains, in, gte, lte]
-    default: equals
 
 SearchParam:
   name: filter[q]

@@ -32,8 +32,60 @@
       - $ref: "../../../components/parameters.yaml#/CursorParam"
       - $ref: "../../../components/parameters.yaml#/SortParam"
       - $ref: "../../../components/parameters.yaml#/SortDirParam"
-      - $ref: "../../../components/parameters.yaml#/FilterValueParam"
-      - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
+      - name: filter[name]
+        in: query
+        required: false
+        description: "Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[name_op]
+        in: query
+        required: false
+        description: "The operator of `filter[name]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
+      - name: filter[displayName]
+        in: query
+        required: false
+        description: "Filter by `displayName`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[displayName_op]
+        in: query
+        required: false
+        description: "The operator of `filter[displayName]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
+      - name: filter[serviceId]
+        in: query
+        required: false
+        description: "Filter by `serviceId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[orgAssignable]
+        in: query
+        required: false
+        description: "Filter by `orgAssignable`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - "true"
+            - "false"
+        x-generated: filters
       - $ref: "../../../components/auth/parameters.yaml#/IncludeRetiredParam"
       - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:

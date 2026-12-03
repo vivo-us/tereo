@@ -119,8 +119,78 @@
       - $ref: "../../components/parameters.yaml#/CursorParam"
       - $ref: "../../components/files/parameters.yaml#/FilesSortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
-      - $ref: "../../components/parameters.yaml#/FilterValueParam"
-      - $ref: "../../components/files/parameters.yaml#/FilesFilterOperatorParam"
+      - name: filter[kind]
+        in: query
+        required: false
+        description: "Filter by `kind`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - OBJECT
+            - ARCHIVE
+        x-generated: filters
+      - name: filter[kind_op]
+        in: query
+        required: false
+        description: "The operator of `filter[kind]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[objectId]
+        in: query
+        required: false
+        description: "Filter by `objectId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[createdByUserId]
+        in: query
+        required: false
+        description: "Filter by `createdByUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[revokedAt]
+        in: query
+        required: false
+        description: "Filter by `revokedAt`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[revokedAt_gte]
+        in: query
+        required: false
+        description: "`revokedAt` at or after this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[revokedAt_lte]
+        in: query
+        required: false
+        description: "`revokedAt` at or before this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[revokedAt_gt]
+        in: query
+        required: false
+        description: "`revokedAt` after this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[revokedAt_lt]
+        in: query
+        required: false
+        description: "`revokedAt` before this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
       - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":

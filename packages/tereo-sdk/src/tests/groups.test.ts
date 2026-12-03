@@ -145,6 +145,23 @@ describe("group requests", () => {
     expect(sent()[0].params).toEqual({ includeArchived: true });
   });
 
+  it("sends the filters as filter[...] and the flag as itself", async () => {
+    await listGroups({
+      includeArchived: true,
+      organizationId: "global",
+      definitionSource: "scim",
+      q: "ops",
+      limit: 5,
+    });
+    expect(sent()[0].params).toEqual({
+      includeArchived: true,
+      limit: 5,
+      "filter[organizationId]": "global",
+      "filter[definitionSource]": "scim",
+      "filter[q]": "ops",
+    });
+  });
+
   it("passes includeArchived to the user's groups", async () => {
     await listUserGroups(USER, { includeArchived: true });
     expect(sent()[0].params).toEqual({ includeArchived: true });

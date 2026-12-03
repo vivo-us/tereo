@@ -65,6 +65,16 @@ describe("GET /v1/account/sessions", () => {
     expect(currentSession?.expiresAt).toBeDefined();
   });
 
+  it("refuses a filter, since sessions declares none", async () => {
+    for (const query of ["filter[clientId]=x", "filter[clientId_op]=equals"]) {
+      const response = await fetch(
+        `${BASE_URL}/v1/account/sessions?${encodeURI(query)}`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      expect(response.status, query).toBe(HTTP_STATUS.BAD_REQUEST);
+    }
+  });
+
   it("pages the caller's sessions newest first, both ways, and counts them", async () => {
     const user = await createTestUser();
     const tokens: string[] = [];

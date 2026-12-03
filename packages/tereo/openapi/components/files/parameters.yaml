@@ -139,20 +139,6 @@ UploadIdempotencyKeyHeader:
     minLength: 1
     maxLength: 255
 
-FilesFilterOperatorParam:
-  name: filter[field_op]
-  in: query
-  description: |
-    Filter operator. Replace `field` with the field name.
-    Supported operators: `equals`, `contains`, `in`, `gte`, `lte`, `gt`, `lt`, `startsWith`, `endsWith`;
-    each operation lists the ones each field allows. `in` takes a comma-separated list.
-    Range operators (gte/lte/gt/lt) can also be written as `filter[field_gte]=value`.
-    Defaults to `equals` if not specified.
-  schema:
-    type: string
-    enum: [equals, contains, in, gte, lte, gt, lt, startsWith, endsWith]
-    default: equals
-
 ShareIdParam:
   name: id
   in: path

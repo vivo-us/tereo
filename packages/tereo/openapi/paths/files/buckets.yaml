@@ -36,8 +36,93 @@
       - $ref: "../../components/parameters.yaml#/CursorParam"
       - $ref: "../../components/files/parameters.yaml#/FilesSortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
-      - $ref: "../../components/parameters.yaml#/FilterValueParam"
-      - $ref: "../../components/files/parameters.yaml#/FilesFilterOperatorParam"
+      - name: filter[name]
+        in: query
+        required: false
+        description: "Filter by `name`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          minLength: 1
+        x-generated: filters
+      - name: filter[name_op]
+        in: query
+        required: false
+        description: "The operator of `filter[name]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
+      - name: filter[description]
+        in: query
+        required: false
+        description: "Filter by `description`. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          minLength: 1
+        x-generated: filters
+      - name: filter[description_op]
+        in: query
+        required: false
+        description: "The operator of `filter[description]`: `contains`, `equals`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - contains
+            - equals
+          default: equals
+        x-generated: filters
+      - name: filter[policy]
+        in: query
+        required: false
+        description: "Filter by `policy`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - public
+            - private
+        x-generated: filters
+      - name: filter[policy_op]
+        in: query
+        required: false
+        description: "The operator of `filter[policy]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+      - name: filter[currentUsageBytes_gte]
+        in: query
+        required: false
+        description: "`currentUsageBytes` at or after this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[currentUsageBytes_lte]
+        in: query
+        required: false
+        description: "`currentUsageBytes` at or before this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[currentUsageBytes_gt]
+        in: query
+        required: false
+        description: "`currentUsageBytes` after this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
+      - name: filter[currentUsageBytes_lt]
+        in: query
+        required: false
+        description: "`currentUsageBytes` before this value. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+        x-generated: filters
       - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":

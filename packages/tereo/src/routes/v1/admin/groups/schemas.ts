@@ -1,4 +1,5 @@
 import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
+import { pgText } from "../../../../utils/pgInput.js";
 import { z } from "zod";
 
 export const GroupSlugSchema = z
@@ -16,17 +17,49 @@ export const BooleanFlagSchema = z
   .transform((v) => v === "true");
 
 export const ListGroupsQuerySchema = createCursorQuerySchema({
+  filters: {
+    organizationId: {
+      description:
+        "An organization's id for its groups, or `global` for groups with none.",
+      operators: ["equals"],
+      schema: z.union([z.literal("global"), z.guid()]),
+      toWhere: ({ equals }) => ({
+        organizationId: equals === "global" ? null : equals,
+      }),
+    },
+    definitionSource: {
+      description:
+        "`local` (made through this API), `provisioned` (declared in provisioning documents) or `scim` (pushed by an identity provider).",
+      operators: ["equals", "in"],
+      schema: z.enum(["local", "provisioned", "scim"]),
+    },
+    q: {
+      description: "Case-insensitive match on slug or name.",
+      operators: ["equals"],
+      schema: pgText().trim().min(1).max(255),
+      toWhere: ({ equals }) => ({
+        OR: [
+          { slug: { contains: equals, mode: "insensitive" } },
+          { name: { contains: equals, mode: "insensitive" } },
+        ],
+      }),
+    },
+  },
   sortFields: { createdAt: "createdAt", name: "name" },
   defaultSort: "createdAt",
   defaultDir: "asc",
 });
 
-/** The group list's own filters, read beside the paging parameters. */
+// The names these filters had before they were `filter[...]`: refused, so a
+// client still sending one learns it instead of getting an unfiltered list.
+const renamed = (to: string) => z.undefined({ error: `Use ${to}` }).optional();
+
+/** The group list's flag, read beside the paging parameters. */
 export const ListGroupsFiltersSchema = z.object({
-  organizationId: z.union([z.literal("global"), z.guid()]).optional(),
-  definitionSource: z.enum(["local", "provisioned", "scim"]).optional(),
   includeArchived: BooleanFlagSchema.default(false),
-  q: z.string().min(1).max(255).optional(),
+  organizationId: renamed("filter[organizationId]"),
+  definitionSource: renamed("filter[definitionSource]"),
+  q: renamed("filter[q]"),
 });
 
 /** Read before the rest of the body: who may create depends on it. */

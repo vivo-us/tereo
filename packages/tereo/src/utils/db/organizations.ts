@@ -387,7 +387,6 @@ export const getUserOrganizations = async (userId: string) => {
 export const searchActive = async (options: {
   userId: string;
   membersOnly: boolean;
-  search?: string;
   take: number;
   orderBy: Record<string, "asc" | "desc">[];
   /** The page's cursor clause. */
@@ -395,8 +394,7 @@ export const searchActive = async (options: {
   /** The window without the cursor's clause: given, `total` counts it. */
   countWhere?: Record<string, unknown>;
 }) => {
-  const { userId, membersOnly, search, take, orderBy, where, countWhere } =
-    options;
+  const { userId, membersOnly, take, orderBy, where, countWhere } = options;
   const scoped = (
     clause: Record<string, unknown> | undefined
   ): Prisma.OrganizationWhereInput => ({
@@ -404,14 +402,6 @@ export const searchActive = async (options: {
       (clause ?? {}) as Prisma.OrganizationWhereInput,
       { isActive: true, archivedAt: null },
       membersOnly ? { members: { some: { userId } } } : {},
-      search
-        ? {
-            OR: [
-              { name: { contains: search, mode: "insensitive" } },
-              { slug: { contains: search, mode: "insensitive" } },
-            ],
-          }
-        : {},
     ],
   });
   const [rows, total] = await Promise.all([

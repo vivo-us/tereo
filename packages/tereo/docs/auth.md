@@ -97,10 +97,10 @@ token still holds only what the user holds and the scope's ceiling covers.
 
 `GET /v1/account/organizations` (`core:account` or `core:organizations`) lists the caller's active
 organizations, 50 per page by default, sorted by `name` or `slug` (default `name`, ascending), as
-`{ id, name, slug, memberRole, member }`. `search` (2 to 100 characters, case-insensitive on name
-and slug) filters them. Archived and inactive organizations never appear. For a holder of
-`tereo.organizations.support.write` whose token's ceiling covers it (`core:organizations`, or core's own UI), a search also returns non-member organizations (`member: false`,
-`memberRole: null`); without `search`, the list is memberships only.
+`{ id, name, slug, memberRole, member }`. `filter[q]` (2 to 100 characters, case-insensitive on name
+and slug) filters them (the bare `search` of earlier releases is a `400`). Archived and inactive organizations never appear. For a holder of
+`tereo.organizations.support.write` whose token's ceiling covers it (`core:organizations`, or core's own UI), a `filter[q]` search also returns non-member organizations (`member: false`,
+`memberRole: null`); without `filter[q]`, the list is memberships only.
 
 ### Support access
 

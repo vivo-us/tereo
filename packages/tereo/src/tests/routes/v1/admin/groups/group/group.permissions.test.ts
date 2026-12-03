@@ -145,7 +145,7 @@ describe("/v1/admin/groups/:id authorization", () => {
     expect(members.status).toBe(HTTP_STATUS.FORBIDDEN);
     const list = await adminApi(
       "GET",
-      `/groups?organizationId=${orgId}`,
+      `/groups?filter[organizationId]=${orgId}`,
       token
     );
     expect(list.status).toBe(HTTP_STATUS.FORBIDDEN);
@@ -327,7 +327,7 @@ describe("/v1/admin/groups/:id authorization", () => {
     }
     const otherList = await adminApi(
       "GET",
-      `/groups?organizationId=${groups[0].organizationId}`,
+      `/groups?filter[organizationId]=${groups[0].organizationId}`,
       token
     );
     expect(otherList.status).toBe(HTTP_STATUS.FORBIDDEN);
@@ -350,7 +350,7 @@ describe("/v1/admin/groups/:id authorization", () => {
       `/groups/${group.id}`,
       `/groups/${group.id}/members`,
       `/groups/${group.id}/roles`,
-      `/groups?organizationId=${orgId}`,
+      `/groups?filter[organizationId]=${orgId}`,
     ]) {
       const res = await adminApi("GET", path, token);
       expect(res.status, path).toBe(HTTP_STATUS.OK);
@@ -386,7 +386,7 @@ describe("/v1/admin/groups/:id authorization", () => {
       `/groups/${group.id}`,
       `/groups/${group.id}/members`,
       `/groups/${group.id}/roles`,
-      `/groups?organizationId=${orgId}`,
+      `/groups?filter[organizationId]=${orgId}`,
     ]) {
       const res = await adminApi("GET", path, token);
       expect(res.status, path).toBe(HTTP_STATUS.FORBIDDEN);
