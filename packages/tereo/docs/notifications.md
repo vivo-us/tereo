@@ -46,7 +46,7 @@ Sent over SMTP with nodemailer.
   with `invalid_settings`. So are port 465 with `starttls` and port 587 with `tls`, which never
   connect (465 expects TLS from the first byte), the same way, stored connections included.
 - `GET /v1/admin/notifications/connections` answers a page of the connections (by `slug`, the
-  default, or `createdAt`; `channel` narrows it and is bound to the cursor), and gives each one a
+  default, or `createdAt`, ties by id, across channels; `channel` narrows it and is bound to the cursor), and gives each one a
   `lastDeliveryError`
   (`{ message, at }`): the error of its newest delivery attempt in the last day when that attempt
   failed or is waiting to retry, so a broken connection shows without opening a notification.
