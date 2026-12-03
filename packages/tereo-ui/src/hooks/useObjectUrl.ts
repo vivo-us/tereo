@@ -6,17 +6,16 @@ import { useEffect, useState } from "react";
  * cached URL outlives every component that could revoke it.
  */
 const useObjectUrl = (blob: Blob | null | undefined): string | null => {
-  const [url, setUrl] = useState<string | null>(null);
+  const [made, setMade] = useState<{ blob: Blob; url: string } | null>(null);
   useEffect(() => {
-    if (!blob) {
-      setUrl(null);
-      return;
-    }
+    if (!blob) return;
     const created = URL.createObjectURL(blob);
-    setUrl(created);
+    // The URL is a handle on an external resource this effect owns.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMade({ blob, url: created });
     return () => URL.revokeObjectURL(created);
   }, [blob]);
-  return url;
+  return made && made.blob === blob ? made.url : null;
 };
 
 export default useObjectUrl;

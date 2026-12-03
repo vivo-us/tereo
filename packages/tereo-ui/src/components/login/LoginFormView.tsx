@@ -87,7 +87,7 @@ export const LoginFormView = ({
 
           {forgotPasswordHref && (
             <a
-              className="v-link"
+              className="k-link"
               href={forgotPasswordHref}
               onClick={(e) => {
                 e.preventDefault();

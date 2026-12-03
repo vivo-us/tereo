@@ -1,5 +1,6 @@
 import { Col, Form, Input, Select } from "@kosmeo-ui/react";
-import { useState, useEffect } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import type {
   Organization,
@@ -45,11 +46,11 @@ export const OrganizationForm = ({
   // Activating and deactivating is the platform's call, not an owner's.
   const canSetStatus = useAuth().hasPermission("tereo.organizations.write");
 
-  useEffect(() => {
+  useOnChange([name, autoSlug, organization], () => {
     if (autoSlug && !organization) {
       setSlug(toSlug(name));
     }
-  }, [name, autoSlug, organization]);
+  });
 
   const handleSlugChange = (value: string) => {
     setAutoSlug(false);

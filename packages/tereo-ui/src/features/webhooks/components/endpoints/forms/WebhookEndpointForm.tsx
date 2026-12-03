@@ -302,7 +302,7 @@ export const WebhookEndpointForm = ({
 
         <Col size="sm">
           <strong>Custom Headers</strong>
-          <p className="t-webhook-help v-muted-text">
+          <p className="t-webhook-help k-muted-text">
             Sent with every delivery. Up to {MAX_HEADERS}; core&apos;s own
             X-Webhook-* headers cannot be overridden. Saved values are never
             shown: leave {HEADER_VALUE_MASK} in place to keep one.

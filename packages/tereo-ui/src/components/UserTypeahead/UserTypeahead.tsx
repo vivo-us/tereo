@@ -42,7 +42,7 @@ export const UserTypeahead = ({
         node: (
           <div>
             <div className="t-package-sku">{user.email}</div>
-            {user.name && <small className="v-muted-text">{user.name}</small>}
+            {user.name && <small className="k-muted-text">{user.name}</small>}
           </div>
         ),
       })}

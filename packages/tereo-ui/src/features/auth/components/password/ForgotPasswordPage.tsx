@@ -41,7 +41,7 @@ export const ForgotPasswordPage = () => {
   };
 
   const back = (
-    <Link className="v-link" to={backToSignIn(location.state)}>
+    <Link className="k-link" to={backToSignIn(location.state)}>
       Back to sign in
     </Link>
   );

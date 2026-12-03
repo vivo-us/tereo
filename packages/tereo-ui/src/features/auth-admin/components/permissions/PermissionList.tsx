@@ -31,7 +31,7 @@ export const PermissionList = () => {
         dataKey: "name",
         cellElement: (p) => (
           <TableCellButton onClick={() => setPermission(p)}>
-            <span className="v-mono">{p.name}</span>
+            <span className="k-mono">{p.name}</span>
           </TableCellButton>
         ),
       },

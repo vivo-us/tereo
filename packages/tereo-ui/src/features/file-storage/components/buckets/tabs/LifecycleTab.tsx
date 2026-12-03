@@ -4,7 +4,8 @@ import type { UpsertLifecyclePolicyInput } from "@/features/file-storage/api/buc
 import useLifecyclePolicy from "@/features/file-storage/api/buckets/useLifecyclePolicy";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
-import { useEffect, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useState } from "react";
 import { IF_ABSENT } from "@/lib/etag";
 import { useAuth } from "@/lib/auth";
 import {
@@ -60,7 +61,7 @@ const LifecycleTab = ({
   });
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
-  useEffect(() => {
+  useOnChange([policy], () => {
     if (policy) {
       setForm({
         expireObjectsAfterDays: policy.expireObjectsAfterDays,
@@ -69,7 +70,7 @@ const LifecycleTab = ({
         enabled: policy.enabled,
       });
     }
-  }, [policy]);
+  });
 
   if (!hasPermission("tereo.files.buckets.read")) return null;
   if (isLoading) return <Spinner />;

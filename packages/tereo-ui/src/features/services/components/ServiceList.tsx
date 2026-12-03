@@ -54,12 +54,12 @@ export const ServiceList = () => {
       {
         title: "Slug",
         dataKey: "slug",
-        cellElement: (s) => <span className="v-mono">{s.slug}</span>,
+        cellElement: (s) => <span className="k-mono">{s.slug}</span>,
       },
       {
         title: "Namespace",
         dataKey: "namespace",
-        cellElement: (s) => <span className="v-mono">{s.namespace}</span>,
+        cellElement: (s) => <span className="k-mono">{s.namespace}</span>,
       },
       {
         title: "Last Applied",
@@ -68,7 +68,7 @@ export const ServiceList = () => {
           s.declaredAt ? (
             formatDateTime(s.declaredAt)
           ) : (
-            <span className="v-muted-text">Never</span>
+            <span className="k-muted-text">Never</span>
           ),
       },
       {

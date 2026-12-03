@@ -109,7 +109,7 @@ export const RoleForm = ({
     <Form onSubmit={handleSubmit} id={formId} error={error}>
       <Col>
         {role?.isSystem && (
-          <p className="v-help-text">
+          <p className="k-help-text">
             This system role is declared in code by its service. Only its
             two-factor requirement can be changed here; duplicate it to make an
             editable custom role.
@@ -163,7 +163,7 @@ export const RoleForm = ({
             checked={requires2fa}
             onChange={(e) => setRequires2fa(e.target.checked)}
           />
-          <p className="v-help-text">
+          <p className="k-help-text">
             Users with this role must set up and use two-factor authentication.
           </p>
         </div>
@@ -175,7 +175,7 @@ export const RoleForm = ({
               checked={guestAssignable}
               onChange={(e) => setGuestAssignable(e.target.checked)}
             />
-            <p className="v-help-text">
+            <p className="k-help-text">
               Guests may hold this role. Only roles whose permissions are all
               safe for guests qualify.
             </p>

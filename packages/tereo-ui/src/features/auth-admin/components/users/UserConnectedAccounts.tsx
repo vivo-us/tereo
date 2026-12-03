@@ -56,7 +56,7 @@ export const UserConnectedAccounts = ({
           {identities.map((identity) => (
             <BorderedSection key={identity.id}>
               <strong>{identity.provider.displayName}</strong>{" "}
-              <span className="v-muted-text">{identity.email ?? "—"}</span>
+              <span className="k-muted-text">{identity.email ?? "—"}</span>
               <div>
                 Last used:{" "}
                 {identity.lastLoginAt

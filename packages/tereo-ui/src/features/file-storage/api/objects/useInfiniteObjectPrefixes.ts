@@ -1,7 +1,7 @@
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type { UseInfiniteReturn } from "@kosmeo-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
-import { useCallback, useRef } from "react";
 import type {
   ListPrefixesResponse,
   PrefixListEntry,
@@ -55,7 +55,9 @@ const useInfiniteObjectPrefixes = (
   });
 
   const queryRef = useRef(query);
-  queryRef.current = query;
+  useLayoutEffect(() => {
+    queryRef.current = query;
+  });
 
   // InfiniteScroll fires onQueryChange both on initial mount (offset=0) and on
   // scroll-to-bottom (offset>0). Only the latter should advance the cursor.

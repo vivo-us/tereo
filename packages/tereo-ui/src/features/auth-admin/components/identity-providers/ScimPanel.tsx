@@ -301,7 +301,7 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
             Generate token
           </Button>
           {atTokenLimit && (
-            <p className="v-muted-text">
+            <p className="k-muted-text">
               Two live tokens already exist. Revoke one to generate another.
             </p>
           )}
@@ -328,7 +328,7 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
             Remove SCIM
           </Button>
           {hasManagedUsers && (
-            <p className="v-muted-text">
+            <p className="k-muted-text">
               SCIM still manages {connection.managedUserCount} user
               {connection.managedUserCount === 1 ? "" : "s"}. Unlink its users
               first.

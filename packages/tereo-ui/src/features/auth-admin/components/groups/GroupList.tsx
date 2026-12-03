@@ -4,8 +4,8 @@ import type { Group } from "@/features/auth-admin/api/groups/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
 import CreateGroupModal from "./modals/CreateGroupModal";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
 import {
@@ -36,8 +36,10 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
     enabled: !organizationId && hasPermission("tereo.organizations.read"),
   });
 
-  const orgName = (id: string) =>
-    organizations?.find((o) => o.id === id)?.name ?? id;
+  const orgName = useCallback(
+    (id: string) => organizations?.find((o) => o.id === id)?.name ?? id,
+    [organizations]
+  );
 
   const columns: TableColumn<Group>[] = useMemo(
     () => [
@@ -74,7 +76,7 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
                 group.organizationId ? (
                   <Link
                     to={`/auth-admin/organizations/${group.organizationId}`}
-                    className="v-link"
+                    className="k-link"
                   >
                     {orgName(group.organizationId)}
                   </Link>
@@ -97,7 +99,7 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
         cellElement: (group) => <ArchiveRestoreGroupButton group={group} />,
       },
     ],
-    [organizationId, organizations]
+    [organizationId, orgName]
   );
 
   const menu: InfiniteScrollMenu = useMemo(

@@ -171,7 +171,7 @@ const ManageMemberOrgRolesButton = ({
                       {canReadGroup({ organizationId: orgId }) ? (
                         <Link
                           to={`/auth-admin/groups/${r.group.id}`}
-                          className="v-link"
+                          className="k-link"
                         >
                           {r.group.name}
                         </Link>

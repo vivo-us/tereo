@@ -9,9 +9,10 @@ import { LoginFormView } from "@/components/login/LoginFormView";
 import useUpstreamProviders from "@/hooks/useUpstreamProviders";
 import { upstreamStartUrl } from "@/lib/upstream/upstreamUrls";
 import useLogin from "@/features/auth/api/login/useLogin";
+import useOnChange from "@/hooks/useOnChange";
 import { redirectTo } from "@/lib/redirectTo";
 import { Alert, Col } from "@kosmeo-ui/react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { isAxiosError } from "axios";
 
 export const LoginPage = () => {
@@ -29,13 +30,13 @@ export const LoginPage = () => {
 
   const oauthParams = pickOAuthParams(searchParams);
 
-  useEffect(() => {
+  useOnChange([searchParams], () => {
     const urlError = searchParams.get("error");
     const errorDescription = searchParams.get("error_description");
     if (urlError) {
       setError(upstreamErrorMessage(urlError) || errorDescription || urlError);
     }
-  }, [searchParams]);
+  });
 
   if (!oauthParams.client_id) {
     return (

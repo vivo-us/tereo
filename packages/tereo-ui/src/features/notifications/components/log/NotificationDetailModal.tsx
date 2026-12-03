@@ -22,7 +22,7 @@ interface NotificationDetailModalProps {
   onClose: () => void;
 }
 
-const dash = <span className="v-muted-text">—</span>;
+const dash = <span className="k-muted-text">—</span>;
 
 const text = (value: unknown) =>
   typeof value === "string" && value ? value : null;

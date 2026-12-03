@@ -160,7 +160,7 @@ const EnableTotpButton = ({ onOpenChange }: EnableTotpButtonProps) => {
                   <div className="t-totp-qr">
                     <QRCodeSVG value={setup.qrCodeUri} size={200} />
                   </div>
-                  <p className="v-help-text">
+                  <p className="k-help-text">
                     Can't scan it? Enter this key instead:
                   </p>
                   <SecretDisplay value={setup.secret} />

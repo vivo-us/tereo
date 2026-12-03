@@ -65,7 +65,7 @@ const ManagedNotice = ({
     return (
       <Alert variant="secondary">
         Managed by SCIM:{" "}
-        <Link to={`/identity-providers/${manager.id}`} className="v-link">
+        <Link to={`/identity-providers/${manager.id}`} className="k-link">
           {manager.name}
         </Link>{" "}
         creates and updates this user, so its name and email cannot be edited
@@ -92,7 +92,7 @@ const ManagedNotice = ({
   return (
     <Alert variant="secondary">
       The account of the {manager.kind}{" "}
-      <Link to={`/${section}/${manager.id}`} className="v-link">
+      <Link to={`/${section}/${manager.id}`} className="k-link">
         {manager.name}
       </Link>
       . Its status, roles and secret are managed there.
@@ -484,7 +484,7 @@ export const UserDetail = () => {
                     {canReadGroup(g) ? (
                       <Link
                         to={`/auth-admin/groups/${g.id}`}
-                        className="v-link"
+                        className="k-link"
                       >
                         {g.name}
                       </Link>

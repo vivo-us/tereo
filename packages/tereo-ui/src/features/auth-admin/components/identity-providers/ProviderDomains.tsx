@@ -37,7 +37,7 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
     {
       title: "Domain",
       dataKey: "domain",
-      cellElement: (d) => <span className="v-mono">{d.domain}</span>,
+      cellElement: (d) => <span className="k-mono">{d.domain}</span>,
     },
     {
       title: "Organization",
@@ -57,7 +57,7 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
             ))}
           </div>
         ) : (
-          <span className="v-muted-text">-</span>
+          <span className="k-muted-text">-</span>
         ),
     },
     {

@@ -4,7 +4,8 @@ import type { Service } from "@/features/services/api/types";
 import useService from "@/features/services/api/useService";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
-import { useEffect, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useState } from "react";
 import { toast } from "react-toastify";
 
 const FORM_ID = "rename-service-form";
@@ -17,9 +18,9 @@ const RenameServiceButton = ({ service }: { service: Service }) => {
   // The name as read when the modal opened, until a conflict reloads it.
   const version = useEditVersion(useService(service.id, show), show);
   const edited = version.data;
-  useEffect(() => {
+  useOnChange([edited], () => {
     if (edited) setName(edited.name);
-  }, [edited]);
+  });
 
   const open = () => {
     setName(service.name);

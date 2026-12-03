@@ -1,6 +1,6 @@
 import { Button, IconButton, Input, Spinner } from "@kosmeo-ui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import "./styles.css";
 import useObjectPrefixes, {
   type PrefixEntry,
@@ -75,9 +75,7 @@ const FolderNode = ({
 
   // Force-expand when the user starts creating a new folder under this node so
   // the pending input is actually visible.
-  useEffect(() => {
-    if (isCreatingHere && !expanded) setExpanded(true);
-  }, [isCreatingHere, expanded]);
+  if (isCreatingHere && !expanded) setExpanded(true);
 
   // Virtual child prefixes of this node — folders the user created client-side
   // that are direct children of the current prefix. Prefixes stored in the
@@ -141,12 +139,12 @@ const FolderNode = ({
       {showChildren && (
         <div className="t-folder-tree-children">
           {isLoading && (
-            <div className="v-help-text">
+            <div className="k-help-text">
               <Spinner size="sm" />
             </div>
           )}
           {!isLoading && subfolders.length === 0 && !isCreatingHere && (
-            <div className="v-help-text">No subfolders</div>
+            <div className="k-help-text">No subfolders</div>
           )}
           {subfolders.map((child) => (
             <FolderNode

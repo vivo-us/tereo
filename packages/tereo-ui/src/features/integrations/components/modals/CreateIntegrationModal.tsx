@@ -126,7 +126,7 @@ const CreateIntegrationModal = ({
               ]}
               onChange={(value) => setOrganizationId(value ?? PLATFORM)}
             />
-            <p className="v-help-text">
+            <p className="k-help-text">
               The organization is fixed once set. An org-bound integration works
               inside that organization with org roles; a platform one gets
               global roles.

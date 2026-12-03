@@ -229,7 +229,7 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
           checked={liveEvents}
           onChange={(e) => setLiveEvents(e.target.checked)}
         />
-        <p className="v-muted-text">
+        <p className="k-muted-text">
           Users signed in through this client can receive live permission and
           session updates from core.
         </p>

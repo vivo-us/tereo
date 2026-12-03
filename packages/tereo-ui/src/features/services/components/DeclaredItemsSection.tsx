@@ -24,7 +24,7 @@ const statusColumn = <T extends Retirable>(): TableColumn<T> => ({
   cellElement: (item) => <RetirementBadge item={item} />,
 });
 
-const mono = (value: string) => <span className="v-mono">{value}</span>;
+const mono = (value: string) => <span className="k-mono">{value}</span>;
 
 const permissionColumns: TableColumn<DeclaredPermission>[] = [
   { title: "Name", cellElement: (p) => mono(p.name) },
@@ -39,9 +39,9 @@ const roleColumns: TableColumn<DeclaredSystemRole>[] = [
     title: "Permissions",
     cellElement: (r) =>
       r.permissions.length ? (
-        <span className="v-mono">{r.permissions.join(", ")}</span>
+        <span className="k-mono">{r.permissions.join(", ")}</span>
       ) : (
-        <span className="v-muted-text">None</span>
+        <span className="k-muted-text">None</span>
       ),
   },
   statusColumn(),
@@ -58,7 +58,7 @@ const eventTypeColumns: TableColumn<DeclaredEventType>[] = [
   {
     title: "Description",
     cellElement: (e) =>
-      e.description ?? <span className="v-muted-text">—</span>,
+      e.description ?? <span className="k-muted-text">—</span>,
   },
   statusColumn(),
 ];
@@ -88,7 +88,7 @@ export const DeclaredItemsSection = ({
   return (
     <BorderedSection title="Declared">
       <Col>
-        <p className="v-help-text">
+        <p className="k-help-text">
           What the service declared under its namespace. An item a later
           declaration stops listing is marked missing, and retires once it has
           been missing for {graceHours}: a retired permission or role grants
@@ -97,7 +97,7 @@ export const DeclaredItemsSection = ({
           brings it back.
         </p>
         {!service.declaredAt && (
-          <p className="v-help-text">
+          <p className="k-help-text">
             No declaration has been applied for this service yet.
           </p>
         )}
