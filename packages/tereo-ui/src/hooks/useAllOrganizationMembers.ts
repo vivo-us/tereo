@@ -1,4 +1,4 @@
-import type { OrganizationMember } from "./types";
+import type { OrganizationMember } from "@/lib/types/organization";
 import fetchAllPages from "@/utils/fetchAllPages";
 import { useQuery } from "@tanstack/react-query";
 import { useAxios } from "@/lib/auth";

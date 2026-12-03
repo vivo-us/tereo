@@ -2,7 +2,13 @@ import { WebhooksSidebar } from "@/app/layouts/WebhooksSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
+import {
+  EventTypeList,
+  WebhookEndpointDetail,
+  WebhookEndpointList,
+  WebhooksOrganizationLayout,
+} from "@/features/webhooks";
 
 const requires = (permission: string, element: React.ReactNode) => (
   <RequireAuth requiredPermission={permission}>{element}</RequireAuth>
@@ -18,33 +24,21 @@ export const webhooksRoute: RouteObject = {
       element: <Navigate to="/webhooks/endpoints" replace />,
     },
     {
-      element: namedLazy(
-        () =>
-          import("@/features/webhooks/components/organization/WebhooksOrganizationLayout"),
-        "WebhooksOrganizationLayout"
-      ),
+      element: suspended(WebhooksOrganizationLayout),
       children: [
         {
           path: "endpoints",
           handle: { title: "Webhook Endpoints" },
           element: requires(
             "tereo.webhooks.read",
-            namedLazy(
-              () =>
-                import("@/features/webhooks/components/endpoints/WebhookEndpointList"),
-              "WebhookEndpointList"
-            )
+            suspended(WebhookEndpointList)
           ),
         },
         {
           path: "endpoints/:endpointId",
           element: requires(
             "tereo.webhooks.read",
-            namedLazy(
-              () =>
-                import("@/features/webhooks/components/endpoints/WebhookEndpointDetail"),
-              "WebhookEndpointDetail"
-            )
+            suspended(WebhookEndpointDetail)
           ),
         },
       ],
@@ -54,11 +48,7 @@ export const webhooksRoute: RouteObject = {
       handle: { title: "Event Types" },
       element: requires(
         "tereo.webhooks.event-types.read",
-        namedLazy(
-          () =>
-            import("@/features/webhooks/components/event-types/EventTypeList"),
-          "EventTypeList"
-        )
+        suspended(EventTypeList)
       ),
     },
   ],

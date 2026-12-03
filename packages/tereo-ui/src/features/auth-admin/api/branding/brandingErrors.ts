@@ -1,10 +1,10 @@
+import { BRANDING_COLOR_TOKENS } from "@/components/branding/colorTokens";
 import type { BrandingDraft } from "./types";
 import type { AxiosError } from "axios";
 import {
-  BRANDING_COLOR_TOKENS,
   COLOR_VALUE_MAX,
   isSafeColorValue,
-} from "@/features/auth";
+} from "@/components/branding/colorValue";
 
 export const TEXT_LIMITS = {
   appName: 60,

@@ -3,8 +3,8 @@ import useSetScimConnection from "@/features/auth-admin/api/identity-providers/u
 import useCreateScimToken from "@/features/auth-admin/api/identity-providers/useCreateScimToken";
 import useRevokeScimToken from "@/features/auth-admin/api/identity-providers/useRevokeScimToken";
 import useScimConnection from "@/features/auth-admin/api/identity-providers/useScimConnection";
-import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import useScimTokens from "@/features/auth-admin/api/identity-providers/useScimTokens";
+import useAllOrganizations from "@/hooks/useAllOrganizations";
 import ScimTokenModal from "./modals/ScimTokenModal";
 import { formatDateTime } from "@/utils/formatDate";
 import { IF_ABSENT, etagOf } from "@/lib/etag";

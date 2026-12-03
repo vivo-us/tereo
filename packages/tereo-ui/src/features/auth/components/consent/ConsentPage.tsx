@@ -2,7 +2,7 @@ import useConsentDetails from "@/features/auth/api/consent/useConsentDetails";
 import useSubmitConsent from "@/features/auth/api/consent/useSubmitConsent";
 import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useSearchParams } from "react-router";
 import { useState } from "react";
 import {

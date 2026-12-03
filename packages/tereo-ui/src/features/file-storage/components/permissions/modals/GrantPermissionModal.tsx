@@ -1,12 +1,10 @@
 import useGrantPermission from "@/features/file-storage/api/permissions/useGrantPermission";
 import type { GrantPermissionInput } from "@/features/file-storage/api/permissions/types";
+import useAllOrganizationMembers from "@/hooks/useAllOrganizationMembers";
+import { UserTypeahead } from "@/components/UserTypeahead/UserTypeahead";
+import type { UserListItem } from "@/lib/types/user";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import {
-  UserTypeahead,
-  useAllOrganizationMembers,
-  type UserListItem,
-} from "@/features/auth-admin";
 import {
   Button,
   CheckboxGroup,

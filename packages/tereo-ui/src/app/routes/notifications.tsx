@@ -1,8 +1,9 @@
+import { ConnectionList, NotificationLog } from "@/features/notifications";
 import { NotificationsSidebar } from "@/app/layouts/NotificationsSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
 
 export const notificationsRoute: RouteObject = {
   path: "notifications",
@@ -20,11 +21,7 @@ export const notificationsRoute: RouteObject = {
       handle: { title: "Log" },
       element: (
         <RequireAuth requiredPermission="tereo.notifications.deliveries.read">
-          {namedLazy(
-            () =>
-              import("@/features/notifications/components/log/NotificationLog"),
-            "NotificationLog"
-          )}
+          {suspended(NotificationLog)}
         </RequireAuth>
       ),
     },
@@ -33,11 +30,7 @@ export const notificationsRoute: RouteObject = {
       handle: { title: "Connections" },
       element: (
         <RequireAuth requiredPermission="tereo.notifications.deliveries.read">
-          {namedLazy(
-            () =>
-              import("@/features/notifications/components/connections/ConnectionList"),
-            "ConnectionList"
-          )}
+          {suspended(ConnectionList)}
         </RequireAuth>
       ),
     },

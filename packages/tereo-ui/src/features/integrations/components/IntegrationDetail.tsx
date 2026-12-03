@@ -11,9 +11,9 @@ import { RateLimitField } from "@/components/RateLimitField";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { PageHeader } from "@/components/PageHeader";
 import { userLabel, type UserRef } from "@/lib/refs";
-import { useSettings } from "@/features/auth-admin";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router";
+import useSettings from "@/hooks/useSettings";
 import { useAuth } from "@/lib/auth";
 import { etagOf } from "@/lib/etag";
 import EditIntegrationRolesButton, {

@@ -1,5 +1,5 @@
 import { Alert, Button, Input, Col } from "@kosmeo-ui/react";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import type { FormEvent } from "react";
 import "./styles.css";
 

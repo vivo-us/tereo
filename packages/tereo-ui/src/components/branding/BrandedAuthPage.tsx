@@ -93,6 +93,7 @@ export const BrandedAuthPage = ({
           <div
             className="t-brand-split-image"
             data-testid="brand-split-image"
+            // eslint-disable-next-line no-restricted-syntax -- runtime per-organization branding image; no stylesheet can know the URL
             style={background}
             aria-hidden="true"
           />
@@ -109,6 +110,7 @@ export const BrandedAuthPage = ({
     <div
       className="k-auth-page t-brand-page"
       data-brand-layout="centered"
+      // eslint-disable-next-line no-restricted-syntax -- runtime per-organization branding image; no stylesheet can know the URL
       style={background}
     >
       {card}

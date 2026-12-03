@@ -1,7 +1,7 @@
+import type { ServiceSummary } from "@/lib/types/service";
 import fetchAllPages from "@/utils/fetchAllPages";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useAxios } from "@/lib/auth";
-import type { ServiceSummary } from "./types";
 
 /**
  * Every registered service (core included), to label the permissions and

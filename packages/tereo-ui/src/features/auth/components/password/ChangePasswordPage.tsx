@@ -2,9 +2,9 @@ import useForcedPasswordChange from "@/features/auth/api/password/useForcedPassw
 import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import { pickOAuthParams } from "@/features/auth/api/oauthParams";
 import { Alert, Button, Col, Input } from "@kosmeo-ui/react";
-import { redirectTo } from "@/features/auth/api/redirectTo";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useSearchParams } from "react-router";
+import { redirectTo } from "@/lib/redirectTo";
 import { useRef, useState } from "react";
 import env from "@/lib/env";
 import {

@@ -1,6 +1,6 @@
 import useCompleteSetup from "@/features/setup/api/useCompleteSetup";
+import LoginButton from "@/components/login/LoginButton";
 import { useQueryClient } from "@tanstack/react-query";
-import { LoginButton } from "@/features/auth";
 import { Navigate } from "react-router";
 import type { AxiosError } from "axios";
 import { useState } from "react";

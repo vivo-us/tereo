@@ -2,7 +2,7 @@ import useOrgSelectSession from "@/features/auth/api/org-select/useOrgSelectSess
 import useSubmitOrgSelect from "@/features/auth/api/org-select/useSubmitOrgSelect";
 import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import { Button, Alert, Spinner, Centered, Col } from "@kosmeo-ui/react";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useSearchParams } from "react-router";
 import { useState } from "react";
 import "./styles.css";

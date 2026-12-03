@@ -1,5 +1,14 @@
-// Public API barrel for the services feature.
-// Cross-feature consumers must import only from this file.
+import { lazy } from "react";
 
-export { default as useServices } from "./api/useServices";
-export { CORE_SERVICE_ID } from "./constants";
+// Public API barrel for the services feature.
+
+// Page components load as separate chunks, one per route.
+export const ServiceDetail = lazy(() =>
+  import("./components/ServiceDetail").then((m) => ({
+    default: m.ServiceDetail,
+  }))
+);
+
+export const ServiceList = lazy(() =>
+  import("./components/ServiceList").then((m) => ({ default: m.ServiceList }))
+);

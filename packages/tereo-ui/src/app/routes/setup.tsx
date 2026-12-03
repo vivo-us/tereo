@@ -1,10 +1,8 @@
 import { type RouteObject } from "react-router";
-import { namedLazy } from "./lazy";
+import { SetupPage } from "@/features/setup";
+import { suspended } from "./lazy";
 
 export const setupRoute: RouteObject = {
   path: "/setup",
-  element: namedLazy(
-    () => import("@/features/setup/components/SetupPage"),
-    "SetupPage"
-  ),
+  element: suspended(SetupPage),
 };

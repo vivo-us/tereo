@@ -1,4 +1,8 @@
 import { PREVIEW_PAGES, PreviewBody, type PreviewPage } from "./previewPages";
+import { BRANDING_COLOR_TOKENS } from "@/components/branding/colorTokens";
+import { BrandingProvider } from "@/components/branding/BrandingProvider";
+import type { EffectiveBranding } from "@/components/branding/types";
+import { STOCK_COLORS } from "@/components/branding/stockColors";
 import type { CSSProperties } from "react";
 import { Button } from "@kosmeo-ui/react";
 import { useState } from "react";
@@ -7,12 +11,6 @@ import type {
   BrandingImageSlot,
   BrandingLayout,
 } from "@/features/auth-admin/api/branding/types";
-import {
-  BRANDING_COLOR_TOKENS,
-  BrandingProvider,
-  STOCK_COLORS,
-  type EffectiveBranding,
-} from "@/features/auth";
 
 interface Props {
   draft: BrandingDraft;
@@ -155,6 +153,7 @@ export const BrandingPreview = ({ draft, inherited }: Props) => {
         className="t-branding-preview-frame"
         data-testid="branding-preview-frame"
         data-theme={theme}
+        // eslint-disable-next-line no-restricted-syntax -- live preview sets the edited branding colours as CSS custom properties at runtime
         style={colorStyle({
           ...STOCK_COLORS[theme],
           ...(theme === "dark" ? branding.colorsDark : branding.colorsLight),

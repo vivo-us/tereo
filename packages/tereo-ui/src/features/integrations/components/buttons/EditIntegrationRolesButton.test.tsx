@@ -2,13 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import EditIntegrationRolesButton from "./EditIntegrationRolesButton";
 import type { Integration } from "@/features/integrations/api/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Role, RolePermission } from "@/lib/types/role";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { authMock } from "@/testing/authMock";
-import type {
-  Role,
-  RolePermission,
-} from "@/features/auth-admin/api/roles/types";
 
 vi.mock("@/lib/auth", async () => ({
   ...(await import("@/testing/authMock")).mockAuthModule(),

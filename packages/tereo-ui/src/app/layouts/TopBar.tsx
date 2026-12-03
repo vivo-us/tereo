@@ -1,6 +1,6 @@
+import { useConsoleBranding } from "@/components/branding/useConsoleBranding";
 import { AppTopBar, AppTopBarLink } from "@kosmeo-ui/react";
 import { ThemeToggleButton } from "./ThemeToggleButton";
-import { useConsoleBranding } from "@/features/auth";
 import { docsNav } from "@/app/routes/docs";
 import { SECTIONS } from "@/app/sections";
 import { NavLink } from "react-router";

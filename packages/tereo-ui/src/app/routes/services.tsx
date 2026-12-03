@@ -1,8 +1,9 @@
+import { ServiceDetail, ServiceList } from "@/features/services";
 import { ServicesSidebar } from "@/app/layouts/ServicesSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (
   <RequireAuth requiredPermission="tereo.services.read">{element}</RequireAuth>
@@ -19,21 +20,11 @@ export const servicesRoute: RouteObject = {
     },
     {
       path: "list",
-      element: canRead(
-        namedLazy(
-          () => import("@/features/services/components/ServiceList"),
-          "ServiceList"
-        )
-      ),
+      element: canRead(suspended(ServiceList)),
     },
     {
       path: ":serviceId",
-      element: canRead(
-        namedLazy(
-          () => import("@/features/services/components/ServiceDetail"),
-          "ServiceDetail"
-        )
-      ),
+      element: canRead(suspended(ServiceDetail)),
     },
   ],
 };

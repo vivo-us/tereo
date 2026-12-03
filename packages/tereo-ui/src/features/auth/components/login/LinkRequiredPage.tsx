@@ -1,11 +1,11 @@
-import useUpstreamProviders from "@/features/auth/api/upstream/useUpstreamProviders";
-import { upstreamStartUrl } from "@/features/auth/api/upstream/upstreamUrls";
 import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
+import useUpstreamProviders from "@/hooks/useUpstreamProviders";
+import { upstreamStartUrl } from "@/lib/upstream/upstreamUrls";
 import { Alert, Button, Col, Spinner } from "@kosmeo-ui/react";
-import { redirectTo } from "@/features/auth/api/redirectTo";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useSearchParams } from "react-router";
+import { redirectTo } from "@/lib/redirectTo";
 
 /**
  * Reached after a correct password for an SSO-only account that has no link to

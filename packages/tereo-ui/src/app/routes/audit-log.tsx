@@ -1,8 +1,9 @@
+import { AuditLogList, EntityHistory } from "@/features/audit-log";
 import { AuditLogSidebar } from "@/app/layouts/AuditLogSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (
   <RequireAuth requiredPermission="tereo.audit.read">{element}</RequireAuth>
@@ -20,22 +21,12 @@ export const auditLogRoute: RouteObject = {
     {
       path: "entries",
       handle: { title: "Entries" },
-      element: canRead(
-        namedLazy(
-          () => import("@/features/audit-log/components/AuditLogList"),
-          "AuditLogList"
-        )
-      ),
+      element: canRead(suspended(AuditLogList)),
     },
     {
       path: "entity/:entityType/:entityId",
       handle: { title: "Entity History" },
-      element: canRead(
-        namedLazy(
-          () => import("@/features/audit-log/components/EntityHistory"),
-          "EntityHistory"
-        )
-      ),
+      element: canRead(suspended(EntityHistory)),
     },
   ],
 };

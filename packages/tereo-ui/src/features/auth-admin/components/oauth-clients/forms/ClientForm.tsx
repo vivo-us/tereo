@@ -1,5 +1,6 @@
 import { CORE_LOGIN_CLIENT_ID } from "@/features/auth-admin/constants";
-import { CORE_SERVICE_ID, useServices } from "@/features/services";
+import { CORE_SERVICE_ID } from "@/lib/coreService";
+import useServices from "@/hooks/useServices";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import type {

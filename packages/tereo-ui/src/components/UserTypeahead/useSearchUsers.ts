@@ -1,4 +1,4 @@
-import type { UserListItem } from "@/features/auth-admin/types/user";
+import type { UserListItem } from "@/lib/types/user";
 import { useQuery } from "@tanstack/react-query";
 import { useAxios } from "@/lib/auth";
 

@@ -1,6 +1,6 @@
+import type { SystemSettings } from "@/lib/types/settings";
 import { VERSIONED, versioned } from "@/lib/etag";
 import { useQuery } from "@tanstack/react-query";
-import type { SystemSettings } from "./types";
 import { useAxios } from "@/lib/auth";
 
 /** Pass `enabled: false` when the viewer lacks `tereo.settings.read`. */

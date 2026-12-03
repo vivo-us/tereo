@@ -1,6 +1,6 @@
 import useInfinitePermissions from "@/features/auth-admin/api/permissions/useInfinitePermissions";
 import type { Permission } from "@/features/auth-admin/api/permissions/types";
-import { useServices } from "@/features/services";
+import useServices from "@/hooks/useServices";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import PermissionDetailModal, {

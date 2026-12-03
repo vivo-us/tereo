@@ -2,7 +2,7 @@ import { SessionExpired } from "@/features/auth/components/SessionExpired";
 import useVerifyTotp from "@/features/auth/api/totp/useVerifyTotp";
 import { Button, Alert, Input, Col } from "@kosmeo-ui/react";
 import { flowSearch } from "@/features/auth/api/oauthParams";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { useSearchParams, Link } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import {

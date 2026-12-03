@@ -1,9 +1,9 @@
 import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSettings";
 import type { TotpPolicy } from "@/features/auth-admin/api/settings/types";
-import useSettings from "@/features/auth-admin/api/settings/useSettings";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { PageHeader } from "@/components/PageHeader";
+import useSettings from "@/hooks/useSettings";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
