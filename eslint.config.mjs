@@ -22,6 +22,11 @@ export default tseslint.config(
       "**/build/",
       "**/node_modules/",
       "**/generated/",
+      "**/coverage/",
+      ".nx/",
+      ".readme-examples/",
+      // A stand-in UI build the tests serve.
+      "**/tests/fixtures/ui-dist/",
       "local/",
       // The e2e suite's per-run state (its UI build) and Playwright's output.
       "**/.e2e-state/",
@@ -45,6 +50,7 @@ export default tseslint.config(
         "error",
         { allowInterfaces: "always" },
       ],
+      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-namespace": "off",
       // `typeof import("…")` stays allowed: vi.importActual needs it.
       "@typescript-eslint/consistent-type-imports": [

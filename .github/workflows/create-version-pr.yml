@@ -26,7 +26,7 @@ jobs:
       actions: write
 
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: master
           fetch-depth: 0
@@ -59,11 +59,10 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         if: steps.check-plans.outputs.has_plans == 'true'
         with:
           node-version-file: .nvmrc
-          check-latest: true
 
       # Nx release needs no install scripts, and skipping them keeps
       # dependency code from running in a job that holds a write token.
@@ -118,7 +117,7 @@ jobs:
             --base master \
             --head release/version-bump \
             --title "chore(release): bump versions" \
-            --body "Automated version bump based on conventional commits." \
+            --body "Automated version bump from the merged version plans." \
             --label "automated-version-bump"
           echo "Created version bump PR"
 
