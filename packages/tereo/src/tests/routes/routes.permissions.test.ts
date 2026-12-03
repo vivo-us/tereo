@@ -230,6 +230,20 @@ describe("OpenAPI matches the routes", () => {
     expect(orphans).toEqual([]);
   });
 
+  it("documents every route that exists, except SCIM's", () => {
+    // SCIM (RFC 7644) is documented in docs/scim.md, not in the OpenAPI. A
+    // HEAD is its GET's, which the spec documents once.
+    const undocumented = routes
+      .filter(
+        (r) =>
+          !r.path.startsWith("/scim/") &&
+          !documented(r) &&
+          !(r.method === "head" && documented({ ...r, method: "get" }))
+      )
+      .map((r) => `${r.method.toUpperCase()} ${r.path}`);
+    expect(undocumented).toEqual([]);
+  });
+
   // The permissions a request must hold, less any another of them includes
   // (a gate's `read` under the route's own `write`): what the spec names.
   const required = (r: RouteEntry) =>
