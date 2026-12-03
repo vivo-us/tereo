@@ -276,6 +276,17 @@ describe("error codes", () => {
     expect(wrong.map(describePair)).toEqual([]);
   });
 
+  it("lists in docs/errors.md only codes core's own API answers with, under their status", () => {
+    const thrown = new Set(api.map((p) => `${p.status} ${p.code}`));
+    const stale = [...documentedStatuses("## Codes")].flatMap(
+      ([code, statuses]) =>
+        [...statuses]
+          .filter((status) => !thrown.has(`${status} ${code}`))
+          .map((status) => `${status} ${code}`)
+    );
+    expect(stale).toEqual([]);
+  });
+
   it("lists every protocol endpoint's code under Protocol codes", () => {
     const documented = documentedStatuses("## Protocol codes");
     const wrong = protocol.filter(
