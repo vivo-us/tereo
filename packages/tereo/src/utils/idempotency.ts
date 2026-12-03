@@ -60,7 +60,10 @@ export async function withExclusiveClaim<T>(
     return await fn();
   } finally {
     stop();
-    await releaseClaim(key, token).catch(() => {});
+    await releaseClaim(key, token).catch((err) => {
+      // The claim then lasts until its TTL, and the next run reads busy.
+      logger.warn({ err, name }, "Releasing an exclusive claim failed");
+    });
   }
 }
 

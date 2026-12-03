@@ -219,18 +219,27 @@ export const loadSnapshotForStreaming = async (
 };
 
 /**
- * Archive requests that expired more than `retentionGraceMs` ago, with their
- * buckets and the shares pointing at them, for the archive sweep.
+ * Claims archive requests that expired more than `retentionGraceMs` ago, with
+ * their buckets and the shares pointing at them, for the archive sweep. The
+ * rows stay locked until the transaction ends (`FOR UPDATE SKIP LOCKED`), so
+ * two sweeps never take the same one: what a run claims is what it deletes
+ * and audits.
  */
-export const findExpired = async (
+export const claimExpired = async (
   retentionGraceMs: number,
   now: Date,
   limit: number,
   tx: Prisma.TransactionClient
 ) => {
   const cutoff = new Date(now.getTime() - retentionGraceMs);
+  const claimed = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM "files"."archive_requests"
+    WHERE expires_at < ${cutoff}
+    ORDER BY expires_at ASC
+    LIMIT ${limit}
+    FOR UPDATE SKIP LOCKED`;
   return await tx.archiveRequest.findMany({
-    where: { expiresAt: { lt: cutoff } },
+    where: { id: { in: claimed.map((r) => r.id) } },
     select: {
       id: true,
       filename: true,
@@ -243,7 +252,6 @@ export const findExpired = async (
       },
     },
     orderBy: { expiresAt: "asc" },
-    take: limit,
   });
 };
 

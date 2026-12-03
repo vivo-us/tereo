@@ -337,7 +337,9 @@ export const backfillExpiry = async (
  * the audit log and is unaffected — we only drop the local row that
  * cannot serve another download. Bounded by `limit` per call; the share-
  * sweep worker calls this in a loop until the batch is empty, and audits
- * what it deleted in the same transaction. Returns the deleted rows.
+ * what it deleted in the same transaction. Rows are claimed with `FOR UPDATE
+ * SKIP LOCKED` and returned by the `DELETE` itself, so two sweeps never
+ * delete, or report, the same row. Returns the deleted rows.
  */
 export const deleteExpired = async (
   retentionGraceMs: number,
@@ -346,20 +348,30 @@ export const deleteExpired = async (
   tx: Prisma.TransactionClient
 ) => {
   const cutoff = new Date(now.getTime() - retentionGraceMs);
-  const expired = await tx.share.findMany({
-    where: {
-      OR: [{ expiresAt: { lt: cutoff } }, { revokedAt: { lt: cutoff } }],
-    },
-    select: {
-      id: true,
-      kind: true,
-      bucket: { select: { id: true, name: true, organizationId: true } },
-    },
-    take: limit,
-  });
-  if (expired.length === 0) return [];
-  await tx.share.deleteMany({
-    where: { id: { in: expired.map((r) => r.id) } },
-  });
-  return expired;
+  const deleted = await tx.$queryRaw<
+    { id: string; kind: string; bucketId: number }[]
+  >`
+    DELETE FROM "files"."shares"
+    WHERE id IN (
+      SELECT id FROM "files"."shares"
+      WHERE expires_at < ${cutoff} OR revoked_at < ${cutoff}
+      ORDER BY id
+      LIMIT ${limit}
+      FOR UPDATE SKIP LOCKED
+    )
+    RETURNING id, kind::text AS kind, bucket_id AS "bucketId"`;
+  if (deleted.length === 0) return [];
+  const buckets = new Map(
+    (
+      await tx.bucket.findMany({
+        where: { id: { in: [...new Set(deleted.map((r) => r.bucketId))] } },
+        select: { id: true, name: true, organizationId: true },
+      })
+    ).map((b) => [b.id, b])
+  );
+  return deleted.map(({ id, kind, bucketId }) => ({
+    id,
+    kind,
+    bucket: buckets.get(bucketId)!,
+  }));
 };
