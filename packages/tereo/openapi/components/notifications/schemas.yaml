@@ -64,7 +64,8 @@ NotificationConnection:
 
 ListNotificationConnectionsResponse:
   type: object
-  required: [data]
+  description: Cursor-paginated list of notification connections
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -89,6 +90,16 @@ ListNotificationConnectionsResponse:
                       at:
                         type: string
                         format: date-time
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 CreateNotificationConnectionRequest:
   type: object
@@ -192,12 +203,23 @@ NotificationChannelInfo:
 
 ListNotificationChannelsResponse:
   type: object
-  required: [data]
+  description: Cursor-paginated list of the channels core can send through
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
       items:
         $ref: "#/NotificationChannelInfo"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 NotificationConnectionEventData:
   type: object

@@ -1,3 +1,4 @@
+import fetchAllPages from "@/utils/fetchAllPages";
 import { useQuery } from "@tanstack/react-query";
 import { usePublicAxios } from "@/lib/auth";
 
@@ -6,18 +7,14 @@ export interface UpstreamProvider {
   displayName: string;
 }
 
-/** The active identity providers a user can sign in with. */
+/** The active identity providers a user can sign in with, every page. */
 const useUpstreamProviders = () => {
   const axios = usePublicAxios("auth");
 
   return useQuery({
     queryKey: ["upstream-providers"],
-    queryFn: async (): Promise<UpstreamProvider[]> => {
-      const res = await axios.get<UpstreamProvider[]>(
-        "/oauth/upstream/providers"
-      );
-      return res.data;
-    },
+    queryFn: () =>
+      fetchAllPages<UpstreamProvider>(axios, "/oauth/upstream/providers"),
     staleTime: 60_000,
   });
 };

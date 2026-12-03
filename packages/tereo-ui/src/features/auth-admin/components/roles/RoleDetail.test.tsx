@@ -38,7 +38,9 @@ const role: Role = {
 
 const users = [
   {
-    id: "u1",
+    id: "a1",
+    userId: "u1",
+    assignedAt: "2026-10-01T00:00:00Z",
     email: "ada@example.com",
     name: "Ada",
     isActive: true,
@@ -74,9 +76,8 @@ const renderDetail = (
 ) => {
   authMock.axios.get.mockImplementation(async (url: string) => {
     const path = String(url);
-    if (path.endsWith("/users")) {
-      return { data: { roleId: "r1", users: rows, groups: heldBy } };
-    }
+    if (path.endsWith("/users")) return { data: { data: rows } };
+    if (path.endsWith("/groups")) return { data: { data: heldBy } };
     return { data };
   });
   render(

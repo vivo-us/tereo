@@ -410,7 +410,8 @@ changed `issuer` or `clientId` needs a new `clientSecret` in the same request (4
 for. Create
 and edit contact the issuer, so an unreachable or inconsistent issuer is a 400
 `provider_unreachable` or `invalid_provider_config`. A new provider is active and appears on the
-login page (`GET /oauth/upstream/providers`). `POST …/deactivate` hides it and refuses new
+login page (`GET /oauth/upstream/providers`, paged like core's other lists, by display name; the
+login page reads every page). `POST …/deactivate` hides it and refuses new
 sign-ins; it is refused with 409 `sso_only_domain` while any of its domains is SSO-only, and with
 409 `conflict` when it would leave no administrator able to sign in (none of those who can now has a
 password or an identity at another active provider). Other users whose only way in is the provider
@@ -548,9 +549,9 @@ user reads `hasPassword: false`) and issues an invite for a provider with
 `POST /v1/admin/users/{id}/identity-invites` (`{ providerId }`). The first sign-in with that provider
 whose verified email matches the user's claims the invite, once. Invites last 7 days, issuing again
 for the same provider replaces the old one and restarts the 7 days, and one is removed when the user
-links that provider another way. `GET /v1/admin/users/{id}/identities` lists the user's identities and
-outstanding invites (an expired one is listed until the hourly cleanup removes it; check
-`expiresAt`), and `DELETE …/identity-invites/{providerId}` withdraws one. An invite at another
+links that provider another way. `GET /v1/admin/users/{id}/identities` pages the user's identities
+and `GET /v1/admin/users/{id}/identity-invites` their outstanding invites, oldest first (an expired
+invite is listed until the hourly cleanup removes it; check `expiresAt`), and `DELETE …/identity-invites/{providerId}` withdraws one. An invite at another
 provider than the one an SSO-only domain names, for a user at that domain, is refused with 409
 `sso_required`, as linking it from the account page is: claiming it could never succeed. Changing a user's email
 withdraws all of their outstanding invites, because an invite is matched by email and must not
@@ -1681,6 +1682,8 @@ All in Redis; limiters in `utils/rateLimit.ts`, instances in `middleware/rateLim
 ## Pagination
 
 Admin list endpoints (`GET /v1/admin/users`, `/v1/admin/clients`, `/v1/admin/roles`, `/v1/admin/permissions`, `/v1/admin/organizations`) use **cursor-based keyset pagination**: `limit` (default 50, at most 200) and `cursor`. Response shape: `{ data, hasMore, limit, nextCursor, prevCursor }`. Cursors are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`) bound to the list that minted them (its request path), the requested `sort`+`sortDir` and the request's filters (every query parameter but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`); tampering, or replay on another list, sort or set of filters, returns `400 invalid_cursor`. Pass a page's `nextCursor` as `cursor` for the page after it, or its `prevCursor` for the page before it (`null` on the first page); the first request omits the cursor. Every list (these, guests, groups, a group's members, roles and SCIM skipped members, a user's groups and reports, services, service access, integrations, and `GET /v1/account/organizations`) also takes `includeTotal=true`, which adds `total`: the rows the filters match across every page, ignoring the cursor. Ask for it on the first page only.
+
+The sub-lists answer the same page: an organization's members (`/v1/admin/organizations/:id/members`, by the member's `email` or `createdAt`), a role's direct assignments (`/v1/admin/roles/:id/users`, by `email` or `assignedAt`; each row's `id` is the assignment's, `userId` the user's, so a user holding the role in two scopes appears twice) and the live groups holding it (`/v1/admin/roles/:id/groups`, by `name` or `createdAt`; the users list no longer carries `groups`), and a user's active sessions (`/v1/admin/users/:id/sessions` and the caller's own `/v1/account/sessions`, newest first by `createdAt`, or by `expiresAt`).
 
 The cursor signing key is intentionally separate from the OAuth2 JWT signing keys (`JWT_SIGNING_KEY_V{n}`, or `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` from env; see [configuration](configuration.md#jwt-signing-keys)) — JWT keys are RSA, used for asymmetric token signing; the cursor key is symmetric HMAC for opaque page-cursor MAC tags. It is generated into `core.secrets` on first start unless set in env (32 bytes, base64). Rotate via `CURSOR_SIGNING_KEY_V2` + bumping `CURSOR_ACTIVE_SIGNING_KEY_VERSION` to `2`; existing V1 cursors keep validating against V1 until they expire from client state.
 

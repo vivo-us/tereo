@@ -40,7 +40,9 @@
       - Account - Sessions
     summary: List active sessions
     description: |
-      Returns all active sessions for the authenticated user
+      Returns a page of the caller's active sessions (unrevoked, unexpired
+      refresh tokens), newest first by default (`createdAt`; or `expiresAt`).
+      `isCurrent` marks the session the request's token belongs to.
 
       **Required permissions:**
 
@@ -48,9 +50,27 @@
     operationId: getAccountSessions
     security:
       - BearerAuth: []
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [createdAt, expiresAt]
+          default: createdAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: desc
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: List of active sessions
+        description: A page of active sessions
         headers:
           X-RateLimit-Limit:
             $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
@@ -62,6 +82,8 @@
           application/json:
             schema:
               $ref: "../../components/auth/schemas.yaml#/SessionsResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
       "401":
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":

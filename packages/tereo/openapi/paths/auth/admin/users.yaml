@@ -768,7 +768,8 @@
       - Admin - User Sessions
     summary: Get user sessions
     description: |
-      Returns the user's active sessions (unrevoked, unexpired refresh tokens).
+      Returns a page of the user's active sessions (unrevoked, unexpired
+      refresh tokens), newest first by default (`createdAt`; or `expiresAt`).
       `isCurrent` marks the session the calling token belongs to.
 
       **Required permissions:**
@@ -780,9 +781,26 @@
           - tereo.users.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [createdAt, expiresAt]
+          default: createdAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: desc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: User sessions
+        description: A page of the user's sessions
         headers:
           X-RateLimit-Limit:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"

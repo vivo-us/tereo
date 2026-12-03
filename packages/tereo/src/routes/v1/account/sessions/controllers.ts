@@ -1,18 +1,34 @@
+import { ListSessionsQuerySchema, RevokeAllSessionsSchema } from "./schemas.js";
+import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { recordSessionsRevoked } from "../../../../utils/sessionEvents.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import { endUserSessions } from "../../../../utils/sessions.js";
 import { validateUser } from "../../../../utils/auth.js";
-import { RevokeAllSessionsSchema } from "./schemas.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../utils/cursor.js";
 
 export const getSessions = async (req: Request, res: Response) => {
   const user = validateUser(req);
+  const query = validateQuery(ListSessionsQuerySchema, req);
 
-  const refreshTokens = await db.refreshTokens.getActiveByUserId(user.userId);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.refreshTokens.listActivePage(user.userId, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
 
   res.json({
-    sessions: refreshTokens.map((rt) => ({
+    ...page,
+    data: page.data.map((rt) => ({
       id: rt.id,
       clientId: rt.client.clientId,
       clientName: rt.client.name,

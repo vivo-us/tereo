@@ -324,12 +324,12 @@ describe("db.roles group-derived roles", () => {
     expect(ids.sort()).toEqual([direct.id, member.id].sort());
   });
 
-  it("getUsersByRoleId lists direct holders, and the live groups holding the role", async () => {
+  it("pages a role's direct holders, and the live groups holding it", async () => {
     const direct = await createTestUser();
     const member = await createTestUser();
     const orgA = await newOrg();
     const role = await grantingRole();
-    await prisma.userRole.create({
+    const assignment = await prisma.userRole.create({
       data: { userId: direct.id, roleId: role.id },
     });
     const group = await groupWith(null, [member.id, direct.id], [role.id]);
@@ -340,21 +340,32 @@ describe("db.roles group-derived roles", () => {
       where: { id: orgA },
       select: { id: true, name: true, slug: true },
     });
+    const page = {
+      take: 50,
+      orderBy: [{ id: "asc" as const }],
+      countWhere: {},
+    };
 
-    const { users, groups } = await db.roles.getUsersByRoleId(role.id);
-    expect(users).toEqual([
+    const users = await db.roles.listAssignmentsPage(role.id, page);
+    expect(users).toMatchObject({ hasMore: false, total: 1 });
+    expect(users.data).toEqual([
       {
-        id: direct.id,
-        email: direct.email,
-        name: direct.name,
-        isActive: true,
+        id: assignment.id,
+        createdAt: assignment.createdAt,
         organizationId: null,
         organization: null,
         expiresAt: null,
-        via: { kind: "direct" },
+        user: {
+          id: direct.id,
+          email: direct.email,
+          name: direct.name,
+          isActive: true,
+        },
       },
     ]);
-    expect(groups.sort((x, y) => (x.id < y.id ? -1 : 1))).toEqual(
+    const groups = await db.roles.listGroupsPage(role.id, page);
+    expect(groups.total).toBe(2);
+    expect(groups.data.map(({ createdAt: _createdAt, ...g }) => g)).toEqual(
       [
         {
           id: group.id,
@@ -362,7 +373,7 @@ describe("db.roles group-derived roles", () => {
           name: group.name,
           organizationId: null,
           organization: null,
-          memberCount: 2,
+          _count: { members: 2 },
         },
         {
           id: orgGroup.id,
@@ -370,7 +381,7 @@ describe("db.roles group-derived roles", () => {
           name: orgGroup.name,
           organizationId: orgA,
           organization: org,
-          memberCount: 0,
+          _count: { members: 0 },
         },
       ].sort((x, y) => (x.id < y.id ? -1 : 1))
     );

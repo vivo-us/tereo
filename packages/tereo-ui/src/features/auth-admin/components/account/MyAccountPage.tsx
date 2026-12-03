@@ -33,7 +33,7 @@ import {
 
 export const MyAccountPage = () => {
   const { data: profile, isLoading: profileLoading } = useAccountProfile();
-  const { data: sessionsData } = useAccountSessions();
+  const sessionsQuery = useAccountSessions();
   const [enrollingTotp, setEnrollingTotp] = useState(false);
   const resend = useResendVerification();
 
@@ -112,9 +112,9 @@ export const MyAccountPage = () => {
               title="Active Sessions"
               actions={<RevokeAllOtherSessionsButton />}
             />
-            {sessionsData?.sessions.length ? (
+            {sessionsQuery.rows.length ? (
               <ul className="t-sessions-list">
-                {sessionsData.sessions.map((session) => (
+                {sessionsQuery.rows.map((session) => (
                   <li
                     key={session.id}
                     className={
@@ -160,6 +160,16 @@ export const MyAccountPage = () => {
               </ul>
             ) : (
               <EmptyState>No active sessions</EmptyState>
+            )}
+            {sessionsQuery.hasNextPage && (
+              <Button
+                variant="secondary"
+                size="sm"
+                isLoading={sessionsQuery.isFetchingNextPage}
+                onClick={() => sessionsQuery.fetchNextPage()}
+              >
+                Load more
+              </Button>
             )}
           </Card>
         </Col>

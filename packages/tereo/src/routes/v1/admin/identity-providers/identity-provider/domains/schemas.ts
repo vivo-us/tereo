@@ -1,3 +1,4 @@
+import { createCursorQuerySchema } from "../../../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
 const HOSTNAME =
@@ -28,3 +29,9 @@ export const UpdateDomainSchema = z.object({
 });
 
 export type CreateDomainInput = z.infer<typeof CreateDomainSchema>;
+
+export const ListDomainsQuerySchema = createCursorQuerySchema({
+  sortFields: { domain: "domain", createdAt: "createdAt" },
+  defaultSort: "domain",
+  defaultDir: "asc",
+});

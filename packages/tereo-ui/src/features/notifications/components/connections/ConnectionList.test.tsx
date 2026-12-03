@@ -62,7 +62,8 @@ describe("ConnectionList", () => {
     expect(screen.getByText("Default")).toBeInTheDocument();
     expect(screen.getByText("Disabled")).toBeInTheDocument();
     expect(authMock.axios.get).toHaveBeenCalledWith(
-      "/v1/admin/notifications/connections"
+      "/v1/admin/notifications/connections",
+      { params: { limit: 50, includeTotal: "true" } }
     );
   });
 

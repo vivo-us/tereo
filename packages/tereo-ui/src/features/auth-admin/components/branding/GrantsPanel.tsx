@@ -20,11 +20,15 @@ export const GrantsPanel = ({
 }: GrantsPanelProps) => {
   const { hasPermission } = useAuth();
   const {
-    data: grants,
+    rows: grants,
+    data,
     isLoading,
     isError,
     refetch,
     isRefetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
   } = useBrandingGrants(clientId);
   const add = useAddBrandingGrant(clientId);
   const revoke = useRevokeBrandingGrant(clientId);
@@ -72,7 +76,7 @@ export const GrantsPanel = ({
       )}
       {isLoading ? (
         <Spinner />
-      ) : isError && !grants ? (
+      ) : isError && !data ? (
         <EmptyState
           layout="block"
           action={
@@ -83,14 +87,14 @@ export const GrantsPanel = ({
         >
           Could not load who can edit this branding
         </EmptyState>
-      ) : !grants?.length ? (
+      ) : !grants.length ? (
         <EmptyState layout="block">
           No one else can edit this branding
         </EmptyState>
       ) : (
         <ul>
           {grants.map((g) => (
-            <li key={g.userId} className="t-grants-row">
+            <li key={g.id} className="t-grants-row">
               <span>
                 {g.name ? `${g.name} ` : ""}
                 <small>{g.email}</small>
@@ -109,6 +113,16 @@ export const GrantsPanel = ({
             </li>
           ))}
         </ul>
+      )}
+      {hasNextPage && (
+        <Button
+          variant="secondary"
+          size="sm"
+          isLoading={isFetchingNextPage}
+          onClick={() => fetchNextPage()}
+        >
+          Load more
+        </Button>
       )}
     </section>
   );

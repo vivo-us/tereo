@@ -1,17 +1,13 @@
-import type { AccountSessionsResponse } from "./types";
-import { useQuery } from "@tanstack/react-query";
+import useLoadMoreList from "@/hooks/useLoadMoreList";
+import type { AccountSession } from "./types";
 import { useAxios } from "@/lib/auth";
 
-const useAccountSessions = () => {
-  const axios = useAxios("auth");
-
-  return useQuery({
+/** The caller's active sessions, newest first, a page at a time. */
+const useAccountSessions = () =>
+  useLoadMoreList<AccountSession>({
+    axios: useAxios("auth"),
     queryKey: ["account", "sessions"],
-    queryFn: async (): Promise<AccountSessionsResponse> => {
-      const res = await axios.get("/v1/account/sessions");
-      return res.data;
-    },
+    endpoint: "/v1/account/sessions",
   });
-};
 
 export default useAccountSessions;

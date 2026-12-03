@@ -3,17 +3,22 @@ import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganiz
 import { assertOrgAssignableRoles } from "../../../../../../utils/orgRoleAssignment.js";
 import { formatDomain } from "../../../../../../utils/identityProviders/format.js";
 import { mapUniqueViolation } from "../../../../../../utils/prismaErrors.js";
+import { CreateDomainSchema, ListDomainsQuerySchema } from "./schemas.js";
 import { ConflictError } from "../../../../../../utils/errors.js";
 import { logAuditTx } from "../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import { IdentityProviderIdParamSchema } from "../schemas.js";
 import db from "../../../../../../utils/db/index.js";
-import { CreateDomainSchema } from "./schemas.js";
 import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  validateQuery,
 } from "../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../utils/cursor.js";
 import {
   assertMayAddScimDomain,
   assertMayAutoAcceptInto,
@@ -24,8 +29,16 @@ import {
 
 export const listDomains = async (req: Request, res: Response) => {
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
-  const domains = await db.identityProviders.listDomains(id);
-  res.json(domains.map(formatDomain));
+  const query = validateQuery(ListDomainsQuerySchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const result = await db.identityProviders.listDomainsPage(id, {
+    take: query.limit,
+    orderBy,
+    where,
+    countWhere,
+  });
+  const page = buildCursorPageResponse(result, query, { direction });
+  res.json({ ...page, data: page.data.map(formatDomain) });
 };
 
 export const createDomain = async (req: Request, res: Response) => {

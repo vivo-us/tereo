@@ -21,6 +21,7 @@ import {
 import {
   validateBody,
   validateParams,
+  validateQuery,
 } from "../../../../../utils/validateReq.js";
 import {
   assertScimAllows,
@@ -48,6 +49,11 @@ import {
   BadRequestError,
 } from "../../../../../utils/errors.js";
 import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../utils/cursor.js";
+import {
+  ListUserSessionsQuerySchema,
   RevokeAllSessionsSchema,
   RevokeSessionSchema,
   SetUserRolesSchema,
@@ -410,13 +416,24 @@ export const setUserRoles = async (req: Request, res: Response) => {
 export const getUserSessions = async (req: Request, res: Response) => {
   const { currentSessionId } = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
+  const query = validateQuery(ListUserSessionsQuerySchema, req);
   await db.users.get(id);
 
-  const refreshTokens = await db.refreshTokens.getActiveByUserId(id);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.refreshTokens.listActivePage(id, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
 
   res.json({
-    userId: id,
-    sessions: refreshTokens.map((rt) => ({
+    ...page,
+    data: page.data.map((rt) => ({
       id: rt.id,
       clientId: rt.client.clientId,
       clientName: rt.client.name,

@@ -38,7 +38,3 @@ export interface AccountSession {
   expiresAt: string;
   isCurrent: boolean;
 }
-
-export interface AccountSessionsResponse {
-  sessions: AccountSession[];
-}

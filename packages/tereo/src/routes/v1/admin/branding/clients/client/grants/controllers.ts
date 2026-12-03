@@ -2,19 +2,28 @@ import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrga
 import { assertMayManageGrants } from "../../../../../../../utils/branding/access.js";
 import { Prisma } from "../../../../../../../../prisma/generated/client/index.js";
 import { emitTx, logAuditTx } from "../../../../../../../utils/outbox.js";
-import { AddGrantSchema, GrantsClientParamsSchema } from "./schemas.js";
 import { validateUser } from "../../../../../../../utils/auth.js";
 import db from "../../../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  validateQuery,
 } from "../../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../../utils/cursor.js";
 import {
   BadRequestError,
   ConflictError,
   NotFoundError,
 } from "../../../../../../../utils/errors.js";
+import {
+  AddGrantSchema,
+  GrantsClientParamsSchema,
+  ListGrantsQuerySchema,
+} from "./schemas.js";
 
 const loadClient = async (req: Request) => {
   const { id } = validateParams(GrantsClientParamsSchema, req);
@@ -25,9 +34,22 @@ export const listGrants = async (req: Request, res: Response) => {
   const user = validateUser(req);
   const client = await loadClient(req);
   assertMayManageGrants(user, client);
-  const grants = await db.brandingGrants.listActive(client.id);
+  const query = validateQuery(ListGrantsQuerySchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.brandingGrants.listActivePage(client.id, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
   res.json({
-    data: grants.map((g) => ({
+    ...page,
+    data: page.data.map((g) => ({
+      id: g.id,
       userId: g.userId,
       email: g.user.email,
       name: g.user.name,

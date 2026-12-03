@@ -100,10 +100,10 @@ describe("Admin responses name the ids they return", () => {
       const org = await prisma.organization.findUniqueOrThrow({
         where: { id: organizationId },
       });
-      const scoped = res.body.users.find(
+      const scoped = res.body.data.find(
         (u: { organizationId: string | null }) => u.organizationId
       );
-      const global = res.body.users.find(
+      const global = res.body.data.find(
         (u: { organizationId: string | null }) => !u.organizationId
       );
       expect(scoped.organization).toEqual({

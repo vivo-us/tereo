@@ -1,4 +1,5 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { hashFlowToken } from "../crypto.js";
 import { prisma } from "./prisma.js";
 
@@ -108,6 +109,18 @@ export const getActiveByUserId = async (
     orderBy: { createdAt: "desc" },
   });
 };
+
+/** A page of the user's live sessions (refresh tokens), with their client. */
+export const listActivePage = (
+  userId: string,
+  args: PageArgs<Prisma.RefreshTokenWhereInput>
+) =>
+  findPage(args, {
+    scope: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+    findMany: (q) =>
+      prisma.refreshToken.findMany({ ...q, include: { client: true } }),
+    count: (q) => prisma.refreshToken.count(q),
+  });
 
 export const getActiveByUserAndOrganization = async (
   userId: string,

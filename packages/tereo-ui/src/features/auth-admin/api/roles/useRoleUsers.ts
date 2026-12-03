@@ -1,20 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
-import type { RoleUsersResponse } from "./types";
+import useLoadMoreList from "@/hooks/useLoadMoreList";
+import type { RoleUser } from "./types";
 import { useAxios } from "@/lib/auth";
 
-const useRoleUsers = (roleId: string) => {
-  const axios = useAxios("auth");
-
-  const queryFn = async (): Promise<RoleUsersResponse> => {
-    const res = await axios.get(`/v1/admin/roles/${roleId}/users`);
-    return res.data;
-  };
-
-  return useQuery({
+/** The role's direct assignments by email, a page at a time. */
+const useRoleUsers = (roleId: string) =>
+  useLoadMoreList<RoleUser>({
+    axios: useAxios("auth"),
     queryKey: ["roles", roleId, "users"],
-    queryFn,
+    endpoint: `/v1/admin/roles/${roleId}/users`,
     enabled: !!roleId,
   });
-};
 
 export default useRoleUsers;

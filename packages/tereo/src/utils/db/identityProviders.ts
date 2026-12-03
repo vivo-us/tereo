@@ -1,15 +1,19 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
-export const list = async (opts: { activeOnly?: boolean } = {}) => {
-  return await prisma.identityProvider.findMany({
-    where: opts.activeOnly ? { isActive: true } : undefined,
-    orderBy: { displayName: "asc" },
+/** A page of the identity providers; only the active ones with `activeOnly`. */
+export const listPage = (
+  opts: { activeOnly?: boolean } & PageArgs<Prisma.IdentityProviderWhereInput>
+) =>
+  findPage(opts, {
+    scope: opts.activeOnly ? { isActive: true } : undefined,
+    findMany: (q) => prisma.identityProvider.findMany(q),
+    count: (q) => prisma.identityProvider.count(q),
   });
-};
 
 export const get = async (id: string, tx?: Tx) => {
   const provider = await (tx ?? prisma).identityProvider.findUnique({
@@ -88,16 +92,23 @@ export const hasSsoOnlyDomain = async (
   return row !== null;
 };
 
-export const listDomains = async (providerId: string) => {
-  return await prisma.identityProviderDomain.findMany({
-    where: { providerId },
-    include: {
-      roles: { select: { role: true } },
-      organization: true,
-    },
-    orderBy: { domain: "asc" },
+/** A page of the provider's domains, with their roles and organization. */
+export const listDomainsPage = (
+  providerId: string,
+  opts: PageArgs<Prisma.IdentityProviderDomainWhereInput>
+) =>
+  findPage(opts, {
+    scope: { providerId },
+    findMany: (q) =>
+      prisma.identityProviderDomain.findMany({
+        ...q,
+        include: {
+          roles: { select: { role: true } },
+          organization: true,
+        },
+      }),
+    count: (q) => prisma.identityProviderDomain.count(q),
   });
-};
 
 export const getDomain = async (
   providerId: string,

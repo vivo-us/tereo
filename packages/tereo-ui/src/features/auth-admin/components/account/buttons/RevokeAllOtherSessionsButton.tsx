@@ -10,12 +10,13 @@ const RevokeAllOtherSessionsButton = () => {
   const [showRevokeAllModal, setShowRevokeAllModal] = useState(false);
   const [includeCurrentSession, setIncludeCurrentSession] = useState(false);
 
-  const { data: sessionsData } = useAccountSessions();
+  const { rows: sessions, total } = useAccountSessions();
 
   const revokeAllMutation = useRevokeAllAccountSessions();
 
+  // Sessions are paged; the total counts every one, the current one included.
   const otherSessionsCount =
-    sessionsData?.sessions.filter((s) => !s.isCurrent).length ?? 0;
+    (total ?? sessions.length) - (sessions.some((s) => s.isCurrent) ? 1 : 0);
 
   const handleRevokeAllSessions = () => {
     revokeAllMutation.mutate(

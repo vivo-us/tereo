@@ -174,9 +174,10 @@ describe("GET /v1/admin/notifications", () => {
     });
 
     it("does not take /connections and /channels as an id", async () => {
-      expect((await api("GET", "/connections", readToken)).body.data).toEqual(
-        []
-      );
+      expect((await api("GET", "/connections", readToken)).body).toMatchObject({
+        limit: 50,
+        prevCursor: null,
+      });
       const channels = await api("GET", "/channels", readToken);
       expect(channels.status).toBe(200);
       expect(channels.body.data[0].channel).toBe("email");

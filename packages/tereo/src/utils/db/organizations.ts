@@ -1,5 +1,6 @@
 import { OrgMemberRole } from "../../../prisma/generated/client/index.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { replaceAssignments } from "./roles.js";
 import { prisma } from "./prisma.js";
 import {
@@ -257,6 +258,31 @@ export const getMembers = async (orgId: string) => {
     orderBy: { user: { email: "asc" } },
   });
 };
+
+/** A page of the organization's members, each with their user. */
+export const listMembersPage = (
+  orgId: string,
+  args: PageArgs<Prisma.OrganizationMemberWhereInput>
+) =>
+  findPage(args, {
+    scope: { organizationId: orgId },
+    findMany: (q) =>
+      prisma.organizationMember.findMany({
+        ...q,
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              isActive: true,
+              expiresAt: true,
+            },
+          },
+        },
+      }),
+    count: (q) => prisma.organizationMember.count(q),
+  });
 
 export const getMembership = async (
   orgId: string,

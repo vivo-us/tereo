@@ -1219,10 +1219,20 @@ UserProfile:
 
 SessionsResponse:
   type: object
-  required:
-    - sessions
+  description: Cursor-paginated list of the caller's active sessions
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
-    sessions:
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+    data:
       type: array
       items:
         type: object
@@ -1260,14 +1270,20 @@ SessionsResponse:
 
 UserSessionsResponse:
   type: object
-  required:
-    - userId
-    - sessions
+  description: Cursor-paginated list of a user's active sessions
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
-    userId:
-      type: string
-      format: uuid
-    sessions:
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+    data:
       type: array
       items:
         type: object
@@ -2258,35 +2274,50 @@ RoleWithPermissions:
 
 RoleUsersResponse:
   type: object
-  required:
-    - roleId
-    - users
-    - groups
+  description: Cursor-paginated list of a role's direct assignments
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
-    roleId:
-      type: string
-      format: uuid
-    users:
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+    data:
       type: array
       items:
         type: object
-        description: One per direct assignment of the role. A user holding it globally and in an organization appears once for each. Users holding the role only through a group are not listed here; see `groups`.
+        description: One per direct assignment of the role. A user holding it globally and in an organization appears once for each, under each assignment's `id`. Users holding the role only through a group are not listed here; see `GET /v1/admin/roles/{id}/groups`.
         required:
           [
             id,
+            userId,
             email,
             name,
             isActive,
             organizationId,
             organization,
             expiresAt,
+            assignedAt,
             via,
           ]
         properties:
           id:
             type: string
             format: uuid
-            description: User ID
+            description: The assignment's id
+          userId:
+            type: string
+            format: uuid
+            description: The user holding the role
+          assignedAt:
+            type: string
+            format: date-time
+            description: When the role was assigned
           email:
             type: string
             format: email
@@ -2315,12 +2346,28 @@ RoleUsersResponse:
               kind:
                 type: string
                 enum: [direct]
-    groups:
+
+RoleGroupsResponse:
+  type: object
+  description: Cursor-paginated list of the unarchived groups holding a role. Their members hold it through the group, in the group's scope; it is removed by taking a user out of the group, or the role from the group.
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+    data:
       type: array
-      description: The unarchived groups holding the role, by name. Their members hold it through the group, in the group's scope; it is removed by taking a user out of the group, or the role from the group.
       items:
         type: object
-        required: [id, slug, name, organizationId, organization, memberCount]
+        required:
+          [id, slug, name, createdAt, organizationId, organization, memberCount]
         properties:
           id:
             type: string
@@ -2330,6 +2377,9 @@ RoleUsersResponse:
             type: string
           name:
             type: string
+          createdAt:
+            type: string
+            format: date-time
           organizationId:
             type: [string, "null"]
             format: uuid
@@ -2730,17 +2780,23 @@ PaginatedOrganizationsResponse:
 
 OrganizationMembersResponse:
   type: object
-  required:
-    - organizationId
-    - members
+  description: Cursor-paginated list of an organization's members
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
-    organizationId:
-      type: string
-      format: uuid
-    members:
+    data:
       type: array
       items:
         $ref: "#/OrganizationMember"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 OrganizationMemberRolesResponse:
   type: object
@@ -4122,8 +4178,11 @@ UserIdentity:
 UserIdentityInvite:
   type: object
   description: An invite to sign in with a provider, as an admin sees it. It stays listed after `expiresAt` until the hourly cleanup removes it.
-  required: [provider, expiresAt]
+  required: [id, provider, expiresAt, createdAt]
   properties:
+    id:
+      type: string
+      format: uuid
     provider:
       type: object
       required: [id, slug, displayName]
@@ -4138,20 +4197,109 @@ UserIdentityInvite:
     expiresAt:
       type: string
       format: date-time
+    createdAt:
+      type: string
+      format: date-time
 
-UserIdentitiesResponse:
+UserIdentitiesPage:
   type: object
-  required: [identities, invites]
+  description: A page of the identity provider accounts linked to a user
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
-    identities:
+    data:
       type: array
       items:
         $ref: "#/UserIdentity"
-    invites:
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
+UserIdentityInvitesPage:
+  type: object
+  description: A page of a user's outstanding invites to sign in with a provider
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
       type: array
-      description: Outstanding invites (an expired invite is listed until the hourly cleanup removes it; check `expiresAt`)
       items:
         $ref: "#/UserIdentityInvite"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
+IdentityProvidersPage:
+  type: object
+  description: A page of the identity providers
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/IdentityProvider"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
+IdentityProviderDomainsPage:
+  type: object
+  description: A page of the email domains a provider claims
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/IdentityProviderDomain"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
+UpstreamProvidersPage:
+  type: object
+  description: A page of the active identity providers a sign-in page offers
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/UpstreamProviderSummary"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 StartIdentityLinkRequest:
   type: object
@@ -4847,8 +4995,12 @@ BrandingList:
 
 BrandingGrant:
   type: object
-  required: [userId, email, name, grantedBy, grantedAt]
+  required: [id, userId, email, name, grantedBy, grantedAt]
   properties:
+    id:
+      type: string
+      format: uuid
+      description: The grant's id
     userId:
       type: string
       format: uuid
@@ -4865,12 +5017,23 @@ BrandingGrant:
 
 BrandingGrantList:
   type: object
-  required: [data]
+  description: Cursor-paginated list of a client's active branding grants
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
       items:
         $ref: "#/BrandingGrant"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
 
 BrandingAddGrantRequest:
   type: object

@@ -4,7 +4,8 @@
       - Account - Sign-in Methods
     summary: List linked sign-in providers
     description: |
-      The identity provider accounts linked to the authenticated user. Open to any token with `core:account`, a delegated third-party
+      A page of the identity provider accounts linked to the authenticated
+      user, oldest first. Open to any token with `core:account`, a delegated third-party
       token included: it can see which providers are linked, never change
       them.
 
@@ -14,9 +15,28 @@
     operationId: getAccountIdentities
     security:
       - BearerAuth: []
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        description: "`createdAt`, when the identity was linked"
+        schema:
+          type: string
+          enum: [createdAt]
+          default: createdAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: The user's linked identities (possibly none)
+        description: A page of the user's linked identities (possibly empty)
         headers:
           X-RateLimit-Limit:
             $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
@@ -27,9 +47,9 @@
         content:
           application/json:
             schema:
-              type: array
-              items:
-                $ref: "../../components/auth/schemas.yaml#/UserIdentity"
+              $ref: "../../components/auth/schemas.yaml#/UserIdentitiesPage"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
       "401":
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":

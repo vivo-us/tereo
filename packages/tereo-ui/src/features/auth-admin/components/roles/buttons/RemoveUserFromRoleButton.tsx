@@ -21,7 +21,7 @@ const RemoveUserFromRoleButton = ({
 
   const handleRemoveUser = () => {
     removeUserMutation.mutate(
-      { roleId, userId: user.id, organizationId: user.organizationId },
+      { roleId, userId: user.userId, organizationId: user.organizationId },
       { onSuccess: () => setShowConfirm(false) }
     );
   };

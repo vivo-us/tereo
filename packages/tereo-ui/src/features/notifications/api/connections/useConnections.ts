@@ -1,22 +1,16 @@
 import type { NotificationConnection } from "@/features/notifications/api/types";
-import { useQuery } from "@tanstack/react-query";
+import useLoadMoreList from "@/hooks/useLoadMoreList";
 import { useAuth, useAxios } from "@/lib/auth";
 
 export const CONNECTIONS_KEY = ["notification-connections"];
 
-/** `GET /v1/admin/notifications/connections` */
+/** `GET /v1/admin/notifications/connections`, by slug, a page at a time. */
 const useConnections = () => {
   const { hasPermission } = useAuth();
-  const axios = useAxios("auth");
-
-  const queryFn = async (): Promise<NotificationConnection[]> => {
-    const res = await axios.get("/v1/admin/notifications/connections");
-    return res.data.data;
-  };
-
-  return useQuery({
+  return useLoadMoreList<NotificationConnection>({
+    axios: useAxios("auth"),
     queryKey: CONNECTIONS_KEY,
-    queryFn,
+    endpoint: "/v1/admin/notifications/connections",
     enabled: hasPermission("tereo.notifications.deliveries.read"),
   });
 };

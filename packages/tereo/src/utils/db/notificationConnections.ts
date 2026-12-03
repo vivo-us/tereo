@@ -1,14 +1,20 @@
 import type { NotificationChannel } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 import type { Prisma } from "./prisma.js";
 import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
-export const list = (filter: { channel?: NotificationChannel } = {}) =>
-  prisma.notificationConnection.findMany({
-    where: filter.channel ? { channel: filter.channel } : undefined,
-    orderBy: [{ channel: "asc" }, { slug: "asc" }],
+/** A page of the connections, of one channel when `channel` is set. */
+export const listPage = (
+  filter: { channel?: NotificationChannel },
+  args: PageArgs<Prisma.NotificationConnectionWhereInput>
+) =>
+  findPage(args, {
+    scope: filter.channel ? { channel: filter.channel } : undefined,
+    findMany: (q) => prisma.notificationConnection.findMany(q),
+    count: (q) => prisma.notificationConnection.count(q),
   });
 
 /**

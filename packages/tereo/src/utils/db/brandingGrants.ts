@@ -1,4 +1,5 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { prisma } from "./prisma.js";
 
 export const listActive = async (clientUuid: string) => {
@@ -8,6 +9,21 @@ export const listActive = async (clientUuid: string) => {
     orderBy: { grantedAt: "asc" },
   });
 };
+
+/** A page of the client's active grants, each with its user. */
+export const listActivePage = (
+  clientUuid: string,
+  args: PageArgs<Prisma.BrandingGrantWhereInput>
+) =>
+  findPage(args, {
+    scope: { clientId: clientUuid, revokedAt: null },
+    findMany: (q) =>
+      prisma.brandingGrant.findMany({
+        ...q,
+        include: { user: { select: { id: true, email: true, name: true } } },
+      }),
+    count: (q) => prisma.brandingGrant.count(q),
+  });
 
 export const getActive = async (
   clientUuid: string,

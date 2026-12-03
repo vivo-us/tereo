@@ -57,13 +57,20 @@ export interface ConnectedIdentity {
 }
 
 export interface IdentityInvite {
+  id: string;
   provider: { id: string; slug: string; displayName: string };
   expiresAt: string;
+  createdAt: string;
 }
 
-export interface UserIdentities {
-  identities: ConnectedIdentity[];
-  invites: IdentityInvite[];
+/** One page of a core list. */
+export interface CursorPage<T> {
+  data: T[];
+  hasMore: boolean;
+  limit: number;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  total?: number;
 }
 
 export interface ScimToken {

@@ -1,6 +1,7 @@
 import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { orgRefSelect, serviceRefSelect } from "../refs.js";
+import { findPage, type PageArgs } from "./page.js";
 import { prisma } from "./prisma.js";
 import {
   isCorePermission,
@@ -943,50 +944,52 @@ export const getOrgIdsHoldingRole = async (
  * unarchived groups holding it with their member counts. A group's members
  * are listed, a page at a time, by the group's own members endpoint.
  */
-export const getUsersByRoleId = async (roleId: string) => {
-  const [userRoles, groups] = await Promise.all([
-    prisma.userRole.findMany({
-      where: { roleId },
-      select: {
-        organizationId: true,
-        expiresAt: true,
-        organization: orgRefSelect,
-        user: {
-          select: { id: true, email: true, name: true, isActive: true },
+/** A page of the role's direct assignments, each with its user and organization. */
+export const listAssignmentsPage = (
+  roleId: string,
+  args: PageArgs<Prisma.UserRoleWhereInput>
+) =>
+  findPage(args, {
+    scope: { roleId },
+    findMany: (q) =>
+      prisma.userRole.findMany({
+        ...q,
+        select: {
+          id: true,
+          createdAt: true,
+          organizationId: true,
+          expiresAt: true,
+          organization: orgRefSelect,
+          user: {
+            select: { id: true, email: true, name: true, isActive: true },
+          },
         },
-      },
-    }),
-    prisma.group.findMany({
-      where: { archivedAt: null, roles: { some: { roleId } } },
-      select: {
-        id: true,
-        slug: true,
-        name: true,
-        organizationId: true,
-        organization: orgRefSelect,
-        _count: { select: { members: true } },
-      },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-    }),
-  ]);
+      }),
+    count: (q) => prisma.userRole.count(q),
+  });
 
-  const users = userRoles
-    .map((ur) => ({
-      ...ur.user,
-      organizationId: ur.organizationId,
-      organization: ur.organization,
-      expiresAt: ur.expiresAt,
-      via: { kind: "direct" } as const,
-    }))
-    .sort((a, b) => (a.email < b.email ? -1 : a.email > b.email ? 1 : 0));
-  return {
-    users,
-    groups: groups.map(({ _count, ...g }) => ({
-      ...g,
-      memberCount: _count.members,
-    })),
-  };
-};
+/** A page of the unarchived groups holding the role, with member counts. */
+export const listGroupsPage = (
+  roleId: string,
+  args: PageArgs<Prisma.GroupWhereInput>
+) =>
+  findPage(args, {
+    scope: { archivedAt: null, roles: { some: { roleId } } },
+    findMany: (q) =>
+      prisma.group.findMany({
+        ...q,
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          createdAt: true,
+          organizationId: true,
+          organization: orgRefSelect,
+          _count: { select: { members: true } },
+        },
+      }),
+    count: (q) => prisma.group.count(q),
+  });
 
 /** Users holding the role directly or through an unarchived group, once each. */
 export const getUserIdsByRoleId = async (

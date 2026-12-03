@@ -1,4 +1,5 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
 
@@ -32,13 +33,20 @@ export const get = async (userId: string, id: string) => {
   return identity;
 };
 
-export const listForUser = async (userId: string) => {
-  return await prisma.userIdentity.findMany({
-    where: { userId },
-    include: { provider: { select: { slug: true, displayName: true } } },
-    orderBy: { createdAt: "asc" },
+/** A page of the user's identities, each with its provider. */
+export const listForUserPage = (
+  userId: string,
+  opts: PageArgs<Prisma.UserIdentityWhereInput>
+) =>
+  findPage(opts, {
+    scope: { userId },
+    findMany: (q) =>
+      prisma.userIdentity.findMany({
+        ...q,
+        include: { provider: { select: { slug: true, displayName: true } } },
+      }),
+    count: (q) => prisma.userIdentity.count(q),
   });
-};
 
 /** The user's identities a sign-in could use now: those at active providers. */
 export const countUsableForUser = async (
@@ -113,15 +121,22 @@ export const findInvite = async (providerId: string, email: string) => {
   });
 };
 
-export const listInvites = async (userId: string) => {
-  return await prisma.identityInvite.findMany({
-    where: { userId },
-    include: {
-      provider: { select: { id: true, slug: true, displayName: true } },
-    },
-    orderBy: { createdAt: "asc" },
+/** A page of the user's invitations to link a provider, each with it. */
+export const listInvitesPage = (
+  userId: string,
+  opts: PageArgs<Prisma.IdentityInviteWhereInput>
+) =>
+  findPage(opts, {
+    scope: { userId },
+    findMany: (q) =>
+      prisma.identityInvite.findMany({
+        ...q,
+        include: {
+          provider: { select: { id: true, slug: true, displayName: true } },
+        },
+      }),
+    count: (q) => prisma.identityInvite.count(q),
   });
-};
 
 export const getInvite = async (userId: string, providerId: string) => {
   return await prisma.identityInvite.findUnique({

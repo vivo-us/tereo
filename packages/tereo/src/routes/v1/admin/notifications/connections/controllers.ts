@@ -16,18 +16,35 @@ import {
   validateQuery,
 } from "../../../../../utils/validateReq.js";
 import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../utils/cursor.js";
+import {
   CreateConnectionSchema,
+  ListConnectionsFiltersSchema,
   ListConnectionsQuerySchema,
 } from "./schemas.js";
 
 export const listConnections = async (req: Request, res: Response) => {
   const query = validateQuery(ListConnectionsQuerySchema, req);
-  const rows = await db.notificationConnections.list(query);
+  const filters = validateQuery(ListConnectionsFiltersSchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.notificationConnections.listPage(filters, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
   const errors = await db.notificationConnections.latestDeliveryErrors(
-    rows.map((r) => r.id)
+    page.data.map((r) => r.id)
   );
   res.json({
-    data: rows.map((r) => {
+    ...page,
+    data: page.data.map((r) => {
       const error = errors.get(r.id);
       return {
         ...formatConnection(r),

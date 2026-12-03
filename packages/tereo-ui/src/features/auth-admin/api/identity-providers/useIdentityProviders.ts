@@ -1,17 +1,17 @@
+import fetchAllPages from "@/utils/fetchAllPages";
 import { useQuery } from "@tanstack/react-query";
 import type { IdentityProvider } from "./types";
 import { useAxios } from "@/lib/auth";
 
-const useIdentityProviders = () => {
+/** Every identity provider, read from every page: for pickers. */
+const useIdentityProviders = (enabled = true) => {
   const axios = useAxios("auth");
 
   return useQuery({
     queryKey: ["identity-providers"],
-    queryFn: async (): Promise<IdentityProvider[]> => {
-      const res = await axios.get("/v1/admin/identity-providers");
-      // A plain array, or a cursor page's rows.
-      return Array.isArray(res.data) ? res.data : res.data.data;
-    },
+    queryFn: () =>
+      fetchAllPages<IdentityProvider>(axios, "/v1/admin/identity-providers"),
+    enabled,
   });
 };
 

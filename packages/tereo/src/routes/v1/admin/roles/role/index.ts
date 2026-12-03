@@ -2,6 +2,7 @@ import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
 import { guardArchivedRole } from "./middleware.js";
+import groupsRouter from "./groups/index.js";
 import usersRouter from "./users/index.js";
 import { Router } from "express";
 import {
@@ -17,6 +18,7 @@ import {
 const router = Router({ mergeParams: true });
 
 router.use("/users", usersRouter);
+router.use("/groups", groupsRouter);
 
 router.put(
   "/permissions",

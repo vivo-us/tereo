@@ -1,20 +1,14 @@
-import type { OrganizationMembersResponse } from "./types";
-import { useQuery } from "@tanstack/react-query";
+import useLoadMoreList from "@/hooks/useLoadMoreList";
+import type { OrganizationMember } from "./types";
 import { useAxios } from "@/lib/auth";
 
-const useOrganizationMembers = (orgId: string, enabled = true) => {
-  const axios = useAxios("auth");
-
-  const queryFn = async (): Promise<OrganizationMembersResponse> => {
-    const res = await axios.get(`/v1/admin/organizations/${orgId}/members`);
-    return res.data;
-  };
-
-  return useQuery({
+/** The organization's members by email, a page at a time. */
+const useOrganizationMembers = (orgId: string, enabled = true) =>
+  useLoadMoreList<OrganizationMember>({
+    axios: useAxios("auth"),
     queryKey: ["organizations", orgId, "members"],
-    queryFn,
+    endpoint: `/v1/admin/organizations/${orgId}/members`,
     enabled: !!orgId && enabled,
   });
-};
 
 export default useOrganizationMembers;

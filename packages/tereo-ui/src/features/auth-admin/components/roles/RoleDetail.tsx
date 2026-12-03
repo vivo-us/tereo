@@ -1,6 +1,7 @@
 import { useGroupAccess } from "@/features/auth-admin/components/groups/useGroupAuthority";
 import RemoveUserFromRoleButton from "./buttons/RemoveUserFromRoleButton";
 import ArchiveRestoreRoleButton from "./buttons/ArchiveRestoreRoleButton";
+import useRoleGroups from "@/features/auth-admin/api/roles/useRoleGroups";
 import ManagePermissionsButton from "./buttons/ManagePermissionsButton";
 import useRoleUsers from "@/features/auth-admin/api/roles/useRoleUsers";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -23,6 +24,7 @@ import type {
 } from "@/features/auth-admin/api/roles/types";
 import {
   Badge,
+  Button,
   Card,
   Centered,
   Col,
@@ -47,7 +49,8 @@ export const RoleDetail = () => {
   const canRemoveUsers = hasPermission("tereo.roles.delete");
 
   const { data: role, isLoading } = useRole(id);
-  const { data: usersData } = useRoleUsers(id);
+  const usersQuery = useRoleUsers(id);
+  const groupsQuery = useRoleGroups(id);
   const { canRead: canReadGroup } = useGroupAccess();
 
   useDocumentTitle(role?.displayName || role?.name);
@@ -58,7 +61,7 @@ export const RoleDetail = () => {
         title: "Email",
         dataKey: "email",
         cellElement: (user) => (
-          <Link to={`/auth-admin/users/${user.id}`} className="v-link">
+          <Link to={`/auth-admin/users/${user.userId}`} className="v-link">
             {user.email}
           </Link>
         ),
@@ -217,11 +220,8 @@ export const RoleDetail = () => {
                   key="delete"
                   role={role}
                   userCount={
-                    (usersData?.users.length ?? 0) +
-                    (usersData?.groups ?? []).reduce(
-                      (n, g) => n + g.memberCount,
-                      0
-                    )
+                    (usersQuery.total ?? usersQuery.rows.length) +
+                    groupsQuery.rows.reduce((n, g) => n + g.memberCount, 0)
                   }
                 />,
               ]
@@ -317,26 +317,52 @@ export const RoleDetail = () => {
         <Col>
           <Card>
             <Col>
-              <h3>Users with this Role ({usersData?.users.length || 0})</h3>
+              <h3>
+                Users with this Role (
+                {usersQuery.total ?? usersQuery.rows.length})
+              </h3>
               <Table<RoleUser>
-                rows={usersData?.users || []}
+                rows={usersQuery.rows}
                 columns={userColumns}
-                rowKey={(u) => `${u.id}:${u.organizationId ?? ""}`}
+                rowKey={(u) => u.id}
                 emptyMessage="No users assigned to this role"
                 maxHeight="25rem"
               />
+              {usersQuery.hasNextPage && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  isLoading={usersQuery.isFetchingNextPage}
+                  onClick={() => usersQuery.fetchNextPage()}
+                >
+                  Load more
+                </Button>
+              )}
             </Col>
           </Card>
           <Card>
             <Col>
-              <h3>Groups with this Role ({usersData?.groups.length || 0})</h3>
+              <h3>
+                Groups with this Role (
+                {groupsQuery.total ?? groupsQuery.rows.length})
+              </h3>
               <Table<RoleGroup>
-                rows={usersData?.groups || []}
+                rows={groupsQuery.rows}
                 columns={groupColumns}
                 rowKey={(g) => g.id}
                 emptyMessage="No group holds this role"
                 maxHeight="25rem"
               />
+              {groupsQuery.hasNextPage && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  isLoading={groupsQuery.isFetchingNextPage}
+                  onClick={() => groupsQuery.fetchNextPage()}
+                >
+                  Load more
+                </Button>
+              )}
             </Col>
           </Card>
         </Col>

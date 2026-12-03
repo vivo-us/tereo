@@ -3,6 +3,7 @@
 import { getTestPrincipalToken } from "../../../support/principals.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generateUniqueId } from "../../../support/auth/crypto.js";
+import { prisma } from "../../../../utils/db/prisma.js";
 import { CORE_URL } from "../../../support/coreUrl.js";
 import {
   startFakeOidcProvider,
@@ -71,12 +72,7 @@ describe("GET /oauth/upstream/providers", () => {
     const gone = await createProvider(fake);
     await deactivate(gone);
 
-    const res = await fetch(`${CORE_URL}/oauth/upstream/providers`);
-    expect(res.status).toBe(200);
-    const list = (await res.json()) as {
-      slug: string;
-      displayName: string;
-    }[];
+    const list = (await readAll({ limit: "200" })).flat();
     expect(Object.keys(list[0]).sort()).toEqual(["displayName", "slug"]);
     const slugs = list.map((p) => p.slug);
     expect(slugs).not.toContain(gone.slug);
@@ -86,4 +82,82 @@ describe("GET /oauth/upstream/providers", () => {
       displayName: "Abe Upstream",
     });
   });
+
+  it("pages forward and back without a token, and counts the active providers", async () => {
+    await createProvider(fake);
+    await createProvider(fake);
+    const forward = await readAll({ limit: "2" });
+    expect(forward.length).toBeGreaterThan(1);
+    const backward: Summary[][] = [];
+    let page = await get({ limit: "2", cursor: lastPrev! });
+    backward.unshift(page.body.data);
+    while (page.body.prevCursor) {
+      page = await get({ limit: "2", cursor: page.body.prevCursor });
+      backward.unshift(page.body.data);
+    }
+    expect([...backward.flat(), ...forward[forward.length - 1]]).toEqual(
+      forward.flat()
+    );
+    const active = await prisma.identityProvider.count({
+      where: { isActive: true },
+    });
+    expect(forward.flat()).toHaveLength(active);
+    const counted = await get({ limit: "1", includeTotal: "true" });
+    expect(counted.body.total).toBe(active);
+    expect("total" in (await get({ limit: "1" })).body).toBe(false);
+  });
+
+  it("defaults to 50 a page and refuses a limit over 200 or a foreign cursor", async () => {
+    await createProvider(fake);
+    await createProvider(fake);
+    expect((await get({})).body.limit).toBe(50);
+    expect((await get({ limit: "201" })).status).toBe(400);
+    const first = await get({ limit: "1" });
+    const resorted = await get({
+      limit: "1",
+      sortDir: "desc",
+      cursor: first.body.nextCursor!,
+    });
+    expect(resorted.status).toBe(400);
+    expect(resorted.body.error).toBe("invalid_cursor");
+  });
 });
+
+interface Summary {
+  slug: string;
+  displayName: string;
+}
+
+interface SummaryPage {
+  data: Summary[];
+  hasMore: boolean;
+  limit: number;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  total?: number;
+  error?: string;
+}
+
+const get = async (query: Record<string, string>) => {
+  const res = await fetch(
+    `${CORE_URL}/oauth/upstream/providers?${new URLSearchParams(query)}`
+  );
+  return { status: res.status, body: (await res.json()) as SummaryPage };
+};
+
+/** The page before the last page `readAll` read, for reading back. */
+let lastPrev: string | null = null;
+
+/** Every page of the list, following nextCursor. */
+const readAll = async (query: Record<string, string>) => {
+  const pages: Summary[][] = [];
+  let cursor: string | null = null;
+  do {
+    const page = await get({ ...query, ...(cursor ? { cursor } : {}) });
+    expect(page.status).toBe(200);
+    pages.push(page.body.data);
+    lastPrev = page.body.prevCursor;
+    cursor = page.body.hasMore ? page.body.nextCursor : null;
+  } while (cursor);
+  return pages;
+};

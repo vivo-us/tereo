@@ -35,7 +35,8 @@ const profile: AccountProfile = {
 
 const renderPage = (data: AccountProfile) => {
   authMock.axios.get.mockImplementation(async (path: string) => {
-    if (String(path).endsWith("/sessions")) return { data: { sessions: [] } };
+    if (String(path).endsWith("/sessions"))
+      return { data: { data: [], hasMore: false, nextCursor: null } };
     if (String(path).endsWith("/me")) return { data };
     return { data: [] };
   });

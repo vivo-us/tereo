@@ -2,19 +2,27 @@ import { ssoProviderElsewhere } from "../../../../../../utils/identityProviders/
 import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganization.js";
 import { emitTx, logAuditTx } from "../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../utils/auth.js";
-import { CreateIdentityInviteSchema } from "./schemas.js";
 import db from "../../../../../../utils/db/index.js";
 import { UserIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  validateQuery,
 } from "../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../utils/cursor.js";
 import {
   BadRequestError,
   ConflictError,
   NotFoundError,
 } from "../../../../../../utils/errors.js";
+import {
+  CreateIdentityInviteSchema,
+  ListIdentityInvitesQuerySchema,
+} from "./schemas.js";
 import {
   assertMayResetCredentials,
   assertNotGuest,
@@ -23,6 +31,34 @@ import {
 } from "../guards.js";
 
 const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;
+
+/** A page of the user's open invitations to link a provider. */
+export const listIdentityInvites = async (req: Request, res: Response) => {
+  const { id } = validateParams(UserIdParamSchema, req);
+  const query = validateQuery(ListIdentityInvitesQuerySchema, req);
+  await db.users.get(id);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const result = await db.userIdentities.listInvitesPage(id, {
+    take: query.limit,
+    orderBy,
+    where,
+    countWhere,
+  });
+  const page = buildCursorPageResponse(result, query, { direction });
+  res.json({
+    ...page,
+    data: page.data.map((invite) => ({
+      id: invite.id,
+      provider: {
+        id: invite.provider.id,
+        slug: invite.provider.slug,
+        displayName: invite.provider.displayName,
+      },
+      expiresAt: invite.expiresAt.toISOString(),
+      createdAt: invite.createdAt.toISOString(),
+    })),
+  });
+};
 
 export const createIdentityInvite = async (req: Request, res: Response) => {
   const auth = validateUser(req);

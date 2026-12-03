@@ -5,7 +5,6 @@ import type { OrgRef } from "../refs.js";
 // Shared types for the audit request module
 // =============================================================================
 
-
 /** The actions an app service may write. */
 export type AuditLogWritableAction =
   "CREATE" | "UPDATE" | "DELETE" | "MERGE" | "ARCHIVE" | "RESTORE";

@@ -147,7 +147,8 @@ slots changed) or `tereo.auth.branding.deleted`; a profile released from provisi
 A grant lets one user edit one client's branding, and nothing else about the client. It never
 reaches the client's settings, the default profile or `tereo-ui`'s profile.
 
-- `POST /v1/admin/branding/clients/:id/grants` with `{ userId }`; `GET` lists the active grants;
+- `POST /v1/admin/branding/clients/:id/grants` with `{ userId }`; `GET` answers a page of the active
+  grants (each with its `id`), oldest first or by the grantee's `email`;
   `DELETE …/grants/:userId` revokes (recording who and when).
 - Only the client's **owner** or a `tereo.branding.admin` manages them; a grantee cannot grant. The grantee
   still needs `tereo.branding.write` to use it.

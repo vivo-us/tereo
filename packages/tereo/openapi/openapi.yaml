@@ -1238,6 +1238,8 @@ paths:
     $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users"
   /v1/admin/roles/{id}/users/{userId}:
     $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users~1{userId}"
+  /v1/admin/roles/{id}/groups:
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1groups"
   /v1/admin/organizations:
     $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations"
   /v1/admin/organizations/default:
@@ -1794,6 +1796,8 @@ components:
       $ref: "./components/auth/schemas.yaml#/RoleWithPermissions"
     RoleUsersResponse:
       $ref: "./components/auth/schemas.yaml#/RoleUsersResponse"
+    RoleGroupsResponse:
+      $ref: "./components/auth/schemas.yaml#/RoleGroupsResponse"
     UserRoleAssignment:
       $ref: "./components/auth/schemas.yaml#/UserRoleAssignment"
     UserGroupRoleAssignment:

@@ -2,21 +2,37 @@ import { clientSecretName } from "../../../../utils/identityProviders/clientSecr
 import { assertMayCountAsMfa } from "../../../../utils/identityProviders/mfaGuard.js";
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { formatProvider } from "../../../../utils/identityProviders/format.js";
+import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { BadRequestError, ConflictError } from "../../../../utils/errors.js";
-import { CreateIdentityProviderSchema, RESERVED_SLUGS } from "./schemas.js";
 import { adapterFor } from "../../../../utils/identityProviders/index.js";
 import { mapUniqueViolation } from "../../../../utils/prismaErrors.js";
 import { sealRowSecret } from "../../../../utils/sealedSecrets.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import { v7 as uuidv7 } from "uuid";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../utils/cursor.js";
+import {
+  CreateIdentityProviderSchema,
+  ListIdentityProvidersQuerySchema,
+  RESERVED_SLUGS,
+} from "./schemas.js";
 
-export const listIdentityProviders = async (_req: Request, res: Response) => {
-  const providers = await db.identityProviders.list();
-  res.json(providers.map(formatProvider));
+export const listIdentityProviders = async (req: Request, res: Response) => {
+  const query = validateQuery(ListIdentityProvidersQuerySchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const result = await db.identityProviders.listPage({
+    take: query.limit,
+    orderBy,
+    where,
+    countWhere,
+  });
+  const page = buildCursorPageResponse(result, query, { direction });
+  res.json({ ...page, data: page.data.map(formatProvider) });
 };
 
 export const createIdentityProvider = async (req: Request, res: Response) => {

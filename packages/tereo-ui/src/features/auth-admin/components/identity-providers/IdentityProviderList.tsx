@@ -1,4 +1,4 @@
-import useIdentityProviders from "@/features/auth-admin/api/identity-providers/useIdentityProviders";
+import useInfiniteIdentityProviders from "@/features/auth-admin/api/identity-providers/useInfiniteIdentityProviders";
 import type { IdentityProvider } from "@/features/auth-admin/api/identity-providers/types";
 import CreateIdentityProviderModal from "./modals/CreateIdentityProviderModal";
 import { Link, useNavigate } from "react-router";
@@ -55,7 +55,8 @@ const columns: TableColumn<IdentityProvider>[] = [
 export const IdentityProviderList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
-  const { data: providers, isLoading } = useIdentityProviders();
+  const query = useInfiniteIdentityProviders();
+  const providers = query.data?.pages.flatMap((p) => p.data) ?? [];
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   if (!hasPermission("tereo.identity-providers.read")) return null;
@@ -74,18 +75,32 @@ export const IdentityProviderList = () => {
           ) : undefined
         }
       />
-      {isLoading ? (
+      {query.isLoading ? (
         <Centered>
           <Spinner size="lg" />
         </Centered>
       ) : (
-        <Table
-          columns={columns}
-          rows={providers ?? []}
-          rowKey={(p) => p.id}
-          emptyMessage="No identity providers yet"
-          onRowClick={(p) => navigate(`/auth-admin/identity-providers/${p.id}`)}
-        />
+        <>
+          <Table
+            columns={columns}
+            rows={providers}
+            rowKey={(p) => p.id}
+            emptyMessage="No identity providers yet"
+            onRowClick={(p) =>
+              navigate(`/auth-admin/identity-providers/${p.id}`)
+            }
+          />
+          {query.hasNextPage && (
+            <Button
+              variant="secondary"
+              size="sm"
+              isLoading={query.isFetchingNextPage}
+              onClick={() => query.fetchNextPage()}
+            >
+              Load more
+            </Button>
+          )}
+        </>
       )}
       <CreateIdentityProviderModal
         show={showCreateModal}

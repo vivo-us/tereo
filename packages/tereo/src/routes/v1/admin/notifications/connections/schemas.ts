@@ -1,3 +1,4 @@
+import { createCursorQuerySchema } from "../../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
 const slug = z
@@ -8,7 +9,14 @@ const slug = z
 
 const channel = z.enum(["email"]);
 
-export const ListConnectionsQuerySchema = z.object({
+export const ListConnectionsQuerySchema = createCursorQuerySchema({
+  sortFields: { slug: "slug", createdAt: "createdAt" },
+  defaultSort: "slug",
+  defaultDir: "asc",
+});
+
+/** The list's own filter, read beside the paging parameters. */
+export const ListConnectionsFiltersSchema = z.object({
   channel: channel.optional(),
 });
 

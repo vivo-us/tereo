@@ -31,6 +31,11 @@ import {
   getCoreEventSubscriberToken,
   waitFor,
 } from "../../../../../support/webhooks.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../support/pages.js";
 
 interface UserResponse {
   id?: string;
@@ -60,8 +65,7 @@ interface UserRolesResponse {
 }
 
 interface UserSessionsResponse {
-  userId: string;
-  sessions: Array<{
+  data: Array<{
     id: string;
     clientId: string;
     clientName: string;
@@ -574,9 +578,41 @@ describe("GET /v1/admin/users/:id/sessions", () => {
     const data = (await response.json()) as UserSessionsResponse;
 
     expect(response.status).toBe(HTTP_STATUS.OK);
-    expect(data.userId).toBe(adminUser.id);
-    expect(data.sessions).toBeDefined();
-    expect(Array.isArray(data.sessions)).toBe(true);
+    expect(Array.isArray(data.data)).toBe(true);
+  });
+
+  it("pages a user's sessions newest first, both ways, and counts them", async () => {
+    const client = await createTestClient();
+    const [user, other] = [await createTestUser(), await createTestUser()];
+    for (let i = 0; i < 3; i++) {
+      await getAccessTokenForUser(user, client);
+      await getAccessTokenForUser(other, client);
+    }
+    const path = `/v1/admin/users/${user.id}/sessions`;
+
+    const { pages, forward, backward } = await walkPages(path, adminToken, {
+      limit: "2",
+    });
+    expect(pages.map((p) => p.body.data.length)).toEqual([2, 1]);
+    expect(backward).toEqual(forward);
+    expect(await readTotals(path, adminToken, { limit: "2" })).toEqual({
+      total: 3,
+      nextTotal: 3,
+      omittedWithoutFlag: true,
+    });
+    const cursor = pages[0].body.nextCursor!;
+    for (const [p, query] of [
+      [`/v1/admin/users/${other.id}/sessions`, { limit: "2", cursor }],
+      [path, { limit: "2", cursor, sort: "expiresAt" }],
+    ] as const) {
+      const res = await getPage(p, adminToken, query);
+      expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.body.error).toBe("invalid_cursor");
+    }
+    expect((await getPage(path, adminToken)).body.limit).toBe(50);
+    expect((await getPage(path, adminToken, { limit: "201" })).status).toBe(
+      HTTP_STATUS.BAD_REQUEST
+    );
   });
 
   it("should return 404 for non-existent user", async () => {

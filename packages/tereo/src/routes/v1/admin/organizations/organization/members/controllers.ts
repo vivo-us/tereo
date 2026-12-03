@@ -7,16 +7,21 @@ import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
 import { guestOrganizationId } from "../../../../../../utils/guests.js";
 import { emitTx, logAuditTx } from "../../../../../../utils/outbox.js";
+import { AddMemberSchema, ListMembersQuerySchema } from "./schemas.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
 import { OrgIdParamSchema } from "../../schemas.js";
 import type { Request, Response } from "express";
-import { AddMemberSchema } from "./schemas.js";
 import {
   validateBody,
   validateParams,
+  validateQuery,
 } from "../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../utils/cursor.js";
 
 export const listMembers = async (req: Request, res: Response) => {
   const params = validateParams(OrgIdParamSchema, req);
@@ -25,11 +30,19 @@ export const listMembers = async (req: Request, res: Response) => {
   // must stay visible for archived organizations.
   await db.organizations.getAny(params.id);
 
-  const members = await db.organizations.getMembers(params.id);
-  res.json({
-    organizationId: params.id,
-    members: members.map(formatOrganizationMember),
-  });
+  const query = validateQuery(ListMembersQuerySchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.organizations.listMembersPage(params.id, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
+  res.json({ ...page, data: page.data.map(formatOrganizationMember) });
 };
 
 export const addMember = async (req: Request, res: Response) => {

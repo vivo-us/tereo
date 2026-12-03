@@ -1760,22 +1760,46 @@ paths:
         The active identity providers, for the login page's "Sign in with ..."
         buttons: a button for each, labelled `displayName`, navigating to
         `GET /oauth/upstream/{slug}/start` with the authorize request's parameters.
-        Public; reveals nothing but slug and label. Ordered by display name.
+        Public; reveals nothing but slug and label. Paged like core's own lists
+        (it is core's sign-in helper, not a protocol endpoint), by display name;
+        a login page reads every page.
 
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
       operationId: listUpstreamProviders
       security: []
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          description: '`displayName`'
+          schema:
+            type: string
+            enum:
+              - displayName
+            default: displayName
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The active providers (possibly none)
+          description: A page of the active providers (possibly empty)
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UpstreamProviderSummary'
+                $ref: '#/components/schemas/UpstreamProvidersPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3644,7 +3668,9 @@ paths:
         - Account - Sessions
       summary: List active sessions
       description: |
-        Returns all active sessions for the authenticated user
+        Returns a page of the caller's active sessions (unrevoked, unexpired
+        refresh tokens), newest first by default (`createdAt`; or `expiresAt`).
+        `isCurrent` marks the session the request's token belongs to.
 
         **Required permissions:**
 
@@ -3652,9 +3678,31 @@ paths:
       operationId: getAccountSessions
       security:
         - BearerAuth: []
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - expiresAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: List of active sessions
+          description: A page of active sessions
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -3666,6 +3714,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -4149,7 +4199,8 @@ paths:
         - Account - Sign-in Methods
       summary: List linked sign-in providers
       description: |
-        The identity provider accounts linked to the authenticated user. Open to any token with `core:account`, a delegated third-party
+        A page of the identity provider accounts linked to the authenticated
+        user, oldest first. Open to any token with `core:account`, a delegated third-party
         token included: it can see which providers are linked, never change
         them.
 
@@ -4159,9 +4210,31 @@ paths:
       operationId: getAccountIdentities
       security:
         - BearerAuth: []
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          description: '`createdAt`, when the identity was linked'
+          schema:
+            type: string
+            enum:
+              - createdAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The user's linked identities (possibly none)
+          description: A page of the user's linked identities (possibly empty)
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -4172,9 +4245,9 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UserIdentity'
+                $ref: '#/components/schemas/UserIdentitiesPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -5651,7 +5724,8 @@ paths:
         - Admin - User Sessions
       summary: Get user sessions
       description: |
-        Returns the user's active sessions (unrevoked, unexpired refresh tokens).
+        Returns a page of the user's active sessions (unrevoked, unexpired
+        refresh tokens), newest first by default (`createdAt`; or `expiresAt`).
         `isCurrent` marks the session the calling token belongs to.
 
         **Required permissions:**
@@ -5663,9 +5737,30 @@ paths:
             - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - expiresAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: User sessions
+          description: A page of the user's sessions
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5879,11 +5974,11 @@ paths:
     get:
       tags:
         - Admin - User Identities
-      summary: List a user's identities and invites
+      summary: List a user's identities
       description: |
-        The identity provider accounts linked to the user and their outstanding
-        invites. An expired invite is listed until the hourly cleanup removes
-        it; check `expiresAt`.
+        A page of the identity provider accounts linked to the user, oldest
+        first unless `sort` says otherwise. Outstanding invites are listed by
+        `GET /v1/admin/users/{id}/identity-invites`.
 
         **Required permissions:**
 
@@ -5894,9 +5989,30 @@ paths:
             - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
+        - name: sort
+          in: query
+          required: false
+          description: '`createdAt`, when the identity was linked'
+          schema:
+            type: string
+            enum:
+              - createdAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: Identities and invites
+          description: A page of the user's identities
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5907,7 +6023,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserIdentitiesResponse'
+                $ref: '#/components/schemas/UserIdentitiesPage'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
         '401':
@@ -5996,6 +6112,72 @@ paths:
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
   /v1/admin/users/{id}/identity-invites:
+    get:
+      tags:
+        - Admin - User Identities
+      summary: List a user's invites
+      description: |
+        A page of the user's outstanding invites to sign in with a provider,
+        oldest first unless `sort` says otherwise. An expired invite is listed
+        until the hourly cleanup removes it; check `expiresAt`.
+
+        **Required permissions:**
+
+        - `tereo.users.read`
+      operationId: listAdminUserIdentityInvites
+      security:
+        - BearerAuth:
+            - tereo.users.read
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+        - name: sort
+          in: query
+          required: false
+          description: '`createdAt` (when the invite was issued) or `expiresAt`'
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - expiresAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+      responses:
+        '200':
+          description: A page of the user's invites
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserIdentityInvitesPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
     post:
       tags:
         - Admin - User Identities
@@ -9001,12 +9183,13 @@ paths:
         - Admin - Role Users
       summary: Get users with role
       description: |
-        Returns every direct assignment of the role (global and in any
-        organization) as `users`, ordered by email: a user holding it in
-        several scopes appears once per scope, told apart by `organizationId`.
-        The unarchived groups holding the role are listed as `groups`, with
-        their member counts; their members are not in `users` — list them with
-        `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
+        Returns a page of the role's direct assignments (global and in any
+        organization), one row per assignment: a user holding it in several
+        scopes appears once per scope, under each assignment's `id`, told apart
+        by `organizationId`. Sorts by the user's `email` (default) or
+        `assignedAt`. Users holding the role through a group are not listed
+        here: `GET /v1/admin/roles/{id}/groups` lists those groups. Works for
+        archived roles too.
 
         **Required permissions:**
 
@@ -9017,9 +9200,30 @@ paths:
             - tereo.roles.read
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - email
+              - assignedAt
+            default: email
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: Users with this role
+          description: A page of the role's direct assignments
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -9141,6 +9345,74 @@ paths:
                       - resource_archived
                   error_description:
                     type: string
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/roles/{id}/groups:
+    get:
+      tags:
+        - Admin - Role Users
+      summary: Get groups holding a role
+      description: |
+        Returns a page of the unarchived groups holding the role, with their
+        member counts, by `name` (default) or `createdAt`. Their members hold
+        the role through the group, in the group's scope; list them with
+        `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
+
+        **Required permissions:**
+
+        - `tereo.roles.read`
+      operationId: getAdminRoleGroups
+      security:
+        - BearerAuth:
+            - tereo.roles.read
+      parameters:
+        - $ref: '#/components/parameters/RoleIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - name
+              - createdAt
+            default: name
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+      responses:
+        '200':
+          description: A page of the groups holding the role
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleGroupsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - missing tereo.roles.read permission
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
         '429':
           $ref: '#/components/responses/RateLimitResponse'
         '500':
@@ -9596,8 +9868,9 @@ paths:
         - Admin - Organization Members
       summary: List organization members
       description: |
-        Returns the members of the organization, ordered by email. Not
-        paginated. Archived organizations' members stay viewable.
+        Returns a page of the organization's members, by the member's `email`
+        (default) or by when they joined (`createdAt`). Archived organizations'
+        members stay viewable.
 
         **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
 
@@ -9609,9 +9882,30 @@ paths:
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/OrganizationIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - email
+              - createdAt
+            default: email
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: List of organization members
+          description: A page of the organization's members
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -10184,8 +10478,8 @@ paths:
         - Admin - Identity Providers
       summary: List identity providers
       description: |
-        Returns every identity provider, active or not, ordered by display name. The
-        client secret is never returned.
+        Returns a page of the identity providers, active or not, by display name unless
+        `sort` says otherwise. The client secret is never returned.
 
         **Required permissions:**
 
@@ -10194,15 +10488,39 @@ paths:
       security:
         - BearerAuth:
             - tereo.identity-providers.read
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          description: '`displayName`, `slug` or `createdAt`'
+          schema:
+            type: string
+            enum:
+              - displayName
+              - slug
+              - createdAt
+            default: displayName
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The identity providers
+          description: A page of the identity providers
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/IdentityProvider'
+                $ref: '#/components/schemas/IdentityProvidersPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -10827,7 +11145,7 @@ paths:
         - Admin - Identity Provider Domains
       summary: List a provider's domains
       description: |
-        Returns the email domains claimed by the provider, ordered by domain, with their organization and default roles.
+        Returns a page of the email domains claimed by the provider, by domain unless `sort` says otherwise, with their organization and default roles.
 
         **Required permissions:**
 
@@ -10838,18 +11156,38 @@ paths:
             - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
+        - name: sort
+          in: query
+          required: false
+          description: '`domain` or `createdAt`'
+          schema:
+            type: string
+            enum:
+              - domain
+              - createdAt
+            default: domain
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The domains
+          description: A page of the domains
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/IdentityProviderDomain'
+                $ref: '#/components/schemas/IdentityProviderDomainsPage'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
-          description: Malformed id
+          description: Malformed id or query, or `invalid_cursor`
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -11913,9 +12251,10 @@ paths:
         - Admin - Branding
       summary: List a client's branding grants
       description: |
-        Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Lists the active
-        grants: users who may edit this client's branding and nothing else about it. A grantee cannot list or
-        change grants. `tereo-ui` takes no grants: `403` for everyone, `tereo.branding.admin` included.
+        Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Returns a
+        page of the active grants, oldest first by default: users who may edit this client's branding and nothing
+        else about it. A grantee cannot list or change grants. `tereo-ui` takes no grants: `403` for everyone,
+        `tereo.branding.admin` included. Sorts by `grantedAt` (default) or the grantee's `email`.
 
         **Required permissions:**
 
@@ -11924,9 +12263,31 @@ paths:
       security:
         - BearerAuth:
             - tereo.branding.read
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - grantedAt
+              - email
+            default: grantedAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: Active grants
+          description: A page of active grants
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -11938,6 +12299,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BrandingGrantList'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -19047,8 +19410,9 @@ paths:
         - Admin - Notifications
       summary: List notification channels
       description: |
-        Lists the channels core can send through, with a JSON Schema of the `settings` and the
-        `secrets` a connection to each takes. An admin UI can build its connection form from it.
+        Returns a page of the channels core can send through, by `channel`, with a JSON Schema of
+        the `settings` and the `secrets` a connection to each takes. An admin UI can build its
+        connection form from it.
 
         **Required permission:** `tereo.notifications.deliveries.read`
 
@@ -19059,9 +19423,30 @@ paths:
       security:
         - BearerAuth:
             - tereo.notifications.deliveries.read
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - channel
+            default: channel
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The channels
+          description: A page of the channels
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -19073,6 +19458,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ListNotificationChannelsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -19088,7 +19475,8 @@ paths:
         - Admin - Notifications
       summary: List notification connections
       description: |
-        Lists connections, optionally of one channel. Secrets are never returned.
+        Returns a page of the connections, optionally of one channel (`channel`, bound to the
+        cursor), by `slug` (default) or `createdAt`. Secrets are never returned.
 
         **Required permission:** `tereo.notifications.deliveries.read`
 
@@ -19101,9 +19489,30 @@ paths:
             - tereo.notifications.deliveries.read
       parameters:
         - $ref: '#/components/parameters/NotificationChannelFilterParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - slug
+              - createdAt
+            default: slug
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The connections
+          description: A page of the connections
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -28728,10 +29137,29 @@ components:
           $ref: '#/components/schemas/TotpStatus'
     SessionsResponse:
       type: object
+      description: Cursor-paginated list of the caller's active sessions
       required:
-        - sessions
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        sessions:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
           items:
             type: object
@@ -28768,14 +29196,29 @@ components:
                 description: Whether this is the session the request's token belongs to.
     UserSessionsResponse:
       type: object
+      description: Cursor-paginated list of a user's active sessions
       required:
-        - userId
-        - sessions
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        userId:
-          type: string
-          format: uuid
-        sessions:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
           items:
             type: object
@@ -29592,33 +30035,57 @@ components:
               description: List of permissions assigned to this role (simplified)
     RoleUsersResponse:
       type: object
+      description: Cursor-paginated list of a role's direct assignments
       required:
-        - roleId
-        - users
-        - groups
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        roleId:
-          type: string
-          format: uuid
-        users:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
           items:
             type: object
-            description: One per direct assignment of the role. A user holding it globally and in an organization appears once for each. Users holding the role only through a group are not listed here; see `groups`.
+            description: One per direct assignment of the role. A user holding it globally and in an organization appears once for each, under each assignment's `id`. Users holding the role only through a group are not listed here; see `GET /v1/admin/roles/{id}/groups`.
             required:
               - id
+              - userId
               - email
               - name
               - isActive
               - organizationId
               - organization
               - expiresAt
+              - assignedAt
               - via
             properties:
               id:
                 type: string
                 format: uuid
-                description: User ID
+                description: The assignment's id
+              userId:
+                type: string
+                format: uuid
+                description: The user holding the role
+              assignedAt:
+                type: string
+                format: date-time
+                description: When the role was assigned
               email:
                 type: string
                 format: email
@@ -29655,15 +30122,39 @@ components:
                     type: string
                     enum:
                       - direct
-        groups:
+    RoleGroupsResponse:
+      type: object
+      description: Cursor-paginated list of the unarchived groups holding a role. Their members hold it through the group, in the group's scope; it is removed by taking a user out of the group, or the role from the group.
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
-          description: The unarchived groups holding the role, by name. Their members hold it through the group, in the group's scope; it is removed by taking a user out of the group, or the role from the group.
           items:
             type: object
             required:
               - id
               - slug
               - name
+              - createdAt
               - organizationId
               - organization
               - memberCount
@@ -29676,6 +30167,9 @@ components:
                 type: string
               name:
                 type: string
+              createdAt:
+                type: string
+                format: date-time
               organizationId:
                 type:
                   - string
@@ -30532,17 +31026,32 @@ components:
           $ref: '#/components/schemas/ListTotal'
     OrganizationMembersResponse:
       type: object
+      description: Cursor-paginated list of an organization's members
       required:
-        - organizationId
-        - members
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        organizationId:
-          type: string
-          format: uuid
-        members:
+        data:
           type: array
           items:
             $ref: '#/components/schemas/OrganizationMember'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     OrganizationMemberRolesResponse:
       type: object
       required:
@@ -35001,8 +35510,13 @@ components:
           format: date-time
     ListNotificationConnectionsResponse:
       type: object
+      description: Cursor-paginated list of notification connections
       required:
         - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -35030,6 +35544,20 @@ components:
                           at:
                             type: string
                             format: date-time
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateNotificationConnectionRequest:
       type: object
       additionalProperties: false
@@ -35147,13 +35675,32 @@ components:
           additionalProperties: true
     ListNotificationChannelsResponse:
       type: object
+      description: Cursor-paginated list of the channels core can send through
       required:
         - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
           items:
             $ref: '#/components/schemas/NotificationChannelInfo'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     NotificationConnectionEventData:
       type: object
       required:
@@ -35679,6 +36226,34 @@ components:
           description: The login button's label
           examples:
             - Google
+    UpstreamProvidersPage:
+      type: object
+      description: A page of the active identity providers a sign-in page offers
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpstreamProviderSummary'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     ConsentDetailsResponse:
       type: object
       required:
@@ -35879,6 +36454,34 @@ components:
             - 'null'
           format: date-time
           description: Null until the identity is used to sign in
+    UserIdentitiesPage:
+      type: object
+      description: A page of the identity provider accounts linked to a user
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserIdentity'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     StartIdentityLinkRequest:
       type: object
       required:
@@ -36112,9 +36715,14 @@ components:
       type: object
       description: An invite to sign in with a provider, as an admin sees it. It stays listed after `expiresAt` until the hourly cleanup removes it.
       required:
+        - id
         - provider
         - expiresAt
+        - createdAt
       properties:
+        id:
+          type: string
+          format: uuid
         provider:
           type: object
           required:
@@ -36132,21 +36740,37 @@ components:
         expiresAt:
           type: string
           format: date-time
-    UserIdentitiesResponse:
+        createdAt:
+          type: string
+          format: date-time
+    UserIdentityInvitesPage:
       type: object
+      description: A page of a user's outstanding invites to sign in with a provider
       required:
-        - identities
-        - invites
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        identities:
+        data:
           type: array
-          items:
-            $ref: '#/components/schemas/UserIdentity'
-        invites:
-          type: array
-          description: Outstanding invites (an expired invite is listed until the hourly cleanup removes it; check `expiresAt`)
           items:
             $ref: '#/components/schemas/UserIdentityInvite'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIdentityInviteRequest:
       type: object
       required:
@@ -36571,6 +37195,34 @@ components:
         updatedAt:
           type: string
           format: date-time
+    IdentityProvidersPage:
+      type: object
+      description: A page of the identity providers
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityProvider'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIdentityProviderRequest:
       type: object
       required:
@@ -36843,6 +37495,34 @@ components:
                 type: string
               displayName:
                 type: string
+    IdentityProviderDomainsPage:
+      type: object
+      description: A page of the email domains a provider claims
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityProviderDomain'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIdentityProviderDomainRequest:
       type: object
       required:
@@ -37460,12 +38140,17 @@ components:
     BrandingGrant:
       type: object
       required:
+        - id
         - userId
         - email
         - name
         - grantedBy
         - grantedAt
       properties:
+        id:
+          type: string
+          format: uuid
+          description: The grant's id
         userId:
           type: string
           format: uuid
@@ -37483,13 +38168,32 @@ components:
           format: date-time
     BrandingGrantList:
       type: object
+      description: Cursor-paginated list of a client's active branding grants
       required:
         - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
           items:
             $ref: '#/components/schemas/BrandingGrant'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     BrandingAddGrantRequest:
       type: object
       required:

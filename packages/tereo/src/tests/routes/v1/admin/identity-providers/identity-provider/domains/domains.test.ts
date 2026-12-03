@@ -16,6 +16,11 @@ import {
   ensureTestOrganization,
   getTestPrincipalToken,
 } from "../../../../../../support/principals.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../../support/pages.js";
 
 declare global {
   interface Response {
@@ -168,8 +173,80 @@ describe("GET and POST /v1/admin/identity-providers/:id/domains", () => {
     const list = await (
       await call(readToken, "GET", `/${provider.id}/domains`)
     ).json();
-    expect(list).toHaveLength(1);
-    expect(list[0].id).toBe(body.id);
+    expect(list.data).toHaveLength(1);
+    expect(list.data[0].id).toBe(body.id);
+  });
+
+  it("pages the domains by name, forward and back, and counts them", async () => {
+    const provider = await newProvider();
+    const names: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const name = `pg${i}-${generateUniqueId().toLowerCase()}.com`;
+      expect(
+        (await postDomain(writeToken, provider.id, { domain: name })).status
+      ).toBe(201);
+      names.push(name);
+    }
+    const path = `/v1/admin/identity-providers/${provider.id}/domains`;
+    const ids = (
+      await prisma.identityProviderDomain.findMany({
+        where: { providerId: provider.id },
+        orderBy: [{ domain: "asc" }, { id: "asc" }],
+      })
+    ).map((d) => d.id);
+    const { pages, forward, backward } = await walkPages(path, readToken, {
+      limit: "2",
+    });
+    expect(pages.map((p) => p.body.data.length)).toEqual([2, 2, 1]);
+    expect(forward).toEqual(ids);
+    expect(backward).toEqual(ids);
+    expect(await readTotals(path, readToken, { limit: "2" })).toEqual({
+      total: 5,
+      nextTotal: 5,
+      omittedWithoutFlag: true,
+    });
+
+    const newest = await getPage(path, readToken, {
+      sort: "createdAt",
+      sortDir: "desc",
+      limit: "1",
+    });
+    expect(newest.body.data[0].id).toBe(
+      (
+        await prisma.identityProviderDomain.findFirstOrThrow({
+          where: { domain: names[4] },
+        })
+      ).id
+    );
+  });
+
+  it("defaults to 50 domains a page and refuses a foreign or re-sorted cursor", async () => {
+    const [a, b] = [await newProvider(), await newProvider()];
+    for (const p of [a, b]) {
+      for (let i = 0; i < 2; i++) {
+        await postDomain(writeToken, p.id, {
+          domain: `cur${i}-${generateUniqueId().toLowerCase()}.com`,
+        });
+      }
+    }
+    const path = (id: string) => `/v1/admin/identity-providers/${id}/domains`;
+    expect((await getPage(path(a.id), readToken)).body.limit).toBe(50);
+    expect(
+      (await getPage(path(a.id), readToken, { limit: "201" })).status
+    ).toBe(400);
+    const first = await getPage(path(a.id), readToken, { limit: "1" });
+    const cursor = first.body.nextCursor!;
+    for (const res of [
+      await getPage(path(b.id), readToken, { limit: "1", cursor }),
+      await getPage(path(a.id), readToken, {
+        limit: "1",
+        sort: "createdAt",
+        cursor,
+      }),
+    ]) {
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe("invalid_cursor");
+    }
   });
 
   it("rejects a malformed domain", async () => {

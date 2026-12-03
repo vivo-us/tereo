@@ -19,6 +19,7 @@ import {
 import {
   Alert,
   Badge,
+  Button,
   ConfirmationModal,
   EmptyState,
   IconButton,
@@ -38,7 +39,14 @@ const endpointOf = (c: NotificationConnection) => {
 export const ConnectionList = () => {
   const { hasPermission } = useAuth();
   const canAdmin = hasPermission("tereo.notifications.admin");
-  const { data = [], isLoading, error } = useConnections();
+  const {
+    rows: data,
+    isLoading,
+    error,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useConnections();
   const setDefault = useSetDefaultConnection();
   const remove = useDeleteConnection();
 
@@ -195,6 +203,16 @@ export const ConnectionList = () => {
             </EmptyState>
           }
         />
+      )}
+      {hasNextPage && (
+        <Button
+          variant="secondary"
+          size="sm"
+          isLoading={isFetchingNextPage}
+          onClick={() => fetchNextPage()}
+        >
+          Load more
+        </Button>
       )}
 
       <ConnectionFormModal show={creating} onClose={() => setCreating(false)} />

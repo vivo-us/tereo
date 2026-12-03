@@ -34,8 +34,11 @@ export interface OrganizationListResponse {
 }
 
 export interface OrganizationMembersResponse {
-  organizationId: string;
-  members: OrganizationMemberResponse[];
+  data: OrganizationMemberResponse[];
+  hasMore: boolean;
+  limit: number;
+  nextCursor: string | null;
+  prevCursor: string | null;
 }
 
 export interface MemberRolesResponse {

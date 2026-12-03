@@ -39,6 +39,7 @@ import {
   Alert,
   Badge,
   BorderedSection,
+  Button,
   Card,
   Centered,
   Col,
@@ -142,7 +143,7 @@ export const UserDetail = () => {
   const { data: rolesData } = useUserRoles(id);
   const { data: groups } = useUserGroups(id);
   const { data: permissionsData } = useUserPermissions(id);
-  const { data: sessionsData } = useUserSessions(id);
+  const sessionsQuery = useUserSessions(id);
   const { data: totpStatus } = useUserTotpStatus(id);
 
   useDocumentTitle(user?.name || user?.email);
@@ -313,9 +314,9 @@ export const UserDetail = () => {
                 canDelete ? <RevokeAllSessionsButton userId={id} /> : undefined
               }
             />
-            {sessionsData?.sessions.length ? (
+            {sessionsQuery.rows.length ? (
               <ul className="t-sessions-list">
-                {sessionsData.sessions.map((session) => (
+                {sessionsQuery.rows.map((session) => (
                   <li
                     key={session.id}
                     className={
@@ -361,6 +362,16 @@ export const UserDetail = () => {
               </ul>
             ) : (
               <EmptyState>No active sessions</EmptyState>
+            )}
+            {sessionsQuery.hasNextPage && (
+              <Button
+                variant="secondary"
+                size="sm"
+                isLoading={sessionsQuery.isFetchingNextPage}
+                onClick={() => sessionsQuery.fetchNextPage()}
+              >
+                Load more
+              </Button>
             )}
           </Card>
         </Col>

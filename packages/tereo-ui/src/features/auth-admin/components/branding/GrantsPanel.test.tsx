@@ -10,6 +10,7 @@ vi.mock("@/lib/auth", async () =>
 );
 
 const grant = {
+  id: "g1",
   userId: "u1",
   email: "pat@example.com",
   name: "Pat",
@@ -43,7 +44,8 @@ describe("GrantsPanel", () => {
     renderPanel();
     expect(await screen.findByText("pat@example.com")).toBeInTheDocument();
     expect(authMock.axios.get).toHaveBeenCalledWith(
-      "/v1/admin/branding/clients/c1/grants"
+      "/v1/admin/branding/clients/c1/grants",
+      { params: { limit: 50, includeTotal: "true" } }
     );
     await userEvent
       .setup()
@@ -53,6 +55,34 @@ describe("GrantsPanel", () => {
         "/v1/admin/branding/clients/c1/grants/u1"
       )
     );
+  });
+
+  it("reads the next page with Load more", async () => {
+    authMock.axios.get.mockReset();
+    authMock.axios.get
+      .mockResolvedValueOnce({
+        data: { data: [grant], hasMore: true, nextCursor: "n1" },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          data: [
+            { ...grant, id: "g2", userId: "u2", email: "sam@example.com" },
+          ],
+          hasMore: false,
+          nextCursor: null,
+        },
+      });
+    renderPanel();
+    await screen.findByText("pat@example.com");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Load more" }));
+    expect(await screen.findByText("sam@example.com")).toBeInTheDocument();
+    expect(authMock.axios.get).toHaveBeenLastCalledWith(
+      "/v1/admin/branding/clients/c1/grants",
+      { params: { limit: 50, cursor: "n1" } }
+    );
+    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 
   it("grants by user id when the viewer cannot search users", async () => {
