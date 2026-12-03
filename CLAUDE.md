@@ -158,8 +158,8 @@ nothing in `tereo` uses `@dianemo/core`.
 shutdown starts, never for Postgres or Redis; core listens only after start-up), `/health` (dependencies).
 
 **Websocket messages** go through `utils/realtime.ts`, never `io.emit` from a route: the change's
-transaction writes a `socket` row to `core.outbox`; after commit the API pod sends the message
-directly (the fast path), and the worker's socket lane delivers it from that row (the durable retry).
+transaction writes a `socket` row to `core.outbox` (`notify…Tx` / `disconnect…Tx`), and after commit
+only the worker's socket lane sends it. Nothing goes out for a rollback; API pods never emit.
 
 ## What not to do
 
