@@ -15,7 +15,7 @@ import { AppError, ConflictError } from "../errors.js";
 import { assertAdminRemains } from "../adminGuard.js";
 import { resolveProvisionedRole } from "./roles.js";
 import type { CustomRoleEntry } from "./schema.js";
-import { afterGroupChange } from "../groups.js";
+import { notifyGroupChangeTx } from "../groups.js";
 import { logger } from "../logger.js";
 import db from "../db/index.js";
 import env from "../../env.js";
@@ -24,10 +24,10 @@ import {
   redactWebhookUrl,
 } from "../webhookEndpointEvents.js";
 import {
-  disconnectTokenSockets,
-  notifyRoleDeleted,
-  notifyRolePermissionsChanged,
-  notifyRoleStatusChanged,
+  disconnectTokenSocketsTx,
+  notifyRoleDeletedTx,
+  notifyRolePermissionsChangedTx,
+  notifyRoleStatusChangedTx,
 } from "../../utils/realtime.js";
 import {
   applyBranding,
@@ -1726,14 +1726,15 @@ export const applyProvisioning = async (
         await applyBranding(tx, set, brandingImages, result);
         await markMissing(tx, p, now, result);
         await markGroupsMissing(tx, set, now, result);
+        await disconnectTokenSocketsTx(tx, roleChanges.revokedJtis);
+        for (const id of roleChanges.permissionsChanged)
+          await notifyRolePermissionsChangedTx(tx, id);
+        for (const id of roleChanges.statusChanged)
+          await notifyRoleStatusChangedTx(tx, id);
+        await notifyGroupChangeTx(tx, groupChanges);
         // A dry run computed the result against the real rows; roll it back.
         if (options.dryRun) throw new DryRunRollback(result);
-        return {
-          result,
-          bucketNames: content.bucketNames,
-          roleChanges,
-          groupChanges,
-        };
+        return { result, bucketNames: content.bucketNames };
       },
       { timeout: 120_000 }
     );
@@ -1741,7 +1742,7 @@ export const applyProvisioning = async (
     if (err instanceof DryRunRollback) return err.result;
     throw err;
   }
-  const { result, bucketNames, roleChanges, groupChanges } = applied;
+  const { result, bucketNames } = applied;
   // The apply is committed, so a failure here is logged.
   const after = async (what: string, step: () => unknown) => {
     try {
@@ -1750,18 +1751,6 @@ export const applyProvisioning = async (
       logger.error({ err }, `Provisioning: ${what} failed after commit`);
     }
   };
-  disconnectTokenSockets(roleChanges.revokedJtis);
-  for (const id of roleChanges.permissionsChanged)
-    await after("notifying a role's permission change", () =>
-      notifyRolePermissionsChanged(id)
-    );
-  for (const id of roleChanges.statusChanged)
-    await after("notifying a role's status change", () =>
-      notifyRoleStatusChanged(id)
-    );
-  await after("notifying group members", async () =>
-    afterGroupChange(groupChanges)
-  );
   for (const name of new Set(bucketNames))
     await broadcastBucketInvalidate(name);
   if (result.branding.length > 0)
@@ -1846,108 +1835,103 @@ export const deprovisionMissing = async (
   const cutoff = new Date(
     now.getTime() - env.REGISTRY_RETIREMENT_GRACE_HOURS * 60 * 60 * 1000
   );
-  const {
-    missingBuckets,
-    jtis,
-    services,
-    integrations,
-    clients,
-    archivedRoles,
-  } = await prisma.$transaction(
-    async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${PROVISIONING_LOCK}, 0))`;
-      const stale = { provisioned: true, unprovisionedAt: { lte: cutoff } };
-      const dueServices = await tx.service.findMany({
-        where: { ...stale, kind: "service", isActive: true },
-        include: { client: { include: { serviceAccountUser: true } } },
-      });
-      const missingBuckets: string[] = [];
-      for (const service of dueServices) {
-        const { client, accountUserId } = serviceRows(service);
-        await updateServiceTx(
-          tx,
-          {
-            id: service.id,
-            name: service.name,
-            isActive: true,
-            client,
-            accountUserId,
-          },
-          { isActive: false },
-          SYSTEM_ACTOR
-        );
-        await db.accessTokens.revokeByClientId(client.id, tx);
-        // No declaration is left to drop them from; they retire, and can be
-        // deleted, as if one had. A cleared hash makes a return re-apply the
-        // declaration, which brings back the buckets it lists.
-        await tx.service.update({
-          where: { id: service.id },
-          data: { declarationHash: null },
+  const { missingBuckets, services, integrations, clients, archivedRoles } =
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${PROVISIONING_LOCK}, 0))`;
+        const stale = { provisioned: true, unprovisionedAt: { lte: cutoff } };
+        const dueServices = await tx.service.findMany({
+          where: { ...stale, kind: "service", isActive: true },
+          include: { client: { include: { serviceAccountUser: true } } },
         });
-        const buckets = await tx.bucket.updateManyAndReturn({
-          where: {
-            serviceId: service.id,
-            deletedAt: null,
-            missingSince: null,
-            retiredAt: null,
-          },
-          data: { missingSince: now },
-          select: { name: true },
+        const missingBuckets: string[] = [];
+        for (const service of dueServices) {
+          const { client, accountUserId } = serviceRows(service);
+          await updateServiceTx(
+            tx,
+            {
+              id: service.id,
+              name: service.name,
+              isActive: true,
+              client,
+              accountUserId,
+            },
+            { isActive: false },
+            SYSTEM_ACTOR
+          );
+          await db.accessTokens.revokeByClientId(client.id, tx);
+          // No declaration is left to drop them from; they retire, and can be
+          // deleted, as if one had. A cleared hash makes a return re-apply the
+          // declaration, which brings back the buckets it lists.
+          await tx.service.update({
+            where: { id: service.id },
+            data: { declarationHash: null },
+          });
+          const buckets = await tx.bucket.updateManyAndReturn({
+            where: {
+              serviceId: service.id,
+              deletedAt: null,
+              missingSince: null,
+              retiredAt: null,
+            },
+            data: { missingSince: now },
+            select: { name: true },
+          });
+          missingBuckets.push(...buckets.map((b) => b.name));
+        }
+
+        // Their tokens are revoked with the deactivation.
+        const dueIntegrations = await tx.service.findMany({
+          where: { ...stale, kind: "integration", isActive: true },
+          select: { id: true },
         });
-        missingBuckets.push(...buckets.map((b) => b.name));
-      }
+        for (const { id } of dueIntegrations)
+          await updateIntegrationTx(
+            tx,
+            integrationRef(await db.services.getIntegration(id, tx)),
+            { isActive: false },
+            SYSTEM_ACTOR,
+            { action: "unprovisioned" }
+          );
 
-      // Their tokens are revoked with the deactivation.
-      const dueIntegrations = await tx.service.findMany({
-        where: { ...stale, kind: "integration", isActive: true },
-        select: { id: true },
-      });
-      for (const { id } of dueIntegrations)
-        await updateIntegrationTx(
-          tx,
-          integrationRef(await db.services.getIntegration(id, tx)),
-          { isActive: false },
-          SYSTEM_ACTOR,
-          { action: "unprovisioned" }
+        const dueClients = await tx.oAuthClient.findMany({
+          where: { ...stale, service: { is: null } },
+        });
+        // Each delete holds its client's images to commit, so every profile
+        // lock comes first: an admin save of a later client, holding that
+        // lock and waiting on images, would deadlock with the loop.
+        await db.brandingProfiles.lockManyForWrite(
+          dueClients.map((c) => c.id),
+          tx
         );
+        const jtis: string[] = [];
+        for (const client of dueClients)
+          jtis.push(...(await deleteLoginClientTx(tx, client, SYSTEM_ACTOR)));
 
-      const dueClients = await tx.oAuthClient.findMany({
-        where: { ...stale, service: { is: null } },
-      });
-      // Each delete holds its client's images to commit, so every profile
-      // lock comes first: an admin save of a later client, holding that
-      // lock and waiting on images, would deadlock with the loop.
-      await db.brandingProfiles.lockManyForWrite(
-        dueClients.map((c) => c.id),
-        tx
-      );
-      const jtis: string[] = [];
-      for (const client of dueClients)
-        jtis.push(...(await deleteLoginClientTx(tx, client, SYSTEM_ACTOR)));
-
-      const archivedRoles = await archiveDueRoles(tx, cutoff, now);
-      for (const { id } of archivedRoles)
-        await revokeHolderClientTokens(tx, id);
-      return {
-        missingBuckets,
-        jtis,
-        services: dueServices.length,
-        integrations: dueIntegrations.length,
-        clients: dueClients.length,
-        archivedRoles,
-      };
-    },
-    { timeout: 30_000 }
-  );
+        const archivedRoles = await archiveDueRoles(tx, cutoff, now);
+        for (const { id } of archivedRoles)
+          await revokeHolderClientTokens(tx, id);
+        await disconnectTokenSocketsTx(tx, jtis);
+        for (const { id } of archivedRoles) {
+          await notifyRoleDeletedTx(
+            tx,
+            (await db.roles.getUserIdsByRoleId(id, tx)).map((h) => h.userId)
+          );
+        }
+        return {
+          missingBuckets,
+          jtis,
+          services: dueServices.length,
+          integrations: dueIntegrations.length,
+          clients: dueClients.length,
+          archivedRoles,
+        };
+      },
+      { timeout: 30_000 }
+    );
   for (const name of missingBuckets) await broadcastBucketInvalidate(name);
-  disconnectTokenSockets(jtis);
   // Deleted clients took their profiles with them.
   if (clients > 0) await invalidateAfterWrite();
-  for (const { id } of archivedRoles) {
-    notifyRoleDeleted(
-      (await db.roles.getUserIdsByRoleId(id)).map((h) => h.userId)
-    );
-  }
   // Their own transactions: a group with many members, or one waiting on a
   // member's lock, fails alone, and the next run retries it.
   let groups = 0;
@@ -1963,7 +1947,6 @@ export const deprovisionMissing = async (
         ),
       cutoff
     );
-    afterGroupChange(archivedGroups);
     groups = archivedGroups.count;
   } catch (err) {
     logger.error({ err }, "Provisioning: archiving dropped groups failed");

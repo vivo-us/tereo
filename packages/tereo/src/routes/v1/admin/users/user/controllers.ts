@@ -35,8 +35,8 @@ import {
   withParentEtag,
 } from "../../../../../middleware/etag.js";
 import {
-  disconnectTokenSockets,
-  notifyUserRolesChanged,
+  disconnectTokenSocketsTx,
+  notifyUserRolesChangedTx,
 } from "../../../../../utils/realtime.js";
 import {
   assertCanGrant,
@@ -319,7 +319,7 @@ export const setUserRoles = async (req: Request, res: Response) => {
 
   // 30 s: the user's authority lock may be held by a group change, which
   // takes every member's (utils/groups.ts).
-  const { userRoles, revokedJtis } = await db.$transaction(
+  const userRoles = await db.$transaction(
     async (tx) => {
       // A grant races a credential reset's check of what the user holds.
       await assertIfMatch(req, tx, () => db.users.lockAuthority(id, tx));
@@ -397,13 +397,12 @@ export const setUserRoles = async (req: Request, res: Response) => {
         entityId: id,
         data: { userId: id, email: targetUser.email, roleIds: roleIds },
       });
-      return { userRoles: result, revokedJtis };
+      await disconnectTokenSocketsTx(tx, revokedJtis);
+      await notifyUserRolesChangedTx(tx, id);
+      return result;
     },
     { timeout: 30_000 }
   );
-
-  disconnectTokenSockets(revokedJtis);
-  notifyUserRolesChanged(id);
 
   res.json(await userRolesResponse(id, userRoles));
 };

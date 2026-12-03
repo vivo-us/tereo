@@ -1,7 +1,7 @@
 import type { OrgMemberRole } from "../../../../../../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganization.js";
 import { formatOrganizationMember } from "../../../../../../utils/transformers.js";
-import { notifyOrgMembershipChanged } from "../../../../../../utils/realtime.js";
+import { notifyOrgMembershipChangedTx } from "../../../../../../utils/realtime.js";
 import { UserType } from "../../../../../../../prisma/generated/client/index.js";
 import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
@@ -104,10 +104,10 @@ export const addMember = async (req: Request, res: Response) => {
           memberRole: created.memberRole,
         },
       });
+      await notifyOrgMembershipChangedTx(tx, created.userId, params.id);
       return created;
     },
     { timeout: 30_000 }
   );
-  notifyOrgMembershipChanged(member.userId, params.id);
   res.status(201).json(formatOrganizationMember(member));
 };

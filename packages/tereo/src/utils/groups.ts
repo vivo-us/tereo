@@ -12,8 +12,8 @@ import type {
   OrgMemberRole,
 } from "../../prisma/generated/client/index.js";
 import {
-  disconnectTokenSockets,
-  notifyUsersRolesChanged,
+  disconnectTokenSocketsTx,
+  notifyUsersRolesChangedTx,
 } from "../utils/realtime.js";
 import {
   computeChanges,
@@ -36,7 +36,7 @@ import {
  * The one way groups change: the admin API and provisioning both come here,
  * so every guard on direct role grants holds for grants through a group.
  * Callers own the transaction (provisioning applies many changes in one) and
- * call `afterGroupChange` once it commits.
+ * call `notifyGroupChangeTx` in it.
  *
  * Lock order, in each transaction. A directory's group writers take the SCIM
  * connection row (`FOR NO KEY UPDATE`) before step 1; nothing takes a
@@ -997,10 +997,19 @@ export const recordRoleDeletedFromGroupsTx = async (
   }
 };
 
-/** After commit: ends sockets of revoked tokens and tells members to refresh. */
-export const afterGroupChange = (
-  change: Pick<GroupChange, "affectedUserIds" | "revokedJtis">
-): void => {
-  if (change.revokedJtis.length > 0) disconnectTokenSockets(change.revokedJtis);
-  notifyUsersRolesChanged(change.affectedUserIds);
+/**
+ * In the change's transaction: ends sockets of revoked tokens and tells
+ * members to refresh, once it commits. Returns `change`.
+ */
+export const notifyGroupChangeTx = async <
+  C extends Pick<GroupChange, "affectedUserIds" | "revokedJtis">,
+>(
+  tx: Tx,
+  change: C
+): Promise<C> => {
+  if (change.revokedJtis.length > 0) {
+    await disconnectTokenSocketsTx(tx, change.revokedJtis);
+  }
+  await notifyUsersRolesChangedTx(tx, change.affectedUserIds);
+  return change;
 };

@@ -160,8 +160,12 @@ reaper dispatches under it, so the delivery chains off the request that caused i
 
 1. **Inside the transaction**: `logAuditTx` and `emitTx` write to the same `tx` as the business write,
    so they commit or roll back together. Call them last, just before returning from the callback.
-2. **Outside the transaction**: side effects with no database write — WebSocket notifications
-   (`websocket/emitters/`) — run after `db.$transaction` resolves. `updateRole` is the example.
+2. **WebSocket messages are written in the transaction too**: `notify…Tx(tx, …)` /
+   `disconnect…Tx(tx, …)` from `utils/realtime.ts` add a step to the transaction's one `socket` row
+   in `core.outbox`. Once it commits (`onAfterCommit`) the pod sends the steps in order and deletes
+   the row; the worker's socket lane sends a row still there. A message may arrive twice; each is a
+   hint or a close of sockets already dead. `updateRole` is the example. Side effects with no
+   database write (a cache invalidation) still run after the transaction resolves.
 
 ## Adding a new event type
 

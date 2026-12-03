@@ -25,8 +25,8 @@ import {
   validateParams,
 } from "../../../../../../../../utils/validateReq.js";
 import {
-  disconnectTokenSockets,
-  notifyOrgRolesChanged,
+  disconnectTokenSocketsTx,
+  notifyOrgRolesChangedTx,
 } from "../../../../../../../../utils/realtime.js";
 import {
   ForbiddenError,
@@ -96,7 +96,7 @@ export const setMemberOrgRoles = async (req: Request, res: Response) => {
   await db.organizations.get(orgId);
   await assertNotIntegrationAccount(userId);
 
-  const { userRoles, revokedJtis } = await db.$transaction(
+  const userRoles = await db.$transaction(
     async (tx) => {
       await db.users.lockAuthority(userId, tx);
       // Under the lock removeMember and tier changes take, so the membership
@@ -187,13 +187,13 @@ export const setMemberOrgRoles = async (req: Request, res: Response) => {
           roleIds,
         },
       });
-      return { userRoles: result, revokedJtis };
+      await disconnectTokenSocketsTx(tx, revokedJtis);
+      await notifyOrgRolesChangedTx(tx, userId, orgId);
+      return result;
     },
     { timeout: 30_000 }
   );
 
-  disconnectTokenSockets(revokedJtis);
-  notifyOrgRolesChanged(userId, orgId);
   res.json({
     organizationId: orgId,
     userId,

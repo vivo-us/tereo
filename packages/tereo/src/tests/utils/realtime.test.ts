@@ -2,6 +2,7 @@
 // @module-tag platform
 import { connect, received, within } from "../support/socket.js";
 import { PermanentDispatchError } from "../../utils/outbox.js";
+import { withTransaction } from "../../utils/transaction.js";
 import { generateAccessToken } from "../../utils/tokens.js";
 import { LOGIN_CLIENT } from "../../definitions/index.js";
 import { createTestUser } from "../support/auth/users.js";
@@ -13,10 +14,10 @@ import {
   redisEmitterClient,
 } from "../../websocket/emitters/redisEmitter.js";
 import {
-  disconnectUserSockets,
+  disconnectUserSocketsTx,
   dispatchSocketCause,
   flushRealtime,
-  notifyUserRolesChanged,
+  notifyUserRolesChangedTx,
   redriveUndispatchedSocketRows,
 } from "../../utils/realtime.js";
 
@@ -56,10 +57,55 @@ const rolesChanged = (userId: string) => ({
 });
 
 describe("websocket messages", () => {
+  it("are written in the change's transaction and roll back with it", async () => {
+    const userId = crypto.randomUUID();
+    const failure = new Error("rolled back");
+    let written: { id: string }[] = [];
+    await expect(
+      withTransaction(async (tx) => {
+        await notifyUserRolesChangedTx(tx, userId);
+        written = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id::text FROM "core"."outbox"
+          WHERE destination = 'socket' AND payload::text LIKE ${`%${userId}%`}`;
+        throw failure;
+      })
+    ).rejects.toBe(failure);
+    await flushRealtime();
+    expect(written).toHaveLength(1);
+    expect(await socketRowsNaming(userId)).toEqual([]);
+  });
+
+  it("commit with the change, one row per transaction in the order recorded", async () => {
+    const { user, socket } = await userSocket();
+    const other = crypto.randomUUID();
+    try {
+      // The row is checked before this pod's send can delete it.
+      const rows = await withTransaction(async (tx) => {
+        await notifyUserRolesChangedTx(tx, user.id);
+        await disconnectUserSocketsTx(tx, other);
+        return tx.$queryRaw<{ payload: unknown }[]>`
+          SELECT payload FROM "core"."outbox"
+          WHERE destination = 'socket' AND payload::text LIKE ${`%${user.id}%`}`;
+      });
+      expect(rows).toHaveLength(1);
+      expect(rows[0].payload).toEqual({
+        steps: [
+          { kind: "notifyUserRolesChanged", args: [user.id] },
+          { kind: "disconnectUserSockets", args: [other] },
+        ],
+      });
+      await received(socket, "auth:permissions:changed", 2000);
+      await flushRealtime();
+      expect(await socketRowsNaming(user.id)).toEqual([]);
+    } finally {
+      socket.close();
+    }
+  });
+
   it("go out at once, and leave no outbox row once sent", async () => {
     const { user, socket } = await userSocket();
     try {
-      notifyUserRolesChanged(user.id);
+      await withTransaction((tx) => notifyUserRolesChangedTx(tx, user.id));
       await flushRealtime();
       await received(socket, "auth:permissions:changed", 2000);
       expect(await socketRowsNaming(user.id)).toEqual([]);
@@ -82,7 +128,7 @@ describe("websocket messages", () => {
 
   it("disconnect a user's sockets", async () => {
     const { user, socket } = await userSocket();
-    disconnectUserSockets(user.id);
+    await withTransaction((tx) => disconnectUserSocketsTx(tx, user.id));
     await flushRealtime();
     await within(socket.closed, 5000, "socket closed");
   });

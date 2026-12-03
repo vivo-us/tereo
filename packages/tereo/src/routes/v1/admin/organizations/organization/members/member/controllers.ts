@@ -23,8 +23,8 @@ import {
   validateQuery,
 } from "../../../../../../../utils/validateReq.js";
 import {
-  notifyBucketAccessChanged,
-  notifyOrgMembershipChanged,
+  notifyBucketAccessChangedTx,
+  notifyOrgMembershipChangedTx,
 } from "../../../../../../../utils/realtime.js";
 import {
   computeChanges,
@@ -69,7 +69,7 @@ export const removeMember = async (req: Request, res: Response) => {
   await assertNotIntegrationAccount(userId);
   // 30 s: the user's authority lock may be held by a group change, which
   // takes every member's (utils/groups.ts).
-  const revokedBuckets = await db.$transaction(
+  await db.$transaction(
     async (tx) => {
       await db.users.lockAuthority(userId, tx);
       await lockOrgOwners(tx, orgId);
@@ -121,7 +121,16 @@ export const removeMember = async (req: Request, res: Response) => {
       }
       // Like the roles, a grant on the organization's buckets would come back
       // with a re-added membership.
-      return await revokeOrganizationGrantsTx(tx, auth, orgId, userId);
+      const revokedBuckets = await revokeOrganizationGrantsTx(
+        tx,
+        auth,
+        orgId,
+        userId
+      );
+      await notifyOrgMembershipChangedTx(tx, userId, orgId);
+      for (const bucketName of revokedBuckets) {
+        await notifyBucketAccessChangedTx(tx, [userId], bucketName);
+      }
     },
     { timeout: 30_000 }
   );
@@ -133,11 +142,6 @@ export const removeMember = async (req: Request, res: Response) => {
     orgId,
     recordSessionsRevoked(auth, await db.users.get(userId))
   );
-
-  notifyOrgMembershipChanged(userId, orgId);
-  for (const bucketName of revokedBuckets) {
-    notifyBucketAccessChanged([userId], bucketName);
-  }
 
   res.status(204).send();
 };
@@ -210,10 +214,10 @@ export const updateMemberRole = async (req: Request, res: Response) => {
           previousMemberRole: previousRole,
         },
       });
+      await notifyOrgMembershipChangedTx(tx, userId, orgId);
       return updated;
     },
     { timeout: 30_000 }
   );
-  notifyOrgMembershipChanged(userId, orgId);
   res.json(formatOrganizationMember(member));
 };

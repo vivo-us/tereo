@@ -15,10 +15,10 @@ import {
   validateParams,
 } from "../../../../../utils/validateReq.js";
 import {
-  disconnectTokenSockets,
-  notifyRoleDeleted,
-  notifyRolePermissionsChanged,
-  notifyRoleStatusChanged,
+  disconnectTokenSocketsTx,
+  notifyRoleDeletedTx,
+  notifyRolePermissionsChangedTx,
+  notifyRoleStatusChangedTx,
 } from "../../../../../utils/realtime.js";
 import {
   lockGroupsHoldingRole,
@@ -100,133 +100,123 @@ export const updateRole = async (req: Request, res: Response) => {
     }
   }
 
-  const { role, revokedJtis, statusChanged } = await db.$transaction(
-    async (tx) => {
-      // Every decision below reads the role under its row lock, which every
-      // writer to the role takes: the read before the transaction may be
-      // stale. The admin guard's lock, when taken, comes first.
-      if (body.isActive === false) {
-        await assertAdminRemains({ kind: "role", roleId: params.id }, tx);
-      }
-      await assertIfMatch(req, tx, () =>
-        db.roles.lockRoles([params.id], "update", tx)
-      );
-      const current = await db.roles.getAny(params.id, tx);
-      // Archived while this waited, answered as guardArchived would have.
-      if (current.archivedAt) throw new ArchivedError();
-      refuseProvisioned(current);
-      const granted = db.roles.grantedPermissionNames([current]);
-      const deactivated = body.isActive === false && current.isActive;
-      const reactivated = body.isActive === true && !current.isActive;
-      if (deactivated) {
-        assertCanTakeAway(await globalGrantablePermissions(auth, tx), granted);
-      }
-      // The 2FA policy guards everything the role grants: only a caller
-      // holding all of it may change it (`admin` for core's admin role).
-      // Reactivating hands the role's permissions back to everyone holding
-      // it, the caller included: the same as granting them. So is flagging
-      // it guest-assignable, since inviting a guest with a flagged role is
-      // not bounded by what the inviter holds.
-      if (
-        reactivated ||
-        (body.guestAssignable === true && !current.guestAssignable) ||
-        (body.requires2fa !== undefined &&
-          body.requires2fa !== current.requires2fa)
-      ) {
-        assertCanGrant(await globalGrantablePermissions(auth, tx), granted);
-      }
-      if (reactivated && granted.includes(SUPERUSER_PERMISSION)) {
-        await refuseAdminForIntegrations(params.id, tx);
-      }
-      if (body.guestAssignable === true) {
-        assertGuestAssignable(
-          current.rolePermissions.map((rp) => rp.permission)
-        );
-      }
-      await db.roles.update(params.id, body, tx);
-      const updated = await db.roles.get(params.id, tx);
-      // Permissions are read live, so a holder's token from a password-only
-      // login would keep working; revoked, its refresh meets the step-up.
-      const gains2fa =
-        updated.isActive &&
-        updated.requires2fa &&
-        !(current.isActive && current.requires2fa);
-      // A guest is held only to guest-assignable roles assigned in an
-      // organization, so flagging one that requires 2FA is a gain for them too.
-      const guestsGain2fa =
-        updated.isActive &&
-        updated.requires2fa &&
-        updated.guestAssignable &&
-        !(current.isActive && current.requires2fa && current.guestAssignable);
-      const revokedJtis = [
-        ...(gains2fa
-          ? await db.accessTokens.revokeWithoutMfa(
-              db.roles.holdsRoleWhere({ id: params.id }),
-              tx
-            )
-          : []),
-        ...(guestsGain2fa
-          ? await db.accessTokens.revokeWithoutMfa(
-              {
-                userType: "guest",
-                userRoles: {
-                  some: { roleId: params.id, organizationId: { not: null } },
-                },
+  const role = await db.$transaction(async (tx) => {
+    // Every decision below reads the role under its row lock, which every
+    // writer to the role takes: the read before the transaction may be
+    // stale. The admin guard's lock, when taken, comes first.
+    if (body.isActive === false) {
+      await assertAdminRemains({ kind: "role", roleId: params.id }, tx);
+    }
+    await assertIfMatch(req, tx, () =>
+      db.roles.lockRoles([params.id], "update", tx)
+    );
+    const current = await db.roles.getAny(params.id, tx);
+    // Archived while this waited, answered as guardArchived would have.
+    if (current.archivedAt) throw new ArchivedError();
+    refuseProvisioned(current);
+    const granted = db.roles.grantedPermissionNames([current]);
+    const deactivated = body.isActive === false && current.isActive;
+    const reactivated = body.isActive === true && !current.isActive;
+    if (deactivated) {
+      assertCanTakeAway(await globalGrantablePermissions(auth, tx), granted);
+    }
+    // The 2FA policy guards everything the role grants: only a caller
+    // holding all of it may change it (`admin` for core's admin role).
+    // Reactivating hands the role's permissions back to everyone holding
+    // it, the caller included: the same as granting them. So is flagging
+    // it guest-assignable, since inviting a guest with a flagged role is
+    // not bounded by what the inviter holds.
+    if (
+      reactivated ||
+      (body.guestAssignable === true && !current.guestAssignable) ||
+      (body.requires2fa !== undefined &&
+        body.requires2fa !== current.requires2fa)
+    ) {
+      assertCanGrant(await globalGrantablePermissions(auth, tx), granted);
+    }
+    if (reactivated && granted.includes(SUPERUSER_PERMISSION)) {
+      await refuseAdminForIntegrations(params.id, tx);
+    }
+    if (body.guestAssignable === true) {
+      assertGuestAssignable(current.rolePermissions.map((rp) => rp.permission));
+    }
+    await db.roles.update(params.id, body, tx);
+    const updated = await db.roles.get(params.id, tx);
+    // Permissions are read live, so a holder's token from a password-only
+    // login would keep working; revoked, its refresh meets the step-up.
+    const gains2fa =
+      updated.isActive &&
+      updated.requires2fa &&
+      !(current.isActive && current.requires2fa);
+    // A guest is held only to guest-assignable roles assigned in an
+    // organization, so flagging one that requires 2FA is a gain for them too.
+    const guestsGain2fa =
+      updated.isActive &&
+      updated.requires2fa &&
+      updated.guestAssignable &&
+      !(current.isActive && current.requires2fa && current.guestAssignable);
+    const revokedJtis = [
+      ...(gains2fa
+        ? await db.accessTokens.revokeWithoutMfa(
+            db.roles.holdsRoleWhere({ id: params.id }),
+            tx
+          )
+        : []),
+      ...(guestsGain2fa
+        ? await db.accessTokens.revokeWithoutMfa(
+            {
+              userType: "guest",
+              userRoles: {
+                some: { roleId: params.id, organizationId: { not: null } },
               },
-              tx
-            )
-          : []),
-        ...(deactivated
-          ? await revokeClientTokensTx(
-              await db.roles.getUserIdsByRoleId(params.id, tx),
-              tx
-            )
-          : []),
-      ];
-      await logAuditTx(tx, {
-        auth,
-        action: "UPDATE",
-        entityType: "Role",
-        entityId: updated.id,
-        entityName: updated.name,
-        changes: computeChanges(current, updated),
-        ...(revokedJtis.length > 0 && {
-          metadata: { accessTokensRevoked: revokedJtis.length },
-        }),
-      });
+            },
+            tx
+          )
+        : []),
+      ...(deactivated
+        ? await revokeClientTokensTx(
+            await db.roles.getUserIdsByRoleId(params.id, tx),
+            tx
+          )
+        : []),
+    ];
+    await logAuditTx(tx, {
+      auth,
+      action: "UPDATE",
+      entityType: "Role",
+      entityId: updated.id,
+      entityName: updated.name,
+      changes: computeChanges(current, updated),
+      ...(revokedJtis.length > 0 && {
+        metadata: { accessTokensRevoked: revokedJtis.length },
+      }),
+    });
+    await emitTx(tx, {
+      organizationId: getDefaultOrganizationId(),
+      eventType: "tereo.auth.role.updated",
+      entityType: "Role",
+      entityId: updated.id,
+      data: formatRole(updated) as Record<string, unknown>,
+    });
+    if (updated.guestAssignable !== current.guestAssignable) {
       await emitTx(tx, {
         organizationId: getDefaultOrganizationId(),
-        eventType: "tereo.auth.role.updated",
+        eventType: "tereo.auth.role.guest-assignable-changed",
         entityType: "Role",
         entityId: updated.id,
-        data: formatRole(updated) as Record<string, unknown>,
+        data: {
+          id: updated.id,
+          name: updated.name,
+          guestAssignable: updated.guestAssignable,
+        },
       });
-      if (updated.guestAssignable !== current.guestAssignable) {
-        await emitTx(tx, {
-          organizationId: getDefaultOrganizationId(),
-          eventType: "tereo.auth.role.guest-assignable-changed",
-          entityType: "Role",
-          entityId: updated.id,
-          data: {
-            id: updated.id,
-            name: updated.name,
-            guestAssignable: updated.guestAssignable,
-          },
-        });
-      }
-      return {
-        role: updated,
-        revokedJtis,
-        statusChanged: deactivated || reactivated,
-      };
     }
-  );
-
-  disconnectTokenSockets(revokedJtis);
-
-  if (statusChanged) {
-    await notifyRoleStatusChanged(params.id);
-  }
+    await disconnectTokenSocketsTx(tx, revokedJtis);
+    if (deactivated || reactivated) {
+      await notifyRoleStatusChangedTx(tx, params.id);
+    }
+    return updated;
+  });
 
   res.json(formatRole(role));
 };
@@ -325,13 +315,15 @@ export const archiveRole = async (req: Request, res: Response) => {
       entityId: archived.id,
       data: { id: archived.id, name: archived.name },
     });
+    // No token revocation here: archive requires the role to already be
+    // deactivated, and deactivation (PATCH isActive=false) revoked tokens.
+    // Websocket parity with the old soft delete: role-list-mirroring
+    // clients still get the removal signal.
+    await notifyRoleDeletedTx(
+      tx,
+      affectedUserIds.map((u) => u.userId)
+    );
   });
-
-  // No token revocation here: archive requires the role to already be
-  // deactivated, and deactivation (PATCH isActive=false) revoked tokens.
-  // Websocket parity with the old soft delete: role-list-mirroring
-  // clients still get the removal signal.
-  notifyRoleDeleted(affectedUserIds.map((u) => u.userId));
 
   res.status(204).send();
 };
@@ -378,7 +370,7 @@ export const deleteRole = async (req: Request, res: Response) => {
     db.roles.grantedPermissionNames([existing])
   );
 
-  const { affectedUserIds, revokedJtis } = await db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     await lockGroupsHoldingRole(params.id, tx);
     await assertAdminRemains({ kind: "role", roleId: params.id }, tx);
     await db.roles.lockRoles([params.id], "update", tx);
@@ -416,11 +408,12 @@ export const deleteRole = async (req: Request, res: Response) => {
       entityId: existing.id,
       data: { id: existing.id, name: existing.name },
     });
-    return { affectedUserIds, revokedJtis };
+    await disconnectTokenSocketsTx(tx, revokedJtis);
+    await notifyRoleDeletedTx(
+      tx,
+      affectedUserIds.map((u) => u.userId)
+    );
   });
-
-  disconnectTokenSockets(revokedJtis);
-  notifyRoleDeleted(affectedUserIds.map((u) => u.userId));
 
   res.status(204).send();
 };
@@ -473,7 +466,7 @@ export const setRolePermissions = async (req: Request, res: Response) => {
   };
   assertBounds(existing, await globalGrantablePermissions(auth));
 
-  const { role, revokedJtis } = await db.$transaction(async (tx) => {
+  const role = await db.$transaction(async (tx) => {
     const keepsAdmin = await tx.permission.count({
       where: {
         id: { in: body.permissionIds },
@@ -547,11 +540,10 @@ export const setRolePermissions = async (req: Request, res: Response) => {
         permissionIds: body.permissionIds,
       },
     });
-    return { role: updated, revokedJtis };
+    await disconnectTokenSocketsTx(tx, revokedJtis);
+    await notifyRolePermissionsChangedTx(tx, params.id);
+    return updated;
   });
-
-  disconnectTokenSockets(revokedJtis);
-  await notifyRolePermissionsChanged(params.id);
 
   res.json(formatRole(role));
 };

@@ -1,5 +1,5 @@
 import { recordSessionsRevoked } from "../../../utils/sessionEvents.js";
-import { disconnectTokenSockets } from "../../../utils/realtime.js";
+import { disconnectTokenSocketsTx } from "../../../utils/realtime.js";
 import { validateBody } from "../../../utils/validateReq.js";
 import { verifyAccessToken } from "../../../utils/tokens.js";
 import { authenticateClient } from "../../../utils/auth.js";
@@ -34,13 +34,13 @@ export const revokeHandler = async (req: Request, res: Response) => {
   const decoded = verifyAccessToken(tokenToRevoke);
 
   if (decoded) {
-    const revoked = await db.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const revoked = await db.accessTokens.revokeByJti(
         decoded.jti,
         client.id,
         tx
       );
-      if (!revoked) return null;
+      if (!revoked) return;
       const user = await db.users.get(revoked.userId, tx);
       await logAuditTx(tx, {
         auth: { userId: user.id, email: user.email },
@@ -56,9 +56,8 @@ export const revokeHandler = async (req: Request, res: Response) => {
           clientId: client.clientId,
         },
       });
-      return revoked;
+      await disconnectTokenSocketsTx(tx, [revoked.jti]);
     });
-    if (revoked) disconnectTokenSockets([revoked.jti]);
   }
 
   // Revoking a refresh token is a logout: its whole family, and the SSO

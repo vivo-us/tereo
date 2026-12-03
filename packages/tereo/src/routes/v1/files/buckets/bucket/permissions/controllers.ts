@@ -1,5 +1,5 @@
 import type { BucketPermission } from "../../../../../../../prisma/generated/client/index.js";
-import { notifyBucketAccessChanged } from "../../../../../../utils/realtime.js";
+import { notifyBucketAccessChangedTx } from "../../../../../../utils/realtime.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import db from "../../../../../../utils/db/index.js";
@@ -126,8 +126,8 @@ export const grantPermission = async (req: Request, res: Response) => {
     throw new ConflictError("Permission already exists for this user");
   }
 
-  const permission = await db.$transaction((tx) =>
-    grantTx(
+  const permission = await db.$transaction(async (tx) => {
+    const permission = await grantTx(
       tx,
       auth,
       bucket,
@@ -138,9 +138,10 @@ export const grantPermission = async (req: Request, res: Response) => {
         canDelete: body.canDelete,
       },
       existing
-    )
-  );
-  notifyBucketAccessChanged([permission.userId], bucket.name);
+    );
+    await notifyBucketAccessChangedTx(tx, [permission.userId], bucket.name);
+    return permission;
+  });
 
   const [serialized] = await serializePermissions([permission]);
   res.status(201).json(serialized);

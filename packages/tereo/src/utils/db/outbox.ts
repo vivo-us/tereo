@@ -13,11 +13,18 @@ export const insert = async (
   tx: Prisma.TransactionClient
 ): Promise<{ id: string }> => tx.outbox.create({ data, select: { id: true } });
 
-/** Writes a row on its own, outside any transaction. */
-export const insertNow = async (
-  data: Prisma.OutboxUncheckedCreateInput
-): Promise<{ id: string }> =>
-  prisma.outbox.create({ data, select: { id: true } });
+/** Replaces the payload of a row written in the caller's transaction. */
+export const setPayload = async (
+  id: string,
+  payload: Prisma.InputJsonValue,
+  tx: Prisma.TransactionClient
+): Promise<void> => {
+  await tx.outbox.update({
+    where: { id },
+    data: { payload },
+    select: { id: true },
+  });
+};
 
 /** Deletes `id` unless a reaper has claimed it. */
 export const deleteUnclaimed = async (id: string): Promise<void> => {

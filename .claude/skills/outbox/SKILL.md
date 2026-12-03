@@ -42,8 +42,10 @@ own `logAuditTx(tx, …)` / `emitTx(tx, …)`, still inside `withTransaction`.
 (`packages/tereo/src/utils/outbox.ts`) into its own `core.outbox`, dispatched in-process by
 `createOutboxReaper` in `worker.ts`; its event types are in `src/definitions/eventTypes.ts`. It opens
 transactions with `withTransaction` (`utils/transaction.ts`; `db.$transaction` delegates to it
-until #80 removes it), and has no realtime outbox
-yet (websocket messages are sent directly; #80 moves them to the outbox). Tereo also maintains the
+until #80 removes it), and writes websocket messages
+as `socket` rows of `core.outbox` in the change's transaction (`notify…Tx(tx, …)` /
+`disconnect…Tx(tx, …)` in `utils/realtime.ts`): after commit the pod that made the change sends
+them at once and deletes the row, and the worker's socket reaper lane sends any row left. Tereo also maintains the
 SDK's outbox (`packages/tereo-sdk/src/clients/outbox.ts`). Both sides in detail, with core's call-site
 pattern, the reaper's options and the gotchas: [tereo.md](tereo.md). -->
 

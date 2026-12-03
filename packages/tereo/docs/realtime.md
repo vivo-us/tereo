@@ -32,6 +32,11 @@ which imports nothing, so a browser bundle can take it alone. `@tereo-io/react` 
 `auth:organization:changed` `reason` is one of `membership_changed`, `roles_changed`,
 `org_deactivated`.
 
+A change's messages are written with it, in its transaction (a `socket` row in `core.outbox`), so
+none go out for a change that rolled back and none are lost to a crash after it commits. Once it
+commits, the core that made it sends them at once; the worker sends any left over. A message may
+therefore arrive twice.
+
 ## Rooms
 
 `userRoom`, `userAccountRoom`, `userFilesRoom`, `orgRoom`, `userOrgRoom`, `sessionRoom` and

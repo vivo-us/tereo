@@ -12,7 +12,7 @@ import {
   pageWindow,
 } from "../../../../../../utils/cursor.js";
 import {
-  afterGroupChange,
+  notifyGroupChangeTx,
   addMembers as addMembersChange,
 } from "../../../../../../utils/groups.js";
 
@@ -53,16 +53,18 @@ export const addMembers = async (req: Request, res: Response) => {
   const { userIds } = validateBody(AddMembersSchema, req);
 
   const change = await db.$transaction(
-    (tx) =>
-      addMembersChange(
-        { mode: "admin", auth, grantable, callerOrgRole },
-        group.id,
-        userIds,
-        tx
+    async (tx) =>
+      notifyGroupChangeTx(
+        tx,
+        await addMembersChange(
+          { mode: "admin", auth, grantable, callerOrgRole },
+          group.id,
+          userIds,
+          tx
+        )
       ),
     { timeout: 30_000 }
   );
-  afterGroupChange(change);
 
   res.json({ added: change.added });
 };

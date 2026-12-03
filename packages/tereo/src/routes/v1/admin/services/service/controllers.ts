@@ -1,7 +1,7 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
+import { disconnectTokenSocketsTx } from "../../../../../utils/realtime.js";
 import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
-import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
 import { prisma, type Prisma } from "../../../../../utils/db/prisma.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
 import { CORE_SERVICE_ID } from "../../../../../definitions/index.js";
@@ -161,7 +161,7 @@ export const updateService = async (req: Request, res: Response) => {
   const body = validateBody(UpdateServiceSchema, req);
   const existing = await getEditableAppService(req);
 
-  const { updated, revokedJtis } = await db.$transaction(async (tx) => {
+  const updated = await db.$transaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"core"."services"', existing.id)
     );
@@ -190,13 +190,10 @@ export const updateService = async (req: Request, res: Response) => {
         rateLimitPerSecond
       );
     }
-    return {
-      updated: await db.services.get(existing.id, tx),
-      revokedJtis,
-    };
+    await disconnectTokenSocketsTx(tx, revokedJtis);
+    return await db.services.get(existing.id, tx);
   });
 
-  disconnectTokenSockets(revokedJtis);
   res.json(formatAdminService(updated));
 };
 
@@ -332,7 +329,7 @@ export const revokeAccess = async (req: Request, res: Response) => {
   const { ids } = validateBody(AccessDecisionSchema, req);
   const service = await getAppService(req);
 
-  const { revoked, revokedJtis } = await db.$transaction(async (tx) => {
+  const revoked = await db.$transaction(async (tx) => {
     const rows = await accessRows(tx, service.id, ids);
     // Revoked first, so the decision's audit entries can count them.
     const revokedJtis = rows.some((r) => r.status !== "revoked")
@@ -341,10 +338,10 @@ export const revokeAccess = async (req: Request, res: Response) => {
     const revoked = await revokeAccessTx(tx, auth, service, rows, {
       accessTokensRevoked: revokedJtis.length,
     });
-    return { revoked, revokedJtis };
+    await disconnectTokenSocketsTx(tx, revokedJtis);
+    return revoked;
   });
 
-  disconnectTokenSockets(revokedJtis);
   res.json({
     revoked: revoked.map((r) => ({ id: r.id, kind: r.kind, target: r.target })),
   });

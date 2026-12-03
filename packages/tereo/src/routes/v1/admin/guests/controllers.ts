@@ -6,8 +6,8 @@ import { prisma } from "../../../../utils/db/prisma.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  disconnectTokenSockets,
-  notifyOrgRolesChanged,
+  disconnectTokenSocketsTx,
+  notifyOrgRolesChangedTx,
 } from "../../../../utils/realtime.js";
 import {
   inviteGuest as invite,
@@ -22,10 +22,13 @@ export const inviteGuest = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const body = validateBody(InviteGuestSchema, req);
 
-  const result = await db.$transaction((tx) => invite(tx, auth, body));
+  const result = await db.$transaction(async (tx) => {
+    const result = await invite(tx, auth, body);
+    await disconnectTokenSocketsTx(tx, result.revokedJtis);
+    await notifyOrgRolesChangedTx(tx, result.user.id, result.organizationId);
+    return result;
+  });
 
-  disconnectTokenSockets(result.revokedJtis);
-  notifyOrgRolesChanged(result.user.id, result.organizationId);
   res.status(result.created ? 201 : 200).json({
     user: {
       ...formatAdminUser(result.user),

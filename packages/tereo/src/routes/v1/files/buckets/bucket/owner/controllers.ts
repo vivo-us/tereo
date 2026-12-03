@@ -1,5 +1,5 @@
 import { broadcastBucketInvalidate } from "../../../../../../utils/cacheBroadcast.js";
-import { notifyBucketAccessChanged } from "../../../../../../utils/realtime.js";
+import { notifyBucketAccessChangedTx } from "../../../../../../utils/realtime.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { canActInOrganization } from "../../../../../../utils/users.js";
 import { assertIfMatch } from "../../../../../../middleware/etag.js";
@@ -111,12 +111,18 @@ export const transferBucketOwnership = async (req: Request, res: Response) => {
         });
       }
 
+      if (previousOwnerId !== next.ownerId || granted) {
+        await notifyBucketAccessChangedTx(
+          tx,
+          [previousOwnerId, next.ownerId],
+          next.name
+        );
+      }
       return { updated: next, previousOwnerId, granted };
     }
   );
 
   if (previousOwnerId !== updated.ownerId || granted) {
-    notifyBucketAccessChanged([previousOwnerId, updated.ownerId], updated.name);
     await broadcastBucketInvalidate(updated.name);
   }
 

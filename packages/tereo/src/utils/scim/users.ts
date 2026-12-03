@@ -1,11 +1,11 @@
 import { SYSTEM_USER, SYSTEM_USER_ID } from "../../definitions/index.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { leaveScimGroupsTx, lockScimGroupsForUser } from "./groups.js";
-import { afterGroupChange, type GroupChange } from "../groups.js";
 import type { AuthContext } from "../../middleware/auth.js";
 import { uniqueViolationFields } from "../prismaErrors.js";
 import { emailDomain, normalizeEmail } from "../email.js";
 import { assertAdminRemains } from "../adminGuard.js";
+import { notifyGroupChangeTx } from "../groups.js";
 import type { ScimUserInput } from "./mapping.js";
 import type { ScimUserLink } from "../db/scim.js";
 import { assertMayGrantScim } from "./tokens.js";
@@ -205,11 +205,9 @@ type Write = {
   input: ScimUserInput;
   deletedAt?: Date | null;
   auditMetadata?: Record<string, unknown>;
-  /** Removes the user from the connection's pushed groups before the link is written; gets the change for `afterGroupChange`. */
-  leaveGroups?: (change: LeftGroups) => void;
+  /** Removes the user from the connection's pushed groups before the link is written. */
+  leaveGroups?: boolean;
 };
-
-type LeftGroups = Pick<GroupChange, "affectedUserIds" | "revokedJtis">;
 
 const writeLinkTx = async (
   tx: Tx,
@@ -271,7 +269,8 @@ const settle = async (
   let link: ScimUserLink | undefined;
   const writeLink = async (tx: Tx) => {
     if (write.leaveGroups) {
-      write.leaveGroups(
+      await notifyGroupChangeTx(
+        tx,
         await leaveScimGroupsTx(tx, ctx.connection.id, user.id)
       );
     }
@@ -537,9 +536,7 @@ export const deleteScimUser = async (
   ctx: ScimContext,
   userId: string
 ): Promise<void> => {
-  let left: LeftGroups | undefined;
   await scimWrite(async () => {
-    left = undefined;
     const found = await findVisible(ctx, userId);
     if (!found) throw notFound();
     return await settle(
@@ -549,14 +546,11 @@ export const deleteScimUser = async (
         input: { active: false },
         deletedAt: new Date(),
         auditMetadata: { action: "scim_deleted" },
-        leaveGroups: (change) => {
-          left = change;
-        },
+        leaveGroups: true,
       },
       relockVisible(ctx, userId)
     );
   });
-  if (left) afterGroupChange(left);
 };
 
 /**
@@ -629,14 +623,17 @@ export const unlinkScimUser = async (
   auth: AuthContext,
   userId: string
 ): Promise<void> => {
-  const left = await db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     await db.users.lockAuthority(userId, tx);
     await db.users.lockForSignInChange(userId, tx);
     const user = await db.users.get(userId, tx);
     const link = await db.scim.getManagingLink(userId, tx);
     if (!link) throw new NotFoundError("User is not managed by SCIM");
     const connection = await db.scim.getConnection(link.connectionId, tx);
-    const left = await leaveScimGroupsTx(tx, link.connectionId, userId);
+    await notifyGroupChangeTx(
+      tx,
+      await leaveScimGroupsTx(tx, link.connectionId, userId)
+    );
     await db.scim.updateLink(
       link.id,
       { unlinkedAt: new Date(), externalId: null },
@@ -654,9 +651,7 @@ export const unlinkScimUser = async (
         providerId: connection.providerId,
       },
     });
-    return left;
   });
-  afterGroupChange(left);
 };
 
 /**

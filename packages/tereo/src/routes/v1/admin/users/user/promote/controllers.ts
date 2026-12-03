@@ -7,8 +7,8 @@ import db from "../../../../../../utils/db/index.js";
 import { UserIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
 import {
-  disconnectTokenSockets,
-  notifyUserRolesChanged,
+  disconnectTokenSocketsTx,
+  notifyUserRolesChangedTx,
 } from "../../../../../../utils/realtime.js";
 
 export const promoteUser = async (req: Request, res: Response) => {
@@ -17,17 +17,17 @@ export const promoteUser = async (req: Request, res: Response) => {
   assertNotSystemUser(id);
   await getGuest(id);
 
-  const { user, revokedJtis } = await db.$transaction(
+  const user = await db.$transaction(
     async (tx) => {
       // The account keeps everything it holds, now with no expiry: the caller
       // must hold all of it, as for a credential reset.
       await assertMayResetCredentials(auth, id, tx);
-      return promoteGuest(tx, auth, id);
+      const { user, revokedJtis } = await promoteGuest(tx, auth, id);
+      await disconnectTokenSocketsTx(tx, revokedJtis);
+      await notifyUserRolesChangedTx(tx, id);
+      return user;
     },
     { timeout: 30_000 }
   );
-
-  disconnectTokenSockets(revokedJtis);
-  notifyUserRolesChanged(id);
   res.json(formatAdminUser(user));
 };

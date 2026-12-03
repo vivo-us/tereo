@@ -1,11 +1,13 @@
 import { resolveCoreAccess, type CoreAccess } from "./coreAccess.js";
+import { withTransaction } from "./transaction.js";
 import type { Prisma } from "./db/prisma.js";
 import { isUsableAccount } from "./users.js";
+import { logger } from "./logger.js";
 import db from "./db/index.js";
 import {
-  disconnectTokenSockets,
-  disconnectUserSockets,
-  notifySessionsRevoked,
+  disconnectTokenSocketsTx,
+  disconnectUserSocketsTx,
+  notifySessionsRevokedTx,
 } from "../utils/realtime.js";
 
 type StoredAccessToken = NonNullable<
@@ -112,8 +114,9 @@ export interface Caller {
  * (the caller), its session and the SSO session that session was issued
  * under survive, as does its own access token, so the caller's browser stays
  * signed in. `record` runs in the revoking transaction (an audit entry, an
- * event); `prepare` runs first in it, before any lock on the user's row.
- * Returns the revoked session ids.
+ * event); `prepare` runs first in it, before any lock on the user's row, and
+ * `finish` last, after the revocation's websocket messages. Returns the
+ * revoked session ids.
  *
  * Every ending below locks the users first (`db.users.lockForSessionEnd`) and
  * reads what to revoke after: a refresh or code exchange in flight would
@@ -123,7 +126,8 @@ export const endUserSessions = async (
   userId: string,
   keep: Caller | null = null,
   record?: RecordRevocation,
-  prepare?: PrepareRevocation
+  prepare?: PrepareRevocation,
+  finish?: PrepareRevocation
 ): Promise<string[]> => {
   const keepRefreshTokenId = keep?.currentSessionId ?? null;
   const keepSsoSessionId = keepRefreshTokenId
@@ -133,7 +137,7 @@ export const endUserSessions = async (
     ? ((await db.refreshTokens.getById(keepRefreshTokenId))?.authCodeId ?? null)
     : null;
 
-  const { ids, jtis } = await db.$transaction(
+  return await db.$transaction(
     async (tx) => {
       await prepare?.(tx);
       await db.users.lockForSessionEnd(tx, { userIds: [userId] });
@@ -168,16 +172,15 @@ export const endUserSessions = async (
       await record?.(tx, ids, ssoSessionIds);
       // After `record`, which may consume one of them itself.
       await db.loginFlows.deletePendingForUser(userId, keepSsoSessionId, tx);
-      return { ids, jtis };
+      await notifySessionsRevokedTx(tx, userId, ids);
+      // Sessionless tokens' sockets joined no session room, and those of
+      // rotated tokens a room nothing closes.
+      await disconnectTokenSocketsTx(tx, jtis);
+      await finish?.(tx);
+      return ids;
     },
     { timeout: 30_000 }
   );
-
-  notifySessionsRevoked(userId, ids);
-  // Sessionless tokens' sockets joined no session room, and those of rotated
-  // tokens a room nothing closes.
-  disconnectTokenSockets(jtis);
-  return ids;
 };
 
 /**
@@ -204,7 +207,8 @@ export interface RevokedBrowserSessions {
 /**
  * Ends the SSO sessions and revokes every token family issued under them,
  * plus the families named directly. The caller holds the users' lock
- * (`db.users.lockForSessionEnd`) and, after commit, calls `notifyRevoked`.
+ * (`db.users.lockForSessionEnd`) and, in the same transaction, calls
+ * `notifyRevokedTx`.
  */
 export const revokeBrowserSessions = async (
   tx: Prisma.TransactionClient,
@@ -233,17 +237,20 @@ interface BrowserSessions {
   authCodeIds: string[];
 }
 
-export const notifyRevoked = (
+export const notifyRevokedTx = async (
+  tx: Prisma.TransactionClient,
   { tokens, jtis }: Pick<RevokedBrowserSessions, "tokens" | "jtis">,
   also: { id: string; userId: string }[] = []
-) => {
+): Promise<void> => {
   const byUser = new Map<string, Set<string>>();
   for (const { id, userId } of [...also, ...tokens]) {
     byUser.set(userId, (byUser.get(userId) ?? new Set()).add(id));
   }
-  for (const [userId, ids] of byUser) notifySessionsRevoked(userId, [...ids]);
+  for (const [userId, ids] of byUser) {
+    await notifySessionsRevokedTx(tx, userId, [...ids]);
+  }
   // A family's tokens issued without a refresh token joined no session room.
-  disconnectTokenSockets(jtis);
+  await disconnectTokenSocketsTx(tx, jtis);
 };
 
 /**
@@ -259,13 +266,12 @@ export const endBrowserSessions = async (
     revoked: RevokedBrowserSessions
   ) => Promise<void>
 ): Promise<void> => {
-  const revoked = await db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, sessions);
     const revoked = await revokeBrowserSessions(tx, sessions);
     await record?.(tx, revoked);
-    return revoked;
+    await notifyRevokedTx(tx, revoked);
   });
-  notifyRevoked(revoked);
 };
 
 /**
@@ -309,12 +315,14 @@ export const endSession = async (
         ...new Set([token.id, ...revoked.tokens.map((t) => t.id)]),
       ];
       await record?.(tx, revokedIds, revoked.ssoSessionIds);
+      await notifyRevokedTx(tx, revoked, [
+        { id: token.id, userId: token.userId },
+      ]);
       return revoked;
     },
     { timeout: 30_000 }
   );
 
-  notifyRevoked(revoked, [{ id: token.id, userId: token.userId }]);
   return { ssoSessionIds: revoked.ssoSessionIds };
 };
 
@@ -329,22 +337,41 @@ export const endOrganizationSessions = async (
   organizationId: string,
   record?: RecordRevocation
 ): Promise<void> => {
+  // Access tokens issued there without a session have no session room.
+  // Closed even if the revocation failed: whatever the user still holds
+  // there is dead with the membership.
+  await closingSocketsAnyway(
+    (finish) => endOrganizationTokens(userId, organizationId, record, finish),
+    (tx) => disconnectUserSocketsTx(tx, userId, organizationId)
+  );
+};
+
+/**
+ * Runs a revocation that calls `close` last in its transaction, after its
+ * own messages; when the revocation fails, `close` is written in a
+ * transaction of its own before the error is rethrown.
+ */
+const closingSocketsAnyway = async <T>(
+  revoke: (finish: PrepareRevocation) => Promise<T>,
+  close: PrepareRevocation
+): Promise<T> => {
   try {
-    await endOrganizationTokens(userId, organizationId, record);
-  } finally {
-    // Access tokens issued there without a session have no session room.
-    // Closed even if the revocation failed: whatever the user still holds
-    // there is dead with the membership.
-    disconnectUserSockets(userId, organizationId);
+    return await revoke(close);
+  } catch (err) {
+    await withTransaction(close).catch((closeErr: unknown) => {
+      logger.warn({ err: closeErr }, "Websocket disconnect not queued");
+    });
+    throw err;
   }
 };
 
 const endOrganizationTokens = async (
   userId: string,
   organizationId: string,
-  record?: RecordRevocation
+  record: RecordRevocation | undefined,
+  finish: PrepareRevocation
 ) => {
-  const { revoked, loose } = await db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, { userIds: [userId] });
     const userSessionIds = await db.userSessions.getIdsByUserAndOrganization(
       userId,
@@ -379,13 +406,13 @@ const endOrganizationTokens = async (
       [...new Set([...revoked.tokens.map((t) => t.id), ...loose])],
       revoked.ssoSessionIds
     );
-    return { revoked, loose };
+    await notifyRevokedTx(
+      tx,
+      revoked,
+      loose.map((id) => ({ id, userId }))
+    );
+    await finish(tx);
   });
-
-  notifyRevoked(
-    revoked,
-    loose.map((id) => ({ id, userId }))
-  );
 };
 
 /**
@@ -397,9 +424,8 @@ export const endDeactivatedUserSessions = async (
   userId: string,
   record?: RecordRevocation
 ): Promise<string[]> => {
-  try {
-    return await endUserSessions(userId, null, record);
-  } finally {
-    disconnectUserSockets(userId);
-  }
+  return await closingSocketsAnyway(
+    (finish) => endUserSessions(userId, null, record, undefined, finish),
+    (tx) => disconnectUserSocketsTx(tx, userId)
+  );
 };

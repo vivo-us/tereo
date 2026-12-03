@@ -11,6 +11,7 @@ import {
   archiveGroup,
   createGroup,
   emitGroupEvent,
+  notifyGroupChangeTx,
   restoreGroup,
   setGroupRoles,
   updateGroup,
@@ -132,8 +133,8 @@ export const groupProblems = async (
 /**
  * Creates or brings in line each declared group, once the roles it names
  * exist: name, description and roles, restoring one archived after it was
- * dropped. Members are never touched. Returns what `afterGroupChange` needs
- * once the apply commits.
+ * dropped. Members are never touched. Returns what `notifyGroupChangeTx`
+ * needs, in the apply's transaction.
  */
 export const applyGroups = async (
   tx: Tx,
@@ -329,9 +330,9 @@ export const markGroupsMissing = async (
  * so a return restores them. Each group in its own transaction from
  * `inTransaction`, which holds the provisioning lock: one transaction never
  * holds a group's admin-remains lock while it waits on the next group's
- * locks, and a group that fails is logged and left to the next run. Returns
- * the count and the members whose permissions changed, for
- * `afterGroupChange` once committed.
+ * locks, and a group that fails is logged and left to the next run. Each
+ * tells its members to refresh in its transaction. Returns the count and the
+ * members whose permissions changed.
  */
 export const archiveDueGroups = async (
   inTransaction: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>,
@@ -355,7 +356,12 @@ export const archiveDueGroups = async (
           return null;
         }
         await lockMembers(tx, [id]);
-        return archiveGroup(PROVISIONING, id, tx);
+        const archived = await archiveGroup(PROVISIONING, id, tx);
+        await notifyGroupChangeTx(tx, {
+          affectedUserIds: archived.affectedUserIds,
+          revokedJtis: [],
+        });
+        return archived;
       });
       if (!change) continue;
       count++;

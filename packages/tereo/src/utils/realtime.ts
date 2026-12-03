@@ -1,15 +1,17 @@
 import { watchPublishes } from "../websocket/emitters/publishTracker.js";
 import * as emitters from "../websocket/emitters/index.js";
 import { PermanentDispatchError } from "./outbox.js";
+import { onAfterCommit } from "./transaction.js";
 import type { Prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
 import db from "./db/index.js";
 
-// Websocket messages after a change commits. The pod that made the change
-// sends them at once (through socket.io's Redis adapter, so every node's
-// sockets hear them), and a `socket` row in `core.outbox` is the durable
-// retry: it is deleted once every message went out, else the worker's socket
-// reaper sends it again. Messages are hints to refetch and disconnects of
+// Websocket messages about a change, written as a `socket` row in
+// `core.outbox` in the change's own transaction, so they exist exactly when
+// it commits. Once it has, the pod that made the change sends them at once
+// (through socket.io's Redis adapter, so every node's sockets hear them) and
+// deletes the row; a row still there (the send failed, or the pod died
+// first) is sent by the worker's socket reaper. Messages are hints to refetch and disconnects of
 // sockets whose token is already dead, so one sent twice is harmless. Who
 // hears of a change is worked out when it is sent.
 
@@ -79,89 +81,104 @@ export const dispatchSocketCause = async (payload: unknown): Promise<void> => {
   await sendSteps(steps);
 };
 
-let pending: SocketCause[] = [];
 const sending = new Set<Promise<void>>();
 
-/** Writes the row, sends its messages, and deletes it if they all went out. */
-const deliver = async (steps: SocketCause[]): Promise<void> => {
-  const row = await db.outbox.insertNow({
-    destination: SOCKET_DESTINATION,
-    payload: {
-      steps,
-    } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
-  });
+const payloadOf = (steps: SocketCause[]): Prisma.InputJsonValue =>
+  ({ steps }) satisfies SocketMessages as unknown as Prisma.InputJsonValue;
+
+/** Sends a committed row's messages, and deletes it if they all went out. */
+const deliver = async (id: string, steps: SocketCause[]): Promise<void> => {
   try {
     await sendSteps(steps);
   } catch (err) {
     logger.warn(
-      { err, kinds: steps.map((s) => s.kind), outboxId: row.id },
+      { err, kinds: steps.map((s) => s.kind), outboxId: id },
       "Websocket messages not sent; the outbox will retry them"
     );
     return;
   }
   // Unless a reaper has claimed it meanwhile, which then sends it once more.
-  await db.outbox.deleteUnclaimed(row.id);
+  await db.outbox.deleteUnclaimed(id);
 };
 
-const flush = (): void => {
-  if (pending.length === 0) return;
-  const steps = pending;
-  pending = [];
-  const send = deliver(steps)
+const track = (send: Promise<void>): void => {
+  const tracked = send
     .catch((err: unknown) => {
-      logger.warn(
-        { err, kinds: steps.map((s) => s.kind) },
-        "Websocket messages not queued"
-      );
+      logger.warn({ err }, "Websocket messages not sent at once");
     })
-    .finally(() => sending.delete(send));
-  sending.add(send);
+    .finally(() => sending.delete(tracked));
+  sending.add(tracked);
 };
 
 /**
- * Sends the messages queued so far and waits for every send in flight: for
- * a process about to exit (the CLI, a draining server) before it closes the
- * database.
+ * Waits for every send in flight: for a process about to exit (the CLI, a
+ * draining server) before it closes the database.
  */
 export const flushRealtime = async (): Promise<void> => {
-  flush();
   await Promise.all(sending);
 };
 
+/** The `socket` row each transaction writes its messages to. */
+const rows = new WeakMap<
+  Prisma.TransactionClient,
+  { steps: SocketCause[]; id: Promise<string> }
+>();
+
 /**
- * Queues a websocket message about a change that has committed. The messages
- * queued in one turn of the event loop go out together, in order. A failure
- * is logged and left to the outbox, never thrown at the request.
+ * Records a websocket message about a change in the change's transaction:
+ * the transaction's messages share one `socket` row, in the order they were
+ * recorded ("your session ended", then the socket closes). Once it commits,
+ * this pod sends them at once and deletes the row; the worker's socket
+ * reaper sends any row still there. A rollback takes the row with it.
  */
-const publish = (cause: SocketCause): void => {
-  if (pending.length === 0) setImmediate(flush);
-  pending.push(cause);
+const publishTx = async (
+  tx: Prisma.TransactionClient,
+  cause: SocketCause
+): Promise<void> => {
+  const open = rows.get(tx);
+  if (open) {
+    open.steps.push(cause);
+    await db.outbox.setPayload(await open.id, payloadOf(open.steps), tx);
+    return;
+  }
+  const steps = [cause];
+  const id = db.outbox
+    .insert({ destination: SOCKET_DESTINATION, payload: payloadOf(steps) }, tx)
+    .then((row) => row.id);
+  rows.set(tx, { steps, id });
+  onAfterCommit(tx, () => track(id.then((rowId) => deliver(rowId, steps))));
+  await id;
 };
 
 const publisher =
   <K extends EmitterName>(kind: K) =>
-  (...args: Parameters<Emitters[K]>): void =>
-    publish({ kind, args } as SocketCause);
+  (
+    tx: Prisma.TransactionClient,
+    ...args: Parameters<Emitters[K]>
+  ): Promise<void> =>
+    publishTx(tx, { kind, args } as SocketCause);
 
-export const notifyUserRolesChanged = publisher("notifyUserRolesChanged");
-export const notifyUsersRolesChanged = publisher("notifyUsersRolesChanged");
-export const notifyRolePermissionsChanged = publisher(
+export const notifyUserRolesChangedTx = publisher("notifyUserRolesChanged");
+export const notifyUsersRolesChangedTx = publisher("notifyUsersRolesChanged");
+export const notifyRolePermissionsChangedTx = publisher(
   "notifyRolePermissionsChanged"
 );
-export const notifyRoleStatusChanged = publisher("notifyRoleStatusChanged");
-export const notifyRoleDeleted = publisher("notifyRoleDeleted");
-export const notifyBucketAccessChanged = publisher("notifyBucketAccessChanged");
-export const notifySessionsRevoked = publisher("notifySessionsRevoked");
-export const disconnectTokenSockets = publisher("disconnectTokenSockets");
-export const disconnectUserSockets = publisher("disconnectUserSockets");
-export const disconnectOrganizationSockets = publisher(
+export const notifyRoleStatusChangedTx = publisher("notifyRoleStatusChanged");
+export const notifyRoleDeletedTx = publisher("notifyRoleDeleted");
+export const notifyBucketAccessChangedTx = publisher(
+  "notifyBucketAccessChanged"
+);
+export const notifySessionsRevokedTx = publisher("notifySessionsRevoked");
+export const disconnectTokenSocketsTx = publisher("disconnectTokenSockets");
+export const disconnectUserSocketsTx = publisher("disconnectUserSockets");
+export const disconnectOrganizationSocketsTx = publisher(
   "disconnectOrganizationSockets"
 );
-export const notifyOrgMembershipChanged = publisher(
+export const notifyOrgMembershipChangedTx = publisher(
   "notifyOrgMembershipChanged"
 );
-export const notifyOrgRolesChanged = publisher("notifyOrgRolesChanged");
-export const notifyOrgDeactivated = publisher("notifyOrgDeactivated");
+export const notifyOrgRolesChangedTx = publisher("notifyOrgRolesChanged");
+export const notifyOrgDeactivatedTx = publisher("notifyOrgDeactivated");
 
 /**
  * During a rolling upgrade, workers of the release before this one claim

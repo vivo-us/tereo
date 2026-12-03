@@ -6,7 +6,7 @@ import db from "../../../../../../../utils/db/index.js";
 import { MemberUserIdParamSchema } from "./schemas.js";
 import type { Request, Response } from "express";
 import {
-  afterGroupChange,
+  notifyGroupChangeTx,
   removeMembers,
 } from "../../../../../../../utils/groups.js";
 
@@ -18,7 +18,7 @@ export const removeMember = async (req: Request, res: Response) => {
   );
   const { userId } = validateParams(MemberUserIdParamSchema, req);
 
-  const change = await db.$transaction(
+  await db.$transaction(
     async (tx) => {
       const result = await removeMembers(
         { mode: "admin", auth, grantable, callerOrgRole },
@@ -29,11 +29,10 @@ export const removeMember = async (req: Request, res: Response) => {
       if (result.removed.length === 0) {
         throw new NotFoundError("User is not a member of this group");
       }
-      return result;
+      await notifyGroupChangeTx(tx, result);
     },
     { timeout: 30_000 }
   );
-  afterGroupChange(change);
 
   res.status(204).send();
 };

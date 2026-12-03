@@ -10,7 +10,7 @@ import {
   withParentEtag,
 } from "../../../../../../middleware/etag.js";
 import {
-  afterGroupChange,
+  notifyGroupChangeTx,
   setGroupRoles as setGroupRolesChange,
 } from "../../../../../../utils/groups.js";
 
@@ -42,22 +42,24 @@ export const setGroupRoles = async (req: Request, res: Response) => {
   const { roleIds } = validateBody(SetGroupRolesSchema, req);
 
   const change = await db.$transaction(
-    (tx) =>
-      setGroupRolesChange(
-        {
-          mode: "admin",
-          auth,
-          grantable,
-          callerOrgRole,
-          locked: () => assertIfMatch(req, tx, async () => {}),
-        },
-        group.id,
-        roleIds,
-        tx
+    async (tx) =>
+      notifyGroupChangeTx(
+        tx,
+        await setGroupRolesChange(
+          {
+            mode: "admin",
+            auth,
+            grantable,
+            callerOrgRole,
+            locked: () => assertIfMatch(req, tx, async () => {}),
+          },
+          group.id,
+          roleIds,
+          tx
+        )
       ),
     { timeout: 30_000 }
   );
-  afterGroupChange(change);
 
   res.json({
     roles: await db.groups.listRoles(group.id),

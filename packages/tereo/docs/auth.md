@@ -1528,7 +1528,7 @@ happened. One user may hold 20 sockets per core process, counted from the handsh
 a client message may be at most 16 KiB. A socket may send 10 messages at once and one a second after
 that; more are dropped, and a client that keeps sending well past the rate is disconnected.
 
-Events go out after the change commits (`websocket/emitters/`). A socket whose token reaches neither
+Events are written with the change, as a `socket` row in `core.outbox` in its transaction, and go out once it commits: at once from the pod that made it, else from the worker (`utils/realtime.ts`, `websocket/emitters/`); one may arrive twice. A socket whose token reaches neither
 the user's account nor core's files (`core:events` alone, or a `liveEvents` client's token without
 core scopes) gets only `auth:permissions:changed` and
 the `auth:session:revoked` of its own session — nothing naming the user's other sessions,

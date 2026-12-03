@@ -1,6 +1,6 @@
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
 import { callerPermissionsIn } from "../../../../../../../utils/orgRoleAssignment.js";
-import { notifyUserRolesChanged } from "../../../../../../../utils/realtime.js";
+import { notifyUserRolesChangedTx } from "../../../../../../../utils/realtime.js";
 import { assertAdminRemains } from "../../../../../../../utils/adminGuard.js";
 import { RemoveRoleUserQuerySchema, UserIdParamSchema } from "./schemas.js";
 import { logAuditTx, emitTx } from "../../../../../../../utils/outbox.js";
@@ -131,11 +131,10 @@ export const removeRoleUser = async (req: Request, res: Response) => {
         entityId,
         data: details,
       });
+      await notifyUserRolesChangedTx(tx, userId);
     },
     { timeout: 30_000 }
   );
-
-  notifyUserRolesChanged(userId);
 
   res.status(204).send();
 };

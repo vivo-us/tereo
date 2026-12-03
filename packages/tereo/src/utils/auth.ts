@@ -17,8 +17,8 @@ import type { Prisma } from "./db/prisma.js";
 import db from "./db/index.js";
 import env from "../env.js";
 import {
-  disconnectTokenSockets,
-  notifySessionsRevoked,
+  disconnectTokenSocketsTx,
+  notifySessionsRevokedTx,
 } from "../utils/realtime.js";
 import {
   ForbiddenError,
@@ -528,7 +528,7 @@ const revokeFamily = async (
   authCodeId: string,
   reuse?: TokenReuse
 ) => {
-  const { jtis, sessionIds } = await db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, { userIds: [userId] });
     const jtis = await db.accessTokens.revokeByAuthCodeId(authCodeId, tx);
     const sessionIds = (
@@ -540,11 +540,13 @@ const revokeFamily = async (
         sessionIds,
       });
     }
-    return { jtis, sessionIds };
+    // Suspected theft: the family's sockets close now, not at their tokens'
+    // exp.
+    if (sessionIds.length > 0) {
+      await notifySessionsRevokedTx(tx, userId, sessionIds);
+    }
+    await disconnectTokenSocketsTx(tx, jtis);
   });
-  // Suspected theft: the family's sockets close now, not at their tokens' exp.
-  if (sessionIds.length > 0) notifySessionsRevoked(userId, sessionIds);
-  disconnectTokenSockets(jtis);
 };
 
 // Written even when the family was already dead: the replay is the finding.
@@ -594,16 +596,15 @@ const revokeLostOrganizationGrant = async (token: {
   authCodeId: string | null;
 }) => {
   if (token.authCodeId) return revokeFamily(token.userId, token.authCodeId);
-  const jtis = await db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, { userIds: [token.userId] });
     const revoked = await db.accessTokens.revokeByRefreshTokenIds(
       [token.id],
       tx
     );
     await db.refreshTokens.revokeByIds([token.id], tx);
-    return revoked;
+    await disconnectTokenSocketsTx(tx, revoked);
   });
-  disconnectTokenSockets(jtis);
 };
 
 /** The requested subset of the granted scopes; all of them when none named. */

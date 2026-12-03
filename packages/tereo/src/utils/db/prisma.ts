@@ -66,20 +66,42 @@ export const onBeforeCommit = (tx: Prisma.TransactionClient, hook: Hook) => {
   else beforeCommit.set(tx, [hook]);
 };
 
+type AfterCommit = () => void;
+const afterCommit = new WeakMap<Prisma.TransactionClient, AfterCommit[]>();
+
+/**
+ * Runs `hook` once `tx`'s transaction has committed; never when it rolls
+ * back. Same reach as `onBeforeCommit`. The hook runs synchronously right
+ * after the commit and must not throw: start async work and handle its
+ * errors there.
+ */
+export const onAfterCommit = (
+  tx: Prisma.TransactionClient,
+  hook: AfterCommit
+) => {
+  const hooks = afterCommit.get(tx);
+  if (hooks) hooks.push(hook);
+  else afterCommit.set(tx, [hook]);
+};
+
 type Transaction = (arg: unknown, options?: unknown) => Promise<unknown>;
 
 // Installed on the client itself, over the `$transaction` it was built with,
 // so a spy or wrapper put on `prisma.$transaction` wraps this one and calls
 // through to it, never back into itself.
 const rawTransaction = client.$transaction.bind(client) as Transaction;
-const transactionWithHooks: Transaction = (arg, options) => {
+const transactionWithHooks: Transaction = async (arg, options) => {
   if (typeof arg !== "function") return rawTransaction(arg, options);
   const fn = arg as (tx: Prisma.TransactionClient) => Promise<unknown>;
-  return rawTransaction(async (tx: Prisma.TransactionClient) => {
+  let committed: AfterCommit[] = [];
+  const result = await rawTransaction(async (tx: Prisma.TransactionClient) => {
     const result = await fn(tx);
     for (const hook of beforeCommit.get(tx) ?? []) await hook();
+    committed = afterCommit.get(tx) ?? [];
     return result;
   }, options);
+  for (const hook of committed) hook();
+  return result;
 };
 (client as unknown as { $transaction: Transaction }).$transaction =
   transactionWithHooks;

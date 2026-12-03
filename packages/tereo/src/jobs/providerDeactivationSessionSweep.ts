@@ -1,4 +1,4 @@
-import { notifyRevoked, revokeBrowserSessions } from "../utils/sessions.js";
+import { notifyRevokedTx, revokeBrowserSessions } from "../utils/sessions.js";
 import { REMOVAL_POLICIES, createQueue } from "../utils/bullmq.js";
 import { recordSessionsRevoked } from "../utils/sessionEvents.js";
 import { blockingConnection } from "../utils/redis.js";
@@ -67,7 +67,7 @@ const endFederatedSessions = async (
   user: { id: string; email: string },
   slug: string
 ) => {
-  const revoked = await db.$transaction(
+  await db.$transaction(
     async (tx) => {
       await db.users.lockForSessionEnd(tx, { userIds: [user.id] });
       const revoked = await revokeBrowserSessions(tx, {
@@ -86,11 +86,10 @@ const endFederatedSessions = async (
         revoked.tokens.map((token) => token.id),
         revoked.ssoSessionIds
       );
-      return revoked;
+      await notifyRevokedTx(tx, revoked);
     },
     { timeout: 30_000 }
   );
-  notifyRevoked(revoked);
 };
 
 /**
