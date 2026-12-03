@@ -4,6 +4,7 @@ import { TrackedWorker } from "./workerRegistry.js";
 import { logger } from "../utils/logger.js";
 import type { Queue, Worker } from "bullmq";
 import db from "../utils/db/index.js";
+import env from "../env.js";
 import {
   createQueue,
   REMOVAL_POLICIES,
@@ -11,7 +12,6 @@ import {
 } from "../utils/bullmq.js";
 
 const JOB_INTERVAL_MS = 24 * 60 * 60 * 1000;
-const RETENTION_DAYS = 30;
 const FUTURE_DAYS = 7;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -41,7 +41,9 @@ export async function runNotificationRetention(
   { notBefore }: { notBefore?: Date } = {}
 ): Promise<{ dropped: string[]; failed: string[] }> {
   const today = utcDay(now);
-  const cutoff = new Date(today.getTime() - RETENTION_DAYS * MS_PER_DAY);
+  const cutoff = new Date(
+    today.getTime() - env.NOTIFICATION_RETENTION_DAYS * MS_PER_DAY
+  );
   const dropped: string[] = [];
   const failed: string[] = [];
   const keptDays = new Set<number>();
@@ -117,7 +119,10 @@ export async function startNotificationRetentionWorker(): Promise<void> {
   );
 
   logger.info(
-    { intervalMs: JOB_INTERVAL_MS, retentionDays: RETENTION_DAYS },
+    {
+      intervalMs: JOB_INTERVAL_MS,
+      retentionDays: env.NOTIFICATION_RETENTION_DAYS,
+    },
     "Notification retention worker started"
   );
 }

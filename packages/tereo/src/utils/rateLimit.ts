@@ -105,33 +105,8 @@ const internalNetworks = buildInternalBlockList();
 
 function buildInternalBlockList(): BlockList {
   const list = new BlockList();
-  const override = process.env.INTERNAL_NETWORK_CIDRS?.trim();
-  if (override) {
-    for (const entry of override.split(",")) {
-      const cidr = entry.trim();
-      if (!cidr) continue;
-      const [address, prefixStr] = cidr.split("/");
-      const prefix = Number(prefixStr);
-      if (!address || !Number.isFinite(prefix)) {
-        logger.warn({ entry }, "Ignoring invalid INTERNAL_NETWORK_CIDRS entry");
-        continue;
-      }
-      const family = isIPv6(address) ? "ipv6" : "ipv4";
-      try {
-        list.addSubnet(address, prefix, family);
-      } catch (err) {
-        logger.warn(
-          {
-            entry,
-            err,
-          },
-          "Failed to add INTERNAL_NETWORK_CIDRS entry"
-        );
-      }
-    }
-    return list;
-  }
-  for (const [address, prefix, family] of DEFAULT_INTERNAL_CIDRS) {
+  for (const [address, prefix, family] of env.INTERNAL_NETWORK_CIDRS ??
+    DEFAULT_INTERNAL_CIDRS) {
     list.addSubnet(address, prefix, family);
   }
   return list;

@@ -3,7 +3,7 @@
 Webhook delivery in tereo, mounted at `/v1/webhooks` (`http://localhost:4001/v1/webhooks`
 locally): the event type registry, per-organization endpoints, HMAC-SHA256 signing, async fan-out
 via BullMQ, exponential backoff retry (10 attempts), and a daily-partitioned delivery table with
-90-day retention. Every route needs a bearer token and is rate limited.
+retention (`WEBHOOK_DELIVERY_RETENTION_DAYS`, 90 days by default). Every route needs a bearer token and is rate limited.
 
 ## Permissions
 
@@ -368,7 +368,7 @@ again when the receiver's response was lost or slower than the 30-second timeout
 crashed before recording an attempt's outcome, or when an admin retries it (retry one, bulk
 retry). Every attempt carries the same `X-Webhook-Id` with a fresh timestamp and signature, so a
 receiver should record the ids it has processed — at least for the automatic retry span, about 43
-hours over ten attempts, and ideally for the 90-day retention a manual retry can reach back over —
+hours over ten attempts, and ideally for the retention (90 days by default) a manual retry can reach back over —
 and answer `2xx` without processing a repeat. The SDK's `createWebhookVerifier` verifies but does
 not deduplicate.
 
@@ -412,7 +412,7 @@ private or reserved address`, `Target host could not be resolved`, `Request time
 - **stale-delivery-sweep** (every minute, `jobs/staleDeliverySweep.ts`) — a delivery is queued
   after its transaction commits, so one written while Redis was down stays `PENDING` with no job.
   The sweep looks at `PENDING` deliveries of any age, in every partition through its `status`
-  index, since a retry makes a delivery up to 90 days old `PENDING` again. One never attempted
+  index, since a retry makes a delivery up to `WEBHOOK_DELIVERY_RETENTION_DAYS` old `PENDING` again. One never attempted
   (`lastAttemptAt` null) is queued once untouched for `WEBHOOK_STALE_DELIVERY_SECONDS` (300). One
   that has been attempted had a job, which is waiting out its backoff, so it is skipped until its
   last attempt is 24 hours old — longer than the longest backoff (21h20m, before the 10th
@@ -424,7 +424,7 @@ private or reserved address`, `Target host could not be resolved`, `Request time
   [Dead letters](#dead-letters)), then the `outbox_fanouts` rows older than that whose outbox row
   is gone. One whose outbox row remains is kept, so a replayed row still finds it.
 - **delivery-retention** (every 24h) — creates partitions 7 days ahead and then drops those older
-  than 90 days, each create and drop under a 5-second `lock_timeout`: one that fails or finds the
+  than `WEBHOOK_DELIVERY_RETENTION_DAYS` (90), each create and drop under a 5-second `lock_timeout`: one that fails or finds the
   table locked is logged and left for the next run. Every process, whatever its `ROLE`, also creates today's and tomorrow's partition on
   start (`ensureCurrentPartitions`, `src/utils/partitions.ts`), so deliveries created by the API
   — `POST /v1/webhooks/events`, the endpoint test — keep working while the worker is down.

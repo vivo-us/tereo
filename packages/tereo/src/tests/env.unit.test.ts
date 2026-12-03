@@ -193,6 +193,35 @@ describe("EnvSchema", () => {
     }
   );
 
+  describe("INTERNAL_NETWORK_CIDRS", () => {
+    it("is unset by default and parses a list", () => {
+      expect(parse({}).INTERNAL_NETWORK_CIDRS).toBeUndefined();
+      expect(
+        parse({ INTERNAL_NETWORK_CIDRS: "10.0.0.0/8, fc00::/7" })
+          .INTERNAL_NETWORK_CIDRS
+      ).toEqual([
+        ["10.0.0.0", 8, "ipv4"],
+        ["fc00::", 7, "ipv6"],
+      ]);
+    });
+
+    it.each(["10.0.0.0", "10.0.0.0/33", "nope/8", "10.0.0.0/8/1", "::1/129"])(
+      "refuses %s",
+      (value) => {
+        expect(issuesFor({ INTERNAL_NETWORK_CIDRS: value })).toEqual([
+          "INTERNAL_NETWORK_CIDRS",
+        ]);
+      }
+    );
+  });
+
+  describe("retention periods", () => {
+    it("default to 90 days of webhook deliveries and 30 of notifications", () => {
+      expect(parse({}).WEBHOOK_DELIVERY_RETENTION_DAYS).toBe(90);
+      expect(parse({}).NOTIFICATION_RETENTION_DAYS).toBe(30);
+    });
+  });
+
   describe("env values set to an empty string", () => {
     it.each([
       "REGISTRY_RETIREMENT_GRACE_HOURS",
@@ -398,7 +427,6 @@ const SIGNING_KEY = /^(CURSOR|FILE_SERVICE)_SIGNING_KEY_V[1-9][0-9]*$/;
 
 // Read outside the schema; each is documented in docs/configuration.md.
 const OUTSIDE_SCHEMA = new Set([
-  "INTERNAL_NETWORK_CIDRS",
   "FILE_SERVICE_MASTER_KEY_V1",
   "DEPLOY_ENV",
   "OTEL_SERVICE_NAME",

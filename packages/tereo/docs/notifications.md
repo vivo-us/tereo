@@ -399,7 +399,7 @@ be retried until retention removes it. Once every delivery is sent it is gone.
 
 ## Retention
 
-Notifications and deliveries are dropped by day partition after 30 days, by a daily job that first
+Notifications and deliveries are dropped by day partition after `NOTIFICATION_RETENTION_DAYS` (30 by default), by a daily job that first
 creates the next seven days' partitions, each under a 5-second `lock_timeout` (one that finds its
 table locked is left for the next run). A partition is detached and dropped in one transaction
 under the same `lock_timeout`; one that fails, finds its table locked or deadlocks with a write
