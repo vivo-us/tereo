@@ -46,6 +46,7 @@ sets its body limits after authentication), then `account/`, `admin/`, `setup/`,
 - **`requirePermission(…)`** goes on **every protected route**, in its `index.ts`, naming the
   permission the route needs (`read < write < archive < delete < admin`; each includes the ones
   before it). Use the declaration's constant (`PERMISSIONS.projectsWrite`), not a string literal.
+  Resource-dependent routes may authorize in the controller instead, under the conditions in 5.7.
 - A public route says so in the OpenAPI spec (`security: []`), which is also where the route
   permissions test learns that it takes no token.
 

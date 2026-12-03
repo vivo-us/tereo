@@ -128,11 +128,13 @@ packages/tereo/
 - **Limits**: an explicit JSON body limit on every area mount (100 KB unless a route needs more);
   413 above it, 414 for an over-long URL (`middleware/uriLength.ts`), both in the error shape.
 - **Conditional requests**: a resource's `GET` and writes answer with an `ETag`
-  (`utils/etag.ts`); updates take `If-Match` and answer 412 when the row changed. Lock the row
+  (`utils/etag.ts`); updates take `If-Match` and answer 412 when the row changed (a service may require it: 428 when missing, said in its docs). Lock the row
   (`SELECT … FOR UPDATE`) before checking, so the check still holds when the write lands
   (`lockForWrite` in `routes/v1/projects/project/controllers.ts`).
 - **Idempotency**: `POST` routes take `Idempotency-Key` (`middleware/idempotency.ts`); the key and
-  response are stored with an expiry so a retry on any pod gets the same answer.
+  response are stored with an expiry so a retry on any pod gets the same answer. Unauthenticated `POST`s
+  with a one-time secret in the body (setup, password reset, email verification, shared-link unlock)
+  are exempt, listed per operation in the OpenAPI and the idempotency test (5.13).
 - **Rate limits** are counted in Redis (`middleware/rateLimit.ts`): one budget across pods.
 
 ## Authentication, Organizations and Access (5.7)
@@ -141,7 +143,9 @@ packages/tereo/
   `auth.requireAuth`) verifies the token and sets the caller; controllers read it with
   `callerOf(req)`. It is mounted **once**: on `/v1` when there are no public routes, otherwise on
   the highest router that covers no public route (`routes` skill). Never per route.
-- `requirePermission(PERMISSIONS.…)` goes on **every protected route**. Levels are
+- `requirePermission(PERMISSIONS.…)` goes on **every protected route**; a route whose access depends
+  on the resource may authorize in its controller if the OpenAPI names the permission or grant in
+  **Required permissions** and a convention test lists it with the reason (5.7). Levels are
   `read < write < archive < delete < admin`, each including the ones before it; a service declares
   only the levels it uses, named `tereo.<area>.<level>`. These five are the only levels: an
   action that seems to need its own permission (export, private reads) gets the level it belongs
@@ -168,7 +172,7 @@ CLAUDE.md). -->
 
 ## Database Layer (5.4)
 
-- Prisma calls live in `utils/db/<table>.ts`, one file per table, gathered into one default export
+- Prisma calls live in `utils/db/<table>.ts`, one file per table (or per closely related table family), gathered into one default export
   by `utils/db/index.ts`: `db.projects.findInOrganization(id, orgId)`. Code outside `utils/db/`
   never calls Prisma.
 - Every write function takes an optional `tx?: Prisma.TransactionClient` (`tx ?? prisma`).
@@ -195,7 +199,8 @@ CLAUDE.md). -->
   deactivated or archived, never deleted.
 - Migrations: `npm run db:migrate -- --name <name>` (`prisma migrate dev --create-only`), review
   the SQL, then `npm run db:migrate:deploy`. Append raw SQL only for range partitioning,
-  partial/opclass/GIN indexes and CHECK constraints. On a partitioned table delete only the
+  partial/opclass/GIN indexes and CHECK constraints, or an idempotent hand-written data migration
+  (backfill, rename of stored values) with a comment saying what it does. On a partitioned table delete only the
   PK-reset statement Prisma emits (`prisma/migrations/*_init/migration.sql` partitions
   `project_activity`).
 
