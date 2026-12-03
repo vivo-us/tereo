@@ -84,7 +84,7 @@ TEST_STACK_PREFIX=tereo-test-x docker/test/run.sh   # distinct compose names for
 cd packages/tereo-sdk && npx vitest run             # SDK unit tests, no server or database
 ```
 
-`npm test` in `packages/tereo` runs `docker/test/run.sh`; CI runs `nx affected -t test:docker`.
+`npm test` in `packages/tereo` runs `docker/test/run.sh`; CI runs `npm run test:int` (`nx run-many -t test:docker`, every project).
 The root `npm run test:unit` runs every package's `test:unit` (`nx run-many`), and the root
 `npm run test:types` the type tests of `@tereo-io/sdk`, `@tereo-io/react` and `@tereo-io/mcp`
 (`vitest run --typecheck.only`); `packages/tereo` has no type tests. -->

@@ -22,11 +22,6 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      # A PR runs only the projects it affects (NX_BASE and NX_HEAD come from
-      # nx-set-shas). A push to master and the version-bump branch, started by
-      # hand, run every project.
-      NX_SCOPE: ${{ github.event_name == 'pull_request' && 'affected' || 'run-many' }}
 
     # The shadow database for the Prisma drift check.
     services:
@@ -45,29 +40,21 @@ jobs:
           --health-retries 30
 
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
-          check-latest: true
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      # A PR's base is where it branched from master; a push's is the last
-      # commit whose CI passed on master, so a failed or cancelled run's
-      # changes are tested again by the next one.
-      - uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
-        with:
-          main-branch-name: master
-
       - name: Generate Prisma client
-        run: npx nx run-many -t generate --parallel=4
+        run: npm run prisma:generate
 
       - name: Check formatting
         run: npm run format:check
@@ -103,9 +90,7 @@ jobs:
 
       # Lints, then bundles; the committed bundle must match the source.
       - name: Lint and bundle OpenAPI spec
-        run: |
-          npm run openapi:build -w tereo
-          git diff --exit-code packages/tereo/openapi/bundled-openapi.yaml
+        run: npm run openapi:check
 
       - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
         with:
@@ -114,26 +99,17 @@ jobs:
       # Every example values file must lint; the chart's guards fail rendering
       # on a configuration core would refuse.
       - name: Lint Helm chart
-        run: |
-          for values in charts/tereo/ci/*.yaml; do
-            helm lint --strict charts/tereo -f "$values"
-          done
-          charts/tereo/tests/provisioning.sh
-          charts/tereo/tests/networkpolicy.sh
-          charts/tereo/tests/deployments.sh
-          charts/tereo/tests/modes.sh
+        run: npm run helm:lint
 
+      # Every package, then the scripts (`npm run check`).
       - name: Type check
-        run: npx nx $NX_SCOPE -t check --parallel=4
-
-      - name: Type check scripts
-        run: npx tsc -p tsconfig.scripts.json
+        run: npx nx run-many -t check --parallel=4 && npx tsc -p tsconfig.scripts.json
 
       - name: License check
         run: npm run license:check
 
       - name: Build
-        run: npx nx $NX_SCOPE -t build --parallel=4
+        run: npx nx run-many -t build --parallel=4
 
       # Reads every published package's dist, affected or not.
       - name: Check package contents, exports and dependencies
@@ -146,7 +122,7 @@ jobs:
 
       # tereo's unit tests need no database, Redis or server.
       - name: Unit tests
-        run: npx nx $NX_SCOPE -t test:unit --parallel=4
+        run: npx nx run-many -t test:unit --parallel=4
 
       - name: Type tests
         run: npm run test:types
@@ -154,78 +130,42 @@ jobs:
       # tereo's suite runs in TEST_SHARDS isolated stacks at once
       # (docker/test/run.sh), one per core of the runner.
       - name: Test
-        run: npx nx $NX_SCOPE -t test:docker --parallel=4
+        run: npm run test:int
         env:
           TEST_SHARDS: 4
 
       # The release image, built and started on this x86 runner: migrate and
       # seed a fresh database, then wait for core's health check and load the
       # UI, so a broken Dockerfile or image fails here rather than at release.
+      # The script shows the logs on failure and tears the stack down.
       - name: Smoke-test Docker image
-        run: |
-          docker compose -p smoke up -d --build --wait --wait-timeout 300 core
-          curl -sf http://localhost:4001/health/ready
-          curl -sf -o /dev/null -H 'Accept: text/html' http://localhost:4001/setup
-          # Migrations run from the migrate image: the app image has no Prisma CLI.
-          docker run --rm --entrypoint sh tereo:local -c \
-            '! test -e node_modules/.bin/prisma && ! test -e /app/node_modules/.bin/prisma'
-
-      - name: Show smoke-test logs
-        if: failure()
-        run: docker compose -p smoke logs --no-color migrate core || true
+        run: npm run docker:smoke
 
       - name: Tear down test stack
         if: always()
-        run: |
-          docker/test/run.sh down -v --remove-orphans || true
-          docker compose -p smoke down -v --remove-orphans || true
+        run: docker/test/run.sh down -v --remove-orphans || true
 
   # The admin UI's workflows in Chromium against a real core, Postgres and
-  # Redis (packages/tereo-e2e), beside the `ci` job. It runs when tereo,
-  # tereo-ui or tereo-e2e is affected; tereo-e2e lists the other two as
-  # implicit dependencies.
+  # Redis (packages/tereo-e2e), beside the `ci` job. The `ci` job checks and
+  # builds every package, as the standard requires; this suite is extra, so it
+  # alone is scoped to what a change affects: it runs when tereo, tereo-ui or
+  # tereo-e2e is affected (tereo-e2e lists the other two as implicit
+  # dependencies), and always on a manual run.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       NX_SCOPE: ${{ github.event_name == 'workflow_dispatch' && 'run-many' || 'affected' }}
 
-    # The ports and credentials tereo-e2e's config defaults to, as in
-    # docker-compose.yml.
-    services:
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_USER: core
-          POSTGRES_PASSWORD: core
-          POSTGRES_DB: core
-        ports:
-          - 5442:5432
-        options: >-
-          --health-cmd "pg_isready -U core -d core"
-          --health-interval 2s
-          --health-timeout 5s
-          --health-retries 30
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6389:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 2s
-          --health-timeout 5s
-          --health-retries 30
-
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
-          check-latest: true
 
       - name: Install dependencies
         run: npm ci
@@ -284,11 +224,14 @@ jobs:
       # PR's branch runs the tests tagged @slow, so every test still runs
       # before a release. create-version-pr.yml starts that run by hand, so
       # match the ref as well as a PR's head.
+      # scripts/ci/test-e2e.ts starts docker-compose.yml's Postgres and Redis
+      # (the ports and credentials tereo-e2e's config defaults to), runs the
+      # suite and takes them down.
       - name: Run e2e suite
         if: steps.affected.outputs.run == 'true'
         env:
           E2E_SCRIPT: ${{ (github.head_ref == 'release/version-bump' || github.ref_name == 'release/version-bump') && 'e2e:all' || 'e2e' }}
-        run: npm run "$E2E_SCRIPT"
+        run: npm run test:e2e
 
       - name: Upload e2e report
         if: failure() && steps.affected.outputs.run == 'true'

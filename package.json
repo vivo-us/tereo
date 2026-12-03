@@ -11,14 +11,12 @@
   ],
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@nx/js": "23.3.0",
-    "@swc-node/register": "^1.12.1",
-    "@swc/core": "^1.16.18",
+    "@nx/js": "24.1.0",
     "@types/node": "^26.6.6",
     "eslint": "^10.12.0",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-import-x": "^4.17.1",
-    "nx": "23.3.0",
+    "nx": "24.1.0",
     "prettier": "^3.9.10",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.2"
@@ -74,6 +72,13 @@
     "e2e": "npm run e2e -w tereo-e2e --",
     "e2e:all": "npm run e2e:all -w tereo-e2e --",
     "e2e:ui": "npm run e2e:ui -w tereo-e2e --",
-    "version-plan": "nx release plan"
+    "version-plan": "nx release plan",
+    "test:int": "node scripts/ci/test-int.ts",
+    "test:e2e": "node scripts/ci/test-e2e.ts",
+    "e2e:browsers": "npm run e2e:browsers -w tereo-e2e",
+    "openapi:check": "npm run openapi:build -w tereo && git diff --exit-code packages/tereo/openapi/bundled-openapi.yaml",
+    "helm:lint": "node scripts/ci/helm-lint.ts",
+    "docker:smoke": "node scripts/ci/docker-smoke.ts",
+    "prisma:generate": "nx run-many -t generate"
   }
 }

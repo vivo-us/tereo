@@ -42,7 +42,7 @@ app, through the service's public API and provisioning documents.
 
 ## Step 2: Database (`prisma/schema.prisma`, `src/utils/db/`)
 
-- [ ] The model with `@@schema("<area>")`, `@@map("snake_case_table")`, `@map("snake_case")`
+- [ ] The model with `@@schema("<schema>")`, `@@map("snake_case_table")`, `@map("snake_case")`
       columns; `id String @id @default(uuid(7)) @db.Uuid`; `organizationId` when
       organization-owned; actor columns (`createdBy`, `updatedBy`) holding Tereo user ids;
       `createdAt`, `updatedAt`; `archivedAt` for anything retired, never deleted; `@@index` the
@@ -52,7 +52,7 @@ app, through the service's public API and provisioning documents.
 - [ ] A table that grows without bound gets a retention job, its period in configuration; a
       high-volume one is range-partitioned by month, or by day when a month is too large to drop at
       once (`utils/partitions.ts`)
-- [ ] Raw SQL names the schema (`"<area>"."projects"`)
+- [ ] Raw SQL names the schema (`"<schema>"."projects"`)
 - [ ] `src/utils/db/<table>.ts` (find, list, create, update, archive, …), each write taking an
       optional `tx`; add it to `src/utils/db/index.ts` (`utils/db/projects.ts`)
 

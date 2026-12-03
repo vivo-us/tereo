@@ -14,7 +14,8 @@
     "e2e:report": "playwright show-report",
     "e2e:core": "tsx src/core/startCore.ts",
     "check": "tsc --noEmit",
-    "clean": "rm -rf test-results playwright-report .e2e-state"
+    "clean": "rm -rf test-results playwright-report .e2e-state",
+    "e2e:browsers": "playwright install --with-deps chromium"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
