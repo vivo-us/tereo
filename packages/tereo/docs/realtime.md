@@ -64,6 +64,9 @@ send retried); closing a revoked token's sockets is a message too.
 `tokenRoom` name the rooms core joins each socket to, from its token's user, organization, session
 and scopes.
 
+Clients do not subscribe or unsubscribe: core joins each socket only to these server-assigned rooms
+when it connects, and there are no resource rooms.
+
 ## Refused handshakes
 
 A refused handshake's `connect_error` carries a code as its `message`:
