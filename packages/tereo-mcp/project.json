@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "packages/tereo-mcp/src",
+  "implicitDependencies": ["@tereo-io/sdk"],
   "targets": {
     "build": {
       "executor": "nx:run-commands",
