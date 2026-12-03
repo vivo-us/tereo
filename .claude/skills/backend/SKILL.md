@@ -307,5 +307,5 @@ Related skills: `routes`, `outbox`, `openapi`, `test`, `docs`, `new-feature`.
 
 <!-- project: per-area notes in `packages/tereo/docs/` (`auth.md`, `groups.md`, `scim.md`,
 `branding.md`, `integrations.md`, `files.md`, `webhooks.md`, `notifications.md`, `audit.md`,
-`provisioning.md`, `registry.md`, `configuration.md`, `errors.md`, `telemetry.md`), CLAUDE.md, and
+`provisioning.md`, `registry.md`, `realtime.md`, `renamed-event-types.md`, `configuration.md`, `errors.md`, `telemetry.md`), CLAUDE.md, and
 [examples.md](examples.md) for code examples. -->

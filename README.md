@@ -25,6 +25,8 @@ configuration is not.
 | `@tereo-io/react` | npm                                                                       | Signs an app's React UI in through core: OAuth with PKCE, a session shared by tabs, API clients that renew their token, permission checks and live updates from core's socket                                                                                                               |
 | `tereo-e2e`       | No                                                                        | Browser tests of the admin UI against a real core, database and Redis                                                                                                                                                                                                                       |
 
+The top-level `assets/` folder holds the brand files (banner, mark, favicon and social image) the README and the repository's social preview use.
+
 ## Getting started
 
 You need **Docker** (with Compose v2) for every path below, and **Node.js 26** with npm for local

@@ -8,7 +8,7 @@ Guidance for Claude Code when working in this repository.
 audit logging. It is deployed **once per app**, never as a shared instance: each app gets its own
 core, database, signing keys, admin user, and buckets.
 
-It is **one service** — `packages/tereo`, port 4001 — with one Postgres database (a schema
+It is **one service** — `packages/tereo`, port 4001 (a `ROLE=worker` process answers health on 4002) — with one Postgres database (a schema
 per area: `auth`, `files`, `webhooks`, `notifications`, `audit`, plus `core` for the outbox). The
 other packages are `@tereo-io/sdk`, which app services use to reach core, and the admin UI,
 `packages/tereo-ui` (Vite + React, port 4000 in development), which calls core directly and is
@@ -17,6 +17,7 @@ core's image and core serves it at `/`, around core's API under `/v1`.
 The Helm chart is `charts/tereo` (external Postgres and Redis; migrations as a hook), released with
 the image at the same version.
 `@tereo-io/mcp` (`packages/tereo-mcp`) lets an app service serve MCP tools to clients that sign in through core, each tool gated by a Tereo permission, with instructions that may depend on the caller, resources, and `ui` links from tools to `ui://` resources (MCP Apps).
+`tereo-e2e` (`packages/tereo-e2e`) holds the Playwright browser tests of the admin UI against a real core.
 `@tereo-io/react` (`packages/tereo-react`) signs an app's React UI in through core (OAuth with PKCE, token renewal, permission checks, live updates from core's socket).
 Calls to third-party APIs go through the request handler [`@dianemo/core`](https://github.com/vivo-us/dianemo)
 (in `@tereo-io/sdk`). Core's own outbound HTTP — webhook delivery, OIDC discovery and token calls,
@@ -44,19 +45,19 @@ Read [README.md](README.md) first; its _Current state_ section lists what is don
 
 `packages/tereo` is one ordinary package, shared by every area:
 
-| Path                                                          | Holds                                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/index.ts` / `app.ts` / `worker.ts`                       | Entry point, Express app, background work. `ROLE` = `all` / `api` / `worker`                                                                                                                                                                                                                     |
-| `src/env.ts`                                                  | The one env schema. `src/preload.ts` must be the first import of every entry point                                                                                                                                                                                                               |
-| `src/telemetry/`                                              | OpenTelemetry, loaded with `--import` before the app (see `docs/telemetry.md`)                                                                                                                                                                                                                   |
-| `src/definitions/`                                            | Core's own declaration (`CORE_DECLARATION`: permissions, system roles, buckets, event types — registered on every start), its service row and reserved namespaces, default org, system user                                                                                                      |
-| `src/routes/`                                                 | Mirrors the URL. `index.ts` is the root: `health/`, `oauth/` and `well-known/` at the root, core's own API under `v1/` (`account/`, `admin/`, `setup/`, `files/`, `webhooks/`, `notifications/`, `audit/`), and last the admin UI's build, served at `/`                                         |
-| `src/middleware/`, `src/utils/`, `src/utils/db/`, `src/jobs/` | Shared. `db` is one object across all tables                                                                                                                                                                                                                                                     |
-| `src/websocket/`                                              | socket.io on `/ws` (Redis adapter): pushes permission changes to signed-in users                                                                                                                                                                                                                 |
-| `src/cli/`                                                    | Operator commands, `npm run cli -- <command>` (e.g. `rewrap-master-key`)                                                                                                                                                                                                                         |
-| `src/scripts/seed.ts`                                         | Idempotent seed, run after every migrate                                                                                                                                                                                                                                                         |
-| `src/tests/`                                                  | Mirrors `src/`: `<base>[.<aspect>][.unit].test.ts`, `flows/`, `conventions/`; `setup/`, `support/`, `fixtures/` are not tests. Two projects, `unit` (no server) and `int` (one real server). Rules and a "where does my test go" list: [src/tests/README.md](packages/tereo/src/tests/README.md) |
-| `docs/`                                                       | Per-area reference notes                                                                                                                                                                                                                                                                         |
+| Path                                                          | Holds                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/index.ts` / `app.ts` / `worker.ts`                       | Entry point, Express app, background work. `ROLE` = `all` / `api` / `worker`                                                                                                                                                                                                                                                   |
+| `src/env.ts`                                                  | The one env schema. `src/preload.ts` must be the first import of every entry point                                                                                                                                                                                                                                             |
+| `src/telemetry/`                                              | OpenTelemetry, loaded with `--import` before the app (see `docs/telemetry.md`)                                                                                                                                                                                                                                                 |
+| `src/definitions/`                                            | Core's own declaration (`CORE_DECLARATION`: permissions, system roles, buckets, event types — registered on every start), its service row and reserved namespaces, default org, system user                                                                                                                                    |
+| `src/routes/`                                                 | Mirrors the URL. `index.ts` is the root: `health/`, `oauth/`, `scim/` and `well-known/` at the root, core's own API under `v1/` (`account/`, `admin/`, `setup/`, `files/`, `webhooks/`, `notifications/`, `audit/`, `password-reset/`, `email-verification/`, `password-setup/`), and last the admin UI's build, served at `/` |
+| `src/middleware/`, `src/utils/`, `src/utils/db/`, `src/jobs/` | Shared. `db` is one object across all tables                                                                                                                                                                                                                                                                                   |
+| `src/websocket/`                                              | socket.io on `/ws` (Redis adapter): pushes permission changes to signed-in users                                                                                                                                                                                                                                               |
+| `src/cli/`                                                    | Operator commands, `npm run cli -- <command>` (e.g. `rewrap-master-key`)                                                                                                                                                                                                                                                       |
+| `src/scripts/seed.ts`                                         | Idempotent seed, run after every migrate                                                                                                                                                                                                                                                                                       |
+| `src/tests/`                                                  | Mirrors `src/`: `<base>[.<aspect>][.unit].test.ts`, `flows/`, `conventions/`; `setup/`, `support/`, `fixtures/` are not tests. Two projects, `unit` (no server) and `int` (one real server). Rules and a "where does my test go" list: [src/tests/README.md](packages/tereo/src/tests/README.md)                               |
+| `docs/`                                                       | Per-area reference notes                                                                                                                                                                                                                                                                                                       |
 
 ## Key conventions
 
@@ -71,7 +72,7 @@ Read [README.md](README.md) first; its _Current state_ section lists what is don
   the reason.
 - **Style is enforced by CI** ([docs/code-style.md](docs/code-style.md)): Prettier, import order
   (single-line imports longest first, then multi-line — `npm run sort-imports`), ESLint, `tsc`. Run
-  `npm run format && npm run sort-imports && npm run lint` before committing. A change to `@tereo-io/sdk`, `@tereo-io/mcp`, or
+  `npm run format && npm run sort-imports && npm run lint` before committing. A change to `@tereo-io/sdk`, `@tereo-io/mcp`, `@tereo-io/react`, or
   to `tereo` or `tereo-ui` (one release group, `core`, whose version tags the image), needs a
   version plan (`npm run version-plan`).
 - **ESM only.** Every package is `"type": "module"` with `.js` extensions on all relative imports,
@@ -102,6 +103,14 @@ Read [README.md](README.md) first; its _Current state_ section lists what is don
   the partitioned tables (`audit_log_entries`, `webhook_deliveries`, and `notifications` and
   `deliveries` in the `notifications` schema) Prisma will emit a PK-reset statement Postgres
   rejects; delete only that statement.
+- **Database boundary**: Prisma is used only inside `utils/db/` (`db` is the one object); everything
+  else calls it. `tests/conventions/dbBoundary.unit.test.ts` enforces it.
+- **Transactions**: open them with `withTransaction` (`utils/db/prisma.ts`); it refuses to nest.
+- **List paging** (standards 5.15): cursor lists use `pageWindow` (`utils/cursor.ts`) and `findPage`
+  (`utils/db/page.ts`); every list takes `includeTotal=true`.
+- **Websocket messages** go through `utils/realtime.ts`, never `io.emit` from a route: the change's
+  transaction writes a `socket` row to `core.outbox` (`notify…Tx` / `disconnect…Tx`), and after commit
+  only the worker's socket lane sends it. Nothing goes out for a rollback; API pods never emit.
 - **Raw SQL** names tables with their schema (`"files"."objects"`) — there is no `public` schema.
 - **Logging**: JSON via Pino, object first (`logger.info({ meta }, "msg")`), with `request_id` added
   during a request and `trace_id`/`span_id` during traced ones. Errors go under `err`
@@ -121,6 +130,9 @@ npm run test:int                              # uses <db>_test and Redis db 1 (T
 npm run test:local -- --tags-filter "auth && race"   # a tag expression; npx vitest --list-tags
 ```
 
+From the repo root: `npm test -w @tereo-io/sdk` (also `@tereo-io/mcp`, `@tereo-io/react`) and
+`npm run e2e` (browser tests, `npm run e2e:all` adds the `@slow` ones, `e2e:ui` opens Playwright's UI).
+
 The admin UI in development (core's `UI_BASE_URL` defaults to :4000 outside production):
 
 ```sh
@@ -132,8 +144,8 @@ npm run dev                                   # http://localhost:4000, calling c
 seed) and then core, with the UI at http://localhost:4001. `docker/test/run.sh` runs the suite in
 isolated stacks, one per shard (`TEST_SHARDS`, default 4), against a fixture UI build. Neither needs a `.env`.
 
-**URL layout**: core's own API is under `/v1` (`routes/v1/`); `/oauth`, `/.well-known`, `/health`
-and `/ws` stay at the root. The admin UI takes every other path — `RESERVED_PREFIXES` in
+**URL layout**: core's own API is under `/v1` (`routes/v1/`); `/oauth`, `/.well-known`, `/health`,
+`/scim`, `/assets` and `/ws` stay at the root. The admin UI takes every other path — `RESERVED_PREFIXES` in
 `utils/ui.ts` lists core's (the UI's `check` script keeps its routes clear of them).
 
 **The UI under core** is built with base `/` and served from `UI_DIST_PATH` (default
@@ -157,12 +169,13 @@ nothing in `tereo` uses `@dianemo/core`.
 **Health**: `/health/live` (liveness: the process answers), `/health/ready` (readiness: fails once
 shutdown starts, never for Postgres or Redis; core listens only after start-up), `/health` (dependencies).
 
-**Websocket messages** go through `utils/realtime.ts`, never `io.emit` from a route: the change's
-transaction writes a `socket` row to `core.outbox` (`notify…Tx` / `disconnect…Tx`), and after commit
-only the worker's socket lane sends it. Nothing goes out for a rollback; API pods never emit.
-
 ## What not to do
 
 - Do not add external API integrations here. They belong in
   [dianemo-plugins](https://github.com/vivo-us/dianemo-plugins).
 - Do not reintroduce a vendored copy of the request handler. Depend on `@dianemo/core`.
+- Do not call `io.emit` or send on a socket from a route; go through `utils/realtime.ts`.
+- Do not use Prisma outside `utils/db/`.
+- Do not put test permissions or roles under core's declaration; use the test service.
+- Do not add a test-mode auth shortcut; tests use real users and tokens.
+- Do not build from another repository's checkout; use its published images and packages.
