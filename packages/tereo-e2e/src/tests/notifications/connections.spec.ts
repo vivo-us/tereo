@@ -23,7 +23,7 @@ test("an admin creates an email connection", async ({ page, uid }) => {
   await page.goto("/notifications/connections");
   await page.getByRole("button", { name: "New connection" }).click();
   const dialog = page.getByRole("dialog", { name: "New email connection" });
-  await dialog.getByLabel("Name").fill(name);
+  await dialog.getByLabel("Name", { exact: true }).fill(name);
   await dialog.getByLabel("Slug").fill(slug);
   await dialog.getByLabel("Host").fill("smtp.e2e.invalid");
   await dialog.getByLabel("Port").fill("2525");
