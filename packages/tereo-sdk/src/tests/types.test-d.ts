@@ -3,6 +3,7 @@ import type {
   InvalidAuditEntryError,
   InvalidRequestInputError,
   ListPage,
+  ListPrefixesOptions,
   ListQuery,
   UnknownEventTypeError,
 } from "../index.js";
@@ -66,5 +67,11 @@ describe("public types", () => {
     expectTypeOf<ListQuery["includeTotal"]>().toEqualTypeOf<
       boolean | undefined
     >();
+  });
+
+  it("offers no sort on the prefix listing, which ignores one", () => {
+    expectTypeOf<ListPrefixesOptions>().not.toHaveProperty("sortDir");
+    expectTypeOf<ListPrefixesOptions>().not.toHaveProperty("sort");
+    expectTypeOf<ListPrefixesOptions>().toHaveProperty("includeTotal");
   });
 });

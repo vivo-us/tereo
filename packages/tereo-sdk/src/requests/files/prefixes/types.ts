@@ -1,6 +1,7 @@
 import type { ListPage, ListQuery } from "../../../utils/pages.js";
 
-export interface ListPrefixesOptions extends ListQuery {
+/** The prefix listing pages forward in a fixed order: no `sortDir`. */
+export interface ListPrefixesOptions extends Omit<ListQuery, "sortDir"> {
   prefix?: string;
   delimiter?: string;
   limit?: number;
