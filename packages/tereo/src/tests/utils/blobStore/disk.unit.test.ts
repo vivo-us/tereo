@@ -83,6 +83,15 @@ describe("locationFor", () => {
     );
   });
 
+  it("calls only a location named by the hash alone reusable", () => {
+    const hash = hashOf("ab12");
+    const location = store.locationFor(hash);
+    expect(store.isReusable(location)).toBe(false);
+    expect(store.isReusable(path.join(path.dirname(location), hash))).toBe(
+      true
+    );
+  });
+
   it("refuses a hash too short to shard", () => {
     expect(() => store.locationFor("abc")).toThrow();
   });

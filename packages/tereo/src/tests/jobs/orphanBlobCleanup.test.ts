@@ -3,10 +3,14 @@
 // @module-tag job
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getOrphanBlobCleanupQueue } from "../../jobs/queues.js";
+import type { SaveBlobResult } from "../../utils/storage.js";
 import { blobStore } from "../../utils/blobStore/index.js";
+import { saveBlobBuffer } from "../../utils/storage.js";
 import { prisma } from "../../utils/db/prisma.js";
 import db from "../../utils/db/index.js";
+import { randomUUID } from "crypto";
 import env from "../../env.js";
+import path from "path";
 import {
   enqueueOrphanBlobCleanup,
   processOrphanBlobCleanup,
@@ -220,6 +224,73 @@ describe("processOrphanBlobCleanup", () => {
       expect(recreated.refCount).toBe(1);
       expect(recreated.fsPath).not.toBe(claimed);
       expect(await blobStore.exists(recreated.fsPath)).toBe(true);
+    }
+  );
+
+  it(
+    "deletes a file at a reusable location under the blob's lock, sparing an older version's upload of the same content there",
+    { tags: ["race"] },
+    async () => {
+      const body = Buffer.from(`legacy ${randomUUID()}`);
+      const first = await saveBlobBuffer(body);
+      const { hash } = first;
+      hashes.push(hash);
+      const legacy = path.join(path.dirname(first.fsPath), hash);
+      // As an older version's `attach` does, at the hash alone.
+      const attachAtLegacy = (saved: SaveBlobResult) =>
+        prisma.$transaction((tx) =>
+          db.contentBlobs.attach(
+            {
+              hash,
+              sizeBytes: BigInt(saved.sizeBytes),
+              fsPath: legacy,
+              wrappedDek: saved.keyMaterial.wrappedDek,
+              iv: saved.keyMaterial.iv,
+              masterKeyVersion: saved.keyMaterial.masterKeyVersion,
+              stagedPath: saved.stagedPath,
+            },
+            tx
+          )
+        );
+      await attachAtLegacy(first);
+      await prisma.contentBlob.update({
+        where: { hash },
+        data: {
+          refCount: 0,
+          orphanedAt: new Date(
+            Date.now() -
+              (env.FILE_SERVICE_ORPHAN_BLOB_GRACE_SECONDS + 60) * 1000
+          ),
+        },
+      });
+
+      // The upload starts once the row is gone and the delete is due. It
+      // must wait for the delete's lock, or the delete removes its file.
+      const second = await saveBlobBuffer(body);
+      let reupload: Promise<unknown> | undefined;
+      let reuploadedBeforeDelete = false;
+      const realDelete = blobStore.delete.bind(blobStore);
+      const spy = vi
+        .spyOn(blobStore, "delete")
+        .mockImplementationOnce(async (location) => {
+          let done = false;
+          reupload = attachAtLegacy(second).finally(() => (done = true));
+          await new Promise((r) => setTimeout(r, 300));
+          reuploadedBeforeDelete = done;
+          return await realDelete(location);
+        });
+      try {
+        await processOrphanBlobCleanup(hash);
+      } finally {
+        spy.mockRestore();
+      }
+      await reupload;
+
+      expect(reuploadedBeforeDelete).toBe(false);
+      expect(await blobStore.exists(legacy)).toBe(true);
+      expect((await db.contentBlobs.requireByHash(hash)).fsPath).toBe(legacy);
+      await prisma.contentBlob.delete({ where: { hash } });
+      await blobStore.delete(legacy);
     }
   );
 

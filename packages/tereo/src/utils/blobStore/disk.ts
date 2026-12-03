@@ -142,6 +142,10 @@ export function createDiskBlobStore(root: () => string): BlobStore {
       return path.basename(a) === path.basename(b);
     },
 
+    isReusable(location) {
+      return !path.basename(location).includes(".");
+    },
+
     listShards() {
       // Only sharded names: stragglers like lost+found are not shards.
       return listNames(

@@ -56,7 +56,8 @@ async function processOrphanBlobCleanup(hash: string): Promise<void> {
   if (isShuttingDown()) return;
   // Claim the orphan row (SELECT FOR UPDATE) and delete it. An `attach`
   // waiting on the row lock then creates a fresh row at a location of its
-  // own, so the old one's file can be deleted after commit.
+  // own, so the old one's file can be deleted after commit — unless the old
+  // location is reusable, which an older version's `attach` places at again.
   const claimed = await withTransaction(async (tx) => {
     const row = await db.contentBlobs.claimOrphan(
       hash,
@@ -78,7 +79,11 @@ async function processOrphanBlobCleanup(hash: string): Promise<void> {
   }
 
   // A crash before this leaves the file to disk reconciliation.
-  await blobStore.delete(claimed.fs_path);
+  if (blobStore.isReusable(claimed.fs_path)) {
+    await db.contentBlobs.deleteReusableUnderLock(hash, claimed.fs_path);
+  } else {
+    await blobStore.delete(claimed.fs_path);
+  }
 }
 
 export async function startOrphanBlobCleanup(): Promise<void> {

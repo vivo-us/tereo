@@ -1,9 +1,9 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { discardScratchFile } from "../scratchFiles.js";
+import { prisma, withTransaction } from "./prisma.js";
 import { blobStore } from "../blobStore/index.js";
 import { NotFoundError } from "../errors.js";
 import { logger } from "../logger.js";
-import { prisma } from "./prisma.js";
 
 export interface UpsertContentBlobInput {
   hash: string;
@@ -110,6 +110,7 @@ export const attach = async (
  * write may have placed at `fsPath`. That location was issued to this write
  * alone, so once its transaction is over no row will come to point at it —
  * the check only keeps a file whose commit succeeded though it seemed to fail.
+ * A reusable location is the exception (`deleteReusableUnderLock`).
  */
 export const releaseStaged = async (blob: {
   hash: string;
@@ -117,6 +118,10 @@ export const releaseStaged = async (blob: {
   stagedPath: string;
 }): Promise<void> => {
   await discardScratchFile(blob.stagedPath);
+  if (blobStore.isReusable(blob.fsPath)) {
+    await deleteReusableUnderLock(blob.hash, blob.fsPath);
+    return;
+  }
   const row = await prisma.contentBlob.findUnique({
     where: { hash: blob.hash },
     select: { fsPath: true },
@@ -124,6 +129,24 @@ export const releaseStaged = async (blob: {
   if (row && blobStore.sameBlob(row.fsPath, blob.fsPath)) return;
   await blobStore.delete(blob.fsPath);
 };
+
+/**
+ * Delete the file at a reusable location (`blobStore.isReusable`) unless the
+ * blob's row points at it, deciding and deleting under `lockHash`. A writer
+ * from an older version may create the row and place its file at that same
+ * location as soon as the lock is free, so the delete cannot wait for the
+ * commit. Such locations are only on local disk. Resolves whether it deleted.
+ */
+export const deleteReusableUnderLock = (
+  hash: string,
+  location: string
+): Promise<boolean> =>
+  withTransaction(async (tx) => {
+    await lockHash(hash, tx);
+    const row = await getByHash(hash, tx);
+    if (row && blobStore.sameBlob(row.fsPath, location)) return false;
+    return await blobStore.delete(location);
+  });
 
 /**
  * Increment refCount on a blob atomically. Clears orphanedAt if previously set.

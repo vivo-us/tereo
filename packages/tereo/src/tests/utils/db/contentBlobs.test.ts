@@ -7,6 +7,7 @@ import { prisma } from "../../../utils/db/prisma.js";
 import db from "../../../utils/db/index.js";
 import { randomBytes } from "crypto";
 import fs from "fs/promises";
+import path from "path";
 
 describe("db.contentBlobs.releaseStaged", () => {
   const hashes: string[] = [];
@@ -102,6 +103,50 @@ describe("db.contentBlobs.releaseStaged", () => {
       expect((await db.contentBlobs.requireByHash(creating.hash)).fsPath).toBe(
         creating.fsPath
       );
+    }
+  );
+
+  it(
+    "at a reusable location, waits for an upload creating the row there and keeps its file",
+    { tags: ["race"] },
+    async () => {
+      const body = randomBytes(64);
+      // As an older version issues it: the hash alone.
+      const atLegacy = (saved: SaveBlobResult) => ({
+        ...saved,
+        fsPath: path.join(path.dirname(saved.fsPath), saved.hash),
+      });
+      const creating = atLegacy(await save(body));
+      const failed = atLegacy(await save(body));
+
+      let commit!: () => void;
+      const committed = new Promise<void>((r) => (commit = r));
+      let placed!: () => void;
+      const filePlaced = new Promise<void>((r) => (placed = r));
+      const upload = prisma.$transaction(
+        async (tx) => {
+          await attach(creating, tx);
+          placed();
+          await committed;
+        },
+        { timeout: 20_000 }
+      );
+      await filePlaced;
+
+      let released = false;
+      const release = db.contentBlobs
+        .releaseStaged(failed)
+        .finally(() => (released = true));
+      await new Promise((r) => setTimeout(r, 300));
+      const releasedUnderUpload = released;
+      commit();
+      await upload;
+      await release;
+
+      expect(releasedUnderUpload).toBe(false);
+      expect(await exists(creating.fsPath)).toBe(true);
+      await prisma.contentBlob.delete({ where: { hash: creating.hash } });
+      await fs.rm(creating.fsPath, { force: true });
     }
   );
 });

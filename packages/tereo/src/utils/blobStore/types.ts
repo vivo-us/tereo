@@ -61,6 +61,12 @@ export interface BlobStore {
    * root they were issued under is spelled differently now.
    */
   sameBlob(a: BlobLocation, b: BlobLocation): boolean;
+  /**
+   * Whether a blob may be placed at this location again: one issued before
+   * locations were unique, which a running older version still issues. Its
+   * delete must stay under the blob's lock, in the transaction that checks it.
+   */
+  isReusable(location: BlobLocation): boolean;
 
   /** The shards (first two hash characters) that hold blobs, sorted. */
   listShards(): Promise<string[]>;

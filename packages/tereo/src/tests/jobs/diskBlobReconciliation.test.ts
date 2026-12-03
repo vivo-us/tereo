@@ -47,9 +47,22 @@ describe("processDiskReconShard", () => {
     const orphan = () => liveHash.slice(0, 4) + randomBytes(30).toString("hex");
     const freshOrphan = { location: "" };
     const agedOrphan = { location: "" };
+    // Named by the hash alone, as before locations were unique.
+    const agedLegacy = { location: "" };
     // The live blob's hash, at a location its row does not point at.
     const staleGeneration = { location: "" };
+    const freshGeneration = { location: "" };
+    // A copy of the live blob that `place` may still be writing.
+    const inFlightCopy = { location: "" };
     const nameOf = (location: string) => path.basename(location);
+    const orphans = () => [
+      freshOrphan,
+      agedOrphan,
+      agedLegacy,
+      staleGeneration,
+      freshGeneration,
+      inFlightCopy,
+    ];
 
     beforeAll(async () => {
       token = await getTestAccessToken();
@@ -75,8 +88,11 @@ describe("processDiskReconShard", () => {
 
       freshOrphan.location = blobStore.locationFor(orphan());
       agedOrphan.location = blobStore.locationFor(orphan());
+      agedLegacy.location = path.join(path.dirname(liveLocation), orphan());
       staleGeneration.location = blobStore.locationFor(liveHash);
-      for (const { location } of [freshOrphan, agedOrphan, staleGeneration]) {
+      freshGeneration.location = blobStore.locationFor(liveHash);
+      inFlightCopy.location = `${liveLocation}.cafebabe.tmp`;
+      for (const { location } of orphans()) {
         await fs.mkdir(path.dirname(location), { recursive: true });
         await fs.writeFile(location, "orphan");
       }
@@ -87,6 +103,7 @@ describe("processDiskReconShard", () => {
       const twoDaysAgo = String(Date.now() - 2 * DAY_MS);
       for (const location of [
         agedOrphan.location,
+        agedLegacy.location,
         staleGeneration.location,
         liveLocation,
       ]) {
@@ -97,13 +114,12 @@ describe("processDiskReconShard", () => {
     });
 
     afterAll(async () => {
-      const orphans = [freshOrphan, agedOrphan, staleGeneration];
-      for (const { location } of orphans) {
+      for (const { location } of orphans()) {
         await fs.rm(location, { force: true });
       }
       await getRedisClient().hdel(
         seenKey,
-        ...orphans.map(({ location }) => nameOf(location))
+        ...orphans().map(({ location }) => nameOf(location))
       );
       await cleanupTestEntities();
     });
@@ -130,8 +146,22 @@ describe("processDiskReconShard", () => {
       ).toBe(0);
     });
 
-    it("deletes a file of a live blob's hash that its row does not point at", async () => {
+    it("deletes an orphan named by its hash alone, first seen missing over a day ago", async () => {
+      expect(await exists(agedLegacy.location)).toBe(false);
+    });
+
+    it("deletes a file of a live blob's hash that its row does not point at, first seen over a day ago", async () => {
       expect(await exists(staleGeneration.location)).toBe(false);
+    });
+
+    it("keeps, on their first sighting, another generation and a copy of a live blob, recording when they were seen", async () => {
+      for (const { location } of [freshGeneration, inFlightCopy]) {
+        expect(await exists(location)).toBe(true);
+        const seen = Number(
+          await getRedisClient().hget(seenKey, nameOf(location))
+        );
+        expect(Date.now() - seen).toBeLessThan(DAY_MS);
+      }
     });
   });
 
@@ -150,62 +180,84 @@ describe("processDiskReconShard", () => {
         data: { shard },
         updateProgress: async () => undefined,
       } as unknown as Job<{ shard: string }>);
-    const hash = randomBytes(32).toString("hex");
-    const shard = hash.slice(0, 2);
-    const seenKey = `file-service:reconcile:seen-missing:${shard}:${hash.slice(2, 4)}`;
-    const location = blobStore.locationFor(hash);
+    const seenKeyOf = (hash: string) =>
+      `file-service:reconcile:seen-missing:${hash.slice(0, 2)}:${hash.slice(2, 4)}`;
+    const uniqueHash = randomBytes(32).toString("hex");
+    const reusableHash = randomBytes(32).toString("hex");
+    const cases = [
+      {
+        kind: "unique",
+        hash: uniqueHash,
+        location: blobStore.locationFor(uniqueHash),
+      },
+      {
+        kind: "reusable",
+        hash: reusableHash,
+        location: path.join(
+          path.dirname(blobStore.locationFor(reusableHash)),
+          reusableHash
+        ),
+      },
+    ];
 
     afterAll(async () => {
-      await prisma.contentBlob.deleteMany({ where: { hash } });
-      await fs.rm(location, { force: true });
-      await getRedisClient().del(seenKey);
+      for (const { hash, location } of cases) {
+        await prisma.contentBlob.deleteMany({ where: { hash } });
+        await fs.rm(location, { force: true });
+        await getRedisClient().del(seenKeyOf(hash));
+      }
     });
 
-    it("leaves a file whose row an upload is creating under the blob's lock", async () => {
-      await fs.mkdir(path.dirname(location), {
-        recursive: true,
-      });
-      await fs.writeFile(location, "placed");
-      await getRedisClient().hset(
-        seenKey,
-        path.basename(location),
-        String(Date.now() - 2 * DAY_MS)
-      );
+    it.each(cases)(
+      "leaves a file whose row an upload is creating under the blob's lock, at a $kind location",
+      async ({ hash, location }) => {
+        const shard = hash.slice(0, 2);
+        const seenKey = seenKeyOf(hash);
+        await fs.mkdir(path.dirname(location), {
+          recursive: true,
+        });
+        await fs.writeFile(location, "placed");
+        await getRedisClient().hset(
+          seenKey,
+          path.basename(location),
+          String(Date.now() - 2 * DAY_MS)
+        );
 
-      // Hold the lock as `attach` does: row inserted and file in place, not
-      // yet committed, while the shard runs.
-      let commit!: () => void;
-      const committed = new Promise<void>((r) => (commit = r));
-      let locked!: () => void;
-      const lockHeld = new Promise<void>((r) => (locked = r));
-      const upload = prisma.$transaction(
-        async (tx) => {
-          await db.contentBlobs.lockHash(hash, tx);
-          await tx.contentBlob.create({
-            data: {
-              hash,
-              sizeBytes: 5n,
-              fsPath: location,
-              wrappedDek: Buffer.alloc(16),
-              iv: Buffer.alloc(12),
-              masterKeyVersion: 1,
-            },
-          });
-          locked();
-          await committed;
-        },
-        { timeout: 20_000 }
-      );
-      await lockHeld;
+        // Hold the lock as `attach` does: row inserted and file in place, not
+        // yet committed, while the shard runs.
+        let commit!: () => void;
+        const committed = new Promise<void>((r) => (commit = r));
+        let locked!: () => void;
+        const lockHeld = new Promise<void>((r) => (locked = r));
+        const upload = prisma.$transaction(
+          async (tx) => {
+            await db.contentBlobs.lockHash(hash, tx);
+            await tx.contentBlob.create({
+              data: {
+                hash,
+                sizeBytes: 5n,
+                fsPath: location,
+                wrappedDek: Buffer.alloc(16),
+                iv: Buffer.alloc(12),
+                masterKeyVersion: 1,
+              },
+            });
+            locked();
+            await committed;
+          },
+          { timeout: 20_000 }
+        );
+        await lockHeld;
 
-      const run = runShard(shard);
-      await new Promise((r) => setTimeout(r, 500));
-      commit();
-      await upload;
-      await run;
+        const run = runShard(shard);
+        await new Promise((r) => setTimeout(r, 500));
+        commit();
+        await upload;
+        await run;
 
-      expect(await exists(location)).toBe(true);
-    });
+        expect(await exists(location)).toBe(true);
+      }
+    );
   });
 
   describe("diskBlobReconciliation over runs", () => {
