@@ -10,14 +10,21 @@ const slug = z
 const channel = z.enum(["email"]);
 
 export const ListConnectionsQuerySchema = createCursorQuerySchema({
+  filters: {
+    channel: {
+      description: "Only the connections of this channel.",
+      operators: ["equals"],
+      schema: channel,
+    },
+  },
   sortFields: { slug: "slug", createdAt: "createdAt" },
   defaultSort: "slug",
   defaultDir: "asc",
 });
 
-/** The list's own filter, read beside the paging parameters. */
+/** The bare `channel` it was before it was `filter[channel]`: refused. */
 export const ListConnectionsFiltersSchema = z.object({
-  channel: channel.optional(),
+  channel: z.undefined({ error: "Use filter[channel]" }).optional(),
 });
 
 // `settings` and `secrets` are validated by the channel's adapter.

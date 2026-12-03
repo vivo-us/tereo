@@ -431,7 +431,10 @@ export async function emitBatchWithIdempotency(
   const cached = new Map<number, ProcessEventResult>();
   const release = () =>
     claimed.length > 0
-      ? redis.del(...claimed).catch(() => undefined)
+      ? redis.del(...claimed).catch((err) => {
+          // The keys stay until they expire; a retry meets them as in progress.
+          logger.warn({ err }, "Releasing emit idempotency claims failed");
+        })
       : Promise.resolve();
 
   let freshResults: ProcessEventResult[];

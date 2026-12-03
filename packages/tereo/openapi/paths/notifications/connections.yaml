@@ -67,7 +67,7 @@
       - Admin - Notifications
     summary: List notification connections
     description: |
-      Returns a page of the connections, optionally of one channel (`channel`, bound to the
+      Returns a page of the connections, optionally of one channel (`filter[channel]`, bound to the
       cursor), by `slug` (default) or `createdAt`. Secrets are never returned.
 
       **Required permission:** `tereo.notifications.deliveries.read`
@@ -80,7 +80,15 @@
       - BearerAuth:
           - tereo.notifications.deliveries.read
     parameters:
-      - $ref: "../../components/notifications/parameters.yaml#/NotificationChannelFilterParam"
+      - name: filter[channel]
+        in: query
+        required: false
+        description: "Only the connections of this channel. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - email
+        x-generated: filters
       - name: sort
         in: query
         required: false

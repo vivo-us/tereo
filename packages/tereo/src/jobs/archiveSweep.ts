@@ -25,7 +25,7 @@ async function processArchiveSweepTick(now: Date = new Date()): Promise<{
 }> {
   const graceMs = env.FILE_SERVICE_SHARE_RETENTION_DAYS * 24 * 60 * 60 * 1000;
   const processed = await withTransaction(async (tx) => {
-    const expired = await db.archives.findExpired(
+    const expired = await db.archives.claimExpired(
       graceMs,
       now,
       BATCH_LIMIT,

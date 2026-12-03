@@ -24,9 +24,8 @@ import {
 describe("requireAuth", () => {
   describe("access token typ", () => {
     /**
-     * Access tokens carry `typ: at+jwt` (RFC 9068). One without it is from
-     * before the change and is accepted only if issued before the server
-     * started; an ID token is never accepted.
+     * Access tokens carry `typ: at+jwt` (RFC 9068). One typed otherwise,
+     * issued by a core from before 0.8 or an ID token, is never accepted.
      */
 
     const me = (token: string) =>
@@ -35,7 +34,7 @@ describe("requireAuth", () => {
       });
 
     /** A stored access token for the UI's client, signed with the given header. */
-    const legacyToken = async (iat: number, typ?: string) => {
+    const typedToken = async (iat: number, typ?: string) => {
       const user = await createTestUser();
       const client = await prisma.oAuthClient.findUniqueOrThrow({
         where: { clientId: LOGIN_CLIENT.clientId },
@@ -78,19 +77,24 @@ describe("requireAuth", () => {
       expect((await me(token)).status).toBe(HTTP_STATUS.OK);
     });
 
-    it("accepts a JWT-typed token issued before the server started", async () => {
-      const token = await legacyToken(now() - 3 * 3600);
+    it("refuses a JWT-typed token, however old", async () => {
+      const token = await typedToken(now() - 3 * 3600);
       expect(getJwtHeader(token).typ).toBe("JWT");
-      expect((await me(token)).status).toBe(HTTP_STATUS.OK);
-    });
-
-    it("refuses a JWT-typed token issued since", async () => {
-      const token = await legacyToken(now() + 3600);
       expect((await me(token)).status).toBe(HTTP_STATUS.UNAUTHORIZED);
     });
 
+    it("refuses a JWT-typed token issued since", async () => {
+      const token = await typedToken(now() + 3600);
+      expect((await me(token)).status).toBe(HTTP_STATUS.UNAUTHORIZED);
+    });
+
+    it("accepts the application/at+jwt form", async () => {
+      const token = await typedToken(now() - 60, "application/at+jwt");
+      expect((await me(token)).status).toBe(HTTP_STATUS.OK);
+    });
+
     it("refuses any other typ", async () => {
-      const token = await legacyToken(now() - 3 * 3600, "id+jwt");
+      const token = await typedToken(now() - 3 * 3600, "id+jwt");
       expect((await me(token)).status).toBe(HTTP_STATUS.UNAUTHORIZED);
     });
 

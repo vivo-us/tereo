@@ -5,9 +5,10 @@ import type { Group } from "./types";
 import { useMemo } from "react";
 
 /**
- * Core's group list takes plain query params (`q`, `includeArchived`,
- * `definitionSource`, `organizationId`), while InfiniteScroll emits every
- * menu option as `filter[<key>]`. Rewrites those, and pins the organization.
+ * Core's group list takes `filter[q]`, `filter[definitionSource]` and
+ * `filter[organizationId]`, but `includeArchived` as a plain flag, while
+ * InfiniteScroll emits every menu option as `filter[<key>]`. Lifts the flag,
+ * drops the operators, and pins the organization.
  */
 export const rewrite = (
   url: string,
@@ -22,10 +23,10 @@ export const rewrite = (
       // `createdAt`, oldest first.
       if (key !== "sort" && key !== "sortDir") params.append(key, value);
     } else if (!filter[1].endsWith("_op") && value !== "") {
-      params.append(filter[1], value);
+      params.append(filter[1] === "includeArchived" ? filter[1] : key, value);
     }
   }
-  if (organizationId) params.set("organizationId", organizationId);
+  if (organizationId) params.set("filter[organizationId]", organizationId);
   return `${path}?${params.toString()}`;
 };
 

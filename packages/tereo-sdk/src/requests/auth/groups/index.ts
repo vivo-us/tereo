@@ -34,6 +34,21 @@ const definedParams = (query: object): Params =>
     Object.entries(query).filter(([, value]) => value !== undefined)
   ) as Params;
 
+/** `organizationId`, `definitionSource` and `q` travel as `filter[...]`. */
+const groupListParams = ({
+  organizationId,
+  definitionSource,
+  q,
+  ...rest
+}: ListGroupsQuery): Params => ({
+  ...definedParams(rest),
+  ...definedParams({
+    "filter[organizationId]": organizationId,
+    "filter[definitionSource]": definitionSource,
+    "filter[q]": q,
+  }),
+});
+
 export const listGroups = async (
   query: ListGroupsQuery = {}
 ): Promise<PaginatedGroups> => {
@@ -43,7 +58,7 @@ export const listGroups = async (
       requestName: "core.groups.list",
       method: "GET",
       url: "/v1/admin/groups",
-      params: definedParams(query),
+      params: groupListParams(query),
     },
     "AS_0107",
     "Failed to list groups"

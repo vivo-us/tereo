@@ -6,13 +6,11 @@ import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
-/** A page of the connections, of one channel when `channel` is set. */
+/** A page of the connections. */
 export const listPage = (
-  filter: { channel?: NotificationChannel },
   args: PageArgs<Prisma.NotificationConnectionWhereInput>
 ) =>
   findPage(args, {
-    scope: filter.channel ? { channel: filter.channel } : undefined,
     findMany: (q) => prisma.notificationConnection.findMany(q),
     count: (q) => prisma.notificationConnection.count(q),
   });

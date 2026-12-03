@@ -1,31 +1,31 @@
 // @module-tag int
 // @module-tag notifications
-import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
-import { ensureDailyPartitions } from "../../../../../../../utils/partitions.js";
-import { getTestPrincipalToken } from "../../../../../../support/principals.js";
+import { ensureDefaultOrganization } from "../../../../../../utils/defaultOrganization.js";
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
-import { prisma } from "../../../../../../../utils/db/prisma.js";
-import { waitFor } from "../../../../../../support/webhooks.js";
-import { CORE_URL } from "../../../../../../support/coreUrl.js";
-import { fetchJson } from "../../../../../../support/http.js";
+import { ensureDailyPartitions } from "../../../../../../utils/partitions.js";
+import { getTestPrincipalToken } from "../../../../../support/principals.js";
+import { prisma } from "../../../../../../utils/db/prisma.js";
+import { waitFor } from "../../../../../support/webhooks.js";
+import { CORE_URL } from "../../../../../support/coreUrl.js";
+import { fetchJson } from "../../../../../support/http.js";
 import { randomBytes, randomUUID } from "crypto";
-import env from "../../../../../../../env.js";
+import env from "../../../../../../env.js";
 import {
   startNotificationDeliveryWorker,
   stopNotificationDeliveryWorker,
-} from "../../../../../../../jobs/notificationDelivery.js";
+} from "../../../../../../jobs/notificationDelivery.js";
 import {
   closeNotificationQueues,
   getNotificationQueue,
-} from "../../../../../../../jobs/notificationQueues.js";
+} from "../../../../../../jobs/notificationQueues.js";
 import {
   startFakeSmtpServer,
   type FakeSmtpServer,
-} from "../../../../../../support/fakeSmtpServer.js";
+} from "../../../../../support/fakeSmtpServer.js";
 import {
   SYSTEM_USER,
   SYSTEM_USER_ID,
-} from "../../../../../../../definitions/index.js";
+} from "../../../../../../definitions/index.js";
 
 const BASE = `${CORE_URL}/v1/admin/notifications`;
 const rand = () => randomBytes(4).toString("hex");

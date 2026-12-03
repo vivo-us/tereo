@@ -25,15 +25,8 @@ export interface UpdateGroupInput {
 }
 
 export interface ListGroupsOptions {
-  /** A group's organization, or `"global"` for groups with none. */
-  organizationId?: string | "global";
-  definitionSource?: GroupDefinitionSource;
   /** Archived groups too; without it they are left out. */
   includeArchived?: boolean;
-  /** Case-insensitive match on slug or name. */
-  q?: string;
-  /** Count the groups the filters match, as `total`. */
-  includeTotal?: boolean;
 }
 
 /** One page of a keyset-paged list (`pageWindow`). */
@@ -79,33 +72,19 @@ export const list = async (
   tx?: Prisma.TransactionClient
 ) => {
   const db = tx ?? prisma;
-  const filters: Prisma.GroupWhereInput = {
-    ...(opts.organizationId === "global"
-      ? { organizationId: null }
-      : opts.organizationId
-        ? { organizationId: opts.organizationId }
-        : {}),
-    ...(opts.definitionSource
-      ? { definitionSource: opts.definitionSource }
-      : {}),
-    ...(opts.includeArchived ? {} : { archivedAt: null }),
-    ...(opts.q
-      ? {
-          OR: [
-            { slug: { contains: opts.q, mode: "insensitive" } },
-            { name: { contains: opts.q, mode: "insensitive" } },
-          ],
-        }
-      : {}),
-  };
+  const scope: Prisma.GroupWhereInput = opts.includeArchived
+    ? {}
+    : { archivedAt: null };
   const [rows, total] = await Promise.all([
     db.group.findMany({
-      // Both may hold an `OR`, so they are ANDed rather than spread together.
-      where: opts.where ? { AND: [filters, opts.where] } : filters,
+      // Either may hold an `OR`, so they are ANDed rather than spread together.
+      where: opts.where ? { AND: [scope, opts.where] } : scope,
       orderBy: opts.orderBy,
       take: opts.take + 1,
     }),
-    opts.includeTotal ? db.group.count({ where: filters }) : undefined,
+    opts.countWhere
+      ? db.group.count({ where: { AND: [scope, opts.countWhere] } })
+      : undefined,
   ]);
   const hasMore = rows.length > opts.take;
   return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore, total };

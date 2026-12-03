@@ -1500,10 +1500,6 @@ components:
       $ref: "./components/parameters.yaml#/IncludeTotalParam"
     IncludeRetiredParam:
       $ref: "./components/auth/parameters.yaml#/IncludeRetiredParam"
-    FilterValueParam:
-      $ref: "./components/parameters.yaml#/FilterValueParam"
-    FilterOperatorParam:
-      $ref: "./components/parameters.yaml#/FilterOperatorParam"
     WebhookIdHeader:
       $ref: "./components/parameters.yaml#/WebhookIdHeader"
     WebhookEventHeader:
@@ -1538,8 +1534,6 @@ components:
       $ref: "./components/files/parameters.yaml#/FilesUserIdParam"
     UploadIdempotencyKeyHeader:
       $ref: "./components/files/parameters.yaml#/UploadIdempotencyKeyHeader"
-    FilesFilterOperatorParam:
-      $ref: "./components/files/parameters.yaml#/FilesFilterOperatorParam"
     ShareIdParam:
       $ref: "./components/files/parameters.yaml#/ShareIdParam"
     SignedOpParam:
@@ -1558,8 +1552,6 @@ components:
       $ref: "./components/files/parameters.yaml#/SignedByParam"
     WebhooksLimitParam:
       $ref: "./components/webhooks/parameters.yaml#/WebhooksLimitParam"
-    WebhooksFilterOperatorParam:
-      $ref: "./components/webhooks/parameters.yaml#/WebhooksFilterOperatorParam"
     WebhooksIdParam:
       $ref: "./components/webhooks/parameters.yaml#/WebhooksIdParam"
     EventTypeParam:
@@ -1570,10 +1562,6 @@ components:
       $ref: "./components/webhooks/parameters.yaml#/DeliveryIdParam"
     AuditSortParam:
       $ref: "./components/audit/parameters.yaml#/AuditSortParam"
-    AuditFilterValueParam:
-      $ref: "./components/audit/parameters.yaml#/AuditFilterValueParam"
-    AuditFilterOperatorParam:
-      $ref: "./components/audit/parameters.yaml#/AuditFilterOperatorParam"
     AuditIdParam:
       $ref: "./components/audit/parameters.yaml#/AuditIdParam"
     EntityTypeParam:
@@ -1588,8 +1576,6 @@ components:
       $ref: "./components/audit/parameters.yaml#/SearchParam"
     NotificationConnectionIdParam:
       $ref: "./components/notifications/parameters.yaml#/NotificationConnectionIdParam"
-    NotificationChannelFilterParam:
-      $ref: "./components/notifications/parameters.yaml#/NotificationChannelFilterParam"
     NotificationIdParam:
       $ref: "./components/notifications/parameters.yaml#/NotificationIdParam"
 

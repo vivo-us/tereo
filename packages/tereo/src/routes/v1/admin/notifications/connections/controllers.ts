@@ -27,10 +27,10 @@ import {
 
 export const listConnections = async (req: Request, res: Response) => {
   const query = validateQuery(ListConnectionsQuerySchema, req);
-  const filters = validateQuery(ListConnectionsFiltersSchema, req);
+  validateQuery(ListConnectionsFiltersSchema, req);
   const { where, orderBy, direction, countWhere } = pageWindow(query);
   const page = buildCursorPageResponse(
-    await db.notificationConnections.listPage(filters, {
+    await db.notificationConnections.listPage({
       take: query.limit,
       where,
       orderBy,

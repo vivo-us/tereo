@@ -202,5 +202,33 @@ describe("processShareSweepTick", () => {
         shares: [{ id: share.data.id, kind: "OBJECT" }],
       });
     });
+
+    it("audits a share once when two sweeps run at the same time", async () => {
+      const owner = await member();
+      const bucket = await createTestBucket(owner.token);
+      const object = await uploadTestObject(
+        owner.token,
+        bucket.name,
+        "twice.txt",
+        createTestFile("twice")
+      );
+      const share = await axios.post(
+        `${BASE_URL}/buckets/${bucket.name}/shares`,
+        { kind: "OBJECT", objectId: object.id },
+        as(owner.token)
+      );
+      await prisma.share.update({
+        where: { id: share.data.id },
+        data: { revokedAt: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000) },
+      });
+
+      await Promise.all([processShareSweepTick(), processShareSweepTick()]);
+
+      const entries = await prisma.auditLogEntry.findMany({
+        where: { entityType: "shareSweep", entityId: String(bucket.id) },
+      });
+      expect(entries).toHaveLength(1);
+      expect(entries[0].metadata).toMatchObject({ processed: 1 });
+    });
   });
 });

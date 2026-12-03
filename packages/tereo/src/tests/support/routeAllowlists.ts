@@ -594,6 +594,70 @@ export const PROTOCOL: Allowlist = [
   ["delete", "/scim/v2/Groups/:id", "RFC 7644 §3.6"],
 ];
 
+const ANONYMOUS_KEY =
+  "Unauthenticated: an anonymous caller has no key scope, and the body holds a secret";
+
+/**
+ * Unauthenticated POSTs (not protocol endpoints) that take no
+ * `Idempotency-Key`, deliberately: the idempotency store keys by caller, an
+ * anonymous request has none, and the bodies hold passwords or one-time
+ * tokens. Each is credentialed by a one-time token or safe to repeat.
+ */
+export const UNAUTHENTICATED_POSTS: Allowlist = [
+  [
+    "post",
+    "/v1/setup",
+    `${ANONYMOUS_KEY}; the single-use setup token makes a repeat a refusal`,
+  ],
+  [
+    "post",
+    "/v1/password-reset",
+    `${ANONYMOUS_KEY}; the answer is the same for any address`,
+  ],
+  [
+    "post",
+    "/v1/password-setup/inspect",
+    "Reads a one-time token; changes nothing",
+  ],
+  ["post", "/v1/password-setup", `${ANONYMOUS_KEY} (one-time token)`],
+  [
+    "post",
+    "/v1/email-verification/inspect",
+    "Reads a one-time token; changes nothing",
+  ],
+  ["post", "/v1/email-verification", `${ANONYMOUS_KEY} (one-time token)`],
+  ...[
+    "/oauth/consent",
+    "/oauth/end-session/confirm",
+    "/oauth/org-select/submit",
+    "/oauth/password-change",
+    "/oauth/totp/verify",
+    "/oauth/totp/recovery",
+    "/oauth/totp/setup",
+    "/oauth/totp/setup/verify",
+  ].map(
+    (path) =>
+      [
+        "post",
+        path,
+        "A step of the OAuth sign-in: a browser form post credentialed by the login session cookie, not a bearer call",
+      ] as const
+  ),
+  ...["/oauth/check-permission", "/oauth/check-permission/batch"].map(
+    (path) =>
+      [
+        "post",
+        path,
+        "A read-only check under client credentials: repeating it changes nothing",
+      ] as const
+  ),
+  [
+    "post",
+    "/v1/files/shared/:token/unlock",
+    `${ANONYMOUS_KEY} (the share's password); a repeat unlocks again`,
+  ],
+];
+
 /** Signed-in POSTs that don't run the `idempotent` middleware, and why. */
 export const IDEMPOTENCY_EXEMPT: Allowlist = [
   [

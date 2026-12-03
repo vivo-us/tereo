@@ -46,21 +46,25 @@ afterAll(async () => {
 
 describe("/v1/admin/notifications/connections", () => {
   describe("list", () => {
-    it("filters the list by channel (GET /connections?channel=email)", async () => {
+    it("filters the list by channel (GET /connections?filter[channel]=email)", async () => {
       const c = await create();
       const list = await connectionsApi(
         "GET",
-        "/connections?channel=email",
+        "/connections?filter[channel]=email",
         readToken
       );
       expect(list.body.data.map((x: { id: string }) => x.id)).toContain(c.id);
+      expect(
+        (await connectionsApi("GET", "/connections?channel=email", readToken))
+          .status
+      ).toBe(400);
     });
 
     it("pages the connections by slug, both ways, and counts them", async () => {
       const mine = new Set<string>();
       for (let i = 0; i < 3; i++) mine.add((await create()).id);
       const path = "/v1/admin/notifications/connections";
-      const query = { limit: "2", channel: "email" };
+      const query = { limit: "2", "filter[channel]": "email" };
 
       const { forward, backward, pages } = await walkPages(
         path,

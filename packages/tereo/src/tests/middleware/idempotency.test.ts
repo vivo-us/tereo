@@ -9,6 +9,7 @@ import { prisma } from "../../utils/db/prisma.js";
 import { randomUUID } from "node:crypto";
 import {
   IDEMPOTENCY_EXEMPT,
+  UNAUTHENTICATED_POSTS,
   PROTOCOL,
   PUBLIC,
   type Allowlist,
@@ -285,7 +286,7 @@ describe("Idempotency-Key on every authenticated POST", () => {
         (r) =>
           r.method === "post" &&
           !r.idempotent &&
-          !listed(PUBLIC, r) &&
+          !listed(UNAUTHENTICATED_POSTS, r) &&
           !listed(PROTOCOL, r) &&
           !listed(IDEMPOTENCY_EXEMPT, r)
       )
@@ -310,6 +311,27 @@ describe("Idempotency-Key on every authenticated POST", () => {
   it("names only routes that exist", () => {
     expect(unmatched(PROTOCOL)).toEqual([]);
     expect(unmatched(IDEMPOTENCY_EXEMPT)).toEqual([]);
+    expect(unmatched(UNAUTHENTICATED_POSTS)).toEqual([]);
+  });
+
+  it("lists each unauthenticated POST as a deliberate exception, and only those", () => {
+    // Anonymous callers have no key scope, and the bodies hold secrets
+    // (passwords, one-time tokens): see docs/errors.md.
+    const unlisted = routes
+      .filter(
+        (r) =>
+          r.method === "post" &&
+          !r.idempotent &&
+          listed(PUBLIC, r) &&
+          !listed(PROTOCOL, r) &&
+          !listed(UNAUTHENTICATED_POSTS, r)
+      )
+      .map((r) => `POST ${r.path}`);
+    expect(unlisted).toEqual([]);
+    const signedIn = routes
+      .filter((r) => r.idempotent && listed(UNAUTHENTICATED_POSTS, r))
+      .map((r) => `POST ${r.path}`);
+    expect(signedIn).toEqual([]);
   });
 
   it("keeps protocol routes out of the other exemption lists", () => {

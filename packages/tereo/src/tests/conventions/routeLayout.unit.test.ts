@@ -82,4 +82,29 @@ describe("route layout", () => {
     );
     expect(stray).toEqual([]);
   });
+
+  it("mounts a sub-router at the URL its folder names, never at /", () => {
+    const mismatched = indexFiles.flatMap(({ file, source }) => {
+      const folders = new Map(
+        [
+          ...source.matchAll(/import (\w+) from "\.\/([^/"]+)\/index\.js"/g),
+        ].map(([, name, folder]) => [name, folder])
+      );
+      return [
+        ...source.matchAll(/\.use\(\s*["'`]([^"'`]*)["'`],\s*(\w+)\s*\)/g),
+      ]
+        .filter(([, route, name]) => {
+          const folder = folders.get(name);
+          if (folder === undefined) return false;
+          const segments = route.split("/").filter(Boolean);
+          // A :param is mounted from its own singular folder, which the test
+          // above holds to one segment.
+          if (segments.length === 1 && /^[:*]/.test(segments[0])) return false;
+          // SCIM's resource names (RFC 7644) are capitalised; folders are not.
+          return segments.join("/").toLowerCase() !== folder;
+        })
+        .map(([match]) => `${file}: ${match}`);
+    });
+    expect(mismatched).toEqual([]);
+  });
 });
