@@ -1,7 +1,7 @@
 import { AuthAdminSidebar } from "@/app/layouts/AuthAdminSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
-import { AUTH_ADMIN_PAGES } from "./auth-admin-pages";
+import { AUTH_ADMIN_PAGES } from "./authAdminPages";
 import { RequireAuth } from "@/features/auth";
 import type { ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
