@@ -289,6 +289,66 @@ describe("initializeWebSocket", () => {
       }
     });
 
+    it("caps the sockets a node holds across users, and frees a slot on close", async () => {
+      const saved = {
+        total: process.env.WEBSOCKET_MAX_CONNECTIONS,
+        perUser: process.env.WEBSOCKET_MAX_CONNECTIONS_PER_USER,
+      };
+      process.env.WEBSOCKET_MAX_CONNECTIONS = "3";
+      process.env.WEBSOCKET_MAX_CONNECTIONS_PER_USER = "2";
+      vi.resetModules();
+      await (await import("../../utils/keys.js")).loadKeys();
+      const ws = await import("../../websocket/index.js");
+      const server = createServer();
+      await ws.initializeWebSocket(server);
+      const url = `http://127.0.0.1:${await listen(server)}`;
+
+      const [a, b] = [await createTestUser(), await createTestUser()];
+      const [tokenA, tokenB] = [
+        await shortLivedToken(a.id, 600),
+        await shortLivedToken(b.id, 600),
+      ];
+      const open: TestSocket[] = [];
+      const join = (t: string) => {
+        const socket = connect(t, url);
+        open.push(socket);
+        return socket;
+      };
+      try {
+        const first = join(tokenA);
+        expect(await first.connected).toBeNull();
+        expect(await join(tokenA).connected).toBeNull();
+        // The per-user cap of 2 refuses a third before the node's 3 is reached.
+        expect(await join(tokenA).connected).toBe("too_many_connections");
+        expect(await join(tokenB).connected).toBeNull();
+        // The node holds 3; another user is refused.
+        const c = await createTestUser();
+        expect(await join(await shortLivedToken(c.id, 600)).connected).toBe(
+          "too_many_connections"
+        );
+
+        first.close();
+        await within(first.closed, 5000, "socket closed");
+        await new Promise((r) => setTimeout(r, 200));
+        expect(
+          await join(await shortLivedToken(c.id, 600)).connected
+        ).toBeNull();
+      } finally {
+        for (const s of open) s.close();
+        await ws.shutdownWebSocket();
+        server.closeAllConnections();
+        server.close();
+        for (const [name, value] of [
+          ["WEBSOCKET_MAX_CONNECTIONS", saved.total],
+          ["WEBSOCKET_MAX_CONNECTIONS_PER_USER", saved.perUser],
+        ] as const) {
+          if (value === undefined) delete process.env[name];
+          else process.env[name] = value;
+        }
+        vi.resetModules();
+      }
+    }, 30_000);
+
     it("refuses a token that is not a string, or too long to be one of core's", async () => {
       const user = await createTestUser();
       const token = await shortLivedToken(user.id, 600);

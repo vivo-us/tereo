@@ -19,6 +19,9 @@ which imports nothing, so a browser bundle can take it alone. `@tereo-io/react` 
 - Every core process also checks the tokens of its sockets again every
   `WEBSOCKET_REVALIDATE_INTERVAL_SECONDS` (60 s by default; `0` turns it off) and closes those no
   longer active: revoked, their session rotated away, or their user deactivated.
+- Connections are capped in the handshake, per core process: `WEBSOCKET_MAX_CONNECTIONS_PER_USER`
+  (20) for one user and `WEBSOCKET_MAX_CONNECTIONS` (10000) for all users together. A handshake
+  past either is refused with `too_many_connections`; the slot is freed when the socket closes.
 
 ### When the database is down
 
@@ -65,16 +68,16 @@ and scopes.
 
 A refused handshake's `connect_error` carries a code as its `message`:
 
-| Code                    | Meaning                                           | Client should                        |
-| ----------------------- | ------------------------------------------------- | ------------------------------------ |
-| `unauthorized`          | No access token                                   | Sign in                              |
-| `invalid_token`         | Malformed, expired or badly signed                | Refresh the token once, then sign in |
-| `token_revoked`         | The token, its session or its client was revoked  | Refresh the token once, then sign in |
-| `authentication_failed` | The check itself failed                           | Refresh the token once, then sign in |
-| `invalid_subject`       | The token is a client's own, not a user's         | Stop                                 |
-| `not_core_token`        | The token's client is not admitted to live events | Stop                                 |
-| `too_many_connections`  | The user has too many sockets open                | Retry later, with backoff            |
-| `shutting_down`         | This core is stopping                             | Retry later, with backoff            |
-| `connection_closed`     | The connection closed during the handshake        | Reconnect                            |
+| Code                    | Meaning                                                   | Client should                        |
+| ----------------------- | --------------------------------------------------------- | ------------------------------------ |
+| `unauthorized`          | No access token                                           | Sign in                              |
+| `invalid_token`         | Malformed, expired or badly signed                        | Refresh the token once, then sign in |
+| `token_revoked`         | The token, its session or its client was revoked          | Refresh the token once, then sign in |
+| `authentication_failed` | The check itself failed                                   | Refresh the token once, then sign in |
+| `invalid_subject`       | The token is a client's own, not a user's                 | Stop                                 |
+| `not_core_token`        | The token's client is not admitted to live events         | Stop                                 |
+| `too_many_connections`  | The user, or this core process, has too many sockets open | Retry later, with backoff            |
+| `shutting_down`         | This core is stopping                                     | Retry later, with backoff            |
+| `connection_closed`     | The connection closed during the handshake                | Reconnect                            |
 
 `TRANSIENT_CONNECT_REFUSALS` and `FINAL_CONNECT_REFUSALS` list the "retry later" and "stop" codes.

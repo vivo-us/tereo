@@ -407,6 +407,10 @@ const EnvFields = z
     // How often each node checks its sockets' tokens again and closes those no
     // longer active; 0 turns the check off.
     WEBSOCKET_REVALIDATE_INTERVAL_SECONDS: int(0, HOUR, 60),
+    // Sockets one user may hold on one process, and all users together; a
+    // handshake past either is refused with `too_many_connections`.
+    WEBSOCKET_MAX_CONNECTIONS_PER_USER: int(1, 1000, 20),
+    WEBSOCKET_MAX_CONNECTIONS: int(1, 1_000_000, 10_000),
     // Absolute lifetime of a refresh-token family, from the code exchange;
     // rotation keeps the family's original expiry.
     JWT_REFRESH_TOKEN_TTL: int(1, 365 * DAY, 30 * DAY),
