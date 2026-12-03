@@ -5,7 +5,6 @@ import { CORE_SERVICE, CORE_SOURCE } from "../../../../definitions/index.js";
 import { callerService } from "../../../../utils/callerService.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { escapeLike } from "../../../../utils/db/like.js";
-import { prisma } from "../../../../utils/db/prisma.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
@@ -51,14 +50,8 @@ const assertReferencesExist = async (
     ),
   ];
   const [users, orgs] = await Promise.all([
-    prisma.user.findMany({
-      where: { id: { in: userIds } },
-      select: { id: true },
-    }),
-    prisma.organization.findMany({
-      where: { id: { in: orgIds } },
-      select: { id: true },
-    }),
+    db.users.listExistingIds(userIds),
+    db.organizations.listExistingIds(orgIds),
   ]);
   const missingUsers = userIds.filter((id) => !users.some((u) => u.id === id));
   const missingOrgs = orgIds.filter((id) => !orgs.some((o) => o.id === id));

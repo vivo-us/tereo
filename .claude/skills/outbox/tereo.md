@@ -51,6 +51,7 @@ import { ThingIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
 import { UpdateThingSchema } from "./schemas.js";
 import db from "../../../../utils/db/index.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import {
   computeChanges,
   emitTx,
@@ -64,7 +65,7 @@ export const updateThing = async (req: Request, res: Response) => {
 
   const existing = await db.things.get(params.id);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await db.things.update(params.id, body, tx);
     const next = await db.things.get(params.id, tx);
 
@@ -94,9 +95,12 @@ export const updateThing = async (req: Request, res: Response) => {
 
 `routes/v1/admin/roles/role/controllers.ts` (`updateRole`) is the real version of this.
 
-**Boundary rule**: controllers open transactions with `db.$transaction` from `utils/db/index.ts` —
-every controller in `src/routes/` does; none calls `prisma.$transaction`. Mutation helpers in
-`utils/db/{model}.ts` take an optional trailing `tx?: Prisma.TransactionClient`.
+**Boundary rule**: controllers open transactions with `withTransaction` from `utils/transaction.ts`,
+which refuses to open one inside another (pass `tx` down instead); nothing outside `utils/db/` calls
+Prisma (`tests/conventions/dbBoundary.unit.test.ts`; files not yet moved are in its allowlist, and
+`db.$transaction` delegates to `withTransaction` until #80 removes it). Mutation helpers in
+`utils/db/{model}.ts` take a trailing `tx?: Prisma.TransactionClient`, required for a write that
+must join the caller's transaction.
 
 **Which organization**: org-scoped resources use their own org. A bucket's events spread
 `bucketEventScope(bucket)` (`utils/outbox.ts`): its organization, or for a bucket outside any
@@ -330,7 +334,7 @@ Same claim query, backoff, dead-lettering and replay as core's, with these diffe
 
 - **Don't run `logAuditTx`, `emitTx` or `core.outbox.*` outside a transaction.** If there is no
   paired write (rare), open a transaction just for the record.
-- **Don't open `prisma.$transaction` in a core controller** — use `db.$transaction`.
+- **Don't open `prisma.$transaction` in a core controller** — use `withTransaction`.
 - **Don't emit an event type that isn't declared** — core: `definitions/eventTypes.ts`; app: the
   declaration.
 - **Don't use `audit.log` / `webhooks.emit` (or the `Async` variants) for state-changing writes in an

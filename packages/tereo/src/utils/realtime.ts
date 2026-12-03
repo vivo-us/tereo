@@ -2,8 +2,8 @@ import { watchPublishes } from "../websocket/emitters/publishTracker.js";
 import * as emitters from "../websocket/emitters/index.js";
 import { PermanentDispatchError } from "./outbox.js";
 import type { Prisma } from "./db/prisma.js";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 
 // Websocket messages after a change commits. The pod that made the change
 // sends them at once (through socket.io's Redis adapter, so every node's
@@ -84,14 +84,11 @@ const sending = new Set<Promise<void>>();
 
 /** Writes the row, sends its messages, and deletes it if they all went out. */
 const deliver = async (steps: SocketCause[]): Promise<void> => {
-  const row = await prisma.outbox.create({
-    data: {
-      destination: SOCKET_DESTINATION,
-      payload: {
-        steps,
-      } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
-    },
-    select: { id: true },
+  const row = await db.outbox.insertNow({
+    destination: SOCKET_DESTINATION,
+    payload: {
+      steps,
+    } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
   });
   try {
     await sendSteps(steps);
@@ -103,7 +100,7 @@ const deliver = async (steps: SocketCause[]): Promise<void> => {
     return;
   }
   // Unless a reaper has claimed it meanwhile, which then sends it once more.
-  await prisma.outbox.deleteMany({ where: { id: row.id, claimedAt: null } });
+  await db.outbox.deleteUnclaimed(row.id);
 };
 
 const flush = (): void => {
@@ -173,15 +170,5 @@ export const notifyOrgDeactivated = publisher("notifyOrgDeactivated");
  * stale). Only that dead-letter reason is touched, so it is safe to run on
  * every start. Returns the ids re-queued.
  */
-export const redriveUndispatchedSocketRows = async (): Promise<string[]> => {
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
-    UPDATE "core"."outbox"
-    SET dead_lettered_at = NULL, last_error = NULL, attempts = 0,
-        next_attempt_at = NOW(), claimed_at = NULL, claimed_by = NULL
-    WHERE destination = ${SOCKET_DESTINATION}
-      AND dead_lettered_at >= NOW() - INTERVAL '1 hour'
-      AND last_error LIKE 'No dispatcher registered%'
-    RETURNING id::text;
-  `;
-  return rows.map((r) => r.id);
-};
+export const redriveUndispatchedSocketRows = (): Promise<string[]> =>
+  db.outbox.redriveUndispatched(SOCKET_DESTINATION);

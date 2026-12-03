@@ -27,7 +27,8 @@ Postgres database with a schema per area: `auth`, `files`, `webhooks`, `notifica
 (OAuth 2.0/OIDC, users, organizations, roles, groups, SCIM), files, webhooks, notifications, audit,
 plus setup and the service registry/provisioning. Tereo **owns** the outbox: it writes audit entries
 with `logAuditTx(tx, …)` and events with `emitTx(tx, …)` (`utils/outbox.ts`), not the SDK, and opens
-transactions with `db.$transaction` until `withTransaction` lands (#80). Core's permissions are
+transactions with `withTransaction` (`utils/transaction.ts`, which refuses to nest); files not yet
+moved behind `db` are listed in `tests/conventions/dbBoundary.allowlist.ts` (#80). Core's permissions are
 `tereo.<area>.<level>` (`tereo.users.read`, `tereo.files.admin`); `definitions/renamedPermissions.ts` maps their old names.
 Core's permissions, system roles, buckets and event types are declared in `src/definitions/`
 (`CORE_DECLARATION`) and registered by `registerCore()` on every start; app services declare theirs

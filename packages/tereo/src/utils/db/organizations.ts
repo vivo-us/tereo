@@ -71,6 +71,16 @@ export const getNames = async (ids: string[]): Promise<Map<string, string>> => {
   return new Map(rows.map((o) => [o.id, o.name]));
 };
 
+/** Which of `ids` name an organization, archived included. */
+export const listExistingIds = async (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organization.findMany({
+    where: { id: { in: ids } },
+    select: { id: true },
+  });
+
 /** Admin lookup that also returns archived organizations. */
 export const getAny = async (id: string, tx?: Prisma.TransactionClient) => {
   const db = tx ?? prisma;

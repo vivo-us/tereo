@@ -240,3 +240,13 @@ export const getProfilePhotoId = async (id: string): Promise<string | null> => {
   });
   return user?.photoObjectId ?? null;
 };
+
+/** Which of `ids` name a user, deactivated or archived included. */
+export const listExistingIds = async (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).user.findMany({
+    where: { id: { in: ids } },
+    select: { id: true },
+  });

@@ -20,6 +20,7 @@ import * as notifications from "./notifications.js";
 import * as organizations from "./organizations.js";
 import * as refreshTokens from "./refreshTokens.js";
 import * as outboxFanouts from "./outboxFanouts.js";
+import { withTransaction } from "../transaction.js";
 import * as upstreamAuth from "./upstreamAuth.js";
 import * as accessTokens from "./accessTokens.js";
 import * as userSessions from "./userSessions.js";
@@ -41,16 +42,16 @@ import * as groups from "./groups.js";
 import * as outbox from "./outbox.js";
 import * as scopes from "./scopes.js";
 import * as shares from "./shares.js";
-import { prisma } from "./prisma.js";
 import * as roles from "./roles.js";
 import * as users from "./users.js";
 import * as scim from "./scim.js";
 import * as totp from "./totp.js";
 
+// Kept while callers move to `withTransaction` (#80); 8f removes it.
 const $transaction = <T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
   options?: { maxWait?: number; timeout?: number }
-): Promise<T> => prisma.$transaction(fn, options);
+): Promise<T> => withTransaction(fn, options);
 
 // One namespace per table group. `permissions` are auth's role permissions;
 // `bucketPermissions` are per-bucket grants.

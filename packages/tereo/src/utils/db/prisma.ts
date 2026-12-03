@@ -47,6 +47,10 @@ export const withDbClient = <T>(
   fn: () => Promise<T>
 ): Promise<T> => scopedClient.run(tx, fn);
 
+/** The transaction `withDbClient` runs the current code on, if any. */
+export const scopedTransaction = (): Prisma.TransactionClient | undefined =>
+  scopedClient.getStore();
+
 type Hook = () => Promise<void>;
 const beforeCommit = new WeakMap<Prisma.TransactionClient, Hook[]>();
 

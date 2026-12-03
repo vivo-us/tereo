@@ -374,6 +374,14 @@ export const createMany = async (inputs: CreateEntryInput[]) => {
   return { created: result.count };
 };
 
+/** Writes an entry in the caller's transaction, as given. */
+export const insert = async (
+  data: Prisma.AuditLogEntryUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+): Promise<void> => {
+  await tx.auditLogEntry.create({ data });
+};
+
 // No deleteById: audit entries are immutable and never individually removable.
 // Lifecycle is partition-based retention only (see jobs/entryRetention.ts).
 

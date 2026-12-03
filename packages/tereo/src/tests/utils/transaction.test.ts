@@ -1,0 +1,82 @@
+// @module-tag int
+// @module-tag platform
+import { inTransaction, withTransaction } from "../../utils/transaction.js";
+import { prisma, withDbClient } from "../../utils/db/prisma.js";
+import { afterEach, describe, expect, it } from "vitest";
+import type { Prisma } from "../../utils/db/prisma.js";
+
+// Rows the reaper never claims (due in a year) under a destination nothing
+// dispatches, so a committed one stays until the test deletes it.
+const DESTINATION = "test-transaction";
+const insertRow = (tx: Prisma.TransactionClient) =>
+  tx.outbox.create({
+    data: {
+      destination: DESTINATION,
+      payload: {},
+      nextAttemptAt: new Date(Date.now() + 365 * 24 * 3600_000),
+    },
+    select: { id: true },
+  });
+const exists = async (id: string) =>
+  (await prisma.outbox.count({ where: { id } })) === 1;
+
+afterEach(async () => {
+  await prisma.outbox.deleteMany({ where: { destination: DESTINATION } });
+});
+
+describe("withTransaction", () => {
+  it("commits what its callback wrote when it resolves", async () => {
+    const row = await withTransaction((tx) => insertRow(tx));
+    expect(await exists(row.id)).toBe(true);
+  });
+
+  it("rolls back and rethrows the callback's error unchanged", async () => {
+    const failure = new Error("boom");
+    let id = "";
+    await expect(
+      withTransaction(async (tx) => {
+        id = (await insertRow(tx)).id;
+        throw failure;
+      })
+    ).rejects.toBe(failure);
+    expect(id).not.toBe("");
+    expect(await exists(id)).toBe(false);
+  });
+
+  it("is the only place inTransaction is true", async () => {
+    expect(inTransaction()).toBe(false);
+    const inside = await withTransaction(async () => inTransaction());
+    expect(inside).toBe(true);
+    expect(inTransaction()).toBe(false);
+  });
+
+  it("refuses to open a transaction inside another", async () => {
+    let id = "";
+    await expect(
+      withTransaction(async (tx) => {
+        id = (await insertRow(tx)).id;
+        await withTransaction(async () => undefined);
+      })
+    ).rejects.toThrow("withTransaction called inside a transaction");
+    expect(await exists(id)).toBe(false);
+  });
+
+  it("joins the transaction a read runs on through withDbClient", async () => {
+    const row = await withTransaction((tx) =>
+      withDbClient(tx, () => withTransaction((inner) => insertRow(inner)))
+    );
+    expect(await exists(row.id)).toBe(true);
+  });
+
+  it("passes its timeout to Prisma", async () => {
+    await expect(
+      withTransaction(
+        async (tx) => {
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          await insertRow(tx);
+        },
+        { timeout: 50 }
+      )
+    ).rejects.toThrow(/Transaction|expired|timeout/i);
+  });
+});
