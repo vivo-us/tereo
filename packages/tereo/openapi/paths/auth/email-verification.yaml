@@ -10,6 +10,9 @@
       link for an address the user has since left) is the same `404`, counted
       against the caller's IP (`429` past 10 misses per 900 seconds).
 
+      **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+      no key scope (stored results are kept per caller), and the body holds a secret. It only reads the one-time token.
+
       **Required permissions:**
 
       - None: this endpoint takes no bearer token
@@ -59,6 +62,9 @@
       requests with one token, one succeeds). Ends no session. Public, with
       the same uniform `404` and per-IP limit as inspect. An audit entry is
       written and `tereo.auth.user.email-verified` is emitted (`via: link`).
+
+      **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+      no key scope (stored results are kept per caller), and the body holds a secret. The one-time token is spent by the first success.
 
       **Required permissions:**
 

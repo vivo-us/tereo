@@ -1113,6 +1113,9 @@ paths:
         `tereo.auth.user.roles-changed` and `tereo.auth.organization.member-added` webhook
         events are emitted.
 
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The single-use setup token already makes a repeat a refusal.
+
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
@@ -6981,6 +6984,9 @@ paths:
         ends the user's other sessions. An audit entry is written and
         `tereo.auth.user.password-reset-requested` is emitted when a link is issued.
 
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The answer is the same for any address, so a repeat is harmless.
+
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
@@ -7057,6 +7063,9 @@ paths:
         link for an address the user has since left) is the same `404`, counted
         against the caller's IP (`429` past 10 misses per 900 seconds).
 
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. It only reads the one-time token.
+
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
@@ -7105,6 +7114,9 @@ paths:
         requests with one token, one succeeds). Ends no session. Public, with
         the same uniform `404` and per-IP limit as inspect. An audit entry is
         written and `tereo.auth.user.email-verified` is emitted (`via: link`).
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The one-time token is spent by the first success.
 
         **Required permissions:**
 
@@ -7250,6 +7262,9 @@ paths:
         for either, an email address now on an SSO-only domain), is the same `404`, and counts against the caller's IP
         (`429` past the limit, `503` when the limiter cannot reach Redis).
 
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. It only reads the one-time token.
+
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
@@ -7309,6 +7324,9 @@ paths:
         (the uniform `404`) once the user's email domain is SSO-only. An audit
         log entry is created and `tereo.auth.user.password-set` is emitted, with
         `via` set to `setup` or `reset` (never carrying the password). The UI then offers a sign-in at `/`.
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. The one-time token is spent by the first success.
 
         **Required permissions:**
 
@@ -17573,6 +17591,9 @@ paths:
         never with the password) when it uses up its address's `(token, ip)`
         window, or when it was checked during the per-token delay; other wrong
         passwords leave no entry.
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a secret. A repeat unlocks again.
 
         **Required permissions:**
 

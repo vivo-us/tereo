@@ -54,6 +54,9 @@
       `tereo.auth.user.roles-changed` and `tereo.auth.organization.member-added` webhook
       events are emitted.
 
+      **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+      no key scope (stored results are kept per caller), and the body holds a secret. The single-use setup token already makes a repeat a refusal.
+
       **Required permissions:**
 
       - None: this endpoint takes no bearer token

@@ -707,6 +707,9 @@
       window, or when it was checked during the per-token delay; other wrong
       passwords leave no entry.
 
+      **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+      no key scope (stored results are kept per caller), and the body holds a secret. A repeat unlocks again.
+
       **Required permissions:**
 
       - None: this endpoint takes no bearer token
