@@ -155,9 +155,11 @@ only for `@tereo-io/sdk/realtime` (websocket events, rooms, refusal codes), whic
 nothing in `tereo` uses `@dianemo/core`.
 
 **Health**: `/health/live` (liveness: the process answers), `/health/ready` (readiness: fails once
-shutdown starts, never for Postgres or Redis; core listens only after start-up), `/health` (dependencies). Websocket messages
-are sent by the worker after commit, through `core.outbox` (`utils/realtime.ts`); never emit from a
-route.
+shutdown starts, never for Postgres or Redis; core listens only after start-up), `/health` (dependencies).
+
+**Websocket messages** go through `utils/realtime.ts`, never `io.emit` from a route: the change's
+transaction writes a `socket` row to `core.outbox`; after commit the API pod sends the message
+directly (the fast path), and the worker's socket lane delivers it from that row (the durable retry).
 
 ## What not to do
 
