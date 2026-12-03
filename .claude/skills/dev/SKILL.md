@@ -45,7 +45,7 @@ Every repository has these (standards 4.2, 4.6, 7.1):
 | `version-plan`                        | `nx release plan`: writes a file under `.nx/version-plans/`                                         |
 
 <!-- project: tereo's extra root scripts: `e2e`, `e2e:all`, `e2e:ui` (the Playwright suite in
-`packages/tereo-e2e`). Root `test:unit` runs the `test:unit` target, which only `tereo` has (its
+`packages/tereo-e2e`), and `test:int`, `test:e2e`, `helm:lint`, `docker:smoke` (`scripts/ci/`). Root `test:unit` runs the `test:unit` target, which only `tereo` has (its
 `unit` vitest project); the SDK, mcp, react and UI suites are each project's `test` target. In
 `packages/tereo`:
 
@@ -91,10 +91,11 @@ npm run format:check && npm run sort-imports:check && npm run lint && npm run ch
   && npm run pack:check && npm run readme:check
 ```
 
-<!-- project: tereo's CI order: `npm ci`, `nx run-many -t generate` (Prisma), format, import order,
-lint, OpenAPI lint and bundle (`npm run openapi:build` in `packages/tereo` must leave the committed
-bundle unchanged), `helm lint charts/tereo`, type check, build, unit tests, the Docker suite
-(`test:docker`), the image smoke test, then the e2e job. Locally: `npm run test:unit` and the focused
+<!-- project: tereo's CI order: `npm ci`, `npm run prisma:generate`, format, import order, lint,
+the migrations-match-schema check, `npm run openapi:check` (the committed bundle must be current),
+`npm run helm:lint`, type check, build, unit tests, `npm run test:int` (the Docker suite,
+`test:docker`), `npm run docker:smoke`, then the e2e job (`npm run test:e2e`, scoped to what a change
+affects). Every other check runs on every package (`nx run-many`). Locally: `npm run test:unit` and the focused
 `int` tests in `packages/tereo` (or `docker/test/run.sh`), `npx nx run @tereo-io/sdk:test` if the SDK
 changed, and `npm run openapi:lint` if the spec changed. -->
 

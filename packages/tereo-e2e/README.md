@@ -127,13 +127,13 @@ src/tests/
 ## CI
 
 The `e2e` job in `.github/workflows/ci.yml` runs beside the `ci` job, not inside `test:docker`:
-this package has no `test`/`test:docker` target, so `nx affected -t test:docker` skips it. Its
+this package has no `test`/`test:docker` target, so `npm run test:int` skips it. Its
 `check` target joins the type-check job.
 
 - It runs when `nx show projects --affected` includes `tereo-e2e`, which declares `tereo` and
   `tereo-ui` as implicit dependencies, and always on a `workflow_dispatch` run. Otherwise its
   steps skip and the job passes.
-- Services: `postgres:18-alpine` (user/password `core`) on 5442 and `redis:7-alpine` on 6389, as in
+- Services: `scripts/ci/test-e2e.ts` starts `postgres:18-alpine` (user/password `core`) on 5442 and `redis:7-alpine` on 6389 from
   `docker-compose.yml`, so the config's defaults apply.
 - Chromium is cached on the Playwright version; its system libraries are installed every run.
 - Actions sets `CI`, so the run takes 1 retry and 2 workers, fails on `.only`, and annotates
