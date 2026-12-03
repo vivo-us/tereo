@@ -34,12 +34,28 @@ export const {
 
 export { buildCursorWhere, mergeCursorWhere } from "./parseQueryString.js";
 
-const compareValues = (a: unknown, b: unknown): number =>
-  (a as string | number) < (b as string | number)
+// A cursor carries a date as its ISO string, a row as a Date: compared as
+// strings, which order as the dates do.
+const comparable = (v: unknown): unknown =>
+  v instanceof Date ? v.toISOString() : v;
+
+/**
+ * Orders two sort values ascending, NULL (or a missing value) after every
+ * other, as Postgres does: last ascending and, the order reversed, first
+ * descending, as the lists the database pages put them.
+ */
+const compareValues = (a: unknown, b: unknown): number => {
+  const x = comparable(a);
+  const y = comparable(b);
+  const xNull = x === null || x === undefined;
+  const yNull = y === null || y === undefined;
+  if (xNull || yNull) return xNull === yNull ? 0 : xNull ? 1 : -1;
+  return (x as string | number) < (y as string | number)
     ? -1
-    : (a as string | number) > (b as string | number)
+    : (x as string | number) > (y as string | number)
       ? 1
       : 0;
+};
 
 /**
  * A page of rows already read in full, for a bounded list no query pages by
