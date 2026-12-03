@@ -246,3 +246,156 @@ export const deleteClient = async (
   const db = tx ?? prisma;
   await db.oAuthClient.delete({ where: { id } });
 };
+
+// ============================================
+// SERVICES, PROVISIONING AND THE SEED
+// ============================================
+
+/** Inserts a client row as given. */
+export const insert = (
+  data: Prisma.OAuthClientUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+) => tx.oAuthClient.create({ data });
+
+/**
+ * Inserts the clients, skipping any whose client_id or name clash; returns
+ * how many it inserted.
+ */
+export const insertIfAbsent = async (
+  data: Prisma.OAuthClientCreateManyInput[],
+  tx?: Prisma.TransactionClient
+): Promise<number> =>
+  (await (tx ?? prisma).oAuthClient.createMany({ data, skipDuplicates: true }))
+    .count;
+
+/** Writes these columns of the client's row; returns it. */
+export const updateById = (
+  id: string,
+  data: Prisma.OAuthClientUncheckedUpdateInput,
+  tx?: Prisma.TransactionClient
+) => (tx ?? prisma).oAuthClient.update({ where: { id }, data });
+
+/** The client by client_id, or null. */
+export const findByClientId = (
+  clientId: string,
+  tx?: Prisma.TransactionClient
+) => (tx ?? prisma).oAuthClient.findUnique({ where: { clientId } });
+
+/** The client by client_id. */
+export const getRowByClientId = (
+  clientId: string,
+  tx?: Prisma.TransactionClient
+) => (tx ?? prisma).oAuthClient.findUniqueOrThrow({ where: { clientId } });
+
+/** The first client with this name, or null. */
+export const findByName = (name: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).oAuthClient.findFirst({ where: { name } });
+
+/** The clients with these client_ids, with their service's slug. */
+export const listByClientIdsWithService = (
+  clientIds: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).oAuthClient.findMany({
+    where: { clientId: { in: clientIds } },
+    include: { service: { select: { slug: true } } },
+  });
+
+/** Each of these client_ids that exists, and whether it is provisioned. */
+export const listProvisionedState = (
+  clientIds: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).oAuthClient.findMany({
+    where: { clientId: { in: clientIds } },
+    select: { clientId: true, provisioned: true },
+  });
+
+/** The row id of each of these client_ids that exists. */
+export const listIdsByClientIds = (
+  clientIds: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).oAuthClient.findMany({
+    where: { clientId: { in: clientIds } },
+    select: { id: true, clientId: true },
+  });
+
+/** The clients holding any of these secret hashes, current, previous or retired. */
+export const listHoldingSecrets = (
+  hashes: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).oAuthClient.findMany({
+    where: {
+      OR: [
+        { clientSecret: { in: hashes } },
+        { previousSecretHash: { in: hashes } },
+        { retiredSecretHashes: { hasSome: hashes } },
+      ],
+    },
+    select: {
+      id: true,
+      clientSecret: true,
+      previousSecretHash: true,
+      retiredSecretHashes: true,
+    },
+  });
+
+/**
+ * The provisioned login clients (no service) still in place whose client_id
+ * is not among `clientIds`.
+ */
+export const listProvisionedOutside = (
+  clientIds: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.oAuthClient.findMany({
+    where: {
+      provisioned: true,
+      unprovisionedAt: null,
+      service: { is: null },
+      clientId: { notIn: clientIds },
+    },
+  });
+
+/** The provisioned login clients unprovisioned at or before `cutoff`. */
+export const listDueForDeprovision = (
+  cutoff: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.oAuthClient.findMany({
+    where: {
+      provisioned: true,
+      unprovisionedAt: { lte: cutoff },
+      service: { is: null },
+    },
+  });
+
+/**
+ * The client's secrets, read with its row locked for update, or undefined
+ * without a row.
+ */
+export const lockSecrets = async (id: string, tx: Prisma.TransactionClient) => {
+  const [client] = await tx.$queryRaw<
+    {
+      client_id: string;
+      client_secret: string | null;
+      previous_secret_hash: string | null;
+      retired_secret_hashes: string[];
+    }[]
+  >`
+        SELECT "client_id", "client_secret", "previous_secret_hash",
+          "retired_secret_hashes"
+        FROM "auth"."oauth_clients"
+        WHERE "id" = ${id}::uuid
+        FOR UPDATE`;
+  return client;
+};
+
+/** The client's audience, read with its row locked for update. */
+export const lockAudience = (clientId: string, tx: Prisma.TransactionClient) =>
+  tx.$queryRaw<{ audience: string[] }[]>`
+    SELECT "audience" FROM "auth"."oauth_clients"
+    WHERE "id" = ${clientId}::uuid
+    FOR UPDATE`;

@@ -281,3 +281,29 @@ export const lockPhotoOwner = (userId: string, tx: Prisma.TransactionClient) =>
     WHERE "id" = ${userId}::uuid
     FOR UPDATE
   `;
+
+/** The user with exactly this email, or null. */
+export const findByExactEmail = (
+  email: string,
+  tx?: Prisma.TransactionClient
+) => (tx ?? prisma).user.findUnique({ where: { email } });
+
+/** Inserts a user row as given. */
+export const insert = (
+  data: Prisma.UserUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+) => tx.user.create({ data });
+
+/** Activates or deactivates the user. */
+export const setActive = async (
+  id: string,
+  isActive: boolean,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.user.update({ where: { id }, data: { isActive } });
+};
+
+/** Creates the user under `create.id` unless it exists; returns it either way. */
+export const ensure = (
+  create: Prisma.UserUncheckedCreateInput & { id: string }
+) => prisma.user.upsert({ where: { id: create.id }, update: {}, create });

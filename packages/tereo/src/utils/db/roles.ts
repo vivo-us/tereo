@@ -1206,3 +1206,280 @@ export const integrationHolderSlugs = async (
   });
   return services.map((s) => s.slug);
 };
+
+// ============================================
+// DECLARATIONS AND PROVISIONING
+// ============================================
+
+/** Writes a declared system role of the service; returns it. */
+export const upsertDeclared = (
+  serviceId: string,
+  name: string,
+  fields: {
+    displayName: string;
+    description?: string | null;
+    isActive: boolean;
+    archivedAt: null;
+    missingSince: null;
+    retiredAt: null;
+  },
+  tx: Prisma.TransactionClient
+) =>
+  tx.role.upsert({
+    where: { serviceId_name: { serviceId, name } },
+    update: fields,
+    create: { name, serviceId, ...fields },
+  });
+
+/** Makes the role grant exactly these permissions, without reading it back. */
+export const replacePermissionIds = async (
+  roleId: string,
+  permissionIds: string[],
+  tx: Prisma.TransactionClient
+) => {
+  await tx.rolePermission.deleteMany({ where: { roleId } });
+  await tx.rolePermission.createMany({
+    data: permissionIds.map((permissionId) => ({ roleId, permissionId })),
+  });
+};
+
+/**
+ * Marks missing since `now` the service's roles not among `names` and not
+ * already missing or retired; returns how many.
+ */
+export const markMissing = async (
+  serviceId: string,
+  names: string[],
+  now: Date,
+  tx: Prisma.TransactionClient
+): Promise<number> =>
+  (
+    await tx.role.updateMany({
+      where: {
+        serviceId,
+        name: { notIn: names },
+        missingSince: null,
+        retiredAt: null,
+      },
+      data: { missingSince: now },
+    })
+  ).count;
+
+/** Retires, as of `now`, the roles missing since `cutoff` or before. */
+export const retireMissingSince = (
+  cutoff: Date,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.role.updateManyAndReturn({
+    where: { missingSince: { lte: cutoff }, retiredAt: null },
+    data: { retiredAt: now },
+    select: { id: true, name: true, serviceId: true, missingSince: true },
+  });
+
+/** The service's role by name; retired ones only with `includeRetired`. */
+export const findInService = (
+  serviceId: string,
+  name: string,
+  includeRetired: boolean,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findFirst({
+    where: { serviceId, name, ...(!includeRetired && { retiredAt: null }) },
+  });
+
+const live = { archivedAt: null, retiredAt: null };
+
+/** The id of a live system role of the service (not integration) by slug. */
+export const findLiveServiceRoleId = (
+  serviceSlug: string,
+  name: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findFirst({
+    where: {
+      name,
+      service: { slug: serviceSlug, kind: "service" },
+      ...live,
+    },
+    select: { id: true },
+  });
+
+/** The id of a live provisioned custom role. */
+export const findLiveProvisionedCustomId = (
+  name: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findFirst({
+    where: { name, serviceId: null, provisioned: true, ...live },
+    select: { id: true },
+  });
+
+/** The id of a live role of the service by name. */
+export const findLiveIdInService = (
+  serviceId: string,
+  name: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findFirst({
+    where: { name, serviceId, ...live },
+    select: { id: true },
+  });
+
+/** The service's roles with these names that are not retired. */
+export const listUnretiredInService = (
+  serviceId: string,
+  names: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findMany({
+    where: { name: { in: names }, serviceId, retiredAt: null },
+  });
+
+/** Each custom role among `names`, and whether it is provisioned. */
+export const listCustomProvisionedState = (
+  names: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findMany({
+    where: { serviceId: null, name: { in: names } },
+    select: { name: true, provisioned: true },
+  });
+
+/** The active custom roles among `names` that grant `permission`. */
+export const listActiveCustomGranting = (
+  names: string[],
+  permission: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findMany({
+    where: {
+      serviceId: null,
+      name: { in: names },
+      isActive: true,
+      archivedAt: null,
+      rolePermissions: { some: { permission: { name: permission } } },
+    },
+    select: { name: true },
+  });
+
+/** The custom role by name, with its permission links. */
+export const findCustomWithPermissions = (
+  name: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findFirst({
+    where: { name, serviceId: null },
+    include: { rolePermissions: true },
+  });
+
+/** The unarchived custom roles among `names`, by id and name. */
+export const listUnarchivedCustomIds = (
+  names: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findMany({
+    where: { name: { in: names }, serviceId: null, archivedAt: null },
+    select: { id: true, name: true },
+  });
+
+/** The provisioned custom roles still in place whose name is not among `names`. */
+export const listProvisionedOutside = (
+  names: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.role.findMany({
+    where: {
+      provisioned: true,
+      unprovisionedAt: null,
+      serviceId: null,
+      name: { notIn: names },
+    },
+  });
+
+/** The unarchived provisioned custom roles unprovisioned at or before `cutoff`. */
+export const listDueForArchive = (cutoff: Date, tx: Prisma.TransactionClient) =>
+  tx.role.findMany({
+    where: {
+      provisioned: true,
+      unprovisionedAt: { lte: cutoff },
+      serviceId: null,
+      archivedAt: null,
+    },
+  });
+
+/** Writes these columns of the role's row. */
+export const updateById = (
+  id: string,
+  data: Prisma.RoleUncheckedUpdateInput,
+  tx: Prisma.TransactionClient
+) => tx.role.update({ where: { id }, data });
+
+/** A service's system roles, retired ones included, with what they grant. */
+export const listForService = (
+  serviceId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).role.findMany({
+    where: { serviceId },
+    select: {
+      id: true,
+      name: true,
+      displayName: true,
+      missingSince: true,
+      retiredAt: true,
+      rolePermissions: {
+        select: { permission: { select: { name: true } } },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+
+/** The live permissions the role grants, by id and name. */
+export const listLiveGrants = (roleId: string, tx: Prisma.TransactionClient) =>
+  tx.rolePermission.findMany({
+    where: { roleId, permission: { retiredAt: null } },
+    select: { permissionId: true, permission: { select: { name: true } } },
+  });
+
+// ============================================
+// SERVICE ACCOUNTS' GLOBAL ROLES
+// ============================================
+
+/**
+ * The user's direct global assignment of the role, if any. For service
+ * accounts, which are never group members.
+ */
+export const findGlobalAssignment = (
+  userId: string,
+  roleId: string,
+  tx: Prisma.TransactionClient
+) => tx.userRole.findFirst({ where: { userId, roleId, organizationId: null } });
+
+/** Assigns the role to the user globally, for `serviceAccessId` if given. */
+export const createGlobalAssignment = async (
+  data: { userId: string; roleId: string; serviceAccessId?: string },
+  tx: Prisma.TransactionClient
+) => {
+  await tx.userRole.create({ data });
+};
+
+/** Ties an assignment to the access row that approved it. */
+export const setAssignmentAccess = async (
+  id: string,
+  serviceAccessId: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.userRole.update({ where: { id }, data: { serviceAccessId } });
+};
+
+/** Removes the user's global assignments of the role. */
+export const removeGlobalAssignments = async (
+  userId: string,
+  roleId: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.userRole.deleteMany({
+    where: { userId, roleId, organizationId: null },
+  });
+};

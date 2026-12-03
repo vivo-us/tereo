@@ -403,3 +403,49 @@ export const listFinalisedNeedingCleanup = async (
     orderBy: { createdAt: "asc" },
   });
 };
+
+// ============================================
+// MASTER KEY REWRAP
+// ============================================
+
+/** A page of open uploads by id after `afterId`, with their staging DEKs. */
+export const listStagingDeksPage = (
+  afterId: string | undefined,
+  take: number
+) =>
+  prisma.multipartUpload.findMany({
+    where: {
+      completedAt: null,
+      abortedAt: null,
+      ...(afterId ? { id: { gt: afterId } } : {}),
+    },
+    orderBy: { id: "asc" },
+    take,
+    select: {
+      id: true,
+      wrappedStagingDek: true,
+      stagingDekMasterKeyVersion: true,
+    },
+  });
+
+/**
+ * Stores an upload's staging DEK wrapped under `targetVersion`; matches
+ * nothing if the row changed since it was read. Returns the rows changed.
+ */
+export const rewrapStagingDek = (
+  row: {
+    id: string;
+    stagingDekMasterKeyVersion: number;
+    wrappedStagingDek: Uint8Array;
+  },
+  newWrapped: Buffer,
+  targetVersion: number
+) =>
+  prisma.$executeRaw`
+        UPDATE "files"."multipart_uploads"
+        SET "wrapped_staging_dek" = ${newWrapped}::bytea,
+            "staging_dek_master_key_version" = ${targetVersion}
+        WHERE "id" = ${row.id}
+          AND "staging_dek_master_key_version" = ${row.stagingDekMasterKeyVersion}
+          AND "wrapped_staging_dek" = ${Buffer.from(row.wrappedStagingDek)}::bytea
+      `;

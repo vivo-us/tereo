@@ -1,8 +1,8 @@
 import { getRedisClient, redisCommand, redisKey } from "./redis.js";
 import { Prisma } from "../../prisma/generated/client/index.js";
 import { randomUUID } from "node:crypto";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 import {
   BadRequestError,
   IdempotencyInProgressError,
@@ -86,9 +86,7 @@ const pendingRedisKey = (scope: string, key: string): string =>
   redisKey(`${PENDING_PREFIX}${scope}:${key}`);
 
 async function findLiveRecord(scope: string, key: string) {
-  return prisma.idempotencyRecord.findFirst({
-    where: { scope, key, expiresAt: { gt: new Date() } },
-  });
+  return db.idempotencyRecords.findLive(scope, key);
 }
 
 /** Whether a request under (scope, key) has a stored response to replay. */
@@ -191,7 +189,7 @@ export async function withIdempotency<T>(
   const stopRenewal = keepClaimAlive(claimKey, token);
   try {
     const result = await handler(persist);
-    if (!persisted) await storeRecord(prisma, input, result);
+    if (!persisted) await storeRecord(undefined, input, result);
     stopRenewal();
     await releaseClaim(claimKey, token);
     return { status: result.status, body: result.body, replayed: false };
@@ -211,7 +209,7 @@ export async function withIdempotency<T>(
 }
 
 async function storeRecord(
-  client: Prisma.TransactionClient,
+  tx: Prisma.TransactionClient | undefined,
   input: IdempotencyInput,
   result: { status: number; body: unknown }
 ): Promise<void> {
@@ -221,11 +219,8 @@ async function storeRecord(
     result.body === null
       ? Prisma.DbNull
       : (result.body as Prisma.InputJsonValue);
-  // Upsert so a not-yet-swept expired row with the same (scope, key) is
-  // refreshed rather than colliding on the unique index.
-  await client.idempotencyRecord.upsert({
-    where: { scope_key: { scope, key } },
-    create: {
+  await db.idempotencyRecords.store(
+    {
       scope,
       key,
       requestHash,
@@ -234,15 +229,8 @@ async function storeRecord(
       createdBy: userId,
       expiresAt,
     },
-    update: {
-      requestHash,
-      responseStatus: result.status,
-      responseBody: body,
-      createdBy: userId,
-      createdAt: new Date(),
-      expiresAt,
-    },
-  });
+    tx
+  );
 }
 
 /**
@@ -254,14 +242,10 @@ export async function findStoredResponse<T>(
   scopes: string[],
   requestHash: string
 ): Promise<{ status: number; body: T } | null> {
-  const record = await prisma.idempotencyRecord.findFirst({
-    where: {
-      scope: { in: scopes },
-      requestHash,
-      expiresAt: { gt: new Date() },
-    },
-    orderBy: { createdAt: "asc" },
-  });
+  const record = await db.idempotencyRecords.findLiveByRequestHash(
+    scopes,
+    requestHash
+  );
   return record
     ? { status: record.responseStatus, body: record.responseBody as T }
     : null;

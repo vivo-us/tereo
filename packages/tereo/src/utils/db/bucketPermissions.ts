@@ -134,3 +134,27 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     }
   );
 };
+
+/**
+ * Gives a service's account read, write and delete on a bucket it declares,
+ * lifting any revocation.
+ */
+export const upsertServiceGrant = async (
+  bucketId: number,
+  userId: string,
+  grantedBy: string,
+  tx: Prisma.TransactionClient
+) => {
+  const grant = {
+    canRead: true,
+    canWrite: true,
+    canDelete: true,
+    revokedAt: null,
+    revokedBy: null,
+  };
+  await tx.bucketPermission.upsert({
+    where: { bucketId_userId: { bucketId, userId } },
+    update: grant,
+    create: { bucketId, userId, grantedBy, ...grant },
+  });
+};

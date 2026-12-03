@@ -1,6 +1,6 @@
 import { DEFAULT_ORGANIZATION } from "../definitions/index.js";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 
 const DEFAULT_ORG_ID = DEFAULT_ORGANIZATION.id;
 const DEFAULT_ORG_CODE = DEFAULT_ORGANIZATION.code;
@@ -24,9 +24,7 @@ export async function ensureDefaultOrganization(): Promise<{
   slug: string;
   code: string;
 }> {
-  let org = await prisma.organization.findUnique({
-    where: { id: DEFAULT_ORG_ID },
-  });
+  let org = await db.organizations.findRow(DEFAULT_ORG_ID);
   if (org) {
     logger.info(
       { organizationId: org.id },
@@ -34,21 +32,16 @@ export async function ensureDefaultOrganization(): Promise<{
     );
   } else {
     // ON CONFLICT DO NOTHING: another replica or the seed may insert it first.
-    await prisma.organization.createMany({
-      data: [
-        {
-          id: DEFAULT_ORG_ID,
-          name: DEFAULT_ORG_NAME,
-          slug: DEFAULT_ORG_SLUG,
-          code: DEFAULT_ORG_CODE,
-          isDefault: true,
-        },
-      ],
-      skipDuplicates: true,
-    });
-    org = await prisma.organization.findUniqueOrThrow({
-      where: { id: DEFAULT_ORG_ID },
-    });
+    await db.organizations.insertIfAbsent([
+      {
+        id: DEFAULT_ORG_ID,
+        name: DEFAULT_ORG_NAME,
+        slug: DEFAULT_ORG_SLUG,
+        code: DEFAULT_ORG_CODE,
+        isDefault: true,
+      },
+    ]);
+    org = await db.organizations.getRow(DEFAULT_ORG_ID);
     logger.info({ organizationId: org.id }, "Ensured default organization");
   }
 

@@ -11,7 +11,7 @@ import { sealWebhookSecrets } from "./utils/webhookSecrets.js";
 import { ensureScratchDir } from "./utils/scratchFiles.js";
 import { ensureLoginClient } from "./utils/loginClient.js";
 import { announceSetupIfPending } from "./utils/setup.js";
-import { disconnectDatabase } from "./utils/db/prisma.js";
+import { disconnectDatabase } from "./utils/db/index.js";
 import { blobStore } from "./utils/blobStore/index.js";
 import { shutdownOtel } from "./telemetry/index.js";
 import env, { stalePathWarnings } from "./env.js";

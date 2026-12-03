@@ -5,9 +5,10 @@ import { NotFoundError, UnprocessableEntityError } from "./errors.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { lockRegistries, resolveRoleTarget } from "./registry.js";
 import { isRequestableCoreRole } from "../definitions/roles.js";
-import { prisma, type Prisma } from "./db/prisma.js";
 import { emitTx, logAuditTx } from "./outbox.js";
+import type { Prisma } from "./db/prisma.js";
 import { withUserRefs } from "./users.js";
+import db from "./db/index.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -23,12 +24,7 @@ const withPermissions = async <T extends ServiceAccess>(rows: T[]) => {
   const names = new Map(
     ids.length === 0
       ? []
-      : (
-          await prisma.permission.findMany({
-            where: { id: { in: ids } },
-            select: { id: true, name: true },
-          })
-        ).map((p) => [p.id, p.name])
+      : (await db.permissions.listNamesByIds(ids)).map((p) => [p.id, p.name])
   );
   const named = (list: string[]) =>
     list.flatMap((id) => names.get(id) ?? []).sort();
@@ -74,9 +70,7 @@ export interface AppService {
 
 /** The access rows named, all belonging to this service. */
 export const accessRows = async (tx: Tx, serviceId: string, ids: string[]) => {
-  const rows = await tx.serviceAccess.findMany({
-    where: { id: { in: ids }, serviceId },
-  });
+  const rows = await db.serviceAccess.listByIds(serviceId, ids, tx);
   const found = new Set(rows.map((r) => r.id));
   const missing = ids.filter((id) => !found.has(id));
   if (missing.length > 0) {
@@ -91,10 +85,7 @@ export const accessRows = async (tx: Tx, serviceId: string, ids: string[]) => {
  * audience they read before the other, and one would be lost.
  */
 export const lockedAudience = async (tx: Tx, clientId: string) => {
-  const rows = await tx.$queryRaw<{ audience: string[] }[]>`
-    SELECT "audience" FROM "auth"."oauth_clients"
-    WHERE "id" = ${clientId}::uuid
-    FOR UPDATE`;
+  const rows = await db.clients.lockAudience(clientId, tx);
   return new Set(rows[0]?.audience ?? []);
 };
 
@@ -104,18 +95,12 @@ export const lockedAudience = async (tx: Tx, clientId: string) => {
  * commits: provisioning takes these locks before changing a role.
  */
 const lockRoleOwners = async (tx: Tx, serviceId: string, ids: string[]) => {
-  const rows = await tx.serviceAccess.findMany({
-    where: { id: { in: ids }, serviceId, kind: "role" },
-    select: { target: true },
-  });
+  const rows = await db.serviceAccess.listRoleTargets(serviceId, ids, tx);
   const slugs = rows
     .filter((r) => r.target.includes("/"))
     .map((r) => r.target.slice(0, r.target.indexOf("/")));
   if (slugs.length === 0) return;
-  const owners = await tx.service.findMany({
-    where: { slug: { in: slugs } },
-    select: { id: true },
-  });
+  const owners = await db.services.listBySlugs(slugs, tx);
   await lockRegistries(
     tx,
     owners.map((o) => o.id)
@@ -141,10 +126,11 @@ export const decideAccessTx = async (
   meta: Record<string, unknown> = {}
 ) => {
   if (rows.length === 0) return;
-  await tx.serviceAccess.updateMany({
-    where: { id: { in: rows.map((r) => r.id) } },
-    data: { status, decidedAt: new Date(), decidedBy: actor.userId },
-  });
+  await db.serviceAccess.decide(
+    rows.map((r) => r.id),
+    { status, decidedAt: new Date(), decidedBy: actor.userId },
+    tx
+  );
   const decided = rows.map((r) => ({
     kind: r.kind,
     target: r.target,
@@ -212,17 +198,12 @@ export const approveAccessTx = async (
         `Role "${row.target}" no longer exists or is retired`
       );
     }
-    const held = await tx.userRole.findFirst({
-      where: {
-        userId: service.accountUserId,
-        roleId: role.id,
-        organizationId: null,
-      },
-    });
-    const granted = await tx.rolePermission.findMany({
-      where: { roleId: role.id, permission: { retiredAt: null } },
-      select: { permissionId: true, permission: { select: { name: true } } },
-    });
+    const held = await db.roles.findGlobalAssignment(
+      service.accountUserId,
+      role.id,
+      tx
+    );
+    const granted = await db.roles.listLiveGrants(role.id, tx);
 
     if (role.serviceId === CORE_SERVICE_ID) {
       if (!isRequestableCoreRole(role.name)) {
@@ -233,9 +214,10 @@ export const approveAccessTx = async (
       }
       if (!held) {
         assertGrantable(granted.map((rp) => rp.permission.name));
-        await tx.userRole.create({
-          data: { userId: service.accountUserId, roleId: role.id },
-        });
+        await db.roles.createGlobalAssignment(
+          { userId: service.accountUserId, roleId: role.id },
+          tx
+        );
       }
       decided.push(row);
       continue;
@@ -244,33 +226,33 @@ export const approveAccessTx = async (
     const before = new Set(held ? row.approvedPermissionIds : []);
     const added = granted.filter((rp) => !before.has(rp.permissionId));
     assertGrantable(added.map((rp) => rp.permission.name));
-    await tx.serviceAccess.update({
-      where: { id: row.id },
-      data: { approvedPermissionIds: granted.map((rp) => rp.permissionId) },
-    });
+    await db.serviceAccess.setApprovedPermissions(
+      row.id,
+      granted.map((rp) => rp.permissionId),
+      tx
+    );
     if (held) {
-      await tx.userRole.update({
-        where: { id: held.id },
-        data: { serviceAccessId: row.id },
-      });
+      await db.roles.setAssignmentAccess(held.id, row.id, tx);
     } else {
-      await tx.userRole.create({
-        data: {
+      await db.roles.createGlobalAssignment(
+        {
           userId: service.accountUserId,
           roleId: role.id,
           serviceAccessId: row.id,
         },
-      });
+        tx
+      );
     }
     decided.push({
       ...row,
       permissions: added.map((rp) => rp.permission.name).sort(),
     });
   }
-  await tx.oAuthClient.update({
-    where: { id: service.client.id },
-    data: { audience: [...audience].sort() },
-  });
+  await db.clients.updateById(
+    service.client.id,
+    { audience: [...audience].sort() },
+    tx
+  );
   await decideAccessTx(tx, actor, service, decided, "approved", meta);
   return rows;
 };
@@ -299,27 +281,23 @@ export const revokeAccessTx = async (
         includeRetired: true,
       });
       if (role) {
-        await tx.userRole.deleteMany({
-          where: {
-            userId: service.accountUserId,
-            roleId: role.id,
-            organizationId: null,
-          },
-        });
+        await db.roles.removeGlobalAssignments(
+          service.accountUserId,
+          role.id,
+          tx
+        );
       }
       // Approving it again approves the role's permissions afresh.
-      await tx.serviceAccess.update({
-        where: { id: row.id },
-        data: { approvedPermissionIds: [] },
-      });
+      await db.serviceAccess.setApprovedPermissions(row.id, [], tx);
     } else {
       audience.delete(row.target);
     }
   }
-  await tx.oAuthClient.update({
-    where: { id: service.client.id },
-    data: { audience: [...audience].sort() },
-  });
+  await db.clients.updateById(
+    service.client.id,
+    { audience: [...audience].sort() },
+    tx
+  );
   await decideAccessTx(tx, actor, service, revoking, "revoked", meta);
   return revoking;
 };
@@ -364,20 +342,15 @@ export const syncProvisionedAccessTx = async (
   // An admin's decision locks the client row before the access rows; so
   // does this, before writing any.
   await lockedAudience(tx, service.client.id);
-  const existing = await tx.serviceAccess.findMany({
-    where: { serviceId: service.id },
-  });
+  const existing = await db.serviceAccess.listAllByService(service.id, tx);
   const known = new Set(existing.map(accessKey));
-  await tx.serviceAccess.createMany({
-    data: want
+  await db.serviceAccess.createPending(
+    want
       .filter((w) => !known.has(accessKey(w)))
       .map((w) => ({ serviceId: service.id, ...w, requestedAt: now })),
-    skipDuplicates: true,
-  });
-  const rows = await tx.serviceAccess.findMany({
-    where: { serviceId: service.id },
-    orderBy: [{ kind: "asc" }, { target: "asc" }],
-  });
+    tx
+  );
+  const rows = await db.serviceAccess.listByService(service.id, tx);
   const listed = rows.filter((r) => wantedKeys.has(accessKey(r)));
 
   // Rows created just above start pending; nothing else is.
@@ -403,10 +376,7 @@ export const syncProvisionedAccessTx = async (
     if (row.status !== "approved" || !isServiceRole(row)) continue;
     const role = await resolveRoleTarget(row.target, tx);
     if (!role) continue;
-    const granted = await tx.rolePermission.findMany({
-      where: { roleId: role.id, permission: { retiredAt: null } },
-      select: { permissionId: true, permission: { select: { name: true } } },
-    });
+    const granted = await db.roles.listLiveGrants(role.id, tx);
     const before = new Set(row.approvedPermissionIds);
     const ids = granted.map((rp) => rp.permissionId);
     const added = granted.filter((rp) => !before.has(rp.permissionId));
@@ -415,19 +385,11 @@ export const syncProvisionedAccessTx = async (
       (id) => !current.has(id)
     );
     if (added.length === 0 && removedIds.length === 0) continue;
-    await tx.serviceAccess.update({
-      where: { id: row.id },
-      data: { approvedPermissionIds: ids },
-    });
+    await db.serviceAccess.setApprovedPermissions(row.id, ids, tx);
     const removedPermissions =
       removedIds.length === 0
         ? undefined
-        : (
-            await tx.permission.findMany({
-              where: { id: { in: removedIds } },
-              select: { name: true },
-            })
-          )
+        : (await db.permissions.listNamesByIds(removedIds, tx))
             .map((p) => p.name)
             .sort();
     const decided = {

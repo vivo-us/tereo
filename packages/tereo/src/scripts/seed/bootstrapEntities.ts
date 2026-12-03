@@ -1,5 +1,5 @@
 import { UserType } from "../../../prisma/generated/client/index.js";
-import { prisma } from "./client.js";
+import db from "../../utils/db/index.js";
 import env from "../../env.js";
 import {
   CORE_SCOPES,
@@ -23,18 +23,10 @@ const OIDC_SCOPES = [
  */
 export async function seedDefaultScopes() {
   for (const scope of OIDC_SCOPES) {
-    await prisma.scope.upsert({
-      where: { name: scope.name },
-      update: {},
-      create: scope,
-    });
+    await db.scopes.ensure(scope);
   }
   for (const { name, description } of CORE_SCOPES) {
-    await prisma.scope.upsert({
-      where: { name },
-      update: { description },
-      create: { name, description },
-    });
+    await db.scopes.upsertDescription(name, description);
   }
   console.error("Ensured default scopes exist");
 }
@@ -46,17 +38,13 @@ export async function seedDefaultScopes() {
  */
 export async function seedSystemUser() {
   const { id, email, name } = SYSTEM_USER;
-  const user = await prisma.user.upsert({
-    where: { id },
-    update: {},
-    create: {
-      id,
-      email,
-      name,
-      passwordHash: "!",
-      userType: UserType.service_account,
-      isActive: true,
-    },
+  const user = await db.users.ensure({
+    id,
+    email,
+    name,
+    passwordHash: "!",
+    userType: UserType.service_account,
+    isActive: true,
   });
   console.error(`System user ready (${user.id})`);
   return user;
@@ -74,28 +62,23 @@ export async function seedDefaultClient() {
   const config = loginClientConfig(env.UI_BASE_URL);
 
   let existing =
-    (await prisma.oAuthClient.findUnique({ where: { clientId } })) ??
-    (await prisma.oAuthClient.findFirst({ where: { name } }));
+    (await db.clients.findByClientId(clientId)) ??
+    (await db.clients.findByName(name));
 
   if (!existing) {
     // ON CONFLICT DO NOTHING: a seed running at the same time may insert it
     // first, and then its row is brought in line like any existing one.
-    const { count } = await prisma.oAuthClient.createMany({
-      data: [
-        {
-          clientId,
-          clientSecret: null,
-          name,
-          ...config,
-          audience: [],
-          ownerId: SYSTEM_USER.id,
-        },
-      ],
-      skipDuplicates: true,
-    });
-    const client = await prisma.oAuthClient.findUniqueOrThrow({
-      where: { clientId },
-    });
+    const count = await db.clients.insertIfAbsent([
+      {
+        clientId,
+        clientSecret: null,
+        name,
+        ...config,
+        audience: [],
+        ownerId: SYSTEM_USER.id,
+      },
+    ]);
+    const client = await db.clients.getRowByClientId(clientId);
     if (count === 1) {
       console.error(`Created OAuth client: ${clientId}`);
       console.error(`  Redirect URIs: ${config.redirectUris.join(", ")}`);
@@ -111,15 +94,12 @@ export async function seedDefaultClient() {
   );
   // Rows reference the client by `id`, so rewriting a random legacy
   // client_id breaks nothing but sessions holding the old one.
-  const client = await prisma.oAuthClient.update({
-    where: { id: existing.id },
-    data: {
-      clientId,
-      clientType: config.clientType,
-      redirectUris,
-      grantTypes: config.grantTypes,
-      scopes: [...new Set([...existing.scopes, ...config.scopes])],
-    },
+  const client = await db.clients.updateById(existing.id, {
+    clientId,
+    clientType: config.clientType,
+    redirectUris,
+    grantTypes: config.grantTypes,
+    scopes: [...new Set([...existing.scopes, ...config.scopes])],
   });
   console.error(`Ensured OAuth client: ${clientId}`);
   console.error(`  Redirect URIs: ${redirectUris.join(", ")}`);
@@ -132,18 +112,17 @@ export async function seedDefaultClient() {
  */
 export async function seedDefaultOrganization() {
   const { id, name, slug, code } = DEFAULT_ORGANIZATION;
-  const existing = await prisma.organization.findUnique({ where: { id } });
+  const existing = await db.organizations.findRow(id);
   if (existing) {
     console.error("Default organization already exists");
     return existing;
   }
   // ON CONFLICT DO NOTHING: a seed or core start running at the same time
   // may insert it first.
-  await prisma.organization.createMany({
-    data: [{ id, name, slug, code, isDefault: true }],
-    skipDuplicates: true,
-  });
-  const org = await prisma.organization.findUniqueOrThrow({ where: { id } });
+  await db.organizations.insertIfAbsent([
+    { id, name, slug, code, isDefault: true },
+  ]);
+  const org = await db.organizations.getRow(id);
   console.error(`Ensured default organization (${org.id})`);
   return org;
 }

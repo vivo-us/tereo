@@ -166,3 +166,9 @@ export const findSlug = (id: string, tx: Tx = prisma) =>
     where: { id },
     select: { slug: true },
   });
+
+/** Every connection that holds secrets. */
+export const listWithSecrets = () =>
+  prisma.notificationConnection.findMany({
+    where: { secrets: { not: null } },
+  });

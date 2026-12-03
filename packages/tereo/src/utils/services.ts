@@ -47,7 +47,7 @@ export const createServiceTx = async (
 ) => {
   const { slug, name, namespace } = input;
   assertSlugUnreserved(slug);
-  if (await tx.service.findUnique({ where: { slug } })) {
+  if (await db.services.findBySlug(slug, tx)) {
     throw new ConflictError(
       `A service with slug "${slug}" already exists`,
       "slug_taken"
@@ -55,12 +55,12 @@ export const createServiceTx = async (
   }
   await assertNamespaceAvailable(namespace, tx);
   const email = serviceAccountEmail(slug);
-  if (await tx.user.findUnique({ where: { email } })) {
+  if (await db.users.findByExactEmail(email, tx)) {
     throw new ConflictError(`A user with email "${email}" already exists`);
   }
 
-  const client = await tx.oAuthClient.create({
-    data: {
+  const client = await db.clients.insert(
+    {
       clientId: input.clientId,
       clientSecret: input.clientSecretHash,
       clientType: "confidential",
@@ -72,18 +72,20 @@ export const createServiceTx = async (
       ownerId: actor.userId,
       provisioned: input.provisioned,
     },
-  });
-  await tx.user.create({
-    data: {
+    tx
+  );
+  await db.users.insert(
+    {
       email,
       name,
       passwordHash: "!",
       userType: UserType.service_account,
       oauthClientId: client.id,
     },
-  });
-  const created = await tx.service.create({
-    data: {
+    tx
+  );
+  const created = await db.services.insert(
+    {
       slug,
       name,
       namespace,
@@ -92,7 +94,8 @@ export const createServiceTx = async (
       provisioned: input.provisioned,
       internalHost: input.internalHost ?? null,
     },
-  });
+    tx
+  );
 
   await logAuditTx(tx, {
     auth: actor,
@@ -134,21 +137,16 @@ export const updateServiceTx = async (
   actor: { userId: string; email: string | null },
   auditMetadata?: Record<string, unknown>
 ) => {
-  await tx.service.update({
-    where: { id: existing.id },
-    data: { name: body.name, isActive: body.isActive },
-  });
+  await db.services.updateById(
+    existing.id,
+    { name: body.name, isActive: body.isActive },
+    tx
+  );
   if (body.isActive !== undefined) {
-    await tx.user.update({
-      where: { id: existing.accountUserId },
-      data: { isActive: body.isActive },
-    });
+    await db.users.setActive(existing.accountUserId, body.isActive, tx);
   }
   if (body.name !== undefined) {
-    await tx.oAuthClient.update({
-      where: { id: existing.client.id },
-      data: { name: body.name },
-    });
+    await db.clients.updateById(existing.client.id, { name: body.name }, tx);
   }
   const after = await db.services.get(existing.id, tx);
   await logAuditTx(tx, {

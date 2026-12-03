@@ -2,12 +2,13 @@ import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganizati
 import { disconnectTokenSocketsTx } from "../../../../../utils/realtime.js";
 import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
-import { prisma, type Prisma } from "../../../../../utils/db/prisma.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
 import { CORE_SERVICE_ID } from "../../../../../definitions/index.js";
 import { assertMayTakeOverAccount } from "../../users/user/guards.js";
 import { emitTx, logAuditTx } from "../../../../../utils/outbox.js";
 import { updateServiceTx } from "../../../../../utils/services.js";
+import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import { logger } from "../../../../../utils/logger.js";
 import db from "../../../../../utils/db/index.js";
@@ -44,8 +45,6 @@ import {
 } from "./schemas.js";
 
 type Tx = Prisma.TransactionClient;
-
-const retirement = { missingSince: true, retiredAt: true } as const;
 
 /** A service; integrations are managed under /admin/integrations. */
 const getServiceRow = async (id: string, tx?: Tx) => {
@@ -93,44 +92,11 @@ export const getService = async (req: Request, res: Response) => {
   const service = await getServiceRow(id);
   const [permissions, systemRoles, buckets, eventTypes, access] =
     await Promise.all([
-      prisma.permission.findMany({
-        where: { serviceId: id },
-        select: { id: true, name: true, displayName: true, ...retirement },
-        orderBy: { name: "asc" },
-      }),
-      prisma.role.findMany({
-        where: { serviceId: id },
-        select: {
-          id: true,
-          name: true,
-          displayName: true,
-          ...retirement,
-          rolePermissions: {
-            select: { permission: { select: { name: true } } },
-          },
-        },
-        orderBy: { name: "asc" },
-      }),
-      prisma.bucket.findMany({
-        where: { serviceId: id },
-        select: {
-          id: true,
-          name: true,
-          policy: true,
-          deletedAt: true,
-          ...retirement,
-        },
-        orderBy: { name: "asc" },
-      }),
-      prisma.eventType.findMany({
-        where: { serviceId: id },
-        select: { eventType: true, description: true, ...retirement },
-        orderBy: { eventType: "asc" },
-      }),
-      prisma.serviceAccess.findMany({
-        where: { serviceId: id },
-        orderBy: [{ kind: "asc" }, { target: "asc" }],
-      }),
+      db.permissions.listForService(id),
+      db.roles.listForService(id),
+      db.buckets.listForService(id),
+      db.eventTypes.listForService(id),
+      db.serviceAccess.listByService(id),
     ]);
 
   res.json({
@@ -161,7 +127,7 @@ export const updateService = async (req: Request, res: Response) => {
   const body = validateBody(UpdateServiceSchema, req);
   const existing = await getEditableAppService(req);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"core"."services"', existing.id)
     );
@@ -206,24 +172,12 @@ export const regenerateSecret = async (req: Request, res: Response) => {
   const service = await getEditableAppService(req);
   const { plainSecret, hashedSecret } = generateClientSecret();
 
-  const { clientId, previousSecretExpiresAt } = await db.$transaction(
+  const { clientId, previousSecretExpiresAt } = await withTransaction(
     async (tx) => {
       await assertMayTakeOverAccount(auth, service.accountUserId, tx);
       // Locked: two regenerations at once would each keep the secret they
       // read as the previous one, and the first one's new secret would be lost.
-      const [client] = await tx.$queryRaw<
-        {
-          client_id: string;
-          client_secret: string | null;
-          previous_secret_hash: string | null;
-          retired_secret_hashes: string[];
-        }[]
-      >`
-        SELECT "client_id", "client_secret", "previous_secret_hash",
-          "retired_secret_hashes"
-        FROM "auth"."oauth_clients"
-        WHERE "id" = ${service.client.id}::uuid
-        FOR UPDATE`;
+      const client = await db.clients.lockSecrets(service.client.id, tx);
       if (!client) throw new NotFoundError("Client not found");
       const data = rotatedSecretFields(
         {
@@ -235,10 +189,7 @@ export const regenerateSecret = async (req: Request, res: Response) => {
         new Date()
       );
       const { previousSecretExpiresAt } = data;
-      await tx.oAuthClient.update({
-        where: { id: service.client.id },
-        data,
-      });
+      await db.clients.updateById(service.client.id, data, tx);
       await logAuditTx(tx, {
         auth,
         action: "UPDATE",
@@ -274,7 +225,7 @@ export const revokePreviousSecret = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const service = await getAppService(req);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await assertMayTakeOverAccount(auth, service.accountUserId, tx);
     await revokePreviousSecretTx(tx, service.client.id);
     await logAuditTx(tx, {
@@ -307,7 +258,7 @@ export const approveAccess = async (req: Request, res: Response) => {
   const { ids } = validateBody(AccessDecisionSchema, req);
   const service = await getAppService(req);
 
-  const approved = await db.$transaction((tx) =>
+  const approved = await withTransaction((tx) =>
     approveAccessTx(tx, auth, service, ids)
   );
 
@@ -329,7 +280,7 @@ export const revokeAccess = async (req: Request, res: Response) => {
   const { ids } = validateBody(AccessDecisionSchema, req);
   const service = await getAppService(req);
 
-  const revoked = await db.$transaction(async (tx) => {
+  const revoked = await withTransaction(async (tx) => {
     const rows = await accessRows(tx, service.id, ids);
     // Revoked first, so the decision's audit entries can count them.
     const revokedJtis = rows.some((r) => r.status !== "revoked")

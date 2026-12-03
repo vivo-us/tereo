@@ -1,5 +1,6 @@
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { createServiceTx, slugify } from "../../../../utils/services.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { withDeciders } from "../../../../utils/serviceAccess.js";
 import { formatService } from "../../../../utils/transformers.js";
 import { BadRequestError } from "../../../../utils/errors.js";
@@ -41,7 +42,7 @@ export const createService = async (req: Request, res: Response) => {
   const clientId = generateClientId();
   const { plainSecret, hashedSecret } = generateClientSecret();
 
-  const service = await db.$transaction((tx) =>
+  const service = await withTransaction((tx) =>
     createServiceTx(
       tx,
       {

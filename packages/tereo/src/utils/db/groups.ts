@@ -396,3 +396,72 @@ export const listRolesPage = async (
     count: (q) => prisma.role.count(q),
   });
 };
+
+// ============================================
+// PROVISIONING
+// ============================================
+
+/** The members of any of these groups, each once. */
+export const listMemberUserIdsOf = (
+  groupIds: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.groupMember.findMany({
+    where: { groupId: { in: groupIds } },
+    select: { userId: true },
+    distinct: ["userId"],
+  });
+
+/** The groups, in any scope, with these slugs: how each was defined and its state. */
+export const listSlugStates = (
+  slugs: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).group.findMany({
+    where: { slug: { in: slugs } },
+    select: {
+      slug: true,
+      organizationId: true,
+      definitionSource: true,
+      unprovisionedAt: true,
+      archivedAt: true,
+    },
+  });
+
+/** The provisioned group with this slug in this scope, or null. */
+export const findProvisioned = (
+  slug: string,
+  organizationId: string | null,
+  tx: Prisma.TransactionClient
+) =>
+  tx.group.findFirst({
+    where: { slug, organizationId, definitionSource: "provisioned" },
+  });
+
+/** The live provisioned groups not yet unprovisioned. */
+export const listLiveProvisioned = (tx: Prisma.TransactionClient) =>
+  tx.group.findMany({
+    where: {
+      definitionSource: "provisioned",
+      unprovisionedAt: null,
+      archivedAt: null,
+    },
+  });
+
+const dueWhere = (cutoff: Date) => ({
+  definitionSource: "provisioned" as const,
+  unprovisionedAt: { lte: cutoff },
+  archivedAt: null,
+});
+
+/** The unarchived provisioned groups unprovisioned at or before `cutoff`. */
+export const listDueForArchive = (cutoff: Date, tx: Prisma.TransactionClient) =>
+  tx.group.findMany({ where: dueWhere(cutoff), select: { id: true } });
+
+/** Whether the group is still due for archiving as of `cutoff`. */
+export const isDueForArchive = async (
+  id: string,
+  cutoff: Date,
+  tx: Prisma.TransactionClient
+): Promise<boolean> =>
+  (await tx.group.findFirst({ where: { id, ...dueWhere(cutoff) } })) !== null;

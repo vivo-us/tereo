@@ -534,3 +534,53 @@ export const setMemberRoles = async (
   await replaceAssignments(tx ?? prisma, userId, orgId, roleIds, creatable);
   return await getMemberRoles(orgId, userId, tx);
 };
+
+/** Which of `ids` name an organization that is not archived. */
+export const listUnarchivedIds = (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organization.findMany({
+    where: { id: { in: ids }, archivedAt: null },
+    select: { id: true },
+  });
+
+/** An organization other than `exceptId` holding this slug or code, or null. */
+export const findSlugOrCodeHolder = (
+  slug: string,
+  code: string,
+  exceptId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organization.findFirst({
+    where: { id: { not: exceptId }, OR: [{ slug }, { code }] },
+  });
+
+/** The organization's row, or null. */
+export const findRow = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.findUnique({ where: { id } });
+
+/** The organization's row. */
+export const getRow = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.findUniqueOrThrow({ where: { id } });
+
+/** Writes these columns of the organization's row; returns it. */
+export const updateById = (
+  id: string,
+  data: Prisma.OrganizationUncheckedUpdateInput,
+  tx: Prisma.TransactionClient
+) => tx.organization.update({ where: { id }, data });
+
+/** Inserts the organizations, skipping any that clash. */
+export const insertIfAbsent = async (
+  data: Prisma.OrganizationCreateManyInput[],
+  tx?: Prisma.TransactionClient
+) => {
+  await (tx ?? prisma).organization.createMany({ data, skipDuplicates: true });
+};
+
+/** Adds the user to the organization with this role; returns the membership row. */
+export const insertMember = (
+  data: Prisma.OrganizationMemberUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+) => tx.organizationMember.create({ data });

@@ -455,3 +455,122 @@ export const findLiveIdByService = (
     where: { name, serviceId, deletedAt: null },
     select: { id: true },
   });
+
+// ============================================
+// DECLARATIONS
+// ============================================
+
+/** Up to five live buckets outside any service named `<prefix>…`, by name. */
+export const listUnownedStartingWith = (
+  prefix: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { serviceId: null, deletedAt: null, name: { startsWith: prefix } },
+    select: { name: true },
+    orderBy: { name: "asc" },
+    take: 5,
+  });
+
+/** The live buckets with these names, whoever owns them. */
+export const listLiveByNames = (
+  names: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { name: { in: names }, deletedAt: null },
+  });
+
+/** Re-applies a declared bucket's description, clearing its missing and retired marks. */
+export const redeclare = (
+  id: number,
+  description: string | null | undefined,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.update({
+    where: { id },
+    data: { description, missingSince: null, retiredAt: null },
+  });
+
+/** Creates a bucket a declaration lists. */
+export const createDeclared = (
+  data: Prisma.BucketUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+) => tx.bucket.create({ data });
+
+/**
+ * Marks missing since `now` the service's buckets not among `names` and not
+ * already missing or retired; returns their names.
+ */
+export const markMissing = (
+  serviceId: string,
+  names: string[],
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.updateManyAndReturn({
+    where: {
+      serviceId,
+      name: { notIn: names },
+      missingSince: null,
+      retiredAt: null,
+    },
+    data: { missingSince: now },
+    select: { name: true },
+  });
+
+/**
+ * Marks missing since `now` every live bucket of the service not already
+ * missing or retired; returns their names.
+ */
+export const markAllMissing = (
+  serviceId: string,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.updateManyAndReturn({
+    where: {
+      serviceId,
+      deletedAt: null,
+      missingSince: null,
+      retiredAt: null,
+    },
+    data: { missingSince: now },
+    select: { name: true },
+  });
+
+/** Retires, as of `now`, the buckets missing since `cutoff` or before. */
+export const retireMissingSince = (
+  cutoff: Date,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.updateManyAndReturn({
+    where: { missingSince: { lte: cutoff }, retiredAt: null },
+    data: { retiredAt: now },
+    select: {
+      id: true,
+      name: true,
+      serviceId: true,
+      missingSince: true,
+      organizationId: true,
+    },
+  });
+
+/** A service's buckets, deleted and retired ones included. */
+export const listForService = (
+  serviceId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { serviceId },
+    select: {
+      id: true,
+      name: true,
+      policy: true,
+      deletedAt: true,
+      missingSince: true,
+      retiredAt: true,
+    },
+    orderBy: { name: "asc" },
+  });

@@ -1,7 +1,7 @@
 import { prisma, scopedTransaction, type Prisma } from "./db/prisma.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 
-export { onAfterCommit } from "./db/prisma.js";
+export { onAfterCommit, setStatementTimeout } from "./db/prisma.js";
 
 type Tx = Prisma.TransactionClient;
 

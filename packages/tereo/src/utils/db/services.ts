@@ -177,8 +177,159 @@ export const getIntegrationsPaginated = async (options: PageOptions) => {
 export type IntegrationRow = Awaited<ReturnType<typeof getIntegration>>;
 
 /** The services and integrations these slugs name, by id and slug. */
-export const listBySlugs = (slugs: string[]) =>
-  prisma.service.findMany({
+export const listBySlugs = (slugs: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).service.findMany({
     where: { slug: { in: slugs } },
     select: { id: true, slug: true },
   });
+
+// ============================================
+// REGISTRY AND PROVISIONING
+// ============================================
+
+/**
+ * Serializes namespace claims against bucket names that fall under one.
+ * Inside a transaction.
+ */
+export const lockNamespaces = (tx: Prisma.TransactionClient) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('registry:namespaces', 0))`;
+
+/** Holds the service's registration until the transaction ends. */
+export const lockRegistry = async (
+  id: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`registry:${id}`}, 0))`;
+};
+
+/** Holds the advisory lock named `key` until the transaction ends. */
+export const lockProvisioning = async (
+  key: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+};
+
+/** Every service's namespace (integrations have none). */
+export const listNamespaces = (tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).service.findMany({
+    where: { namespace: { not: null } },
+    select: { namespace: true },
+  });
+
+/** The service or integration with this slug, or null. */
+export const findBySlug = (slug: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).service.findUnique({ where: { slug } });
+
+/** The service's row, without relations. */
+export const getRow = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).service.findUniqueOrThrow({ where: { id } });
+
+/** The service's id, by slug. */
+export const getIdBySlug = (slug: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).service.findUniqueOrThrow({
+    where: { slug },
+    select: { id: true },
+  });
+
+/** The service's stored declaration hash and version. */
+export const getDeclarationState = (
+  id: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).service.findUniqueOrThrow({
+    where: { id },
+    select: { declarationHash: true, declarationVersion: true },
+  });
+
+/** The service's client's service-account user, if any. */
+export const getServiceAccountUser = (
+  id: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).service.findUniqueOrThrow({
+    where: { id },
+    select: { client: { select: { serviceAccountUser: true } } },
+  });
+
+const withAccountUser = {
+  client: { include: { serviceAccountUser: true } },
+} satisfies Prisma.ServiceInclude;
+
+/** The services and integrations with these slugs, with their client and account. */
+export const listBySlugsWithAccount = (
+  slugs: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).service.findMany({
+    where: { slug: { in: slugs } },
+    include: withAccountUser,
+  });
+
+/** The service with this slug, with its client and account. */
+export const getBySlugWithAccount = (
+  slug: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).service.findUniqueOrThrow({
+    where: { slug },
+    include: withAccountUser,
+  });
+
+/**
+ * The provisioned services (or integrations) still in place whose slug is
+ * not among `slugs`.
+ */
+export const listProvisionedOutside = (
+  kind: "service" | "integration",
+  slugs: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.service.findMany({
+    where: {
+      kind,
+      provisioned: true,
+      unprovisionedAt: null,
+      slug: { notIn: slugs },
+    },
+  });
+
+/** The active provisioned services unprovisioned at or before `cutoff`. */
+export const listDueServices = (cutoff: Date, tx: Prisma.TransactionClient) =>
+  tx.service.findMany({
+    where: {
+      provisioned: true,
+      unprovisionedAt: { lte: cutoff },
+      kind: "service",
+      isActive: true,
+    },
+    include: withAccountUser,
+  });
+
+/** The active provisioned integrations unprovisioned at or before `cutoff`. */
+export const listDueIntegrationIds = (
+  cutoff: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.service.findMany({
+    where: {
+      provisioned: true,
+      unprovisionedAt: { lte: cutoff },
+      kind: "integration",
+      isActive: true,
+    },
+    select: { id: true },
+  });
+
+/** Inserts a service row. */
+export const insert = (
+  data: Prisma.ServiceUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+) => tx.service.create({ data });
+
+/** Writes these columns of the service's row. */
+export const updateById = (
+  id: string,
+  data: Prisma.ServiceUncheckedUpdateInput,
+  tx: Prisma.TransactionClient
+) => tx.service.update({ where: { id }, data });

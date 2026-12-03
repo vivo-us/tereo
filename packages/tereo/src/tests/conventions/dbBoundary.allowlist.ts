@@ -1,31 +1,10 @@
 // Files that still reach Prisma outside utils/db/ (a value import of the
 // client, `$transaction`, raw SQL, or a model call on `tx`, `prisma` or
 // `client`), each tagged with the commit of PR 8 (#80) that moves it behind
-// `db`: 8e platform, 8f auth. The boundary
+// `db`: 8f auth. The boundary
 // test fails on an unlisted file that reaches Prisma and on a listed one that
 // no longer does; 8f empties the list and deletes this file.
-export const DB_BOUNDARY_ALLOWLIST: Record<string, "8e" | "8f"> = {
-  // 8e
-  "cli/index.ts": "8e",
-  "cli/rewrapMasterKey/index.ts": "8e",
-  "index.ts": "8e",
-  "routes/v1/admin/services/controllers.ts": "8e",
-  "routes/v1/admin/services/service/controllers.ts": "8e",
-  "scripts/seed/bootstrapEntities.ts": "8e",
-  "scripts/seed/client.ts": "8e",
-  "utils/defaultOrganization.ts": "8e",
-  "utils/health.ts": "8e",
-  "utils/idempotency.ts": "8e",
-  "utils/keys.ts": "8e",
-  "utils/provisioning/apply.ts": "8e",
-  "utils/provisioning/brandingApply.ts": "8e",
-  "utils/provisioning/groupsApply.ts": "8e",
-  "utils/provisioning/roles.ts": "8e",
-  "utils/registry.ts": "8e",
-  "utils/resealRowSecrets.ts": "8e",
-  "utils/serviceAccess.ts": "8e",
-  "utils/services.ts": "8e",
-  "utils/setup.ts": "8e",
+export const DB_BOUNDARY_ALLOWLIST: Record<string, "8f"> = {
   // 8f
   "jobs/brandingReconcile.ts": "8f",
   "jobs/providerDeactivationSessionSweep.ts": "8f",

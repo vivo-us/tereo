@@ -1,3 +1,4 @@
+import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
 
@@ -63,3 +64,118 @@ export const getByIds = async (ids: string[]) => {
     where: { id: { in: ids }, retiredAt: null },
   });
 };
+
+// ============================================
+// DECLARATIONS
+// ============================================
+
+/** The permissions with these names, whoever owns them. */
+export const listByNames = (names: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).permission.findMany({ where: { name: { in: names } } });
+
+/** The ids of the service's permissions with these names. */
+export const listIdsInService = (
+  serviceId: string,
+  names: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).permission.findMany({
+    where: { name: { in: names }, serviceId },
+    select: { id: true },
+  });
+
+/** The live permissions with these names, by id and name. */
+export const listLiveByNames = (
+  names: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).permission.findMany({
+    where: { name: { in: names }, retiredAt: null },
+    select: { id: true, name: true },
+  });
+
+/** The id and name of each permission with these ids. */
+export const listNamesByIds = (ids: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).permission.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true },
+  });
+
+/** Writes a declared permission, clearing its missing and retired marks. */
+export const upsertDeclared = async (
+  serviceId: string,
+  p: Pick<
+    Prisma.PermissionUncheckedCreateInput,
+    "name" | "displayName" | "description" | "orgAssignable"
+  >,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.permission.upsert({
+    where: { name: p.name },
+    update: {
+      displayName: p.displayName,
+      description: p.description,
+      orgAssignable: p.orgAssignable,
+      missingSince: null,
+      retiredAt: null,
+    },
+    create: {
+      name: p.name,
+      displayName: p.displayName,
+      description: p.description,
+      orgAssignable: p.orgAssignable,
+      serviceId,
+    },
+  });
+};
+
+/**
+ * Marks missing since `now` the service's permissions not among `names` and
+ * not already missing or retired; returns how many.
+ */
+export const markMissing = async (
+  serviceId: string,
+  names: string[],
+  now: Date,
+  tx: Prisma.TransactionClient
+): Promise<number> =>
+  (
+    await tx.permission.updateMany({
+      where: {
+        serviceId,
+        name: { notIn: names },
+        missingSince: null,
+        retiredAt: null,
+      },
+      data: { missingSince: now },
+    })
+  ).count;
+
+/** Retires, as of `now`, the permissions missing since `cutoff` or before. */
+export const retireMissingSince = (
+  cutoff: Date,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.permission.updateManyAndReturn({
+    where: { missingSince: { lte: cutoff }, retiredAt: null },
+    data: { retiredAt: now },
+    select: { id: true, name: true, serviceId: true, missingSince: true },
+  });
+
+/** A service's permissions, retired ones included, by name. */
+export const listForService = (
+  serviceId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).permission.findMany({
+    where: { serviceId },
+    select: {
+      id: true,
+      name: true,
+      displayName: true,
+      missingSince: true,
+      retiredAt: true,
+    },
+    orderBy: { name: "asc" },
+  });

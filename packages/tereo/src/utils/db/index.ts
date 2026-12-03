@@ -21,6 +21,7 @@ import * as organizations from "./organizations.js";
 import * as refreshTokens from "./refreshTokens.js";
 import * as outboxFanouts from "./outboxFanouts.js";
 import { withTransaction } from "../transaction.js";
+import * as serviceAccess from "./serviceAccess.js";
 import * as upstreamAuth from "./upstreamAuth.js";
 import * as accessTokens from "./accessTokens.js";
 import * as userSessions from "./userSessions.js";
@@ -38,14 +39,19 @@ import * as consent from "./consent.js";
 import * as buckets from "./buckets.js";
 import * as objects from "./objects.js";
 import * as reports from "./reports.js";
+import * as secrets from "./secrets.js";
 import * as groups from "./groups.js";
 import * as outbox from "./outbox.js";
 import * as scopes from "./scopes.js";
 import * as shares from "./shares.js";
+import * as health from "./health.js";
 import * as roles from "./roles.js";
 import * as users from "./users.js";
+import * as setup from "./setup.js";
 import * as scim from "./scim.js";
 import * as totp from "./totp.js";
+
+export { disconnectDatabase } from "./prisma.js";
 
 // Kept while callers move to `withTransaction` (#80); 8f removes it.
 const $transaction = <T>(
@@ -107,6 +113,10 @@ export default {
   notificationConnections,
   notifications,
   // core
+  health,
   outbox,
+  secrets,
+  serviceAccess,
   services,
+  setup,
 };

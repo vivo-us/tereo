@@ -171,3 +171,9 @@ export const setDomainRoles = async (
   if (tx) return await run(tx);
   await prisma.$transaction(run);
 };
+
+/** Every provider's id and sealed client secret. */
+export const listSecrets = () =>
+  prisma.identityProvider.findMany({
+    select: { id: true, clientSecret: true },
+  });

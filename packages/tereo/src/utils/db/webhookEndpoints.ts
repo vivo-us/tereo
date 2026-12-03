@@ -422,3 +422,36 @@ export const listSecretsNotLike = (
             AND "previous_secret_expires_at" > now()))
       ORDER BY "id"
       LIMIT ${limit}`;
+
+// ============================================
+// PROVISIONING
+// ============================================
+
+/** The endpoint provisioned under this key, with its subscriptions. */
+export const findByProvisioningKey = (
+  provisioningKey: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).webhookEndpoint.findUnique({
+    where: { provisioningKey },
+    include: { subscriptions: { select: { eventType: true } } },
+  });
+
+/** The live provisioned endpoints whose key is not among `keys`. */
+export const listProvisionedOutside = (
+  keys: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.webhookEndpoint.findMany({
+    where: {
+      provisioned: true,
+      archivedAt: null,
+      provisioningKey: { notIn: keys },
+    },
+    select: {
+      id: true,
+      organizationId: true,
+      provisioningKey: true,
+      ownerService: { select: { slug: true } },
+    },
+  });

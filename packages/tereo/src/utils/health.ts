@@ -1,9 +1,9 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
-import { healthCheck as dbHealthCheck } from "./db/prisma.js";
 import { workerStatus } from "../jobs/workerRegistry.js";
 import { getRedisClient } from "./redis.js";
 import { CORE_VERSION } from "./version.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 import env from "../env.js";
 
 const HEALTH_PROBE_TIMEOUT_MS = 500;
@@ -56,7 +56,7 @@ export async function probeDependencies(): Promise<DependencyHealth> {
   let dbOk: boolean;
   let redisOk: boolean;
   try {
-    dbOk = (await withTimeout(dbHealthCheck())) !== "timeout";
+    dbOk = (await withTimeout(db.health.ping())) !== "timeout";
   } catch {
     dbOk = false;
   }
