@@ -1,8 +1,9 @@
 import { ConnectionList, NotificationLog } from "@/features/notifications";
 import { NotificationsSidebar } from "@/app/layouts/NotificationsSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
-import { Navigate, type RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
+import { Navigate } from "react-router";
 import { suspended } from "./lazy";
 
 export const notificationsRoute: RouteObject = {

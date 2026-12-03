@@ -1,12 +1,10 @@
 import useTestConnection from "@/features/notifications/api/connections/useTestConnection";
 import type { NotificationConnection } from "@/features/notifications/api/types";
+import type { CoreError } from "@/features/notifications/api/errorMessage";
+import { errorMessage } from "@/features/notifications/api/errorMessage";
 import { Alert, Button, Input, Modal } from "@kosmeo-ui/react";
 import "@/features/notifications/components/styles.css";
 import { useState } from "react";
-import {
-  errorMessage,
-  type CoreError,
-} from "@/features/notifications/api/errorMessage";
 
 interface TestConnectionModalProps {
   show: boolean;

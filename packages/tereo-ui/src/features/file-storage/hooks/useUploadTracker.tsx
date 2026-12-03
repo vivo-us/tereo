@@ -1,6 +1,7 @@
 import { uploadObjectFn } from "@/features/file-storage/api/objects/uploadObjectFn";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
+import type { ReactNode } from "react";
 import { useAxios } from "@/lib/auth";
 import {
   createContext,
@@ -9,7 +10,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 
 const MAX_CONCURRENT_UPLOADS = 5;

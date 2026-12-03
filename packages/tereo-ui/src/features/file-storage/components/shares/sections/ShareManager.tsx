@@ -2,6 +2,7 @@ import RevokeShareButton from "@/features/file-storage/components/shares/buttons
 import EditShareModal from "@/features/file-storage/components/shares/modals/EditShareModal";
 import useBucketPermissions from "@/features/file-storage/api/buckets/useBucketPermissions";
 import useInfiniteShares from "@/features/file-storage/api/shares/useInfiniteShares";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { Share } from "@/features/file-storage/api/shares/types";
 import { faCopy, faEdit } from "@fortawesome/free-solid-svg-icons";
 import "@/features/file-storage/components/shares/styles.css";
@@ -15,8 +16,6 @@ import {
   IconButton,
   InfiniteScroll,
   RowActions,
-  type TableColumn,
-  type InfiniteScrollMenu,
 } from "@kosmeo-ui/react";
 
 interface ShareManagerProps {

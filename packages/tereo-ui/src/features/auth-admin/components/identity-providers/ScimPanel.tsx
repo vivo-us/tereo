@@ -7,6 +7,7 @@ import useScimTokens from "@/features/auth-admin/api/identity-providers/useScimT
 import useAllOrganizations from "@/hooks/useAllOrganizations";
 import ScimTokenModal from "./modals/ScimTokenModal";
 import { formatDateTime } from "@/utils/formatDate";
+import type { TableColumn } from "@kosmeo-ui/react";
 import { IF_ABSENT, etagOf } from "@/lib/etag";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -27,7 +28,6 @@ import {
   Select,
   Spinner,
   Table,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 interface ScimPanelProps {

@@ -136,16 +136,12 @@ const AddMembersModal = ({
         {picked.length > 0 && (
           <div className="t-group-picked">
             {picked.map((p) => (
-              <Badge key={p.id} variant="secondary">
-                {p.label}{" "}
-                <button
-                  type="button"
-                  className="t-group-picked-remove"
-                  aria-label={`Remove ${p.label}`}
-                  onClick={() => setPicked(picked.filter((x) => x.id !== p.id))}
-                >
-                  ×
-                </button>
+              <Badge
+                key={p.id}
+                variant="secondary"
+                onRemove={() => setPicked(picked.filter((x) => x.id !== p.id))}
+              >
+                {p.label}
               </Badge>
             ))}
           </div>

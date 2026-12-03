@@ -1,8 +1,9 @@
 import { AuditLogList, EntityHistory } from "@/features/audit-log";
 import { AuditLogSidebar } from "@/app/layouts/AuditLogSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
-import { Navigate, type RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
+import { Navigate } from "react-router";
 import { suspended } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (

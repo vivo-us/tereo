@@ -2,22 +2,15 @@ import SendPasswordLinkButton from "@/features/auth-admin/components/users/butto
 import InviteGuestModal from "@/features/auth-admin/components/organizations/modals/InviteGuestModal";
 import ExtendGuestButton from "@/features/auth-admin/components/users/buttons/ExtendGuestButton";
 import { UserStatusBadge } from "@/features/auth-admin/components/users/UserStatusBadge";
+import useInfiniteGuests from "@/features/auth-admin/api/guests/useInfiniteGuests";
+import type { GuestRow } from "@/features/auth-admin/api/guests/useInfiniteGuests";
+import { InfiniteScroll, Page, Row, TableCellLink } from "@kosmeo-ui/react";
+import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import useInfiniteGuests, {
-  type GuestRow,
-} from "@/features/auth-admin/api/guests/useInfiniteGuests";
-import {
-  InfiniteScroll,
-  Page,
-  Row,
-  TableCellLink,
-  type InfiniteScrollMenu,
-  type TableColumn,
-} from "@kosmeo-ui/react";
 
 /**
  * Guests through the guest endpoints (tereo.users.guests.read), for guest managers

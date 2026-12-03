@@ -3,18 +3,14 @@ import useUpdateConnection from "@/features/notifications/api/connections/useUpd
 import useConnection from "@/features/notifications/api/connections/useConnection";
 import type { NotificationConnection } from "@/features/notifications/api/types";
 import useChannels from "@/features/notifications/api/connections/useChannels";
+import type { CoreError } from "@/features/notifications/api/errorMessage";
+import { issuesOf } from "@/features/notifications/api/errorMessage";
+import type { ConnectionFormValues } from "./EmailConnectionForm";
 import { Alert, Button, Modal, Spinner } from "@kosmeo-ui/react";
+import { EmailConnectionForm } from "./EmailConnectionForm";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { errorDescriptionOf } from "@/utils/apiErrors";
 import { isConflict } from "@/lib/etag";
-import {
-  issuesOf,
-  type CoreError,
-} from "@/features/notifications/api/errorMessage";
-import {
-  EmailConnectionForm,
-  type ConnectionFormValues,
-} from "./EmailConnectionForm";
 
 interface ConnectionFormModalProps {
   show: boolean;

@@ -1,11 +1,9 @@
 import { deliveriesListKey } from "@/features/webhooks/api/deliveries/useInfiniteDeliveries";
 import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
+import type { CoreError } from "@/features/webhooks/api/errorMessage";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { errorMessage } from "@/features/webhooks/api/errorMessage";
 import { toast } from "react-toastify";
-import {
-  errorMessage,
-  type CoreError,
-} from "@/features/webhooks/api/errorMessage";
 
 /**
  * `POST /webhooks/:id/test` — queues a `tereo.webhooks.test` delivery to an

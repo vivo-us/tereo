@@ -4,9 +4,13 @@ import ObjectSearchModal from "@/features/file-storage/components/objects/modals
 import useBucketPermissions from "@/features/file-storage/api/buckets/useBucketPermissions";
 import { isBucketRetired } from "@/features/file-storage/api/buckets/bucketOwnership";
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
+import { Breadcrumbs, IconButton, Switch } from "@kosmeo-ui/react";
 import "@/features/file-storage/components/objects/styles.css";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import DeletedObjectsTable from "./DeletedObjectsTable";
+import type { ChangeEvent, MouseEvent } from "react";
+import type { Breadcrumb } from "@kosmeo-ui/react";
 import ObjectListTable from "./ObjectListTable";
 import { useAuth } from "@/lib/auth";
 import env from "@/lib/env";
@@ -16,20 +20,6 @@ import {
   faUpload,
   faArrowsRotate,
 } from "@fortawesome/free-solid-svg-icons";
-import {
-  Breadcrumbs,
-  IconButton,
-  Switch,
-  type Breadcrumb,
-} from "@kosmeo-ui/react";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type MouseEvent,
-} from "react";
 
 function buildCrumbs(
   bucketName: string,

@@ -1,5 +1,5 @@
 import { MyAccountPage } from "@/features/auth-admin";
-import { type RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 import { suspended } from "./lazy";
 
 // `/account` is a standalone, top-level page that lives outside the section

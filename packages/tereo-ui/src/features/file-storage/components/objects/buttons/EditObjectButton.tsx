@@ -1,3 +1,5 @@
+import type { UpdateObjectInput } from "@/features/file-storage/api/objects/useUpdateObject";
+import useUpdateObject from "@/features/file-storage/api/objects/useUpdateObject";
 import useObject from "@/features/file-storage/api/objects/useObject";
 import "@/features/file-storage/components/objects/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
@@ -5,9 +7,6 @@ import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import useOnChange from "@/hooks/useOnChange";
 import { useState } from "react";
-import useUpdateObject, {
-  type UpdateObjectInput,
-} from "@/features/file-storage/api/objects/useUpdateObject";
 import {
   MAX_TAG_LENGTH,
   MAX_TAGS,

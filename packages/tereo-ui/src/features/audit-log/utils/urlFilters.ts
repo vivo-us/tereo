@@ -1,8 +1,5 @@
-import {
-  AUDIT_ACTIONS,
-  SYSTEM_WIDE,
-  type AuditLogFacets,
-} from "@/features/audit-log/types";
+import { AUDIT_ACTIONS, SYSTEM_WIDE } from "@/features/audit-log/types";
+import type { AuditLogFacets } from "@/features/audit-log/types";
 import type {
   InfiniteScrollMenu,
   InfiniteScrollMenuFilter,

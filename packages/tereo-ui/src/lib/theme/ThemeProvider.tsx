@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import type { ResolvedTheme, Theme, ThemeContextValue } from "./themeContext";
+import { useEffect, useMemo, useState } from "react";
 import { useLocalStorage } from "@kosmeo-ui/react";
-import {
-  ThemeContext,
-  type ResolvedTheme,
-  type Theme,
-  type ThemeContextValue,
-} from "./themeContext";
+import { ThemeContext } from "./themeContext";
+import type { ReactNode } from "react";
 
 const getSystemTheme = (): ResolvedTheme =>
   window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

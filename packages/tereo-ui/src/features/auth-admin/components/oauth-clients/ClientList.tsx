@@ -1,5 +1,7 @@
 import useInfiniteClients from "@/features/auth-admin/api/oauth-clients/useInfiniteClients";
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
+import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import DeleteClientListButton from "./buttons/DeleteClientListButton";
 import { faLock, faUnlock } from "@fortawesome/free-solid-svg-icons";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
@@ -9,14 +11,6 @@ import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  TableCellLink,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 export const ClientList = () => {
   const navigate = useNavigate();

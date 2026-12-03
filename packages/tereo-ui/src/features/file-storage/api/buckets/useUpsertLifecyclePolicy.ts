@@ -1,6 +1,7 @@
 import type { LifecyclePolicy, UpsertLifecyclePolicyInput } from "./types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type IF_ABSENT, ifMatch, isConflict } from "@/lib/etag";
+import { ifMatch, isConflict } from "@/lib/etag";
+import type { IF_ABSENT } from "@/lib/etag";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";

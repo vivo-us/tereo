@@ -1,5 +1,6 @@
 import useAuditLogEntry from "@/features/audit-log/api/useAuditLogEntry";
 import type { AuditLogEntry } from "@/features/audit-log/types";
+import type { TableColumn, TableRow } from "@kosmeo-ui/react";
 import { formatTimestamp } from "@/utils/formatDate";
 import { Link, useNavigate } from "react-router";
 import type { ReactNode } from "react";
@@ -26,8 +27,6 @@ import {
   Modal,
   SectionHeader,
   Spinner,
-  type TableColumn,
-  type TableRow,
 } from "@kosmeo-ui/react";
 
 interface AuditLogDetailModalProps {

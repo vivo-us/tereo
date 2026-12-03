@@ -1,4 +1,5 @@
-import { useInfiniteQuery, type QueryKey } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import type { QueryKey } from "@tanstack/react-query";
 import { appendNew } from "@/utils/fetchAllPages";
 import type { AxiosInstance } from "axios";
 import { useMemo } from "react";

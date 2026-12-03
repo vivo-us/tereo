@@ -95,18 +95,6 @@
   margin: 0;
 }
 
-.t-branding-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.t-branding-table th,
-.t-branding-table td {
-  text-align: left;
-  padding: 0.5rem;
-  border-bottom: 1px solid var(--k-border-color);
-}
-
 .t-branding-banner {
   margin-bottom: 1rem;
 }

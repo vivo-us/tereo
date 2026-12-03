@@ -1,5 +1,6 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 import { ErrorPage } from "./ErrorPage";
+import { Component } from "react";
 
 interface ErrorBoundaryProps {
   children: ReactNode;

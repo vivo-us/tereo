@@ -4,16 +4,13 @@ import useInfinitePermissions from "@/features/file-storage/api/permissions/useI
 import { isDeclaringServiceGrant } from "@/features/file-storage/api/buckets/bucketOwnership";
 import type { BucketPermission } from "@/features/file-storage/api/permissions/types";
 import type { Bucket } from "@/features/file-storage/api/buckets/types";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import { faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { formatDateTime } from "@/utils/formatDate";
+import { InfiniteScroll } from "@kosmeo-ui/react";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import {
-  InfiniteScroll,
-  type TableColumn,
-  type InfiniteScrollMenu,
-} from "@kosmeo-ui/react";
 
 interface PermissionManagerProps {
   bucket: Bucket;

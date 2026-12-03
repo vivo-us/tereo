@@ -1,6 +1,6 @@
 import { STALE_WRITE_MESSAGE, installConflictHandler } from "@/lib/etag";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type UserInfo, type ServiceKey } from "./config";
+import type { UserInfo, ServiceKey } from "./config";
 import type { AxiosInstance } from "axios";
 import { toast } from "react-toastify";
 import { useMemo } from "react";

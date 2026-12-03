@@ -2,6 +2,7 @@ import useDeleteProviderDomain from "@/features/auth-admin/api/identity-provider
 import useProviderDomains from "@/features/auth-admin/api/identity-providers/useProviderDomains";
 import type { ProviderDomain } from "@/features/auth-admin/api/identity-providers/types";
 import { faEdit, faTrash } from "@fortawesome/free-solid-svg-icons";
+import type { TableColumn } from "@kosmeo-ui/react";
 import DomainModal from "./modals/DomainModal";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -15,7 +16,6 @@ import {
   SectionHeader,
   Spinner,
   Table,
-  type TableColumn,
 } from "@kosmeo-ui/react";
 
 interface ProviderDomainsProps {

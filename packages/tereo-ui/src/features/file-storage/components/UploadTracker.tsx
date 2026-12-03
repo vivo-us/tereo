@@ -1,12 +1,10 @@
+import type { TrackedUpload } from "@/features/file-storage/hooks/useUploadTracker";
+import { useUploadTracker } from "@/features/file-storage/hooks/useUploadTracker";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton, Spinner } from "@kosmeo-ui/react";
 import formatBytes from "@/utils/formatBytes";
 import { useState } from "react";
 import "./styles.css";
-import {
-  useUploadTracker,
-  type TrackedUpload,
-} from "@/features/file-storage/hooks/useUploadTracker";
 import {
   faCheck,
   faChevronDown,

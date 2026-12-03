@@ -1,11 +1,9 @@
 import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
+import type { CoreError } from "@/features/webhooks/api/errorMessage";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { errorMessage } from "@/features/webhooks/api/errorMessage";
 import { ifMatch, isConflict } from "@/lib/etag";
 import { toast } from "react-toastify";
-import {
-  errorMessage,
-  type CoreError,
-} from "@/features/webhooks/api/errorMessage";
 import type {
   UpdateWebhookEndpointInput,
   WebhookEndpoint,

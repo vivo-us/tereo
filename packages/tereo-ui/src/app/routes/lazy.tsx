@@ -1,4 +1,5 @@
-import { Suspense, type ComponentType } from "react";
+import type { ComponentType } from "react";
+import { Suspense } from "react";
 
 /**
  * Wraps a lazy page component (exported by a feature's barrel) in a Suspense

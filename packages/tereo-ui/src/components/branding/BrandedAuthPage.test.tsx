@@ -122,8 +122,9 @@ describe("BrandedAuthPage", () => {
         "http://localhost:4001/oauth/branding/assets/a.png"
       );
       expect(
-        (container.querySelector(".t-brand-page") as HTMLElement).style
-          .backgroundImage
+        (
+          container.querySelector(".t-brand-page") as HTMLElement
+        ).style.getPropertyValue("--t-brand-bg-image")
       ).toContain("http://localhost:4001/oauth/branding/assets/c.png");
     } finally {
       env.CORE_URL = original;
@@ -156,9 +157,11 @@ describe("BrandedAuthPage", () => {
     );
     const page = container.querySelector(".t-brand-page") as HTMLElement;
     expect(page).toHaveClass("t-brand-split-with-image");
-    expect(page.style.backgroundImage).toBe("");
+    expect(page.style.getPropertyValue("--t-brand-bg-image")).toBe("");
     const image = screen.getByTestId("brand-split-image");
-    expect(image.style.backgroundImage).toContain("c.png");
+    expect(image.style.getPropertyValue("--t-brand-bg-image")).toContain(
+      "c.png"
+    );
     expect(image).toHaveAttribute("aria-hidden", "true");
     expect(image.nextElementSibling).toHaveClass("t-brand-split-form");
     expect(
@@ -174,7 +177,9 @@ describe("BrandedAuthPage", () => {
       })
     );
     const page = container.querySelector(".t-brand-page") as HTMLElement;
-    expect(page.style.backgroundImage).toContain("c.png");
+    expect(page.style.getPropertyValue("--t-brand-bg-image")).toContain(
+      "c.png"
+    );
     expect(screen.queryByTestId("brand-split-image")).toBeNull();
   });
 

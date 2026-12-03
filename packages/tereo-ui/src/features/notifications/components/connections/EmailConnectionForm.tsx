@@ -8,6 +8,7 @@ import type {
 import {
   Alert,
   Badge,
+  Checkbox,
   Col,
   Form,
   FormError,
@@ -295,17 +296,15 @@ export const EmailConnectionForm = ({
           />
         </Row>
         {hasStoredSecrets && (
-          <label className="t-notif-check">
-            <input
-              type="checkbox"
-              checked={removePassword}
-              onChange={(e) => {
-                setRemovePassword(e.target.checked);
-                if (e.target.checked) setPassword("");
-              }}
-            />
-            Remove the stored password
-          </label>
+          <Checkbox
+            label="Remove the stored password"
+            labelLocation="right"
+            checked={removePassword}
+            onChange={(e) => {
+              setRemovePassword(e.target.checked);
+              if (e.target.checked) setPassword("");
+            }}
+          />
         )}
 
         <strong>Sender</strong>

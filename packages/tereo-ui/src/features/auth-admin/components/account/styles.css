@@ -32,25 +32,11 @@
   color: var(--k-text-color-secondary);
 }
 
-.t-profile-photo-edit-btn {
+/* Wraps kosmeo's IconButton, which takes no class, to pin it to the photo's corner. */
+.t-profile-photo-edit {
   position: absolute;
   bottom: 0;
   right: 0;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background-color: var(--k-primary-color);
-  color: var(--k-text-color-light);
-  border: 2px solid var(--k-background-color-light);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s;
-}
-
-.t-profile-photo-edit-btn:hover {
-  background-color: var(--k-secondary-color);
 }
 
 .t-profile-photo-actions {

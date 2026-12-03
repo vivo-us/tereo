@@ -1,6 +1,7 @@
 import useInfiniteOrganizations from "@/features/auth-admin/api/organizations/useInfiniteOrganizations";
 import ArchiveRestoreOrganizationListButton from "./buttons/ArchiveRestoreOrganizationListButton";
 import type { Organization } from "@/features/auth-admin/api/organizations/types";
+import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import CreateOrganizationModal from "./modals/CreateOrganizationModal";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
@@ -12,8 +13,6 @@ import {
   Page,
   Row,
   TableCellLink,
-  type TableColumn,
-  type InfiniteScrollMenu,
 } from "@kosmeo-ui/react";
 
 export const OrganizationList = () => {
