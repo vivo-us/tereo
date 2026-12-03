@@ -48,6 +48,7 @@ import * as health from "./health.js";
 import * as roles from "./roles.js";
 import * as users from "./users.js";
 import * as setup from "./setup.js";
+import * as rows from "./rows.js";
 import * as scim from "./scim.js";
 import * as totp from "./totp.js";
 
@@ -115,6 +116,7 @@ export default {
   // core
   health,
   outbox,
+  rows,
   secrets,
   serviceAccess,
   services,

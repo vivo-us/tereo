@@ -6,6 +6,7 @@ import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { BadRequestError, ConflictError } from "../../../../utils/errors.js";
 import { adapterFor } from "../../../../utils/identityProviders/index.js";
 import { mapUniqueViolation } from "../../../../utils/prismaErrors.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { sealRowSecret } from "../../../../utils/sealedSecrets.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { validateUser } from "../../../../utils/auth.js";
@@ -70,7 +71,7 @@ export const createIdentityProvider = async (req: Request, res: Response) => {
     body.clientSecret
   );
 
-  const provider = await db.$transaction(async (tx) => {
+  const provider = await withTransaction(async (tx) => {
     const created = await mapUniqueViolation(
       () =>
         db.identityProviders.create(

@@ -2,6 +2,7 @@ import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrga
 import { callerPermissionsIn } from "../../../../../../../utils/orgRoleAssignment.js";
 import { notifyUserRolesChangedTx } from "../../../../../../../utils/realtime.js";
 import { assertAdminRemains } from "../../../../../../../utils/adminGuard.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { RemoveRoleUserQuerySchema, UserIdParamSchema } from "./schemas.js";
 import { logAuditTx, emitTx } from "../../../../../../../utils/outbox.js";
 import { assertCanTakeAway } from "../../../../../../../utils/grants.js";
@@ -73,7 +74,7 @@ export const removeRoleUser = async (req: Request, res: Response) => {
   ].join(":");
   const details = { roleId, userId, organizationId, roleName: role.name };
 
-  await db.$transaction(
+  await withTransaction(
     async (tx) => {
       await db.users.lockAuthority(userId, tx);
       if (!organizationId) {

@@ -8,6 +8,7 @@ import { BadRequestError, ConflictError } from "../../../../../utils/errors.js";
 import { adapterFor } from "../../../../../utils/identityProviders/index.js";
 import { assertMayRedirectScim } from "../../../../../utils/scim/tokens.js";
 import { mapUniqueViolation } from "../../../../../utils/prismaErrors.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { sealRowSecret } from "../../../../../utils/sealedSecrets.js";
 import type { AuthContext } from "../../../../../middleware/auth.js";
 import { assertGlobalAdmin } from "../../../../../utils/grants.js";
@@ -203,7 +204,7 @@ export const updateIdentityProvider = async (req: Request, res: Response) => {
         : await sealRowSecret(clientSecretName(id), body.clientSecret),
   };
 
-  const provider = await db.$transaction(async (tx) => {
+  const provider = await withTransaction(async (tx) => {
     // Again on the locked row: a concurrent PATCH could have turned the flag
     // on, or a domain SSO-only, since the checks above.
     const current = await assertIfMatch(req, tx, () =>
@@ -284,7 +285,7 @@ const setActive = async (req: Request, res: Response, isActive: boolean) => {
   const auth = validateUser(req);
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
 
-  const { provider, wasActive } = await db.$transaction(async (tx) => {
+  const { provider, wasActive } = await withTransaction(async (tx) => {
     // The admin guard's lock comes before any row lock.
     if (!isActive) await assertAdminCanSignInWithout(id, tx);
     // Under the row lock a domain turning SSO-only takes too, so the two

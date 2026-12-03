@@ -61,10 +61,11 @@ export const uploadPhoto = async (req: Request, res: Response) => {
     file.buffer,
     file.mimetype,
     async (tx, objectId) => {
-      const updated = await tx.user.update({
-        where: { id: userId },
-        data: { photoObjectId: objectId },
-      });
+      const updated = await db.users.updateById(
+        userId,
+        { photoObjectId: objectId },
+        tx
+      );
       await logAuditTx(tx, {
         auth,
         action: "UPDATE",
@@ -99,10 +100,11 @@ export const deletePhoto = async (req: Request, res: Response) => {
   }
 
   await deleteUserPhoto(userId, photoObjectId, async (tx) => {
-    const updated = await tx.user.update({
-      where: { id: userId },
-      data: { photoObjectId: null },
-    });
+    const updated = await db.users.updateById(
+      userId,
+      { photoObjectId: null },
+      tx
+    );
     await logAuditTx(tx, {
       auth,
       action: "UPDATE",

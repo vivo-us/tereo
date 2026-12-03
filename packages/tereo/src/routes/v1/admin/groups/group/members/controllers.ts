@@ -1,3 +1,4 @@
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { AddMembersSchema, ListMembersQuerySchema } from "./schemas.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "../middleware.js";
@@ -53,7 +54,7 @@ export const addMembers = async (req: Request, res: Response) => {
   );
   const { userIds } = validateBody(AddMembersSchema, req);
 
-  const change = await db.$transaction(
+  const change = await withTransaction(
     async (tx) =>
       notifyGroupChangeTx(
         tx,

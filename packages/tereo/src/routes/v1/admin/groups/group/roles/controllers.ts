@@ -1,4 +1,5 @@
 import { ListGroupRolesQuerySchema, SetGroupRolesSchema } from "./schemas.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { getGroup, groupVersion } from "../controllers.js";
 import { loadAuthorizedGroup } from "../middleware.js";
@@ -53,7 +54,7 @@ export const setGroupRoles = async (req: Request, res: Response) => {
   );
   const { roleIds } = validateBody(SetGroupRolesSchema, req);
 
-  const change = await db.$transaction(
+  const change = await withTransaction(
     async (tx) =>
       notifyGroupChangeTx(
         tx,

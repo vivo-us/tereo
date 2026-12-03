@@ -3,6 +3,7 @@ import { endSession, endUserSessions } from "../../../../../utils/sessions.js";
 import { recordSessionsRevoked } from "../../../../../utils/sessionEvents.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
 import { assertAdminRemains } from "../../../../../utils/adminGuard.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { logAuditTx, emitTx } from "../../../../../utils/outbox.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../utils/auth.js";
@@ -247,7 +248,7 @@ export const updateUser = async (req: Request, res: Response) => {
       authorize
     );
   } else {
-    newUser = await db.$transaction(
+    newUser = await withTransaction(
       async (tx) => {
         await authorize(tx);
         await checkIfMatch(tx);
@@ -325,7 +326,7 @@ export const setUserRoles = async (req: Request, res: Response) => {
 
   // 30 s: the user's authority lock may be held by a group change, which
   // takes every member's (utils/groups.ts).
-  const userRoles = await db.$transaction(
+  const userRoles = await withTransaction(
     async (tx) => {
       // A grant races a credential reset's check of what the user holds.
       await assertIfMatch(req, tx, () => db.users.lockAuthority(id, tx));

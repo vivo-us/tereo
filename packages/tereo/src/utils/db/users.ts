@@ -307,3 +307,101 @@ export const setActive = async (
 export const ensure = (
   create: Prisma.UserUncheckedCreateInput & { id: string }
 ) => prisma.user.upsert({ where: { id: create.id }, update: {}, create });
+
+/** Writes these columns of the user's row; returns it. */
+export const updateById = (
+  id: string,
+  data: Prisma.UserUpdateArgs["data"],
+  tx: Prisma.TransactionClient
+) => tx.user.update({ where: { id }, data });
+
+/** The user's id, email and password hash, or null. */
+export const findPasswordHash = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).user.findUnique({
+    where: { id },
+    select: { id: true, email: true, passwordHash: true },
+  });
+
+/** The user's email and rate limit override, its row locked for update. */
+export const lockRateLimit = async (
+  userId: string,
+  tx: Prisma.TransactionClient
+) => {
+  const [row] = await tx.$queryRaw<
+    { email: string; rate_limit_per_second: number | null }[]
+  >`SELECT "email", "rate_limit_per_second" FROM "auth"."users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+  return row;
+};
+
+/** The user, or null. */
+export const findById = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).user.findUnique({ where: { id } });
+
+/**
+ * The user's id if they are a member of the organization or the
+ * service-account user of a client bound to it; null otherwise.
+ */
+export const findActingInOrganization = (
+  userId: string,
+  organizationId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).user.findFirst({
+    where: {
+      id: userId,
+      OR: [
+        { organizationMembers: { some: { organizationId } } },
+        { oauthClient: { organizationId } },
+      ],
+    },
+    select: { id: true },
+  });
+
+/**
+ * The user's memberships of organizations that are not archived, and their
+ * client's organization; null with no user.
+ */
+export const findActingOrganizations = (
+  userId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).user.findUnique({
+    where: { id: userId },
+    select: {
+      organizationMembers: {
+        where: { organization: { archivedAt: null } },
+        select: { organizationId: true },
+      },
+      oauthClient: { select: { organizationId: true } },
+    },
+  });
+
+/** Locks the user's row for update, to commit. */
+export const lockForLinkIssue = (
+  userId: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$executeRaw`
+    SELECT 1 FROM "auth"."users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+
+/**
+ * Marks the user's email verified now unless it already is, and only while
+ * it is still `email` when given. Returns how many rows changed (0 or 1).
+ */
+export const markEmailVerified = (
+  userId: string,
+  email: string | undefined,
+  tx: Prisma.TransactionClient
+) =>
+  tx.user.updateMany({
+    where: { id: userId, emailVerifiedAt: null, ...(email && { email }) },
+    data: { emailVerifiedAt: new Date() },
+  });
+
+/** Serializes guest invites of one email address, to commit. */
+export const lockGuestInvite = async (
+  email: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`core:guest-invite:${email}`}, 0))`;
+};

@@ -1,4 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../../utils/validateReq.js";
 import { logAuditTx } from "../../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../../utils/auth.js";
@@ -23,7 +24,7 @@ export const createScimToken = async (req: Request, res: Response) => {
   if (!connection) throw new NotFoundError("SCIM connection not found");
 
   const { token, hash } = mintToken();
-  const created = await db.$transaction(async (tx) => {
+  const created = await withTransaction(async (tx) => {
     await assertMayGrantScim(auth, tx);
     await db.scim.lockConnection(connection.id, tx);
     const live = (await db.scim.listTokens(connection.id, tx)).filter(

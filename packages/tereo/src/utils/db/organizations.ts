@@ -1,8 +1,11 @@
-import { OrgMemberRole } from "../../../prisma/generated/client/index.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { findPage, type PageArgs } from "./page.js";
 import { replaceAssignments } from "./roles.js";
 import { prisma } from "./prisma.js";
+import {
+  OrgMemberRole,
+  UserType,
+} from "../../../prisma/generated/client/index.js";
 import {
   AlreadyArchivedError,
   ArchivedError,
@@ -584,3 +587,102 @@ export const insertMember = (
   data: Prisma.OrganizationMemberUncheckedCreateInput,
   tx: Prisma.TransactionClient
 ) => tx.organizationMember.create({ data });
+
+/** These users' memberships of organizations that are not archived. */
+export const listLiveMemberships = (
+  userIds: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organizationMember.findMany({
+    where: {
+      userId: { in: userIds },
+      organization: { archivedAt: null },
+    },
+    select: { userId: true, organizationId: true },
+  });
+
+/** How many owners the organization has besides this user. */
+export const countOwnersExcept = (
+  orgId: string,
+  userId: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.organizationMember.count({
+    where: { organizationId: orgId, memberRole: "owner", NOT: { userId } },
+  });
+
+/** Serializes changes to the organization's owners, to commit. */
+export const lockOwners = (orgId: string, tx: Prisma.TransactionClient) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`core:org-owners:${orgId}`}, 0))`;
+
+/** 1 if the organization exists and is not archived, else 0. */
+export const countUnarchived = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.count({ where: { id, archivedAt: null } });
+
+/** How many of these users own the organization. */
+export const countOwnersAmong = (
+  organizationId: string,
+  userIds: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.organizationMember.count({
+    where: { organizationId, userId: { in: userIds }, memberRole: "owner" },
+  });
+
+/** The ids of these users who are members of the organization. */
+export const listMemberIdsAmong = async (
+  organizationId: string,
+  userIds: string[],
+  tx?: Prisma.TransactionClient
+): Promise<string[]> => {
+  const rows = await (tx ?? prisma).organizationMember.findMany({
+    where: { organizationId, userId: { in: userIds } },
+    select: { userId: true },
+  });
+  return rows.map((m) => m.userId);
+};
+
+/**
+ * The organization a user belongs to through a membership of one not
+ * archived (a guest has at most one), or null.
+ */
+export const findLiveMembershipOrgId = (
+  userId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organizationMember.findFirst({
+    where: { userId, organization: { archivedAt: null } },
+    select: { organizationId: true },
+  });
+
+/**
+ * The organization's guest members who also belong to another organization
+ * that is not archived, with their email.
+ */
+export const listGuestsMemberElsewhere = (
+  organizationId: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.organizationMember.findMany({
+    where: {
+      organizationId,
+      user: {
+        userType: UserType.guest,
+        organizationMembers: {
+          some: {
+            organizationId: { not: organizationId },
+            organization: { archivedAt: null },
+          },
+        },
+      },
+    },
+    include: { user: { select: { email: true } } },
+  });
+
+/** Deletes the membership row. */
+export const deleteMemberById = async (
+  id: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.organizationMember.delete({ where: { id } });
+};

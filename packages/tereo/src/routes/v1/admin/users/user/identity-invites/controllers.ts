@@ -1,5 +1,6 @@
 import { ssoProviderElsewhere } from "../../../../../../utils/identityProviders/resolve.js";
 import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganization.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
@@ -74,7 +75,7 @@ export const createIdentityInvite = async (req: Request, res: Response) => {
     "A guest signs in with a password and cannot be invited to an identity provider"
   );
 
-  const invite = await db.$transaction(
+  const invite = await withTransaction(
     async (tx) => {
       // An invite is a new way into the account, as a password reset is.
       await assertMayResetCredentials(auth, id, tx);

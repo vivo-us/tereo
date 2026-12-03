@@ -1,6 +1,7 @@
 import { getGuest, getManagedGuest } from "../../../../../../utils/guests.js";
 import { AppError, ConflictError } from "../../../../../../utils/errors.js";
 import { assertMayResetCredentials } from "../../../users/user/guards.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { hasPermission } from "../../../../../../utils/permissions.js";
 import { isUsableAccount } from "../../../../../../utils/users.js";
 import { validateUser } from "../../../../../../utils/auth.js";
@@ -32,7 +33,7 @@ export const issueGuestPasswordSetupLink = async (
   const { id } = validateParams(GuestIdParamSchema, req);
   const { notify } = validateBody(IssuePasswordSetupLinkSchema, req);
 
-  const { url, expiresAt } = await db.$transaction(
+  const { url, expiresAt } = await withTransaction(
     async (tx) => {
       const before = await getManagedGuest(auth, id, tx);
       // A link for a guest who has a password replaces it, and its URL comes

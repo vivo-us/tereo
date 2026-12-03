@@ -1,3 +1,4 @@
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { formatGroup } from "../../../../../utils/transformers.js";
 import { validateBody } from "../../../../../utils/validateReq.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
@@ -48,7 +49,7 @@ export const updateGroup = async (req: Request, res: Response) => {
   );
   const body = validateBody(UpdateGroupSchema, req);
 
-  const change = await db.$transaction(async (tx) =>
+  const change = await withTransaction(async (tx) =>
     notifyGroupChangeTx(
       tx,
       await updateGroupChange(
@@ -76,7 +77,7 @@ export const archiveGroup = async (req: Request, res: Response) => {
     "archive"
   );
 
-  const change = await db.$transaction(
+  const change = await withTransaction(
     async (tx) =>
       notifyGroupChangeTx(
         tx,
@@ -99,7 +100,7 @@ export const restoreGroup = async (req: Request, res: Response) => {
     "archive"
   );
 
-  const change = await db.$transaction(
+  const change = await withTransaction(
     async (tx) =>
       notifyGroupChangeTx(
         tx,

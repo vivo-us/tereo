@@ -1,13 +1,14 @@
 import type { Request, RequestHandler, Response } from "express";
 import { etagOf, requireIfMatch } from "../utils/etag.js";
+import type { Prisma } from "../utils/db/prisma.js";
 import { logger } from "../utils/logger.js";
+import db from "../utils/db/index.js";
 import env from "../env.js";
 import {
   onBeforeCommit,
-  prisma,
-  type Prisma,
   withDbClient,
-} from "../utils/db/prisma.js";
+  withTransaction,
+} from "../utils/transaction.js";
 import {
   PreconditionFailedError,
   PreconditionRequiredError,
@@ -97,7 +98,7 @@ export const withParentEtag = async <T>(
   version: VersionOf,
   list: () => Promise<T>
 ): Promise<T> => {
-  const { listed, etag } = await prisma.$transaction(
+  const { listed, etag } = await withTransaction(
     (tx) =>
       withDbClient(tx, async () => {
         const listed = await list();
@@ -132,7 +133,7 @@ const preconditions = new WeakMap<Request, Precondition>();
  * inside its transaction with the row locked. The response carries the ETag
  * of what the update wrote, read in its transaction just before it commits;
  * a response without one (the read failed, or the transaction was not
- * started with `prisma.$transaction(fn)`) carries none rather than a version
+ * opened with `withTransaction`) carries none rather than a version
  * someone else may have written since.
  *
  * Any update also takes `If-None-Match: *` instead (RFC 9110): only while
@@ -255,21 +256,5 @@ export const assertIfMatch = async <T>(
 const ABSENT = Symbol("absent");
 const UNREADABLE = Symbol("unreadable");
 
-/**
- * Locks the rows of `table` (schema-qualified, quoted: `"files"."buckets"`)
- * whose `column` is `value` against other writers, for the rest of `tx`.
- * `NO KEY UPDATE`, the lock an `UPDATE` of non-key columns takes: a plain
- * `FOR UPDATE` would also block inserts whose foreign key references the row
- * (a refresh token of an organization being deactivated), which deadlocks
- * when the update then waits on a lock that insert's transaction holds.
- */
-export const lockRow = (
-  tx: Prisma.TransactionClient,
-  table: `"${string}"."${string}"`,
-  value: string,
-  column = "id"
-): Promise<unknown> =>
-  tx.$queryRawUnsafe(
-    `SELECT 1 FROM ${table} WHERE "${column}" = $1 FOR NO KEY UPDATE`,
-    value
-  );
+/** Locks a row for an update's `If-Match` check: `db.rows.lockRow`. */
+export const lockRow = db.rows.lockRow;

@@ -274,3 +274,14 @@ export const listSkipped = async (
     count: (q) => prisma.scimGroupSkippedMember.count(q),
   });
 };
+
+/** The group's members' ids and names, by id. */
+export const listMemberRefs = (
+  groupId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).groupMember.findMany({
+    where: { groupId },
+    orderBy: { userId: "asc" },
+    select: { user: { select: { id: true, name: true } } },
+  });

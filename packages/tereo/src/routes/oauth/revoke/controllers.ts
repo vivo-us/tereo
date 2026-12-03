@@ -1,5 +1,6 @@
 import { recordSessionsRevoked } from "../../../utils/sessionEvents.js";
 import { disconnectTokenSocketsTx } from "../../../utils/realtime.js";
+import { withTransaction } from "../../../utils/transaction.js";
 import { validateBody } from "../../../utils/validateReq.js";
 import { verifyAccessToken } from "../../../utils/tokens.js";
 import { authenticateClient } from "../../../utils/auth.js";
@@ -34,7 +35,7 @@ export const revokeHandler = async (req: Request, res: Response) => {
   const decoded = verifyAccessToken(tokenToRevoke);
 
   if (decoded) {
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       const revoked = await db.accessTokens.revokeByJti(
         decoded.jti,
         client.id,

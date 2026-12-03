@@ -4,6 +4,7 @@ import { assertOrgAssignableRoles } from "../../../../../../utils/orgRoleAssignm
 import { formatDomain } from "../../../../../../utils/identityProviders/format.js";
 import { mapUniqueViolation } from "../../../../../../utils/prismaErrors.js";
 import { CreateDomainSchema, ListDomainsQuerySchema } from "./schemas.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { ConflictError } from "../../../../../../utils/errors.js";
 import { logAuditTx } from "../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../utils/auth.js";
@@ -61,7 +62,7 @@ export const createDomain = async (req: Request, res: Response) => {
     new Set()
   );
 
-  const created = await db.$transaction(async (tx) => {
+  const created = await withTransaction(async (tx) => {
     await db.identityProviders.lockForUpdate(providerId, tx);
     await assertMayAddScimDomain(auth, providerId, tx);
     if (body.ssoOnly) {

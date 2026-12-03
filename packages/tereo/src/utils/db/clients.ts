@@ -399,3 +399,62 @@ export const lockAudience = (clientId: string, tx: Prisma.TransactionClient) =>
     SELECT "audience" FROM "auth"."oauth_clients"
     WHERE "id" = ${clientId}::uuid
     FOR UPDATE`;
+
+/** The client's secret and retired secret hashes, its row locked for update. */
+export const lockRetiredSecrets = async (
+  id: string,
+  tx: Prisma.TransactionClient
+) => {
+  const [current] = await tx.$queryRaw<
+    { client_secret: string | null; retired_secret_hashes: string[] }[]
+  >`
+      SELECT "client_secret", "retired_secret_hashes"
+      FROM "auth"."oauth_clients"
+      WHERE "id" = ${id}::uuid
+      FOR UPDATE`;
+  return current;
+};
+
+/** Ends the client's secret overlap now, retiring its previous secret. */
+export const revokePreviousSecret = async (
+  clientRowId: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`
+    UPDATE "auth"."oauth_clients"
+    SET "retired_secret_hashes" = CASE
+          WHEN "previous_secret_hash" IS NULL
+            OR "previous_secret_hash" = ANY ("retired_secret_hashes")
+          THEN "retired_secret_hashes"
+          ELSE array_append("retired_secret_hashes", "previous_secret_hash")
+        END,
+        "previous_secret_hash" = NULL,
+        "previous_secret_expires_at" = NULL,
+        "updated_at" = now()
+    WHERE "id" = ${clientRowId}::uuid`;
+};
+
+/** The client's audience. */
+export const getAudience = (id: string, tx: Prisma.TransactionClient) =>
+  tx.oAuthClient.findUniqueOrThrow({
+    where: { id },
+    select: { audience: true },
+  });
+
+/** Locks the client's row for update. */
+export const lockById = async (id: string, tx: Prisma.TransactionClient) => {
+  await tx.$queryRaw`
+    SELECT "id" FROM "auth"."oauth_clients"
+    WHERE "id" = ${id}::uuid
+    FOR UPDATE`;
+};
+
+/** The client's row id by client_id, or null. */
+export const findIdByClientId = (
+  clientId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).oAuthClient.findUnique({
+    where: { clientId },
+    select: { id: true },
+  });

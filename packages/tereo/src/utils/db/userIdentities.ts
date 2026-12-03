@@ -196,3 +196,7 @@ export const usersAtDomainLinkedElsewhere = async (
     select: { id: true, email: true },
   });
 };
+
+/** How many identities the user has linked, at any provider. */
+export const countForUser = (userId: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).userIdentity.count({ where: { userId } });

@@ -69,3 +69,14 @@ export const clientUuidsForUser = async (userId: string) => {
   });
   return rows.map((r) => r.clientId);
 };
+
+/** The client's active grants, in id order, locked for update. */
+export const lockActiveForClient = (
+  clientId: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$queryRaw<{ id: string; userId: string }[]>`
+    SELECT "id", "user_id" AS "userId" FROM "auth"."branding_grants"
+    WHERE "client_id" = ${clientId}::uuid AND "revoked_at" IS NULL
+    ORDER BY "id"
+    FOR UPDATE`;

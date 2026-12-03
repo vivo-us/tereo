@@ -7,6 +7,7 @@ import { revokeCreatorSharesTx } from "../../../../../../../utils/shareRevocatio
 import { recordSessionsRevoked } from "../../../../../../../utils/sessionEvents.js";
 import { endOrganizationSessions } from "../../../../../../../utils/sessions.js";
 import { removeFromOrgGroupsTx } from "../../../../../../../utils/groups.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import type { Prisma } from "../../../../../../../utils/db/prisma.js";
 import { assertNotGuest } from "../../../../users/user/guards.js";
 import { validateUser } from "../../../../../../../utils/auth.js";
@@ -47,9 +48,7 @@ const assertOwnerRemains = async (
   orgId: string,
   userId: string
 ) => {
-  const owners = await tx.organizationMember.count({
-    where: { organizationId: orgId, memberRole: "owner", NOT: { userId } },
-  });
+  const owners = await db.organizations.countOwnersExcept(orgId, userId, tx);
   if (owners === 0) {
     throw new ConflictError(
       "An organization must keep at least one owner; make another member an owner first"
@@ -69,7 +68,7 @@ export const removeMember = async (req: Request, res: Response) => {
   await assertNotIntegrationAccount(userId);
   // 30 s: the user's authority lock may be held by a group change, which
   // takes every member's (utils/groups.ts).
-  await db.$transaction(
+  await withTransaction(
     async (tx) => {
       await db.users.lockAuthority(userId, tx);
       await lockOrgOwners(tx, orgId);
@@ -84,9 +83,7 @@ export const removeMember = async (req: Request, res: Response) => {
       }
       // Org-scoped roles grant nothing without the membership; leaving them
       // would hand them back if the user were ever re-added.
-      await tx.userRole.deleteMany({
-        where: { userId, organizationId: orgId },
-      });
+      await db.roles.removeOrgAssignments(userId, orgId, tx);
       // The same holds for the organization's groups.
       await removeFromOrgGroupsTx(tx, auth, orgId, userId);
       await logAuditTx(tx, {
@@ -165,7 +162,7 @@ export const updateMemberRole = async (req: Request, res: Response) => {
 
   // 30 s: the user's authority lock may be held by a group change, which
   // takes every member's (utils/groups.ts).
-  const member = await db.$transaction(
+  const member = await withTransaction(
     async (tx) => {
       // An owner or admin tier is authority a credential reset checks for.
       await db.users.lockAuthority(userId, tx);

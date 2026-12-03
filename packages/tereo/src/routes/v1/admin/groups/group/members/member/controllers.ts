@@ -1,8 +1,8 @@
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../../middleware/auth.js";
 import { NotFoundError } from "../../../../../../../utils/errors.js";
 import { loadAuthorizedGroup } from "../../middleware.js";
-import db from "../../../../../../../utils/db/index.js";
 import { MemberUserIdParamSchema } from "./schemas.js";
 import type { Request, Response } from "express";
 import {
@@ -18,7 +18,7 @@ export const removeMember = async (req: Request, res: Response) => {
   );
   const { userId } = validateParams(MemberUserIdParamSchema, req);
 
-  await db.$transaction(
+  await withTransaction(
     async (tx) => {
       const result = await removeMembers(
         { mode: "admin", auth, grantable, callerOrgRole },

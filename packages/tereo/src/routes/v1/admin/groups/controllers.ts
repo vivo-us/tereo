@@ -1,6 +1,7 @@
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { formatGroup, formatGroups } from "../../../../utils/transformers.js";
 import { authorizeGroup, requireGroupOrgAdmin } from "./group/middleware.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { ForbiddenError } from "../../../../utils/errors.js";
@@ -63,7 +64,7 @@ export const createGroup = async (req: Request, res: Response) => {
   );
   const body = validateBody(CreateGroupSchema, req);
 
-  const change = await db.$transaction(async (tx) =>
+  const change = await withTransaction(async (tx) =>
     notifyGroupChangeTx(
       tx,
       await createGroupChange(

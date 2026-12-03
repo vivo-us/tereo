@@ -1965,3 +1965,192 @@ export const lockThumbnailParent = (
               )
             FOR SHARE OF o
           `;
+
+// ============================================
+// BRANDING IMAGES
+// ============================================
+
+/**
+ * Serializes writes of one key in a bucket, to commit: the lock
+ * `upsertWithBlob` takes.
+ */
+export const lockKey = async (
+  bucketId: number,
+  key: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`files:key:${bucketId}:${key}`}, 0))`;
+};
+
+/** The id of the live object (not a thumbnail) under this key, or null. */
+export const findLiveIdByKey = (
+  bucketId: number,
+  objectKey: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).object.findFirst({
+    where: {
+      bucketId,
+      objectKey,
+      deletedAt: null,
+      thumbnailFor: null,
+    },
+    select: { id: true },
+  });
+
+/**
+ * A live object (not a thumbnail) in the named bucket whose key starts with
+ * `prefix`, with its current version's size.
+ */
+export const findLiveByKeyPrefix = (
+  bucketName: string,
+  prefix: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).object.findFirst({
+    where: {
+      bucket: { name: bucketName },
+      objectKey: { startsWith: prefix },
+      deletedAt: null,
+      thumbnailFor: null,
+    },
+    select: {
+      id: true,
+      objectKey: true,
+      versions: {
+        where: { isCurrent: true, deletedAt: null },
+        select: { contentBlob: { select: { sizeBytes: true } } },
+        take: 1,
+      },
+    },
+  });
+
+/** The keys of the live objects among `ids`. */
+export const listLiveKeys = (ids: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).object.findMany({
+    where: { id: { in: ids }, deletedAt: null },
+    select: { id: true, objectKey: true },
+  });
+
+/**
+ * Locks the live objects among `ids` in the named bucket, in id order, for
+ * update; returns the ones found.
+ */
+export const lockLiveInBucket = (
+  ids: string[],
+  bucketName: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$queryRaw<{ id: string }[]>`
+    SELECT o."id" FROM "files"."objects" o
+    JOIN "files"."buckets" b ON b."id" = o."bucket_id"
+    WHERE o."id" = ANY(${ids}::uuid[])
+      AND b."name" = ${bucketName}
+      AND o."deleted_at" IS NULL
+    ORDER BY o."id"
+    FOR UPDATE OF o
+  `;
+
+/** Clears these objects' `delete_after`. */
+export const clearDeleteAfter = async (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`
+    UPDATE "files"."objects" SET "delete_after" = NULL
+    WHERE "id" = ANY(${ids}::uuid[])
+  `;
+};
+
+/** Locks the live objects among `ids`, in id order, for update. */
+export const lockLiveByIds = async (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$queryRaw`
+    SELECT "id" FROM "files"."objects"
+    WHERE "id" = ANY(${ids}::uuid[]) AND "deleted_at" IS NULL
+    ORDER BY "id"
+    FOR UPDATE
+  `;
+};
+
+/** Sets the live objects' `delete_after` among `ids` to `deleteAfter`. */
+export const setDeleteAfterIfLive = async (
+  ids: string[],
+  deleteAfter: Date,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`
+    UPDATE "files"."objects"
+    SET "delete_after" = ${deleteAfter}
+    WHERE "id" = ANY(${ids}::uuid[]) AND "deleted_at" IS NULL
+  `;
+};
+
+/** Locks the object for update if it is live; returns it, or nothing. */
+export const lockLiveById = (id: string, tx: Prisma.TransactionClient) =>
+  tx.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "files"."objects"
+    WHERE "id" = ${id}::uuid AND "deleted_at" IS NULL
+    FOR UPDATE
+  `;
+
+/**
+ * Moves the object's `delete_after` to `deleteAfter` if that is later; left
+ * alone when null (a profile references it).
+ */
+export const extendDeleteAfter = async (
+  id: string,
+  deleteAfter: Date,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`
+    UPDATE "files"."objects"
+    SET "delete_after" = GREATEST("delete_after", ${deleteAfter})
+    WHERE "id" = ${id}::uuid AND "delete_after" IS NOT NULL
+  `;
+};
+
+/** Locks the objects among `ids`, deleted or not, in id order, for update. */
+export const lockByIds = async (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$queryRaw`
+    SELECT "id" FROM "files"."objects"
+    WHERE "id" = ANY(${ids}::uuid[])
+    ORDER BY "id"
+    FOR UPDATE
+  `;
+};
+
+/**
+ * Locks the live objects in the named bucket with no `delete_after`, in id
+ * order, skipping any another transaction holds; returns them.
+ */
+export const lockUnexpiringInBucket = (
+  bucketName: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$queryRaw<{ id: string }[]>`
+      SELECT o."id" FROM "files"."objects" o
+      JOIN "files"."buckets" b ON b."id" = o."bucket_id"
+      WHERE b."name" = ${bucketName}
+        AND o."deleted_at" IS NULL
+        AND o."delete_after" IS NULL
+      ORDER BY o."id"
+      FOR UPDATE OF o SKIP LOCKED
+    `;
+
+/** Sets these objects' `delete_after`; returns how many changed. */
+export const setDeleteAfter = (
+  ids: string[],
+  deleteAfter: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$executeRaw`
+      UPDATE "files"."objects"
+      SET "delete_after" = ${deleteAfter}
+      WHERE "id" = ANY(${ids}::uuid[])
+    `;

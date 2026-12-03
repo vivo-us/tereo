@@ -1,4 +1,4 @@
-import { prisma } from "../../../../../utils/db/prisma.js";
+import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import env from "../../../../../env.js";
 import {
@@ -11,29 +11,7 @@ import {
  * given now, the defaults among them, and the longest expiry allowed.
  */
 export const getGuestOptions = async (_req: Request, res: Response) => {
-  const candidates = await prisma.role.findMany({
-    where: {
-      serviceId: null,
-      guestAssignable: true,
-      isActive: true,
-      archivedAt: null,
-      retiredAt: null,
-    },
-    select: {
-      id: true,
-      name: true,
-      displayName: true,
-      description: true,
-      rolePermissions: {
-        select: {
-          permission: {
-            select: { name: true, retiredAt: true, orgAssignable: true },
-          },
-        },
-      },
-    },
-    orderBy: { name: "asc" },
-  });
+  const candidates = await db.roles.listGuestCandidates();
   const roles = candidates
     .filter(
       (r) =>

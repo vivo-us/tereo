@@ -2,6 +2,7 @@ import { getDefaultOrganizationId } from "../../../../../../../../utils/defaultO
 import { assertNotIntegrationAccount } from "../../../../../../../../utils/integrations.js";
 import { UserType } from "../../../../../../../../../prisma/generated/client/index.js";
 import { requireGroupOrgAdmin } from "../../../../../groups/group/middleware.js";
+import { withTransaction } from "../../../../../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../../../../../utils/outbox.js";
 import { listGroupRoles } from "../../../../../../../../utils/groupRoles.js";
 import { hasPermission } from "../../../../../../../../utils/permissions.js";
@@ -96,7 +97,7 @@ export const setMemberOrgRoles = async (req: Request, res: Response) => {
   await db.organizations.get(orgId);
   await assertNotIntegrationAccount(userId);
 
-  const userRoles = await db.$transaction(
+  const userRoles = await withTransaction(
     async (tx) => {
       await db.users.lockAuthority(userId, tx);
       // Under the lock removeMember and tier changes take, so the membership

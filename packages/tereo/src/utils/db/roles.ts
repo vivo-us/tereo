@@ -1483,3 +1483,128 @@ export const removeGlobalAssignments = async (
     where: { userId, roleId, organizationId: null },
   });
 };
+
+/**
+ * The live, active custom roles marked guest-assignable, by name, with their
+ * permissions' names, retirement and org-assignability.
+ */
+export const listGuestCandidates = (tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).role.findMany({
+    where: {
+      serviceId: null,
+      guestAssignable: true,
+      isActive: true,
+      archivedAt: null,
+      retiredAt: null,
+    },
+    select: {
+      id: true,
+      name: true,
+      displayName: true,
+      description: true,
+      rolePermissions: {
+        select: {
+          permission: {
+            select: { name: true, retiredAt: true, orgAssignable: true },
+          },
+        },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+
+/** Removes every role the user holds in the organization. */
+export const removeOrgAssignments = async (
+  userId: string,
+  organizationId: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.userRole.deleteMany({ where: { userId, organizationId } });
+};
+
+/** Serializes changes that may take `tereo.admin` away from someone, to commit. */
+export const lockAdminRemains = async (tx: Prisma.TransactionClient) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('core:admin-remains', 0))`;
+};
+
+/** Every role the group holds, whatever its state, with what each grants. */
+export const listHeldByGroup = (
+  groupId: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.role.findMany({
+    where: { groupRoles: { some: { groupId } } },
+    include: {
+      rolePermissions: { include: { permission: grantedPermission } },
+    },
+  });
+
+/** The roles among `ids`, whatever their state, with what each grants. */
+export const listByIdsAnyState = (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.role.findMany({
+    where: { id: { in: ids } },
+    include: {
+      rolePermissions: { include: { permission: grantedPermission } },
+    },
+  });
+
+/**
+ * The live roles named: any role by id, a custom role by name; with what
+ * each grants.
+ */
+export const listLiveByRefs = (
+  ids: string[],
+  names: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.role.findMany({
+    where: {
+      archivedAt: null,
+      retiredAt: null,
+      OR: [{ id: { in: ids } }, { name: { in: names }, serviceId: null }],
+    },
+    include: {
+      rolePermissions: { include: { permission: grantedPermission } },
+    },
+  });
+
+/**
+ * The live, active custom roles among `ids` flagged guest-assignable, with
+ * what each grants.
+ */
+export const listGuestAssignableByIds = (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.role.findMany({
+    where: {
+      id: { in: ids },
+      serviceId: null,
+      guestAssignable: true,
+      isActive: true,
+      archivedAt: null,
+      retiredAt: null,
+    },
+    include: {
+      rolePermissions: { include: { permission: grantedPermission } },
+    },
+  });
+
+/**
+ * The ids of the roles assigned to the user directly in this scope (null:
+ * global), groups left out: for a service account, never a group member.
+ */
+export const listHeldRoleIds = async (
+  userId: string,
+  organizationId: string | null,
+  tx: Prisma.TransactionClient
+): Promise<string[]> =>
+  (
+    await tx.userRole.findMany({
+      where: { userId, organizationId },
+      select: { roleId: true },
+    })
+  ).map((ur) => ur.roleId);

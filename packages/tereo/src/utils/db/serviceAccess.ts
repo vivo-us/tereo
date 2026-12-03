@@ -53,3 +53,11 @@ export const createPending = (
   }[],
   tx: Tx
 ) => tx.serviceAccess.createMany({ data: rows, skipDuplicates: true });
+
+/** The service's access rows as its own account sees them, by kind and target. */
+export const listOwn = (serviceId: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).serviceAccess.findMany({
+    where: { serviceId },
+    select: { kind: true, target: true, status: true, decidedAt: true },
+    orderBy: [{ kind: "asc" }, { target: "asc" }],
+  });

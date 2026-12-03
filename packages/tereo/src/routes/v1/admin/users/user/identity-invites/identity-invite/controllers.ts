@@ -1,4 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../../utils/validateReq.js";
 import { emitTx, logAuditTx } from "../../../../../../../utils/outbox.js";
 import { NotFoundError } from "../../../../../../../utils/errors.js";
@@ -15,7 +16,7 @@ export const withdrawIdentityInvite = async (req: Request, res: Response) => {
   if (!invite) throw new NotFoundError("Invite not found");
   const user = await db.users.get(id);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     if ((await db.userIdentities.deleteInvite(id, providerId, tx)) === 0) {
       throw new NotFoundError("Invite not found");
     }

@@ -333,3 +333,16 @@ export const updateById = (
   data: Prisma.ServiceUncheckedUpdateInput,
   tx: Prisma.TransactionClient
 ) => tx.service.update({ where: { id }, data });
+
+/** The id of the integration whose account is this user, or null. */
+export const findIntegrationByAccount = (
+  userId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).service.findFirst({
+    where: {
+      kind: "integration",
+      client: { serviceAccountUser: { id: userId } },
+    },
+    select: { id: true },
+  });

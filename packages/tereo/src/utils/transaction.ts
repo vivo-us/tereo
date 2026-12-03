@@ -1,7 +1,12 @@
 import { prisma, scopedTransaction, type Prisma } from "./db/prisma.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 
-export { onAfterCommit, setStatementTimeout } from "./db/prisma.js";
+export {
+  onAfterCommit,
+  onBeforeCommit,
+  setStatementTimeout,
+  withDbClient,
+} from "./db/prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -20,7 +25,11 @@ export const inTransaction = (): boolean => current.getStore() !== undefined;
  */
 export const withTransaction = <T>(
   fn: (tx: Tx) => Promise<T>,
-  options?: { maxWait?: number; timeout?: number }
+  options?: {
+    maxWait?: number;
+    timeout?: number;
+    isolationLevel?: Prisma.TransactionIsolationLevel;
+  }
 ): Promise<T> => {
   const scoped = scopedTransaction();
   if (scoped) return fn(scoped);

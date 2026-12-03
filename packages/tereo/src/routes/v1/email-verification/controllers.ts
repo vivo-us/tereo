@@ -1,5 +1,6 @@
 import { emailVerificationFailure } from "../../../middleware/rateLimit.js";
 import { lockUser, markEmailVerified } from "../../../utils/userLinks.js";
+import { withTransaction } from "../../../utils/transaction.js";
 import { validateBody } from "../../../utils/validateReq.js";
 import { EmailVerificationTokenSchema } from "./schemas.js";
 import { isUsableAccount } from "../../../utils/users.js";
@@ -38,7 +39,7 @@ export const verifyEmail = async (req: Request, res: Response) => {
   await emailVerificationFailure.assertUnderLimit(req);
   const { id: tokenId, user } = await findUsableVerifyToken(req, token);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     // Locked: a deactivation or an email change since the lookup shows here.
     await lockUser(tx, user.id);
     const current = await db.users.get(user.id, tx);

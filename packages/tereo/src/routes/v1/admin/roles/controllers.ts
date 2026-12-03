@@ -1,5 +1,6 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { formatRole } from "../../../../utils/transformers.js";
 import { ConflictError } from "../../../../utils/errors.js";
@@ -30,7 +31,7 @@ export const createRole = async (req: Request, res: Response) => {
     );
   }
 
-  const roleWithPermissions = await db.$transaction(async (tx) => {
+  const roleWithPermissions = await withTransaction(async (tx) => {
     const role = await db.roles.create(body, tx);
     const withPerms = await db.roles.get(role.id, tx);
     await logAuditTx(tx, {

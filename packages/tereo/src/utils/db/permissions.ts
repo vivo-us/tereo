@@ -179,3 +179,31 @@ export const listForService = (
     },
     orderBy: { name: "asc" },
   });
+
+/** How many of these ids are the live permission with this name (0 or 1). */
+export const countLiveNamed = (
+  ids: string[],
+  name: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).permission.count({
+    where: { id: { in: ids }, name, retiredAt: null },
+  });
+
+/** These permissions' names, org-assignability and retirement. */
+export const listGuestChecks = (ids: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).permission.findMany({
+    where: { id: { in: ids } },
+    select: { name: true, orgAssignable: true, retiredAt: true },
+  });
+
+/** The names of the live permissions among these that are not org-assignable, by name. */
+export const listLiveNotOrgAssignable = (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).permission.findMany({
+    where: { id: { in: ids }, orgAssignable: false, retiredAt: null },
+    select: { name: true },
+    orderBy: { name: "asc" },
+  });

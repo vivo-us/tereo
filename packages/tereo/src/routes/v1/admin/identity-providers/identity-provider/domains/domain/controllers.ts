@@ -3,6 +3,7 @@ import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrga
 import { assertOrgAssignableRoles } from "../../../../../../../utils/orgRoleAssignment.js";
 import { formatDomain } from "../../../../../../../utils/identityProviders/format.js";
 import { mapUniqueViolation } from "../../../../../../../utils/prismaErrors.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { assertIfMatch } from "../../../../../../../middleware/etag.js";
 import { ConflictError } from "../../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../../utils/auth.js";
@@ -50,7 +51,7 @@ export const updateDomain = async (req: Request, res: Response) => {
       );
     }
   }
-  const closedAt = await db.$transaction(async (tx) => {
+  const closedAt = await withTransaction(async (tx) => {
     // Every domain write takes the provider's lock, so the row read under it
     // holds until this one is written.
     await assertIfMatch(req, tx, () =>
@@ -160,7 +161,7 @@ export const deleteDomain = async (req: Request, res: Response) => {
   const { id: providerId, domainId } = validateParams(DomainIdParamSchema, req);
   const existing = await db.identityProviders.getDomain(providerId, domainId);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.identityProviders.lockForUpdate(providerId, tx);
     const current = await db.identityProviders.getDomain(
       providerId,

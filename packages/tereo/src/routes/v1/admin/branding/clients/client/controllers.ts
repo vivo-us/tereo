@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../../../definitions/permissions.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { profileView } from "../../../../../../utils/branding/view.js";
 import { hasPermission } from "../../../../../../utils/permissions.js";
 import { assertIfMatch } from "../../../../../../middleware/etag.js";
@@ -68,7 +69,7 @@ export const putClientBranding = async (req: Request, res: Response) => {
   const values = await resolveImageRefs(
     validateBody(PutBrandingProfileSchema, req)
   );
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       db.brandingProfiles.lockForWrite({ clientUuid: client.id }, tx)
     );
@@ -82,7 +83,7 @@ export const deleteClientBranding = async (req: Request, res: Response) => {
   const user = validateUser(req);
   const client = await loadClient(req);
   await assertMayEditClientBranding(user, client);
-  await db.$transaction((tx) => deleteProfileTx(tx, { client }, user));
+  await withTransaction((tx) => deleteProfileTx(tx, { client }, user));
   await invalidateAfterWrite();
   res.status(204).send();
 };

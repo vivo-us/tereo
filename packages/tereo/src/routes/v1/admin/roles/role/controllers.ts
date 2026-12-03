@@ -3,6 +3,7 @@ import { SUPERUSER_PERMISSION } from "../../../../../definitions/permissions.js"
 import { assertGuestAssignable } from "../../../../../utils/guestRoles.js";
 import { assertAdminRemains } from "../../../../../utils/adminGuard.js";
 import { DuplicateRoleSchema, RoleIdParamSchema } from "../schemas.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { SetPermissionsSchema, UpdateRoleSchema } from "./schemas.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { formatRole } from "../../../../../utils/transformers.js";
@@ -100,7 +101,7 @@ export const updateRole = async (req: Request, res: Response) => {
     }
   }
 
-  const role = await db.$transaction(async (tx) => {
+  const role = await withTransaction(async (tx) => {
     // Every decision below reads the role under its row lock, which every
     // writer to the role takes: the read before the transaction may be
     // stale. The admin guard's lock, when taken, comes first.
@@ -249,7 +250,7 @@ export const duplicateRole = async (req: Request, res: Response) => {
   );
   const permissionIds = granted.map((rp) => rp.permissionId);
 
-  const role = await db.$transaction(async (tx) => {
+  const role = await withTransaction(async (tx) => {
     const created = await db.roles.create(
       {
         name: body.name,
@@ -299,7 +300,7 @@ export const archiveRole = async (req: Request, res: Response) => {
 
   const affectedUserIds = await db.roles.getUserIdsByRoleId(params.id);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const archived = await db.roles.archive(params.id, tx);
     await logAuditTx(tx, {
       auth,
@@ -333,7 +334,7 @@ export const restoreRole = async (req: Request, res: Response) => {
   const params = validateParams(RoleIdParamSchema, req);
   refuseProvisioned(await db.roles.getAny(params.id));
 
-  const restored = await db.$transaction(async (tx) => {
+  const restored = await withTransaction(async (tx) => {
     const result = await db.roles.restore(params.id, tx);
     await logAuditTx(tx, {
       auth,
@@ -370,7 +371,7 @@ export const deleteRole = async (req: Request, res: Response) => {
     db.roles.grantedPermissionNames([existing])
   );
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await lockGroupsHoldingRole(params.id, tx);
     await assertAdminRemains({ kind: "role", roleId: params.id }, tx);
     await db.roles.lockRoles([params.id], "update", tx);
@@ -466,14 +467,12 @@ export const setRolePermissions = async (req: Request, res: Response) => {
   };
   assertBounds(existing, await globalGrantablePermissions(auth));
 
-  const role = await db.$transaction(async (tx) => {
-    const keepsAdmin = await tx.permission.count({
-      where: {
-        id: { in: body.permissionIds },
-        name: SUPERUSER_PERMISSION,
-        retiredAt: null,
-      },
-    });
+  const role = await withTransaction(async (tx) => {
+    const keepsAdmin = await db.permissions.countLiveNamed(
+      body.permissionIds,
+      SUPERUSER_PERMISSION,
+      tx
+    );
     // The admin guard's advisory lock comes before any role row lock, as in
     // updateRole, deleteRole and setUserRoles; the opposite order deadlocks
     // against a user-role insert, whose foreign key share-locks the role.
@@ -497,10 +496,7 @@ export const setRolePermissions = async (req: Request, res: Response) => {
       body.permissionIds
     );
     if (current.guestAssignable) {
-      const next = await tx.permission.findMany({
-        where: { id: { in: body.permissionIds } },
-        select: { name: true, orgAssignable: true, retiredAt: true },
-      });
+      const next = await db.permissions.listGuestChecks(body.permissionIds, tx);
       assertGuestAssignable(next);
     }
     if (keepsAdmin) {
@@ -566,11 +562,10 @@ const assertOrgAssignableWhileAssignedInOrg = async (
   const current = new Set(currentIds);
   const addedIds = nextIds.filter((id) => !current.has(id));
   if (addedIds.length === 0) return;
-  const notAssignable = await tx.permission.findMany({
-    where: { id: { in: addedIds }, orgAssignable: false, retiredAt: null },
-    select: { name: true },
-    orderBy: { name: "asc" },
-  });
+  const notAssignable = await db.permissions.listLiveNotOrgAssignable(
+    addedIds,
+    tx
+  );
   if (notAssignable.length === 0) return;
   const orgs = await db.roles.getOrgIdsHoldingRole(
     roleId,

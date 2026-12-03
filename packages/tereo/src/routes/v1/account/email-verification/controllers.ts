@@ -1,3 +1,4 @@
+import { withTransaction } from "../../../../utils/transaction.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
@@ -21,7 +22,7 @@ export const resendEmailVerification = async (req: Request, res: Response) => {
   await accountVerifyResendMinute.check(req, auth.userId);
   await accountVerifyResendHour.check(req, auth.userId);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await issueVerifyLink(tx, { userId: auth.userId, createdBy: auth.userId });
   });
 

@@ -2,6 +2,7 @@ import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganizati
 import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { formatOrganization } from "../../../../../utils/transformers.js";
 import { releaseRehomedGuestsTx } from "../../../../../utils/guests.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { requireOrgRole } from "../../../../../utils/orgRoleAuth.js";
 import { hasPermission } from "../../../../../utils/permissions.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
@@ -80,7 +81,7 @@ export const updateOrganization = async (req: Request, res: Response) => {
   }
 
   const deactivating = body.isActive === false && existing.isActive;
-  const { org, revoked } = await db.$transaction(async (tx) => {
+  const { org, revoked } = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"auth"."organizations"', params.id)
     );
@@ -117,7 +118,7 @@ export const archiveOrganization = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const archived = await db.organizations.archive(params.id, tx);
     await logAuditTx(tx, {
       auth,
@@ -146,7 +147,7 @@ export const restoreOrganization = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
 
-  const restored = await db.$transaction(async (tx) => {
+  const restored = await withTransaction(async (tx) => {
     const result = await db.organizations.restore(params.id, tx);
     // A guest re-homed while this organization was archived stays where
     // they went: a guest belongs to one organization.

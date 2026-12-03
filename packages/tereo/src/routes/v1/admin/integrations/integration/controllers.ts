@@ -1,6 +1,7 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
 import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { setRateLimitTx } from "../../../../../utils/rateLimitOverride.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
 import { assertMayTakeOverAccount } from "../../users/user/guards.js";
 import { emitTx, logAuditTx } from "../../../../../utils/outbox.js";
@@ -60,7 +61,7 @@ export const updateIntegration = async (req: Request, res: Response) => {
   const body = validateBody(UpdateIntegrationSchema, req);
   const existing = await getEditable(req);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"core"."services"', existing.id)
     );
@@ -91,7 +92,7 @@ export const setRoles = async (req: Request, res: Response) => {
   const { roleIds } = validateBody(SetIntegrationRolesSchema, req);
   const existing = await getEditable(req);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"core"."services"', existing.id)
     );
@@ -111,7 +112,7 @@ export const setAudiences = async (req: Request, res: Response) => {
   const { slugs } = validateBody(SetIntegrationAudiencesSchema, req);
   const existing = await getEditable(req);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"core"."services"', existing.id)
     );
@@ -130,24 +131,12 @@ export const regenerateSecret = async (req: Request, res: Response) => {
   const integration = await getEditable(req);
   const { plainSecret, hashedSecret } = generateClientSecret();
 
-  const { clientId, previousSecretExpiresAt } = await db.$transaction(
+  const { clientId, previousSecretExpiresAt } = await withTransaction(
     async (tx) => {
       await assertMayTakeOverAccount(auth, integration.accountUserId, tx);
       // Locked: two regenerations at once would each keep the secret they
       // read as the previous one, and the first one's new secret would be lost.
-      const [client] = await tx.$queryRaw<
-        {
-          client_id: string;
-          client_secret: string | null;
-          previous_secret_hash: string | null;
-          retired_secret_hashes: string[];
-        }[]
-      >`
-        SELECT "client_id", "client_secret", "previous_secret_hash",
-          "retired_secret_hashes"
-        FROM "auth"."oauth_clients"
-        WHERE "id" = ${integration.clientRowId}::uuid
-        FOR UPDATE`;
+      const client = await db.clients.lockSecrets(integration.clientRowId, tx);
       if (!client) throw new NotFoundError("Client not found");
       const data = rotatedSecretFields(
         {
@@ -159,10 +148,7 @@ export const regenerateSecret = async (req: Request, res: Response) => {
         new Date()
       );
       const { previousSecretExpiresAt } = data;
-      await tx.oAuthClient.update({
-        where: { id: integration.clientRowId },
-        data,
-      });
+      await db.clients.updateById(integration.clientRowId, data, tx);
       await logAuditTx(tx, {
         auth,
         action: "UPDATE",
@@ -197,7 +183,7 @@ export const revokePreviousSecret = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const integration = integrationRef(await getRow(req));
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await assertMayTakeOverAccount(auth, integration.accountUserId, tx);
     await revokePreviousSecretTx(tx, integration.clientRowId);
 

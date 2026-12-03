@@ -9,7 +9,6 @@ import { emitTx, logAuditTx } from "../../../utils/outbox.js";
 import { validateBody } from "../../../utils/validateReq.js";
 import { endUserSessions } from "../../../utils/sessions.js";
 import { validateUser } from "../../../utils/auth.js";
-import { prisma } from "../../../utils/db/prisma.js";
 import { ChangePasswordSchema } from "./schemas.js";
 import { logger } from "../../../utils/logger.js";
 import type { Request, Response } from "express";
@@ -64,10 +63,7 @@ export const changePassword = async (req: Request, res: Response) => {
   const { userId } = caller;
   const body = validateBody(ChangePasswordSchema, req);
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, email: true, passwordHash: true },
-  });
+  const user = await db.users.findPasswordHash(userId);
 
   if (!user) throw new NotFoundError("User not found");
   if (!user.passwordHash) {
@@ -116,10 +112,11 @@ export const changePassword = async (req: Request, res: Response) => {
     userId,
     caller,
     async (tx, sessionIds, ssoSessionIds) => {
-      await tx.user.update({
-        where: { id: userId },
-        data: { passwordHash: newPasswordHash, passwordSetByUser: true },
-      });
+      await db.users.updateById(
+        userId,
+        { passwordHash: newPasswordHash, passwordSetByUser: true },
+        tx
+      );
       // A setup link issued before would replace the password just chosen.
       await retirePasswordLinks(tx, userId);
       await logAuditTx(tx, {

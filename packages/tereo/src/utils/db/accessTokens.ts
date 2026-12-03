@@ -230,3 +230,17 @@ export const deleteExpiredBefore = async (cutoff: Date): Promise<number> => {
   });
   return result.count;
 };
+
+/** Revokes the user's live access tokens as of `now`. Returns their jtis. */
+export const revokeLiveByUserId = async (
+  userId: string,
+  now: Date,
+  tx: Prisma.TransactionClient
+): Promise<string[]> => {
+  const revoked = await tx.accessToken.updateManyAndReturn({
+    where: { userId, revokedAt: null, expiresAt: { gt: now } },
+    data: { revokedAt: now },
+    select: { jti: true },
+  });
+  return revoked.map((t) => t.jti);
+};

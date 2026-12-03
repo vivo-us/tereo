@@ -2,6 +2,7 @@ import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { ConflictError, NotFoundError } from "../../../../utils/errors.js";
 import { formatOrganization } from "../../../../utils/transformers.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
@@ -39,7 +40,7 @@ export const createOrganization = async (req: Request, res: Response) => {
     );
   }
 
-  const org = await db.$transaction(async (tx) => {
+  const org = await withTransaction(async (tx) => {
     const created = await db.organizations.create(body, tx);
     await logAuditTx(tx, {
       auth,

@@ -3,6 +3,7 @@ import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganiz
 import { formatOrganizationMember } from "../../../../../../utils/transformers.js";
 import { notifyOrgMembershipChangedTx } from "../../../../../../utils/realtime.js";
 import { UserType } from "../../../../../../../prisma/generated/client/index.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
 import { guestOrganizationId } from "../../../../../../utils/guests.js";
@@ -75,7 +76,7 @@ export const addMember = async (req: Request, res: Response) => {
     }
   }
 
-  const member = await db.$transaction(
+  const member = await withTransaction(
     async (tx) => {
       // An owner or admin tier is authority a credential reset checks for.
       await db.users.lockAuthority(user.id, tx);

@@ -1,6 +1,7 @@
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
 import { assertMayManageGrants } from "../../../../../../../utils/branding/access.js";
 import { Prisma } from "../../../../../../../../prisma/generated/client/index.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../../utils/auth.js";
 import db from "../../../../../../../utils/db/index.js";
@@ -69,7 +70,7 @@ export const addGrant = async (req: Request, res: Response) => {
   const { userId } = validateBody(AddGrantSchema, req);
 
   try {
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       const grantee = await db.users.get(userId, tx);
       if (!grantee.isActive) {
         throw new BadRequestError(

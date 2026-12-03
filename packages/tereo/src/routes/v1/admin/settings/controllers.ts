@@ -1,5 +1,6 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { disconnectTokenSocketsTx } from "../../../../utils/realtime.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import type { TotpPolicy } from "../../../../utils/db/settings.js";
 import { assertGlobalAdmin } from "../../../../utils/grants.js";
 import { validateBody } from "../../../../utils/validateReq.js";
@@ -60,7 +61,7 @@ export const updateSettings = async (req: Request, res: Response) => {
     throw new BadRequestError("invalid_request", "No settings to update");
   }
 
-  const updatedSettings = await db.$transaction(async (tx) => {
+  const updatedSettings = await withTransaction(async (tx) => {
     // A relaxation is judged against the policy it replaces, which no
     // concurrent change may move in between.
     await assertIfMatch(req, tx, () => db.settings.lockTotpSettings(tx));

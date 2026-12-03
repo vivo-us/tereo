@@ -177,3 +177,19 @@ export const listSecrets = () =>
   prisma.identityProvider.findMany({
     select: { id: true, clientSecret: true },
   });
+
+/**
+ * Replaces the provider's sealed client secret, only while it is still
+ * `current`: an admin may have replaced it meanwhile.
+ */
+export const resealClientSecret = async (
+  id: string,
+  current: string,
+  resealed: string,
+  tx?: Prisma.TransactionClient
+) => {
+  await (tx ?? prisma).identityProvider.updateMany({
+    where: { id, clientSecret: current },
+    data: { clientSecret: resealed },
+  });
+};
