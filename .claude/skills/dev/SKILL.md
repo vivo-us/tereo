@@ -45,8 +45,9 @@ Every repository has these (standards 4.2, 4.6, 7.1):
 | `version-plan`                        | `nx release plan`: writes a file under `.nx/version-plans/`                                         |
 
 <!-- project: tereo's extra root scripts: `e2e`, `e2e:all`, `e2e:ui` (the Playwright suite in
-`packages/tereo-e2e`). Until #80 lands, tereo lacks the root `build`, `test:unit`, `test:types`,
-`pack:check` and `readme:check` scripts; use the Nx targets below. In `packages/tereo`:
+`packages/tereo-e2e`). Root `test:unit` runs the `test:unit` target, which only `tereo` has (its
+`unit` vitest project); the SDK, mcp, react and UI suites are each project's `test` target. In
+`packages/tereo`:
 
 | Script | Runs |
 | ------ | ---- |

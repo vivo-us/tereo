@@ -66,6 +66,8 @@
     "sort-imports:check": "node scripts/sort-imports.ts --check",
     "check": "nx run-many -t check && tsc -p tsconfig.scripts.json",
     "license:check": "node scripts/check-licenses.ts",
+    "build": "nx run-many -t build",
+    "test:unit": "nx run-many -t test:unit",
     "pack:check": "node scripts/check-pack.ts",
     "readme:check": "node scripts/check-readme-examples.ts",
     "test:types": "nx run-many -t test:types",
