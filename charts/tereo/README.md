@@ -116,9 +116,11 @@ is a complete example.
   external load balancer's health check at `/health/ready` too.
 - **Stopping.** An API pod sleeps `api.preStopSleepSeconds` (5) before core gets SIGTERM, so the ingress
   has stopped routing to it before it shuts down. Raise it if your ingress is slower to notice.
-  Core then has 30 seconds: it drains requests and stops its jobs for up to
-  `SHUTDOWN_TIMEOUT_SECONDS` (25), then closes its connections. Raising that (in `env`) needs a
-  longer grace period than the chart sets.
+  Core then drains requests and stops its jobs for up to `SHUTDOWN_TIMEOUT_SECONDS` (25), then
+  closes its connections. Every pod's `terminationGracePeriodSeconds` follows `env.SHUTDOWN_TIMEOUT_SECONDS`
+  (default 25): that timeout plus 5 seconds, plus `api.preStopSleepSeconds` on API pods, so raising
+  it in `env` lengthens the grace period too. (Set it in `env`, not through `extraEnvFrom` or a Secret,
+  or the chart cannot see it.)
 
 ## Two Deployments
 
