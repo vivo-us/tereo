@@ -227,7 +227,7 @@ const EndpointDetails = ({ endpoint }: { endpoint: WebhookEndpoint }) => {
             items={[
               {
                 label: "ID",
-                value: <span className="v-mono">{endpoint.id}</span>,
+                value: <span className="k-mono">{endpoint.id}</span>,
               },
               {
                 label: "URL",
@@ -242,7 +242,7 @@ const EndpointDetails = ({ endpoint }: { endpoint: WebhookEndpoint }) => {
                           : "Owning Service",
                       value: (
                         <Link
-                          className="v-link"
+                          className="k-link"
                           to={`/${endpoint.ownerService.kind === "integration" ? "integrations" : "services"}/${endpoint.ownerService.id}`}
                         >
                           {endpoint.ownerService.name}
@@ -257,7 +257,7 @@ const EndpointDetails = ({ endpoint }: { endpoint: WebhookEndpoint }) => {
               {
                 label: "Description",
                 value: endpoint.description || (
-                  <span className="v-muted-text">No description</span>
+                  <span className="k-muted-text">No description</span>
                 ),
               },
               {
@@ -266,7 +266,7 @@ const EndpointDetails = ({ endpoint }: { endpoint: WebhookEndpoint }) => {
               },
               {
                 label: "Signing Secret",
-                value: <span className="v-mono">{endpoint.signingSecret}</span>,
+                value: <span className="k-mono">{endpoint.signingSecret}</span>,
               },
               ...(endpoint.previousSecretExpiresAt
                 ? [
@@ -319,13 +319,13 @@ const EndpointDetails = ({ endpoint }: { endpoint: WebhookEndpoint }) => {
               headers.length
                 ? headers.map(([name, value]) => ({
                     label: name,
-                    value: <span className="v-mono">{value}</span>,
+                    value: <span className="k-mono">{value}</span>,
                   }))
                 : [
                     {
                       label: "None",
                       value: (
-                        <span className="v-muted-text">No custom headers</span>
+                        <span className="k-muted-text">No custom headers</span>
                       ),
                     },
                   ]

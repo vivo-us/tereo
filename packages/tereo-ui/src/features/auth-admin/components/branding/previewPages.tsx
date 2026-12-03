@@ -1,5 +1,6 @@
 import { Alert, Button, Col, FormActions, Input } from "@kosmeo-ui/react";
-import { BrandedAuthPage, LoginFormView } from "@/features/auth";
+import { BrandedAuthPage } from "@/components/branding/BrandedAuthPage";
+import { LoginFormView } from "@/components/login/LoginFormView";
 
 export type PreviewPage = "login" | "2fa" | "org-select" | "consent" | "logout";
 

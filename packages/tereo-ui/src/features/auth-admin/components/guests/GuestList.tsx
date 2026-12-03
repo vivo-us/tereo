@@ -1,8 +1,8 @@
 import SendPasswordLinkButton from "@/features/auth-admin/components/users/buttons/SendPasswordLinkButton";
 import InviteGuestModal from "@/features/auth-admin/components/organizations/modals/InviteGuestModal";
 import ExtendGuestButton from "@/features/auth-admin/components/users/buttons/ExtendGuestButton";
-import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import { UserStatusBadge } from "@/features/auth-admin/components/users/UserStatusBadge";
+import useAllOrganizations from "@/hooks/useAllOrganizations";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";

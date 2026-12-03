@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isReauthRequired } from "@/features/auth";
+import { isReauthRequired } from "@/lib/upstream/reauth";
 import type { AxiosError } from "axios";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";

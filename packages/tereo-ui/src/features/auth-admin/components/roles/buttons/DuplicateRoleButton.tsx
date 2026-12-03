@@ -78,7 +78,7 @@ const DuplicateRoleButton = ({ role }: DuplicateRoleButtonProps) => {
       >
         <Form onSubmit={handleSubmit} id="duplicate-role-form">
           <Col>
-            <p className="v-help-text">
+            <p className="k-help-text">
               Creates a custom role with the same permissions as &quot;
               {role.displayName}&quot;.
             </p>

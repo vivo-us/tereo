@@ -1,7 +1,7 @@
 import useUploadBrandingImage from "@/features/auth-admin/api/branding/useUploadBrandingImage";
 import { brandingErrorMessage } from "@/features/auth-admin/api/branding/brandingErrors";
+import { brandingImageUrl } from "@/components/branding/urls";
 import { useEffect, useId, useRef, useState } from "react";
-import { brandingImageUrl } from "@/features/auth";
 import { Button } from "@kosmeo-ui/react";
 import type {
   BrandingImage,

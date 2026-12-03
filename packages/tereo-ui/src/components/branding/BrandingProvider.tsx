@@ -134,6 +134,8 @@ export const BrandingProvider = ({ children, override }: Props) => {
       settled = true;
       clearTimeout(timer);
     };
+    // Runs once on mount, for the state it started with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (state.status === "pending") return <div className="t-brand-loading" />;

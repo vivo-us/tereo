@@ -2,7 +2,8 @@ import useUpdateBucket from "@/features/file-storage/api/buckets/useUpdateBucket
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
-import { useEffect, useMemo, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import type {
   Bucket,
@@ -77,9 +78,9 @@ const CorsTab = ({ bucket, canWrite }: CorsTabProps) => {
   const edited = version.data ?? bucket;
   const [form, setForm] = useState<FormState>(fromConfig(edited.corsConfig));
 
-  useEffect(() => {
+  useOnChange([edited.corsConfig], () => {
     setForm(fromConfig(edited.corsConfig));
-  }, [edited.corsConfig]);
+  });
 
   const write = (corsConfig: CorsConfig | null) =>
     updateBucket(

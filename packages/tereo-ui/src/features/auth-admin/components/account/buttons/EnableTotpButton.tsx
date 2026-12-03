@@ -1,6 +1,6 @@
 import useInitiateAccountTotpSetup from "@/features/auth-admin/api/account/useInitiateAccountTotpSetup";
 import useVerifyAccountTotpSetup from "@/features/auth-admin/api/account/useVerifyAccountTotpSetup";
-import { isReauthRequired, restartLoginFresh } from "@/features/auth";
+import { isReauthRequired, restartLoginFresh } from "@/lib/upstream/reauth";
 import { totpErrorMessage } from "./totpErrorMessage";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "react-toastify";
@@ -160,7 +160,7 @@ const EnableTotpButton = ({ onOpenChange }: EnableTotpButtonProps) => {
                   <div className="t-totp-qr">
                     <QRCodeSVG value={setup.qrCodeUri} size={200} />
                   </div>
-                  <p className="v-help-text">
+                  <p className="k-help-text">
                     Can't scan it? Enter this key instead:
                   </p>
                   <SecretDisplay value={setup.secret} />

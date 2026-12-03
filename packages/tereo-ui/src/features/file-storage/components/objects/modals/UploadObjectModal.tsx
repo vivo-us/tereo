@@ -3,8 +3,9 @@ import { useUploadTracker } from "@/features/file-storage/hooks/useUploadTracker
 import { faFolderPlus, faFolderOpen } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "@/features/file-storage/components/objects/styles.css";
-import { useEffect, useMemo, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
 import formatBytes from "@/utils/formatBytes";
+import { useMemo, useState } from "react";
 import {
   BorderedSection,
   Button,
@@ -60,7 +61,7 @@ const UploadObjectModal = ({
   // Re-seed state each time the modal opens so navigating between folders (or
   // reopening after close) lands uploads in the right place instead of
   // reusing stale state.
-  useEffect(() => {
+  useOnChange([show, initialPrefix, initialFiles], () => {
     if (show) {
       setFolder(initialPrefix);
       setFiles(initialFiles && initialFiles.length > 0 ? initialFiles : null);
@@ -70,7 +71,7 @@ const UploadObjectModal = ({
       setNewFolderName("");
       setCreateFolderError("");
     }
-  }, [show, initialPrefix, initialFiles]);
+  });
 
   const totalSizeBytes = useMemo(
     () => (files ?? []).reduce((sum, f) => sum + f.size, 0),
@@ -236,7 +237,7 @@ const UploadObjectModal = ({
                       />
                       <div className="t-folder-summary-text">
                         <div className="t-folder-summary-name">{name}</div>
-                        <div className="v-help-text">
+                        <div className="k-help-text">
                           {pickedFiles.length} file
                           {pickedFiles.length === 1 ? "" : "s"} ·{" "}
                           {formatBytes(String(size))}
@@ -252,7 +253,7 @@ const UploadObjectModal = ({
           }
         />
         {fileCount > 0 && !isFolderMode && (
-          <div className="v-help-text">
+          <div className="k-help-text">
             {fileCount} file{fileCount === 1 ? "" : "s"} ·{" "}
             {formatBytes(String(totalSizeBytes))}
           </div>

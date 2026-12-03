@@ -11,9 +11,9 @@ import { RateLimitField } from "@/components/RateLimitField";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { PageHeader } from "@/components/PageHeader";
 import { userLabel, type UserRef } from "@/lib/refs";
-import { useSettings } from "@/features/auth-admin";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useParams } from "react-router";
+import useSettings from "@/hooks/useSettings";
 import { useAuth } from "@/lib/auth";
 import { etagOf } from "@/lib/etag";
 import EditIntegrationRolesButton, {
@@ -32,7 +32,7 @@ import {
   TagCard,
 } from "@kosmeo-ui/react";
 
-const muted = (text: string) => <span className="v-muted-text">{text}</span>;
+const muted = (text: string) => <span className="k-muted-text">{text}</span>;
 
 export const IntegrationDetail = () => {
   const { integrationId } = useParams<{ integrationId: string }>();
@@ -76,7 +76,7 @@ export const IntegrationDetail = () => {
   const userLink = (user: UserRef) =>
     hasPermission("tereo.admin") ? (
       <Link
-        className="v-link"
+        className="k-link"
         to={`/auth-admin/users/${user.id}`}
         title={user.email}
       >
@@ -157,14 +157,14 @@ export const IntegrationDetail = () => {
               items={[
                 {
                   label: "Slug",
-                  value: <span className="v-mono">{integration.slug}</span>,
+                  value: <span className="k-mono">{integration.slug}</span>,
                 },
                 {
                   label: "Organization",
                   value: integration.organization ? (
                     hasPermission("tereo.admin") ? (
                       <Link
-                        className="v-link"
+                        className="k-link"
                         to={`/auth-admin/organizations/${integration.organization.id}`}
                       >
                         {integration.organization.name}
@@ -179,7 +179,7 @@ export const IntegrationDetail = () => {
                 {
                   label: "Client ID",
                   value: integration.clientId ? (
-                    <span className="v-mono">{integration.clientId}</span>
+                    <span className="k-mono">{integration.clientId}</span>
                   ) : (
                     muted("—")
                   ),

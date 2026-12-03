@@ -5,7 +5,8 @@ import "@/features/file-storage/components/buckets/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
-import { useState, useEffect } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useState } from "react";
 import type {
   Bucket,
   RateLimitConfig,
@@ -51,7 +52,7 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
   );
 
   const edited = version.data;
-  useEffect(() => {
+  useOnChange([edited], () => {
     if (edited) {
       setFormData({
         description: edited.description || "",
@@ -62,7 +63,7 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
       setHasRateLimit(!!edited.rateLimitConfig);
       setRateLimit(edited.rateLimitConfig ?? DEFAULT_RATE_LIMIT);
     }
-  }, [edited]);
+  });
 
   const handleSubmit = () => {
     if (!edited) return;

@@ -1,4 +1,3 @@
-import { RequireGroupAccess } from "@/features/auth-admin/components/groups/RequireGroupAccess";
 import { AuthAdminSidebar } from "@/app/layouts/AuthAdminSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
@@ -6,7 +5,29 @@ import { AUTH_ADMIN_PAGES } from "./auth-admin-pages";
 import { RequireAuth } from "@/features/auth";
 import type { ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
+import {
+  BrandingList,
+  ClientBrandingPage,
+  ClientDetail,
+  ClientList,
+  Dashboard,
+  DefaultBrandingPage,
+  GroupDetail,
+  GroupList,
+  GuestList,
+  IdentityProviderDetail,
+  IdentityProviderList,
+  OrganizationDetail,
+  OrganizationList,
+  PermissionList,
+  RoleDetail,
+  RoleList,
+  SettingsPage,
+  UserDetail,
+  UserList,
+  RequireGroupAccess,
+} from "@/features/auth-admin";
 
 const pagePermission = (path: string) =>
   AUTH_ADMIN_PAGES.find((p) => p.path === path)!.permission;
@@ -33,207 +54,83 @@ export const authAdminRoute: RouteObject = {
     },
     {
       path: "dashboard",
-      element: gated(
-        "dashboard",
-        namedLazy(
-          () => import("@/features/auth-admin/components/dashboard/Dashboard"),
-          "Dashboard"
-        )
-      ),
+      element: gated("dashboard", suspended(Dashboard)),
     },
     {
       path: "users",
-      element: gated(
-        "users",
-        namedLazy(
-          () => import("@/features/auth-admin/components/users/UserList"),
-          "UserList"
-        )
-      ),
+      element: gated("users", suspended(UserList)),
     },
     {
       path: "users/:userId",
-      element: gated(
-        "users",
-        namedLazy(
-          () => import("@/features/auth-admin/components/users/UserDetail"),
-          "UserDetail"
-        )
-      ),
+      element: gated("users", suspended(UserDetail)),
     },
     {
       path: "groups",
-      element: gated(
-        "groups",
-        namedLazy(
-          () => import("@/features/auth-admin/components/groups/GroupList"),
-          "GroupList"
-        )
-      ),
+      element: gated("groups", suspended(GroupList)),
     },
     {
       path: "groups/:groupId",
       // Organization admins reach their groups from the organization's page.
       element: (
-        <RequireGroupAccess>
-          {namedLazy(
-            () => import("@/features/auth-admin/components/groups/GroupDetail"),
-            "GroupDetail"
-          )}
-        </RequireGroupAccess>
+        <RequireGroupAccess>{suspended(GroupDetail)}</RequireGroupAccess>
       ),
     },
     {
       path: "guests",
-      element: gated(
-        "guests",
-        namedLazy(
-          () => import("@/features/auth-admin/components/guests/GuestList"),
-          "GuestList"
-        )
-      ),
+      element: gated("guests", suspended(GuestList)),
     },
     {
       path: "roles",
-      element: gated(
-        "roles",
-        namedLazy(
-          () => import("@/features/auth-admin/components/roles/RoleList"),
-          "RoleList"
-        )
-      ),
+      element: gated("roles", suspended(RoleList)),
     },
     {
       path: "roles/:roleId",
-      element: gated(
-        "roles",
-        namedLazy(
-          () => import("@/features/auth-admin/components/roles/RoleDetail"),
-          "RoleDetail"
-        )
-      ),
+      element: gated("roles", suspended(RoleDetail)),
     },
     {
       path: "permissions",
-      element: gated(
-        "permissions",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/permissions/PermissionList"),
-          "PermissionList"
-        )
-      ),
+      element: gated("permissions", suspended(PermissionList)),
     },
     {
       path: "organizations",
-      element: gated(
-        "organizations",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/organizations/OrganizationList"),
-          "OrganizationList"
-        )
-      ),
+      element: gated("organizations", suspended(OrganizationList)),
     },
     {
       path: "organizations/:organizationId",
-      element: gated(
-        "organizations",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/organizations/OrganizationDetail"),
-          "OrganizationDetail"
-        )
-      ),
+      element: gated("organizations", suspended(OrganizationDetail)),
     },
     {
       path: "oauth-clients",
       handle: { title: "OAuth Clients" },
-      element: gated(
-        "oauth-clients",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/oauth-clients/ClientList"),
-          "ClientList"
-        )
-      ),
+      element: gated("oauth-clients", suspended(ClientList)),
     },
     {
       path: "oauth-clients/:clientId",
-      element: gated(
-        "oauth-clients",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/oauth-clients/ClientDetail"),
-          "ClientDetail"
-        )
-      ),
+      element: gated("oauth-clients", suspended(ClientDetail)),
     },
     {
       path: "identity-providers",
-      element: gated(
-        "identity-providers",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/identity-providers/IdentityProviderList"),
-          "IdentityProviderList"
-        )
-      ),
+      element: gated("identity-providers", suspended(IdentityProviderList)),
     },
     {
       path: "identity-providers/:providerId",
-      element: gated(
-        "identity-providers",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/identity-providers/IdentityProviderDetail"),
-          "IdentityProviderDetail"
-        )
-      ),
+      element: gated("identity-providers", suspended(IdentityProviderDetail)),
     },
     {
       path: "branding",
-      element: gated(
-        "branding",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/branding/BrandingList"),
-          "BrandingList"
-        )
-      ),
+      element: gated("branding", suspended(BrandingList)),
     },
     {
       path: "branding/default",
-      element: gated(
-        "branding",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/branding/BrandingPages"),
-          "DefaultBrandingPage"
-        )
-      ),
+      element: gated("branding", suspended(DefaultBrandingPage)),
     },
     {
       path: "branding/clients/:id",
-      element: gated(
-        "branding",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/branding/BrandingPages"),
-          "ClientBrandingPage"
-        )
-      ),
+      element: gated("branding", suspended(ClientBrandingPage)),
     },
     {
       path: "settings",
-      element: gated(
-        "settings",
-        namedLazy(
-          () =>
-            import("@/features/auth-admin/components/settings/SettingsPage"),
-          "SettingsPage"
-        )
-      ),
+      element: gated("settings", suspended(SettingsPage)),
     },
   ],
 };

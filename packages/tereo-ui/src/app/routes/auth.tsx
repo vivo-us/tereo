@@ -1,6 +1,22 @@
-import { BrandingProvider } from "@/features/auth/branding";
+import { BrandingProvider } from "@/components/branding";
 import { Outlet, type RouteObject } from "react-router";
-import { namedLazy, lazyPage } from "./lazy";
+import { SharedPage } from "@/features/file-storage";
+import { suspended } from "./lazy";
+import {
+  AuthCallback,
+  ChangePasswordPage,
+  ConsentPage,
+  ForgotPasswordPage,
+  LinkRequiredPage,
+  LoginPage,
+  LogoutPage,
+  OrgSelectPage,
+  SetPasswordPage,
+  TotpChallengePage,
+  TotpRecoveryPage,
+  TotpSetupPage,
+  VerifyEmailPage,
+} from "@/features/auth";
 
 /**
  * Top-level public/unauthenticated routes outside the main layout.
@@ -9,10 +25,7 @@ import { namedLazy, lazyPage } from "./lazy";
 export const authRoutes: RouteObject[] = [
   {
     path: "/callback",
-    element: namedLazy(
-      () => import("@/features/auth/components/AuthCallback"),
-      "AuthCallback"
-    ),
+    element: suspended(AuthCallback),
   },
   {
     // One provider for the whole sign-in flow, so branding is read once.
@@ -24,105 +37,63 @@ export const authRoutes: RouteObject[] = [
     children: [
       {
         path: "/login",
-        element: namedLazy(
-          () => import("@/features/auth/components/login/LoginPage"),
-          "LoginPage"
-        ),
+        element: suspended(LoginPage),
       },
       {
         path: "/login/org-select",
-        element: namedLazy(
-          () => import("@/features/auth/components/org-select/OrgSelectPage"),
-          "OrgSelectPage"
-        ),
+        element: suspended(OrgSelectPage),
       },
       {
         path: "/login/2fa",
-        element: namedLazy(
-          () => import("@/features/auth/components/totp/TotpChallengePage"),
-          "TotpChallengePage"
-        ),
+        element: suspended(TotpChallengePage),
       },
       {
         path: "/login/2fa/recovery",
-        element: namedLazy(
-          () => import("@/features/auth/components/totp/TotpRecoveryPage"),
-          "TotpRecoveryPage"
-        ),
+        element: suspended(TotpRecoveryPage),
       },
       {
         path: "/login/2fa/setup",
-        element: namedLazy(
-          () => import("@/features/auth/components/totp/TotpSetupPage"),
-          "TotpSetupPage"
-        ),
+        element: suspended(TotpSetupPage),
       },
       {
         path: "/login/change-password",
-        element: namedLazy(
-          () =>
-            import("@/features/auth/components/password/ChangePasswordPage"),
-          "ChangePasswordPage"
-        ),
+        element: suspended(ChangePasswordPage),
       },
       {
         path: "/set-password",
-        element: namedLazy(
-          () => import("@/features/auth/components/password/SetPasswordPage"),
-          "SetPasswordPage"
-        ),
+        element: suspended(SetPasswordPage),
       },
       {
         path: "/forgot-password",
-        element: namedLazy(
-          () =>
-            import("@/features/auth/components/password/ForgotPasswordPage"),
-          "ForgotPasswordPage"
-        ),
+        element: suspended(ForgotPasswordPage),
       },
       {
         path: "/verify-email",
-        element: namedLazy(
-          () => import("@/features/auth/components/email/VerifyEmailPage"),
-          "VerifyEmailPage"
-        ),
+        element: suspended(VerifyEmailPage),
       },
       {
         path: "/login/link-required",
-        element: namedLazy(
-          () => import("@/features/auth/components/login/LinkRequiredPage"),
-          "LinkRequiredPage"
-        ),
+        element: suspended(LinkRequiredPage),
       },
       {
         path: "/consent",
-        element: namedLazy(
-          () => import("@/features/auth/components/consent/ConsentPage"),
-          "ConsentPage"
-        ),
+        element: suspended(ConsentPage),
       },
       {
         path: "/logout",
-        element: namedLazy(
-          () => import("@/features/auth/components/logout/LogoutPage"),
-          "LogoutPage"
-        ),
+        element: suspended(LogoutPage),
       },
     ],
   },
   {
     path: "/shared/:token",
-    element: lazyPage(
-      () => import("@/features/file-storage/components/shares/SharedPage")
-    ),
+    element: suspended(SharedPage),
   },
   {
     // Cosmetic filename suffix forwarded from the file download redirect — the
     // UI ignores the segment but needs it in the route table so react-router
     // doesn't 404. Only the :token is read by SharedPage.
     path: "/shared/:token/:filename",
-    element: lazyPage(
-      () => import("@/features/file-storage/components/shares/SharedPage")
-    ),
+    element: suspended(SharedPage),
   },
 ];

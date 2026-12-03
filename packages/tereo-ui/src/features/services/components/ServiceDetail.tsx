@@ -4,7 +4,6 @@ import ToggleServiceActiveButton from "./buttons/ToggleServiceActiveButton";
 import useUpdateService from "@/features/services/api/useUpdateService";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import RenameServiceButton from "./buttons/RenameServiceButton";
-import { CORE_SERVICE_ID } from "@/features/services/constants";
 import { ServiceAccessSection } from "./ServiceAccessSection";
 import { DeclaredItemsSection } from "./DeclaredItemsSection";
 import { RateLimitField } from "@/components/RateLimitField";
@@ -12,10 +11,11 @@ import useService from "@/features/services/api/useService";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { PageHeader } from "@/components/PageHeader";
 import { userLabel, type UserRef } from "@/lib/refs";
-import { useSettings } from "@/features/auth-admin";
+import { CORE_SERVICE_ID } from "@/lib/coreService";
 import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
 import { Link, useParams } from "react-router";
+import useSettings from "@/hooks/useSettings";
 import { useAuth } from "@/lib/auth";
 import { etagOf } from "@/lib/etag";
 import {
@@ -32,7 +32,7 @@ import {
   TagCard,
 } from "@kosmeo-ui/react";
 
-const muted = (text: string) => <span className="v-muted-text">{text}</span>;
+const muted = (text: string) => <span className="k-muted-text">{text}</span>;
 
 export const ServiceDetail = () => {
   const { serviceId } = useParams<{ serviceId: string }>();
@@ -74,7 +74,7 @@ export const ServiceDetail = () => {
   const userLink = (user: UserRef) =>
     hasPermission("tereo.admin") ? (
       <Link
-        className="v-link"
+        className="k-link"
         to={`/auth-admin/users/${user.id}`}
         title={user.email}
       >
@@ -158,16 +158,16 @@ export const ServiceDetail = () => {
               items={[
                 {
                   label: "Slug",
-                  value: <span className="v-mono">{service.slug}</span>,
+                  value: <span className="k-mono">{service.slug}</span>,
                 },
                 {
                   label: "Namespace",
-                  value: <span className="v-mono">{service.namespace}</span>,
+                  value: <span className="k-mono">{service.namespace}</span>,
                 },
                 {
                   label: "Client ID",
                   value: service.clientId ? (
-                    <span className="v-mono">{service.clientId}</span>
+                    <span className="k-mono">{service.clientId}</span>
                   ) : (
                     muted("None — core uses no OAuth client")
                   ),

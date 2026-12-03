@@ -19,7 +19,7 @@ export const UserReportsCard = ({ user }: { user: UserDetail }) => {
     <ul>
       {reports.map((r) => (
         <li key={r.id}>
-          <Link to={`/auth-admin/users/${r.id}`} className="v-link">
+          <Link to={`/auth-admin/users/${r.id}`} className="k-link">
             {r.name || r.email}
           </Link>
           {!r.isActive && <span> (deactivated)</span>}
@@ -38,7 +38,7 @@ export const UserReportsCard = ({ user }: { user: UserDetail }) => {
           label: "Reports to",
           value: manager ? (
             <>
-              <Link to={`/auth-admin/users/${manager.id}`} className="v-link">
+              <Link to={`/auth-admin/users/${manager.id}`} className="k-link">
                 {manager.name || manager.email}
               </Link>
               {!manager.isActive && <span> (deactivated)</span>}

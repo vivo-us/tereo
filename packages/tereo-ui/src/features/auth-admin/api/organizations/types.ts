@@ -1,6 +1,7 @@
+import type { MemberRole, OrganizationMember } from "@/lib/types/organization";
 import type { UserGroupRole } from "@/features/auth-admin/api/users/types";
 
-export type MemberRole = "owner" | "admin" | "member";
+export type { MemberRole, OrganizationMember };
 
 export interface Organization {
   id: string;
@@ -13,18 +14,6 @@ export interface Organization {
   memberCount: number;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface OrganizationMember {
-  id: string;
-  memberRole: MemberRole;
-  createdAt: string;
-  user: {
-    id: string;
-    email: string;
-    name: string | null;
-    isActive: boolean;
-  };
 }
 
 export interface CreateOrganizationInput {

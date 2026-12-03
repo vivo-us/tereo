@@ -1,6 +1,6 @@
 import { faUser, faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useAvatarPhoto } from "@/features/auth-admin";
+import useAvatarPhoto from "@/hooks/useAvatarPhoto";
 import { useEffect, useRef, useState } from "react";
 import { LoadingOverlay } from "@kosmeo-ui/react";
 import { useAuth, useLogout } from "@/lib/auth";

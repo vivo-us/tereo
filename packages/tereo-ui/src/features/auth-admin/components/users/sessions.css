@@ -36,7 +36,7 @@
   margin-top: 0.5rem;
 }
 
-.t-session-current .v-bordered-section {
+.t-session-current .k-bordered-section {
   border-color: var(--k-primary-color);
   background-color: color-mix(
     in srgb,

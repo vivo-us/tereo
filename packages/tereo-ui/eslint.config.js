@@ -1,134 +1,113 @@
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
+import reactHooks from "eslint-plugin-react-hooks";
 import importX from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import js from "@eslint/js";
 
-const featureNames = [
-  "auth",
-  "auth-admin",
-  "file-storage",
-  "webhooks",
-  "notifications",
-  "audit-log",
-  "api-docs",
-  "services",
-  "setup",
+const features = readdirSync(path.join(import.meta.dirname, "src/features"));
+
+// Imports flow one way, shared → features → app (Bulletproof React). A lint
+// error here is a design signal: move the code, don't add an exception.
+const boundaries = [
+  // A feature imports only from itself, never another feature, not even its
+  // barrel; what two features need moves to shared code.
+  ...features.map((feature) => ({
+    target: `./src/features/${feature}`,
+    from: "./src/features",
+    except: [`./${feature}`],
+    message: `Feature "${feature}" may not import another feature; move shared code to components/, hooks/ or lib/, or compose the features in app/.`,
+  })),
+  // The app composes features through their barrels only.
+  {
+    target: "./src/app",
+    from: "./src/features",
+    except: features.map((feature) => `./${feature}/index.ts`),
+    message:
+      "The app imports a feature only through its barrel (@/features/<name>).",
+  },
+  {
+    target: "./src/features",
+    from: "./src/app",
+    message: "Features never import from the app.",
+  },
+  {
+    target: [
+      "./src/components",
+      "./src/hooks",
+      "./src/lib",
+      "./src/utils",
+      "./src/testing",
+    ],
+    from: ["./src/features", "./src/app"],
+    message: "Shared code never imports from features or the app.",
+  },
 ];
 
-// Each feature may import from:
-// - its own subtree (deep paths allowed within itself)
-// - other features' public barrel only (./<other>/index.ts)
-const crossFeatureZones = featureNames.map((feature) => ({
-  target: `./src/features/${feature}`,
-  from: "./src/features",
-  except: [
-    `./${feature}`,
-    ...featureNames
-      .filter((other) => other !== feature)
-      .map((other) => `./${other}/index.ts`),
-  ],
-  message: `Feature "${feature}" must import other features via their public barrel (@/features/<name>), not deep paths.`,
-}));
-
-// App layer (except route files) must use feature barrels.
-// `app/routes/*` is exempt: lazy `import()` calls there need per-route deep
-// paths so the bundler can split each page into its own chunk. A barrel-only
-// rule would collapse the entire feature into one lazy chunk.
-const appToFeatureBarrelOnly = {
-  target: [
-    "./src/app/layouts",
-    "./src/app/index.tsx",
-    "./src/app/provider.tsx",
-    "./src/app/router.tsx",
-  ],
-  from: "./src/features",
-  except: featureNames.map((feature) => `./${feature}/index.ts`),
-  message:
-    "App layer must import features via their public barrel (@/features/<name>), not deep paths.",
-};
-
 export default tseslint.config(
+  { ignores: ["dist/", "node_modules/", "coverage/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
     languageOptions: {
-      parserOptions: {
-        tsconfigRootDir: import.meta.dirname,
-      },
+      parserOptions: { tsconfigRootDir: import.meta.dirname },
     },
-  },
-  {
-    plugins: {
-      "import-x": importX,
-    },
+    plugins: { "import-x": importX, "react-hooks": reactHooks },
     settings: {
       "import-x/resolver-next": [
         createTypeScriptImportResolver({ project: "./tsconfig.json" }),
       ],
     },
     rules: {
+      ...reactHooks.configs.recommended.rules,
       "@typescript-eslint/no-unused-vars": [
         "error",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
       ],
-      // `typeof import("…")` stays allowed: vi.importActual needs it.
       "@typescript-eslint/consistent-type-imports": [
         "error",
-        { fixStyle: "separate-type-imports", disallowTypeAnnotations: false },
+        { prefer: "type-imports", fixStyle: "inline-type-imports" },
       ],
-      // Standard 4.1: a Vite UI imports through `@/`, without extensions.
+      "@typescript-eslint/no-explicit-any": "error",
+      "import-x/no-restricted-paths": ["error", { zones: boundaries }],
+      // Vite resolves `@/…` without extensions; relative imports stay inside a folder.
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
               regex: "^\\.\\./",
-              message: "Import from @/… instead of climbing with ../.",
+              message: "Import from another folder through `@/`.",
             },
             {
-              regex: "^(\\.{1,2}|@)/.*\\.js$",
-              message: "Drop the .js extension; Vite resolves it.",
+              regex: "\\.(js|jsx|ts|tsx)$",
+              message: "Imports carry no extension in the UI.",
+            },
+            {
+              group: ["react-router-dom"],
+              message: "Import from react-router (v7).",
             },
           ],
         },
       ],
-      "import-x/no-restricted-paths": [
+      // Styles go in a stylesheet with a class, colours from kosmeo-ui's tokens.
+      "no-restricted-syntax": [
         "error",
         {
-          zones: [
-            // Prevent cross-feature imports
-            ...crossFeatureZones,
-
-            // App layer must use feature barrels (no deep paths into features)
-            appToFeatureBarrelOnly,
-
-            // Prevent features from importing from app layer
-            {
-              target: "./src/features",
-              from: "./src/app",
-              message:
-                "Features cannot import from the app layer. Flow is: shared → features → app.",
-            },
-
-            // Prevent shared code from importing from features or app
-            {
-              target: [
-                "./src/components",
-                "./src/hooks",
-                "./src/lib",
-                "./src/types",
-                "./src/utils",
-              ],
-              from: ["./src/features", "./src/app"],
-              message:
-                "Shared code (components, hooks, lib, types, utils) cannot import from features or app.",
-            },
-          ],
+          selector: "JSXAttribute[name.name='style']",
+          message:
+            "No inline styles: give the element a class and a rule in its stylesheet.",
         },
       ],
     },
   },
   {
-    ignores: ["dist/**", "node_modules/**"],
+    files: ["public/**/*.js"],
+    languageOptions: { sourceType: "script" },
   }
 );

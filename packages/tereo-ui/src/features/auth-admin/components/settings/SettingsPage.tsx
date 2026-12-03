@@ -1,11 +1,12 @@
 import useUpdateSettings from "@/features/auth-admin/api/settings/useUpdateSettings";
 import type { TotpPolicy } from "@/features/auth-admin/api/settings/types";
-import useSettings from "@/features/auth-admin/api/settings/useSettings";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { PageHeader } from "@/components/PageHeader";
-import { useState, useEffect } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import useSettings from "@/hooks/useSettings";
 import { useAuth } from "@/lib/auth";
+import { useState } from "react";
 import "./styles.css";
 import {
   Alert,
@@ -46,23 +47,18 @@ export const SettingsPage = () => {
 
   const [totpPolicy, setTotpPolicy] = useState<TotpPolicy>("optional");
   const [recoveryCodeCount, setRecoveryCodeCount] = useState("10");
-  const [hasChanges, setHasChanges] = useState(false);
 
-  useEffect(() => {
+  useOnChange([settings], () => {
     if (settings) {
       setTotpPolicy(settings.totpPolicy);
       setRecoveryCodeCount(String(settings.totpRecoveryCodeCount));
     }
-  }, [settings]);
+  });
 
-  useEffect(() => {
-    if (settings) {
-      const policyChanged = totpPolicy !== settings.totpPolicy;
-      const countChanged =
-        parseInt(recoveryCodeCount, 10) !== settings.totpRecoveryCodeCount;
-      setHasChanges(policyChanged || countChanged);
-    }
-  }, [totpPolicy, recoveryCodeCount, settings]);
+  const hasChanges =
+    !!settings &&
+    (totpPolicy !== settings.totpPolicy ||
+      parseInt(recoveryCodeCount, 10) !== settings.totpRecoveryCodeCount);
 
   const handleSave = () => {
     updateMutation.mutate(
@@ -111,7 +107,7 @@ export const SettingsPage = () => {
 
       <Card>
         <h3>Two-Factor Authentication</h3>
-        <p className="v-help-text">
+        <p className="k-help-text">
           Configure how two-factor authentication is handled across the system.
           Individual roles can also require 2FA for their members.
         </p>
@@ -128,7 +124,7 @@ export const SettingsPage = () => {
                 options={TOTP_POLICY_OPTIONS}
                 disabled={!canWrite}
               />
-              <p className="v-help-text">
+              <p className="k-help-text">
                 {totpPolicy === "disabled" &&
                   "Users cannot enable two-factor authentication."}
                 {totpPolicy === "optional" &&
@@ -145,7 +141,7 @@ export const SettingsPage = () => {
                 options={RECOVERY_CODE_OPTIONS}
                 disabled={!canWrite}
               />
-              <p className="v-help-text">
+              <p className="k-help-text">
                 Number of one-time recovery codes generated when a user sets up
                 2FA. This applies to new setups and regenerations.
               </p>

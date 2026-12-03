@@ -1,6 +1,6 @@
 import useInfinitePermissions from "@/features/auth-admin/api/permissions/useInfinitePermissions";
 import type { Permission } from "@/features/auth-admin/api/permissions/types";
-import { useServices } from "@/features/services";
+import useServices from "@/hooks/useServices";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import PermissionDetailModal, {
@@ -31,7 +31,7 @@ export const PermissionList = () => {
         dataKey: "name",
         cellElement: (p) => (
           <TableCellButton onClick={() => setPermission(p)}>
-            <span className="v-mono">{p.name}</span>
+            <span className="k-mono">{p.name}</span>
           </TableCellButton>
         ),
       },

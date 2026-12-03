@@ -3,7 +3,7 @@ import useSetPassword from "@/features/auth/api/password/useSetPassword";
 import { Alert, Button, Col, Input, Spinner } from "@kosmeo-ui/react";
 import { errorDescriptionOf, issuesOf } from "@/utils/apiErrors";
 import { useLocation, useSearchParams } from "react-router";
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { startLogin } from "@/lib/auth/pkce";
 import { useMemo, useState } from "react";
 import { isAxiosError } from "axios";

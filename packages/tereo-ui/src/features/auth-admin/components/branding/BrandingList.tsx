@@ -1,10 +1,10 @@
 import useBrandingList from "@/features/auth-admin/api/branding/useBrandingList";
 import type { BrandableClient } from "@/features/auth-admin/api/branding/types";
+import { useStockColors } from "@/components/branding/useStockColors";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import { Link, useNavigate } from "react-router";
-import { useStockColors } from "@/features/auth";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import "./styles.css";

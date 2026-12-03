@@ -26,7 +26,7 @@ export const ServiceCredentialsDisplay = ({
       label="Core URL (CORE_URL)"
       value={<SecretDisplay value={env.CORE_URL} />}
     />
-    <p className="v-help-text">
+    <p className="k-help-text">
       Configure the service with these three variables. A service added here
       gets credentials only; app services that own permissions, roles, buckets
       or event types are declared in provisioning documents.

@@ -6,6 +6,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -70,9 +71,13 @@ export const UploadTrackerProvider = ({
   const axios = useAxios("fileService");
   const queryClient = useQueryClient();
   const axiosRef = useRef(axios);
-  axiosRef.current = axios;
+  useLayoutEffect(() => {
+    axiosRef.current = axios;
+  });
   const queryClientRef = useRef(queryClient);
-  queryClientRef.current = queryClient;
+  useLayoutEffect(() => {
+    queryClientRef.current = queryClient;
+  });
 
   // Display state — one entry per tracked upload.
   const [uploads, setUploads] = useState<TrackedUpload[]>([]);
@@ -104,36 +109,39 @@ export const UploadTrackerProvider = ({
     qc.invalidateQueries({ queryKey: ["bucket", bucketName] });
   }, []);
 
-  const pump = useCallback(() => {
-    while (
-      inFlightRef.current < MAX_CONCURRENT_UPLOADS &&
-      queueRef.current.length > 0
-    ) {
-      const job = queueRef.current.shift()!;
-      inFlightRef.current++;
-      updateUpload(job.id, { status: "uploading" });
-      uploadObjectFn(axiosRef.current, {
-        bucketName: job.bucketName,
-        objectKey: job.objectKey,
-        file: job.file,
-      })
-        .then(() => {
-          updateUpload(job.id, { status: "completed" });
-          invalidateAfterUpload(job.bucketName);
+  const pump = useCallback(
+    function pump() {
+      while (
+        inFlightRef.current < MAX_CONCURRENT_UPLOADS &&
+        queueRef.current.length > 0
+      ) {
+        const job = queueRef.current.shift()!;
+        inFlightRef.current++;
+        updateUpload(job.id, { status: "uploading" });
+        uploadObjectFn(axiosRef.current, {
+          bucketName: job.bucketName,
+          objectKey: job.objectKey,
+          file: job.file,
         })
-        .catch((err: unknown) => {
-          const axiosErr = err as AxiosError<{ error_description?: string }>;
-          const message =
-            axiosErr.response?.data?.error_description ||
-            (err instanceof Error ? err.message : "Upload failed");
-          updateUpload(job.id, { status: "failed", errorMessage: message });
-        })
-        .finally(() => {
-          inFlightRef.current--;
-          pump();
-        });
-    }
-  }, [updateUpload, invalidateAfterUpload]);
+          .then(() => {
+            updateUpload(job.id, { status: "completed" });
+            invalidateAfterUpload(job.bucketName);
+          })
+          .catch((err: unknown) => {
+            const axiosErr = err as AxiosError<{ error_description?: string }>;
+            const message =
+              axiosErr.response?.data?.error_description ||
+              (err instanceof Error ? err.message : "Upload failed");
+            updateUpload(job.id, { status: "failed", errorMessage: message });
+          })
+          .finally(() => {
+            inFlightRef.current--;
+            pump();
+          });
+      }
+    },
+    [updateUpload, invalidateAfterUpload]
+  );
 
   const enqueueUploads = useCallback(
     (items: EnqueueItem[]) => {

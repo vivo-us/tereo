@@ -1,7 +1,7 @@
 import useAddGroupMembers from "@/features/auth-admin/api/groups/useAddGroupMembers";
-import UserTypeahead from "@/features/auth-admin/components/users/UserTypeahead";
 import { Badge, Button, Col, FormError, Input, Modal } from "@kosmeo-ui/react";
-import type { UserListItem } from "@/features/auth-admin/types/user";
+import UserTypeahead from "@/components/UserTypeahead/UserTypeahead";
+import type { UserListItem } from "@/lib/types/user";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 

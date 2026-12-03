@@ -4,10 +4,10 @@ import { useGroupAccess } from "@/features/auth-admin/components/groups/useGroup
 import useMemberOrgRoles from "@/features/auth-admin/api/organizations/useMemberOrgRoles";
 import type { OrganizationMember } from "@/features/auth-admin/api/organizations/types";
 import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignable";
-import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
 import { faUserShield } from "@fortawesome/free-solid-svg-icons";
 import "@/features/auth-admin/components/groups/styles.css";
 import { errorDescriptionOf } from "@/utils/apiErrors";
+import useAllRoles from "@/hooks/useAllRoles";
 import { useAuth } from "@/lib/auth";
 import { Link } from "react-router";
 import { useState } from "react";
@@ -171,7 +171,7 @@ const ManageMemberOrgRolesButton = ({
                       {canReadGroup({ organizationId: orgId }) ? (
                         <Link
                           to={`/auth-admin/groups/${r.group.id}`}
-                          className="v-link"
+                          className="k-link"
                         >
                           {r.group.name}
                         </Link>

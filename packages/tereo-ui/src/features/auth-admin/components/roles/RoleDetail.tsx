@@ -61,7 +61,7 @@ export const RoleDetail = () => {
         title: "Email",
         dataKey: "email",
         cellElement: (user) => (
-          <Link to={`/auth-admin/users/${user.userId}`} className="v-link">
+          <Link to={`/auth-admin/users/${user.userId}`} className="k-link">
             {user.email}
           </Link>
         ),
@@ -91,7 +91,7 @@ export const RoleDetail = () => {
           user.organizationId ? (
             <Link
               to={`/auth-admin/organizations/${user.organizationId}`}
-              className="v-link"
+              className="k-link"
             >
               {user.organization?.name ?? user.organizationId}
             </Link>
@@ -130,7 +130,7 @@ export const RoleDetail = () => {
         dataKey: "name",
         cellElement: (group) =>
           canReadGroup(group) ? (
-            <Link to={`/auth-admin/groups/${group.id}`} className="v-link">
+            <Link to={`/auth-admin/groups/${group.id}`} className="k-link">
               {group.name}
             </Link>
           ) : (
@@ -144,7 +144,7 @@ export const RoleDetail = () => {
           group.organizationId ? (
             <Link
               to={`/auth-admin/organizations/${group.organizationId}`}
-              className="v-link"
+              className="k-link"
             >
               {group.organization?.name ?? group.organizationId}
             </Link>
@@ -241,7 +241,7 @@ export const RoleDetail = () => {
                     {role.service ? (
                       <Link
                         to={`/services/${role.service.id}`}
-                        className="v-link"
+                        className="k-link"
                       >
                         {role.service.name}
                       </Link>

@@ -63,7 +63,7 @@ export const ConnectionList = () => {
         cellElement: (c) => (
           <div>
             <div>{c.displayName}</div>
-            <div className="v-muted-text t-notif-mono">{c.slug}</div>
+            <div className="k-muted-text t-notif-mono">{c.slug}</div>
           </div>
         ),
       },
@@ -117,7 +117,7 @@ export const ConnectionList = () => {
           c.maxPerMinute ? (
             `${c.maxPerMinute} / min`
           ) : (
-            <span className="v-muted-text">None</span>
+            <span className="k-muted-text">None</span>
           ),
       },
       ...(canAdmin

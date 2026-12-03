@@ -78,7 +78,7 @@ export const OrganizationList = () => {
         ),
       },
     ],
-    [navigate]
+    []
   );
 
   const menu: InfiniteScrollMenu = useMemo(

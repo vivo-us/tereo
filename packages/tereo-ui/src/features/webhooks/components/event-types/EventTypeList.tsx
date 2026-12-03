@@ -26,13 +26,13 @@ export const EventTypeList = () => {
       {
         title: "Event Type",
         dataKey: "eventType",
-        cellElement: (et) => <span className="v-mono">{et.eventType}</span>,
+        cellElement: (et) => <span className="k-mono">{et.eventType}</span>,
       },
       {
         title: "Description",
         dataKey: "description",
         cellElement: (et) =>
-          et.description || <span className="v-muted-text">—</span>,
+          et.description || <span className="k-muted-text">—</span>,
       },
       {
         title: "Service",

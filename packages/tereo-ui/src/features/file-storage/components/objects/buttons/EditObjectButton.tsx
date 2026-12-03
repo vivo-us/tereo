@@ -3,7 +3,8 @@ import "@/features/file-storage/components/objects/styles.css";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
-import { useEffect, useState } from "react";
+import useOnChange from "@/hooks/useOnChange";
+import { useState } from "react";
 import useUpdateObject, {
   type UpdateObjectInput,
 } from "@/features/file-storage/api/objects/useUpdateObject";
@@ -58,7 +59,7 @@ const EditObjectButton = ({
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [tagsValidation, setTagsValidation] = useState<string | null>(null);
 
-  useEffect(() => {
+  useOnChange([full], () => {
     if (!full) return;
     setObjectKey(full.key);
     setMetadataError(null);
@@ -71,7 +72,7 @@ const EditObjectButton = ({
     );
     setHasDeleteAfter(!!full.deleteAfter);
     setDeleteAfter(full.deleteAfter ?? null);
-  }, [full]);
+  });
 
   const handleSubmit = () => {
     if (!full) return;

@@ -37,15 +37,13 @@ type PageState =
 const SharedPage = () => {
   const { token } = useParams<{ token: string }>();
   const axios = usePublicAxios("fileService");
-  const [state, setState] = useState<PageState>({ kind: "resolving" });
+  const [resolved, setState] = useState<PageState>({ kind: "resolving" });
+  const state: PageState = token ? resolved : { kind: "not-found" };
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!token) {
-      setState({ kind: "not-found" });
-      return;
-    }
+    if (!token) return;
     const baseUrl = (axios.defaults.baseURL ?? window.location.origin).replace(
       /\/+$/,
       ""

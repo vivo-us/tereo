@@ -1,6 +1,6 @@
-import useInitialUsers from "@/features/auth-admin/api/users/useInitialUsers";
-import useSearchUsers from "@/features/auth-admin/api/users/useSearchUsers";
-import type { UserListItem } from "@/features/auth-admin/types/user";
+import useInitialUsers from "@/components/UserTypeahead/useInitialUsers";
+import useSearchUsers from "@/components/UserTypeahead/useSearchUsers";
+import type { UserListItem } from "@/lib/types/user";
 import { SearchList } from "@kosmeo-ui/react";
 
 interface UserTypeaheadProps {
@@ -42,7 +42,7 @@ export const UserTypeahead = ({
         node: (
           <div>
             <div className="t-package-sku">{user.email}</div>
-            {user.name && <small className="v-muted-text">{user.name}</small>}
+            {user.name && <small className="k-muted-text">{user.name}</small>}
           </div>
         ),
       })}

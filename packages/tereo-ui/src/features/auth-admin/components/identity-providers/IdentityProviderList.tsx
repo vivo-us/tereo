@@ -29,7 +29,7 @@ const columns: TableColumn<IdentityProvider>[] = [
   {
     title: "Slug",
     dataKey: "slug",
-    cellElement: (p) => <span className="v-mono">{p.slug}</span>,
+    cellElement: (p) => <span className="k-mono">{p.slug}</span>,
   },
   { title: "Issuer", dataKey: "issuer" },
   {

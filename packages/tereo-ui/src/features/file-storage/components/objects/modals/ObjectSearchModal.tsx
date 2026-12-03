@@ -4,6 +4,7 @@ import { faFolderOpen } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Modal, Input } from "@kosmeo-ui/react";
+import useOnChange from "@/hooks/useOnChange";
 import type {
   PrefixListEntry,
   PrefixObject,
@@ -37,12 +38,12 @@ const ObjectSearchModal = ({
   const [debounced, setDebounced] = useState("");
 
   // Reset input when the modal closes so a fresh open doesn't replay stale results.
-  useEffect(() => {
+  useOnChange([show], () => {
     if (!show) {
       setInput("");
       setDebounced("");
     }
-  }, [show]);
+  });
 
   useEffect(() => {
     const handle = setTimeout(() => setDebounced(input.trim()), DEBOUNCE_MS);

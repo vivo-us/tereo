@@ -1,5 +1,5 @@
-import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
-import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
+import useAllOrganizations from "@/hooks/useAllOrganizations";
+import useAllRoles from "@/hooks/useAllRoles";
 import { useState } from "react";
 import type {
   ProviderDomain,

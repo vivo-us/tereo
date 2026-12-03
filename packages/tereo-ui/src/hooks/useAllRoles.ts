@@ -1,7 +1,7 @@
 import fetchAllPages from "@/utils/fetchAllPages";
 import { useQuery } from "@tanstack/react-query";
+import type { Role } from "@/lib/types/role";
 import { useAxios } from "@/lib/auth";
-import type { Role } from "./types";
 
 /** Every unarchived, unretired role — the assignable set. */
 const useAllRoles = (enabled = true) => {

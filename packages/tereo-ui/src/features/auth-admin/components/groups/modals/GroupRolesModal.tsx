@@ -2,10 +2,10 @@ import { RolesReadRequired } from "@/features/auth-admin/components/roles/RolesR
 import { orgAssignableRoles } from "@/features/auth-admin/api/roles/orgAssignable";
 import useSetGroupRoles from "@/features/auth-admin/api/groups/useSetGroupRoles";
 import useGroupRoles from "@/features/auth-admin/api/groups/useGroupRoles";
-import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { errorDescriptionOf } from "@/utils/apiErrors";
+import useAllRoles from "@/hooks/useAllRoles";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import {

@@ -1,5 +1,5 @@
 import type { BrandingSource } from "@/features/auth-admin/api/branding/types";
-import { BRANDING_COLOR_TOKENS } from "@/features/auth";
+import { BRANDING_COLOR_TOKENS } from "@/components/branding/colorTokens";
 import { Input } from "@kosmeo-ui/react";
 
 const GROUPS = [

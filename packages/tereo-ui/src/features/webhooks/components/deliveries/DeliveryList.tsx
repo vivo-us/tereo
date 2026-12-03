@@ -23,7 +23,7 @@ interface DeliveryListProps {
   endpoint: WebhookEndpoint;
 }
 
-const dash = <span className="v-muted-text">—</span>;
+const dash = <span className="k-muted-text">—</span>;
 
 /** The Deliveries tab of an endpoint: history, detail, and retries. */
 export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
@@ -51,7 +51,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
         dataKey: "eventType",
         cellElement: (d) => (
           <TableCellButton onClick={() => setOpenDeliveryId(d.id)}>
-            <span className="v-mono">{d.eventType}</span>
+            <span className="k-mono">{d.eventType}</span>
           </TableCellButton>
         ),
       },

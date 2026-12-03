@@ -3,8 +3,8 @@ import useSetScimConnection from "@/features/auth-admin/api/identity-providers/u
 import useCreateScimToken from "@/features/auth-admin/api/identity-providers/useCreateScimToken";
 import useRevokeScimToken from "@/features/auth-admin/api/identity-providers/useRevokeScimToken";
 import useScimConnection from "@/features/auth-admin/api/identity-providers/useScimConnection";
-import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
 import useScimTokens from "@/features/auth-admin/api/identity-providers/useScimTokens";
+import useAllOrganizations from "@/hooks/useAllOrganizations";
 import ScimTokenModal from "./modals/ScimTokenModal";
 import { formatDateTime } from "@/utils/formatDate";
 import { IF_ABSENT, etagOf } from "@/lib/etag";
@@ -301,7 +301,7 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
             Generate token
           </Button>
           {atTokenLimit && (
-            <p className="v-muted-text">
+            <p className="k-muted-text">
               Two live tokens already exist. Revoke one to generate another.
             </p>
           )}
@@ -328,7 +328,7 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
             Remove SCIM
           </Button>
           {hasManagedUsers && (
-            <p className="v-muted-text">
+            <p className="k-muted-text">
               SCIM still manages {connection.managedUserCount} user
               {connection.managedUserCount === 1 ? "" : "s"}. Unlink its users
               first.

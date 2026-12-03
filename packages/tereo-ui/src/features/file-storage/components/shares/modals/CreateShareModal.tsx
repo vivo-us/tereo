@@ -3,8 +3,9 @@ import useCreateShare from "@/features/file-storage/api/shares/useCreateShare";
 import useBucket from "@/features/file-storage/api/buckets/useBucket";
 import "@/features/file-storage/components/shares/styles.css";
 import { faCopy } from "@fortawesome/free-solid-svg-icons";
-import { useEffect, useMemo, useState } from "react";
 import { formatDateTime } from "@/utils/formatDate";
+import useOnChange from "@/hooks/useOnChange";
+import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import type {
   CreateShareInput,
@@ -74,7 +75,7 @@ const CreateShareModal = ({
   const [format, setFormat] = useState<ShareArchiveFormat>("zip");
   const [password, setPassword] = useState("");
   const [hasExpiry, setHasExpiry] = useState(false);
-  const [expiresAt, setExpiresAt] = useState<string | null>(
+  const [expiresAt, setExpiresAt] = useState<string | null>(() =>
     new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
   );
   const [hasMaxDownloads, setHasMaxDownloads] = useState(false);
@@ -96,23 +97,33 @@ const CreateShareModal = ({
   const [note, setNote] = useState("");
   const [createdShare, setCreatedShare] = useState<RevealedShare | null>(null);
 
-  useEffect(() => {
-    if (!show) return;
-    setKind(initialKind);
-    setObjectId(seedObject?.id ?? "");
-    setPinVersion(false);
-    setVersionId("");
-    setPrefix(seedPrefix ?? "");
-    setKeysText((seedKeys ?? []).join("\n"));
-    setPassword("");
-    setHasExpiry(false);
-    setHasMaxDownloads(false);
-    setMaxDownloads(1);
-    setUrlFilenameMode(initialUrlFilenameMode);
-    setCustomUrlFilename("");
-    setNote("");
-    setCreatedShare(null);
-  }, [show, initialKind, seedObject, seedPrefix, seedKeys]);
+  useOnChange(
+    [
+      show,
+      initialKind,
+      seedObject,
+      seedPrefix,
+      seedKeys,
+      initialUrlFilenameMode,
+    ],
+    () => {
+      if (!show) return;
+      setKind(initialKind);
+      setObjectId(seedObject?.id ?? "");
+      setPinVersion(false);
+      setVersionId("");
+      setPrefix(seedPrefix ?? "");
+      setKeysText((seedKeys ?? []).join("\n"));
+      setPassword("");
+      setHasExpiry(false);
+      setHasMaxDownloads(false);
+      setMaxDownloads(1);
+      setUrlFilenameMode(initialUrlFilenameMode);
+      setCustomUrlFilename("");
+      setNote("");
+      setCreatedShare(null);
+    }
+  );
 
   // Only fetch versions when the user actually opts to pin one — avoids
   // an extra round-trip for the common "share current" case.
@@ -447,7 +458,7 @@ const CreateShareModal = ({
               {keyBasedModesDisabled &&
                 (urlFilenameMode === "key-with-prefix" ||
                   urlFilenameMode === "key-basename") && (
-                  <div className="v-help-text">
+                  <div className="k-help-text">
                     Object key isn't available — the server will fall back to
                     its own default.
                   </div>
@@ -460,7 +471,7 @@ const CreateShareModal = ({
                   placeholder="report.pdf"
                 />
               )}
-              <div className="v-help-text">
+              <div className="k-help-text">
                 Preview:{" "}
                 {effectiveUrlFilename ? (
                   <code>
@@ -490,7 +501,7 @@ const CreateShareModal = ({
                   placeholder="bundle.zip"
                 />
               )}
-              <div className="v-help-text">
+              <div className="k-help-text">
                 Preview:{" "}
                 {effectiveUrlFilename ? (
                   <code>

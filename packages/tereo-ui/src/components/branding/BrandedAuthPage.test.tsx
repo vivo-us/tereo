@@ -184,7 +184,7 @@ describe("BrandedAuthPage", () => {
   });
 
   it("picks the logo from the nearest data-theme, not the OS setting", () => {
-    const css = readFileSync("src/features/auth/branding/styles.css", "utf8");
+    const css = readFileSync("src/components/branding/styles.css", "utf8");
     expect(css).not.toContain("prefers-color-scheme");
     expect(css).toContain(
       '[data-theme="dark"] .t-brand-logo-has-dark .t-brand-logo-dark'

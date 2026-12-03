@@ -42,13 +42,13 @@ export const PermissionManager = ({
         width: "20rem",
         cellElement: (permission) => (
           <div>
-            <div className="v-text-semibold">
+            <div className="k-text-semibold">
               {permission.userName ||
                 permission.userEmail ||
                 `User ${permission.userId}`}
             </div>
             {permission.userName && permission.userEmail && (
-              <div className="v-help-text">{permission.userEmail}</div>
+              <div className="k-help-text">{permission.userEmail}</div>
             )}
           </div>
         ),
@@ -60,9 +60,9 @@ export const PermissionManager = ({
         align: "center",
         cellElement: (permission) =>
           permission.canRead ? (
-            <FontAwesomeIcon icon={faCheck} className="v-text-success" />
+            <FontAwesomeIcon icon={faCheck} className="k-text-success" />
           ) : (
-            <FontAwesomeIcon icon={faTimes} className="v-text-danger" />
+            <FontAwesomeIcon icon={faTimes} className="k-text-danger" />
           ),
       },
       {
@@ -72,9 +72,9 @@ export const PermissionManager = ({
         align: "center",
         cellElement: (permission) =>
           permission.canWrite ? (
-            <FontAwesomeIcon icon={faCheck} className="v-text-success" />
+            <FontAwesomeIcon icon={faCheck} className="k-text-success" />
           ) : (
-            <FontAwesomeIcon icon={faTimes} className="v-text-danger" />
+            <FontAwesomeIcon icon={faTimes} className="k-text-danger" />
           ),
       },
       {
@@ -84,9 +84,9 @@ export const PermissionManager = ({
         align: "center",
         cellElement: (permission) =>
           permission.canDelete ? (
-            <FontAwesomeIcon icon={faCheck} className="v-text-success" />
+            <FontAwesomeIcon icon={faCheck} className="k-text-success" />
           ) : (
-            <FontAwesomeIcon icon={faTimes} className="v-text-danger" />
+            <FontAwesomeIcon icon={faTimes} className="k-text-danger" />
           ),
       },
       {
@@ -169,12 +169,12 @@ export const PermissionManager = ({
         sortDirection: "asc",
       },
     }),
-    [bucketName]
+    []
   );
 
   if (!hasPermission("tereo.files.permissions.read")) return null;
   return (
-    <div className="v-tab-fill">
+    <div className="k-tab-fill">
       <InfiniteScroll<BucketPermission>
         menu={menu}
         data={data}

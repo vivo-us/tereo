@@ -52,7 +52,7 @@ export const WebhookEndpointList = () => {
         title: "Description",
         dataKey: "description",
         cellElement: (ep) =>
-          ep.description || <span className="v-muted-text">—</span>,
+          ep.description || <span className="k-muted-text">—</span>,
       },
       {
         title: "Event Types",

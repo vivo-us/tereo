@@ -1,8 +1,9 @@
+import { IntegrationDetail, IntegrationList } from "@/features/integrations";
 import { IntegrationsSidebar } from "@/app/layouts/IntegrationsSidebar";
 import { SectionLayout } from "@/app/layouts/SectionLayout";
 import { Navigate, type RouteObject } from "react-router";
 import { RequireAuth } from "@/features/auth";
-import { namedLazy } from "./lazy";
+import { suspended } from "./lazy";
 
 const canRead = (element: React.ReactNode) => (
   <RequireAuth requiredPermission="tereo.integrations.read">
@@ -23,21 +24,11 @@ export const integrationsRoute: RouteObject = {
     },
     {
       path: "list",
-      element: canRead(
-        namedLazy(
-          () => import("@/features/integrations/components/IntegrationList"),
-          "IntegrationList"
-        )
-      ),
+      element: canRead(suspended(IntegrationList)),
     },
     {
       path: ":integrationId",
-      element: canRead(
-        namedLazy(
-          () => import("@/features/integrations/components/IntegrationDetail"),
-          "IntegrationDetail"
-        )
-      ),
+      element: canRead(suspended(IntegrationDetail)),
     },
   ],
 };

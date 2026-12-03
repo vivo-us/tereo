@@ -1,9 +1,9 @@
 import useSetUserRoles from "@/features/auth-admin/api/users/useSetUserRoles";
-import useAllRoles from "@/features/auth-admin/api/roles/useAllRoles";
 import type { UserRole } from "@/features/auth-admin/api/users/types";
 import { useState, useImperativeHandle, forwardRef } from "react";
 import "@/features/auth-admin/components/roles/styles.css";
 import { CheckboxGroup, Spinner } from "@kosmeo-ui/react";
+import useAllRoles from "@/hooks/useAllRoles";
 
 export interface UserRolesEditorRef {
   save: () => void;

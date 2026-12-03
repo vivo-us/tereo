@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter, Link } from "react-router";
+import type { EffectiveBranding } from "@/components/branding/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { EffectiveBranding } from "@/features/auth";
 import userEvent from "@testing-library/user-event";
 import { BrandingEditor } from "./BrandingEditor";
 import { authMock } from "@/testing/authMock";

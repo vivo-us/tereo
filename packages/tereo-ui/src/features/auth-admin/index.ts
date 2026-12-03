@@ -1,8 +1,121 @@
-// Public API barrel for the auth-admin feature.
-// Cross-feature consumers must import only from this file.
+import { lazy } from "react";
 
-export { default as useAvatarPhoto } from "./api/users/useAvatarPhoto";
-export { UserTypeahead } from "./components/users/UserTypeahead";
-export { default as useAllOrganizationMembers } from "./api/organizations/useAllOrganizationMembers";
-export type { UserListItem } from "./types/user";
-export { default as useSettings } from "./api/settings/useSettings";
+export { RequireGroupAccess } from "./components/groups/RequireGroupAccess";
+// Public API barrel for the auth-admin feature.
+
+// Page components load as separate chunks, one per route.
+export const BrandingList = lazy(() =>
+  import("./components/branding/BrandingList").then((m) => ({
+    default: m.BrandingList,
+  }))
+);
+
+export const ClientBrandingPage = lazy(() =>
+  import("./components/branding/BrandingPages").then((m) => ({
+    default: m.ClientBrandingPage,
+  }))
+);
+
+export const ClientDetail = lazy(() =>
+  import("./components/oauth-clients/ClientDetail").then((m) => ({
+    default: m.ClientDetail,
+  }))
+);
+
+export const ClientList = lazy(() =>
+  import("./components/oauth-clients/ClientList").then((m) => ({
+    default: m.ClientList,
+  }))
+);
+
+export const Dashboard = lazy(() =>
+  import("./components/dashboard/Dashboard").then((m) => ({
+    default: m.Dashboard,
+  }))
+);
+
+export const DefaultBrandingPage = lazy(() =>
+  import("./components/branding/BrandingPages").then((m) => ({
+    default: m.DefaultBrandingPage,
+  }))
+);
+
+export const GroupDetail = lazy(() =>
+  import("./components/groups/GroupDetail").then((m) => ({
+    default: m.GroupDetail,
+  }))
+);
+
+export const GroupList = lazy(() =>
+  import("./components/groups/GroupList").then((m) => ({
+    default: m.GroupList,
+  }))
+);
+
+export const GuestList = lazy(() =>
+  import("./components/guests/GuestList").then((m) => ({
+    default: m.GuestList,
+  }))
+);
+
+export const IdentityProviderDetail = lazy(() =>
+  import("./components/identity-providers/IdentityProviderDetail").then(
+    (m) => ({ default: m.IdentityProviderDetail })
+  )
+);
+
+export const IdentityProviderList = lazy(() =>
+  import("./components/identity-providers/IdentityProviderList").then((m) => ({
+    default: m.IdentityProviderList,
+  }))
+);
+
+export const MyAccountPage = lazy(() =>
+  import("./components/account/MyAccountPage").then((m) => ({
+    default: m.MyAccountPage,
+  }))
+);
+
+export const OrganizationDetail = lazy(() =>
+  import("./components/organizations/OrganizationDetail").then((m) => ({
+    default: m.OrganizationDetail,
+  }))
+);
+
+export const OrganizationList = lazy(() =>
+  import("./components/organizations/OrganizationList").then((m) => ({
+    default: m.OrganizationList,
+  }))
+);
+
+export const PermissionList = lazy(() =>
+  import("./components/permissions/PermissionList").then((m) => ({
+    default: m.PermissionList,
+  }))
+);
+
+export const RoleDetail = lazy(() =>
+  import("./components/roles/RoleDetail").then((m) => ({
+    default: m.RoleDetail,
+  }))
+);
+
+export const RoleList = lazy(() =>
+  import("./components/roles/RoleList").then((m) => ({ default: m.RoleList }))
+);
+
+export const SettingsPage = lazy(() =>
+  import("./components/settings/SettingsPage").then((m) => ({
+    default: m.SettingsPage,
+  }))
+);
+
+export const UserDetail = lazy(() =>
+  import("./components/users/UserDetail").then((m) => ({
+    default: m.UserDetail,
+  }))
+);
+
+export const UserList = lazy(() =>
+  import("./components/users/UserList").then((m) => ({ default: m.UserList }))
+);

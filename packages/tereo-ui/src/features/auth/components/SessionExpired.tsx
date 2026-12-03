@@ -1,4 +1,4 @@
-import { BrandedAuthPage } from "@/features/auth/branding";
+import { BrandedAuthPage } from "@/components/branding";
 import { Alert, Col } from "@kosmeo-ui/react";
 import { BackToSignIn } from "./BackToSignIn";
 

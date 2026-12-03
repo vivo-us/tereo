@@ -82,7 +82,7 @@
   min-width: 16rem;
 }
 
-.t-webhook-org-bar .v-alert {
+.t-webhook-org-bar .k-alert {
   flex: 1;
   margin: 0;
 }

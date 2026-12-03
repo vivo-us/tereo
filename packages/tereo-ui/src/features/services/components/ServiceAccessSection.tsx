@@ -94,7 +94,7 @@ export const ServiceAccessSection = ({
   return (
     <BorderedSection title="Access">
       <Col>
-        <p className="v-help-text">
+        <p className="k-help-text">
           Roles and audiences the provisioning document grants the service,
           approved while the document lists them. Revoking takes one away and
           revokes the service&apos;s current tokens, so its next call gets a
