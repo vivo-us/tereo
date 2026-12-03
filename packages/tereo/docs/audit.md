@@ -182,6 +182,12 @@ read they give up with a warning rather than queue every audited insert behind t
 next run retries. A create that gives up skips the later days too; with partitions made 7 days
 ahead, a skipped run costs nothing. A partition that already exists takes no lock.
 
+**Why daily.** All four partitioned tables (audit entries, webhook deliveries, notifications and their
+deliveries) take a row per audited write, delivery attempt or notification, so a month of any of them is
+too large to drop in one statement without holding `ACCESS EXCLUSIVE` on the parent for long; a day
+is small enough to drop quickly under the 5-second `lock_timeout`, and retention (`AUDIT_RETENTION_DAYS` and its
+siblings) is then exact to the day. The cost is a few hundred partitions per table at the default retentions.
+
 All of them go through `ensureDailyPartitions` (`src/utils/partitions.ts`), which uses
 `CREATE TABLE IF NOT EXISTS … PARTITION OF`. Two processes starting together can both pass the
 `IF NOT EXISTS` check; the loser's duplicate error (`42P07`, or `23505` on `pg_type`) is treated
