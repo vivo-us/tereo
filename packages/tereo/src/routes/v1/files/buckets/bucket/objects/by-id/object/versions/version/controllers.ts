@@ -1,5 +1,6 @@
 import { broadcastObjectInvalidate } from "../../../../../../../../../../utils/cacheBroadcast.js";
 import { enqueueOrphanBlobCleanupSafe } from "../../../../../../../../../../jobs/index.js";
+import { withTransaction } from "../../../../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../../../../../middleware/auth.js";
 import { NotFoundError } from "../../../../../../../../../../utils/errors.js";
@@ -101,7 +102,7 @@ export const restoreObjectVersionById = async (req: Request, res: Response) => {
     byIdVersionParamsSchema
   );
 
-  const { restored, source, releasedBlobHashes } = await db.$transaction(
+  const { restored, source, releasedBlobHashes } = await withTransaction(
     async (tx) => {
       const result = await db.objects.restoreObjectVersion(
         bucket.id,
@@ -206,7 +207,7 @@ export const deleteObjectVersionById = async (req: Request, res: Response) => {
     byIdVersionParamsSchema
   );
 
-  const version = await db.$transaction(async (tx) => {
+  const version = await withTransaction(async (tx) => {
     const v = await db.objectVersions.softDeleteVersion(
       bucket.id,
       object.id,

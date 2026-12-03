@@ -1,5 +1,6 @@
 import type { BucketPermission } from "../../../../../../../prisma/generated/client/index.js";
 import { notifyBucketAccessChangedTx } from "../../../../../../utils/realtime.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import db from "../../../../../../utils/db/index.js";
@@ -127,7 +128,7 @@ export const grantPermission = async (req: Request, res: Response) => {
     throw new ConflictError("Permission already exists for this user");
   }
 
-  const permission = await db.$transaction(async (tx) => {
+  const permission = await withTransaction(async (tx) => {
     const permission = await grantTx(
       tx,
       auth,

@@ -1,5 +1,6 @@
 import { broadcastBucketInvalidate } from "../../../../../utils/cacheBroadcast.js";
 import { PERMISSIONS } from "../../../../../definitions/permissions.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../middleware/accessLog.js";
 import { hasPermission } from "../../../../../utils/permissions.js";
 import { enqueueBucketCleanup } from "../../../../../jobs/index.js";
@@ -140,7 +141,7 @@ export const updateBucket = async (req: Request, res: Response) => {
   const bucket = await db.buckets.getByName(name);
   assertNotCoreBucket(bucket);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     // Diffed against the row as it is under the lock, with the service, like
     // `update` returns it: a read before this transaction could record an
     // update committed since as this one's.
@@ -236,7 +237,7 @@ export const deleteBucket = async (req: Request, res: Response) => {
   // pre-check) or at the `FOR SHARE` recheck inside `upsertWithBlob`,
   // preventing new versions from being inserted while the background cleanup
   // releases refs below.
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await assertBucketDeletable(bucket, tx);
     if (!(await db.objects.softDeleteBucket(bucket.id, auth.userId, tx))) {
       throw new NotFoundError("Bucket not found");

@@ -273,3 +273,11 @@ export const isActive = async (
   });
   return user?.isActive === true;
 };
+
+/** Locks the user's row for update and reads the photo it points at. */
+export const lockPhotoOwner = (userId: string, tx: Prisma.TransactionClient) =>
+  tx.$queryRaw<{ photo_object_id: string | null }[]>`
+    SELECT "photo_object_id" FROM "auth"."users"
+    WHERE "id" = ${userId}::uuid
+    FOR UPDATE
+  `;

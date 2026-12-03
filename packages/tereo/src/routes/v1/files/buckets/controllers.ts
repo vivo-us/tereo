@@ -3,6 +3,7 @@ import { broadcastBucketInvalidate } from "../../../../utils/cacheBroadcast.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { assertBucketNameUnreserved } from "../../../../utils/registry.js";
 import { createBucketSchema, listBucketsQuerySchema } from "./schemas.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../middleware/accessLog.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
@@ -62,7 +63,7 @@ export const createBucket = async (req: Request, res: Response) => {
 
   await db.buckets.checkUniqueByName(body.name);
 
-  const bucket = await db.$transaction(async (tx) => {
+  const bucket = await withTransaction(async (tx) => {
     await assertBucketNameUnreserved(body.name, tx);
     const created = await db.buckets.create(
       {

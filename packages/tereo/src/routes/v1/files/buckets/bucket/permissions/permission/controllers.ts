@@ -1,6 +1,7 @@
 import { revokeCreatorSharesTx } from "../../../../../../../utils/shareRevocation.js";
 import { notifyBucketAccessChangedTx } from "../../../../../../../utils/realtime.js";
 import { revokePermissionQuerySchema, userIdParamSchema } from "./schemas.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../../middleware/auth.js";
 import { revokeTx } from "../../../../../../../utils/bucketGrants.js";
@@ -37,7 +38,7 @@ export const revokePermission = async (req: Request, res: Response) => {
   }
   assertNotDeclaringServiceGrant(bucket, permission.userId);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     if (!(await revokeTx(tx, auth, bucket, permission))) {
       throw new NotFoundError("Permission not found");
     }

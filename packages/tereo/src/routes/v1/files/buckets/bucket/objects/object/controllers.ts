@@ -1,6 +1,7 @@
 import { broadcastObjectInvalidate } from "../../../../../../../utils/cacheBroadcast.js";
 import { getReadableBucket } from "../../../../../../../utils/bucketAccess.js";
 import { parseContentType } from "../../../../../../../utils/contentType.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../../middleware/auth.js";
 import { downloadQuerySchema, objectParamsSchema } from "./schemas.js";
@@ -157,7 +158,7 @@ const storeUpload = async (req: Request, res: Response) => {
         // so the audit/event commit atomically with the new version row. Heavy
         // I/O (saveBlobStream / encryption) already finished above; this
         // transaction only does DB work.
-        result = await db.$transaction(async (tx) => {
+        result = await withTransaction(async (tx) => {
           const upsert = await db.objects.upsertWithBlob(
             {
               bucketId: bucket.id,

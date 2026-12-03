@@ -1,5 +1,6 @@
 import { bucketEventScope, emitTx, logAuditTx } from "../utils/outbox.js";
 import { enqueueOrphanBlobCleanup } from "./orphanBlobCleanup.js";
+import { withTransaction } from "../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
@@ -214,7 +215,7 @@ async function tickExpireVersions(
   let newLastId = afterId;
   for (const v of expired) if (v.id > newLastId) newLastId = v.id;
   // The batch's deletes, audit entry and event commit together.
-  const { releasedHashes } = await db.$transaction(async (tx) => {
+  const { releasedHashes } = await withTransaction(async (tx) => {
     const processedIds: string[] = [];
     const releasedHashes: string[] = [];
     let bytes = 0n;

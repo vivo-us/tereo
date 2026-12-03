@@ -1,5 +1,6 @@
 import { assertWritePreconditions } from "../../../../../../utils/writePreconditions.js";
 import { getAccessibleBucket } from "../../../../../../utils/bucketAccess.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { initiateBodySchema, initiateParamsSchema } from "./schemas.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
@@ -50,7 +51,7 @@ export const initiateMultipart = async (req: Request, res: Response) => {
     );
   }
 
-  const upload = await db.$transaction(async (tx) => {
+  const upload = await withTransaction(async (tx) => {
     const u = await db.multipartUploads.initiate(
       {
         bucketId: bucket.id,

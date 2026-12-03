@@ -1,4 +1,5 @@
 import { assertIfMatch, lockRow } from "../../../../../../middleware/etag.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { NotFoundError } from "../../../../../../utils/errors.js";
@@ -47,7 +48,7 @@ export const upsertLifecyclePolicy = async (req: Request, res: Response) => {
   assertNotCoreBucket(bucket);
 
   const body = validateBody(lifecyclePolicyBodySchema, req);
-  const policy = await db.$transaction(async (tx) => {
+  const policy = await withTransaction(async (tx) => {
     // The bucket's row too: with no policy yet there is no policy row to
     // lock, and two creates must not both find none.
     await assertIfMatch(req, tx, async () => {
@@ -125,7 +126,7 @@ export const deleteLifecyclePolicy = async (req: Request, res: Response) => {
   const bucket = await getManagedBucket(auth, name, "delete");
   assertNotCoreBucket(bucket);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const removed = await db.lifecyclePolicies.remove(bucket.id, tx);
     if (!removed) return;
 

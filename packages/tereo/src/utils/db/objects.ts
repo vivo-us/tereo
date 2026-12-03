@@ -1931,3 +1931,37 @@ export const findLiveKey = (
     where: { id, bucketId, deletedAt: null, thumbnailFor: null },
     select: { objectKey: true },
   });
+
+/** Clears every object's `deleteAfter` in a bucket, in the caller's transaction. */
+export const clearDeleteAfterInBucket = (
+  bucketId: number,
+  tx: Prisma.TransactionClient
+) =>
+  tx.object.updateMany({
+    where: { bucketId, deleteAfter: { not: null } },
+    data: { deleteAfter: null },
+  });
+
+/**
+ * Locks a live object for share while its current version still holds
+ * `blobHash`; no row when it was deleted or written again since.
+ */
+export const lockThumbnailParent = (
+  parentObjectId: string,
+  blobHash: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$queryRaw<{ id: string }[]>`
+            SELECT o."id"
+            FROM "files"."objects" o
+            WHERE o."id" = ${parentObjectId}::uuid
+              AND o."deleted_at" IS NULL
+              AND EXISTS (
+                SELECT 1 FROM "files"."object_versions" ov
+                WHERE ov."object_id" = o."id"
+                  AND ov."is_current" = true
+                  AND ov."deleted_at" IS NULL
+                  AND ov."content_blob_hash" = ${blobHash}
+              )
+            FOR SHARE OF o
+          `;

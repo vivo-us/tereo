@@ -430,3 +430,28 @@ export const findLivePolicyByName = (
     where: { name, deletedAt: null },
     select: { id: true, policy: true },
   });
+
+/** The id, name and organization of each bucket with these ids, live or not. */
+export const listNamesByIds = (ids: number[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true, organizationId: true },
+  });
+
+/** Whether a bucket is retired and its service active, or null with no bucket. */
+export const findRetirement = (id: number, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).bucket.findUnique({
+    where: { id },
+    select: { retiredAt: true, service: { select: { isActive: true } } },
+  });
+
+/** The id of the live bucket by this name that the service declares. */
+export const findLiveIdByService = (
+  name: string,
+  serviceId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findFirst({
+    where: { name, serviceId, deletedAt: null },
+    select: { id: true },
+  });

@@ -2,6 +2,7 @@ import type { EtagPreconditions } from "../../../../../../../utils/writePrecondi
 import type { PersistIdempotentResult } from "../../../../../../../utils/idempotency.js";
 import { broadcastObjectInvalidate } from "../../../../../../../utils/cacheBroadcast.js";
 import { discardScratchFile } from "../../../../../../../utils/scratchFiles.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../middleware/accessLog.js";
 import { assertMultipartFits, multipartCompleteClaim } from "../utils.js";
 import { completeBodySchema, uploadIdParamsSchema } from "./schemas.js";
@@ -111,7 +112,7 @@ export const abortMultipart = async (req: Request, res: Response) => {
   // failing `getActive`, then drop the staged dir and the part rows. If the
   // dir cleanup fails the multipart-sweep worker retries it — the part rows
   // are the signal it uses to know cleanup hasn't completed.
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     if (!(await db.multipartUploads.markAborted(params.uploadId, tx))) {
       throw new BadRequestError(
         "upload_not_active",
@@ -382,7 +383,7 @@ const runComplete = async (
     // version) and the audit/webhook outbox publish in one transaction so
     // they commit atomically. The heavy concat + encrypt already finished
     // above.
-    result = await db.$transaction(async (tx) => {
+    result = await withTransaction(async (tx) => {
       const upsert = await db.objects.upsertWithBlob(
         {
           bucketId: activeUpload.bucketId,

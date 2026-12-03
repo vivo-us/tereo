@@ -1,41 +1,10 @@
 // Files that still reach Prisma outside utils/db/ (a value import of the
 // client, `$transaction`, raw SQL, or a model call on `tx`, `prisma` or
 // `client`), each tagged with the commit of PR 8 (#80) that moves it behind
-// `db`: 8d files, 8e platform, 8f auth. The boundary
+// `db`: 8e platform, 8f auth. The boundary
 // test fails on an unlisted file that reaches Prisma and on a listed one that
 // no longer does; 8f empties the list and deletes this file.
-export const DB_BOUNDARY_ALLOWLIST: Record<string, "8d" | "8e" | "8f"> = {
-  // 8d
-  "jobs/archiveSweep.ts": "8d",
-  "jobs/diskBlobReconciliation.ts": "8d",
-  "jobs/lifecycleSweep.ts": "8d",
-  "jobs/multipartSweep.ts": "8d",
-  "jobs/orphanBlobCleanup.ts": "8d",
-  "jobs/shareSweep.ts": "8d",
-  "routes/v1/files/buckets/bucket/archives/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/lifecycle/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/multipart/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/multipart/upload/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/objects/by-id/object/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/objects/by-id/object/presign/controllers.ts":
-    "8d",
-  "routes/v1/files/buckets/bucket/objects/by-id/object/versions/version/controllers.ts":
-    "8d",
-  "routes/v1/files/buckets/bucket/objects/object/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/owner/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/permissions/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/permissions/permission/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/shares/by-id/share/controllers.ts": "8d",
-  "routes/v1/files/buckets/bucket/shares/controllers.ts": "8d",
-  "routes/v1/files/buckets/controllers.ts": "8d",
-  "routes/v1/files/shared/share/controllers.ts": "8d",
-  "routes/v1/files/signed/objects/bucket/by-id/object/controllers.ts": "8d",
-  "routes/v1/files/signed/utils.ts": "8d",
-  "utils/bucketAccess.ts": "8d",
-  "utils/coreBuckets.ts": "8d",
-  "utils/thumbnails.ts": "8d",
-  "utils/userPhotos.ts": "8d",
+export const DB_BOUNDARY_ALLOWLIST: Record<string, "8e" | "8f"> = {
   // 8e
   "cli/index.ts": "8e",
   "cli/rewrapMasterKey/index.ts": "8e",

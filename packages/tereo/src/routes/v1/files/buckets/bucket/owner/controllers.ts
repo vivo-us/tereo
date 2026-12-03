@@ -1,5 +1,6 @@
 import { broadcastBucketInvalidate } from "../../../../../../utils/cacheBroadcast.js";
 import { notifyBucketAccessChangedTx } from "../../../../../../utils/realtime.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { canActInOrganization } from "../../../../../../utils/users.js";
 import { assertIfMatch } from "../../../../../../middleware/etag.js";
@@ -57,7 +58,7 @@ export const transferBucketOwnership = async (req: Request, res: Response) => {
 
   setAccessLog(res, { bucketId: bucket.id, operation: "TRANSFER_OWNERSHIP" });
 
-  const { updated, previousOwnerId, granted } = await db.$transaction(
+  const { updated, previousOwnerId, granted } = await withTransaction(
     async (tx) => {
       await assertIfMatch(req, tx, () =>
         db.buckets.getForUpdate(bucket.id, tx)

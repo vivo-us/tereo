@@ -2,6 +2,7 @@ import { answerReadPreconditions } from "../../../../../../../../utils/condition
 import { broadcastObjectInvalidate } from "../../../../../../../../utils/cacheBroadcast.js";
 import { emitObjectWrittenTx } from "../../../../../buckets/bucket/objects/events.js";
 import { discardScratchFile } from "../../../../../../../../utils/scratchFiles.js";
+import { withTransaction } from "../../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../../middleware/accessLog.js";
 import { SYSTEM_USER_ID } from "../../../../../../../../definitions/index.js";
 import { logAuditTx } from "../../../../../../../../utils/outbox.js";
@@ -194,7 +195,7 @@ export const uploadViaSignedUrl = async (req: Request, res: Response) => {
   let result;
   try {
     // Heavy I/O finished above; the transaction is purely DB work + outbox.
-    result = await db.$transaction(async (tx) => {
+    result = await withTransaction(async (tx) => {
       const upsert = await db.objects.upsertWithBlob(
         {
           bucketId: bucket.id,

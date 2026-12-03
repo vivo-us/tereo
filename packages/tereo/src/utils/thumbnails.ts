@@ -1,6 +1,7 @@
 import { enqueueOrphanBlobCleanup } from "../jobs/orphanBlobCleanup.js";
 import type { EncryptedBlobKeyMaterial } from "./encryption.js";
 import { openBlobStream, saveBlobBuffer } from "./storage.js";
+import { withTransaction } from "./transaction.js";
 import sharp, { type Metadata } from "sharp";
 import { logger } from "./logger.js";
 import db from "./db/index.js";
@@ -132,24 +133,15 @@ export async function generateThumbnails(
       let stored: boolean;
       let freedHash: string | null = null;
       try {
-        stored = await db.$transaction(async (tx) => {
+        stored = await withTransaction(async (tx) => {
           // The parent's row first, as a delete or overwrite takes it: one
           // deleted or written again since the job read it gets no thumbnails
           // (a delete drops the parent's thumbnails under this lock).
-          const parent = await tx.$queryRaw<{ id: string }[]>`
-            SELECT o."id"
-            FROM "files"."objects" o
-            WHERE o."id" = ${input.parentObjectId}::uuid
-              AND o."deleted_at" IS NULL
-              AND EXISTS (
-                SELECT 1 FROM "files"."object_versions" ov
-                WHERE ov."object_id" = o."id"
-                  AND ov."is_current" = true
-                  AND ov."deleted_at" IS NULL
-                  AND ov."content_blob_hash" = ${input.blobHash}
-              )
-            FOR SHARE OF o
-          `;
+          const parent = await db.objects.lockThumbnailParent(
+            input.parentObjectId,
+            input.blobHash,
+            tx
+          );
           if (parent.length === 0) return false;
 
           // Find the existing thumbnail Object (if any) for this parent + size.

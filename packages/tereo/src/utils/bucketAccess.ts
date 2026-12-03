@@ -348,10 +348,7 @@ export const assertBucketDeletable = async (
 ) => {
   if (!bucket.serviceId) return;
   await lockRegistries(tx, [bucket.serviceId]);
-  const row = await tx.bucket.findUnique({
-    where: { id: bucket.id },
-    select: { retiredAt: true, service: { select: { isActive: true } } },
-  });
+  const row = await db.buckets.findRetirement(bucket.id, tx);
   if (row && (row.retiredAt || row.service?.isActive === false)) return;
   throw declaredConflict(
     bucket.name,

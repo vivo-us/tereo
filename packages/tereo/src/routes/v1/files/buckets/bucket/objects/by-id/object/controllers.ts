@@ -1,6 +1,7 @@
 import { broadcastObjectInvalidate } from "../../../../../../../../utils/cacheBroadcast.js";
 import { enqueueOrphanBlobCleanupSafe } from "../../../../../../../../jobs/index.js";
 import type { ObjectWithCurrent } from "../../../../../../../../utils/db/objects.js";
+import { withTransaction } from "../../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../../middleware/accessLog.js";
 import { assertObjectKeyNotReserved, serializeObject } from "../../utils.js";
 import { assertIfMatch } from "../../../../../../../../middleware/etag.js";
@@ -69,7 +70,7 @@ export const deleteObjectById = async (req: Request, res: Response) => {
 
   const bucket = await getAccessibleBucket(auth, params.name, "delete");
 
-  const deleted = await db.$transaction(async (tx) => {
+  const deleted = await withTransaction(async (tx) => {
     const result = await db.objects.removeObjectById(
       bucket.id,
       params.id,
@@ -148,7 +149,7 @@ export const patchObject = async (req: Request, res: Response) => {
     body.contentType !== undefined ||
     body.metadata !== undefined ||
     body.tags !== undefined;
-  const { object, renamed, previousKey, changed } = await db.$transaction(
+  const { object, renamed, previousKey, changed } = await withTransaction(
     async (tx) => {
       // The current version is read under the object's lock, so an upload
       // committed since the request arrived can't leave this edit on a version

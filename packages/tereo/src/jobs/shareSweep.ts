@@ -1,5 +1,6 @@
 import { getShareSweepQueue, SHARE_SWEEP_QUEUE } from "./queues.js";
 import { createTimeBoxedLoop, isShuttingDown } from "./jobUtils.js";
+import { withTransaction } from "../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
@@ -23,17 +24,17 @@ let worker: Worker | null = null;
  * allowed, with one audit entry per bucket they are on.
  */
 const backfillShareExpiry = async (): Promise<number> =>
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const filled = await db.shares.backfillExpiry(
       env.FILE_SERVICE_MAX_SHARE_TTL_SECONDS,
       SHARE_SWEEP_BATCH_LIMIT,
       tx
     );
     if (filled.length === 0) return 0;
-    const buckets = await tx.bucket.findMany({
-      where: { id: { in: [...new Set(filled.map((s) => s.bucketId))] } },
-      select: { id: true, name: true, organizationId: true },
-    });
+    const buckets = await db.buckets.listNamesByIds(
+      [...new Set(filled.map((s) => s.bucketId))],
+      tx
+    );
     for (const bucket of buckets) {
       const shares = filled.filter((s) => s.bucketId === bucket.id);
       await logAuditTx(tx, {
@@ -60,7 +61,7 @@ export async function processShareSweepTick(): Promise<{
 }> {
   const filled = await backfillShareExpiry();
   const graceMs = env.FILE_SERVICE_SHARE_RETENTION_DAYS * 24 * 60 * 60 * 1000;
-  const swept = await db.$transaction(async (tx) => {
+  const swept = await withTransaction(async (tx) => {
     const deleted = await db.shares.deleteExpired(
       graceMs,
       new Date(),
