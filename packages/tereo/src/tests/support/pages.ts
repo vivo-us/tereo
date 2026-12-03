@@ -56,6 +56,7 @@ export const walkPages = async (
   let prev = pages[pages.length - 1].body.prevCursor;
   while (prev) {
     const page = await getPage(path, token, { ...query, cursor: prev });
+    if (page.status !== 200) throw new Error(JSON.stringify(page.body));
     back.unshift(page.body.data.map((r) => r.id));
     prev = page.body.prevCursor;
   }

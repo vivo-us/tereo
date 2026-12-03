@@ -86,21 +86,26 @@ describe("GET /oauth/upstream/providers", () => {
   it("pages forward and back without a token, and counts the active providers", async () => {
     await createProvider(fake);
     await createProvider(fake);
-    const forward = await readAll({ limit: "2" });
+    const active = await prisma.identityProvider.count({
+      where: { isActive: true },
+    });
+    // A few pages whatever other files left in the database: a tiny limit
+    // over all of them would run into the rate limiter.
+    const limit = String(Math.min(200, Math.ceil(active / 4)));
+    const forward = await readAll({ limit });
     expect(forward.length).toBeGreaterThan(1);
     const backward: Summary[][] = [];
-    let page = await get({ limit: "2", cursor: lastPrev! });
+    let page = await get({ limit, cursor: lastPrev! });
+    expect(page.status).toBe(200);
     backward.unshift(page.body.data);
     while (page.body.prevCursor) {
-      page = await get({ limit: "2", cursor: page.body.prevCursor });
+      page = await get({ limit, cursor: page.body.prevCursor });
+      expect(page.status).toBe(200);
       backward.unshift(page.body.data);
     }
     expect([...backward.flat(), ...forward[forward.length - 1]]).toEqual(
       forward.flat()
     );
-    const active = await prisma.identityProvider.count({
-      where: { isActive: true },
-    });
     expect(forward.flat()).toHaveLength(active);
     const counted = await get({ limit: "1", includeTotal: "true" });
     expect(counted.body.total).toBe(active);

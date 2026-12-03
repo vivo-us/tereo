@@ -165,10 +165,14 @@ describe("GET /v1/admin/identity-providers paging", () => {
       orderBy: [{ displayName: "asc" }, { id: "asc" }],
       select: { id: true },
     });
+    // A few pages whatever other files left in the database: a tiny limit
+    // over all of them would run into the rate limiter.
+    const limit = Math.min(200, Math.ceil(all.length / 4));
     const { pages, forward, backward } = await walkPages(PATH, readToken, {
-      limit: "2",
+      limit: String(limit),
     });
-    expect(pages[0].body).toMatchObject({ limit: 2, prevCursor: null });
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages[0].body).toMatchObject({ limit, prevCursor: null });
     expect(forward).toEqual(all.map((p) => p.id));
     expect(backward).toEqual(forward);
   });
