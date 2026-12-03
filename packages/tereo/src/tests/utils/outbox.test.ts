@@ -163,6 +163,39 @@ describe("createOutboxReaper", () => {
       await prisma.outbox.deleteMany({ where: { destination: DESTINATION } });
     });
 
+    it("claims at once when woken, rather than at its next poll", async () => {
+      const destination = "reaper-wake-test";
+      const seen: string[] = [];
+      const reaper = createOutboxReaper({
+        dispatchers: {
+          [destination]: async (_payload, row) => {
+            seen.push(row.id);
+          },
+        },
+        destinations: { only: [destination] },
+        workerId: "test-wake",
+        pollIntervalMs: 60_000,
+      });
+      reaper.start();
+      try {
+        // The first tick found nothing; the next poll is a minute away.
+        await new Promise((r) => setTimeout(r, 200));
+        const row = await prisma.outbox.create({
+          data: { destination, payload: {} },
+          select: { id: true },
+        });
+        reaper.wake();
+        const deadline = Date.now() + 3000;
+        while (!seen.includes(row.id)) {
+          expect(Date.now()).toBeLessThan(deadline);
+          await new Promise((r) => setTimeout(r, 20));
+        }
+      } finally {
+        await reaper.stop();
+        await prisma.outbox.deleteMany({ where: { destination } });
+      }
+    });
+
     it("dispatches a batch at most ten rows at a time", async () => {
       const ids = await insertClaimed(30);
       let active = 0;

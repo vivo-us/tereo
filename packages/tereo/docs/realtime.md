@@ -33,9 +33,10 @@ which imports nothing, so a browser bundle can take it alone. `@tereo-io/react` 
 `org_deactivated`.
 
 A change's messages are written with it, in its transaction (a `socket` row in `core.outbox`), so
-none go out for a change that rolled back and none are lost to a crash after it commits. Once it
-commits, the core that made it sends them at once; the worker sends any left over. A message may
-therefore arrive twice.
+none go out for a change that rolled back and none are lost to a crash after it commits. Only the
+worker sends them, once the change commits: at once when the change was made in its own process
+(`ROLE=all`), otherwise at its next look for new rows, every 250 ms. A message may arrive twice (a
+send retried); closing a revoked token's sockets is a message too.
 
 ## Rooms
 

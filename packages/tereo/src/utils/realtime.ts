@@ -3,17 +3,16 @@ import * as emitters from "../websocket/emitters/index.js";
 import { PermanentDispatchError } from "./outbox.js";
 import { onAfterCommit } from "./transaction.js";
 import type { Prisma } from "./db/prisma.js";
-import { logger } from "./logger.js";
 import db from "./db/index.js";
 
 // Websocket messages about a change, written as a `socket` row in
 // `core.outbox` in the change's own transaction, so they exist exactly when
-// it commits. Once it has, the pod that made the change sends them at once
-// (through socket.io's Redis adapter, so every node's sockets hear them) and
-// deletes the row; a row still there (the send failed, or the pod died
-// first) is sent by the worker's socket reaper. Messages are hints to refetch and disconnects of
-// sockets whose token is already dead, so one sent twice is harmless. Who
-// hears of a change is worked out when it is sent.
+// it commits. Only the worker sends them: its socket lane claims the row
+// and broadcasts through socket.io (its own server's Redis adapter, or the
+// Redis emitter on a worker with no server), so every node's sockets hear
+// them; API pods never emit. Messages are hints to refetch and disconnects
+// of sockets whose token is already dead, so one sent twice (a claim retried)
+// is harmless. Who hears of a change is worked out when it is sent.
 
 type Emitters = typeof emitters;
 type EmitterName = keyof Emitters;
@@ -81,41 +80,17 @@ export const dispatchSocketCause = async (payload: unknown): Promise<void> => {
   await sendSteps(steps);
 };
 
-const sending = new Set<Promise<void>>();
-
 const payloadOf = (steps: SocketCause[]): Prisma.InputJsonValue =>
   ({ steps }) satisfies SocketMessages as unknown as Prisma.InputJsonValue;
 
-/** Sends a committed row's messages, and deletes it if they all went out. */
-const deliver = async (id: string, steps: SocketCause[]): Promise<void> => {
-  try {
-    await sendSteps(steps);
-  } catch (err) {
-    logger.warn(
-      { err, kinds: steps.map((s) => s.kind), outboxId: id },
-      "Websocket messages not sent; the outbox will retry them"
-    );
-    return;
-  }
-  // Unless a reaper has claimed it meanwhile, which then sends it once more.
-  await db.outbox.deleteUnclaimed(id);
-};
-
-const track = (send: Promise<void>): void => {
-  const tracked = send
-    .catch((err: unknown) => {
-      logger.warn({ err }, "Websocket messages not sent at once");
-    })
-    .finally(() => sending.delete(tracked));
-  sending.add(tracked);
-};
+let wakeSender: (() => void) | null = null;
 
 /**
- * Waits for every send in flight: for a process about to exit (the CLI, a
- * draining server) before it closes the database.
+ * Lets the socket lane of a worker in this process claim a row as soon as
+ * its transaction commits, rather than at its next poll.
  */
-export const flushRealtime = async (): Promise<void> => {
-  await Promise.all(sending);
+export const setSocketSenderWake = (wake: (() => void) | null): void => {
+  wakeSender = wake;
 };
 
 /** The `socket` row each transaction writes its messages to. */
@@ -127,9 +102,9 @@ const rows = new WeakMap<
 /**
  * Records a websocket message about a change in the change's transaction:
  * the transaction's messages share one `socket` row, in the order they were
- * recorded ("your session ended", then the socket closes). Once it commits,
- * this pod sends them at once and deletes the row; the worker's socket
- * reaper sends any row still there. A rollback takes the row with it.
+ * recorded ("your session ended", then the socket closes). The worker's
+ * socket lane sends it once the transaction commits; a rollback takes it
+ * with it.
  */
 const publishTx = async (
   tx: Prisma.TransactionClient,
@@ -146,7 +121,7 @@ const publishTx = async (
     .insert({ destination: SOCKET_DESTINATION, payload: payloadOf(steps) }, tx)
     .then((row) => row.id);
   rows.set(tx, { steps, id });
-  onAfterCommit(tx, () => track(id.then((rowId) => deliver(rowId, steps))));
+  onAfterCommit(tx, () => wakeSender?.());
   await id;
 };
 

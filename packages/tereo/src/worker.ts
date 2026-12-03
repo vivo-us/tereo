@@ -50,6 +50,7 @@ import {
 import {
   dispatchSocketCause,
   redriveUndispatchedSocketRows,
+  setSocketSenderWake,
   SOCKET_DESTINATION,
 } from "./utils/realtime.js";
 
@@ -58,6 +59,8 @@ import {
 
 let reaper: OutboxReaper | null = null;
 let socketReaper: OutboxReaper | null = null;
+/** How often the socket lane looks for rows another process committed. */
+const SOCKET_POLL_INTERVAL_MS = 250;
 
 export async function startWorker(): Promise<void> {
   await startBackgroundJobs();
@@ -92,9 +95,10 @@ export async function startWorker(): Promise<void> {
   });
   reaper.start();
 
-  // Websocket messages the pod that made a change could not send: their own
-  // lane, so a webhook backlog never delays a revocation, and a short retry
-  // (5 attempts within minutes), since a stale hint is worth nothing.
+  // Websocket messages, written by each change in its transaction: their own
+  // lane, so a webhook backlog never delays a revocation, polled often and
+  // woken by a commit in this process, and a short retry (5 attempts within
+  // minutes), since a stale hint is worth nothing.
   const redriven = await redriveUndispatchedSocketRows();
   if (redriven.length > 0) {
     logger.info(
@@ -108,13 +112,16 @@ export async function startWorker(): Promise<void> {
     maxAttempts: 5,
     retryBaseMs: 5_000,
     maxBackoffMs: 2 * 60 * 1000,
+    pollIntervalMs: SOCKET_POLL_INTERVAL_MS,
   });
   socketReaper.start();
+  setSocketSenderWake(socketReaper.wake);
 }
 
 export async function stopWorker(): Promise<void> {
   await reaper?.stop();
   reaper = null;
+  setSocketSenderWake(null);
   await socketReaper?.stop();
   socketReaper = null;
   await stopBackgroundJobs();

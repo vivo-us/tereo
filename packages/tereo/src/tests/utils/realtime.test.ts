@@ -16,7 +16,6 @@ import {
 import {
   disconnectUserSocketsTx,
   dispatchSocketCause,
-  flushRealtime,
   notifyUserRolesChangedTx,
   redriveUndispatchedSocketRows,
 } from "../../utils/realtime.js";
@@ -57,29 +56,37 @@ const rolesChanged = (userId: string) => ({
 });
 
 describe("websocket messages", () => {
-  it("are written in the change's transaction and roll back with it", async () => {
-    const userId = crypto.randomUUID();
+  it("are written in the change's transaction, and none go out when it rolls back", async () => {
+    const { user, socket } = await userSocket();
     const failure = new Error("rolled back");
     let written: { id: string }[] = [];
-    await expect(
-      withTransaction(async (tx) => {
-        await notifyUserRolesChangedTx(tx, userId);
-        written = await tx.$queryRaw<{ id: string }[]>`
-          SELECT id::text FROM "core"."outbox"
-          WHERE destination = 'socket' AND payload::text LIKE ${`%${userId}%`}`;
-        throw failure;
-      })
-    ).rejects.toBe(failure);
-    await flushRealtime();
-    expect(written).toHaveLength(1);
-    expect(await socketRowsNaming(userId)).toEqual([]);
+    try {
+      await expect(
+        withTransaction(async (tx) => {
+          await notifyUserRolesChangedTx(tx, user.id);
+          written = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id::text FROM "core"."outbox"
+            WHERE destination = 'socket' AND payload::text LIKE ${`%${user.id}%`}`;
+          throw failure;
+        })
+      ).rejects.toBe(failure);
+      expect(written).toHaveLength(1);
+      expect(await socketRowsNaming(user.id)).toEqual([]);
+      // Several of the worker's polls.
+      await new Promise((r) => setTimeout(r, 1500));
+      expect(socket.events.map((e) => e.name)).not.toContain(
+        "auth:permissions:changed"
+      );
+    } finally {
+      socket.close();
+    }
   });
 
   it("commit with the change, one row per transaction in the order recorded", async () => {
     const { user, socket } = await userSocket();
     const other = crypto.randomUUID();
     try {
-      // The row is checked before this pod's send can delete it.
+      // Read in the transaction, before the worker can claim and delete it.
       const rows = await withTransaction(async (tx) => {
         await notifyUserRolesChangedTx(tx, user.id);
         await disconnectUserSocketsTx(tx, other);
@@ -95,26 +102,27 @@ describe("websocket messages", () => {
         ],
       });
       await received(socket, "auth:permissions:changed", 2000);
-      await flushRealtime();
-      expect(await socketRowsNaming(user.id)).toEqual([]);
     } finally {
       socket.close();
     }
   });
 
-  it("go out at once, and leave no outbox row once sent", async () => {
+  it("are sent by the worker once committed, which then deletes the row", async () => {
     const { user, socket } = await userSocket();
     try {
       await withTransaction((tx) => notifyUserRolesChangedTx(tx, user.id));
-      await flushRealtime();
       await received(socket, "auth:permissions:changed", 2000);
-      expect(await socketRowsNaming(user.id)).toEqual([]);
+      const deadline = Date.now() + 2000;
+      while ((await socketRowsNaming(user.id)).length > 0) {
+        expect(Date.now()).toBeLessThan(deadline);
+        await new Promise((r) => setTimeout(r, 50));
+      }
     } finally {
       socket.close();
     }
   });
 
-  it("are sent again from the outbox when the first send did not happen", async () => {
+  it("are sent from a row the worker finds", async () => {
     const { user, socket } = await userSocket();
     try {
       await prisma.outbox.create({
@@ -129,7 +137,6 @@ describe("websocket messages", () => {
   it("disconnect a user's sockets", async () => {
     const { user, socket } = await userSocket();
     await withTransaction((tx) => disconnectUserSocketsTx(tx, user.id));
-    await flushRealtime();
     await within(socket.closed, 5000, "socket closed");
   });
 

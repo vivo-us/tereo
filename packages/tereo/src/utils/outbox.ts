@@ -355,6 +355,8 @@ export interface OutboxReaperOptions {
 export interface OutboxReaper {
   start: () => void;
   stop: () => Promise<void>;
+  /** Claims again now rather than at the next poll: rows were just committed. */
+  wake: () => void;
 }
 
 const restoreTraceContext = (row: OutboxRow) => {
@@ -449,6 +451,8 @@ export const createOutboxReaper = (
   let stopRequested = false;
   let inFlight: Promise<void> | null = null;
   let timer: NodeJS.Timeout | null = null;
+  let sleeping: (() => void) | null = null;
+  let woken = false;
 
   const claimBatch = (): Promise<OutboxRow[]> =>
     db.outbox.claimBatch({ workerId, claimTtlMs, only, except, batchSize });
@@ -585,9 +589,14 @@ export const createOutboxReaper = (
       await inFlight;
       inFlight = null;
       if (stopRequested) break;
-      await new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, pollIntervalMs);
-      });
+      if (!woken) {
+        await new Promise<void>((resolve) => {
+          sleeping = resolve;
+          timer = setTimeout(resolve, pollIntervalMs);
+        });
+      }
+      woken = false;
+      sleeping = null;
       timer = null;
     }
   };
@@ -615,9 +624,16 @@ export const createOutboxReaper = (
         clearTimeout(timer);
         timer = null;
       }
+      sleeping?.();
       if (inFlight) await inFlight;
       running = false;
       logger.info({ workerId }, "Outbox reaper stopped");
+    },
+    wake: () => {
+      if (!running || stopRequested) return;
+      woken = true;
+      if (timer) clearTimeout(timer);
+      sleeping?.();
     },
   };
 };
