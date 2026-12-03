@@ -115,6 +115,17 @@ declaration (`read < write < archive < delete < admin`). A resource the caller c
 (outbound deliveries carry no bearer token). An operation that serves anonymous callers but takes a
 token when given one says `security: [ {}, { BearerAuth: [] } ]`.
 
+<!-- project: some 50 of tereo's non-protocol operations say a bare `security: [{ BearerAuth: [] }]`
+on purpose, with "**Required permissions:** None: any signed-in user" and the access rule that
+does apply in their description: the self-service `/v1/account/**` routes (the caller's own
+account), group and organization routes an organization's `admin` or `owner` may use without a
+`tereo.*` permission, object reads a bucket grant allows, and a notification's read, which its
+controller allows on one of two permissions. Their routes have no `requirePermission`.
+`routes.permissions.test.ts` requires the scope to be empty exactly when the route names no
+permission, and a route that a token without permissions passes, or that a resource check
+refuses, to be listed with its reason in `SIGNED_IN_ONLY` or `RESOURCE_SCOPED`
+(`src/tests/support/routeAllowlists.ts`). -->
+
 ## Path File Pattern
 
 ```yaml
