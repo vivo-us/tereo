@@ -5,6 +5,7 @@ import { SYSTEM_USER_ID } from "../../definitions/systemUser.js";
 import { emailDomain, normalizeEmail } from "../email.js";
 import { prisma, withTransaction } from "./prisma.js";
 import type { ScimFilter } from "../scim/filter.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 
 type Tx = Prisma.TransactionClient;
@@ -102,12 +103,24 @@ export const touchConnection = async (id: string, tokenId: string) => {
   `;
 };
 
-export const listTokens = async (connectionId: string, tx?: Tx) => {
+/** The connection's unrevoked tokens, oldest first: at most a handful. */
+export const listLiveTokens = async (connectionId: string, tx?: Tx) => {
   return await (tx ?? prisma).scimToken.findMany({
-    where: { connectionId },
-    orderBy: { createdAt: "asc" },
+    where: { connectionId, revokedAt: null },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
 };
+
+/** A page of the connection's tokens, revoked ones included. */
+export const listTokensPage = (
+  connectionId: string,
+  opts: PageArgs<Prisma.ScimTokenWhereInput>
+) =>
+  findPage(opts, {
+    scope: { connectionId },
+    findMany: (q) => prisma.scimToken.findMany(q),
+    count: (q) => prisma.scimToken.count(q),
+  });
 
 export const createToken = async (
   input: { connectionId: string; hash: string; createdBy: string },

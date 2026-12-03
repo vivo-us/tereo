@@ -10816,7 +10816,8 @@ paths:
         - Admin - Identity Provider SCIM
       summary: Get an identity provider's SCIM connection
       description: |
-        Returns the provider's SCIM connection with its tokens (never their values) and
+        Returns the provider's SCIM connection with its unrevoked tokens (never their values;
+        every token is `GET /v1/admin/identity-providers/{id}/scim/tokens`) and
         the number of users and groups it manages, and where its pushed groups go
         (`groupsTarget`). 404 when the provider has no connection.
 
@@ -10964,6 +10965,64 @@ paths:
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
   /v1/admin/identity-providers/{id}/scim/tokens:
+    get:
+      tags:
+        - Admin - Identity Provider SCIM
+      summary: List a SCIM connection's tokens
+      description: |
+        Returns a page of the connection's tokens (never their values), revoked ones
+        included, oldest first unless `sortDir` says otherwise. 404 when the provider has
+        no connection.
+
+        **Required permissions:**
+
+        - `tereo.identity-providers.read`
+      operationId: listAdminScimTokens
+      security:
+        - BearerAuth:
+            - tereo.identity-providers.read
+      parameters:
+        - $ref: '#/components/parameters/IdentityProviderIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+      responses:
+        '200':
+          description: A page of the tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimTokensPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+          description: Malformed id or query, or `invalid_cursor`
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
     post:
       tags:
         - Admin - Identity Provider SCIM
@@ -37411,6 +37470,7 @@ components:
           description: Groups linked to the connection, archived ones included.
         tokens:
           type: array
+          description: The unrevoked tokens, oldest first (at most two). Every token, revoked ones included, is `GET /v1/admin/identity-providers/{id}/scim/tokens`.
           items:
             $ref: '#/components/schemas/ScimToken'
     PutScimConnectionRequest:
@@ -37425,6 +37485,34 @@ components:
           type: boolean
         groupsTarget:
           $ref: '#/components/schemas/ScimGroupsTarget'
+    ScimTokensPage:
+      type: object
+      description: A page of a SCIM connection's tokens, revoked ones included
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimToken'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreatedScimToken:
       type: object
       required:

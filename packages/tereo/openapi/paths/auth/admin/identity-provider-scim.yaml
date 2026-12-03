@@ -4,7 +4,8 @@
       - Admin - Identity Provider SCIM
     summary: Get an identity provider's SCIM connection
     description: |
-      Returns the provider's SCIM connection with its tokens (never their values) and
+      Returns the provider's SCIM connection with its unrevoked tokens (never their values;
+      every token is `GET /v1/admin/identity-providers/{id}/scim/tokens`) and
       the number of users and groups it manages, and where its pushed groups go
       (`groupsTarget`). 404 when the provider has no connection.
 
@@ -155,6 +156,62 @@
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
 /admin/identity-providers/{id}/scim/tokens:
+  get:
+    tags:
+      - Admin - Identity Provider SCIM
+    summary: List a SCIM connection's tokens
+    description: |
+      Returns a page of the connection's tokens (never their values), revoked ones
+      included, oldest first unless `sortDir` says otherwise. 404 when the provider has
+      no connection.
+
+      **Required permissions:**
+
+      - `tereo.identity-providers.read`
+    operationId: listAdminScimTokens
+    security:
+      - BearerAuth:
+          - tereo.identity-providers.read
+    parameters:
+      - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [createdAt]
+          default: createdAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
+    responses:
+      "200":
+        description: A page of the tokens
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/schemas.yaml#/ScimTokensPage"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: Malformed id or query, or `invalid_cursor`
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+
   post:
     tags:
       - Admin - Identity Provider SCIM

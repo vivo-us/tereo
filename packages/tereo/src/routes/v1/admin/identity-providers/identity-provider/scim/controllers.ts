@@ -45,7 +45,7 @@ const formatConnection = async (connectionId: string) => {
   const [connection, tokens, managedUserCount, managedGroupCount] =
     await Promise.all([
       db.scim.getConnection(connectionId),
-      db.scim.listTokens(connectionId),
+      db.scim.listLiveTokens(connectionId),
       db.scim.countLinks(connectionId),
       db.scimGroups.countLinks(connectionId),
     ]);

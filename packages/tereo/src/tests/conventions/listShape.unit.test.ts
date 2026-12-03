@@ -36,7 +36,7 @@ const SINGLE_RESOURCES: Record<string, string> = {
   "/v1/webhooks/webhooks/{id}": "a webhook with its event types",
   "/v1/admin/identity-providers/{id}": "a provider with its scopes",
   "/v1/admin/identity-providers/{id}/scim":
-    "a SCIM connection with its tokens (a handful)",
+    "a SCIM connection with its live tokens (at most two); every token is paged at /scim/tokens",
   "/v1/admin/identity-providers/{id}/domains/{domainId}":
     "a domain with the roles it grants",
   "/v1/files/buckets/{name}/objects/by-key/{objectKey}":
@@ -60,7 +60,10 @@ const SINGLE_RESOURCES: Record<string, string> = {
 const SUMMARIES: Record<string, string> = {
   "/oauth/org-select": "the organizations a sign-in may pick, for one screen",
   "/v1/admin/guests/options": "the roles a guest may get and the defaults",
-  "/v1/admin/branding": "one row per client with branding, for an overview",
+  // One row per OAuth client (branded, and brandable for the picker). Core
+  // is deployed once per app, whose clients are its own UIs, services and
+  // integrations: a few dozen at most, read whole for one screen.
+  "/v1/admin/branding": "the default and the app's clients with branding",
   "/v1/admin/signing-keys": "the current and retiring keys",
   "/v1/audit/entries/facets": "the distinct values the filters offer",
   "/v1/admin/users/{id}/roles": "a user's roles, read whole to edit them",

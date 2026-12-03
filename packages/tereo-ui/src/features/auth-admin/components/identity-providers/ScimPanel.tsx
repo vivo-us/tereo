@@ -4,6 +4,7 @@ import useCreateScimToken from "@/features/auth-admin/api/identity-providers/use
 import useRevokeScimToken from "@/features/auth-admin/api/identity-providers/useRevokeScimToken";
 import useScimConnection from "@/features/auth-admin/api/identity-providers/useScimConnection";
 import useAllOrganizations from "@/features/auth-admin/api/organizations/useAllOrganizations";
+import useScimTokens from "@/features/auth-admin/api/identity-providers/useScimTokens";
 import ScimTokenModal from "./modals/ScimTokenModal";
 import { formatDateTime } from "@/utils/formatDate";
 import { IF_ABSENT, etagOf } from "@/lib/etag";
@@ -118,6 +119,7 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
     refetch,
     isFetching,
   } = useScimConnection(providerId);
+  const tokensQuery = useScimTokens(providerId, !!connection);
   const setConnection = useSetScimConnection();
   const deleteConnection = useDeleteScimConnection();
   const createToken = useCreateScimToken();
@@ -184,8 +186,8 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
     );
   }
 
-  const liveTokens = connection.tokens.filter((t) => t.revokedAt === null);
-  const atTokenLimit = liveTokens.length >= MAX_LIVE_TOKENS;
+  // The connection embeds its live tokens only; the table pages every one.
+  const atTokenLimit = connection.tokens.length >= MAX_LIVE_TOKENS;
   const hasManagedUsers = connection.managedUserCount > 0;
 
   const columns: TableColumn<ScimToken>[] = [
@@ -269,11 +271,21 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
       />
       <Table
         columns={columns}
-        rows={connection.tokens}
+        rows={tokensQuery.rows}
         rowKey={(t) => t.id}
         hover={false}
         emptyMessage="No tokens. Generate one and give it to the provider."
       />
+      {tokensQuery.hasNextPage && (
+        <Button
+          variant="secondary"
+          size="sm"
+          isLoading={tokensQuery.isFetchingNextPage}
+          onClick={() => void tokensQuery.fetchNextPage()}
+        >
+          Load more
+        </Button>
+      )}
       {canWrite && (
         <div className="t-idp-domains-action">
           <Button

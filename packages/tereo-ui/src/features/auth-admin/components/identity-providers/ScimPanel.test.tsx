@@ -39,8 +39,22 @@ const notFound = () =>
     response: { status: 404, data: { error: "not_found" } },
   });
 
-const renderPanel = (conn: typeof connection | null) => {
+type Token = (typeof connection.tokens)[number];
+
+/** `tokens`: the paged list, every token; the connection's live ones by default. */
+const renderPanel = (conn: typeof connection | null, tokens?: Token[]) => {
   authMock.axios.get.mockImplementation(async (url: string) => {
+    if (url === "/v1/admin/identity-providers/p1/scim/tokens") {
+      return {
+        data: {
+          data: tokens ?? conn?.tokens ?? [],
+          hasMore: false,
+          limit: 50,
+          nextCursor: null,
+          prevCursor: null,
+        },
+      };
+    }
     if (url === "/v1/admin/organizations") {
       return {
         data: {
@@ -200,7 +214,6 @@ describe("ScimPanel", () => {
       tokens: [
         { id: "t1", revokedAt: null, ...rest },
         { id: "t2", revokedAt: null, ...rest },
-        { id: "t3", revokedAt: "2026-11-02T00:00:00Z", ...rest },
       ],
     });
 
@@ -208,6 +221,26 @@ describe("ScimPanel", () => {
       await screen.findByRole("button", { name: "Generate token" })
     ).toBeDisabled();
     expect(screen.getByText(/two live tokens/i)).toBeVisible();
+  });
+
+  it("lists every token from the paged list, revoked ones too", async () => {
+    const rest = { createdAt: "2026-11-01T00:00:00Z", lastUsedAt: null };
+    renderPanel(connection, [
+      { id: "t0", revokedAt: "2026-11-02T00:00:00Z", ...rest },
+      ...connection.tokens,
+    ]);
+
+    expect(await screen.findByText("Revoked")).toBeVisible();
+    expect(screen.getByText("Live")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Generate token" })
+    ).toBeEnabled();
+    expect(authMock.axios.get).toHaveBeenCalledWith(
+      "/v1/admin/identity-providers/p1/scim/tokens",
+      expect.objectContaining({
+        params: expect.objectContaining({ includeTotal: "true" }),
+      })
+    );
   });
 
   it("revokes a token after confirmation", async () => {

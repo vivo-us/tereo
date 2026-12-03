@@ -5507,6 +5507,26 @@ ScimToken:
       type: [string, "null"]
       format: date-time
 
+ScimTokensPage:
+  type: object
+  description: A page of a SCIM connection's tokens, revoked ones included
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/ScimToken"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
 ScimConnection:
   type: object
   description: An identity provider's SCIM connection.
@@ -5549,6 +5569,7 @@ ScimConnection:
       description: Groups linked to the connection, archived ones included.
     tokens:
       type: array
+      description: The unrevoked tokens, oldest first (at most two). Every token, revoked ones included, is `GET /v1/admin/identity-providers/{id}/scim/tokens`.
       items:
         $ref: "#/ScimToken"
 
