@@ -256,5 +256,10 @@ export const assertIfMatch = async <T>(
 const ABSENT = Symbol("absent");
 const UNREADABLE = Symbol("unreadable");
 
-/** Locks a row for an update's `If-Match` check: `db.rows.lockRow`. */
-export const lockRow = db.rows.lockRow;
+/**
+ * Locks a row for an update's `If-Match` check: `db.rows.lockRow`, looked up
+ * at call time so this module never reads `db` while it loads.
+ */
+export const lockRow = (
+  ...args: Parameters<typeof db.rows.lockRow>
+): ReturnType<typeof db.rows.lockRow> => db.rows.lockRow(...args);

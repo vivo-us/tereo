@@ -26,11 +26,6 @@ export const setPayload = async (
   });
 };
 
-/** Deletes `id` unless a reaper has claimed it. */
-export const deleteUnclaimed = async (id: string): Promise<void> => {
-  await prisma.outbox.deleteMany({ where: { id, claimedAt: null } });
-};
-
 // ============================================
 // REAPER
 // ============================================
