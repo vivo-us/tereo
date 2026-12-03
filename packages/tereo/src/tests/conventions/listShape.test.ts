@@ -16,6 +16,10 @@ import { CORE_URL } from "../support/coreUrl.js";
 import { fetchJson } from "../support/http.js";
 import { randomUUID } from "node:crypto";
 import {
+  createBrandingClient,
+  deleteBrandingClients,
+} from "../support/branding.js";
+import {
   cleanupTestEntities,
   getTestAccessToken as filesToken,
   versionedObject,
@@ -59,6 +63,9 @@ beforeAll(async () => {
   const group = await pushedGroup(scim, []);
   const object = await versionedObject(files);
   const endpoint = await createTestWebhookEndpoint(webhooks);
+  // Its own client: the first one listed may be the console's, whose
+  // branding takes no grants.
+  const client = await createBrandingClient(userId);
   f = {
     admin,
     files,
@@ -68,7 +75,7 @@ beforeAll(async () => {
     roleId: await firstId(admin, "/v1/admin/roles"),
     organizationId: scim.organizationId,
     providerId: scim.providerId,
-    clientId: await firstId(admin, "/v1/admin/clients"),
+    clientId: client.id,
     bucket: object.bucket.name,
     objectId: object.objectId,
     webhookId: endpoint.id,
@@ -76,6 +83,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
+  if (f) await deleteBrandingClients([f.clientId]);
   await cleanupTestEntities();
 });
 
