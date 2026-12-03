@@ -294,6 +294,17 @@ interface StoredEmit {
   result: ProcessEventResult;
 }
 
+const ProcessEventResultSchema = z.object({
+  eventType: z.string(),
+  entityId: z.string(),
+  deliveriesCreated: z.number(),
+});
+
+const StoredEmitValue = z.union([
+  z.object({ bodyHash: z.string(), result: ProcessEventResultSchema }),
+  ProcessEventResultSchema,
+]);
+
 /** The event as its key guards it: everything but the key itself. */
 const bodyHashOf = ({ idempotencyKey: _key, ...event }: EmitEventInput) =>
   createHash("sha256").update(canonicalJson(event)).digest("hex");
@@ -310,11 +321,22 @@ const parseStoredEmit = (
     const bodyHash = value.slice(PROCESSING_MARKER.length + 1);
     return { processing: true, bodyHash: bodyHash || undefined };
   }
-  const parsed = JSON.parse(value) as StoredEmit | ProcessEventResult;
-  if ("bodyHash" in parsed && "result" in parsed) {
-    return { processing: false, ...parsed };
+  let json: unknown;
+  try {
+    json = JSON.parse(value);
+  } catch {
+    json = undefined;
   }
-  return { processing: false, result: parsed };
+  const parsed = StoredEmitValue.safeParse(json);
+  if (!parsed.success) {
+    // Unreadable, so the caller is told to retry until the key expires.
+    logger.warn("Stored idempotency value for an emitted event is malformed");
+    return { processing: true };
+  }
+  if ("bodyHash" in parsed.data) {
+    return { processing: false, ...parsed.data };
+  }
+  return { processing: false, result: parsed.data };
 };
 
 const keyReusedError = () =>

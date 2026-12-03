@@ -3,6 +3,7 @@ import { getRedisClient, redisKey } from "./redis.js";
 import { canonicalJson } from "./idempotency.js";
 import { createHash, randomUUID } from "crypto";
 import { logger } from "./logger.js";
+import { z } from "zod";
 import {
   IdempotencyInProgressError,
   IdempotencyKeyReusedError,
@@ -26,10 +27,11 @@ export interface AuditIdempotencyScope {
   body: unknown;
 }
 
-interface StoredResult {
-  bodyHash: string;
-  result: unknown;
-}
+const StoredResultSchema = z.object({
+  bodyHash: z.string(),
+  result: z.unknown(),
+});
+type StoredResult = z.infer<typeof StoredResultSchema>;
 
 // Deletes KEYS[1] only while it still holds ARGV[1].
 const DELETE_IF_EQUALS =
@@ -138,8 +140,8 @@ function pendingBodyHash(cached: string): string {
 /** The stored result, or null when the value is not one. */
 function parseStored(cached: string): StoredResult | null {
   try {
-    const stored = JSON.parse(cached) as StoredResult;
-    if (typeof stored?.bodyHash === "string") return stored;
+    const stored = StoredResultSchema.safeParse(JSON.parse(cached));
+    if (stored.success) return stored.data;
   } catch {
     // Not JSON: unreadable, as below.
   }

@@ -5,6 +5,7 @@ import { failUnlessRefused } from "../templates/core.js";
 import { AuthServiceClient } from "../clients/auth.js";
 import { createCoreClient } from "../coreClient.js";
 import type { AxiosError } from "axios";
+import { z } from "zod";
 import {
   CORE_CLIENT,
   CORE_ONCE_CLIENT,
@@ -169,7 +170,9 @@ describe("createCoreClient", () => {
     await first.stop();
 
     const second = createCoreClient({ ...options, clientId: "other", redis });
-    expect(await safeCacheGet("auth-sdk:v1:token:abc")).toBeUndefined();
+    expect(
+      await safeCacheGet("auth-sdk:v1:token:abc", z.unknown())
+    ).toBeUndefined();
     await second.stop();
   });
 

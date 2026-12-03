@@ -1,6 +1,7 @@
 import { getOriginalStatus, requests } from "../handler.js";
 import { FileCache } from "../utils/fileCache.js";
 import type { Readable } from "stream";
+import { z } from "zod";
 import {
   asUploadSource,
   readUpTo,
@@ -151,7 +152,10 @@ export class FileServiceClient {
       return { "content-type": "application/octet-stream", etag: "test-etag" };
     }
     const cacheKey = objectCacheKey(bucket, key);
-    const cached = await this.cache.get<Record<string, string>>(cacheKey);
+    const cached = await this.cache.get<Record<string, string>>(
+      cacheKey,
+      z.record(z.string(), z.string())
+    );
     if (cached) return cached;
     const meta = await requests.files.getObjectMetadata(bucket, key);
     await this.cache.set(cacheKey, meta, OBJECT_METADATA_CACHE_TTL_SECONDS);
@@ -364,7 +368,10 @@ export class FileServiceClient {
       return this.makeMockBucket(name);
     }
     const cacheKey = `bucket:${name}`;
-    const cached = await this.cache.get<Bucket>(cacheKey);
+    const cached = await this.cache.get<Bucket>(
+      cacheKey,
+      z.looseObject({ name: z.string() })
+    );
     if (cached) return cached;
     try {
       const bucket = (await requests.files.getBucket(

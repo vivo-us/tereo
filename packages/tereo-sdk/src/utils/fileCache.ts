@@ -1,5 +1,6 @@
 import type { Redis } from "ioredis";
 import { logger } from "./logger.js";
+import { z } from "zod";
 import {
   ScopedCache,
   buildCachePrefix,
@@ -20,6 +21,8 @@ export interface FileServiceCacheOptions {
   /** Core's `REDIS_KEY_PREFIX`, which core puts in front of its channel names. */
   channelPrefix?: string;
 }
+
+const ObjectInvalidation = z.object({ bucket: z.string(), key: z.string() });
 
 let bucketChannel = BUCKET_INVALIDATE_CHANNEL;
 let objectChannel = OBJECT_INVALIDATE_CHANNEL;
@@ -60,10 +63,7 @@ export async function startFileServiceCache(
         return;
       }
       if (channel === objectChannel) {
-        const { bucket, key } = JSON.parse(message) as {
-          bucket: string;
-          key: string;
-        };
+        const { bucket, key } = ObjectInvalidation.parse(JSON.parse(message));
         await safeCacheDel(`${FILE_CACHE_PREFIX}object:${bucket}/${key}`);
         return;
       }

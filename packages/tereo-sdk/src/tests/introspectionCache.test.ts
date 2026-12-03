@@ -106,6 +106,7 @@ describe("AuthServiceClient introspection cache", () => {
   it("asks core again for a user once it is invalidated", async () => {
     const client = new AuthServiceClient();
     const id = "00000000-0000-7000-8000-000000000001";
+    tryHandleRequest.mockImplementation(async () => ({ data: { id } }));
     await client.getUser(id);
     await client.getUser(id);
     expect(tryHandleRequest).toHaveBeenCalledTimes(1);
@@ -117,6 +118,7 @@ describe("AuthServiceClient introspection cache", () => {
   it("asks core again for an organization once it is invalidated", async () => {
     const client = new AuthServiceClient();
     const id = "00000000-0000-7000-8000-000000000002";
+    tryHandleRequest.mockImplementation(async () => ({ data: { id } }));
     await client.getOrganization(id);
     await client.getOrganization(id);
     expect(tryHandleRequest).toHaveBeenCalledTimes(1);
