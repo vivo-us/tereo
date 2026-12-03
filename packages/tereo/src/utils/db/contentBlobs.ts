@@ -1,9 +1,9 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { discardScratchFile } from "../scratchFiles.js";
-import { prisma, withTransaction } from "./prisma.js";
 import { blobStore } from "../blobStore/index.js";
 import { NotFoundError } from "../errors.js";
 import { logger } from "../logger.js";
+import { prisma } from "./prisma.js";
 
 export interface UpsertContentBlobInput {
   hash: string;
@@ -32,10 +32,9 @@ export const requireByHash = async (
 };
 
 /**
- * The lock every writer of a blob's file holds, until its transaction ends:
- * `attach` from before it decides whose file the row points at until it
- * commits, and orphan cleanup around unlinking the file. A transaction-level
- * advisory lock, since the row may not exist yet.
+ * The lock `attach` holds from before it decides whose file the row points at
+ * until it commits, and disk reconciliation while it checks a file's row. A
+ * transaction-level advisory lock, since the row may not exist yet.
  */
 export const lockHash = async (
   hash: string,
@@ -53,16 +52,16 @@ export const lockHash = async (
  * attach creates the row and later ones (concurrent or not) find it:
  *
  * - **Created here**: the row takes this write's key material and the staged
- *   file is moved to `fsPath` (`blobStore.place`), replacing any file there —
- *   with no row, no reader uses it.
+ *   file is moved to `fsPath` (`blobStore.place`), a location issued to this
+ *   write alone.
  * - **Already there**: the row keeps its key material, which the file on disk
  *   was encrypted under, and the staged file is dropped. `orphaned_at` is
  *   cleared in the same statement, so a re-upload revives an orphan.
  *
  * `ON CONFLICT DO UPDATE` also waits on orphan cleanup's row lock
  * (`claimOrphan`): once cleanup deletes the row, this write creates it
- * afresh, and cleanup's unlink — taken under `lockHash` — sees the new row
- * and leaves the file alone.
+ * afresh at its own location, which cleanup's later delete of the old
+ * location cannot touch.
  */
 export const attach = async (
   input: UpsertContentBlobInput & { stagedPath: string },
@@ -106,11 +105,11 @@ export const attach = async (
 };
 
 /**
- * Clean up after a write whose transaction failed: drop its staged file and,
- * if no row now stands for the blob, the file at its content address (one
- * the failed write may have placed). Under `lockHash`, so a writer that is
- * creating the row has either placed its file and committed — the row is
- * seen — or not started.
+ * Clean up after a write whose transaction has ended without keeping its blob:
+ * drop its staged file and, unless the blob's row points at it, the file the
+ * write may have placed at `fsPath`. That location was issued to this write
+ * alone, so once its transaction is over no row will come to point at it —
+ * the check only keeps a file whose commit succeeded though it seemed to fail.
  */
 export const releaseStaged = async (blob: {
   hash: string;
@@ -118,14 +117,12 @@ export const releaseStaged = async (blob: {
   stagedPath: string;
 }): Promise<void> => {
   await discardScratchFile(blob.stagedPath);
-  await withTransaction(async (tx) => {
-    await lockHash(blob.hash, tx);
-    const row = await tx.contentBlob.findUnique({
-      where: { hash: blob.hash },
-      select: { hash: true },
-    });
-    if (!row) await blobStore.delete(blob.fsPath);
+  const row = await prisma.contentBlob.findUnique({
+    where: { hash: blob.hash },
+    select: { fsPath: true },
   });
+  if (row && blobStore.sameBlob(row.fsPath, blob.fsPath)) return;
+  await blobStore.delete(blob.fsPath);
 };
 
 /**

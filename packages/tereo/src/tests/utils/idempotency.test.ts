@@ -5,7 +5,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { discardScratchFile } from "../../utils/scratchFiles.js";
 import { withTransaction } from "../../utils/transaction.js";
 import { FIXTURE_USER_IDS } from "../support/principals.js";
-import { blobStore } from "../../utils/blobStore/index.js";
 import { saveBlobBuffer } from "../../utils/storage.js";
 import { getRedisClient } from "../../utils/redis.js";
 import { prisma } from "../../utils/db/prisma.js";
@@ -258,7 +257,7 @@ describe("withIdempotency", () => {
                   createdBy: getTestUserId(),
                   stagedPath: saved.stagedPath,
                 },
-                blobStore.locationFor(saved.hash),
+                saved.fsPath,
                 saved.keyMaterial,
                 tx
               );

@@ -54,10 +54,9 @@ export async function enqueueOrphanBlobCleanup(
 
 async function processOrphanBlobCleanup(hash: string): Promise<void> {
   if (isShuttingDown()) return;
-  // Phase 1 (txn): atomically claim the orphan row (SELECT FOR UPDATE) and
-  // delete it. We commit the DB intent before touching disk because any
-  // concurrent `attach` that was waiting on our row lock will now wake up, see
-  // no conflict, and INSERT a fresh row pointing at the same `fs_path`.
+  // Claim the orphan row (SELECT FOR UPDATE) and delete it. An `attach`
+  // waiting on the row lock then creates a fresh row at a location of its
+  // own, so the old one's file can be deleted after commit.
   const claimed = await withTransaction(async (tx) => {
     const row = await db.contentBlobs.claimOrphan(
       hash,
@@ -78,22 +77,8 @@ async function processOrphanBlobCleanup(hash: string): Promise<void> {
     return;
   }
 
-  // Phase 2: if an upload re-created a ContentBlob with this hash after Phase
-  // 1 committed, the file at `fs_path` is that blob's now. The check and the
-  // unlink run under the blob's lock (`lockHash`), which an upload creating
-  // the row holds from before it places its file until it commits — so the
-  // new row is seen here, or the upload places its file after the unlink.
-  await withTransaction(async (tx) => {
-    await db.contentBlobs.lockHash(hash, tx);
-    if (await db.contentBlobs.getByHash(hash, tx)) {
-      logger.info(
-        { hash, fsPath: claimed.fs_path },
-        "Orphan blob cleanup aborted — blob was re-uploaded after orphan claim"
-      );
-      return;
-    }
-    await blobStore.delete(claimed.fs_path);
-  });
+  // A crash before this leaves the file to disk reconciliation.
+  await blobStore.delete(claimed.fs_path);
 }
 
 export async function startOrphanBlobCleanup(): Promise<void> {

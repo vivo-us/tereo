@@ -1,13 +1,12 @@
 // @module-tag int
 // @module-tag files
 // @module-tag job
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getOrphanBlobCleanupQueue } from "../../jobs/queues.js";
 import { blobStore } from "../../utils/blobStore/index.js";
 import { prisma } from "../../utils/db/prisma.js";
 import db from "../../utils/db/index.js";
 import env from "../../env.js";
-import fs from "fs/promises";
 import {
   enqueueOrphanBlobCleanup,
   processOrphanBlobCleanup,
@@ -156,13 +155,73 @@ describe("processOrphanBlobCleanup", () => {
     expect(
       await prisma.contentBlob.findUnique({ where: { hash } })
     ).toMatchObject({ refCount: 1, orphanedAt: null });
-    await expect(
-      fs.access(blobStore.locationFor(hash))
-    ).resolves.toBeUndefined();
+    const { fsPath } = await db.contentBlobs.requireByHash(hash);
+    expect(await blobStore.exists(fsPath)).toBe(true);
     expect(
       await prisma.objectVersion.count({ where: { contentBlobHash: hash } })
     ).toBe(1);
   });
+
+  it(
+    "deletes the file after its row's removal commits, sparing an upload of the same content in between",
+    { tags: ["race"] },
+    async () => {
+      const bucket = await createTestBucket(token, { policy: "private" });
+      const body = `payload race ${Date.now()}`;
+      const upload = (key: string) =>
+        uploadTestObject(
+          token,
+          bucket.name,
+          key,
+          createTestFile(body, key, "text/plain")
+        );
+      await upload("first.txt");
+      const version = await prisma.objectVersion.findFirst({
+        where: { object: { bucketId: bucket.id, objectKey: "first.txt" } },
+      });
+      const hash = version!.contentBlobHash!;
+      hashes.push(hash);
+      const claimed = (await db.contentBlobs.requireByHash(hash)).fsPath;
+      await prisma.objectVersion.update({
+        where: { id: version!.id },
+        data: { deletedAt: new Date() },
+      });
+      await prisma.contentBlob.update({
+        where: { hash },
+        data: {
+          refCount: 0,
+          orphanedAt: new Date(
+            Date.now() -
+              (env.FILE_SERVICE_ORPHAN_BLOB_GRACE_SECONDS + 60) * 1000
+          ),
+        },
+      });
+
+      // The upload attaches under the blob's lock: it would wait for the end of
+      // a transaction the delete ran in, and the test would time out.
+      const realDelete = blobStore.delete.bind(blobStore);
+      const deleted: string[] = [];
+      const spy = vi
+        .spyOn(blobStore, "delete")
+        .mockImplementationOnce(async (location) => {
+          await upload("second.txt");
+          deleted.push(location);
+          return await realDelete(location);
+        });
+      try {
+        await processOrphanBlobCleanup(hash);
+      } finally {
+        spy.mockRestore();
+      }
+
+      expect(deleted).toEqual([claimed]);
+      expect(await blobStore.exists(claimed)).toBe(false);
+      const recreated = await db.contentBlobs.requireByHash(hash);
+      expect(recreated.refCount).toBe(1);
+      expect(recreated.fsPath).not.toBe(claimed);
+      expect(await blobStore.exists(recreated.fsPath)).toBe(true);
+    }
+  );
 
   it("refuses a reference count below zero", async () => {
     const hash = await orphanedBlob("negative.txt");

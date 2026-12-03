@@ -62,8 +62,24 @@ const put = async (hash: string, body = "ciphertext") => {
 describe("locationFor", () => {
   it("shards by the first two pairs of hash characters", () => {
     const hash = hashOf("ab12");
-    expect(store.locationFor(hash)).toBe(
-      path.join(root, "blobs", "ab", "12", hash)
+    const location = store.locationFor(hash);
+    expect(path.dirname(location)).toBe(path.join(root, "blobs", "ab", "12"));
+    expect(path.basename(location)).toMatch(
+      new RegExp(`^${hash}\\.[0-9a-f]{16}$`)
+    );
+  });
+
+  it("issues a new location at every call", () => {
+    const hash = hashOf("ab12");
+    expect(store.locationFor(hash)).not.toBe(store.locationFor(hash));
+  });
+
+  it("tells one blob's locations from another's, whatever the root was", () => {
+    const location = store.locationFor(hashOf("ab12"));
+    const underOldRoot = path.join("/old-root", path.relative(root, location));
+    expect(store.sameBlob(location, underOldRoot)).toBe(true);
+    expect(store.sameBlob(location, store.locationFor(hashOf("ab12")))).toBe(
+      false
     );
   });
 
@@ -106,7 +122,9 @@ describe("place", () => {
 
     expect(await fs.readFile(location, "utf8")).toBe("ciphertext");
     expect(await exists(staged)).toBe(false);
-    expect(await fs.readdir(path.dirname(location))).toEqual([hash]);
+    expect(await fs.readdir(path.dirname(location))).toEqual([
+      path.basename(location),
+    ]);
   });
 });
 
@@ -172,33 +190,26 @@ describe("listing", () => {
     const h1 = hashOf("ab12a");
     const h2 = hashOf("ab12b");
     const h3 = hashOf("ab34");
-    for (const h of [h3, h2, h1]) await put(h);
-    const stray = `${h1}.deadbeef.tmp`;
-    const strayPath = path.join(root, "blobs", "ab", "12", stray);
+    const l1 = await put(h1);
+    const l3 = await put(h3);
+    // Placed before locations carried a generation.
+    const legacy = path.join(root, "blobs", "ab", "12", h2);
+    await fs.writeFile(legacy, "ciphertext");
+    const strayPath = `${l1}.deadbeef.tmp`;
     await fs.writeFile(strayPath, "a copy a crash left behind");
     await fs.mkdir(path.join(root, "blobs", "ab", "12", "a-directory"));
 
+    const listed = (hash: string, location: string, sub: string) => ({
+      name: path.basename(location),
+      hash,
+      location,
+      cursor: { sub, afterFile: path.basename(location) },
+    });
     expect(await collect("ab")).toEqual([
-      {
-        hash: h1,
-        location: store.locationFor(h1),
-        cursor: { sub: "12", afterFile: h1 },
-      },
-      {
-        hash: stray,
-        location: strayPath,
-        cursor: { sub: "12", afterFile: stray },
-      },
-      {
-        hash: h2,
-        location: store.locationFor(h2),
-        cursor: { sub: "12", afterFile: h2 },
-      },
-      {
-        hash: h3,
-        location: store.locationFor(h3),
-        cursor: { sub: "34", afterFile: h3 },
-      },
+      listed(h1, l1, "12"),
+      listed(h1, strayPath, "12"),
+      listed(h2, legacy, "12"),
+      listed(h3, l3, "34"),
     ]);
   });
 
@@ -206,9 +217,13 @@ describe("listing", () => {
     const h1 = hashOf("ab12a");
     const h2 = hashOf("ab12b");
     const h3 = hashOf("ab34");
-    for (const h of [h1, h2, h3]) await put(h);
+    const l1 = await put(h1);
+    for (const h of [h2, h3]) await put(h);
 
-    const after = await collect("ab", { sub: "12", afterFile: h1 });
+    const after = await collect("ab", {
+      sub: "12",
+      afterFile: path.basename(l1),
+    });
     expect(after.map((l) => l.hash)).toEqual([h2, h3]);
     const fromSub = await collect("ab", { sub: "34" });
     expect(fromSub.map((l) => l.hash)).toEqual([h3]);

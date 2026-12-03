@@ -40,12 +40,16 @@ describe("processDiskReconShard", () => {
       } as unknown as Job<{ shard: string }>);
     let token: string;
     let liveHash: string;
+    let liveLocation: string;
     let shard: string;
     let seenKey: string;
     // Orphans share the live blob's directory, so one shard run covers all.
     const orphan = () => liveHash.slice(0, 4) + randomBytes(30).toString("hex");
-    const freshOrphan = { hash: "" };
-    const agedOrphan = { hash: "" };
+    const freshOrphan = { location: "" };
+    const agedOrphan = { location: "" };
+    // The live blob's hash, at a location its row does not point at.
+    const staleGeneration = { location: "" };
+    const nameOf = (location: string) => path.basename(location);
 
     beforeAll(async () => {
       token = await getTestAccessToken();
@@ -65,51 +69,69 @@ describe("processDiskReconShard", () => {
         where: { object: { bucketId: bucket.id, objectKey: key } },
       });
       liveHash = version!.contentBlobHash!;
+      liveLocation = (await db.contentBlobs.requireByHash(liveHash)).fsPath;
       shard = liveHash.slice(0, 2);
       seenKey = `file-service:reconcile:seen-missing:${shard}:${liveHash.slice(2, 4)}`;
 
-      freshOrphan.hash = orphan();
-      agedOrphan.hash = orphan();
-      for (const { hash } of [freshOrphan, agedOrphan]) {
-        await fs.mkdir(path.dirname(blobStore.locationFor(hash)), {
-          recursive: true,
-        });
-        await fs.writeFile(blobStore.locationFor(hash), "orphan");
+      freshOrphan.location = blobStore.locationFor(orphan());
+      agedOrphan.location = blobStore.locationFor(orphan());
+      staleGeneration.location = blobStore.locationFor(liveHash);
+      for (const { location } of [freshOrphan, agedOrphan, staleGeneration]) {
+        await fs.mkdir(path.dirname(location), { recursive: true });
+        await fs.writeFile(location, "orphan");
       }
 
-      // Both the aged orphan and the live blob look as if first seen missing
-      // two days ago; only the database row should save the live one.
+      // The aged orphans and the live blob look as if first seen missing two
+      // days ago; only its row pointing at it should save the live one.
       const redis = getRedisClient();
       const twoDaysAgo = String(Date.now() - 2 * DAY_MS);
-      await redis.hset(seenKey, agedOrphan.hash, twoDaysAgo);
-      await redis.hset(seenKey, liveHash, twoDaysAgo);
+      for (const location of [
+        agedOrphan.location,
+        staleGeneration.location,
+        liveLocation,
+      ]) {
+        await redis.hset(seenKey, nameOf(location), twoDaysAgo);
+      }
 
       await runShard(shard);
     });
 
     afterAll(async () => {
-      await fs.rm(blobStore.locationFor(freshOrphan.hash), { force: true });
-      await fs.rm(blobStore.locationFor(agedOrphan.hash), { force: true });
-      await getRedisClient().hdel(seenKey, freshOrphan.hash, agedOrphan.hash);
+      const orphans = [freshOrphan, agedOrphan, staleGeneration];
+      for (const { location } of orphans) {
+        await fs.rm(location, { force: true });
+      }
+      await getRedisClient().hdel(
+        seenKey,
+        ...orphans.map(({ location }) => nameOf(location))
+      );
       await cleanupTestEntities();
     });
 
-    it("keeps a blob with a content_blobs row and clears its sighting", async () => {
-      expect(await exists(blobStore.locationFor(liveHash))).toBe(true);
-      expect(await getRedisClient().hexists(seenKey, liveHash)).toBe(0);
+    it("keeps a blob its content_blobs row points at and clears its sighting", async () => {
+      expect(await exists(liveLocation)).toBe(true);
+      expect(
+        await getRedisClient().hexists(seenKey, nameOf(liveLocation))
+      ).toBe(0);
     });
 
     it("keeps an orphan on its first sighting, recording when it was seen", async () => {
-      expect(await exists(blobStore.locationFor(freshOrphan.hash))).toBe(true);
+      expect(await exists(freshOrphan.location)).toBe(true);
       const seen = Number(
-        await getRedisClient().hget(seenKey, freshOrphan.hash)
+        await getRedisClient().hget(seenKey, nameOf(freshOrphan.location))
       );
       expect(Date.now() - seen).toBeLessThan(DAY_MS);
     });
 
     it("deletes an orphan first seen missing over a day ago", async () => {
-      expect(await exists(blobStore.locationFor(agedOrphan.hash))).toBe(false);
-      expect(await getRedisClient().hexists(seenKey, agedOrphan.hash)).toBe(0);
+      expect(await exists(agedOrphan.location)).toBe(false);
+      expect(
+        await getRedisClient().hexists(seenKey, nameOf(agedOrphan.location))
+      ).toBe(0);
+    });
+
+    it("deletes a file of a live blob's hash that its row does not point at", async () => {
+      expect(await exists(staleGeneration.location)).toBe(false);
     });
   });
 
@@ -131,21 +153,22 @@ describe("processDiskReconShard", () => {
     const hash = randomBytes(32).toString("hex");
     const shard = hash.slice(0, 2);
     const seenKey = `file-service:reconcile:seen-missing:${shard}:${hash.slice(2, 4)}`;
+    const location = blobStore.locationFor(hash);
 
     afterAll(async () => {
       await prisma.contentBlob.deleteMany({ where: { hash } });
-      await fs.rm(blobStore.locationFor(hash), { force: true });
+      await fs.rm(location, { force: true });
       await getRedisClient().del(seenKey);
     });
 
     it("leaves a file whose row an upload is creating under the blob's lock", async () => {
-      await fs.mkdir(path.dirname(blobStore.locationFor(hash)), {
+      await fs.mkdir(path.dirname(location), {
         recursive: true,
       });
-      await fs.writeFile(blobStore.locationFor(hash), "stale");
+      await fs.writeFile(location, "placed");
       await getRedisClient().hset(
         seenKey,
-        hash,
+        path.basename(location),
         String(Date.now() - 2 * DAY_MS)
       );
 
@@ -162,7 +185,7 @@ describe("processDiskReconShard", () => {
             data: {
               hash,
               sizeBytes: 5n,
-              fsPath: blobStore.locationFor(hash),
+              fsPath: location,
               wrappedDek: Buffer.alloc(16),
               iv: Buffer.alloc(12),
               masterKeyVersion: 1,
@@ -181,7 +204,7 @@ describe("processDiskReconShard", () => {
       await upload;
       await run;
 
-      expect(await exists(blobStore.locationFor(hash))).toBe(true);
+      expect(await exists(location)).toBe(true);
     });
   });
 
@@ -236,6 +259,7 @@ describe("processDiskReconShard", () => {
         .spyOn(blobStore, "listBlobs")
         .mockImplementationOnce(async function* () {
           yield {
+            name: gone,
             hash: gone,
             location: path.join(storage.root, "blobs", shard, sub, gone),
             cursor: { sub, afterFile: gone },
