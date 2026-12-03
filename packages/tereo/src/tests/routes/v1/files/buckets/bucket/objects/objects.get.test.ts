@@ -91,3 +91,65 @@ describe("GET /v1/files/buckets/:name/objects and /objects/prefixes with include
     });
   });
 });
+
+describe("GET /v1/files/buckets/:name/objects sorted by sizeBytes", () => {
+  let token: string;
+  let bucket: string;
+  let big: string;
+  let ties: string[];
+
+  beforeAll(async () => {
+    token = await getTestAccessToken();
+    bucket = (await createTestBucket(token, { policy: "private" })).name;
+    const upload = async (key: string, body: string) =>
+      (
+        await uploadTestObject(
+          token,
+          bucket,
+          key,
+          createTestFile(body, key, "text/plain")
+        )
+      ).id as string;
+    big = await upload("big.txt", "xxxx");
+    ties = [];
+    for (const key of ["t1.txt", "t2.txt", "t3.txt"]) {
+      ties.push(await upload(key, "yy"));
+    }
+  });
+
+  afterAll(async () => {
+    await cleanupTestEntities();
+  });
+
+  const page = async (cursor?: string) => {
+    const res = await axios.get(`${BASE_URL}/buckets/${bucket}/objects`, {
+      headers: { Authorization: `Bearer ${token}` },
+      params: { sort: "sizeBytes", sortDir: "desc", limit: 1, cursor },
+    });
+    expect(res.status).toBe(HTTP_STATUS.OK);
+    return res.data as {
+      data: { id: string }[];
+      nextCursor: string | null;
+      prevCursor: string | null;
+    };
+  };
+
+  it("breaks ties by id ascending, reading forward and back", async () => {
+    const expected = [big, ...[...ties].sort()];
+    const forward: string[] = [];
+    let current = await page();
+    forward.push(...current.data.map((o) => o.id));
+    while (current.nextCursor) {
+      current = await page(current.nextCursor);
+      forward.push(...current.data.map((o) => o.id));
+    }
+    expect(forward).toEqual(expected);
+
+    const backward: string[] = [...current.data.map((o) => o.id)];
+    while (current.prevCursor) {
+      current = await page(current.prevCursor);
+      backward.unshift(...current.data.map((o) => o.id));
+    }
+    expect(backward).toEqual(expected);
+  });
+});

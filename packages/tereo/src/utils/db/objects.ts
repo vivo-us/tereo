@@ -321,10 +321,15 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
   if (sizeBytesDir !== null) {
     // Sort-by-size path: `sizeBytes` lives on `content_blobs`, so Prisma's
     // orderBy cannot reach it. Raw SQL joins objects → current versions →
-    // blobs, orders by (size_bytes, id), and returns the page of ids. We
+    // blobs, orders by size_bytes then id, and returns the page of ids. We
     // re-hydrate via `findMany` to preserve the regular shape.
     const direction = Prisma.raw(sizeBytesDir === "asc" ? "ASC" : "DESC");
     const op = Prisma.raw(sizeBytesDir === "asc" ? ">" : "<");
+    // Ties go by id ascending reading forward, whatever the size's direction,
+    // and descending reading backward: the direction `orderBy` gives `id`.
+    const idDir = orderBy?.find((entry) => "id" in entry)?.id ?? "asc";
+    const idDirection = Prisma.raw(idDir === "asc" ? "ASC" : "DESC");
+    const idOp = Prisma.raw(idDir === "asc" ? ">" : "<");
 
     const baseJoin = Prisma.sql`
       FROM "files"."objects" o
@@ -341,7 +346,7 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     `;
 
     const cursorClause = sizeBytesCursor
-      ? Prisma.sql`AND (cb."size_bytes" ${op} ${sizeBytesCursor.sizeBytes} OR (cb."size_bytes" = ${sizeBytesCursor.sizeBytes} AND o."id" ${op} ${sizeBytesCursor.id}::uuid))`
+      ? Prisma.sql`AND (cb."size_bytes" ${op} ${sizeBytesCursor.sizeBytes} OR (cb."size_bytes" = ${sizeBytesCursor.sizeBytes} AND o."id" ${idOp} ${sizeBytesCursor.id}::uuid))`
       : Prisma.empty;
 
     // Over-fetch by one to detect hasMore.
@@ -350,7 +355,7 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
         SELECT o."id", cb."size_bytes"
         ${baseJoin}
         ${cursorClause}
-        ORDER BY cb."size_bytes" ${direction}, o."id" ${direction}
+        ORDER BY cb."size_bytes" ${direction}, o."id" ${idDirection}
         LIMIT ${take + 1}
       `),
       countTotal(),
