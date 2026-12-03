@@ -1,0 +1,73 @@
+import { listBucketPermissions } from "../requests/files/permissions/index.js";
+import { listObjectPrefixes } from "../requests/files/prefixes/index.js";
+import { listObjectVersions } from "../requests/files/versions/index.js";
+import { listUserReports } from "../requests/auth/users/index.js";
+import { listBuckets } from "../requests/files/buckets/index.js";
+import { listObjects } from "../requests/files/objects/index.js";
+import { listShares } from "../requests/files/shares/index.js";
+import { listGuests } from "../requests/auth/guests/index.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toListPage } from "../utils/pages.js";
+import {
+  getEntriesByEntity,
+  listEntries,
+} from "../requests/audit/entries/index.js";
+import {
+  listGroupMembers,
+  listGroups,
+  listUserGroups,
+} from "../requests/auth/groups/index.js";
+
+const { tryHandleRequest } = vi.hoisted(() => ({ tryHandleRequest: vi.fn() }));
+vi.mock("../utils/tryHandleRequest.js", () => ({ tryHandleRequest }));
+
+beforeEach(() => tryHandleRequest.mockReset());
+
+/** A page from a core that predates `prevCursor`. */
+const olderCorePage = {
+  data: [{ id: "a" }],
+  hasMore: true,
+  limit: 1,
+  nextCursor: "n",
+};
+
+const LISTS: [string, () => Promise<unknown>][] = [
+  ["listGroups", () => listGroups()],
+  ["listGroupMembers", () => listGroupMembers("g")],
+  ["listUserGroups", () => listUserGroups("u")],
+  ["listUserReports", () => listUserReports("u")],
+  ["listGuests", () => listGuests({})],
+  ["listEntries", () => listEntries({})],
+  ["getEntriesByEntity", () => getEntriesByEntity("T", "e")],
+  ["listBuckets", () => listBuckets()],
+  ["listObjects", () => listObjects("b")],
+  ["listObjectPrefixes", () => listObjectPrefixes("b")],
+  ["listObjectVersions", () => listObjectVersions("b", "o")],
+  ["listBucketPermissions", () => listBucketPermissions("b")],
+  ["listShares", () => listShares("b")],
+];
+
+describe("list pages", () => {
+  it.each(LISTS)(
+    "%s answers prevCursor null when core leaves it out",
+    async (_name, list) => {
+      tryHandleRequest.mockResolvedValue({ data: olderCorePage });
+      expect(await list()).toEqual({ ...olderCorePage, prevCursor: null });
+    }
+  );
+
+  it.each(LISTS)("%s passes core's prevCursor through", async (_name, list) => {
+    tryHandleRequest.mockResolvedValue({
+      data: { ...olderCorePage, prevCursor: "p" },
+    });
+    expect(await list()).toMatchObject({ prevCursor: "p" });
+  });
+
+  it("toListPage keeps every other field", () => {
+    expect(toListPage({ ...olderCorePage, total: 3 })).toEqual({
+      ...olderCorePage,
+      total: 3,
+      prevCursor: null,
+    });
+  });
+});

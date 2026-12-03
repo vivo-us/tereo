@@ -1,4 +1,5 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
+import { toListPage } from "../../../utils/pages.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 import {
@@ -105,7 +106,7 @@ export const listGuests = async (
     "AS_0105",
     "Failed to list guests"
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const getGuestOptions = async (): Promise<GuestOptions> => {

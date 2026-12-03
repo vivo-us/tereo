@@ -1,6 +1,7 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { asciiJson, tagsHeader } from "../../../utils/headers.js";
 import { urlPath, type EncodedPath } from "../../paths.js";
+import { toListPage } from "../../../utils/pages.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { v7 as uuidv7 } from "uuid";
 import FormData from "form-data";
@@ -180,7 +181,7 @@ export const listObjects = async (
     "FS_0013",
     `Failed to list objects in bucket ${bucket}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 /**

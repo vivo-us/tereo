@@ -1,4 +1,5 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
+import { toListPage } from "../../../utils/pages.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 import type {
@@ -60,7 +61,7 @@ export const listEntries = async (
     "ALS_0003",
     "Failed to list audit log entries"
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const getEntry = async (id: string): Promise<AuditLogEntryWithNames> => {
@@ -93,5 +94,5 @@ export const getEntriesByEntity = async (
     "ALS_0005",
     `Failed to fetch audit log history for ${entityType} ${entityId}`
   );
-  return res.data;
+  return toListPage(res.data);
 };

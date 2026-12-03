@@ -1,4 +1,5 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
+import { toListPage } from "../../../utils/pages.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 import {
@@ -96,7 +97,7 @@ export const listUserReports = async (
     "AS_0119",
     `Failed to list the reports of user ${userId}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const setUserReportsTo = async (

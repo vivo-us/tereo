@@ -1,6 +1,6 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
+import { readAllPages, toListPage } from "../../../utils/pages.js";
 import { RequestError } from "../../../utils/errors.js";
-import { readAllPages } from "../../../utils/pages.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 import {
@@ -48,7 +48,7 @@ export const listGroups = async (
     "AS_0107",
     "Failed to list groups"
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const getGroup = async (id: string): Promise<WithVersion<Group>> => {
@@ -143,7 +143,7 @@ export const listGroupMembers = async (
     "AS_0113",
     `Failed to list members of group ${id}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 /** At most 500 user ids per call. */
@@ -263,5 +263,5 @@ export const listUserGroups = async (
     "AS_0117",
     `Failed to list the groups of user ${userId}`
   );
-  return res.data;
+  return toListPage(res.data);
 };

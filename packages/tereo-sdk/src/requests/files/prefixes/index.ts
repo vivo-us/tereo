@@ -1,5 +1,6 @@
 import type { ListPrefixesOptions, ListPrefixesResponse } from "./types.js";
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
+import { toListPage } from "../../../utils/pages.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 
@@ -20,5 +21,5 @@ export const listObjectPrefixes = async (
     "FS_0060",
     `Failed to list prefixes in bucket ${bucket}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
