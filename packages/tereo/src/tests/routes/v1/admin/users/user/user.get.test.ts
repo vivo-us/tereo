@@ -31,7 +31,6 @@ import {
   roleGranting,
 } from "../../../../../support/groups.js";
 
-
 interface UserRolesResponse {
   userId: string;
   roles: Array<{ id: string; via: { kind: "direct" } }>;

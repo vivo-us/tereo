@@ -33,7 +33,6 @@ import {
   roleGranting,
 } from "../../../../../support/groups.js";
 
-
 interface RoleResponse {
   id?: string;
   name?: string;
