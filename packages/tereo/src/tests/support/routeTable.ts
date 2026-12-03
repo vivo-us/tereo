@@ -5,15 +5,16 @@ import env from "../../env.js";
 export type RouteMethod = "get" | "post" | "put" | "patch" | "delete" | "head";
 
 /**
- * A route core mounts, with Express-style params (`/v1/admin/users/:id`): the
- * permission its `requirePermission` names, or else the one a path-less
- * `requirePermission` on a router above it names (null without either), whether it runs
- * the `idempotent` middleware, and its handlers' names in order.
+ * A route core mounts, with Express-style params (`/v1/admin/users/:id`):
+ * every permission a request must hold to reach it (the one a path-less
+ * `requirePermission` on a router above it names, then its own; empty with
+ * neither), whether it runs the `idempotent` middleware, and its handlers'
+ * names in order.
  */
 export type RouteEntry = {
   method: RouteMethod;
   path: string;
-  permission: string | null;
+  permissions: string[];
   idempotent: boolean;
   noStore: boolean;
   handlers: string[];
@@ -148,7 +149,13 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
         routes.push({
           method: method as RouteMethod,
           path: join(prefix, route.path),
-          permission: permission ?? gate,
+          permissions: [
+            ...new Set(
+              [gate, permission].filter(
+                (p): p is string => typeof p === "string"
+              )
+            ),
+          ],
           idempotent:
             handles.includes(idempotent) || handles.includes(idempotentNoStore),
           noStore: handles.includes(idempotentNoStore),
