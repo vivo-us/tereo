@@ -8,6 +8,7 @@ import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { setAsideAdmins } from "../support/adminGuard.js";
 import { createScimConnection } from "../support/scim.js";
 import { createTestUser } from "../support/auth/users.js";
+import { emittedEvents } from "../support/outboxLog.js";
 import { managedWith } from "../support/scimUsers.js";
 import { AppError } from "../../utils/errors.js";
 import db from "../../utils/db/index.js";
@@ -215,9 +216,7 @@ describe("scim mode", () => {
   it("scim add with nothing to add reports the skipped and dropped counts, writes no entry and emits no event", async () => {
     const group = await pushedGroup(c);
     const outsider = await managedWith(c);
-    const before = await prisma.outbox.count({
-      where: { payload: { path: ["entityId"], equals: group.id } },
-    });
+    const before = (await emittedEvents(group.id)).length;
     const entries = await prisma.auditLogEntry.count({
       where: { entityType: "Group", entityId: group.id },
     });
@@ -234,11 +233,7 @@ describe("scim mode", () => {
         where: { entityType: "Group", entityId: group.id },
       })
     ).toBe(entries);
-    expect(
-      await prisma.outbox.count({
-        where: { payload: { path: ["entityId"], equals: group.id } },
-      })
-    ).toBe(before);
+    expect(await emittedEvents(group.id)).toHaveLength(before);
   });
 
   it("scim audit entries carry scimConnectionId", async () => {

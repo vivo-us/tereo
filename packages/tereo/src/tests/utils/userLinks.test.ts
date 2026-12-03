@@ -3,6 +3,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import { ensureDefaultOrganization } from "../../utils/defaultOrganization.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
+import { emittedEvents } from "../support/outboxLog.js";
 import { prisma } from "../../utils/db/prisma.js";
 import { waitFor } from "../support/webhooks.js";
 import { randomBytes } from "node:crypto";
@@ -156,18 +157,7 @@ describe("userLinks", () => {
     const reset = await issueReset(user.id);
     const verify = await issueVerify(user.id);
 
-    const payloads = (
-      await prisma.outbox.findMany({ where: { destination: "webhook" } })
-    )
-      .map(
-        (r) =>
-          r.payload as {
-            eventType: string;
-            entityId: string;
-            data: Record<string, unknown>;
-          }
-      )
-      .filter((p) => p.entityId === user.id);
+    const payloads = await emittedEvents(user.id);
     const dataOf = (eventType: string) =>
       payloads.filter((p) => p.eventType === eventType).map((p) => p.data);
 
@@ -254,20 +244,9 @@ describe("userLinks", () => {
   it("markEmailVerified writes once", async () => {
     const user = await createUser();
     const verifiedEvents = async () =>
-      (await prisma.outbox.findMany({ where: { destination: "webhook" } }))
-        .map(
-          (r) =>
-            r.payload as {
-              eventType: string;
-              entityId: string;
-              data: { via: string };
-            }
-        )
-        .filter(
-          (p) =>
-            p.eventType === "tereo.auth.user.email-verified" &&
-            p.entityId === user.id
-        );
+      (await emittedEvents(user.id, "tereo.auth.user.email-verified")).map(
+        (e) => e.data as { via: string }
+      );
 
     const first = await prisma.$transaction((tx) =>
       markEmailVerified(tx, { userId: user.id, via: "link" })
@@ -280,7 +259,7 @@ describe("userLinks", () => {
     expect(second).toBe(false);
     const events = await verifiedEvents();
     expect(events).toHaveLength(1);
-    expect(events[0].data.via).toBe("link");
+    expect(events[0].via).toBe("link");
     const after = await prisma.user.findUniqueOrThrow({
       where: { id: user.id },
     });
