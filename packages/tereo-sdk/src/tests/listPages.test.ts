@@ -7,7 +7,7 @@ import { listObjects } from "../requests/files/objects/index.js";
 import { listShares } from "../requests/files/shares/index.js";
 import { listGuests } from "../requests/auth/guests/index.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { toListPage } from "../utils/pages.js";
+import { readAllPages, toListPage } from "../utils/pages.js";
 import {
   getEntriesByEntity,
   listEntries,
@@ -90,5 +90,24 @@ describe("list totals", () => {
     for (const [config] of tryHandleRequest.mock.calls) {
       expect(config.params).toMatchObject({ includeTotal: true });
     }
+  });
+});
+
+describe("readAllPages", () => {
+  it("follows nextCursor and drops a row repeated on a later page", async () => {
+    const pages = [
+      { data: [{ id: "a" }, { id: "b" }], hasMore: true, nextCursor: "n" },
+      { data: [{ id: "b" }, { id: "c" }], hasMore: false, nextCursor: null },
+    ];
+    const read = vi.fn(async () => pages.shift()!);
+    expect(await readAllPages(read)).toEqual([
+      { id: "a" },
+      { id: "b" },
+      { id: "c" },
+    ]);
+    expect(read.mock.calls).toEqual([
+      [{ limit: 200, cursor: undefined }],
+      [{ limit: 200, cursor: "n" }],
+    ]);
   });
 });

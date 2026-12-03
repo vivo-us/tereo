@@ -27,7 +27,29 @@ describe("fetchAllPages", () => {
   });
 });
 
+describe("fetchAllPages repeats", () => {
+  it("drops a row repeated on a later page", async () => {
+    const { axios } = client(page(["a", "b"], "c1"), page(["b", "c"], null));
+    expect(await fetchAllPages(axios, "/v1/x")).toEqual([
+      { id: "a" },
+      { id: "b" },
+      { id: "c" },
+    ]);
+  });
+});
+
 describe("fetchAllPagesAtVersion", () => {
+  it("drops a row repeated on a later page", async () => {
+    const { axios } = client(
+      page(["a", "b"], "c1", '"1"'),
+      page(["b"], null, '"1"')
+    );
+    expect((await fetchAllPagesAtVersion(axios, "/v1/x")).rows).toEqual([
+      { id: "a" },
+      { id: "b" },
+    ]);
+  });
+
   it("returns every page's rows with their common ETag", async () => {
     const { axios } = client(
       page(["a"], "c1", '"1"'),

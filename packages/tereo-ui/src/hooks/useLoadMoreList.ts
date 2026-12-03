@@ -1,4 +1,5 @@
 import { useInfiniteQuery, type QueryKey } from "@tanstack/react-query";
+import { appendNew } from "@/utils/fetchAllPages";
 import type { AxiosInstance } from "axios";
 import { useMemo } from "react";
 
@@ -52,10 +53,14 @@ const useLoadMoreList = <T>({
     getNextPageParam: (last) =>
       last.hasMore && last.nextCursor ? last.nextCursor : undefined,
   });
-  const rows = useMemo(
-    () => query.data?.pages.flatMap((p) => p.data ?? []) ?? [],
-    [query.data]
-  );
+  // A row that moved between pages comes back on a later one: shown once.
+  const rows = useMemo(() => {
+    const seen = new Set<unknown>();
+    return (query.data?.pages ?? []).reduce<T[]>(
+      (all, p) => appendNew(all, p.data ?? [], seen),
+      []
+    );
+  }, [query.data]);
   return { ...query, rows, total: query.data?.pages[0]?.total };
 };
 

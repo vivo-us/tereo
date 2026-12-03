@@ -52,15 +52,27 @@ export const toListPage = <
   prevCursor: page.prevCursor ?? null,
 });
 
-/** Reads a cursor-paginated list to its end, `MAX_PAGE_SIZE` rows a request. */
+/**
+ * Reads a cursor-paginated list to its end, `MAX_PAGE_SIZE` rows a request.
+ * A row whose sort value changed while the list was read can come back on a
+ * later page (standard 5.15): a row whose `id` was already read is dropped.
+ */
 export const readAllPages = async <T>(
   read: (page: PageQuery) => Promise<Page<T>>
 ): Promise<T[]> => {
   const rows: T[] = [];
+  const seen = new Set<unknown>();
   let cursor: string | undefined;
   do {
     const page = await read({ limit: MAX_PAGE_SIZE, cursor });
-    rows.push(...page.data);
+    for (const row of page.data) {
+      const id = (row as { id?: unknown } | null)?.id;
+      if (id !== undefined && id !== null) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+      }
+      rows.push(row);
+    }
     cursor = (page.hasMore && page.nextCursor) || undefined;
   } while (cursor);
   return rows;
