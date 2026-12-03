@@ -1,8 +1,8 @@
 import { decrementUsage, lockForWrite, reserveQuota } from "./buckets.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { BadRequestError, NotFoundError } from "../errors.js";
+import { prisma, withTransaction } from "./prisma.js";
 import * as contentBlobs from "./contentBlobs.js";
-import { prisma } from "./prisma.js";
 import { findPage } from "./page.js";
 
 export interface CreateVersionInput {
@@ -282,7 +282,7 @@ export const softDeleteVersion = async (
 ) => {
   const run = (tx: Prisma.TransactionClient) =>
     softDelete(bucketId, objectId, versionId, deletedBy, tx);
-  return outerTx ? await run(outerTx) : await prisma.$transaction(run);
+  return outerTx ? await run(outerTx) : await withTransaction(run);
 };
 
 export interface PurgeNonCurrentResult {
@@ -341,7 +341,7 @@ export const purgeNonCurrentBulk = async (
     const remaining = maxTotal - purgedCount;
     const take = Math.min(batchSize, remaining);
 
-    const batch = await prisma.$transaction(async (tx) => {
+    const batch = await withTransaction(async (tx) => {
       const rows = await tx.$queryRaw<
         Array<{
           id: string;

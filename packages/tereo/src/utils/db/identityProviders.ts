@@ -1,7 +1,7 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { prisma, withTransaction } from "./prisma.js";
 import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
-import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -169,7 +169,7 @@ export const setDomainRoles = async (
     });
   };
   if (tx) return await run(tx);
-  await prisma.$transaction(run);
+  await withTransaction(run);
 };
 
 /** Every provider's id and sealed client secret. */

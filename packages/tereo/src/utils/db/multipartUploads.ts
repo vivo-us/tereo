@@ -1,6 +1,6 @@
 import { BadRequestError, ConflictError, NotFoundError } from "../errors.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
-import { prisma } from "./prisma.js";
+import { prisma, withTransaction } from "./prisma.js";
 import { v7 as uuidv7 } from "uuid";
 import {
   generateStagingDek,
@@ -153,7 +153,7 @@ export const listParts = async (uploadId: string) => {
  * read here are not displaced while being read.
  */
 export const getActiveWithParts = async (uploadId: string) =>
-  prisma.$transaction(async (tx) => {
+  withTransaction(async (tx) => {
     await tx.$queryRaw`
       SELECT "id" FROM "files"."multipart_uploads"
       WHERE "id" = ${uploadId}::uuid
@@ -201,7 +201,7 @@ export const upsertPart = async (
     };
   }
 ) =>
-  prisma.$transaction(async (tx) => {
+  withTransaction(async (tx) => {
     // Parts of one upload are recorded one at a time, so each sees the bytes
     // the others staged.
     const rows = await tx.$queryRaw<{ active: boolean }[]>`

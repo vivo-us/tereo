@@ -2,9 +2,9 @@ import { reserveQuota, decrementUsage, lockForWrite } from "./buckets.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import * as multipartUploads from "./multipartUploads.js";
 import * as objectVersions from "./objectVersions.js";
+import { prisma, withTransaction } from "./prisma.js";
 import * as contentBlobs from "./contentBlobs.js";
 import { escapeLike } from "./like.js";
-import { prisma } from "./prisma.js";
 import { findPage } from "./page.js";
 import {
   assertWritePreconditions,
@@ -755,7 +755,7 @@ export const upsertWithBlob = async (
     };
   };
   try {
-    return outerTx ? await run(outerTx) : await prisma.$transaction(run);
+    return outerTx ? await run(outerTx) : await withTransaction(run);
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -955,7 +955,7 @@ export const removeObjectById = async (
     );
     return { ...result, objectKey: existing.objectKey };
   };
-  return tx ? run(tx) : prisma.$transaction(run);
+  return tx ? run(tx) : withTransaction(run);
 };
 
 /**
@@ -1004,7 +1004,7 @@ export const removeExpiredObjects = async (
             AND ov."created_at" < ${rule.lastWrittenBefore}
         )`
       : Prisma.sql`o."delete_after" < ${rule.deleteAfterBefore}`;
-  return await prisma.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     // NO KEY UPDATE, not UPDATE: a plain FOR UPDATE would also skip rows held
     // only by a foreign-key check, like the access log written after an upload.
     const rows = await tx.$queryRaw<{ id: string; object_key: string }[]>`
@@ -1210,7 +1210,7 @@ export const restoreObjectVersion = async (
     };
   };
   try {
-    return outerTx ? await run(outerTx) : await prisma.$transaction(run);
+    return outerTx ? await run(outerTx) : await withTransaction(run);
   } catch (err) {
     // A live object created under the same key after the check above.
     if (
@@ -1268,7 +1268,7 @@ export const branchCurrentVersion = async (
     );
     return true;
   };
-  return tx ? await run(tx) : await prisma.$transaction(run);
+  return tx ? await run(tx) : await withTransaction(run);
 };
 
 /**
@@ -1312,7 +1312,7 @@ export const renameObject = async (
     };
   };
   try {
-    return tx ? await run(tx) : await prisma.$transaction(run);
+    return tx ? await run(tx) : await withTransaction(run);
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -1615,7 +1615,7 @@ export const purgeSoftDeletedObjects = async (
   ) => Promise<void>
 ): Promise<{ purgedIds: string[]; freedHashes: string[] }> => {
   if (ids.length === 0) return { purgedIds: [], freedHashes: [] };
-  return await prisma.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     const rows = await tx.$queryRaw<{ id: string }[]>`
       SELECT "id"
       FROM "files"."objects"
@@ -1718,7 +1718,7 @@ export const removeObjectsBulk = async (
     const remaining = maxTotal - deletedObjects.length;
     const take = Math.min(batchSize, remaining);
 
-    const batch = await prisma.$transaction(async (tx) => {
+    const batch = await withTransaction(async (tx) => {
       let rows: Array<{ id: string; object_key: string }>;
       if (filter.kind === "prefix") {
         rows = await tx.$queryRaw<Array<{ id: string; object_key: string }>>`
@@ -1855,7 +1855,7 @@ export const releaseBucketBlobRefsBatch = async (
   deletedBy: string,
   batchSize: number
 ): Promise<{ processed: number; freedHashes: string[]; hasMore: boolean }> => {
-  return await prisma.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     // Lock this batch of rows under their parent object rows. Using FOR UPDATE
     // SKIP LOCKED means we can run batches concurrently and against an active
     // lifecycle-sweep without deadlocking.

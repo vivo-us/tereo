@@ -1,4 +1,4 @@
-import { prisma, setStatementTimeout } from "./prisma.js";
+import { setStatementTimeout, withTransaction } from "./prisma.js";
 import { pgErrorCodes } from "../prismaErrors.js";
 import env from "../../env.js";
 
@@ -22,7 +22,7 @@ export const runPartitionDdl = async (
   statements: string[]
 ): Promise<boolean> => {
   try {
-    await prisma.$transaction(
+    await withTransaction(
       async (tx) => {
         await setStatementTimeout(tx, 60_000);
         await tx.$executeRawUnsafe(

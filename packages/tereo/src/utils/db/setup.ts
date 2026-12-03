@@ -1,5 +1,5 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
-import { prisma } from "./prisma.js";
+import { prisma, withTransaction } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -47,14 +47,14 @@ export const removeTokensExpiringFrom = async (at: Date) => {
 
 /** Leaves `hash` the only token, expiring at `expiresAt`, in one transaction. */
 export const replaceTokens = async (hash: string, expiresAt: Date) => {
-  await prisma.$transaction([
-    prisma.setupToken.deleteMany({ where: { hash: { not: hash } } }),
-    prisma.setupToken.upsert({
+  await withTransaction(async (tx) => {
+    await tx.setupToken.deleteMany({ where: { hash: { not: hash } } });
+    await tx.setupToken.upsert({
       where: { hash },
       create: { hash, expiresAt },
       update: { expiresAt },
-    }),
-  ]);
+    });
+  });
 };
 
 export const removeAllTokens = async (tx: Tx) => {

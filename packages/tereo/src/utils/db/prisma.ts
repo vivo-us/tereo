@@ -202,7 +202,7 @@ export const withStatementTimeout = <T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
   options?: { timeout?: number }
 ): Promise<T> =>
-  prisma.$transaction(async (tx) => {
+  withTransaction(async (tx) => {
     await setStatementTimeout(tx, timeoutMs);
     return fn(tx);
   }, options);

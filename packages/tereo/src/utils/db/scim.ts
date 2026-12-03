@@ -3,9 +3,9 @@ import type { User } from "../../../prisma/generated/client/index.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { SYSTEM_USER_ID } from "../../definitions/systemUser.js";
 import { emailDomain, normalizeEmail } from "../email.js";
+import { prisma, withTransaction } from "./prisma.js";
 import type { ScimFilter } from "../scim/filter.js";
 import { NotFoundError } from "../errors.js";
-import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -438,20 +438,19 @@ export const listVisibleUsers = async (
   if (filter.length === 0) {
     const where = managedWhere(scope.connectionId);
     // One snapshot, so the total and the page agree.
-    const [items, total] = await prisma.$transaction(
-      [
-        prisma.user.findMany({
+    return await withTransaction(
+      async (tx) => ({
+        items: await tx.user.findMany({
           where,
           include: { scimLink: true },
           orderBy: { id: "asc" },
           skip: page.skip,
           take: page.take,
         }),
-        prisma.user.count({ where }),
-      ],
+        total: await tx.user.count({ where }),
+      }),
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
     );
-    return { items, total };
   }
 
   const domains = domainsOnce(scope.providerId);

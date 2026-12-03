@@ -1,5 +1,5 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
-import { prisma } from "./prisma.js";
+import { prisma, withTransaction } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -15,7 +15,7 @@ export const createSession = async (
  * one gets it; the other, and a callback at another provider, get null.
  */
 export const consumeSession = async (stateHash: string, providerId: string) => {
-  return await prisma.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     const session = await tx.upstreamAuthSession.findFirst({
       where: { stateHash, providerId, expiresAt: { gt: new Date() } },
     });

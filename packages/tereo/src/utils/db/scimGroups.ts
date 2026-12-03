@@ -2,9 +2,9 @@ import type { ScimGroup } from "../../../prisma/generated/client/index.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import type { Group } from "../../../prisma/generated/client/index.js";
 import type { ScimGroupFilter } from "../scim/filter.js";
+import { prisma, withTransaction } from "./prisma.js";
 import type { PageOptions } from "./groups.js";
 import { findPage } from "./page.js";
-import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -170,16 +170,15 @@ export const listLinks = async (
     skip: opts.skip,
     take: opts.take,
   } as const;
-  if (tx) {
-    const links = await tx.scimGroup.findMany(page);
-    return { links, total: await tx.scimGroup.count({ where }) };
-  }
+  const run = async (client: Tx) => ({
+    links: await client.scimGroup.findMany(page),
+    total: await client.scimGroup.count({ where }),
+  });
+  if (tx) return await run(tx);
   // One snapshot, so the total and the page agree.
-  const [links, total] = await prisma.$transaction([
-    prisma.scimGroup.findMany(page),
-    prisma.scimGroup.count({ where }),
-  ]);
-  return { links, total };
+  return await withTransaction(run, {
+    isolationLevel: "RepeatableRead",
+  });
 };
 
 /** The connection's linked groups the user is a member of. */

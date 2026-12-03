@@ -1,9 +1,9 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { discardScratchFile } from "../scratchFiles.js";
+import { prisma, withTransaction } from "./prisma.js";
 import { blobStore } from "../blobStore/index.js";
 import { NotFoundError } from "../errors.js";
 import { logger } from "../logger.js";
-import { prisma } from "./prisma.js";
 
 export interface UpsertContentBlobInput {
   hash: string;
@@ -118,7 +118,7 @@ export const releaseStaged = async (blob: {
   stagedPath: string;
 }): Promise<void> => {
   await discardScratchFile(blob.stagedPath);
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await lockHash(blob.hash, tx);
     const row = await tx.contentBlob.findUnique({
       where: { hash: blob.hash },

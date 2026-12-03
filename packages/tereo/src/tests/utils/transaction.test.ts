@@ -1,9 +1,15 @@
 // @module-tag int
 // @module-tag platform
 import { inTransaction, withTransaction } from "../../utils/transaction.js";
-import { prisma, withDbClient } from "../../utils/db/prisma.js";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Prisma } from "../../utils/db/prisma.js";
+import { randomUUID } from "node:crypto";
+import db from "../../utils/db/index.js";
+import {
+  prisma,
+  withDbClient,
+  withStatementTimeout,
+} from "../../utils/db/prisma.js";
 
 // Rows the reaper never claims (due in a year) under a destination nothing
 // dispatches, so a committed one stays until the test deletes it.
@@ -86,6 +92,27 @@ describe("withTransaction", () => {
     ).rejects.toThrow("boom");
     release();
     expect(await later).toBe(false);
+  });
+
+  it.each([
+    [
+      "withStatementTimeout",
+      () => withStatementTimeout(1000, async () => undefined),
+    ],
+    [
+      "a db helper that opens its own transaction",
+      () => db.upstreamAuth.consumeSession("not-a-state", randomUUID()),
+    ],
+  ])("refuses %s inside a transaction", async (_name, open) => {
+    await expect(withTransaction(() => open())).rejects.toThrow(
+      "withTransaction called inside a transaction"
+    );
+  });
+
+  it("marks the transactions db helpers open", async () => {
+    expect(await withStatementTimeout(1000, async () => inTransaction())).toBe(
+      true
+    );
   });
 
   it("joins the transaction a read runs on through withDbClient", async () => {
