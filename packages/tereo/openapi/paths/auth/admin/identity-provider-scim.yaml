@@ -12,10 +12,11 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.identity-providers.read`
     operationId: getAdminScimConnection
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - tereo.identity-providers.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:

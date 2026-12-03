@@ -103,6 +103,17 @@ describe("route table", () => {
       "tereo.roles.write"
     );
     expect(find("get", "/v1/admin/roles")?.permission).toBe("tereo.roles.read");
+    // A path-less requirePermission on the router gates the routes after it,
+    // unless a route names its own.
+    expect(find("get", "/v1/admin/identity-providers/:id")?.permission).toBe(
+      "tereo.identity-providers.read"
+    );
+    expect(
+      find("get", "/v1/admin/identity-providers/:id/scim")?.permission
+    ).toBe("tereo.identity-providers.read");
+    expect(find("patch", "/v1/admin/identity-providers/:id")?.permission).toBe(
+      "tereo.identity-providers.write"
+    );
     for (const route of routes) {
       expect([typeof route.permission]).toContain(
         route.permission === null ? "object" : "string"

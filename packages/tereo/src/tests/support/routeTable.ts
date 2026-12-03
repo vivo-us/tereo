@@ -6,7 +6,8 @@ export type RouteMethod = "get" | "post" | "put" | "patch" | "delete" | "head";
 
 /**
  * A route core mounts, with Express-style params (`/v1/admin/users/:id`): the
- * permission its `requirePermission` names (null without one), whether it runs
+ * permission its `requirePermission` names, or else the one a path-less
+ * `requirePermission` on a router above it names (null without either), whether it runs
  * the `idempotent` middleware, and its handlers' names in order.
  */
 export type RouteEntry = {
@@ -29,6 +30,7 @@ const METHODS: readonly string[] = [
 
 interface RouterLike {
   stack: Array<{
+    handle: unknown;
     route?: {
       path: unknown;
       methods: Record<string, boolean>;
@@ -102,9 +104,36 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
   }
 
   const routes: RouteEntry[] = [];
-  const walk = (router: RouterLike, prefix: string) => {
-    for (const { route } of router.stack) {
-      if (!route) continue;
+  // A router's stack holds its routes and its `use` layers in the order they
+  // were registered; the `use` layers line up one for one with the handlers
+  // recorded in `mounts`. A path-less `requirePermission` gates every route
+  // registered after it, in this router and in the routers it mounts later.
+  const walk = (router: RouterLike, prefix: string, gate: string | null) => {
+    const uses = (mounts.get(router) ?? []).flatMap(({ path, handlers }) =>
+      handlers.map((handler) => ({ path, handler }))
+    );
+    let next = 0;
+    for (const layer of router.stack) {
+      const { route } = layer;
+      if (!route) {
+        const use = uses[next++];
+        if (use?.handler !== layer.handle) {
+          throw new Error(`Unrecorded middleware under ${prefix || "/"}`);
+        }
+        if (isRouter(use.handler)) {
+          walk(use.handler, join(prefix, use.path), gate);
+          continue;
+        }
+        const permission = (use.handler as { permission?: unknown }).permission;
+        if (typeof permission !== "string") continue;
+        if (use.path !== "/") {
+          throw new Error(
+            `requirePermission mounted at ${join(prefix, use.path)}: only path-less gates are supported`
+          );
+        }
+        gate = permission;
+        continue;
+      }
       if (typeof route.path !== "string") {
         throw new Error(`Unsupported route path under ${prefix}`);
       }
@@ -119,7 +148,7 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
         routes.push({
           method: method as RouteMethod,
           path: join(prefix, route.path),
-          permission: permission ?? null,
+          permission: permission ?? gate,
           idempotent:
             handles.includes(idempotent) || handles.includes(idempotentNoStore),
           noStore: handles.includes(idempotentNoStore),
@@ -129,12 +158,10 @@ export const collectRoutes = async (): Promise<RouteEntry[]> => {
         });
       }
     }
-    for (const { path, handlers } of mounts.get(router) ?? []) {
-      for (const handler of handlers) {
-        if (isRouter(handler)) walk(handler, join(prefix, path));
-      }
+    if (next !== uses.length) {
+      throw new Error(`Recorded middleware missing under ${prefix || "/"}`);
     }
   };
-  walk(root, "");
+  walk(root, "", null);
   return routes;
 };

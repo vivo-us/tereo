@@ -10268,10 +10268,11 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.identity-providers.read`
       operationId: getAdminIdentityProvider
       security:
-        - BearerAuth: []
+        - BearerAuth:
+            - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
       responses:
@@ -10492,10 +10493,11 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.identity-providers.read`
       operationId: getAdminScimConnection
       security:
-        - BearerAuth: []
+        - BearerAuth:
+            - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
       responses:
