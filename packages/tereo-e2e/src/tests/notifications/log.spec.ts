@@ -27,9 +27,12 @@ test("a sent email appears in the notification log, with its deliveries", async 
   await expect(row).toContainText(SUBJECT);
   await row.click();
 
+  // Core redacts a notification's content once it is sent, so the detail
+  // shows the recipient and status, not the subject.
   const detail = page.getByRole("dialog", { name: "Notification" });
-  await expect(detail).toContainText(SUBJECT);
   await expect(detail).toContainText(email);
+  await expect(detail).toContainText("Sent");
+  await expect(detail).toContainText("Content removed after sending");
   await expect(
     detail.getByRole("heading", { name: "Deliveries" })
   ).toBeVisible();
