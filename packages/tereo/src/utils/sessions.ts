@@ -358,6 +358,9 @@ const closingSocketsAnyway = async <T>(
   try {
     return await revoke(close);
   } catch (err) {
+    // With the database unreachable this fails too, and API pods never send
+    // socket messages themselves: the sockets stay open until the periodic
+    // re-check (`revalidateLocalSockets`) or their token's expiry closes them.
     await withTransaction(close).catch((closeErr: unknown) => {
       logger.warn({ err: closeErr }, "Websocket disconnect not queued");
     });
