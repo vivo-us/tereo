@@ -143,7 +143,7 @@ to the **test service** (`support/testService.ts`: `ensurePermission(name)`;
 `createTestEventType()`), never to core, whose declaration would retire them.
 `routes/routes.permissions.test.ts` walks every mounted route and proves 401 without a token and
 403 from a permission gate for a token with none (allowlists with reasons in
-`support/routeAllowlists.ts`); a new route still needs its own `.permissions` test for its rules.
+`support/pure/routeAllowlists.ts`); a new route still needs its own `.permissions` test for its rules.
 Side effects: tests may read the test database through `prisma` — audit rows
 (`prisma.auditLogEntry`), webhook deliveries (`waitFor` the `webhookDelivery` row; the delivery
 worker is off under test), and jobs called directly (`processDeliveryRetention()`). -->

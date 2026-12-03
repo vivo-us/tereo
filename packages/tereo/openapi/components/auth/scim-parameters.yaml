@@ -1,0 +1,66 @@
+# Query and path parameters of /scim/v2 (RFC 7644).
+
+ScimFilterParam:
+  name: filter
+  in: query
+  required: false
+  description: |
+    A filter (RFC 7644 §3.4.2.2), `eq` only, optionally joined by `and`; attribute names
+    and the operator are case-insensitive. Users: `userName`, `externalId`,
+    `emails.value` (also `emails[type eq "work"].value`). Groups: `displayName`,
+    `externalId`. Anything else is `400 invalidFilter`.
+  schema:
+    type: string
+    maxLength: 2000
+    examples:
+      - 'userName eq "ada@example.com"'
+
+ScimStartIndexParam:
+  name: startIndex
+  in: query
+  required: false
+  description: The 1-based index of the first result (RFC 7644 §3.4.2.4). A value below 1 is read as 1.
+  schema:
+    type: integer
+    default: 1
+
+ScimCountParam:
+  name: count
+  in: query
+  required: false
+  description: |
+    The most results to return (RFC 7644 §3.4.2.4). Values above 200 are read as 200; a
+    negative one is `400 invalidValue`.
+  schema:
+    type: integer
+    minimum: 0
+    default: 100
+
+ScimUserIdParam:
+  name: id
+  in: path
+  required: true
+  description: The user's id, the core user id. Anything that is not a UUID is `404`.
+  schema:
+    type: string
+    format: uuid
+
+ScimGroupIdParam:
+  name: id
+  in: path
+  required: true
+  description: The group's id, the core group id
+  schema:
+    type: string
+
+ScimExcludedAttributesParam:
+  name: excludedAttributes
+  in: query
+  required: false
+  description: |
+    Attributes to leave out (RFC 7644 §3.9). Only `members` is honoured; other values are
+    ignored.
+  schema:
+    type: string
+    examples:
+      - members

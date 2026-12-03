@@ -36,6 +36,7 @@
       gets `401` without a token and `403` with one.
     operationId: listObjects
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -143,6 +144,7 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectByKey
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -202,6 +204,7 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: listObjectPrefixes
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -694,6 +697,7 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: downloadObject
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -934,6 +938,7 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectById
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -1193,6 +1198,7 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: listObjectVersionsById
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -1259,6 +1265,7 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: getObjectVersionById
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"
@@ -1377,6 +1384,7 @@
         (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
     operationId: downloadObjectVersionById
     security:
+      - {}
       - BearerAuth: []
     parameters:
       - $ref: "../../components/files/parameters.yaml#/BucketNameParam"

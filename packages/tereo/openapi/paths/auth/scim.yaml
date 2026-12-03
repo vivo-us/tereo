@@ -1,0 +1,627 @@
+# SCIM 2.0 (RFC 7643, RFC 7644): an identity provider's connection creates,
+# updates and deactivates users and pushes groups. These operations follow the
+# RFCs, not core's conventions: SCIM error bodies, `startIndex`/`count` pages,
+# no Idempotency-Key, no ETags. Full behaviour: docs/scim.md.
+/scim/v2/ServiceProviderConfig:
+  get:
+    tags:
+      - SCIM 2.0 - Discovery
+    summary: Get the service provider configuration
+    description: |
+      What this SCIM service supports (RFC 7644 §4, RFC 7643 §5).
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: getScimServiceProviderConfig
+    security:
+      - ScimBearer: []
+    responses:
+      "200":
+        description: The configuration
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimServiceProviderConfig"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+/scim/v2/ResourceTypes:
+  get:
+    tags:
+      - SCIM 2.0 - Discovery
+    summary: List the resource types
+    description: |
+      The resource types this service serves, `User` and `Group` (RFC 7644 §4, RFC 7643
+      §6), as one `ListResponse`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: getScimResourceTypes
+    security:
+      - ScimBearer: []
+    responses:
+      "200":
+        description: The resource types
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimResourceTypeListResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+/scim/v2/Schemas:
+  get:
+    tags:
+      - SCIM 2.0 - Discovery
+    summary: List the schemas
+    description: |
+      The User and Group schemas, generated from the same definitions the routes accept
+      (RFC 7644 §4, RFC 7643 §7), as one `ListResponse`. The enterprise-user extension is
+      not supported.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: getScimSchemas
+    security:
+      - ScimBearer: []
+    responses:
+      "200":
+        description: The schemas
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimSchemaListResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+/scim/v2/Users:
+  get:
+    tags:
+      - SCIM 2.0 - Users
+    summary: List users
+    description: |
+      A page of users (RFC 7644 §3.4.2), ordered by user id. Without a `filter`, the
+      connection's managed users; with one, also unmanaged users in the provider's domains
+      that match (an unmanaged user's `userName` is their email). Never writes.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: listScimUsers
+    security:
+      - ScimBearer: []
+    parameters:
+      - $ref: "../../components/auth/scim-parameters.yaml#/ScimFilterParam"
+      - $ref: "../../components/auth/scim-parameters.yaml#/ScimStartIndexParam"
+      - $ref: "../../components/auth/scim-parameters.yaml#/ScimCountParam"
+    responses:
+      "200":
+        description: A page of users
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimUserListResponse"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  post:
+    tags:
+      - SCIM 2.0 - Users
+    summary: Create a user
+    description: |
+      Creates a user (RFC 7644 §3.3), in one transaction, by what already exists:
+
+      - no account has the email: the user is created without a password, added to the
+        domain's organization as `member` with the domain's live default roles, and linked;
+      - an unmanaged, visible account has the email: it is adopted and the body applied as a
+        `PUT`, keeping its id;
+      - this connection's own deleted link for that user: it is revived and the body applied
+        as a `PUT` (a body without `active` means active).
+
+      `409 uniqueness` when the connection already manages a live user with that `userName`,
+      `externalId` or email, or the address belongs to a user the connection cannot see in its
+      domains. An email outside the provider's domains, or an archived or inactive domain
+      organization, is `400 invalidValue`. Audited like sign-in provisioning, with
+      `scimConnectionId`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: createScimUser
+    security:
+      - ScimBearer: []
+    requestBody:
+      required: true
+      content:
+        application/scim+json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimUserRequest"
+        application/json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimUserRequest"
+    responses:
+      "201":
+        description: The user, created, adopted or revived
+        headers:
+          Location:
+            description: The user's URL (`meta.location`)
+            schema:
+              type: string
+              format: uri
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimUser"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "409":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimConflictResponse"
+      "413":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+/scim/v2/Users/{id}:
+  parameters:
+    - $ref: "../../components/auth/scim-parameters.yaml#/ScimUserIdParam"
+  get:
+    tags:
+      - SCIM 2.0 - Users
+    summary: Get a user
+    description: |
+      The user (RFC 7644 §3.4.1), if the connection can see them: a user it manages, or an
+      unmanaged user in the provider's domains. Never writes.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: getScimUser
+    security:
+      - ScimBearer: []
+    responses:
+      "200":
+        description: The user
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimUser"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  put:
+    tags:
+      - SCIM 2.0 - Users
+    summary: Replace a user
+    description: |
+      Replaces the user's profile (RFC 7644 §3.5.1): a name attribute or `externalId` left
+      out is cleared. Adopts an unmanaged, visible user first. `active: false` deactivates
+      the user (sessions and tokens revoked); `active: true` reactivates them unless an admin
+      holds them inactive, and the response reports the real `active`. An email change
+      inside the provider's domains follows the admin path; outside them it is `400
+      invalidValue`.
+
+      `409 uniqueness` for an email another user has; `409` (no `scimType`) when the
+      last-admin check refuses a deactivation, or after three lost races with a concurrent
+      change.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: replaceScimUser
+    security:
+      - ScimBearer: []
+    requestBody:
+      required: true
+      content:
+        application/scim+json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimUserRequest"
+        application/json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimUserRequest"
+    responses:
+      "200":
+        description: The user
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimUser"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "409":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimConflictResponse"
+      "413":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  patch:
+    tags:
+      - SCIM 2.0 - Users
+    summary: Update a user
+    description: |
+      Changes only the attributes the operations name (RFC 7644 §3.5.2): `userName`,
+      `externalId`, `active`, `displayName`, `name` and its parts, and the email through
+      `emails`, `emails.value`, `emails[type eq "work"].value` or
+      `emails[primary eq true].value`. Other paths are ignored. `remove` of `emails`,
+      `userName` or `active` is `400 invalidValue`; `remove` without a path is `400
+      invalidPath`; an unsupported `op` is `400 invalidSyntax`. Otherwise as `PUT`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: patchScimUser
+    security:
+      - ScimBearer: []
+    requestBody:
+      required: true
+      content:
+        application/scim+json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimPatchRequest"
+        application/json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimPatchRequest"
+    responses:
+      "200":
+        description: The user
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimUser"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "409":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimConflictResponse"
+      "413":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  delete:
+    tags:
+      - SCIM 2.0 - Users
+    summary: Delete a user
+    description: |
+      Deletes the SCIM resource (RFC 7644 §3.6): the user is deactivated as for
+      `active: false` and leaves the connection's pushed groups; the core user is never
+      deleted. The resource then answers `404`. `409` (no `scimType`) when the last-admin
+      check refuses the deactivation.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: deleteScimUser
+    security:
+      - ScimBearer: []
+    responses:
+      "204":
+        description: Deleted
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "409":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimConflictResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+/scim/v2/Groups:
+  get:
+    tags:
+      - SCIM 2.0 - Groups
+    summary: List groups
+    description: |
+      A page of the groups the connection pushed (RFC 7644 §3.4.2), ordered by group id,
+      without `members`. `403` while the connection's groups target is `none`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: listScimGroups
+    security:
+      - ScimBearer: []
+    parameters:
+      - $ref: "../../components/auth/scim-parameters.yaml#/ScimFilterParam"
+      - $ref: "../../components/auth/scim-parameters.yaml#/ScimStartIndexParam"
+      - $ref: "../../components/auth/scim-parameters.yaml#/ScimCountParam"
+    responses:
+      "200":
+        description: A page of groups
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimGroupListResponse"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimForbiddenResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  post:
+    tags:
+      - SCIM 2.0 - Groups
+    summary: Create a group
+    description: |
+      Creates a group in the connection's groups target (RFC 7644 §3.3), with
+      `definitionSource` and `membershipSource` `scim`. Its slug comes from `displayName`,
+      numbered when taken. Members must be users the connection can see; members core cannot
+      add are recorded as skipped. More than 1,000 members is `400 tooMany`. `409` (no
+      `scimType`) when a group outside the directory keeps taking the chosen slug. `403`
+      while the groups target is `none`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: createScimGroup
+    security:
+      - ScimBearer: []
+    requestBody:
+      required: true
+      content:
+        application/scim+json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimGroupRequest"
+        application/json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimGroupRequest"
+    responses:
+      "201":
+        description: The group
+        headers:
+          Location:
+            description: The group's URL (`meta.location`)
+            schema:
+              type: string
+              format: uri
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimGroup"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimForbiddenResponse"
+      "409":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimConflictResponse"
+      "413":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+/scim/v2/Groups/{id}:
+  parameters:
+    - $ref: "../../components/auth/scim-parameters.yaml#/ScimGroupIdParam"
+  get:
+    tags:
+      - SCIM 2.0 - Groups
+    summary: Get a group
+    description: |
+      The group with its members (RFC 7644 §3.4.1), unless `excludedAttributes=members`.
+      `404` for a group the connection did not push; `403` while the groups target is
+      `none`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: getScimGroup
+    security:
+      - ScimBearer: []
+    parameters:
+      - $ref: "../../components/auth/scim-parameters.yaml#/ScimExcludedAttributesParam"
+    responses:
+      "200":
+        description: The group
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimGroup"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimForbiddenResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  put:
+    tags:
+      - SCIM 2.0 - Groups
+    summary: Replace a group
+    description: |
+      Replaces `displayName`, `externalId` and the whole member set (RFC 7644 §3.5.1). A
+      group holds at most 5,000 members and one request changes at most 1,000 memberships
+      (`400 tooMany`, nothing applied). `409` (no `scimType`) when a member removal would
+      leave core with no administrator.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: replaceScimGroup
+    security:
+      - ScimBearer: []
+    requestBody:
+      required: true
+      content:
+        application/scim+json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimGroupRequest"
+        application/json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimGroupRequest"
+    responses:
+      "200":
+        description: The group
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimGroup"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimForbiddenResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "409":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimConflictResponse"
+      "413":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  patch:
+    tags:
+      - SCIM 2.0 - Groups
+    summary: Update a group
+    description: |
+      Applies the operations in one transaction (RFC 7644 §3.5.2): `add`, `remove` or
+      `replace` on `members` (`remove` with `members[value eq "<id>"]`, or without a value
+      to clear the group), `replace` (or `add`) on `displayName` and `externalId`, `remove`
+      on `externalId`, and `add` or `replace` without a path, with an object value. Any other
+      path is `400 invalidPath`. Limits and `409` as `PUT`. A request that changes nothing
+      writes nothing.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: patchScimGroup
+    security:
+      - ScimBearer: []
+    requestBody:
+      required: true
+      content:
+        application/scim+json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimPatchRequest"
+        application/json:
+          schema:
+            $ref: "../../components/auth/scim-schemas.yaml#/ScimPatchRequest"
+    responses:
+      "200":
+        description: The group
+        content:
+          application/scim+json:
+            schema:
+              $ref: "../../components/auth/scim-schemas.yaml#/ScimGroup"
+      "400":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimBadRequestResponse"
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimForbiddenResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "409":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimConflictResponse"
+      "413":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"
+  delete:
+    tags:
+      - SCIM 2.0 - Groups
+    summary: Delete a group
+    description: |
+      Deletes the SCIM resource (RFC 7644 §3.6): the group is archived, its link and
+      skipped records deleted, and it becomes local, keeping its members and roles. The
+      directory creating it again makes a new group.
+
+      **Required permissions:**
+
+      - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+    operationId: deleteScimGroup
+    security:
+      - ScimBearer: []
+    responses:
+      "204":
+        description: Deleted
+      "401":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimUnauthorizedResponse"
+      "403":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimForbiddenResponse"
+      "404":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimNotFoundResponse"
+      "429":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimRateLimitResponse"
+      "500":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServerErrorResponse"
+      "503":
+        $ref: "../../components/auth/scim-responses.yaml#/ScimServiceUnavailableResponse"

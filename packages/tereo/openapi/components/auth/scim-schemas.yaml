@@ -1,0 +1,533 @@
+# SCIM 2.0 resources and messages (RFC 7643, RFC 7644), as /scim/v2 serves
+# them. They follow the RFCs, not core's own shapes: no `{ error,
+# error_description }` errors, no cursor pages.
+
+ScimError:
+  type: object
+  description: |
+    A SCIM error (RFC 7644 §3.12). Sent with `application/scim+json` and
+    `Cache-Control: no-store`.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        const: "urn:ietf:params:scim:api:messages:2.0:Error"
+    status:
+      description: The HTTP status code, as a string
+      type: string
+      examples:
+        - "404"
+    scimType:
+      description: |
+        Set only where RFC 7644 §3.12 defines a type for the error: `invalidValue`
+        (validation, a value longer than its column, an email outside the provider's
+        domains), `invalidFilter`, `invalidSyntax` (invalid JSON, an unsupported
+        PATCH `op`), `invalidPath`, `tooMany` (a Groups request over its limits),
+        `uniqueness` (`409`).
+      type: string
+      enum:
+        - invalidValue
+        - invalidFilter
+        - invalidSyntax
+        - invalidPath
+        - tooMany
+        - uniqueness
+    detail:
+      description: A human-readable explanation
+      type: string
+  required:
+    - schemas
+    - status
+    - detail
+
+ScimMeta:
+  type: object
+  description: Resource metadata (RFC 7643 §3.1)
+  properties:
+    resourceType:
+      type: string
+      examples:
+        - User
+    created:
+      type: string
+      format: date-time
+    lastModified:
+      type: string
+      format: date-time
+    location:
+      description: The resource's URL under `${PUBLIC_URL}/scim/v2`
+      type: string
+      format: uri
+  required:
+    - resourceType
+    - location
+
+ScimName:
+  type: object
+  description: The components of a user's name (RFC 7643 §4.1.1)
+  properties:
+    formatted:
+      type: string
+      maxLength: 100
+    givenName:
+      type: string
+      maxLength: 100
+    familyName:
+      type: string
+      maxLength: 100
+
+ScimEmail:
+  type: object
+  properties:
+    value:
+      type: string
+    type:
+      type: string
+      examples:
+        - work
+    primary:
+      description: A boolean; `"True"` / `"False"` strings are accepted in requests
+      oneOf:
+        - type: boolean
+        - type: string
+  required:
+    - value
+
+ScimUser:
+  type: object
+  description: |
+    A User (RFC 7643 §4.1). `id` is the core user id; `emails` holds the core
+    email alone, as the primary `work` address.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        const: "urn:ietf:params:scim:schemas:core:2.0:User"
+    id:
+      type: string
+      format: uuid
+    externalId:
+      description: Present when the directory set one
+      type: string
+    userName:
+      type: string
+    name:
+      $ref: "#/ScimName"
+    displayName:
+      type: string
+    emails:
+      type: array
+      items:
+        $ref: "#/ScimEmail"
+    active:
+      type: boolean
+    meta:
+      $ref: "#/ScimMeta"
+  required:
+    - schemas
+    - id
+    - userName
+    - name
+    - emails
+    - active
+    - meta
+
+ScimUserRequest:
+  type: object
+  description: |
+    A User to create or replace (RFC 7643 §4.1; RFC 7644 §3.3, §3.5.1). `password`, any
+    other attribute and unknown schemas are accepted and ignored. A `userName` that is
+    not an email needs an `emails` entry. On `PUT` a name attribute or `externalId`
+    left out is cleared.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+    userName:
+      type: string
+      minLength: 1
+      maxLength: 255
+    externalId:
+      type:
+        - string
+        - "null"
+      maxLength: 255
+    name:
+      oneOf:
+        - $ref: "#/ScimName"
+        - type: "null"
+    displayName:
+      type:
+        - string
+        - "null"
+      maxLength: 100
+    emails:
+      description: The primary address (else the first) becomes the core email
+      type:
+        - array
+        - "null"
+      items:
+        $ref: "#/ScimEmail"
+    active:
+      description: A boolean; `"True"` / `"False"` strings are accepted
+      oneOf:
+        - type: boolean
+        - type: string
+        - type: "null"
+  required:
+    - userName
+  additionalProperties: true
+
+ScimGroupMember:
+  type: object
+  description: |
+    A member of a group, with `$ref`, the user's SCIM URL (`…/scim/v2/Users/{id}`).
+  properties:
+    value:
+      description: The member's user id
+      type: string
+      format: uuid
+    display:
+      description: The user's name
+      type:
+        - string
+        - "null"
+  # `$ref` as a property name would read as a reference.
+  patternProperties:
+    "^\\$ref$":
+      type: string
+      format: uri
+  required:
+    - value
+
+ScimGroup:
+  type: object
+  description: |
+    A Group (RFC 7643 §4.2). `members` lists only users actually in the group; it is
+    left out of lists and of a read with `excludedAttributes=members`.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        const: "urn:ietf:params:scim:schemas:core:2.0:Group"
+    id:
+      type: string
+      format: uuid
+    externalId:
+      description: Present when the directory set one
+      type: string
+    displayName:
+      type: string
+    members:
+      type: array
+      items:
+        $ref: "#/ScimGroupMember"
+    meta:
+      $ref: "#/ScimMeta"
+  required:
+    - schemas
+    - id
+    - displayName
+    - meta
+
+ScimGroupRequest:
+  type: object
+  description: |
+    A Group to create or replace (RFC 7643 §4.2; RFC 7644 §3.3, §3.5.1). `PUT` replaces
+    `displayName`, `externalId` and the whole member set. Unknown attributes are ignored.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+    displayName:
+      type: string
+      minLength: 1
+      maxLength: 255
+    externalId:
+      type:
+        - string
+        - "null"
+      maxLength: 255
+    members:
+      description: At most 5,000; each `value` a user id
+      type:
+        - array
+        - "null"
+      items:
+        type: object
+        properties:
+          value:
+            type: string
+        required:
+          - value
+  required:
+    - displayName
+  additionalProperties: true
+
+ScimPatchRequest:
+  type: object
+  description: |
+    A PATCH (RFC 7644 §3.5.2). `op` is `add`, `replace` or `remove`, in any case; a
+    `path` may carry the resource's schema prefix. The operations are applied in one
+    transaction.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        examples:
+          - "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+    Operations:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        properties:
+          op:
+            type: string
+            examples:
+              - replace
+          path:
+            type: string
+          value: {}
+        required:
+          - op
+  required:
+    - Operations
+
+ScimListResponseBase:
+  type: object
+  description: |
+    A ListResponse (RFC 7644 §3.4.2): a page by `startIndex` (1-based) and `count`,
+    ordered by id.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        const: "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+    totalResults:
+      type: integer
+      minimum: 0
+    startIndex:
+      type: integer
+      minimum: 1
+    itemsPerPage:
+      type: integer
+      minimum: 0
+  required:
+    - schemas
+    - totalResults
+    - startIndex
+    - itemsPerPage
+    - Resources
+
+ScimUserListResponse:
+  allOf:
+    - $ref: "#/ScimListResponseBase"
+    - type: object
+      properties:
+        Resources:
+          type: array
+          items:
+            $ref: "#/ScimUser"
+
+ScimGroupListResponse:
+  allOf:
+    - $ref: "#/ScimListResponseBase"
+    - type: object
+      properties:
+        Resources:
+          type: array
+          items:
+            $ref: "#/ScimGroup"
+
+ScimServiceProviderConfig:
+  type: object
+  description: |
+    The service provider configuration (RFC 7643 §5): `patch` and `filter`
+    (`maxResults` 200) supported; `bulk`, `sort`, `etag` and `changePassword` not;
+    authentication by `oauthbearertoken`.
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        const: "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
+    patch:
+      $ref: "#/ScimSupported"
+    bulk:
+      type: object
+      properties:
+        supported:
+          type: boolean
+        maxOperations:
+          type: integer
+        maxPayloadSize:
+          type: integer
+    filter:
+      type: object
+      properties:
+        supported:
+          type: boolean
+        maxResults:
+          type: integer
+    changePassword:
+      $ref: "#/ScimSupported"
+    sort:
+      $ref: "#/ScimSupported"
+    etag:
+      $ref: "#/ScimSupported"
+    authenticationSchemes:
+      type: array
+      items:
+        type: object
+        properties:
+          type:
+            type: string
+          name:
+            type: string
+          description:
+            type: string
+          specUri:
+            type: string
+            format: uri
+          primary:
+            type: boolean
+    meta:
+      $ref: "#/ScimMeta"
+  required:
+    - schemas
+    - patch
+    - bulk
+    - filter
+    - changePassword
+    - sort
+    - etag
+    - authenticationSchemes
+
+ScimSupported:
+  type: object
+  properties:
+    supported:
+      type: boolean
+  required:
+    - supported
+
+ScimResourceType:
+  type: object
+  description: A resource type (RFC 7643 §6)
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        const: "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+    id:
+      type: string
+      enum:
+        - User
+        - Group
+    name:
+      type: string
+    endpoint:
+      type: string
+      examples:
+        - /Users
+    description:
+      type: string
+    schema:
+      type: string
+    meta:
+      $ref: "#/ScimMeta"
+  required:
+    - schemas
+    - id
+    - name
+    - endpoint
+    - schema
+
+ScimResourceTypeListResponse:
+  allOf:
+    - $ref: "#/ScimListResponseBase"
+    - type: object
+      properties:
+        Resources:
+          type: array
+          items:
+            $ref: "#/ScimResourceType"
+
+ScimAttribute:
+  type: object
+  description: An attribute definition (RFC 7643 §7)
+  properties:
+    name:
+      type: string
+    type:
+      type: string
+      enum:
+        - string
+        - boolean
+        - complex
+    multiValued:
+      type: boolean
+    description:
+      type: string
+    required:
+      type: boolean
+    caseExact:
+      type: boolean
+    mutability:
+      type: string
+    returned:
+      type: string
+    uniqueness:
+      type: string
+    subAttributes:
+      type: array
+      items:
+        $ref: "#/ScimAttribute"
+  required:
+    - name
+    - type
+    - multiValued
+
+ScimSchema:
+  type: object
+  description: A schema definition (RFC 7643 §7)
+  properties:
+    schemas:
+      type: array
+      items:
+        type: string
+        const: "urn:ietf:params:scim:schemas:core:2.0:Schema"
+    id:
+      description: The schema URN
+      type: string
+    name:
+      type: string
+    description:
+      type: string
+    attributes:
+      type: array
+      items:
+        $ref: "#/ScimAttribute"
+  required:
+    - schemas
+    - id
+    - attributes
+
+ScimSchemaListResponse:
+  allOf:
+    - $ref: "#/ScimListResponseBase"
+    - type: object
+      properties:
+        Resources:
+          type: array
+          items:
+            $ref: "#/ScimSchema"

@@ -49,3 +49,14 @@ ClientCredentials:
   type: http
   scheme: basic
   description: Client ID and secret for OAuth client authentication (Basic Auth)
+
+ScimBearer:
+  type: http
+  scheme: bearer
+  description: |
+    A SCIM connection token (`scim_…`), made for an identity provider's SCIM
+    connection at `POST /v1/admin/identity-providers/{id}/scim/tokens` and
+    shown once. Sent as `Authorization: Bearer scim_…` (RFC 7644 §2, RFC 6750).
+    It is not a core access token and opens only `/scim/v2`; a core access
+    token is refused there. A revoked token, an inactive connection or an
+    inactive provider is `401` with `WWW-Authenticate: Bearer`.

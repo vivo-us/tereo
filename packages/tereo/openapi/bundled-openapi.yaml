@@ -891,7 +891,13 @@ tags:
   - name: Admin - Identity Provider Domains
     description: Admin endpoints for the email domains a provider claims — organization, default roles, auto-accept and SSO-only
   - name: Admin - Identity Provider SCIM
-    description: Admin endpoints for a provider's SCIM connection, its tokens and groups target, and for unlinking a managed user. The `/scim/v2` protocol endpoints are described in `docs/scim.md`
+    description: Admin endpoints for a provider's SCIM connection, its tokens and groups target, and for unlinking a managed user. The `/scim/v2` protocol endpoints are under the SCIM 2.0 tags
+  - name: SCIM 2.0 - Discovery
+    description: The SCIM service's configuration, resource types and schemas (RFC 7644 §4, RFC 7643 §5–7), for an identity provider's SCIM connection
+  - name: SCIM 2.0 - Users
+    description: An identity provider creates, updates and deactivates core's users (RFC 7644 §3, RFC 7643 §4.1). See `docs/scim.md`
+  - name: SCIM 2.0 - Groups
+    description: An identity provider pushes groups and their members (RFC 7644 §3, RFC 7643 §4.2). See `docs/scim.md`
   - name: Admin - Guests
     description: Admin endpoints for guest users — temporary single-organization logins that invite, extend, expire and promote
   - name: Password Setup
@@ -7895,7 +7901,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.read`, or `admin` or `owner` of the organization named in `filter[organizationId]` (`tereo.organizations.write` also passes)
       operationId: getAdminGroups
       security:
         - BearerAuth: []
@@ -8019,7 +8025,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.write`, or `admin` or `owner` of the organization named in `organizationId` (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
       operationId: postAdminGroups
       security:
         - BearerAuth: []
@@ -8076,7 +8082,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
       operationId: getAdminGroup
       security:
         - BearerAuth: []
@@ -8135,7 +8141,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
       operationId: patchAdminGroup
       security:
         - BearerAuth: []
@@ -8209,7 +8215,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.archive`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.archive`
       operationId: postAdminGroupArchive
       security:
         - BearerAuth: []
@@ -8274,7 +8280,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.archive`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.archive`
       operationId: postAdminGroupRestore
       security:
         - BearerAuth: []
@@ -8329,7 +8335,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
       operationId: getAdminGroupMembers
       security:
         - BearerAuth: []
@@ -8413,7 +8419,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
       operationId: postAdminGroupMembers
       security:
         - BearerAuth: []
@@ -8482,7 +8488,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
       operationId: deleteAdminGroupMember
       security:
         - BearerAuth: []
@@ -8529,7 +8535,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
       operationId: deleteAdminGroupScim
       security:
         - BearerAuth: []
@@ -8565,12 +8571,12 @@ paths:
         changes the group's members, and a record the directory removes is deleted. 404 when the
         group is not pushed by SCIM.
 
-        **Authorization:** `tereo.groups.read`, or, for an organization's group, being an `tereo.admin` or
+        **Authorization:** `tereo.groups.read`, or, for an organization's group, being an `admin` or
         `owner` of that organization (`tereo.organizations.write` also passes).
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
       operationId: getAdminGroupScimSkippedMembers
       security:
         - BearerAuth: []
@@ -8637,7 +8643,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
       operationId: getAdminGroupRoles
       security:
         - BearerAuth: []
@@ -8722,7 +8728,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
       operationId: putAdminGroupRoles
       security:
         - BearerAuth: []
@@ -9952,7 +9958,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.organizations.read`, or the organization role `member` (or higher) in the organization `{id}` names
       operationId: getAdminOrganization
       security:
         - BearerAuth: []
@@ -10014,7 +10020,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.organizations.write`, or the organization role `owner` (or higher) in the organization `{id}` names
       operationId: patchAdminOrganization
       security:
         - BearerAuth: []
@@ -10236,7 +10242,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.organizations.read`, or the organization role `member` (or higher) in the organization `{id}` names
       operationId: getAdminOrganizationMembers
       security:
         - BearerAuth: []
@@ -10401,11 +10407,11 @@ paths:
         An audit log entry is created for this action.
         A `tereo.auth.organization.member-updated` webhook event is emitted.
 
-        **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `tereo.admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+        **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. Note that org `admin`s cannot change an `owner`'s role, nor make anyone (themselves included) an `owner` — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.organizations.write`, or the organization role `admin` (or higher) in the organization `{id}` names
       operationId: patchAdminOrganizationMember
       security:
         - BearerAuth: []
@@ -10499,11 +10505,11 @@ paths:
         An audit log entry is created for this action.
         A `tereo.auth.organization.member-removed` webhook event is emitted.
 
-        **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `tereo.admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+        **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler. Note that org `admin`s cannot remove `owner`s — only platform admins or org `owner`s can. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.organizations.write`, or the organization role `admin` (or higher) in the organization `{id}` names
       operationId: deleteAdminOrganizationMember
       security:
         - BearerAuth: []
@@ -10587,7 +10593,7 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.organizations.read`, or the organization role `member` (or higher) in the organization `{id}` names
       operationId: getAdminOrganizationMemberRoles
       security:
         - BearerAuth: []
@@ -10668,11 +10674,11 @@ paths:
         An audit log entry is created for this action.
         A `tereo.auth.organization.member-roles-changed` webhook event is emitted.
 
-        **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `tereo.admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
+        **Authorization:** Either the platform-level permission `tereo.organizations.write` OR the org role `admin` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler, before the body is validated. On an inactive organization the org role is not enough: only `tereo.organizations.write` passes, and its members get `403`.
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.organizations.write`, or the organization role `admin` (or higher) in the organization `{id}` names
       operationId: putAdminOrganizationMemberRoles
       security:
         - BearerAuth: []
@@ -11610,6 +11616,629 @@ paths:
           $ref: '#/components/responses/RateLimitResponse'
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
+  /scim/v2/ServiceProviderConfig:
+    get:
+      tags:
+        - SCIM 2.0 - Discovery
+      summary: Get the service provider configuration
+      description: |
+        What this SCIM service supports (RFC 7644 §4, RFC 7643 §5).
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: getScimServiceProviderConfig
+      security:
+        - ScimBearer: []
+      responses:
+        '200':
+          description: The configuration
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimServiceProviderConfig'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+  /scim/v2/ResourceTypes:
+    get:
+      tags:
+        - SCIM 2.0 - Discovery
+      summary: List the resource types
+      description: |
+        The resource types this service serves, `User` and `Group` (RFC 7644 §4, RFC 7643
+        §6), as one `ListResponse`.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: getScimResourceTypes
+      security:
+        - ScimBearer: []
+      responses:
+        '200':
+          description: The resource types
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimResourceTypeListResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+  /scim/v2/Schemas:
+    get:
+      tags:
+        - SCIM 2.0 - Discovery
+      summary: List the schemas
+      description: |
+        The User and Group schemas, generated from the same definitions the routes accept
+        (RFC 7644 §4, RFC 7643 §7), as one `ListResponse`. The enterprise-user extension is
+        not supported.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: getScimSchemas
+      security:
+        - ScimBearer: []
+      responses:
+        '200':
+          description: The schemas
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimSchemaListResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+  /scim/v2/Users:
+    get:
+      tags:
+        - SCIM 2.0 - Users
+      summary: List users
+      description: |
+        A page of users (RFC 7644 §3.4.2), ordered by user id. Without a `filter`, the
+        connection's managed users; with one, also unmanaged users in the provider's domains
+        that match (an unmanaged user's `userName` is their email). Never writes.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: listScimUsers
+      security:
+        - ScimBearer: []
+      parameters:
+        - $ref: '#/components/parameters/ScimFilterParam'
+        - $ref: '#/components/parameters/ScimStartIndexParam'
+        - $ref: '#/components/parameters/ScimCountParam'
+      responses:
+        '200':
+          description: A page of users
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimUserListResponse'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    post:
+      tags:
+        - SCIM 2.0 - Users
+      summary: Create a user
+      description: |
+        Creates a user (RFC 7644 §3.3), in one transaction, by what already exists:
+
+        - no account has the email: the user is created without a password, added to the
+          domain's organization as `member` with the domain's live default roles, and linked;
+        - an unmanaged, visible account has the email: it is adopted and the body applied as a
+          `PUT`, keeping its id;
+        - this connection's own deleted link for that user: it is revived and the body applied
+          as a `PUT` (a body without `active` means active).
+
+        `409 uniqueness` when the connection already manages a live user with that `userName`,
+        `externalId` or email, or the address belongs to a user the connection cannot see in its
+        domains. An email outside the provider's domains, or an archived or inactive domain
+        organization, is `400 invalidValue`. Audited like sign-in provisioning, with
+        `scimConnectionId`.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: createScimUser
+      security:
+        - ScimBearer: []
+      requestBody:
+        required: true
+        content:
+          application/scim+json:
+            schema:
+              $ref: '#/components/schemas/ScimUserRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScimUserRequest'
+      responses:
+        '201':
+          description: The user, created, adopted or revived
+          headers:
+            Location:
+              description: The user's URL (`meta.location`)
+              schema:
+                type: string
+                format: uri
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '409':
+          $ref: '#/components/responses/ScimConflictResponse-2'
+        '413':
+          $ref: '#/components/responses/ScimPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+  /scim/v2/Users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ScimUserIdParam'
+    get:
+      tags:
+        - SCIM 2.0 - Users
+      summary: Get a user
+      description: |
+        The user (RFC 7644 §3.4.1), if the connection can see them: a user it manages, or an
+        unmanaged user in the provider's domains. Never writes.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: getScimUser
+      security:
+        - ScimBearer: []
+      responses:
+        '200':
+          description: The user
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    put:
+      tags:
+        - SCIM 2.0 - Users
+      summary: Replace a user
+      description: |
+        Replaces the user's profile (RFC 7644 §3.5.1): a name attribute or `externalId` left
+        out is cleared. Adopts an unmanaged, visible user first. `active: false` deactivates
+        the user (sessions and tokens revoked); `active: true` reactivates them unless an admin
+        holds them inactive, and the response reports the real `active`. An email change
+        inside the provider's domains follows the admin path; outside them it is `400
+        invalidValue`.
+
+        `409 uniqueness` for an email another user has; `409` (no `scimType`) when the
+        last-admin check refuses a deactivation, or after three lost races with a concurrent
+        change.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: replaceScimUser
+      security:
+        - ScimBearer: []
+      requestBody:
+        required: true
+        content:
+          application/scim+json:
+            schema:
+              $ref: '#/components/schemas/ScimUserRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScimUserRequest'
+      responses:
+        '200':
+          description: The user
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ScimConflictResponse-2'
+        '413':
+          $ref: '#/components/responses/ScimPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    patch:
+      tags:
+        - SCIM 2.0 - Users
+      summary: Update a user
+      description: |
+        Changes only the attributes the operations name (RFC 7644 §3.5.2): `userName`,
+        `externalId`, `active`, `displayName`, `name` and its parts, and the email through
+        `emails`, `emails.value`, `emails[type eq "work"].value` or
+        `emails[primary eq true].value`. Other paths are ignored. `remove` of `emails`,
+        `userName` or `active` is `400 invalidValue`; `remove` without a path is `400
+        invalidPath`; an unsupported `op` is `400 invalidSyntax`. Otherwise as `PUT`.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: patchScimUser
+      security:
+        - ScimBearer: []
+      requestBody:
+        required: true
+        content:
+          application/scim+json:
+            schema:
+              $ref: '#/components/schemas/ScimPatchRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScimPatchRequest'
+      responses:
+        '200':
+          description: The user
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimUser'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ScimConflictResponse-2'
+        '413':
+          $ref: '#/components/responses/ScimPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    delete:
+      tags:
+        - SCIM 2.0 - Users
+      summary: Delete a user
+      description: |
+        Deletes the SCIM resource (RFC 7644 §3.6): the user is deactivated as for
+        `active: false` and leaves the connection's pushed groups; the core user is never
+        deleted. The resource then answers `404`. `409` (no `scimType`) when the last-admin
+        check refuses the deactivation.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: deleteScimUser
+      security:
+        - ScimBearer: []
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ScimConflictResponse-2'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+  /scim/v2/Groups:
+    get:
+      tags:
+        - SCIM 2.0 - Groups
+      summary: List groups
+      description: |
+        A page of the groups the connection pushed (RFC 7644 §3.4.2), ordered by group id,
+        without `members`. `403` while the connection's groups target is `none`.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: listScimGroups
+      security:
+        - ScimBearer: []
+      parameters:
+        - $ref: '#/components/parameters/ScimFilterParam'
+        - $ref: '#/components/parameters/ScimStartIndexParam'
+        - $ref: '#/components/parameters/ScimCountParam'
+      responses:
+        '200':
+          description: A page of groups
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimGroupListResponse'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ScimForbiddenResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    post:
+      tags:
+        - SCIM 2.0 - Groups
+      summary: Create a group
+      description: |
+        Creates a group in the connection's groups target (RFC 7644 §3.3), with
+        `definitionSource` and `membershipSource` `scim`. Its slug comes from `displayName`,
+        numbered when taken. Members must be users the connection can see; members core cannot
+        add are recorded as skipped. More than 1,000 members is `400 tooMany`. `409` (no
+        `scimType`) when a group outside the directory keeps taking the chosen slug. `403`
+        while the groups target is `none`.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: createScimGroup
+      security:
+        - ScimBearer: []
+      requestBody:
+        required: true
+        content:
+          application/scim+json:
+            schema:
+              $ref: '#/components/schemas/ScimGroupRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScimGroupRequest'
+      responses:
+        '201':
+          description: The group
+          headers:
+            Location:
+              description: The group's URL (`meta.location`)
+              schema:
+                type: string
+                format: uri
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ScimForbiddenResponse'
+        '409':
+          $ref: '#/components/responses/ScimConflictResponse-2'
+        '413':
+          $ref: '#/components/responses/ScimPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+  /scim/v2/Groups/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ScimGroupIdParam'
+    get:
+      tags:
+        - SCIM 2.0 - Groups
+      summary: Get a group
+      description: |
+        The group with its members (RFC 7644 §3.4.1), unless `excludedAttributes=members`.
+        `404` for a group the connection did not push; `403` while the groups target is
+        `none`.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: getScimGroup
+      security:
+        - ScimBearer: []
+      parameters:
+        - $ref: '#/components/parameters/ScimExcludedAttributesParam'
+      responses:
+        '200':
+          description: The group
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ScimForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    put:
+      tags:
+        - SCIM 2.0 - Groups
+      summary: Replace a group
+      description: |
+        Replaces `displayName`, `externalId` and the whole member set (RFC 7644 §3.5.1). A
+        group holds at most 5,000 members and one request changes at most 1,000 memberships
+        (`400 tooMany`, nothing applied). `409` (no `scimType`) when a member removal would
+        leave core with no administrator.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: replaceScimGroup
+      security:
+        - ScimBearer: []
+      requestBody:
+        required: true
+        content:
+          application/scim+json:
+            schema:
+              $ref: '#/components/schemas/ScimGroupRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScimGroupRequest'
+      responses:
+        '200':
+          description: The group
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ScimForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ScimConflictResponse-2'
+        '413':
+          $ref: '#/components/responses/ScimPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    patch:
+      tags:
+        - SCIM 2.0 - Groups
+      summary: Update a group
+      description: |
+        Applies the operations in one transaction (RFC 7644 §3.5.2): `add`, `remove` or
+        `replace` on `members` (`remove` with `members[value eq "<id>"]`, or without a value
+        to clear the group), `replace` (or `add`) on `displayName` and `externalId`, `remove`
+        on `externalId`, and `add` or `replace` without a path, with an object value. Any other
+        path is `400 invalidPath`. Limits and `409` as `PUT`. A request that changes nothing
+        writes nothing.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: patchScimGroup
+      security:
+        - ScimBearer: []
+      requestBody:
+        required: true
+        content:
+          application/scim+json:
+            schema:
+              $ref: '#/components/schemas/ScimPatchRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScimPatchRequest'
+      responses:
+        '200':
+          description: The group
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimGroup'
+        '400':
+          $ref: '#/components/responses/ScimBadRequestResponse'
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ScimForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ScimConflictResponse-2'
+        '413':
+          $ref: '#/components/responses/ScimPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
+    delete:
+      tags:
+        - SCIM 2.0 - Groups
+      summary: Delete a group
+      description: |
+        Deletes the SCIM resource (RFC 7644 §3.6): the group is archived, its link and
+        skipped records deleted, and it becomes local, keeping its members and roles. The
+        directory creating it again makes a new group.
+
+        **Required permissions:**
+
+        - None: this endpoint takes a SCIM connection token (`ScimBearer`), not a core access token
+      operationId: deleteScimGroup
+      security:
+        - ScimBearer: []
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/ScimUnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ScimForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/ScimNotFoundResponse'
+        '429':
+          $ref: '#/components/responses/ScimRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ScimServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ScimServiceUnavailableResponse'
   /v1/admin/identity-providers/{id}/domains:
     get:
       tags:
@@ -14608,6 +15237,7 @@ paths:
         gets `401` without a token and `403` with one.
       operationId: listObjects
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -14720,6 +15350,7 @@ paths:
           (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
       operationId: listObjectPrefixes
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -14974,6 +15605,7 @@ paths:
           (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
       operationId: getObjectByKey
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -15273,6 +15905,7 @@ paths:
           (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
       operationId: downloadObject
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -15508,6 +16141,7 @@ paths:
           (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
       operationId: getObjectById
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -15765,6 +16399,7 @@ paths:
           (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
       operationId: listObjectVersionsById
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -15831,6 +16466,7 @@ paths:
           (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
       operationId: getObjectVersionById
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -15948,6 +16584,7 @@ paths:
           (an anonymous request — for a private or a missing bucket — gets `401 invalid_token`)
       operationId: downloadObjectVersionById
       security:
+        - {}
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/BucketNameParam'
@@ -20295,8 +20932,6 @@ paths:
 
         An audit log entry is created for this action.
 
-        **Required permission:** `tereo.notifications.write`
-
         **Required permissions:**
 
         - `tereo.notifications.write`
@@ -20370,11 +21005,9 @@ paths:
         A caller with `tereo.notifications.write` sees the notifications it sent; any other id is a
         `404`, whether or not it exists.
 
-        **Required permission:** `tereo.notifications.write` (own notifications) or `tereo.notifications.deliveries.read`
-
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.notifications.write` (the caller's own notifications) or `tereo.notifications.deliveries.read` (any)
       operationId: getNotification
       security:
         - BearerAuth: []
@@ -26483,6 +27116,16 @@ components:
       type: http
       scheme: basic
       description: Client ID and secret for OAuth client authentication (Basic Auth)
+    ScimBearer:
+      type: http
+      scheme: bearer
+      description: |
+        A SCIM connection token (`scim_…`), made for an identity provider's SCIM
+        connection at `POST /v1/admin/identity-providers/{id}/scim/tokens` and
+        shown once. Sent as `Authorization: Bearer scim_…` (RFC 7644 §2, RFC 6750).
+        It is not a core access token and opens only `/scim/v2`; a core access
+        token is refused there. A revoked token, an inactive connection or an
+        inactive provider is `401` with `WWW-Authenticate: Bearer`.
   parameters:
     LimitParam:
       name: limit
@@ -27122,6 +27765,65 @@ components:
         type: string
         enum:
           - '*'
+    ScimFilterParam:
+      name: filter
+      in: query
+      required: false
+      description: |
+        A filter (RFC 7644 §3.4.2.2), `eq` only, optionally joined by `and`; attribute names
+        and the operator are case-insensitive. Users: `userName`, `externalId`,
+        `emails.value` (also `emails[type eq "work"].value`). Groups: `displayName`,
+        `externalId`. Anything else is `400 invalidFilter`.
+      schema:
+        type: string
+        maxLength: 2000
+        examples:
+          - userName eq "ada@example.com"
+    ScimStartIndexParam:
+      name: startIndex
+      in: query
+      required: false
+      description: The 1-based index of the first result (RFC 7644 §3.4.2.4). A value below 1 is read as 1.
+      schema:
+        type: integer
+        default: 1
+    ScimCountParam:
+      name: count
+      in: query
+      required: false
+      description: |
+        The most results to return (RFC 7644 §3.4.2.4). Values above 200 are read as 200; a
+        negative one is `400 invalidValue`.
+      schema:
+        type: integer
+        minimum: 0
+        default: 100
+    ScimUserIdParam:
+      name: id
+      in: path
+      required: true
+      description: The user's id, the core user id. Anything that is not a UUID is `404`.
+      schema:
+        type: string
+        format: uuid
+    ScimGroupIdParam:
+      name: id
+      in: path
+      required: true
+      description: The group's id, the core group id
+      schema:
+        type: string
+    ScimExcludedAttributesParam:
+      name: excludedAttributes
+      in: query
+      required: false
+      description: |
+        Attributes to leave out (RFC 7644 §3.9). Only `members` is honoured; other values are
+        ignored.
+      schema:
+        type: string
+        examples:
+          - members
     IntegrationIdParam:
       name: id
       in: path
@@ -28910,6 +29612,107 @@ components:
             error: scim_token_limit
             error_description: A connection holds at most 2 live tokens; revoke one first
             request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
+    ScimUnauthorizedResponse:
+      description: |
+        A missing, unknown or revoked SCIM token, an inactive connection or an inactive
+        provider. Checked before anything else: a bad body without a valid token is a `401`.
+      headers:
+        WWW-Authenticate:
+          description: '`Bearer` (RFC 6750 §3)'
+          schema:
+            type: string
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimRateLimitResponse:
+      description: |
+        Rate limited: per IP before the token is checked, then per connection
+        (`RATE_LIMIT_INTERNAL_PER_SECOND`).
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/Retry-After'
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimServerErrorResponse:
+      description: Internal server error
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimServiceUnavailableResponse:
+      description: The rate limiter cannot reach Redis, so the request is refused. Retry later.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/Retry-After'
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimBadRequestResponse:
+      description: |
+        Bad request (RFC 7644 §3.12): `scimType` `invalidValue`, `invalidFilter`,
+        `invalidSyntax`, `invalidPath` or `tooMany`, as the operation says.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimConflictResponse-2:
+      description: |
+        `scimType: uniqueness`, or a conflict without a `scimType`, as the operation says.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimPayloadTooLargeResponse:
+      description: The body is over 1 MB
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimNotFoundResponse:
+      description: |
+        The resource does not exist or the connection cannot see it (guests, service
+        accounts, users another connection manages or an admin unlinked, accounts outside
+        the provider's domains, groups another connection pushed).
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
+    ScimForbiddenResponse:
+      description: |
+        The connection's groups target is `none`, so it pushes no groups. A request with an
+        invalid body or filter gets its `400` first.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/ScimNoStoreHeader'
+      content:
+        application/scim+json:
+          schema:
+            $ref: '#/components/schemas/ScimError'
     BrandingBadRequestResponse:
       description: |
         Invalid request. `invalid_request` with `issues` naming each field: a value over its limit, an
@@ -38596,6 +39399,515 @@ components:
         createdAt:
           type: string
           format: date-time
+    ScimSupported:
+      type: object
+      properties:
+        supported:
+          type: boolean
+      required:
+        - supported
+    ScimMeta:
+      type: object
+      description: Resource metadata (RFC 7643 §3.1)
+      properties:
+        resourceType:
+          type: string
+          examples:
+            - User
+        created:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+        location:
+          description: The resource's URL under `${PUBLIC_URL}/scim/v2`
+          type: string
+          format: uri
+      required:
+        - resourceType
+        - location
+    ScimServiceProviderConfig:
+      type: object
+      description: |
+        The service provider configuration (RFC 7643 §5): `patch` and `filter`
+        (`maxResults` 200) supported; `bulk`, `sort`, `etag` and `changePassword` not;
+        authentication by `oauthbearertoken`.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            const: urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig
+        patch:
+          $ref: '#/components/schemas/ScimSupported'
+        bulk:
+          type: object
+          properties:
+            supported:
+              type: boolean
+            maxOperations:
+              type: integer
+            maxPayloadSize:
+              type: integer
+        filter:
+          type: object
+          properties:
+            supported:
+              type: boolean
+            maxResults:
+              type: integer
+        changePassword:
+          $ref: '#/components/schemas/ScimSupported'
+        sort:
+          $ref: '#/components/schemas/ScimSupported'
+        etag:
+          $ref: '#/components/schemas/ScimSupported'
+        authenticationSchemes:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              name:
+                type: string
+              description:
+                type: string
+              specUri:
+                type: string
+                format: uri
+              primary:
+                type: boolean
+        meta:
+          $ref: '#/components/schemas/ScimMeta'
+      required:
+        - schemas
+        - patch
+        - bulk
+        - filter
+        - changePassword
+        - sort
+        - etag
+        - authenticationSchemes
+    ScimError:
+      type: object
+      description: |
+        A SCIM error (RFC 7644 §3.12). Sent with `application/scim+json` and
+        `Cache-Control: no-store`.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            const: urn:ietf:params:scim:api:messages:2.0:Error
+        status:
+          description: The HTTP status code, as a string
+          type: string
+          examples:
+            - '404'
+        scimType:
+          description: |
+            Set only where RFC 7644 §3.12 defines a type for the error: `invalidValue`
+            (validation, a value longer than its column, an email outside the provider's
+            domains), `invalidFilter`, `invalidSyntax` (invalid JSON, an unsupported
+            PATCH `op`), `invalidPath`, `tooMany` (a Groups request over its limits),
+            `uniqueness` (`409`).
+          type: string
+          enum:
+            - invalidValue
+            - invalidFilter
+            - invalidSyntax
+            - invalidPath
+            - tooMany
+            - uniqueness
+        detail:
+          description: A human-readable explanation
+          type: string
+      required:
+        - schemas
+        - status
+        - detail
+    ScimListResponseBase:
+      type: object
+      description: |
+        A ListResponse (RFC 7644 §3.4.2): a page by `startIndex` (1-based) and `count`,
+        ordered by id.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            const: urn:ietf:params:scim:api:messages:2.0:ListResponse
+        totalResults:
+          type: integer
+          minimum: 0
+        startIndex:
+          type: integer
+          minimum: 1
+        itemsPerPage:
+          type: integer
+          minimum: 0
+      required:
+        - schemas
+        - totalResults
+        - startIndex
+        - itemsPerPage
+        - Resources
+    ScimResourceType:
+      type: object
+      description: A resource type (RFC 7643 §6)
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            const: urn:ietf:params:scim:schemas:core:2.0:ResourceType
+        id:
+          type: string
+          enum:
+            - User
+            - Group
+        name:
+          type: string
+        endpoint:
+          type: string
+          examples:
+            - /Users
+        description:
+          type: string
+        schema:
+          type: string
+        meta:
+          $ref: '#/components/schemas/ScimMeta'
+      required:
+        - schemas
+        - id
+        - name
+        - endpoint
+        - schema
+    ScimResourceTypeListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ScimListResponseBase'
+        - type: object
+          properties:
+            Resources:
+              type: array
+              items:
+                $ref: '#/components/schemas/ScimResourceType'
+    ScimAttribute:
+      type: object
+      description: An attribute definition (RFC 7643 §7)
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - string
+            - boolean
+            - complex
+        multiValued:
+          type: boolean
+        description:
+          type: string
+        required:
+          type: boolean
+        caseExact:
+          type: boolean
+        mutability:
+          type: string
+        returned:
+          type: string
+        uniqueness:
+          type: string
+        subAttributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimAttribute'
+      required:
+        - name
+        - type
+        - multiValued
+    ScimSchema:
+      type: object
+      description: A schema definition (RFC 7643 §7)
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            const: urn:ietf:params:scim:schemas:core:2.0:Schema
+        id:
+          description: The schema URN
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimAttribute'
+      required:
+        - schemas
+        - id
+        - attributes
+    ScimSchemaListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ScimListResponseBase'
+        - type: object
+          properties:
+            Resources:
+              type: array
+              items:
+                $ref: '#/components/schemas/ScimSchema'
+    ScimName:
+      type: object
+      description: The components of a user's name (RFC 7643 §4.1.1)
+      properties:
+        formatted:
+          type: string
+          maxLength: 100
+        givenName:
+          type: string
+          maxLength: 100
+        familyName:
+          type: string
+          maxLength: 100
+    ScimEmail:
+      type: object
+      properties:
+        value:
+          type: string
+        type:
+          type: string
+          examples:
+            - work
+        primary:
+          description: A boolean; `"True"` / `"False"` strings are accepted in requests
+          oneOf:
+            - type: boolean
+            - type: string
+      required:
+        - value
+    ScimUser:
+      type: object
+      description: |
+        A User (RFC 7643 §4.1). `id` is the core user id; `emails` holds the core
+        email alone, as the primary `work` address.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            const: urn:ietf:params:scim:schemas:core:2.0:User
+        id:
+          type: string
+          format: uuid
+        externalId:
+          description: Present when the directory set one
+          type: string
+        userName:
+          type: string
+        name:
+          $ref: '#/components/schemas/ScimName'
+        displayName:
+          type: string
+        emails:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimEmail'
+        active:
+          type: boolean
+        meta:
+          $ref: '#/components/schemas/ScimMeta'
+      required:
+        - schemas
+        - id
+        - userName
+        - name
+        - emails
+        - active
+        - meta
+    ScimUserListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ScimListResponseBase'
+        - type: object
+          properties:
+            Resources:
+              type: array
+              items:
+                $ref: '#/components/schemas/ScimUser'
+    ScimUserRequest:
+      type: object
+      description: |
+        A User to create or replace (RFC 7643 §4.1; RFC 7644 §3.3, §3.5.1). `password`, any
+        other attribute and unknown schemas are accepted and ignored. A `userName` that is
+        not an email needs an `emails` entry. On `PUT` a name attribute or `externalId`
+        left out is cleared.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        userName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        externalId:
+          type:
+            - string
+            - 'null'
+          maxLength: 255
+        name:
+          oneOf:
+            - $ref: '#/components/schemas/ScimName'
+            - type: 'null'
+        displayName:
+          type:
+            - string
+            - 'null'
+          maxLength: 100
+        emails:
+          description: The primary address (else the first) becomes the core email
+          type:
+            - array
+            - 'null'
+          items:
+            $ref: '#/components/schemas/ScimEmail'
+        active:
+          description: A boolean; `"True"` / `"False"` strings are accepted
+          oneOf:
+            - type: boolean
+            - type: string
+            - type: 'null'
+      required:
+        - userName
+      additionalProperties: true
+    ScimPatchRequest:
+      type: object
+      description: |
+        A PATCH (RFC 7644 §3.5.2). `op` is `add`, `replace` or `remove`, in any case; a
+        `path` may carry the resource's schema prefix. The operations are applied in one
+        transaction.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            examples:
+              - urn:ietf:params:scim:api:messages:2.0:PatchOp
+        Operations:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              op:
+                type: string
+                examples:
+                  - replace
+              path:
+                type: string
+              value: {}
+            required:
+              - op
+      required:
+        - Operations
+    ScimGroupMember:
+      type: object
+      description: |
+        A member of a group, with `$ref`, the user's SCIM URL (`…/scim/v2/Users/{id}`).
+      properties:
+        value:
+          description: The member's user id
+          type: string
+          format: uuid
+        display:
+          description: The user's name
+          type:
+            - string
+            - 'null'
+      patternProperties:
+        ^\$ref$:
+          type: string
+          format: uri
+      required:
+        - value
+    ScimGroup:
+      type: object
+      description: |
+        A Group (RFC 7643 §4.2). `members` lists only users actually in the group; it is
+        left out of lists and of a read with `excludedAttributes=members`.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+            const: urn:ietf:params:scim:schemas:core:2.0:Group
+        id:
+          type: string
+          format: uuid
+        externalId:
+          description: Present when the directory set one
+          type: string
+        displayName:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimGroupMember'
+        meta:
+          $ref: '#/components/schemas/ScimMeta'
+      required:
+        - schemas
+        - id
+        - displayName
+        - meta
+    ScimGroupListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ScimListResponseBase'
+        - type: object
+          properties:
+            Resources:
+              type: array
+              items:
+                $ref: '#/components/schemas/ScimGroup'
+    ScimGroupRequest:
+      type: object
+      description: |
+        A Group to create or replace (RFC 7643 §4.2; RFC 7644 §3.3, §3.5.1). `PUT` replaces
+        `displayName`, `externalId` and the whole member set. Unknown attributes are ignored.
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        externalId:
+          type:
+            - string
+            - 'null'
+          maxLength: 255
+        members:
+          description: At most 5,000; each `value` a user id
+          type:
+            - array
+            - 'null'
+          items:
+            type: object
+            properties:
+              value:
+                type: string
+            required:
+              - value
+      required:
+        - displayName
+      additionalProperties: true
     IdentityProviderDomain:
       type: object
       description: An email domain claimed by an identity provider
@@ -39940,6 +41252,11 @@ components:
       schema:
         type: string
       example: '"3q2-7wEj6aQ8VhkCqOq6Y9Cz2tZbWkfwnxj1bRYn0kA"'
+    ScimNoStoreHeader:
+      description: '`no-store` on every SCIM error'
+      schema:
+        type: string
+        const: no-store
     Content-Type:
       description: MIME type of the content
       schema:
@@ -39998,6 +41315,9 @@ x-tagGroups:
       - Admin - Identity Providers
       - Admin - Identity Provider Domains
       - Admin - Identity Provider SCIM
+      - SCIM 2.0 - Discovery
+      - SCIM 2.0 - Users
+      - SCIM 2.0 - Groups
       - Admin - Settings
       - Admin - Services
       - Admin - Integrations

@@ -1,8 +1,9 @@
 import { getRedisClient, initializeRedis } from "../../utils/redis.js";
+import type { RouteMethod } from "./pure/staticRoutes.js";
 import { Router } from "express";
 import env from "../../env.js";
 
-export type RouteMethod = "get" | "post" | "put" | "patch" | "delete" | "head";
+export type { RouteMethod };
 
 /**
  * A route core mounts, with Express-style params (`/v1/admin/users/:id`):

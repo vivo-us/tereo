@@ -21,7 +21,7 @@ import {
   PROTOCOL,
   PUBLIC,
   type Allowlist,
-} from "../support/routeAllowlists.js";
+} from "../support/pure/routeAllowlists.js";
 import {
   cleanup as integrationsCleanup,
   createIntegration,

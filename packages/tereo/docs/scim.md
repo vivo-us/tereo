@@ -3,8 +3,8 @@
 An identity provider (Okta, Entra) can create, update and deactivate core's users over SCIM 2.0, so
 that removing someone in the directory ends their access in core, and can push groups and their
 members, so that who is in a core group follows the directory ([Groups](#groups)). The admin routes
-that configure a connection are in the OpenAPI spec (`openapi/`); the `/scim/v2` protocol endpoints
-are documented here, not there.
+that configure a connection and the `/scim/v2` protocol endpoints (tags `SCIM 2.0 - …`, security
+scheme `ScimBearer`) are in the OpenAPI spec (`openapi/`); this page holds the behaviour behind them.
 
 ## Model
 

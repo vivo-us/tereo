@@ -18,7 +18,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.read`, or `admin` or `owner` of the organization named in `filter[organizationId]` (`tereo.organizations.write` also passes)
     operationId: getAdminGroups
     security:
       - BearerAuth: []
@@ -136,7 +136,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.write`, or `admin` or `owner` of the organization named in `organizationId` (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
     operationId: postAdminGroups
     security:
       - BearerAuth: []
@@ -193,7 +193,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
     operationId: getAdminGroup
     security:
       - BearerAuth: []
@@ -252,7 +252,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
     operationId: patchAdminGroup
     security:
       - BearerAuth: []
@@ -326,7 +326,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.archive`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.archive`
     operationId: postAdminGroupArchive
     security:
       - BearerAuth: []
@@ -391,7 +391,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.archive`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.archive`
     operationId: postAdminGroupRestore
     security:
       - BearerAuth: []
@@ -446,7 +446,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
     operationId: getAdminGroupMembers
     security:
       - BearerAuth: []
@@ -527,7 +527,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
     operationId: postAdminGroupMembers
     security:
       - BearerAuth: []
@@ -596,7 +596,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
     operationId: deleteAdminGroupMember
     security:
       - BearerAuth: []
@@ -643,7 +643,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
     operationId: deleteAdminGroupScim
     security:
       - BearerAuth: []
@@ -679,12 +679,12 @@
       changes the group's members, and a record the directory removes is deleted. 404 when the
       group is not pushed by SCIM.
 
-      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an `tereo.admin` or
+      **Authorization:** `tereo.groups.read`, or, for an organization's group, being an `admin` or
       `owner` of that organization (`tereo.organizations.write` also passes).
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
     operationId: getAdminGroupScimSkippedMembers
     security:
       - BearerAuth: []
@@ -748,7 +748,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.read`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.read`
     operationId: getAdminGroupRoles
     security:
       - BearerAuth: []
@@ -830,7 +830,7 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.groups.write`, or for an organization's group, `admin` or `owner` of its organization (`tereo.organizations.write` also passes); a global group needs `tereo.groups.write`
     operationId: putAdminGroupRoles
     security:
       - BearerAuth: []
