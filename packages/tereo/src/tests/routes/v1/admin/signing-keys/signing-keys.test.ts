@@ -301,9 +301,11 @@ describe("/v1/admin/signing-keys", () => {
       });
 
       for (const kid of ["not-a-core-key", newKid]) {
+        // Typed like core's own tokens, so the kid alone decides.
         const forged = jwt.sign(claims, privateKey, {
           algorithm: "RS256",
           keyid: kid,
+          header: { alg: "RS256", typ: "at+jwt" },
         });
         expect((await listKeys(forged)).status).toBe(HTTP_STATUS.UNAUTHORIZED);
       }

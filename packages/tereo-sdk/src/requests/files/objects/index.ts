@@ -163,7 +163,16 @@ export const getObjectMetadata = async (
     "FS_0012",
     `Failed to fetch object metadata for ${bucket}/${key}`
   );
-  return (res.headers || {}) as Record<string, string>;
+  // Header values as strings (a repeated header joined), so the metadata
+  // round-trips through the SDK's cache, which stores string values only.
+  return Object.fromEntries(
+    Object.entries((res.headers ?? {}) as Record<string, unknown>)
+      .filter(([, value]) => value !== undefined && value !== null)
+      .map(([name, value]) => [
+        name,
+        Array.isArray(value) ? value.join(", ") : String(value),
+      ])
+  );
 };
 
 export const listObjects = async (
