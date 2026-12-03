@@ -217,23 +217,25 @@ repository moved to `vivo-us`, which also stay at `ghcr.io/tereo-io/tereo`. Core
 It also refuses `COOKIE_SECURE=false` and a `UI_BASE_URL` that is not `https://`. Give
 `FILE_SERVICE_STORAGE_PATH` (the image uses `/app/storage`) a persistent volume too.
 
-Run migrations before core starts, with the same environment: the image's
-`./migrate-and-seed.sh` (from `docker/`, in the image's working directory) applies them and runs the
-idempotent seed:
+Run migrations before core starts, with the same environment: the migrate image,
+`ghcr.io/vivo-us/tereo-migrate` (same tags as the app image, from 0.9.0; before that, the app
+image's `./migrate-and-seed.sh`), applies them and runs the idempotent seed by default:
 
 ```sh
-docker run --rm --env-file core.env ghcr.io/vivo-us/tereo:0.8.4 ./migrate-and-seed.sh
+docker run --rm --env-file core.env ghcr.io/vivo-us/tereo-migrate:<version>
 ```
 
-Run it again with each new release's image before starting that release.
+Run it again with each new release's migrate image before starting that release.
 
 The first start logs a setup token, as JSON from the `api` or `all` process; complete setup at
 `${PUBLIC_URL}/setup` as in [Getting started, step 2](#2-create-the-first-admin). In production, set `SETUP_TOKEN` instead (24+
 characters, from your secret manager): core accepts that value and never logs a token, so none
 reaches shipped logs. `ROLE=api` and
 `ROLE=worker` split HTTP from the background workers; at least one process must run `all` or
-`worker`, or webhooks are never delivered. Health checks are `GET /health` on `PORT` (4001) for
-`api` and `all`, and on `WORKER_HEALTH_PORT` (4002) for `worker`.
+`worker`, or webhooks are never delivered. Health checks are on `PORT` (4001) for `api` and
+`all`, and on `WORKER_HEALTH_PORT` (4002) for `worker`: `GET /health/live` for liveness and startup
+probes, `/health/ready` for readiness and load balancers, `/health` (Postgres and Redis) for
+monitoring; see [configuration](packages/tereo/docs/configuration.md#health-checks).
 
 **How the UI is served.** The image carries the UI's production build (`npm run build -w tereo-ui`,
 base `/`), which core serves from `UI_DIST_PATH` (by default `packages/tereo-ui/dist`) at its root.
