@@ -18,20 +18,28 @@ const usableIdTokenHint = (idToken?: string): string | undefined => {
   return now - exp > ID_TOKEN_HINT_GRACE_SECONDS ? undefined : idToken;
 };
 
-// Set for the rest of the page's life once a sign-out starts. Revoking the
-// refresh token makes core push `auth:session:revoked` for this session, and
-// the events socket can deliver it before end-session answers: leaving then
-// would abort end-session (keeping the SSO session) and race this navigation.
-let signingOut = false;
+// Set for the rest of the page's life once this page starts leaving through
+// a sign-out. Anything else that would end the session here or navigate away
+// meanwhile stands down, so the sign-out's own navigation is the only one:
+// - core pushes `auth:session:revoked` when the refresh token is revoked, and
+//   the events socket can deliver it before end-session answers; leaving then
+//   would abort end-session and keep the SSO session;
+// - clearing the tokens makes the provider see a visitor without a session,
+//   whose redirect would race (or replace core's confirmation page with) the
+//   sign-out's navigation.
+let leaving = false;
+
+/** True once a sign-out in this page has begun; it navigates by itself. */
+export const isLeaving = (): boolean => leaving;
 
 /** For tests: a new page starts with no sign-out under way. */
 export const resetSignOutState = (): void => {
-  signingOut = false;
+  leaving = false;
 };
 
 /** Ends the session at core, clears local state and leaves the app. */
 export const signOut = async (): Promise<void> => {
-  signingOut = true;
+  leaving = true;
   const { coreUrl, clientId, requestTimeoutMs, signedOutPath, basePath } =
     activeConfig();
   const options = {
@@ -90,7 +98,8 @@ export const signOut = async (): Promise<void> => {
  */
 export const endLocalSession = (): void => {
   // A sign-out in progress here clears the session and leaves by itself.
-  if (signingOut) return;
+  if (leaving) return;
+  leaving = true;
   const { signedOutPath, basePath } = activeConfig();
   markLoggedOut();
   writeTokens(null);

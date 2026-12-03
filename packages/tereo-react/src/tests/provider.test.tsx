@@ -2,6 +2,7 @@ import { useApi, useAuth, useCompleteSignIn, usePublicApi } from "../hooks.js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type TereoAuthConfig, setActiveConfig } from "../config.js";
+import { endLocalSession, resetSignOutState } from "../signOut.js";
 import { AxiosError, type AxiosResponse } from "axios";
 import { StrictMode, type ReactNode } from "react";
 import { TereoAuthProvider } from "../provider.js";
@@ -56,8 +57,11 @@ const storeTokens = (accessToken = "tok") =>
   );
 
 let href = "";
+// Every navigation, in order: two in a row race each other in a browser.
+let navigations: string[] = [];
 const at = (pathname: string) => {
   href = "";
+  navigations = [];
   Object.defineProperty(window, "location", {
     configurable: true,
     value: {
@@ -67,6 +71,7 @@ const at = (pathname: string) => {
       },
       set href(v: string) {
         href = v;
+        navigations.push(v);
       },
     },
   });
@@ -90,6 +95,7 @@ beforeEach(() => {
   signIn.mockReset();
   completeSignIn.mockReset();
   refreshTokens.mockReset();
+  resetSignOutState();
   at("/ui/dashboard");
 });
 
@@ -315,6 +321,20 @@ describe("TereoAuthProvider", () => {
     await waitFor(() => expect(result.current.user).toMatchObject({ v: 2 }));
     await act(() => new Promise((r) => setTimeout(r, 50)));
     expect(loadUser).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves the navigation to a sign-out in this page", async () => {
+    storeTokens();
+    loadUser.mockResolvedValue({ permissions: [] });
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: wrapperFor(baseConfig()),
+    });
+    await waitFor(() => expect(result.current.user).not.toBeNull());
+
+    act(() => endLocalSession());
+
+    await waitFor(() => expect(result.current.isSignedIn).toBe(false));
+    expect(navigations).toEqual(["/ui/signed-out"]);
   });
 
   it("drops the user when another tab signs out", async () => {
