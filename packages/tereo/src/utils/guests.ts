@@ -7,10 +7,10 @@ import { revokeOrganizationGrantsTx } from "./bucketGrants.js";
 import { assertActsInOrganization } from "./orgRoleAuth.js";
 import type { AuthContext } from "../middleware/auth.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
-import { prisma, type Prisma } from "./db/prisma.js";
 import { emitTx, logAuditTx } from "./outbox.js";
 import { hasPermission } from "./permissions.js";
 import { formatUser } from "./transformers.js";
+import type { Prisma } from "./db/prisma.js";
 import { normalizeEmail } from "./email.js";
 import { hashPassword } from "./crypto.js";
 import db from "./db/index.js";
@@ -36,16 +36,6 @@ type UserRow = Awaited<ReturnType<typeof db.users.get>>;
 type Actor = Pick<AuthContext, "userId" | "email" | "organizationId">;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const roleWithPermissions = {
-  rolePermissions: {
-    include: {
-      permission: {
-        select: { name: true, retiredAt: true, orgAssignable: true },
-      },
-    },
-  },
-} satisfies Prisma.RoleInclude;
 
 const notAGuest = () =>
   new AppError(404, "not_a_guest", "This user is not a guest");
@@ -81,7 +71,7 @@ export const getManagedGuest = async (
   ) {
     throw notAGuest();
   }
-  const user = await (tx ?? prisma).user.findUnique({ where: { id } });
+  const user = await db.users.findById(id, tx);
   if (user?.userType !== UserType.guest) throw notAGuest();
   return user;
 };
@@ -145,10 +135,7 @@ export const guestOrganizationId = async (
   userId: string,
   tx?: Tx
 ): Promise<string | null> => {
-  const membership = await (tx ?? prisma).organizationMember.findFirst({
-    where: liveGuestMembershipWhere(userId),
-    select: { organizationId: true },
-  });
+  const membership = await db.organizations.findLiveMembershipOrgId(userId, tx);
   return membership?.organizationId ?? null;
 };
 
@@ -163,34 +150,21 @@ export const releaseRehomedGuestsTx = async (
   auth: Actor,
   organizationId: string
 ): Promise<{ userId: string; revokedBuckets: string[] }[]> => {
-  const members = await tx.organizationMember.findMany({
-    where: {
-      organizationId,
-      user: {
-        userType: UserType.guest,
-        organizationMembers: {
-          some: {
-            organizationId: { not: organizationId },
-            organization: { archivedAt: null },
-          },
-        },
-      },
-    },
-    include: { user: { select: { email: true } } },
-  });
+  const members = await db.organizations.listGuestsMemberElsewhere(
+    organizationId,
+    tx
+  );
   const released = [];
   for (const member of members) {
     await db.users.lockAuthority(member.userId, tx);
-    await tx.userRole.deleteMany({
-      where: { userId: member.userId, organizationId },
-    });
+    await db.roles.removeOrgAssignments(member.userId, organizationId, tx);
     const revokedBuckets = await revokeOrganizationGrantsTx(
       tx,
       auth,
       organizationId,
       member.userId
     );
-    await tx.organizationMember.delete({ where: { id: member.id } });
+    await db.organizations.deleteMemberById(member.id, tx);
     await logAuditTx(tx, {
       auth,
       organizationId,
@@ -231,14 +205,7 @@ const resolveGuestRoles = async (refs: string[], tx: Tx) => {
   if (unique.length === 0) return [];
   const ids = unique.filter((r) => UUID.test(r));
   const names = unique.filter((r) => !UUID.test(r));
-  const roles = await tx.role.findMany({
-    where: {
-      archivedAt: null,
-      retiredAt: null,
-      OR: [{ id: { in: ids } }, { name: { in: names }, serviceId: null }],
-    },
-    include: roleWithPermissions,
-  });
+  const roles = await db.roles.listLiveByRefs(ids, names, tx);
   const missing = unique.filter(
     (ref) => !roles.some((r) => r.id === ref.toLowerCase() || r.name === ref)
   );
@@ -273,17 +240,10 @@ const resolveGuestRoles = async (refs: string[], tx: Tx) => {
 const defaultGuestRoles = async (tx: Tx) => {
   const ids = await getGuestDefaultRoleIds(tx);
   if (ids.length === 0) return [];
-  const roles = await tx.role.findMany({
-    where: {
-      id: { in: ids.filter((id) => UUID.test(id)) },
-      serviceId: null,
-      guestAssignable: true,
-      isActive: true,
-      archivedAt: null,
-      retiredAt: null,
-    },
-    include: roleWithPermissions,
-  });
+  const roles = await db.roles.listGuestAssignableByIds(
+    ids.filter((id) => UUID.test(id)),
+    tx
+  );
   return roles.filter(
     (r) =>
       guestAssignableProblemsOf(r.rolePermissions.map((rp) => rp.permission))
@@ -437,26 +397,22 @@ export const setAccountExpiry = async (
   data: Prisma.UserUpdateInput = {}
 ): Promise<UserRow> => {
   // The row lock also holds back a token issue until the tokens are moved.
-  const updated = await tx.user.update({
-    where: { id: user.id },
-    data: { ...data, expiresAt: next },
-  });
+  const updated = await db.users.updateById(
+    user.id,
+    { ...data, expiresAt: next },
+    tx
+  );
   const previous = user.expiresAt;
   if (next !== null && (previous === null || next < previous)) {
-    await tx.refreshToken.updateMany({
-      where: { userId: user.id, revokedAt: null, expiresAt: { gt: next } },
-      data: { expiresAt: next },
-    });
+    await db.refreshTokens.capExpiry(user.id, next, tx);
   } else if (previous !== null && (next === null || next > previous)) {
     const now = new Date();
-    const capped = await tx.refreshToken.findMany({
-      where: {
-        userId: user.id,
-        revokedAt: null,
-        expiresAt: { gt: now, gte: previous },
-      },
-      select: { id: true, authCodeId: true, createdAt: true },
-    });
+    const capped = await db.refreshTokens.listCappedAt(
+      user.id,
+      previous,
+      now,
+      tx
+    );
     const familyIds = [
       ...new Set(capped.flatMap((t) => (t.authCodeId ? [t.authCodeId] : []))),
     ];
@@ -464,11 +420,7 @@ export const setAccountExpiry = async (
     // from the family's first token, not its own creation.
     const starts = new Map(
       (familyIds.length > 0
-        ? await tx.refreshToken.groupBy({
-            by: ["authCodeId"],
-            where: { authCodeId: { in: familyIds } },
-            _min: { createdAt: true },
-          })
+        ? await db.refreshTokens.familyStarts(familyIds, tx)
         : []
       ).map((g) => [g.authCodeId, g._min.createdAt])
     );
@@ -480,10 +432,7 @@ export const setAccountExpiry = async (
       );
       const expiresAt = next !== null && next < familyEnd ? next : familyEnd;
       if (expiresAt > previous) {
-        await tx.refreshToken.update({
-          where: { id: token.id },
-          data: { expiresAt },
-        });
+        await db.refreshTokens.setExpiry(token.id, expiresAt, tx);
       }
     }
   }
@@ -497,15 +446,16 @@ const applyInitialAccess = async (
   access: InviteGuestInput["initialAccess"]
 ): Promise<{ user: UserRow; passwordSetupUrl?: string }> => {
   if (access.type === "password") {
-    const updated = await tx.user.update({
-      where: { id: user.id },
-      data: {
+    const updated = await db.users.updateById(
+      user.id,
+      {
         passwordHash: await hashPassword(access.password),
         passwordChangeRequired: access.mustChange,
         // The inviter chose it: promotion waits for one the guest chooses.
         passwordSetByUser: false,
       },
-    });
+      tx
+    );
     // A link from an earlier invite would replace the password just set.
     await db.userLinkTokens.invalidateForUser(
       user.id,
@@ -547,7 +497,7 @@ export const inviteGuest = async (
   await assertMayManageGuestsIn(auth, organizationId);
 
   const email = normalizeEmail(input.email);
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`core:guest-invite:${email}`}, 0))`;
+  await db.users.lockGuestInvite(email, tx);
   const organization = await db.organizations.get(organizationId, tx);
   if (!organization.isActive) {
     throw new BadRequestError(
@@ -568,15 +518,16 @@ export const inviteGuest = async (
     ? await resolveGuestRoles(input.roles, tx)
     : await defaultGuestRoles(tx);
 
-  const created = await tx.user.create({
-    data: {
+  const created = await db.users.insert(
+    {
       email,
       name: input.name,
       userType: UserType.guest,
       expiresAt: input.expiresAt,
       passwordHash: null,
     },
-  });
+    tx
+  );
   // The user, membership and roles are recorded as their own endpoints
   // record them; the guest entry and event below add what the invite was.
   await emitTx(tx, {
@@ -714,7 +665,7 @@ const extendInvitedGuest = async (
   // extends them. Any other guest with no password, linked or not, gets it.
   let needsInitialAccess = existing.passwordHash === null;
   if (needsInitialAccess && (await isSsoOnlyEmail(existing.email, tx))) {
-    if ((await tx.userIdentity.count({ where: { userId: existing.id } })) > 0) {
+    if ((await db.userIdentities.countForUser(existing.id, tx)) > 0) {
       needsInitialAccess = false;
     } else if (input.initialAccess.type === "password_setup_link") {
       throw ssoOnlySetupLinkRefused();
@@ -852,13 +803,7 @@ export const updateGuest = async (
   // the tokens lets the caller close their sockets too.
   const revokedJtis =
     change === "ended"
-      ? (
-          await tx.accessToken.updateManyAndReturn({
-            where: { userId: id, revokedAt: null, expiresAt: { gt: now } },
-            data: { revokedAt: now },
-            select: { jti: true },
-          })
-        ).map((t) => t.jti)
+      ? await db.accessTokens.revokeLiveByUserId(id, now, tx)
       : [];
   await logAuditTx(tx, {
     auth,

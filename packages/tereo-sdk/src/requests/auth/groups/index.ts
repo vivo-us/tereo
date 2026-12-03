@@ -1,4 +1,6 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
+import { readAllPages, toListPage } from "../../../utils/pages.js";
+import { RequestError } from "../../../utils/errors.js";
 import { CORE_CLIENT } from "../../../handler.js";
 import { urlPath } from "../../paths.js";
 import {
@@ -16,6 +18,7 @@ import type {
   ListGroupsQuery,
   ListUserGroupsQuery,
   PaginatedGroupMembers,
+  PaginatedGroupRoles,
   PaginatedGroups,
   SetGroupRolesResult,
   UpdateGroupBody,
@@ -45,7 +48,7 @@ export const listGroups = async (
     "AS_0107",
     "Failed to list groups"
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const getGroup = async (id: string): Promise<WithVersion<Group>> => {
@@ -140,7 +143,7 @@ export const listGroupMembers = async (
     "AS_0113",
     `Failed to list members of group ${id}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 /** At most 500 user ids per call. */
@@ -178,24 +181,49 @@ export const removeGroupMember = async (
   );
 };
 
+/** How often `listGroupRoles` reads again when the group changes under it. */
+const GROUP_ROLES_ATTEMPTS = 4;
+
 /**
  * Every role the group holds, archived, inactive or retired ones included,
  * with the `version` of the group holding them: `setGroupRoles`'s `ifMatch`.
+ * Reads every page; each carries the group's version, and when one differs
+ * from the first page's the group changed in between, so it reads them all
+ * again (4 attempts, then it throws a `RequestError`).
  */
 export const listGroupRoles = async (
   id: string
 ): Promise<WithVersion<GroupRolesResult>> => {
-  const res = await tryHandleRequest<GroupRolesResult>(
-    {
-      clientName: CORE_CLIENT,
-      requestName: "core.groups.listRoles",
-      method: "GET",
-      url: urlPath`/v1/admin/groups/${id}/roles`,
-    },
-    "AS_0118",
-    `Failed to list the roles of group ${id}`
+  for (let attempt = 1; attempt <= GROUP_ROLES_ATTEMPTS; attempt++) {
+    let version: string | undefined;
+    let changed = false;
+    const data = await readAllPages(async (page) => {
+      const res = withVersion(
+        await tryHandleRequest<PaginatedGroupRoles>(
+          {
+            clientName: CORE_CLIENT,
+            requestName: "core.groups.listRoles",
+            method: "GET",
+            url: urlPath`/v1/admin/groups/${id}/roles`,
+            params: definedParams(page),
+          },
+          "AS_0118",
+          `Failed to list the roles of group ${id}`
+        )
+      );
+      version ??= res.version;
+      if (res.version === version) return res;
+      changed = true;
+      return { data: [], hasMore: false, nextCursor: null };
+    });
+    if (!changed) {
+      return { data, nextCursor: null, prevCursor: null, version: version! };
+    }
+  }
+  throw new RequestError(
+    "AS_0122",
+    `The roles of group ${id} kept changing while they were read`
   );
-  return withVersion(res);
 };
 
 /** Replaces the group's roles with `roleIds` (at most 100). */
@@ -219,6 +247,7 @@ export const setGroupRoles = async (
   return res.data;
 };
 
+/** A page of the groups the user belongs to, global and in any organization. */
 export const listUserGroups = async (
   userId: string,
   query: ListUserGroupsQuery = {}
@@ -234,5 +263,5 @@ export const listUserGroups = async (
     "AS_0117",
     `Failed to list the groups of user ${userId}`
   );
-  return res.data;
+  return toListPage(res.data);
 };

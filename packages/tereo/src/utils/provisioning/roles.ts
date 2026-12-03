@@ -4,6 +4,7 @@ import { ROLES } from "../../definitions/roles.js";
 import type { CustomRoleEntry } from "./schema.js";
 import type { ResolvedService } from "./load.js";
 import type { Prisma } from "../db/prisma.js";
+import db from "../db/index.js";
 
 /**
  * The role a provisioned integration or group names: `<slug>/<name>` a
@@ -17,23 +18,16 @@ export const resolveProvisionedRole = async (
   setRoleNames: Set<string>
 ) => {
   const slash = target.indexOf("/");
-  const live = { archivedAt: null, retiredAt: null };
   if (slash !== -1) {
-    return tx.role.findFirst({
-      where: {
-        name: target.slice(slash + 1),
-        service: { slug: target.slice(0, slash), kind: "service" },
-        ...live,
-      },
-      select: { id: true },
-    });
+    return db.roles.findLiveServiceRoleId(
+      target.slice(0, slash),
+      target.slice(slash + 1),
+      tx
+    );
   }
-  return tx.role.findFirst({
-    where: setRoleNames.has(target)
-      ? { name: target, serviceId: null, provisioned: true, ...live }
-      : { name: target, serviceId: CORE_SERVICE_ID, ...live },
-    select: { id: true },
-  });
+  return setRoleNames.has(target)
+    ? db.roles.findLiveProvisionedCustomId(target, tx)
+    : db.roles.findLiveIdInService(CORE_SERVICE_ID, target, tx);
 };
 
 const CORE_ROLES = new Map(ROLES.map((r) => [r.name, r.permissions]));

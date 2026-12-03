@@ -1,5 +1,6 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
+import { toListPage } from "../../../utils/pages.js";
 import { urlPath } from "../../paths.js";
 import type {
   ListObjectVersionsOptions,
@@ -35,7 +36,7 @@ export const listObjectVersions = async (
     "FS_0070",
     `Failed to list versions for ${bucket}:${id}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const getObjectVersion = async (

@@ -1,7 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import useLoadMoreList from "@/hooks/useLoadMoreList";
 import { useAxios } from "@/lib/auth";
 
 export interface BrandingGrant {
+  /** The grant's id. */
+  id: string;
   userId: string;
   email: string;
   name: string | null;
@@ -9,17 +11,12 @@ export interface BrandingGrant {
   grantedAt: string;
 }
 
-const useBrandingGrants = (clientId: string) => {
-  const axios = useAxios("auth");
-
-  const queryFn = async (): Promise<BrandingGrant[]> => {
-    const res = await axios.get(
-      `/v1/admin/branding/clients/${clientId}/grants`
-    );
-    return res.data.data;
-  };
-
-  return useQuery({ queryKey: ["branding", "grants", clientId], queryFn });
-};
+/** The client's active grants, oldest first, a page at a time. */
+const useBrandingGrants = (clientId: string) =>
+  useLoadMoreList<BrandingGrant>({
+    axios: useAxios("auth"),
+    queryKey: ["branding", "grants", clientId],
+    endpoint: `/v1/admin/branding/clients/${clientId}/grants`,
+  });
 
 export default useBrandingGrants;

@@ -12,7 +12,7 @@ import {
 } from "../../../../../support/auth/constants.js";
 
 interface SessionsResponse {
-  sessions: Array<{
+  data: Array<{
     id: string;
     clientId: string;
     clientName: string;
@@ -55,7 +55,7 @@ describe("DELETE /v1/account/sessions/:sessionId", () => {
 
     expect(listResponse.status).toBe(HTTP_STATUS.OK);
     const sessionsData = (await listResponse.json()) as SessionsResponse;
-    const sessions = sessionsData.sessions;
+    const sessions = sessionsData.data;
 
     expect(Array.isArray(sessions)).toBe(true);
     expect(sessions.length).toBeGreaterThanOrEqual(1);

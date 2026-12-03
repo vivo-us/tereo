@@ -30,7 +30,8 @@ until that is applied, its sends are refused.
 ## Channels
 
 `GET /v1/admin/notifications/channels` lists the channels core supports with the JSON schema of each
-one's connection `settings` and `secrets`. Only `email` exists; an unknown channel is
+one's connection `settings` and `secrets`, as a page like every list (`{ data, hasMore, limit,
+nextCursor, prevCursor }`, sorted by `channel`). Only `email` exists; an unknown channel is
 `400 unknown_channel`.
 
 ### Email
@@ -44,7 +45,9 @@ Sent over SMTP with nodemailer.
   and for a stored connection, which then reads as `400 invalid_settings` and fails its deliveries
   with `invalid_settings`. So are port 465 with `starttls` and port 587 with `tls`, which never
   connect (465 expects TLS from the first byte), the same way, stored connections included.
-- `GET /v1/admin/notifications/connections` gives each connection a `lastDeliveryError`
+- `GET /v1/admin/notifications/connections` answers a page of the connections (by `slug`, the
+  default, or `createdAt`, ties by id, across channels; `channel` narrows it and is bound to the cursor), and gives each one a
+  `lastDeliveryError`
   (`{ message, at }`): the error of its newest delivery attempt in the last day when that attempt
   failed or is waiting to retry, so a broken connection shows without opening a notification.
   `message` is the delivery's `lastError`, in the same form (a reply or a code; see
@@ -341,7 +344,9 @@ Paths are under `/v1/admin/notifications`.
 
 The list is cursor-paged: `?limit=` (default 50, at most 200) and `?cursor=`, answering
 `{ data, hasMore, limit, nextCursor, prevCursor }` (a cursor is read with the filters it was
-minted under). Lists leave `content` out. Each entry carries `summary` (for
+minted under). `includeTotal=true` adds `total`, the sends the filters match across every page; the
+log is partitioned by day and may be very large, so ask on the first page only. Lists leave
+`content` out. Each entry carries `summary` (for
 email, the subject) and `sentAt`, when its most recently sent delivery went out (null until one
 has). Filters:
 

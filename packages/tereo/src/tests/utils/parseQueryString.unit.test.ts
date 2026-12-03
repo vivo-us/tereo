@@ -3,9 +3,12 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  atPath,
   buildCursorWhere,
   createCursorQuerySchema,
   filterHash,
+  orderByFor,
+  valueAtPath,
   type DecodedCursor,
 } from "../../utils/parseQueryString.js";
 
@@ -219,25 +222,83 @@ describe("buildCursorWhere", () => {
       id: { gt: "k" },
     });
   });
+
+  it.each([
+    ["forward", "next", { OR: [{ n: { gt: 5 } }, { n: 5, id: { gte: "m" } }] }],
+    [
+      "backward",
+      "prev",
+      { OR: [{ n: { lt: 5 } }, { n: 5, id: { lte: "m" } }] },
+    ],
+  ] as const)(
+    "reads %s from an inclusive cursor's own row on",
+    (_name, p, where) => {
+      expect(
+        buildCursorWhere({ ...cursor("asc", 5, p), i: true }, "n", "id")
+      ).toEqual(where);
+    }
+  );
+
+  it("reads an inclusive cursor's row when the sort is the tie-breaker", () => {
+    expect(
+      buildCursorWhere({ ...cursor("desc", "k", "next"), i: true }, "id", "id")
+    ).toEqual({ id: { lte: "k" } });
+  });
 });
 
 describe("includeTotal", () => {
-  const counted = createCursorQuerySchema({
-    sortFields: { createdAt: "createdAt" },
-    defaultSort: "createdAt",
-    allowTotal: true,
-  });
-
-  it("is read strictly on a list that offers it", () => {
-    expect(counted.parse({}).includeTotal).toBe(false);
-    expect(counted.parse({ includeTotal: "true" }).includeTotal).toBe(true);
-    expect(counted.parse({ includeTotal: "false" }).includeTotal).toBe(false);
-    expect(counted.safeParse({ includeTotal: "yes" }).success).toBe(false);
-  });
-
-  it("is refused on a list that does not offer it", () => {
-    expect(schema.safeParse({ includeTotal: "true" }).success).toBe(false);
+  it("is read strictly, on every list", () => {
     expect(schema.parse({}).includeTotal).toBe(false);
+    expect(schema.parse({ includeTotal: "true" }).includeTotal).toBe(true);
+    expect(schema.parse({ includeTotal: "false" }).includeTotal).toBe(false);
+    expect(schema.safeParse({ includeTotal: "yes" }).success).toBe(false);
+  });
+});
+
+describe("a sort field on a related row", () => {
+  const nested = createCursorQuerySchema({
+    sortFields: { email: "user.email" },
+    defaultSort: "email",
+    defaultDir: "asc",
+  });
+
+  it("orders by the nested field, then id", () => {
+    expect(nested.parse({}).orderBy).toEqual([
+      { user: { email: "asc" } },
+      { id: "asc" },
+    ]);
+    expect(
+      orderByFor(
+        {
+          orderBy: [],
+          sortPrismaField: "user.email",
+          sortDir: "asc",
+          tiebreaker: "id",
+        },
+        "prev"
+      )
+    ).toEqual([{ user: { email: "desc" } }, { id: "desc" }]);
+  });
+
+  it("reads past the cursor's row through the relation", () => {
+    expect(
+      buildCursorWhere(
+        { v: 3, kv: 1, s: "email", d: "asc", k: "b@x", id: "m", p: "next" },
+        "user.email",
+        "id"
+      )
+    ).toEqual({
+      OR: [
+        { user: { email: { gt: "b@x" } } },
+        { user: { email: "b@x" }, id: { gt: "m" } },
+      ],
+    });
+  });
+
+  it("reads a row's value at the path", () => {
+    expect(valueAtPath({ user: { email: "a@x" } }, "user.email")).toBe("a@x");
+    expect(valueAtPath({ user: null }, "user.email")).toBeUndefined();
+    expect(atPath("a.b", 1)).toEqual({ a: { b: 1 } });
   });
 });
 

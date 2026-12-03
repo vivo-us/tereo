@@ -1,6 +1,7 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { CreateClientSchema, ListClientsQuerySchema } from "./schemas.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { formatClient } from "../../../../utils/transformers.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { validateUser } from "../../../../utils/auth.js";
@@ -40,7 +41,7 @@ export const createClient = async (req: Request, res: Response) => {
     hashedSecret = secret.hashedSecret;
   }
 
-  const newClient = await db.$transaction(async (tx) => {
+  const newClient = await withTransaction(async (tx) => {
     const client = await db.clients.create(
       {
         ...body,
@@ -86,7 +87,7 @@ export const listClients = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const query = validateQuery(ListClientsQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(
+  const { where, orderBy, direction, countWhere } = pageWindow(
     query,
     canManageAllClients(auth) ? {} : { ownerId: auth.userId }
   );
@@ -95,6 +96,7 @@ export const listClients = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

@@ -1,5 +1,6 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
+import { toListPage } from "../../../utils/pages.js";
 import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
@@ -32,7 +33,7 @@ export const listBuckets = async (
     "FS_0001",
     "Failed to list buckets"
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const getBucket = async (name: string): Promise<WithVersion<Bucket>> => {

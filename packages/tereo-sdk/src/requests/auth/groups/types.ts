@@ -1,3 +1,5 @@
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
+
 /**
  * A group as `/v1/admin/groups` returns it.
  *
@@ -44,7 +46,7 @@ export interface Group {
   skippedMemberCount: number;
 }
 
-export interface ListGroupsQuery {
+export interface ListGroupsQuery extends ListQuery {
   /** `global` for global groups only, or an organization id. */
   organizationId?: string;
   definitionSource?: "local" | "provisioned" | "scim";
@@ -55,24 +57,13 @@ export interface ListGroupsQuery {
   sort?: "createdAt" | "name";
   /** Default `asc`. */
   sortDir?: "asc" | "desc";
-  /** Count the groups the filters match, as `total`. */
-  includeTotal?: boolean;
   /** A page's `nextCursor` or `prevCursor`, read with the same filters. */
   cursor?: string;
   /** 1 to 200, default 50. */
   limit?: number;
 }
 
-export interface PaginatedGroups {
-  data: Group[];
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-  hasMore: boolean;
-  limit: number;
-  /** With `includeTotal`: the groups the filters match. */
-  total?: number;
-}
+export type PaginatedGroups = ListPage<Group>;
 
 export interface CreateGroupBody {
   /** Omit or null for a global group. Fixed once created. */
@@ -99,7 +90,7 @@ export interface GroupMember {
   addedAt: string;
 }
 
-export interface ListGroupMembersQuery {
+export interface ListGroupMembersQuery extends ListQuery {
   /** Default `addedAt`. */
   sort?: "addedAt";
   /** Default `asc`. */
@@ -109,19 +100,20 @@ export interface ListGroupMembersQuery {
   limit?: number;
 }
 
-export interface ListUserGroupsQuery {
+export interface ListUserGroupsQuery extends ListQuery {
   /** Include archived groups; by default they are left out. */
   includeArchived?: boolean;
+  /** Default `createdAt`. */
+  sort?: "createdAt" | "name";
+  /** Default `asc`. */
+  sortDir?: "asc" | "desc";
+  /** A page's `nextCursor` or `prevCursor`, read with the same filters. */
+  cursor?: string;
+  /** 1 to 200, default 50. */
+  limit?: number;
 }
 
-export interface PaginatedGroupMembers {
-  data: GroupMember[];
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-  hasMore: boolean;
-  limit: number;
-}
+export type PaginatedGroupMembers = ListPage<GroupMember>;
 
 export interface AddGroupMembersResult {
   /** The users who were not members before. */
@@ -136,12 +128,18 @@ export interface GroupRole {
   serviceId: string | null;
 }
 
-/** Every role the group holds; not paginated. */
+/**
+ * Every role the group holds, read from every page of
+ * `GET /v1/admin/groups/:id/roles`.
+ */
 export interface GroupRolesResult {
   data: GroupRole[];
   nextCursor: null;
   prevCursor: null;
 }
+
+/** One page of `GET /v1/admin/groups/:id/roles`. */
+export type PaginatedGroupRoles = ListPage<GroupRole>;
 
 export interface SetGroupRolesResult {
   roles: GroupRole[];
@@ -154,9 +152,5 @@ export interface UserGroup extends Group {
   organization: { id: string; name: string } | null;
 }
 
-/** The groups the user belongs to; not paginated. */
-export interface UserGroupsResult {
-  data: UserGroup[];
-  nextCursor: null;
-  prevCursor: null;
-}
+/** A page of the groups the user belongs to. */
+export type UserGroupsResult = ListPage<UserGroup>;

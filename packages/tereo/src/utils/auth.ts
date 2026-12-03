@@ -9,6 +9,7 @@ import { maySelectOrganization } from "./supportAccess.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { presignUserPhotoUrl } from "./userPhotos.js";
 import type { ClientRecord } from "./db/clients.js";
+import { withTransaction } from "./transaction.js";
 import { emitTx, logAuditTx } from "./outbox.js";
 import type { Request, Response } from "express";
 import { tokenAudience } from "./coreAccess.js";
@@ -17,8 +18,8 @@ import type { Prisma } from "./db/prisma.js";
 import db from "./db/index.js";
 import env from "../env.js";
 import {
-  disconnectTokenSockets,
-  notifySessionsRevoked,
+  disconnectTokenSocketsTx,
+  notifySessionsRevokedTx,
 } from "../utils/realtime.js";
 import {
   ForbiddenError,
@@ -236,7 +237,7 @@ export const handleClientCredentials = async (
   // Checked holding its row shared: a deactivation in flight either commits
   // first and is seen here, or waits and revokes the token minted.
   const minted = organizationId
-    ? await db.$transaction(async (tx) => {
+    ? await withTransaction(async (tx) => {
         await db.organizations.lockForTokenIssue(organizationId, tx);
         if (!(await isActiveOrganization(organizationId, tx))) return null;
         return mint(tx);
@@ -281,7 +282,7 @@ export const handleAuthorizationCode = async (
     nonce: code.nonce ?? undefined,
   };
 
-  const { token, refreshToken, idToken, expiresIn } = await db.$transaction(
+  const { token, refreshToken, idToken, expiresIn } = await withTransaction(
     async (tx) => {
       await db.users.lockForTokenIssue(code.userId, tx);
       // Atomic, so two exchanges racing past the lock cannot both redeem it.
@@ -482,7 +483,7 @@ export const handleRefreshToken = async (
   const idTokenContext = login
     ? await loginIdTokenContext(old.user, login, scopes)
     : undefined;
-  const { token, refreshToken, idToken, expiresIn } = await db.$transaction(
+  const { token, refreshToken, idToken, expiresIn } = await withTransaction(
     async (tx) => {
       await db.users.lockForTokenIssue(old.userId, tx);
       if (!(await db.refreshTokens.rotateIfActive(old.id, tx))) {
@@ -528,7 +529,7 @@ const revokeFamily = async (
   authCodeId: string,
   reuse?: TokenReuse
 ) => {
-  const { jtis, sessionIds } = await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, { userIds: [userId] });
     const jtis = await db.accessTokens.revokeByAuthCodeId(authCodeId, tx);
     const sessionIds = (
@@ -540,11 +541,13 @@ const revokeFamily = async (
         sessionIds,
       });
     }
-    return { jtis, sessionIds };
+    // Suspected theft: the family's sockets close now, not at their tokens'
+    // exp.
+    if (sessionIds.length > 0) {
+      await notifySessionsRevokedTx(tx, userId, sessionIds);
+    }
+    await disconnectTokenSocketsTx(tx, jtis);
   });
-  // Suspected theft: the family's sockets close now, not at their tokens' exp.
-  if (sessionIds.length > 0) notifySessionsRevoked(userId, sessionIds);
-  disconnectTokenSockets(jtis);
 };
 
 // Written even when the family was already dead: the replay is the finding.
@@ -594,16 +597,15 @@ const revokeLostOrganizationGrant = async (token: {
   authCodeId: string | null;
 }) => {
   if (token.authCodeId) return revokeFamily(token.userId, token.authCodeId);
-  const jtis = await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.users.lockForSessionEnd(tx, { userIds: [token.userId] });
     const revoked = await db.accessTokens.revokeByRefreshTokenIds(
       [token.id],
       tx
     );
     await db.refreshTokens.revokeByIds([token.id], tx);
-    return revoked;
+    await disconnectTokenSocketsTx(tx, revoked);
   });
-  disconnectTokenSockets(jtis);
 };
 
 /** The requested subset of the granted scopes; all of them when none named. */

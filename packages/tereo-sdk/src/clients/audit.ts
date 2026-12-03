@@ -345,6 +345,7 @@ export class AuditLogServiceClient {
     return await requests.audit.getEntriesByEntity(entityType, entityId, {
       "filter[source]": this.source,
       ...(options?.limit != null && { limit: options.limit }),
+      ...(options?.includeTotal && { includeTotal: true }),
       ...(options?.cursor && { cursor: options.cursor }),
       ...(options?.sort && { sort: options.sort }),
       ...(options?.sortDir && { sortDir: options.sortDir }),
@@ -495,6 +496,7 @@ export class AuditLogServiceClient {
     if (!options) return params;
 
     if (options.limit != null) params.limit = options.limit;
+    if (options.includeTotal) params.includeTotal = true;
     if (options.cursor) params.cursor = options.cursor;
     if (options.sort) params.sort = options.sort;
     if (options.sortDir) params.sortDir = options.sortDir;

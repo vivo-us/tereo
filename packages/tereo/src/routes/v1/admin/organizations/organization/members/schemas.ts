@@ -1,4 +1,11 @@
+import { createCursorQuerySchema } from "../../../../../../utils/parseQueryString.js";
 import { z } from "zod";
+
+export const ListMembersQuerySchema = createCursorQuerySchema({
+  sortFields: { email: "user.email", createdAt: "createdAt" },
+  defaultSort: "email",
+  defaultDir: "asc",
+});
 
 export const AddMemberSchema = z.object({
   userId: z.guid(),

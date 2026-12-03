@@ -1,4 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../../../../utils/defaultOrganization.js";
+import { withTransaction } from "../../../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../../../utils/validateReq.js";
 import { NotFoundError } from "../../../../../../../../utils/errors.js";
 import { logAuditTx } from "../../../../../../../../utils/outbox.js";
@@ -16,7 +17,7 @@ export const revokeScimToken = async (req: Request, res: Response) => {
   const connection = await db.scim.getConnectionByProvider(providerId);
   if (!connection) throw new NotFoundError("SCIM connection not found");
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const revoked = await db.scim.revokeToken(connection.id, tokenId, tx);
     if (!revoked) throw new NotFoundError("SCIM token not found");
     await logAuditTx(tx, {

@@ -4,11 +4,12 @@ import { bucketEventScope, emitTx, logAuditTx } from "./outbox.js";
 import { broadcastBucketInvalidate } from "./cacheBroadcast.js";
 import { compareSemver, SEMVER_PATTERN } from "./semver.js";
 import type { Declaration } from "../definitions/index.js";
+import { withTransaction } from "./transaction.js";
 import { ROLES } from "../definitions/roles.js";
 import type { Prisma } from "./db/prisma.js";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
 import { createHash } from "crypto";
+import db from "./db/index.js";
 import env from "../env.js";
 import { z } from "zod";
 import {
@@ -125,17 +126,13 @@ export const namespacesOverlap = (a: string, b: string) =>
  * under one (an admin's bucket), so the two checks below can't both pass for
  * a namespace and a bucket created at the same moment. Inside a transaction.
  */
-export const lockNamespaces = (tx: Tx) =>
-  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('registry:namespaces', 0))`;
+export const lockNamespaces = (tx: Tx) => db.services.lockNamespaces(tx);
 
 // Integrations have none.
-const serviceNamespaces = async (tx: Tx): Promise<string[]> =>
-  (
-    await tx.service.findMany({
-      where: { namespace: { not: null } },
-      select: { namespace: true },
-    })
-  ).flatMap((s) => (s.namespace ? [s.namespace] : []));
+const serviceNamespaces = async (tx?: Tx): Promise<string[]> =>
+  (await db.services.listNamespaces(tx)).flatMap((s) =>
+    s.namespace ? [s.namespace] : []
+  );
 
 /**
  * Throws unless `namespace` is well-formed and clear of every other service's
@@ -145,7 +142,7 @@ const serviceNamespaces = async (tx: Tx): Promise<string[]> =>
  */
 export const assertNamespaceAvailable = async (
   namespace: string,
-  tx: Tx = prisma
+  tx?: Tx
 ): Promise<void> => {
   if (!NAMESPACE_PATTERN.test(namespace)) {
     throw new UnprocessableEntityError(
@@ -153,7 +150,7 @@ export const assertNamespaceAvailable = async (
       "Namespace must be lowercase words joined by hyphens"
     );
   }
-  if (tx !== prisma) await lockNamespaces(tx);
+  if (tx) await lockNamespaces(tx);
   const taken = [...CORE_RESERVED_NAMESPACES, ...(await serviceNamespaces(tx))];
   const clash = taken.find((other) => namespacesOverlap(namespace, other));
   if (clash) {
@@ -161,16 +158,7 @@ export const assertNamespaceAvailable = async (
       `Namespace "${namespace}" overlaps "${clash}", which is already taken`
     );
   }
-  const buckets = await tx.bucket.findMany({
-    where: {
-      serviceId: null,
-      deletedAt: null,
-      name: { startsWith: `${namespace}-` },
-    },
-    select: { name: true },
-    orderBy: { name: "asc" },
-    take: 5,
-  });
+  const buckets = await db.buckets.listUnownedStartingWith(`${namespace}-`, tx);
   if (buckets.length > 0) {
     throw new ConflictError(
       `Namespace "${namespace}" would own buckets created outside any service (${buckets
@@ -199,9 +187,9 @@ const bucketInNamespace = (name: string, namespaces: readonly string[]) =>
  */
 export const assertBucketNameUnreserved = async (
   name: string,
-  tx: Tx = prisma
+  tx?: Tx
 ): Promise<void> => {
-  if (tx !== prisma) await lockNamespaces(tx);
+  if (tx) await lockNamespaces(tx);
   const owner = [
     ...CORE_RESERVED_NAMESPACES,
     ...(await serviceNamespaces(tx)),
@@ -371,23 +359,17 @@ export interface RegisterResult {
  */
 export const resolveRoleTarget = async (
   target: string,
-  tx: Tx = prisma,
+  tx?: Tx,
   { includeRetired = false } = {}
 ) => {
   const slash = target.indexOf("/");
   const slug = slash === -1 ? null : target.slice(0, slash);
   const name = slash === -1 ? target : target.slice(slash + 1);
   const service = slug
-    ? await tx.service.findUnique({ where: { slug } })
+    ? await db.services.findBySlug(slug, tx)
     : { id: CORE_SERVICE_ID };
   if (!service) return null;
-  return tx.role.findFirst({
-    where: {
-      serviceId: service.id,
-      name,
-      ...(!includeRetired && { retiredAt: null }),
-    },
-  });
+  return db.roles.findInService(service.id, name, includeRetired, tx);
 };
 
 /** The service-account user a service's grants and buckets belong to. */
@@ -396,10 +378,7 @@ const serviceAccountUserId = async (
   tx: Tx
 ): Promise<string> => {
   if (service.id === CORE_SERVICE_ID) return SYSTEM_USER_ID;
-  const row = await tx.service.findUniqueOrThrow({
-    where: { id: service.id },
-    select: { client: { select: { serviceAccountUser: true } } },
-  });
+  const row = await db.services.getServiceAccountUser(service.id, tx);
   const user = row.client?.serviceAccountUser;
   if (!user) {
     throw new Error(`Service ${service.slug} has no service-account user`);
@@ -413,7 +392,7 @@ const serviceAccountUserId = async (
  */
 export const lockRegistries = async (tx: Tx, serviceIds: Iterable<string>) => {
   for (const id of [...new Set(serviceIds)].sort()) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`registry:${id}`}, 0))`;
+    await db.services.lockRegistry(id, tx);
   }
 };
 
@@ -467,9 +446,7 @@ export const registerDeclaration = async (
   const isIgnored = (stored: string | null): stored is string =>
     !acceptOlder && isOlder(stored);
 
-  const current = await prisma.service.findUniqueOrThrow({
-    where: { id: service.id },
-  });
+  const current = await db.services.getRow(service.id);
   if (isIgnored(current.declarationVersion)) {
     return ignored(current.declarationVersion);
   }
@@ -480,12 +457,10 @@ export const registerDeclaration = async (
     return { applied: true, changed: false };
   }
 
-  const { result, bucketNames } = await prisma.$transaction(
+  const { result, bucketNames } = await withTransaction(
     async (tx): Promise<{ result: RegisterResult; bucketNames: string[] }> => {
       await lockRegistries(tx, [service.id]);
-      const locked = await tx.service.findUniqueOrThrow({
-        where: { id: service.id },
-      });
+      const locked = await db.services.getRow(service.id, tx);
       if (isIgnored(locked.declarationVersion)) {
         return {
           result: ignored(locked.declarationVersion),
@@ -494,10 +469,11 @@ export const registerDeclaration = async (
       }
       if (locked.declarationHash === hash) {
         if (locked.declarationVersion !== version) {
-          await tx.service.update({
-            where: { id: service.id },
-            data: { declarationVersion: version },
-          });
+          await db.services.updateById(
+            service.id,
+            { declarationVersion: version },
+            tx
+          );
         }
         return { result: { applied: true, changed: false }, bucketNames: [] };
       }
@@ -560,10 +536,7 @@ export const applyDeclarationTx = async (
 }> => {
   const { version } = declaration;
   const hash = declarationHash(declaration);
-  const stored = await tx.service.findUniqueOrThrow({
-    where: { id: service.id },
-    select: { declarationHash: true, declarationVersion: true },
-  });
+  const stored = await db.services.getDeclarationState(service.id, tx);
   if (
     stored.declarationHash === hash &&
     stored.declarationVersion === version
@@ -602,14 +575,11 @@ export const applyDeclarationTx = async (
     eventTypes: await applyEventTypes(tx, service, declaration, now),
   };
 
-  await tx.service.update({
-    where: { id: service.id },
-    data: {
-      declarationHash: hash,
-      declarationVersion: version,
-      declaredAt: now,
-    },
-  });
+  await db.services.updateById(
+    service.id,
+    { declarationHash: hash, declarationVersion: version, declaredAt: now },
+    tx
+  );
   await logAuditTx(tx, {
     auth: actor,
     action: "UPDATE",
@@ -629,7 +599,7 @@ export const applyDeclarationTx = async (
 };
 
 /** Declared items clear `missing_since`/`retired_at`; the rest start missing. */
-const present = { missingSince: null, retiredAt: null };
+const present = { missingSince: null, retiredAt: null } as const;
 
 const refuseForeign = (
   kind: string,
@@ -650,42 +620,17 @@ const applyPermissions = async (
   now: Date
 ): Promise<ApplySummary> => {
   const names = d.permissions.map((p) => p.name);
-  const existing = await tx.permission.findMany({
-    where: { name: { in: names } },
-  });
+  const existing = await db.permissions.listByNames(names, tx);
   refuseForeign(
     "Permissions",
     existing.filter((p) => p.serviceId !== service.id).map((p) => p.name),
     service
   );
   for (const p of d.permissions) {
-    await tx.permission.upsert({
-      where: { name: p.name },
-      update: {
-        displayName: p.displayName,
-        description: p.description,
-        orgAssignable: p.orgAssignable,
-        ...present,
-      },
-      create: {
-        name: p.name,
-        displayName: p.displayName,
-        description: p.description,
-        orgAssignable: p.orgAssignable,
-        serviceId: service.id,
-      },
-    });
+    await db.permissions.upsertDeclared(service.id, p, tx);
   }
-  const { count } = await tx.permission.updateMany({
-    where: {
-      serviceId: service.id,
-      name: { notIn: names },
-      missingSince: null,
-      retiredAt: null,
-    },
-    data: { missingSince: now },
-  });
-  return { declared: names.length, missing: count };
+  const missing = await db.permissions.markMissing(service.id, names, now, tx);
+  return { declared: names.length, missing };
 };
 
 const applyRoles = async (
@@ -703,30 +648,20 @@ const applyRoles = async (
       archivedAt: null,
       ...present,
     };
-    const role = await tx.role.upsert({
-      where: { serviceId_name: { serviceId: service.id, name: r.name } },
-      update: fields,
-      create: { name: r.name, serviceId: service.id, ...fields },
-    });
-    const permissions = await tx.permission.findMany({
-      where: { name: { in: r.permissions }, serviceId: service.id },
-      select: { id: true },
-    });
-    await tx.rolePermission.deleteMany({ where: { roleId: role.id } });
-    await tx.rolePermission.createMany({
-      data: permissions.map((p) => ({ roleId: role.id, permissionId: p.id })),
-    });
+    const role = await db.roles.upsertDeclared(service.id, r.name, fields, tx);
+    const permissions = await db.permissions.listIdsInService(
+      service.id,
+      r.permissions,
+      tx
+    );
+    await db.roles.replacePermissionIds(
+      role.id,
+      permissions.map((p) => p.id),
+      tx
+    );
   }
-  const { count } = await tx.role.updateMany({
-    where: {
-      serviceId: service.id,
-      name: { notIn: names },
-      missingSince: null,
-      retiredAt: null,
-    },
-    data: { missingSince: now },
-  });
-  return { declared: names.length, missing: count };
+  const missing = await db.roles.markMissing(service.id, names, now, tx);
+  return { declared: names.length, missing };
 };
 
 const applyBuckets = async (
@@ -737,9 +672,7 @@ const applyBuckets = async (
   touched: string[]
 ): Promise<ApplySummary> => {
   const names = d.buckets.map((b) => b.bucketName);
-  const existing = await tx.bucket.findMany({
-    where: { name: { in: names }, deletedAt: null },
-  });
+  const existing = await db.buckets.listLiveByNames(names, tx);
   refuseForeign(
     "Buckets",
     existing.filter((b) => b.serviceId !== service.id).map((b) => b.name),
@@ -755,12 +688,9 @@ const applyBuckets = async (
     // (utils/coreBuckets.ts).
     const live = existing.find((e) => e.name === b.bucketName);
     const bucket = live
-      ? await tx.bucket.update({
-          where: { id: live.id },
-          data: { description: b.description, ...present },
-        })
-      : await tx.bucket.create({
-          data: {
+      ? await db.buckets.redeclare(live.id, b.description, tx)
+      : await db.buckets.createDeclared(
+          {
             name: b.bucketName,
             description: b.description,
             policy: b.policy,
@@ -772,39 +702,20 @@ const applyBuckets = async (
             createdBy: userId!,
             ownerId: userId!,
           },
-        });
+          tx
+        );
     // Core reaches its buckets in-process; an app service gets a grant on
     // what it declares.
     if (service.id !== CORE_SERVICE_ID) {
-      const grant = {
-        canRead: true,
-        canWrite: true,
-        canDelete: true,
-        revokedAt: null,
-        revokedBy: null,
-      };
-      await tx.bucketPermission.upsert({
-        where: { bucketId_userId: { bucketId: bucket.id, userId: userId! } },
-        update: grant,
-        create: {
-          bucketId: bucket.id,
-          userId: userId!,
-          grantedBy: SYSTEM_USER_ID,
-          ...grant,
-        },
-      });
+      await db.bucketPermissions.upsertServiceGrant(
+        bucket.id,
+        userId!,
+        SYSTEM_USER_ID,
+        tx
+      );
     }
   }
-  const dropped = await tx.bucket.updateManyAndReturn({
-    where: {
-      serviceId: service.id,
-      name: { notIn: names },
-      missingSince: null,
-      retiredAt: null,
-    },
-    data: { missingSince: now },
-    select: { name: true },
-  });
+  const dropped = await db.buckets.markMissing(service.id, names, now, tx);
   touched.push(...names, ...dropped.map((b) => b.name));
   return { declared: names.length, missing: dropped.length };
 };
@@ -816,42 +727,17 @@ const applyEventTypes = async (
   now: Date
 ): Promise<ApplySummary> => {
   const names = d.eventTypes.map((e) => e.eventType);
-  const existing = await tx.eventType.findMany({
-    where: { eventType: { in: names } },
-  });
+  const existing = await db.eventTypes.listByNames(names, tx);
   refuseForeign(
     "Event types",
     existing.filter((e) => e.serviceId !== service.id).map((e) => e.eventType),
     service
   );
   for (const e of d.eventTypes) {
-    await tx.eventType.upsert({
-      where: { eventType: e.eventType },
-      update: {
-        description: e.description,
-        source: service.slug,
-        readPermission: e.readPermission ?? null,
-        ...present,
-      },
-      create: {
-        eventType: e.eventType,
-        description: e.description,
-        source: service.slug,
-        serviceId: service.id,
-        readPermission: e.readPermission ?? null,
-      },
-    });
+    await db.eventTypes.upsertDeclared(service, e, tx);
   }
-  const { count } = await tx.eventType.updateMany({
-    where: {
-      serviceId: service.id,
-      eventType: { notIn: names },
-      missingSince: null,
-      retiredAt: null,
-    },
-    data: { missingSince: now },
-  });
-  return { declared: names.length, missing: count };
+  const missing = await db.eventTypes.markMissing(service.id, names, now, tx);
+  return { declared: names.length, missing };
 };
 
 // ---------------------------------------------------------------------------
@@ -875,35 +761,15 @@ export const retireMissing = async (now = new Date()) => {
   const cutoff = new Date(
     now.getTime() - env.REGISTRY_RETIREMENT_GRACE_HOURS * 60 * 60 * 1000
   );
-  const where = { missingSince: { lte: cutoff }, retiredAt: null };
-  const data = { retiredAt: now };
-  const retiredSelect = {
-    id: true,
-    name: true,
-    serviceId: true,
-    missingSince: true,
-  } as const;
-  const { counts, retiredBuckets } = await prisma.$transaction(async (tx) => {
-    const permissions = await tx.permission.updateManyAndReturn({
-      where,
-      data,
-      select: retiredSelect,
-    });
-    const roles = await tx.role.updateManyAndReturn({
-      where,
-      data,
-      select: retiredSelect,
-    });
-    const buckets = await tx.bucket.updateManyAndReturn({
-      where,
-      data,
-      select: { ...retiredSelect, organizationId: true },
-    });
-    const eventTypes = await tx.eventType.updateManyAndReturn({
-      where,
-      data,
-      select: { eventType: true, serviceId: true, missingSince: true },
-    });
+  const { counts, retiredBuckets } = await withTransaction(async (tx) => {
+    const permissions = await db.permissions.retireMissingSince(
+      cutoff,
+      now,
+      tx
+    );
+    const roles = await db.roles.retireMissingSince(cutoff, now, tx);
+    const buckets = await db.buckets.retireMissingSince(cutoff, now, tx);
+    const eventTypes = await db.eventTypes.retireMissingSince(cutoff, now, tx);
 
     const retired: RetiredItem[] = [
       ...permissions.map((p) => ({ ...p, entityType: "Permission" })),

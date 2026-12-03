@@ -1,18 +1,15 @@
 import { generateAuthorizationCode, generateRandomString } from "./crypto.js";
 import { LOGIN_CLIENT, SYSTEM_USER_ID } from "../definitions/index.js";
+import { notifyRevokedTx, revokeBrowserSessions } from "./sessions.js";
 import { maySelectOrganization } from "./supportAccess.js";
 import { recordSessionsRevoked } from "./sessionEvents.js";
+import { withTransaction } from "./transaction.js";
 import type { Request, Response } from "express";
 import { emitTx, logAuditTx } from "./outbox.js";
 import type { Prisma } from "./db/prisma.js";
 import { OAuth2Error } from "./errors.js";
 import db from "./db/index.js";
 import env from "../env.js";
-import {
-  notifyRevoked,
-  revokeBrowserSessions,
-  type RevokedBrowserSessions,
-} from "./sessions.js";
 import {
   clearUserSessionCookie,
   getUserSessionFromCookie,
@@ -167,7 +164,7 @@ export const issueAuthorizationCode = async (
 
   const cookieToken = getUserSessionFromCookie(req, client.clientId);
 
-  const issued = await db.$transaction(async (tx) => {
+  const issued = await withTransaction(async (tx) => {
     // The user's row before any SSO session row, in the order every
     // session end takes them; the sessions are read under the lock, so a
     // logout that committed first is seen.
@@ -232,10 +229,9 @@ export const issueAuthorizationCode = async (
 
     // Another user's session ends as a logout of this browser would, with
     // the token families issued under it; this user's own expired one goes.
-    let revokedOther: RevokedBrowserSessions | null = null;
     if (replaced && replaced.userId !== grant.userId) {
       await db.users.lockForSessionEnd(tx, { userSessionIds: [replaced.id] });
-      revokedOther = await revokeBrowserSessions(tx, {
+      const revokedOther = await revokeBrowserSessions(tx, {
         userSessionIds: [replaced.id],
         authCodeIds: [],
       });
@@ -247,6 +243,7 @@ export const issueAuthorizationCode = async (
         revokedOther.tokens.map((t) => t.id),
         revokedOther.ssoSessionIds
       );
+      await notifyRevokedTx(tx, revokedOther);
     } else if (replaced) {
       await db.userSessions.deleteUserSessionsByIds([replaced.id], tx);
     }
@@ -338,9 +335,8 @@ export const issueAuthorizationCode = async (
         },
       });
     }
-    return { sessionToken, userSessionExpiresAt, revokedOther };
+    return { sessionToken, userSessionExpiresAt };
   });
-  if (issued?.revokedOther) notifyRevoked(issued.revokedOther);
   if (!issued) {
     clearUserSessionCookie(res, client.clientId);
     return authorizationResponseUrl(grant.redirectUri, {

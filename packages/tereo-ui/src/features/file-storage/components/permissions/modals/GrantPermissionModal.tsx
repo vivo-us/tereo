@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
   UserTypeahead,
-  useOrganizationMembers,
+  useAllOrganizationMembers,
   type UserListItem,
 } from "@/features/auth-admin";
 import {
@@ -41,16 +41,16 @@ const GrantPermissionModal = ({
   // Core grants an organization's bucket only to members of that
   // organization, so those are the only grantees offered.
   const orgId = organizationId ?? undefined;
-  const { data: membersData } = useOrganizationMembers(
+  const { data: members } = useAllOrganizationMembers(
     orgId ?? "",
     show && !!orgId
   );
   const memberOptions = useMemo(
     () =>
-      (membersData?.members ?? [])
+      (members ?? [])
         .filter((m) => m.user.isActive)
         .map((m) => ({ ...m.user, displayName: displayName(m.user) })),
-    [membersData]
+    [members]
   );
   // Without an organization, any user: searching `/v1/admin/users` needs
   // `tereo.users.read`; without it, take the user id directly — core checks it.

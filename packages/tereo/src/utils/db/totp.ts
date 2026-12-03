@@ -1,9 +1,9 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { holdsRequires2faRole, isGuest } from "./roles.js";
+import { prisma, withTransaction } from "./prisma.js";
 import { getTotpPolicy } from "./settings.js";
 import { hashFlowToken } from "../crypto.js";
 import { NotFoundError } from "../errors.js";
-import { prisma } from "./prisma.js";
 
 export interface TotpStatus {
   totpEnabled: boolean;
@@ -171,8 +171,8 @@ export const disableTotp = async (
   userId: string,
   tx?: Prisma.TransactionClient
 ) => {
-  if (tx) {
-    await tx.user.update({
+  const run = async (client: Prisma.TransactionClient) => {
+    await client.user.update({
       where: { id: userId },
       data: {
         totpSecret: null,
@@ -181,23 +181,10 @@ export const disableTotp = async (
         totpLastWindow: null,
       },
     });
-    await tx.recoveryCode.deleteMany({ where: { userId } });
-    await tx.totpSetupSession.deleteMany({ where: { userId } });
-    return;
-  }
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: userId },
-      data: {
-        totpSecret: null,
-        totpEnabled: false,
-        totpEnabledAt: null,
-        totpLastWindow: null,
-      },
-    }),
-    prisma.recoveryCode.deleteMany({ where: { userId } }),
-    prisma.totpSetupSession.deleteMany({ where: { userId } }),
-  ]);
+    await client.recoveryCode.deleteMany({ where: { userId } });
+    await client.totpSetupSession.deleteMany({ where: { userId } });
+  };
+  await (tx ? run(tx) : withTransaction(run));
 };
 
 export const getUserTotpSecret = async (
@@ -216,19 +203,13 @@ export const storeRecoveryCodes = async (
   hashedCodes: string[],
   tx?: Prisma.TransactionClient
 ) => {
-  if (tx) {
-    await tx.recoveryCode.deleteMany({ where: { userId } });
-    await tx.recoveryCode.createMany({
+  const run = async (client: Prisma.TransactionClient) => {
+    await client.recoveryCode.deleteMany({ where: { userId } });
+    await client.recoveryCode.createMany({
       data: hashedCodes.map((codeHash) => ({ userId, codeHash })),
     });
-    return;
-  }
-  await prisma.$transaction([
-    prisma.recoveryCode.deleteMany({ where: { userId } }),
-    prisma.recoveryCode.createMany({
-      data: hashedCodes.map((codeHash) => ({ userId, codeHash })),
-    }),
-  ]);
+  };
+  await (tx ? run(tx) : withTransaction(run));
 };
 
 export const getUnusedRecoveryCodes = async (

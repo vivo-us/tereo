@@ -85,12 +85,24 @@ describe("reports-to requests", () => {
 });
 
 describe("AuthServiceClient.listUserReports", () => {
-  it("returns the data", async () => {
-    send.mockResolvedValue({ data: { data: [report], nextCursor: null } });
+  it("reads every page by depth, then orders each depth by email", async () => {
+    const deeper = { ...report, id: "d", email: "a@example.com", depth: 2 };
+    const sibling = { ...report, id: "s", email: "a@example.com" };
+    send
+      .mockResolvedValueOnce({
+        data: { data: [report, sibling], hasMore: true, nextCursor: "c1" },
+      })
+      .mockResolvedValueOnce({
+        data: { data: [deeper], hasMore: false, nextCursor: null },
+      });
 
     expect(
       await new AuthServiceClient().listUserReports(USER, { transitive: true })
-    ).toEqual([report]);
+    ).toEqual([sibling, report, deeper]);
+    expect(send.mock.calls.map(([config]) => config.params)).toEqual([
+      { transitive: true, sort: "depth", limit: 200 },
+      { transitive: true, sort: "depth", limit: 200, cursor: "c1" },
+    ]);
   });
 
   it("returns null when core answers 404", async () => {

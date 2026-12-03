@@ -16,11 +16,12 @@ export const listSkippedMembers = async (req: Request, res: Response) => {
   const link = await db.scimGroups.getLinkByGroup(group.id);
   if (!link) throw new NotFoundError("Group is not managed by SCIM");
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.scimGroups.listSkipped(link.id, {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({

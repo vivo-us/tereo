@@ -190,3 +190,39 @@ export const lockManyForWrite = async (
   ))
     await lockForWrite({ clientUuid }, tx);
 };
+
+// ============================================
+// PROVISIONING
+// ============================================
+
+/** The provisioned profiles matching `where`, with their client's client_id. */
+export const listProvisioned = (
+  where: Prisma.BrandingProfileWhereInput,
+  tx: Prisma.TransactionClient
+) =>
+  tx.brandingProfile.findMany({
+    where: { ...where, provisioned: true },
+    select: {
+      id: true,
+      clientId: true,
+      provisionedFrom: true,
+      client: { select: { clientId: true } },
+    },
+  });
+
+/** The profiles of these clients (null: the default profile). */
+export const listByClients = (
+  clientIds: (string | null)[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.brandingProfile.findMany({
+    where: { OR: clientIds.map((clientId) => ({ clientId })) },
+  });
+
+/** Hands a provisioned profile over to admins. */
+export const release = async (id: string, tx: Prisma.TransactionClient) => {
+  await tx.brandingProfile.update({
+    where: { id },
+    data: { provisioned: false, provisionedFrom: null },
+  });
+};

@@ -86,14 +86,15 @@ export const passwordChangeHandler = async (req: Request, res: Response) => {
       if (!(await db.passwordChangeGrants.consume(grant.id, tx))) {
         throw invalidGrant();
       }
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
+      await db.users.updateById(
+        user.id,
+        {
           passwordHash,
           passwordChangeRequired: false,
           passwordSetByUser: true,
         },
-      });
+        tx
+      );
       // A setup link issued before would replace the password just chosen.
       await db.userLinkTokens.invalidateForUser(
         user.id,

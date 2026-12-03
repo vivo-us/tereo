@@ -3,9 +3,10 @@
  * user details, and the startup check for the system user.
  */
 import { SYSTEM_USER_ID } from "../definitions/index.js";
-import { prisma, type Prisma } from "./db/prisma.js";
 import { toUserRef, type UserRef } from "./refs.js";
 import { formatUser } from "./transformers.js";
+import type { Prisma } from "./db/prisma.js";
+import db from "./db/index.js";
 
 export type User = ReturnType<typeof formatUser>;
 
@@ -50,7 +51,7 @@ export const getUsers = async (
   ids: string[]
 ): Promise<Map<string, User | null>> => {
   const unique = [...new Set(ids)];
-  const rows = await prisma.user.findMany({ where: { id: { in: unique } } });
+  const rows = await db.users.listByIds(unique);
   const found = new Map(rows.map((u) => [u.id, formatUser(u)]));
   return new Map(unique.map((id) => [id, found.get(id) ?? null]));
 };
@@ -102,16 +103,7 @@ export const canActInOrganization = async (
   userId: string,
   organizationId: string
 ): Promise<boolean> => {
-  const user = await prisma.user.findFirst({
-    where: {
-      id: userId,
-      OR: [
-        { organizationMembers: { some: { organizationId } } },
-        { oauthClient: { organizationId } },
-      ],
-    },
-    select: { id: true },
-  });
+  const user = await db.users.findActingInOrganization(userId, organizationId);
   return user !== null;
 };
 
@@ -123,25 +115,14 @@ export const canActInOrganization = async (
 export const actingOrganizationIds = async (
   userId: string
 ): Promise<string[]> => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      organizationMembers: {
-        where: { organization: { archivedAt: null } },
-        select: { organizationId: true },
-      },
-      oauthClient: { select: { organizationId: true } },
-    },
-  });
+  const user = await db.users.findActingOrganizations(userId);
   if (!user) return [];
   const ids = user.organizationMembers.map((m) => m.organizationId);
   const clientOrg = user.oauthClient?.organizationId;
   if (
     clientOrg &&
     !ids.includes(clientOrg) &&
-    (await prisma.organization.count({
-      where: { id: clientOrg, archivedAt: null },
-    })) > 0
+    (await db.organizations.countUnarchived(clientOrg)) > 0
   ) {
     ids.push(clientOrg);
   }
@@ -153,7 +134,7 @@ export const actingOrganizationIds = async (
  * system write names it, and the foreign keys reject writes without it.
  */
 export const assertSystemUser = async (): Promise<void> => {
-  const user = await prisma.user.findUnique({ where: { id: SYSTEM_USER_ID } });
+  const user = await db.users.findById(SYSTEM_USER_ID);
   if (!user) {
     throw new Error(
       `System user (${SYSTEM_USER_ID}) not found — run the seed before starting.`

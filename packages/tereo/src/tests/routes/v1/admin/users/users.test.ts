@@ -9,6 +9,7 @@ import { generateUniqueId } from "../../../../support/auth/crypto.js";
 import { createTestGuest } from "../../../../support/auth/guests.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { fetchJson } from "../../../../support/http.js";
 import {
   ensureTestOrganization,
@@ -202,6 +203,16 @@ describe("GET /v1/admin/users", () => {
         ...unnamed,
         ...[...named].reverse(),
       ]);
+    });
+
+    it("counts the filtered users on every page with includeTotal", async () => {
+      expect(
+        await readTotals("/v1/admin/users", adminToken, {
+          limit: "2",
+          "filter[email]": tag,
+          "filter[email_op]": "contains",
+        })
+      ).toEqual({ total: 5, nextTotal: 5, omittedWithoutFlag: true });
     });
   });
 });

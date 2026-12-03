@@ -40,7 +40,9 @@
       - Account - Sessions
     summary: List active sessions
     description: |
-      Returns all active sessions for the authenticated user
+      Returns a page of the caller's active sessions (unrevoked, unexpired
+      refresh tokens), newest first by default (`createdAt`; or `expiresAt`).
+      `isCurrent` marks the session the request's token belongs to.
 
       **Required permissions:**
 
@@ -48,9 +50,35 @@
     operationId: getAccountSessions
     security:
       - BearerAuth: []
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [createdAt, expiresAt]
+          default: createdAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: desc
+      - name: excludeCurrent
+        in: query
+        required: false
+        description: "`true` leaves out the session the request's token belongs to, so `total` counts the other sessions (bound to the cursor like a filter)"
+        schema:
+          type: string
+          enum: ["true", "false"]
+          default: "false"
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: List of active sessions
+        description: A page of active sessions
         headers:
           X-RateLimit-Limit:
             $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
@@ -62,6 +90,8 @@
           application/json:
             schema:
               $ref: "../../components/auth/schemas.yaml#/SessionsResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
       "401":
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
@@ -387,6 +417,10 @@
       **Required permissions:**
 
       - None: any signed-in user
+
+      **Idempotency:** the response holds a signed URL, which is never stored.
+      A retry under the same `Idempotency-Key` after this request succeeded is
+      `409 idempotency_response_not_stored`, not a replay.
     operationId: postAccountPhoto
     security:
       - BearerAuth: []
@@ -425,6 +459,7 @@
                 photoUrl:
                   type: string
                   description: Presigned file URL for the uploaded photo (1h TTL)
+                  x-secret: true
                 fileName:
                   type: string
                   description: Original filename
@@ -489,10 +524,14 @@
             example:
               error: "payload_too_large"
               error_description: "File too large. Maximum size: 5MB"
+      "409":
+        $ref: "../../components/responses.yaml#/IdempotencyConflictResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ServerErrorResponse"
+    parameters:
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
   delete:
     tags:
       - Account - Profile
@@ -1256,6 +1295,7 @@ tereo.auth.user.recovery-codes-regenerated:
           type: string
           minLength: 2
           maxLength: 100
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: A page of organizations

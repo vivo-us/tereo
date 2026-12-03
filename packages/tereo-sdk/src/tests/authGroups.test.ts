@@ -34,21 +34,35 @@ beforeEach(() => {
 });
 
 describe("AuthServiceClient.listUserGroups", () => {
-  it("reads GET /v1/admin/users/:id/groups over CORE_CLIENT and returns the groups", async () => {
-    send.mockResolvedValue({
-      data: { data: [{ ...group, organization: null }], nextCursor: null },
-    });
+  it("reads every page of GET /v1/admin/users/:id/groups over CORE_CLIENT", async () => {
+    const other = { ...group, id: "g2", organization: null };
+    send
+      .mockResolvedValueOnce({
+        data: {
+          data: [{ ...group, organization: null }],
+          hasMore: true,
+          nextCursor: "c1",
+        },
+      })
+      .mockResolvedValueOnce({
+        data: { data: [other], hasMore: false, nextCursor: null },
+      });
 
     const groups = await new AuthServiceClient().listUserGroups(USER, {
       includeArchived: true,
     });
 
-    expect(groups).toEqual([{ ...group, organization: null }]);
+    expect(groups).toEqual([{ ...group, organization: null }, other]);
     expect(send.mock.calls[0][0]).toMatchObject({
       clientName: CORE_CLIENT,
       method: "GET",
       url: `/v1/admin/users/${USER}/groups`,
-      params: { includeArchived: true },
+      params: { includeArchived: true, limit: 200 },
+    });
+    expect(send.mock.calls[1][0].params).toEqual({
+      includeArchived: true,
+      limit: 200,
+      cursor: "c1",
     });
   });
 

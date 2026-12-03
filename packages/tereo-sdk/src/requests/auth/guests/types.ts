@@ -1,3 +1,4 @@
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
 import type { AuthServiceUser } from "../users/types.js";
 
 export type GuestStatus = "active" | "expired" | "deactivated";
@@ -52,7 +53,7 @@ export interface PasswordSetupLink {
 /** A guest as `GET /v1/admin/guests` lists it. */
 export type GuestListItem = Guest;
 
-export interface ListGuestsOptions {
+export interface ListGuestsOptions extends ListQuery {
   limit?: number;
   /** `nextCursor` from the previous page. */
   cursor?: string;
@@ -67,14 +68,7 @@ export interface ListGuestsOptions {
   createdAt?: { gte?: Date | string; lte?: Date | string };
 }
 
-export interface PaginatedGuests {
-  data: GuestListItem[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type PaginatedGuests = ListPage<GuestListItem>;
 
 /** A custom role a guest may be given now. */
 export interface GuestRoleOption {

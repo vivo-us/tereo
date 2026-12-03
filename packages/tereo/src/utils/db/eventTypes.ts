@@ -1,5 +1,6 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import type { GetPaginatedOptions } from "./types.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
 
@@ -28,20 +29,11 @@ export const getByEventType = async (eventType: string) => {
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where: filterWhere } = options;
-  const where = filterWhere ?? {};
-
-  const rows = await prisma.eventType.findMany({
-    where,
-    take: take + 1,
-    orderBy,
-    include: withService,
+  const page = await findPage(options as PageArgs<Prisma.EventTypeWhereInput>, {
+    findMany: (q) => prisma.eventType.findMany({ ...q, include: withService }),
+    count: (q) => prisma.eventType.count(q),
   });
-
-  const hasMore = rows.length > take;
-  const data = (hasMore ? rows.slice(0, take) : rows).map(withServiceName);
-
-  return { data, hasMore };
+  return { ...page, data: page.data.map(withServiceName) };
 };
 
 /** Those of `eventTypes` that exist and are not retired — subscribable. */
@@ -62,3 +54,104 @@ export const readPermissions = async (
   });
   return new Map(rows.map((r) => [r.eventType, r.readPermission]));
 };
+
+/** Each of `eventTypes` that exists, retired or not, with its state. */
+export const listStates = (eventTypes: string[]) =>
+  prisma.eventType.findMany({
+    where: { eventType: { in: eventTypes } },
+    select: { eventType: true, retiredAt: true, readPermission: true },
+  });
+
+/** Each of `eventTypes` that exists, with the service declaring it. */
+export const listOwners = (eventTypes: string[]) =>
+  prisma.eventType.findMany({
+    where: { eventType: { in: eventTypes } },
+    select: { eventType: true, serviceId: true },
+  });
+
+// ============================================
+// DECLARATIONS
+// ============================================
+
+/** The event types with these names, whoever owns them. */
+export const listByNames = (names: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).eventType.findMany({ where: { eventType: { in: names } } });
+
+/** Writes a declared event type, clearing its missing and retired marks. */
+export const upsertDeclared = async (
+  service: { id: string; slug: string },
+  e: {
+    eventType: string;
+    description?: string | null;
+    readPermission?: string;
+  },
+  tx: Prisma.TransactionClient
+) => {
+  await tx.eventType.upsert({
+    where: { eventType: e.eventType },
+    update: {
+      description: e.description,
+      source: service.slug,
+      readPermission: e.readPermission ?? null,
+      missingSince: null,
+      retiredAt: null,
+    },
+    create: {
+      eventType: e.eventType,
+      description: e.description,
+      source: service.slug,
+      serviceId: service.id,
+      readPermission: e.readPermission ?? null,
+    },
+  });
+};
+
+/**
+ * Marks missing since `now` the service's event types not among `names` and
+ * not already missing or retired; returns how many.
+ */
+export const markMissing = async (
+  serviceId: string,
+  names: string[],
+  now: Date,
+  tx: Prisma.TransactionClient
+): Promise<number> =>
+  (
+    await tx.eventType.updateMany({
+      where: {
+        serviceId,
+        eventType: { notIn: names },
+        missingSince: null,
+        retiredAt: null,
+      },
+      data: { missingSince: now },
+    })
+  ).count;
+
+/** Retires, as of `now`, the event types missing since `cutoff` or before. */
+export const retireMissingSince = (
+  cutoff: Date,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.eventType.updateManyAndReturn({
+    where: { missingSince: { lte: cutoff }, retiredAt: null },
+    data: { retiredAt: now },
+    select: { eventType: true, serviceId: true, missingSince: true },
+  });
+
+/** A service's event types, retired ones included. */
+export const listForService = (
+  serviceId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).eventType.findMany({
+    where: { serviceId },
+    select: {
+      eventType: true,
+      description: true,
+      missingSince: true,
+      retiredAt: true,
+    },
+    orderBy: { eventType: "asc" },
+  });

@@ -1,5 +1,6 @@
 import { getAccessibleBucket } from "../../../../../../../../../utils/bucketAccess.js";
 import { sign as presignSign } from "../../../../../../../../../utils/presigning.js";
+import { withTransaction } from "../../../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../../../../middleware/auth.js";
 import { logAuditTx } from "../../../../../../../../../utils/outbox.js";
@@ -50,7 +51,7 @@ export const presignObjectById = async (req: Request, res: Response) => {
   // No DB write occurs for a presigned URL (signatures are stateless), but
   // still publish the audit through the outbox so it survives a service crash
   // before dispatch.
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await logAuditTx(tx, {
       auth,
       organizationId: bucket.organizationId ?? undefined,

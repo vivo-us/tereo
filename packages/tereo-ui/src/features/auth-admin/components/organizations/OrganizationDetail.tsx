@@ -37,7 +37,7 @@ export const OrganizationDetail = () => {
   const id = organizationId ?? "";
 
   const { data: organization, isLoading: orgLoading } = useOrganization(id);
-  const { data: membersData } = useOrganizationMembers(id);
+  const membersQuery = useOrganizationMembers(id);
   const [showAddMember, setShowAddMember] = useState(false);
   const [showInviteGuest, setShowInviteGuest] = useState(false);
   const [tab, setTab] = useState("members");
@@ -225,7 +225,7 @@ export const OrganizationDetail = () => {
                   <Card>
                     <Col>
                       <SectionHeader
-                        title={`Members (${membersData?.members.length || 0})`}
+                        title={`Members (${membersQuery.total ?? membersQuery.rows.length})`}
                         actions={
                           isArchived ||
                           !(canWrite || canInviteGuests) ? undefined : (
@@ -252,11 +252,21 @@ export const OrganizationDetail = () => {
                         }
                       />
                       <Table<OrganizationMember>
-                        rows={membersData?.members || []}
+                        rows={membersQuery.rows}
                         columns={memberColumns}
                         emptyMessage="No members in this organization"
                         maxHeight="30rem"
                       />
+                      {membersQuery.hasNextPage && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          isLoading={membersQuery.isFetchingNextPage}
+                          onClick={() => membersQuery.fetchNextPage()}
+                        >
+                          Load more
+                        </Button>
+                      )}
                     </Col>
                   </Card>
                 ),
@@ -290,7 +300,6 @@ export const OrganizationDetail = () => {
           />
           <AddMemberModal
             orgId={id}
-            members={membersData?.members || []}
             show={showAddMember}
             onAdd={() => setShowAddMember(false)}
             onClose={() => setShowAddMember(false)}

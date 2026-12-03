@@ -18,7 +18,7 @@ export const assertAdminRemains = async (
   removal: AdminRemoval | null,
   tx: Prisma.TransactionClient
 ): Promise<void> => {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('core:admin-remains', 0))`;
+  await db.roles.lockAdminRemains(tx);
   if (removal === null || (await db.roles.adminExists(removal, tx))) return;
   if (await db.roles.adminExists(undefined, tx)) {
     throw new ConflictError(

@@ -6,6 +6,7 @@ import { createTestGuest } from "../../../../support/auth/guests.js";
 import { createAdminUser } from "../../../../support/auth/users.js";
 import { BASE_URL } from "../../../../support/auth/constants.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { fetchJson } from "../../../../support/http.js";
 import { randomUUID } from "node:crypto";
@@ -74,5 +75,30 @@ describe("GET /v1/admin/guests", () => {
     const ids = res.body.data.map((u: { id: string }) => u.id);
     expect(ids).toContain(mine.user.id);
     expect(ids).not.toContain(theirs.user.id);
+  });
+
+  it("counts the guests the filters and the caller's scope leave, with includeTotal", async () => {
+    const org = await ensureTestOrganization(`guests-total-${randomUUID()}`);
+    for (let i = 0; i < 3; i++) await createTestGuest({ organizationId: org });
+    await createTestGuest({ organizationId: otherOrgId });
+
+    expect(
+      await readTotals("/v1/admin/guests", adminToken, {
+        limit: "2",
+        "filter[organizationId]": org,
+      })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
+
+    const userId = randomUUID();
+    const scoped = await getTestPrincipalToken({
+      userId,
+      permissions: ["tereo.users.guests.read"],
+    });
+    await prisma.organizationMember.create({
+      data: { organizationId: org, userId, memberRole: "member" },
+    });
+    expect(
+      await readTotals("/v1/admin/guests", scoped, { limit: "2" })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 });

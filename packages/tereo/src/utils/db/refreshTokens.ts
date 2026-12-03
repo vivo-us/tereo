@@ -1,4 +1,5 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { hashFlowToken } from "../crypto.js";
 import { prisma } from "./prisma.js";
 
@@ -109,6 +110,18 @@ export const getActiveByUserId = async (
   });
 };
 
+/** A page of the user's live sessions (refresh tokens), with their client. */
+export const listActivePage = (
+  userId: string,
+  args: PageArgs<Prisma.RefreshTokenWhereInput>
+) =>
+  findPage(args, {
+    scope: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+    findMany: (q) =>
+      prisma.refreshToken.findMany({ ...q, include: { client: true } }),
+    count: (q) => prisma.refreshToken.count(q),
+  });
+
 export const getActiveByUserAndOrganization = async (
   userId: string,
   organizationId: string,
@@ -173,4 +186,55 @@ export const deleteExpiredBefore = async (cutoff: Date): Promise<number> => {
     where: { expiresAt: { lt: cutoff } },
   });
   return result.count;
+};
+
+/** Lowers the user's live refresh tokens expiring after `next` to `next`. */
+export const capExpiry = async (
+  userId: string,
+  next: Date,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.refreshToken.updateMany({
+    where: { userId, revokedAt: null, expiresAt: { gt: next } },
+    data: { expiresAt: next },
+  });
+};
+
+/**
+ * The user's live refresh tokens whose expiry is at least `cap` (and still
+ * ahead): those an earlier expiry may have held back.
+ */
+export const listCappedAt = (
+  userId: string,
+  cap: Date,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.refreshToken.findMany({
+    where: {
+      userId,
+      revokedAt: null,
+      expiresAt: { gt: now, gte: cap },
+    },
+    select: { id: true, authCodeId: true, createdAt: true },
+  });
+
+/** When each of these token families' first token was created. */
+export const familyStarts = (
+  familyIds: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.refreshToken.groupBy({
+    by: ["authCodeId"],
+    where: { authCodeId: { in: familyIds } },
+    _min: { createdAt: true },
+  });
+
+/** Sets the refresh token's expiry. */
+export const setExpiry = async (
+  id: string,
+  expiresAt: Date,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.refreshToken.update({ where: { id }, data: { expiresAt } });
 };

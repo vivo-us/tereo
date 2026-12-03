@@ -1,6 +1,7 @@
 // @module-tag int
 // @module-tag files
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readTotals } from "../../../../../../support/pages.js";
 import { randomUUID } from "crypto";
 import axios from "axios";
 import {
@@ -218,6 +219,28 @@ describe("GET and POST /v1/files/buckets/:name/permissions", () => {
     });
 
     describe("GET /buckets/:name/permissions", () => {
+      it("counts the grants the filters match with includeTotal", async () => {
+        const bucket = await createTestBucket(testToken);
+        const reader = await ensureTestUser(randomUUID());
+        const writer = await ensureTestUser(randomUUID());
+        for (const userId of [reader, writer]) {
+          await grantTestPermission(testToken, bucket.name, userId, {
+            canRead: true,
+          });
+        }
+        const path = `/v1/files/buckets/${bucket.name}/permissions`;
+        // The creator's own grant, and the two above.
+        expect(await readTotals(path, testToken, { limit: "2" })).toEqual({
+          total: 3,
+          nextTotal: 3,
+          omittedWithoutFlag: true,
+        });
+        expect(
+          (await readTotals(path, testToken, { "filter[userId]": reader }))
+            .total
+        ).toBe(1);
+      });
+
       it("should list all bucket permissions", async () => {
         const response = await axios.get<PermissionsListResponse>(
           `${BASE_URL}/buckets/${testBucket.name}/permissions`,

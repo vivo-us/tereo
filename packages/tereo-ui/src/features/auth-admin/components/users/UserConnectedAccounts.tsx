@@ -1,5 +1,6 @@
 import useIdentityProviders from "@/features/auth-admin/api/identity-providers/useIdentityProviders";
 import type { ConnectedIdentity } from "@/features/auth-admin/api/identity-providers/types";
+import useUserIdentityInvites from "@/features/auth-admin/api/users/useUserIdentityInvites";
 import useUserIdentityInvite from "@/features/auth-admin/api/users/useUserIdentityInvite";
 import useUnlinkUserIdentity from "@/features/auth-admin/api/users/useUnlinkUserIdentity";
 import useUserIdentities from "@/features/auth-admin/api/users/useUserIdentities";
@@ -33,15 +34,16 @@ export const UserConnectedAccounts = ({
   // that invites choose from needs tereo.identity-providers.read.
   const canPickProvider =
     canWrite && hasPermission("tereo.identity-providers.read");
-  const { data } = useUserIdentities(userId);
-  const { data: providers } = useIdentityProviders();
+  const { data: identities = [] } = useUserIdentities(userId);
+  const { data: invites = [] } = useUserIdentityInvites(userId);
+  const { data: providers } = useIdentityProviders(canPickProvider);
   const unlink = useUnlinkUserIdentity();
   const { invite, revoke } = useUserIdentityInvite();
   const [toUnlink, setToUnlink] = useState<ConnectedIdentity | null>(null);
   const [inviteProviderId, setInviteProviderId] = useState("");
 
-  const connectedSlugs = new Set(data?.identities.map((i) => i.provider.slug));
-  const invitedIds = new Set(data?.invites.map((i) => i.provider.id));
+  const connectedSlugs = new Set(identities.map((i) => i.provider.slug));
+  const invitedIds = new Set(invites.map((i) => i.provider.id));
   const invitable = (providers ?? []).filter(
     (p) => p.isActive && !connectedSlugs.has(p.slug) && !invitedIds.has(p.id)
   );
@@ -49,9 +51,9 @@ export const UserConnectedAccounts = ({
   return (
     <Card>
       <SectionHeader title="Connected Accounts" />
-      {data?.identities.length || data?.invites.length ? (
+      {identities.length || invites.length ? (
         <>
-          {data.identities.map((identity) => (
+          {identities.map((identity) => (
             <BorderedSection key={identity.id}>
               <strong>{identity.provider.displayName}</strong>{" "}
               <span className="v-muted-text">{identity.email ?? "—"}</span>
@@ -72,8 +74,8 @@ export const UserConnectedAccounts = ({
               )}
             </BorderedSection>
           ))}
-          {data.invites.map((pending) => (
-            <BorderedSection key={pending.provider.id}>
+          {invites.map((pending) => (
+            <BorderedSection key={pending.id}>
               <strong>{pending.provider.displayName}</strong>{" "}
               <Badge size="sm" subtle variant="warning">
                 Invited

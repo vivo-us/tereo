@@ -2,12 +2,12 @@
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../utils/defaultOrganization.js";
 import { getTestPrincipalToken } from "../../../../../support/principals.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { createTestUser } from "../../../../../support/auth/users.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createGroup } from "../../../../../../utils/groups.js";
 import { prisma } from "../../../../../../utils/db/prisma.js";
 import { scimFetch } from "../../../../../support/scim.js";
-import db from "../../../../../../utils/db/index.js";
 import {
   HTTP_STATUS,
   NON_EXISTENT_UUID,
@@ -40,7 +40,7 @@ const track = (group: ApiGroup) => {
 };
 
 const provisionedGroup = async () => {
-  const { group } = await db.$transaction((tx) =>
+  const { group } = await withTransaction((tx) =>
     createGroup(
       PROVISIONING,
       { organizationId: null, slug: groupSlug("prov"), name: "Provisioned" },

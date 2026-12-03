@@ -23,6 +23,10 @@
       - `?filter[contentType]=image/jpeg` (defaults to equals)
       - `?sort=createdAt&sortDir=desc`
 
+      **Total:** `includeTotal=true` adds `total`, the objects the filters match across every
+      page. Counting a bucket with a great many objects is slow: ask for it on the first page
+      only.
+
       **Deleted objects:** `?deleted=true` lists the bucket's deleted objects instead — those
       deleted while versioning was on, whose current version is a delete marker — as
       `DeletedObject`s, with the same filters, sorts (but `sizeBytes`) and pagination. Restoring a
@@ -41,6 +45,7 @@
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/parameters.yaml#/FilterValueParam"
       - $ref: "../../components/files/parameters.yaml#/FilesFilterOperatorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - name: deleted
         in: query
         description: "`true` lists deleted objects (`ListDeletedObjectsResponse`) instead of live ones"
@@ -148,6 +153,12 @@
       not contain the `delimiter`. Folders and leaf objects are each ordered
       by name, ascending; there is no sort parameter.
 
+      It pages forward only, in that fixed order: it takes no `sort` or
+      `sortDir`, and `prevCursor` is always null. `includeTotal=true` adds
+      `total`, the folders and leaf objects under the prefix across every
+      page; counting a prefix over a great many objects is slow, so ask for
+      it on the first page only.
+
       **Required permissions:**
       - **Public buckets**: No authentication required
       - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
@@ -174,6 +185,7 @@
           default: "/"
       - $ref: "../../components/files/parameters.yaml#/FilesLimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Combined folder + leaf listing under the prefix.
@@ -1158,6 +1170,7 @@
           enum: [createdAt]
           default: createdAt
       - $ref: "../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of versions

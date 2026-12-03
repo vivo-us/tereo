@@ -1,7 +1,7 @@
 import { openProviderSecret } from "./identityProviders/clientSecret.js";
 import { openConnectionSecrets } from "./notifications/connections.js";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 
 /**
  * Opens every row-sealed secret (identity providers' client secrets,
@@ -27,16 +27,12 @@ export async function resealRowSecrets(): Promise<{
     }
   };
 
-  for (const provider of await prisma.identityProvider.findMany({
-    select: { id: true, clientSecret: true },
-  })) {
+  for (const provider of await db.identityProviders.listSecrets()) {
     await attempt({ identityProviderId: provider.id }, () =>
       openProviderSecret(provider)
     );
   }
-  for (const connection of await prisma.notificationConnection.findMany({
-    where: { secrets: { not: null } },
-  })) {
+  for (const connection of await db.notificationConnections.listWithSecrets()) {
     await attempt({ notificationConnectionId: connection.id }, () =>
       openConnectionSecrets(connection)
     );

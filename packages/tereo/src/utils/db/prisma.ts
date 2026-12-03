@@ -47,6 +47,10 @@ export const withDbClient = <T>(
   fn: () => Promise<T>
 ): Promise<T> => scopedClient.run(tx, fn);
 
+/** The transaction `withDbClient` runs the current code on, if any. */
+export const scopedTransaction = (): Prisma.TransactionClient | undefined =>
+  scopedClient.getStore();
+
 type Hook = () => Promise<void>;
 const beforeCommit = new WeakMap<Prisma.TransactionClient, Hook[]>();
 
@@ -62,20 +66,42 @@ export const onBeforeCommit = (tx: Prisma.TransactionClient, hook: Hook) => {
   else beforeCommit.set(tx, [hook]);
 };
 
+type AfterCommit = () => void;
+const afterCommit = new WeakMap<Prisma.TransactionClient, AfterCommit[]>();
+
+/**
+ * Runs `hook` once `tx`'s transaction has committed; never when it rolls
+ * back. Same reach as `onBeforeCommit`. The hook runs synchronously right
+ * after the commit and must not throw: start async work and handle its
+ * errors there.
+ */
+export const onAfterCommit = (
+  tx: Prisma.TransactionClient,
+  hook: AfterCommit
+) => {
+  const hooks = afterCommit.get(tx);
+  if (hooks) hooks.push(hook);
+  else afterCommit.set(tx, [hook]);
+};
+
 type Transaction = (arg: unknown, options?: unknown) => Promise<unknown>;
 
 // Installed on the client itself, over the `$transaction` it was built with,
 // so a spy or wrapper put on `prisma.$transaction` wraps this one and calls
 // through to it, never back into itself.
 const rawTransaction = client.$transaction.bind(client) as Transaction;
-const transactionWithHooks: Transaction = (arg, options) => {
+const transactionWithHooks: Transaction = async (arg, options) => {
   if (typeof arg !== "function") return rawTransaction(arg, options);
   const fn = arg as (tx: Prisma.TransactionClient) => Promise<unknown>;
-  return rawTransaction(async (tx: Prisma.TransactionClient) => {
+  let committed: AfterCommit[] = [];
+  const result = await rawTransaction(async (tx: Prisma.TransactionClient) => {
     const result = await fn(tx);
     for (const hook of beforeCommit.get(tx) ?? []) await hook();
+    committed = afterCommit.get(tx) ?? [];
     return result;
   }, options);
+  for (const hook of committed) hook();
+  return result;
 };
 (client as unknown as { $transaction: Transaction }).$transaction =
   transactionWithHooks;
@@ -99,6 +125,51 @@ const prisma: PrismaClient = new Proxy(client, {
     return typeof value === "function" ? value.bind(target) : value;
   },
 });
+
+// The transaction `withTransaction` opened that the current code runs in.
+// Work started inside one and still running after it ends (a timer, a promise
+// nobody awaits) inherits this store, so it is marked done rather than
+// trusted to be cleared.
+type OpenTransaction = { done: boolean };
+const openTransaction = new AsyncLocalStorage<OpenTransaction>();
+
+/** True inside a `withTransaction` callback, until its transaction ends. */
+export const inTransaction = (): boolean => {
+  const open = openTransaction.getStore();
+  return open !== undefined && !open.done;
+};
+
+/**
+ * Runs `fn` in one database transaction: committed when it resolves, rolled
+ * back (and its error rethrown) when it throws. Pass `tx` to every `db` call
+ * that belongs to it. A transaction never opens inside another: an inner
+ * helper takes the caller's `tx` instead. The one exception is a read run on
+ * a transaction's client (`withDbClient`, an update's If-Match check), which
+ * joins that transaction as Prisma's client does there.
+ */
+export const withTransaction = async <T>(
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: {
+    maxWait?: number;
+    timeout?: number;
+    isolationLevel?: Prisma.TransactionIsolationLevel;
+  }
+): Promise<T> => {
+  const scoped = scopedTransaction();
+  if (scoped) return fn(scoped);
+  if (inTransaction()) {
+    throw new Error("withTransaction called inside a transaction");
+  }
+  const open: OpenTransaction = { done: false };
+  try {
+    return await prisma.$transaction(
+      (tx) => openTransaction.run(open, () => fn(tx)),
+      options
+    );
+  } finally {
+    open.done = true;
+  }
+};
 
 export const disconnectDatabase = async (): Promise<void> => {
   await prisma.$disconnect();
@@ -131,7 +202,7 @@ export const withStatementTimeout = <T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
   options?: { timeout?: number }
 ): Promise<T> =>
-  prisma.$transaction(async (tx) => {
+  withTransaction(async (tx) => {
     await setStatementTimeout(tx, timeoutMs);
     return fn(tx);
   }, options);

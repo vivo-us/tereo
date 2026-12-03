@@ -1,6 +1,7 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { ConflictError } from "../errors.js";
 import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 
 export interface CreatePermissionInput {
   bucketId: number;
@@ -22,6 +23,8 @@ export interface GetPaginatedOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The window's `countWhere`: count the grants it matches, as `total`. */
+  countWhere?: Record<string, unknown>;
 }
 
 export const getByBucketAndUser = async (
@@ -113,25 +116,45 @@ export const unrevoke = async (
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { bucketId, take, orderBy, where: filterWhere } = options;
+  const { bucketId, take, orderBy, where, countWhere } = options;
+  return await findPage(
+    {
+      take,
+      orderBy: orderBy ?? [{ grantedAt: "desc" }],
+      where: where as Prisma.BucketPermissionWhereInput | undefined,
+      countWhere: countWhere as Prisma.BucketPermissionWhereInput | undefined,
+    },
+    {
+      scope: {
+        bucketId,
+        revokedAt: null,
+      } satisfies Prisma.BucketPermissionWhereInput,
+      findMany: (q) => prisma.bucketPermission.findMany(q),
+      count: (q) => prisma.bucketPermission.count(q),
+    }
+  );
+};
 
-  const where: Prisma.BucketPermissionWhereInput = filterWhere
-    ? {
-        AND: [
-          { bucketId, revokedAt: null },
-          filterWhere as Prisma.BucketPermissionWhereInput,
-        ],
-      }
-    : { bucketId, revokedAt: null };
-
-  const rows = await prisma.bucketPermission.findMany({
-    where,
-    take: take + 1,
-    orderBy: orderBy || [{ grantedAt: "desc" }],
+/**
+ * Gives a service's account read, write and delete on a bucket it declares,
+ * lifting any revocation.
+ */
+export const upsertServiceGrant = async (
+  bucketId: number,
+  userId: string,
+  grantedBy: string,
+  tx: Prisma.TransactionClient
+) => {
+  const grant = {
+    canRead: true,
+    canWrite: true,
+    canDelete: true,
+    revokedAt: null,
+    revokedBy: null,
+  };
+  await tx.bucketPermission.upsert({
+    where: { bucketId_userId: { bucketId, userId } },
+    update: grant,
+    create: { bucketId, userId, grantedBy, ...grant },
   });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-
-  return { data, hasMore };
 };

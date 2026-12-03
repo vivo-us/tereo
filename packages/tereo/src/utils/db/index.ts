@@ -1,5 +1,4 @@
 import * as notificationConnections from "./notificationConnections.js";
-import type { Prisma } from "../../../prisma/generated/client/index.js";
 import * as orgSelectionSessions from "./orgSelectionSessions.js";
 import * as passwordChangeGrants from "./passwordChangeGrants.js";
 import * as idempotencyRecords from "./idempotencyRecords.js";
@@ -20,6 +19,7 @@ import * as notifications from "./notifications.js";
 import * as organizations from "./organizations.js";
 import * as refreshTokens from "./refreshTokens.js";
 import * as outboxFanouts from "./outboxFanouts.js";
+import * as serviceAccess from "./serviceAccess.js";
 import * as upstreamAuth from "./upstreamAuth.js";
 import * as accessTokens from "./accessTokens.js";
 import * as userSessions from "./userSessions.js";
@@ -37,25 +37,24 @@ import * as consent from "./consent.js";
 import * as buckets from "./buckets.js";
 import * as objects from "./objects.js";
 import * as reports from "./reports.js";
+import * as secrets from "./secrets.js";
 import * as groups from "./groups.js";
 import * as outbox from "./outbox.js";
 import * as scopes from "./scopes.js";
 import * as shares from "./shares.js";
-import { prisma } from "./prisma.js";
+import * as health from "./health.js";
 import * as roles from "./roles.js";
 import * as users from "./users.js";
+import * as setup from "./setup.js";
+import * as rows from "./rows.js";
 import * as scim from "./scim.js";
 import * as totp from "./totp.js";
 
-const $transaction = <T>(
-  fn: (tx: Prisma.TransactionClient) => Promise<T>,
-  options?: { maxWait?: number; timeout?: number }
-): Promise<T> => prisma.$transaction(fn, options);
+export { disconnectDatabase } from "./prisma.js";
 
 // One namespace per table group. `permissions` are auth's role permissions;
 // `bucketPermissions` are per-bucket grants.
 export default {
-  $transaction,
   // auth
   accessTokens,
   authorizationCode,
@@ -106,6 +105,11 @@ export default {
   notificationConnections,
   notifications,
   // core
+  health,
   outbox,
+  rows,
+  secrets,
+  serviceAccess,
   services,
+  setup,
 };

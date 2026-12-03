@@ -533,26 +533,26 @@ info:
 
     ### Pagination
 
-    All list endpoints use **cursor-based keyset pagination**. Pass the `nextCursor` from the
-    previous response as the `cursor` parameter to fetch the next page; omit `cursor` on the first
-    request. Cursors are HMAC-signed opaque strings bound to the list that minted them (its
-    request path, so one endpoint's or bucket's cursor does not page another's) and to the
-    requested `sort` + `sortDir`; tampering, or replay on another list or sort, returns
-    `400 invalid_cursor`. Cursors issued before this binding are refused the same way; start the
-    list again.
+    All list endpoints use **cursor-based keyset pagination** (standard 5.15). Pass a page's
+    `nextCursor` as the `cursor` parameter to read the page after it, or its `prevCursor` to read
+    the page before it; omit `cursor` on the first request. Cursors are HMAC-signed opaque strings
+    bound to the list that minted them (its request path, so one endpoint's or bucket's cursor
+    does not page another's), to the requested `sort` + `sortDir`, and to the request's filters;
+    tampering, or replay on another list, sort or filters, returns `400 invalid_cursor`.
 
     ```
     GET /v1/webhooks/webhooks?limit=50
     GET /v1/webhooks/webhooks?limit=50&cursor=<nextCursor>
     ```
 
-    Response shape: `{ data, hasMore, limit, nextCursor }`. There is no `total` count —
-    `COUNT(*)` is not cheap on the partitioned `webhook_deliveries` table at scale.
-
-    Each list operation documents its `limit` default and maximum. For example:
-    - **Webhooks**: default 25 (webhooks, deliveries) or 50 (event types); maximum 100
-      (webhooks, deliveries) or 200 (event types)
-    - **Audit**: default 50; maximum 200 (entries list) or 1000 (entity history)
+    Response shape: `{ data, hasMore, limit, nextCursor, prevCursor }`. `limit` defaults to 50 and
+    is at most 200 on every list. Every list takes `limit`, `cursor`, `sort`, `sortDir` and
+    `includeTotal`; `includeTotal=true` adds `total`, how many rows the filters match across every
+    page. Ask for it on the first page only: it is counted again on every request that asks, and
+    on the largest lists (audit entries, the notification log, webhook deliveries, a bucket's
+    objects and prefixes) a count over a great many rows is slow. The object prefix listing reads
+    forward only, in a fixed order: it takes no `sort` or `sortDir`, and its `prevCursor` is
+    always null.
 
     ### Filtering
 
@@ -1760,22 +1760,46 @@ paths:
         The active identity providers, for the login page's "Sign in with ..."
         buttons: a button for each, labelled `displayName`, navigating to
         `GET /oauth/upstream/{slug}/start` with the authorize request's parameters.
-        Public; reveals nothing but slug and label. Ordered by display name.
+        Public; reveals nothing but slug and label. Paged like core's own lists
+        (it is core's sign-in helper, not a protocol endpoint), by display name;
+        a login page reads every page.
 
         **Required permissions:**
 
         - None: this endpoint takes no bearer token
       operationId: listUpstreamProviders
       security: []
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          description: '`displayName`'
+          schema:
+            type: string
+            enum:
+              - displayName
+            default: displayName
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The active providers (possibly none)
+          description: A page of the active providers (possibly empty)
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UpstreamProviderSummary'
+                $ref: '#/components/schemas/UpstreamProvidersPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3613,6 +3637,7 @@ paths:
             type: string
             minLength: 2
             maxLength: 100
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of organizations
@@ -3643,7 +3668,9 @@ paths:
         - Account - Sessions
       summary: List active sessions
       description: |
-        Returns all active sessions for the authenticated user
+        Returns a page of the caller's active sessions (unrevoked, unexpired
+        refresh tokens), newest first by default (`createdAt`; or `expiresAt`).
+        `isCurrent` marks the session the request's token belongs to.
 
         **Required permissions:**
 
@@ -3651,9 +3678,41 @@ paths:
       operationId: getAccountSessions
       security:
         - BearerAuth: []
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - expiresAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+        - name: excludeCurrent
+          in: query
+          required: false
+          description: '`true` leaves out the session the request''s token belongs to, so `total` counts the other sessions (bound to the cursor like a filter)'
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+            default: 'false'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: List of active sessions
+          description: A page of active sessions
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -3665,6 +3724,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -3988,6 +4049,10 @@ paths:
         **Required permissions:**
 
         - None: any signed-in user
+
+        **Idempotency:** the response holds a signed URL, which is never stored.
+        A retry under the same `Idempotency-Key` after this request succeeded is
+        `409 idempotency_response_not_stored`, not a replay.
       operationId: postAccountPhoto
       security:
         - BearerAuth: []
@@ -4026,6 +4091,7 @@ paths:
                   photoUrl:
                     type: string
                     description: Presigned file URL for the uploaded photo (1h TTL)
+                    x-secret: true
                   fileName:
                     type: string
                     description: Original filename
@@ -4070,6 +4136,8 @@ paths:
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
           $ref: '#/components/responses/AccountForbiddenResponse'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictResponse'
         '413':
           description: The file is larger than `PROFILE_PHOTO_MAX_SIZE_MB`, or the form carries more than 10 fields besides the file or a field over 1 KB (`payload_too_large`)
           headers:
@@ -4097,6 +4165,8 @@ paths:
           $ref: '#/components/responses/RateLimitResponse'
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
     delete:
       tags:
         - Account - Profile
@@ -4139,7 +4209,8 @@ paths:
         - Account - Sign-in Methods
       summary: List linked sign-in providers
       description: |
-        The identity provider accounts linked to the authenticated user. Open to any token with `core:account`, a delegated third-party
+        A page of the identity provider accounts linked to the authenticated
+        user, oldest first. Open to any token with `core:account`, a delegated third-party
         token included: it can see which providers are linked, never change
         them.
 
@@ -4149,9 +4220,31 @@ paths:
       operationId: getAccountIdentities
       security:
         - BearerAuth: []
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          description: '`createdAt`, when the identity was linked'
+          schema:
+            type: string
+            enum:
+              - createdAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The user's linked identities (possibly none)
+          description: A page of the user's linked identities (possibly empty)
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -4162,9 +4255,9 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UserIdentity'
+                $ref: '#/components/schemas/UserIdentitiesPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -4909,6 +5002,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of users
@@ -5163,9 +5257,10 @@ paths:
         - Admin - Groups
       summary: Get user groups
       description: |
-        Returns every group the user belongs to, global and in any organization,
-        ordered by id, each with its organization's id and name (`organization`,
-        null for a global group). Archived groups are left out unless `includeArchived=true`.
+        Returns a page of the groups the user belongs to, global and in any
+        organization, oldest first by default, each with its organization's id
+        and name (`organization`, null for a global group). Archived groups are
+        left out unless `includeArchived=true`.
 
         **Required permissions:**
 
@@ -5177,9 +5272,30 @@ paths:
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IncludeArchivedParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - name
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The user's groups
+          description: A page of the user's groups
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5210,13 +5326,13 @@ paths:
         - Admin - Users
       summary: List users who report to a user
       description: |
-        Returns the users who report to this one: the direct reports, or with `transitive=true` everyone
-        below them as well, ordered by depth (1 is a direct report) and then email. Deactivated users are
-        listed and the chain passes through them.
+        Returns a page of the users who report to this one: the direct reports, or with `transitive=true`
+        everyone below them as well, by email unless `sort=depth` (1 is a direct report). Deactivated
+        users are listed and the chain passes through them.
 
-        The response is not paginated, on purpose (`nextCursor` is always `null`): a caller needs the
-        whole set or a refusal, so it fails closed. A tree with more than 10,000 users or 64 levels below
-        the user is `422 reports_limit_exceeded`, never a truncated list.
+        Every page reads the whole tree, so it fails closed: a tree with more than 10,000 users or 64
+        levels below the user is `422 reports_limit_exceeded` on any page, never a truncated list. A
+        change to the tree between pages can repeat or skip a user, as on any list.
 
         **Required permissions:**
 
@@ -5234,9 +5350,30 @@ paths:
           schema:
             type: boolean
             default: false
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - email
+              - depth
+            default: email
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The users below the user
+          description: A page of the users below the user
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5597,7 +5734,8 @@ paths:
         - Admin - User Sessions
       summary: Get user sessions
       description: |
-        Returns the user's active sessions (unrevoked, unexpired refresh tokens).
+        Returns a page of the user's active sessions (unrevoked, unexpired
+        refresh tokens), newest first by default (`createdAt`; or `expiresAt`).
         `isCurrent` marks the session the calling token belongs to.
 
         **Required permissions:**
@@ -5609,9 +5747,30 @@ paths:
             - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - expiresAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: User sessions
+          description: A page of the user's sessions
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5825,11 +5984,11 @@ paths:
     get:
       tags:
         - Admin - User Identities
-      summary: List a user's identities and invites
+      summary: List a user's identities
       description: |
-        The identity provider accounts linked to the user and their outstanding
-        invites. An expired invite is listed until the hourly cleanup removes
-        it; check `expiresAt`.
+        A page of the identity provider accounts linked to the user, oldest
+        first unless `sort` says otherwise. Outstanding invites are listed by
+        `GET /v1/admin/users/{id}/identity-invites`.
 
         **Required permissions:**
 
@@ -5840,9 +5999,30 @@ paths:
             - tereo.users.read
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
+        - name: sort
+          in: query
+          required: false
+          description: '`createdAt`, when the identity was linked'
+          schema:
+            type: string
+            enum:
+              - createdAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: Identities and invites
+          description: A page of the user's identities
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5853,7 +6033,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserIdentitiesResponse'
+                $ref: '#/components/schemas/UserIdentitiesPage'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
         '401':
@@ -5942,6 +6122,72 @@ paths:
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
   /v1/admin/users/{id}/identity-invites:
+    get:
+      tags:
+        - Admin - User Identities
+      summary: List a user's invites
+      description: |
+        A page of the user's outstanding invites to sign in with a provider,
+        oldest first unless `sort` says otherwise. An expired invite is listed
+        until the hourly cleanup removes it; check `expiresAt`.
+
+        **Required permissions:**
+
+        - `tereo.users.read`
+      operationId: listAdminUserIdentityInvites
+      security:
+        - BearerAuth:
+            - tereo.users.read
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+        - name: sort
+          in: query
+          required: false
+          description: '`createdAt` (when the invite was issued) or `expiresAt`'
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - expiresAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+      responses:
+        '200':
+          description: A page of the user's invites
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserIdentityInvitesPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
     post:
       tags:
         - Admin - User Identities
@@ -6289,6 +6535,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of guests
@@ -7054,6 +7301,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of clients
@@ -7484,6 +7732,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of groups
@@ -7869,6 +8118,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of members
@@ -8109,6 +8359,7 @@ paths:
             default: asc
         - $ref: '#/components/parameters/GroupsLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: A page of skipped members
@@ -8136,9 +8387,11 @@ paths:
         - Admin - Groups
       summary: List group roles
       description: |
-        Returns every role the group holds, whatever its state, by name, with
-        the group's `ETag`, read with these roles: an editor of them sends it as
-        `PUT`'s `If-Match`.
+        Returns a page of the roles the group holds, whatever their state, by
+        name, with the group's `ETag`, read with these roles: an editor of them
+        sends it as `PUT`'s `If-Match`. An editor reads every page and compares
+        each page's `ETag` with the first's; a different one means the group
+        changed between pages, so it reads them again.
 
         **Authorization:** `tereo.groups.read`, or, for an organization's group, being an
         `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
@@ -8154,9 +8407,29 @@ paths:
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/GroupIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - name
+            default: name
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/GroupsLimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The group's roles
+          description: A page of the group's roles
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -8300,6 +8573,7 @@ paths:
         - $ref: '#/components/parameters/FilterOperatorParam'
         - $ref: '#/components/parameters/IncludeArchivedParam'
         - $ref: '#/components/parameters/IncludeRetiredParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of roles
@@ -8919,12 +9193,13 @@ paths:
         - Admin - Role Users
       summary: Get users with role
       description: |
-        Returns every direct assignment of the role (global and in any
-        organization) as `users`, ordered by email: a user holding it in
-        several scopes appears once per scope, told apart by `organizationId`.
-        The unarchived groups holding the role are listed as `groups`, with
-        their member counts; their members are not in `users` — list them with
-        `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
+        Returns a page of the role's direct assignments (global and in any
+        organization), one row per assignment: a user holding it in several
+        scopes appears once per scope, under each assignment's `id`, told apart
+        by `organizationId`. Sorts by the user's `email` (default) or
+        `assignedAt`. Users holding the role through a group are not listed
+        here: `GET /v1/admin/roles/{id}/groups` lists those groups. Works for
+        archived roles too.
 
         **Required permissions:**
 
@@ -8935,9 +9210,30 @@ paths:
             - tereo.roles.read
       parameters:
         - $ref: '#/components/parameters/RoleIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - email
+              - assignedAt
+            default: email
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: Users with this role
+          description: A page of the role's direct assignments
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -9063,6 +9359,74 @@ paths:
           $ref: '#/components/responses/RateLimitResponse'
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/roles/{id}/groups:
+    get:
+      tags:
+        - Admin - Role Users
+      summary: Get groups holding a role
+      description: |
+        Returns a page of the unarchived groups holding the role, with their
+        member counts, by `name` (default) or `createdAt`. Their members hold
+        the role through the group, in the group's scope; list them with
+        `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
+
+        **Required permissions:**
+
+        - `tereo.roles.read`
+      operationId: getAdminRoleGroups
+      security:
+        - BearerAuth:
+            - tereo.roles.read
+      parameters:
+        - $ref: '#/components/parameters/RoleIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - name
+              - createdAt
+            default: name
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+      responses:
+        '200':
+          description: A page of the groups holding the role
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleGroupsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - missing tereo.roles.read permission
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
   /v1/admin/organizations:
     get:
       tags:
@@ -9099,6 +9463,7 @@ paths:
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
         - $ref: '#/components/parameters/IncludeArchivedParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of organizations
@@ -9513,8 +9878,9 @@ paths:
         - Admin - Organization Members
       summary: List organization members
       description: |
-        Returns the members of the organization, ordered by email. Not
-        paginated. Archived organizations' members stay viewable.
+        Returns a page of the organization's members, by the member's `email`
+        (default) or by when they joined (`createdAt`). Archived organizations'
+        members stay viewable.
 
         **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
 
@@ -9526,9 +9892,30 @@ paths:
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/OrganizationIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - email
+              - createdAt
+            default: email
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: List of organization members
+          description: A page of the organization's members
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -10022,6 +10409,7 @@ paths:
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
         - $ref: '#/components/parameters/IncludeRetiredParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of permissions
@@ -10100,8 +10488,8 @@ paths:
         - Admin - Identity Providers
       summary: List identity providers
       description: |
-        Returns every identity provider, active or not, ordered by display name. The
-        client secret is never returned.
+        Returns a page of the identity providers, active or not, by display name unless
+        `sort` says otherwise. The client secret is never returned.
 
         **Required permissions:**
 
@@ -10110,15 +10498,39 @@ paths:
       security:
         - BearerAuth:
             - tereo.identity-providers.read
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          description: '`displayName`, `slug` or `createdAt`'
+          schema:
+            type: string
+            enum:
+              - displayName
+              - slug
+              - createdAt
+            default: displayName
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The identity providers
+          description: A page of the identity providers
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/IdentityProvider'
+                $ref: '#/components/schemas/IdentityProvidersPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -10197,10 +10609,11 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.identity-providers.read`
       operationId: getAdminIdentityProvider
       security:
-        - BearerAuth: []
+        - BearerAuth:
+            - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
       responses:
@@ -10413,7 +10826,8 @@ paths:
         - Admin - Identity Provider SCIM
       summary: Get an identity provider's SCIM connection
       description: |
-        Returns the provider's SCIM connection with its tokens (never their values) and
+        Returns the provider's SCIM connection with its unrevoked tokens (never their values;
+        every token is `GET /v1/admin/identity-providers/{id}/scim/tokens`) and
         the number of users and groups it manages, and where its pushed groups go
         (`groupsTarget`). 404 when the provider has no connection.
 
@@ -10421,10 +10835,11 @@ paths:
 
         **Required permissions:**
 
-        - None: any signed-in user
+        - `tereo.identity-providers.read`
       operationId: getAdminScimConnection
       security:
-        - BearerAuth: []
+        - BearerAuth:
+            - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
       responses:
@@ -10560,6 +10975,64 @@ paths:
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
   /v1/admin/identity-providers/{id}/scim/tokens:
+    get:
+      tags:
+        - Admin - Identity Provider SCIM
+      summary: List a SCIM connection's tokens
+      description: |
+        Returns a page of the connection's tokens (never their values), revoked ones
+        included, oldest first unless `sortDir` says otherwise. 404 when the provider has
+        no connection.
+
+        **Required permissions:**
+
+        - `tereo.identity-providers.read`
+      operationId: listAdminScimTokens
+      security:
+        - BearerAuth:
+            - tereo.identity-providers.read
+      parameters:
+        - $ref: '#/components/parameters/IdentityProviderIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+      responses:
+        '200':
+          description: A page of the tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimTokensPage'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+          description: Malformed id or query, or `invalid_cursor`
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
     post:
       tags:
         - Admin - Identity Provider SCIM
@@ -10741,7 +11214,7 @@ paths:
         - Admin - Identity Provider Domains
       summary: List a provider's domains
       description: |
-        Returns the email domains claimed by the provider, ordered by domain, with their organization and default roles.
+        Returns a page of the email domains claimed by the provider, by domain unless `sort` says otherwise, with their organization and default roles.
 
         **Required permissions:**
 
@@ -10752,18 +11225,38 @@ paths:
             - tereo.identity-providers.read
       parameters:
         - $ref: '#/components/parameters/IdentityProviderIdParam'
+        - name: sort
+          in: query
+          required: false
+          description: '`domain` or `createdAt`'
+          schema:
+            type: string
+            enum:
+              - domain
+              - createdAt
+            default: domain
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The domains
+          description: A page of the domains
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/IdentityProviderDomain'
+                $ref: '#/components/schemas/IdentityProviderDomainsPage'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
-          description: Malformed id
+          description: Malformed id or query, or `invalid_cursor`
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -11023,6 +11516,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of integrations
@@ -11826,9 +12320,10 @@ paths:
         - Admin - Branding
       summary: List a client's branding grants
       description: |
-        Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Lists the active
-        grants: users who may edit this client's branding and nothing else about it. A grantee cannot list or
-        change grants. `tereo-ui` takes no grants: `403` for everyone, `tereo.branding.admin` included.
+        Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Returns a
+        page of the active grants, oldest first by default: users who may edit this client's branding and nothing
+        else about it. A grantee cannot list or change grants. `tereo-ui` takes no grants: `403` for everyone,
+        `tereo.branding.admin` included. Sorts by `grantedAt` (default) or the grantee's `email`.
 
         **Required permissions:**
 
@@ -11837,9 +12332,31 @@ paths:
       security:
         - BearerAuth:
             - tereo.branding.read
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - grantedAt
+              - email
+            default: grantedAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: Active grants
+          description: A page of active grants
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -11851,6 +12368,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BrandingGrantList'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -12056,6 +12575,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of services
@@ -12185,6 +12705,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of access rows
@@ -12839,6 +13360,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of buckets
@@ -13434,6 +13956,10 @@ paths:
         - `?filter[contentType]=image/jpeg` (defaults to equals)
         - `?sort=createdAt&sortDir=desc`
 
+        **Total:** `includeTotal=true` adds `total`, the objects the filters match across every
+        page. Counting a bucket with a great many objects is slow: ask for it on the first page
+        only.
+
         **Deleted objects:** `?deleted=true` lists the bucket's deleted objects instead — those
         deleted while versioning was on, whose current version is a delete marker — as
         `DeletedObject`s, with the same filters, sorts (but `sizeBytes`) and pagination. Restoring a
@@ -13452,6 +13978,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - name: deleted
           in: query
           description: '`true` lists deleted objects (`ListDeletedObjectsResponse`) instead of live ones'
@@ -13505,6 +14032,12 @@ paths:
         not contain the `delimiter`. Folders and leaf objects are each ordered
         by name, ascending; there is no sort parameter.
 
+        It pages forward only, in that fixed order: it takes no `sort` or
+        `sortDir`, and `prevCursor` is always null. `includeTotal=true` adds
+        `total`, the folders and leaf objects under the prefix across every
+        page; counting a prefix over a great many objects is slow, so ask for
+        it on the first page only.
+
         **Required permissions:**
         - **Public buckets**: No authentication required
         - **Private buckets**: Authentication required with `tereo.files.objects.read` AND bucket-level `canRead`
@@ -13531,6 +14064,7 @@ paths:
             default: /
         - $ref: '#/components/parameters/FilesLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Combined folder + leaf listing under the prefix.
@@ -14570,6 +15104,7 @@ paths:
               - createdAt
             default: createdAt
         - $ref: '#/components/parameters/SortDirParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of versions
@@ -15472,6 +16007,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of bucket permissions
@@ -15749,6 +16285,7 @@ paths:
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
         - $ref: '#/components/parameters/FilesFilterOperatorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
           description: Paginated list of shares
@@ -16793,6 +17330,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WebhooksLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
@@ -17412,6 +17950,10 @@ paths:
       description: |
         Returns a paginated list of delivery attempts for a specific webhook endpoint.
 
+        `includeTotal=true` adds `total`, the deliveries the filters match across every page. This
+        list can hold a very large number of rows, and counting them may then be slow: ask for a
+        total on the first page only.
+
         **Required permissions:**
         - `tereo.webhooks.read`
 
@@ -17440,6 +17982,7 @@ paths:
         - $ref: '#/components/parameters/WebhooksIdParam'
         - $ref: '#/components/parameters/WebhooksLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
@@ -17701,6 +18244,7 @@ paths:
             maximum: 200
             default: 50
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/SortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/FilterValueParam'
@@ -18171,6 +18715,10 @@ paths:
       description: |
         Returns a paginated list of audit log entries with optional filtering and sorting.
 
+        `includeTotal=true` adds `total`, the entries the filters match across every page. This
+        list can hold a very large number of rows, and counting them may then be slow: ask for a
+        total on the first page only.
+
         **Required permission:** `tereo.audit.read`
 
         Results are scoped to the organization in the bearer token's `org_id`. An
@@ -18240,6 +18788,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/AuditSortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/OrganizationFilterParam'
@@ -18522,6 +19071,7 @@ paths:
         - $ref: '#/components/parameters/EntityIdParam'
         - $ref: '#/components/parameters/EntityHistoryLimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - $ref: '#/components/parameters/AuditSortParam'
         - $ref: '#/components/parameters/SortDirParam'
         - $ref: '#/components/parameters/OrganizationFilterParam'
@@ -18706,9 +19256,13 @@ paths:
       summary: List the notification log
       description: |
         Every send across organizations, newest first, with cursor pagination
-        (`{ data, hasMore, limit, nextCursor }`). Message content is left out of the list; each
-        entry carries its `summary` (for email, the subject) and `sentAt`, when its latest
-        delivery was sent.
+        (`{ data, hasMore, limit, nextCursor, prevCursor }`). Message content is left out of the
+        list; each entry carries its `summary` (for email, the subject) and `sentAt`, when its
+        latest delivery was sent.
+
+        `includeTotal=true` adds `total`, the sends the filters match across every page. This
+        list can hold a very large number of rows, and counting them may then be slow: ask for a
+        total on the first page only.
 
         Filters: `filter[channel]`, `filter[status]` (`pending`, `sent`, `partial`, `failed`; `in`
         takes several), `filter[senderUserId]`, `filter[recipient]` (matches any delivery's
@@ -18726,6 +19280,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
         - name: sort
           in: query
           required: false
@@ -18924,8 +19479,9 @@ paths:
         - Admin - Notifications
       summary: List notification channels
       description: |
-        Lists the channels core can send through, with a JSON Schema of the `settings` and the
-        `secrets` a connection to each takes. An admin UI can build its connection form from it.
+        Returns a page of the channels core can send through, by `channel`, with a JSON Schema of
+        the `settings` and the `secrets` a connection to each takes. An admin UI can build its
+        connection form from it.
 
         **Required permission:** `tereo.notifications.deliveries.read`
 
@@ -18936,9 +19492,30 @@ paths:
       security:
         - BearerAuth:
             - tereo.notifications.deliveries.read
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - channel
+            default: channel
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The channels
+          description: A page of the channels
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -18950,6 +19527,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ListNotificationChannelsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -18965,7 +19544,8 @@ paths:
         - Admin - Notifications
       summary: List notification connections
       description: |
-        Lists connections, optionally of one channel. Secrets are never returned.
+        Returns a page of the connections, optionally of one channel (`channel`, bound to the
+        cursor), by `slug` (default) or `createdAt`. Secrets are never returned.
 
         **Required permission:** `tereo.notifications.deliveries.read`
 
@@ -18978,9 +19558,30 @@ paths:
             - tereo.notifications.deliveries.read
       parameters:
         - $ref: '#/components/parameters/NotificationChannelFilterParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - slug
+              - createdAt
+            default: slug
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
       responses:
         '200':
-          description: The connections
+          description: A page of the connections
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -24849,6 +25450,21 @@ components:
           - 'true'
           - 'false'
         default: 'false'
+    IncludeTotalParam:
+      name: includeTotal
+      in: query
+      description: |
+        When `true`, the response carries `total`: how many rows the request's
+        filters match across every page, ignoring `cursor`. Ask on the first page
+        only; the count is run again on every page that asks. Must be `true` or
+        `false`; any other value is a `400 invalid_request`.
+      required: false
+      schema:
+        type: string
+        enum:
+          - 'true'
+          - 'false'
+        default: 'false'
     IncludeRetiredParam:
       name: includeRetired
       in: query
@@ -27418,6 +28034,12 @@ components:
           type: string
         displayName:
           type: string
+    ListTotal:
+      description: |
+        With `includeTotal=true`, how many rows the request's filters match across
+        every page, ignoring `cursor`. Absent otherwise.
+      type: integer
+      minimum: 0
     HealthStatus:
       type: object
       required:
@@ -28584,10 +29206,29 @@ components:
           $ref: '#/components/schemas/TotpStatus'
     SessionsResponse:
       type: object
+      description: Cursor-paginated list of the caller's active sessions
       required:
-        - sessions
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        sessions:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
           items:
             type: object
@@ -28624,14 +29265,29 @@ components:
                 description: Whether this is the session the request's token belongs to.
     UserSessionsResponse:
       type: object
+      description: Cursor-paginated list of a user's active sessions
       required:
-        - userId
-        - sessions
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        userId:
-          type: string
-          format: uuid
-        sessions:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
           items:
             type: object
@@ -28855,6 +29511,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     RoleAssignment:
       description: A direct role assignment within an organization, whatever the role's state (used in the organization member roles endpoints)
       allOf:
@@ -29316,6 +29974,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     Role:
       type: object
       required:
@@ -29444,33 +30104,57 @@ components:
               description: List of permissions assigned to this role (simplified)
     RoleUsersResponse:
       type: object
+      description: Cursor-paginated list of a role's direct assignments
       required:
-        - roleId
-        - users
-        - groups
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        roleId:
-          type: string
-          format: uuid
-        users:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
           items:
             type: object
-            description: One per direct assignment of the role. A user holding it globally and in an organization appears once for each. Users holding the role only through a group are not listed here; see `groups`.
+            description: One per direct assignment of the role. A user holding it globally and in an organization appears once for each, under each assignment's `id`. Users holding the role only through a group are not listed here; see `GET /v1/admin/roles/{id}/groups`.
             required:
               - id
+              - userId
               - email
               - name
               - isActive
               - organizationId
               - organization
               - expiresAt
+              - assignedAt
               - via
             properties:
               id:
                 type: string
                 format: uuid
-                description: User ID
+                description: The assignment's id
+              userId:
+                type: string
+                format: uuid
+                description: The user holding the role
+              assignedAt:
+                type: string
+                format: date-time
+                description: When the role was assigned
               email:
                 type: string
                 format: email
@@ -29507,15 +30191,39 @@ components:
                     type: string
                     enum:
                       - direct
-        groups:
+    RoleGroupsResponse:
+      type: object
+      description: Cursor-paginated list of the unarchived groups holding a role. Their members hold it through the group, in the group's scope; it is removed by taking a user out of the group, or the role from the group.
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+        data:
           type: array
-          description: The unarchived groups holding the role, by name. Their members hold it through the group, in the group's scope; it is removed by taking a user out of the group, or the role from the group.
           items:
             type: object
             required:
               - id
               - slug
               - name
+              - createdAt
               - organizationId
               - organization
               - memberCount
@@ -29528,6 +30236,9 @@ components:
                 type: string
               name:
                 type: string
+              createdAt:
+                type: string
+                format: date-time
               organizationId:
                 type:
                   - string
@@ -29733,11 +30444,15 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     UserGroupsResponse:
       type: object
-      description: Every group the user belongs to, global and in any organization (not paginated; `nextCursor` is always null)
+      description: Cursor-paginated list of the groups a user belongs to, global and in any organization
       required:
         - data
+        - hasMore
+        - limit
         - nextCursor
         - prevCursor
       properties:
@@ -29755,10 +30470,20 @@ components:
                     oneOf:
                       - $ref: '#/components/schemas/GroupOrganizationRef'
                       - type: 'null'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
         nextCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
         prevCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateGroupRequest:
       type: object
       additionalProperties: false
@@ -29858,6 +30583,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     AddGroupMembersRequest:
       type: object
       additionalProperties: false
@@ -29905,9 +30632,11 @@ components:
           description: The service that declares a system role; null for a custom role
     ListGroupRolesResponse:
       type: object
-      description: Every role the group holds, whatever its state (not paginated; `nextCursor` is always null)
+      description: Cursor-paginated list of the roles a group holds, whatever their state
       required:
         - data
+        - hasMore
+        - limit
         - nextCursor
         - prevCursor
       properties:
@@ -29915,10 +30644,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GroupRole'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
         nextCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
         prevCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     SetGroupRolesRequest:
       type: object
       additionalProperties: false
@@ -30159,6 +30898,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     Organization:
       type: object
       required:
@@ -30350,19 +31091,36 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     OrganizationMembersResponse:
       type: object
+      description: Cursor-paginated list of an organization's members
       required:
-        - organizationId
-        - members
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        organizationId:
-          type: string
-          format: uuid
-        members:
+        data:
           type: array
           items:
             $ref: '#/components/schemas/OrganizationMember'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     OrganizationMemberRolesResponse:
       type: object
       required:
@@ -30478,6 +31236,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     SystemSettings:
       type: object
       required:
@@ -31229,6 +31989,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     PaginatedServiceAccessResponse:
       type: object
       required:
@@ -31258,6 +32020,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     WebhookEvent:
       type: object
       description: |
@@ -31912,6 +32676,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -32277,6 +33043,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -32412,6 +33180,8 @@ components:
             objects) and pages forward only; read it again from the start to go
             back.
           type: 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -32644,6 +33414,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -33109,6 +33881,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -33406,6 +34180,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -33854,6 +34630,8 @@ components:
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
           examples:
             - eyJ2IjoxLCJrdiI6MSwicyI6ImNyZWF0ZWRBdCJ9.abc...
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -34005,6 +34783,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -34114,6 +34894,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -34713,6 +35495,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore
@@ -34795,8 +35579,13 @@ components:
           format: date-time
     ListNotificationConnectionsResponse:
       type: object
+      description: Cursor-paginated list of notification connections
       required:
         - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
@@ -34824,6 +35613,20 @@ components:
                           at:
                             type: string
                             format: date-time
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateNotificationConnectionRequest:
       type: object
       additionalProperties: false
@@ -34941,13 +35744,32 @@ components:
           additionalProperties: true
     ListNotificationChannelsResponse:
       type: object
+      description: Cursor-paginated list of the channels core can send through
       required:
         - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
           items:
             $ref: '#/components/schemas/NotificationChannelInfo'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     NotificationConnectionEventData:
       type: object
       required:
@@ -35199,6 +36021,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     NotificationLogDelivery:
       description: A delivery with the provider's reply, as the log shows it.
       allOf:
@@ -35471,6 +36295,34 @@ components:
           description: The login button's label
           examples:
             - Google
+    UpstreamProvidersPage:
+      type: object
+      description: A page of the active identity providers a sign-in page offers
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpstreamProviderSummary'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     ConsentDetailsResponse:
       type: object
       required:
@@ -35631,6 +36483,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     UserIdentity:
       type: object
       description: A user's account at an identity provider
@@ -35669,6 +36523,34 @@ components:
             - 'null'
           format: date-time
           description: Null until the identity is used to sign in
+    UserIdentitiesPage:
+      type: object
+      description: A page of the identity provider accounts linked to a user
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserIdentity'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     StartIdentityLinkRequest:
       type: object
       required:
@@ -35835,8 +36717,11 @@ components:
           description: 1 for a direct report of the user asked about, 2 for a report's report, and so on
     UserReportsResponse:
       type: object
+      description: Cursor-paginated list of the users below a user
       required:
         - data
+        - hasMore
+        - limit
         - nextCursor
         - prevCursor
       properties:
@@ -35844,12 +36729,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UserReport'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
         nextCursor:
-          type: 'null'
-          description: Always `null`; the list is never paginated
+          type:
+            - string
+            - 'null'
         prevCursor:
-          type: 'null'
-          description: Always `null`; the list is never paginated
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     SetReportsToRequest:
       type: object
       required:
@@ -35891,9 +36784,14 @@ components:
       type: object
       description: An invite to sign in with a provider, as an admin sees it. It stays listed after `expiresAt` until the hourly cleanup removes it.
       required:
+        - id
         - provider
         - expiresAt
+        - createdAt
       properties:
+        id:
+          type: string
+          format: uuid
         provider:
           type: object
           required:
@@ -35911,21 +36809,37 @@ components:
         expiresAt:
           type: string
           format: date-time
-    UserIdentitiesResponse:
+        createdAt:
+          type: string
+          format: date-time
+    UserIdentityInvitesPage:
       type: object
+      description: A page of a user's outstanding invites to sign in with a provider
       required:
-        - identities
-        - invites
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
-        identities:
+        data:
           type: array
-          items:
-            $ref: '#/components/schemas/UserIdentity'
-        invites:
-          type: array
-          description: Outstanding invites (an expired invite is listed until the hourly cleanup removes it; check `expiresAt`)
           items:
             $ref: '#/components/schemas/UserIdentityInvite'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIdentityInviteRequest:
       type: object
       required:
@@ -35986,6 +36900,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     GuestInitialAccess:
       description: How the guest first gets in.
       oneOf:
@@ -36285,6 +37201,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     IdentityProvider:
       type: object
       description: An upstream identity provider. The client secret is write-only and never returned.
@@ -36346,6 +37264,34 @@ components:
         updatedAt:
           type: string
           format: date-time
+    IdentityProvidersPage:
+      type: object
+      description: A page of the identity providers
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityProvider'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIdentityProviderRequest:
       type: object
       required:
@@ -36534,6 +37480,7 @@ components:
           description: Groups linked to the connection, archived ones included.
         tokens:
           type: array
+          description: The unrevoked tokens, oldest first (at most two). Every token, revoked ones included, is `GET /v1/admin/identity-providers/{id}/scim/tokens`.
           items:
             $ref: '#/components/schemas/ScimToken'
     PutScimConnectionRequest:
@@ -36548,6 +37495,34 @@ components:
           type: boolean
         groupsTarget:
           $ref: '#/components/schemas/ScimGroupsTarget'
+    ScimTokensPage:
+      type: object
+      description: A page of a SCIM connection's tokens, revoked ones included
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimToken'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreatedScimToken:
       type: object
       required:
@@ -36618,6 +37593,34 @@ components:
                 type: string
               displayName:
                 type: string
+    IdentityProviderDomainsPage:
+      type: object
+      description: A page of the email domains a provider claims
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityProviderDomain'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIdentityProviderDomainRequest:
       type: object
       required:
@@ -36815,6 +37818,8 @@ components:
             - string
             - 'null'
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+        total:
+          $ref: '#/components/schemas/ListTotal'
     CreateIntegrationRequest:
       type: object
       required:
@@ -37233,12 +38238,17 @@ components:
     BrandingGrant:
       type: object
       required:
+        - id
         - userId
         - email
         - name
         - grantedBy
         - grantedAt
       properties:
+        id:
+          type: string
+          format: uuid
+          description: The grant's id
         userId:
           type: string
           format: uuid
@@ -37256,13 +38266,32 @@ components:
           format: date-time
     BrandingGrantList:
       type: object
+      description: Cursor-paginated list of a client's active branding grants
       required:
         - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
       properties:
         data:
           type: array
           items:
             $ref: '#/components/schemas/BrandingGrant'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
     BrandingAddGrantRequest:
       type: object
       required:
@@ -37468,6 +38497,8 @@ components:
           type:
             - string
             - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
       required:
         - data
         - hasMore

@@ -1,11 +1,11 @@
 // @module-tag int
 // @module-tag auth
-
 import { ensureDefaultOrganization } from "../../../../../../utils/defaultOrganization.js";
 import { ensureTestOrganization } from "../../../../../support/principals.js";
 import { getAccessTokenForUser } from "../../../../../support/auth/login.js";
 import { addMembers, createGroup } from "../../../../../../utils/groups.js";
 import { createTestClient } from "../../../../../support/auth/clients.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { generateUniqueId } from "../../../../../support/auth/crypto.js";
 import { createScimConnection } from "../../../../../support/scim.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -54,7 +54,7 @@ describe("GET /v1/admin/users/:id/roles via groups (and PUT keeping them)", () =
   /** A user holding a fresh role through a new global group. */
   const memberOfGroupWithRole = async () => {
     const [user, role] = [await createTestUser(), await roleGranting()];
-    const group = await db.$transaction(async (tx) => {
+    const group = await withTransaction(async (tx) => {
       const { group } = await createGroup(
         PROVISIONING,
         {
@@ -121,7 +121,7 @@ describe("GET /v1/admin/users/:id/roles via groups (and PUT keeping them)", () =
     const orgId = await ensureTestOrganization(label);
     const [user, role] = [await createTestUser(), await roleGranting()];
     await joinOrg(orgId, user.id);
-    const group = await db.$transaction(async (tx) => {
+    const group = await withTransaction(async (tx) => {
       const { group } = await createGroup(
         PROVISIONING,
         {

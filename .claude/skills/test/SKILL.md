@@ -85,7 +85,9 @@ cd packages/tereo-sdk && npx vitest run             # SDK unit tests, no server 
 ```
 
 `npm test` in `packages/tereo` runs `docker/test/run.sh`; CI runs `nx affected -t test:docker`.
-tereo has no `test:types` yet (#80 adds it). -->
+The root `npm run test:unit` runs every package's `test:unit` (`nx run-many`), and the root
+`npm run test:types` the type tests of `@tereo-io/sdk`, `@tereo-io/react` and `@tereo-io/mcp`
+(`vitest run --typecheck.only`); `packages/tereo` has no type tests. -->
 
 During work, run the focused tests (the file, or a tag expression); CI runs the full suite.
 
@@ -205,8 +207,8 @@ For each package published to npm (standards 4.6):
 
 ## UI and End-to-End Tests
 
-<!-- project: `packages/tereo-ui` keeps its Vitest setup and helpers in `src/test/` today (#80 renames
-it `src/testing/`). -->
+<!-- project: `packages/tereo-ui` keeps its Vitest setup and helpers in `src/testing/` (`setup.ts`,
+`render.tsx`, `authMock.ts`). -->
 
 - Vitest + Testing Library (`@testing-library/react`, `@testing-library/user-event`) in jsdom;
   test files sit next to what they test (`<Name>.test.tsx`), setup and render helpers in

@@ -3,27 +3,42 @@ import type { UpstreamRoundTrip } from "../../../../utils/identityProviders/begi
 import { ssoProviderElsewhere } from "../../../../utils/identityProviders/resolve.js";
 import { UpstreamAuthError } from "../../../../utils/identityProviders/errors.js";
 import { beginUpstreamAuth } from "../../../../utils/identityProviders/begin.js";
-import { validateBody } from "../../../../utils/validateReq.js";
+import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { validateUser } from "../../../../utils/auth.js";
 import { logger } from "../../../../utils/logger.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
-import { StartLinkSchema } from "./schemas.js";
 import {
   UPSTREAM_AUTH_TTL_SECONDS,
   setUpstreamAuthCookie,
 } from "../../../../utils/cookies.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../utils/cursor.js";
 import {
   BadGatewayError,
   ConflictError,
   ForbiddenError,
   NotFoundError,
 } from "../../../../utils/errors.js";
+import {
+  ListAccountIdentitiesQuerySchema,
+  StartLinkSchema,
+} from "./schemas.js";
 
 export const listIdentities = async (req: Request, res: Response) => {
   const { userId } = validateUser(req);
-  const identities = await db.userIdentities.listForUser(userId);
-  res.json(identities.map(formatUserIdentity));
+  const query = validateQuery(ListAccountIdentitiesQuerySchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const result = await db.userIdentities.listForUserPage(userId, {
+    take: query.limit,
+    orderBy,
+    where,
+    countWhere,
+  });
+  const page = buildCursorPageResponse(result, query, { direction });
+  res.json({ ...page, data: page.data.map(formatUserIdentity) });
 };
 
 export const startLink = async (req: Request, res: Response) => {

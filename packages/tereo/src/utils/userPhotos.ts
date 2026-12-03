@@ -1,6 +1,7 @@
 import { enqueueOrphanBlobCleanupSafe } from "../jobs/index.js";
 import { broadcastObjectInvalidate } from "./cacheBroadcast.js";
 import { sign as presignSign } from "./presigning.js";
+import { withTransaction } from "./transaction.js";
 import { saveBlobStream } from "./storage.js";
 import type { Prisma } from "./db/prisma.js";
 import { NotFoundError } from "./errors.js";
@@ -62,11 +63,7 @@ const lockPhotoOwner = async (
   tx: Prisma.TransactionClient,
   userId: string
 ): Promise<string | null> => {
-  const rows = await tx.$queryRaw<{ photo_object_id: string | null }[]>`
-    SELECT "photo_object_id" FROM "auth"."users"
-    WHERE "id" = ${userId}::uuid
-    FOR UPDATE
-  `;
+  const rows = await db.users.lockPhotoOwner(userId, tx);
   if (rows.length === 0) throw new NotFoundError("User not found");
   return rows[0].photo_object_id;
 };
@@ -111,7 +108,7 @@ export const uploadUserPhoto = async (
 
   let written;
   try {
-    written = await db.$transaction(async (tx) => {
+    written = await withTransaction(async (tx) => {
       const previousId = await lockPhotoOwner(tx, userId);
       // Both photo objects are locked before the bucket, the order every
       // object write takes them in.
@@ -179,7 +176,7 @@ export const deleteUserPhoto = async (
   onWrite?: PhotoWrite
 ): Promise<void> => {
   const bucket = await db.buckets.getByName(BUCKET);
-  const deleted = await db.$transaction(async (tx) => {
+  const deleted = await withTransaction(async (tx) => {
     if ((await lockPhotoOwner(tx, userId)) !== photoObjectId) {
       throw new NotFoundError("No profile photo to delete");
     }

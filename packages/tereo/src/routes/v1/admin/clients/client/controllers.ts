@@ -1,9 +1,10 @@
 import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganization.js";
 import { UserType } from "../../../../../../prisma/generated/client/index.js";
 import { invalidateAfterWrite } from "../../../../../utils/branding/write.js";
+import { disconnectTokenSocketsTx } from "../../../../../utils/realtime.js";
 import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
-import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
 import { UpdateClientSchema, type UpdateClientInput } from "./schemas.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
 import { formatClient } from "../../../../../utils/transformers.js";
 import { validateUser } from "../../../../../utils/auth.js";
@@ -201,7 +202,7 @@ export const updateClient = async (req: Request, res: Response) => {
     }
   }
 
-  const client = await db.$transaction(async (tx) => {
+  const client = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"auth"."oauth_clients"', params.id)
     );
@@ -256,7 +257,7 @@ export const deleteClient = async (req: Request, res: Response) => {
   if (existingClient.clientId === LOGIN_CLIENT.clientId) {
     throw new ConflictError("The admin UI's login client cannot be deleted");
   }
-  const jtis = await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     // The provisioning set brands it by client ID; with the client gone, the
     // next apply could not resolve it and core would not start.
     await db.brandingProfiles.lockForWrite({ clientUuid: params.id }, tx);
@@ -267,9 +268,11 @@ export const deleteClient = async (req: Request, res: Response) => {
         { details: { provisionedFrom: profile.provisionedFrom } }
       );
     }
-    return await deleteLoginClientTx(tx, existingClient, user);
+    await disconnectTokenSocketsTx(
+      tx,
+      await deleteLoginClientTx(tx, existingClient, user)
+    );
   });
-  disconnectTokenSockets(jtis);
   // Its profile went with it; a client recreated under the same id is unbranded.
   await invalidateAfterWrite();
 
@@ -293,15 +296,9 @@ export const regenerateClientSecret = async (req: Request, res: Response) => {
 
   const { plainSecret, hashedSecret } = generateClientSecret();
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     // Locked, so a concurrent regeneration's secret is retired too.
-    const [current] = await tx.$queryRaw<
-      { client_secret: string | null; retired_secret_hashes: string[] }[]
-    >`
-      SELECT "client_secret", "retired_secret_hashes"
-      FROM "auth"."oauth_clients"
-      WHERE "id" = ${params.id}::uuid
-      FOR UPDATE`;
+    const current = await db.clients.lockRetiredSecrets(params.id, tx);
     if (!current) throw new NotFoundError("Client not found");
     const result = await db.clients.update(
       {

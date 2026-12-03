@@ -1,5 +1,6 @@
 import { enqueueCommittedDelivery } from "../../../../../../../jobs/webhookQueues.js";
 import { webhookScope } from "../../../../../../../utils/webhookOwnership.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../../middleware/auth.js";
 import { logAuditTx } from "../../../../../../../utils/outbox.js";
@@ -66,7 +67,7 @@ export const retryDelivery = async (req: Request, res: Response) => {
   }
   const ref = { id: deliveryId, createdAt };
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     const reset = await db.webhookDeliveries.resetForRetry(ref, id, tx);
     if (!reset) {
       throw new BadRequestError(

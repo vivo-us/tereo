@@ -121,6 +121,7 @@
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/parameters.yaml#/FilterValueParam"
       - $ref: "../../components/files/parameters.yaml#/FilesFilterOperatorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of shares

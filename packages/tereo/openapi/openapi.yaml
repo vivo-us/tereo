@@ -533,26 +533,26 @@ info:
 
     ### Pagination
 
-    All list endpoints use **cursor-based keyset pagination**. Pass the `nextCursor` from the
-    previous response as the `cursor` parameter to fetch the next page; omit `cursor` on the first
-    request. Cursors are HMAC-signed opaque strings bound to the list that minted them (its
-    request path, so one endpoint's or bucket's cursor does not page another's) and to the
-    requested `sort` + `sortDir`; tampering, or replay on another list or sort, returns
-    `400 invalid_cursor`. Cursors issued before this binding are refused the same way; start the
-    list again.
+    All list endpoints use **cursor-based keyset pagination** (standard 5.15). Pass a page's
+    `nextCursor` as the `cursor` parameter to read the page after it, or its `prevCursor` to read
+    the page before it; omit `cursor` on the first request. Cursors are HMAC-signed opaque strings
+    bound to the list that minted them (its request path, so one endpoint's or bucket's cursor
+    does not page another's), to the requested `sort` + `sortDir`, and to the request's filters;
+    tampering, or replay on another list, sort or filters, returns `400 invalid_cursor`.
 
     ```
     GET /v1/webhooks/webhooks?limit=50
     GET /v1/webhooks/webhooks?limit=50&cursor=<nextCursor>
     ```
 
-    Response shape: `{ data, hasMore, limit, nextCursor }`. There is no `total` count —
-    `COUNT(*)` is not cheap on the partitioned `webhook_deliveries` table at scale.
-
-    Each list operation documents its `limit` default and maximum. For example:
-    - **Webhooks**: default 25 (webhooks, deliveries) or 50 (event types); maximum 100
-      (webhooks, deliveries) or 200 (event types)
-    - **Audit**: default 50; maximum 200 (entries list) or 1000 (entity history)
+    Response shape: `{ data, hasMore, limit, nextCursor, prevCursor }`. `limit` defaults to 50 and
+    is at most 200 on every list. Every list takes `limit`, `cursor`, `sort`, `sortDir` and
+    `includeTotal`; `includeTotal=true` adds `total`, how many rows the filters match across every
+    page. Ask for it on the first page only: it is counted again on every request that asks, and
+    on the largest lists (audit entries, the notification log, webhook deliveries, a bucket's
+    objects and prefixes) a count over a great many rows is slow. The object prefix listing reads
+    forward only, in a fixed order: it takes no `sort` or `sortDir`, and its `prevCursor` is
+    always null.
 
     ### Filtering
 
@@ -1238,6 +1238,8 @@ paths:
     $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users"
   /v1/admin/roles/{id}/users/{userId}:
     $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1users~1{userId}"
+  /v1/admin/roles/{id}/groups:
+    $ref: "./paths/auth/admin/roles.yaml#/~1admin~1roles~1{id}~1groups"
   /v1/admin/organizations:
     $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations"
   /v1/admin/organizations/default:
@@ -1494,6 +1496,8 @@ components:
       $ref: "./components/auth/parameters.yaml#/IdentityProviderDomainIdParam"
     IncludeArchivedParam:
       $ref: "./components/parameters.yaml#/IncludeArchivedParam"
+    IncludeTotalParam:
+      $ref: "./components/parameters.yaml#/IncludeTotalParam"
     IncludeRetiredParam:
       $ref: "./components/auth/parameters.yaml#/IncludeRetiredParam"
     FilterValueParam:
@@ -1674,6 +1678,8 @@ components:
       $ref: "./components/schemas.yaml#/ServiceRef"
     RoleRef:
       $ref: "./components/schemas.yaml#/RoleRef"
+    ListTotal:
+      $ref: "./components/schemas.yaml#/ListTotal"
     HealthStatus:
       $ref: "./components/auth/schemas.yaml#/HealthStatus"
     OAuthAuthorizationServerMetadata:
@@ -1790,6 +1796,8 @@ components:
       $ref: "./components/auth/schemas.yaml#/RoleWithPermissions"
     RoleUsersResponse:
       $ref: "./components/auth/schemas.yaml#/RoleUsersResponse"
+    RoleGroupsResponse:
+      $ref: "./components/auth/schemas.yaml#/RoleGroupsResponse"
     UserRoleAssignment:
       $ref: "./components/auth/schemas.yaml#/UserRoleAssignment"
     UserGroupRoleAssignment:

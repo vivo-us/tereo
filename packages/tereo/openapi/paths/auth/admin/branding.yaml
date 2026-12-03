@@ -329,9 +329,10 @@
       - Admin - Branding
     summary: List a client's branding grants
     description: |
-      Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Lists the active
-      grants: users who may edit this client's branding and nothing else about it. A grantee cannot list or
-      change grants. `tereo-ui` takes no grants: `403` for everyone, `tereo.branding.admin` included.
+      Needs `tereo.branding.read`, and the caller must own the client or hold `tereo.branding.admin`. Returns a
+      page of the active grants, oldest first by default: users who may edit this client's branding and nothing
+      else about it. A grantee cannot list or change grants. `tereo-ui` takes no grants: `403` for everyone,
+      `tereo.branding.admin` included. Sorts by `grantedAt` (default) or the grantee's `email`.
 
       **Required permissions:**
 
@@ -340,9 +341,27 @@
     security:
       - BearerAuth:
           - tereo.branding.read
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [grantedAt, email]
+          default: grantedAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: Active grants
+        description: A page of active grants
         headers:
           X-RateLimit-Limit:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
@@ -354,6 +373,8 @@
           application/json:
             schema:
               $ref: "../../../components/auth/schemas.yaml#/BrandingGrantList"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
       "401":
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":

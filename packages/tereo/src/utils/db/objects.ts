@@ -2,9 +2,10 @@ import { reserveQuota, decrementUsage, lockForWrite } from "./buckets.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import * as multipartUploads from "./multipartUploads.js";
 import * as objectVersions from "./objectVersions.js";
+import { prisma, withTransaction } from "./prisma.js";
 import * as contentBlobs from "./contentBlobs.js";
 import { escapeLike } from "./like.js";
-import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 import {
   assertWritePreconditions,
   type EtagPreconditions,
@@ -78,7 +79,9 @@ export interface GetPaginatedOptions {
    * caller (`pageWindow`). The page is read past it in `orderBy`'s direction,
    * so a backward read passes the reversed order.
    */
-  sizeBytesCursor?: { sizeBytes: bigint; id: string };
+  sizeBytesCursor?: { sizeBytes: bigint; id: string; inclusive?: boolean };
+  /** The window's `countWhere`: count the objects it matches, as `total`. */
+  countWhere?: Prisma.ObjectWhereInput;
 }
 
 /**
@@ -293,9 +296,10 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     orderBy,
     where: additionalWhere,
     sizeBytesCursor,
+    countWhere,
   } = options;
 
-  const where: Prisma.ObjectWhereInput = {
+  const scope: Prisma.ObjectWhereInput = {
     bucketId,
     deletedAt: null,
     thumbnailFor: null,
@@ -304,18 +308,30 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     versions: {
       some: { isCurrent: true, deletedAt: null, isDeleteMarker: false },
     },
-    ...additionalWhere,
   };
+  // Every live object has its current version's blob, so the size-sorted
+  // path, which joins them, lists the rows this counts.
+  const countTotal = async () =>
+    countWhere === undefined
+      ? undefined
+      : await prisma.object.count({ where: { AND: [scope, countWhere] } });
 
   const sizeBytesDir = findSizeBytesSort(orderBy);
 
   if (sizeBytesDir !== null) {
     // Sort-by-size path: `sizeBytes` lives on `content_blobs`, so Prisma's
     // orderBy cannot reach it. Raw SQL joins objects → current versions →
-    // blobs, orders by (size_bytes, id), and returns the page of ids. We
+    // blobs, orders by size_bytes then id, and returns the page of ids. We
     // re-hydrate via `findMany` to preserve the regular shape.
     const direction = Prisma.raw(sizeBytesDir === "asc" ? "ASC" : "DESC");
     const op = Prisma.raw(sizeBytesDir === "asc" ? ">" : "<");
+    // Ties go by id ascending reading forward, whatever the size's direction,
+    // and descending reading backward: the direction `orderBy` gives `id`.
+    const idDir = orderBy?.find((entry) => "id" in entry)?.id ?? "asc";
+    const idDirection = Prisma.raw(idDir === "asc" ? "ASC" : "DESC");
+    const idOp = Prisma.raw(
+      (idDir === "asc" ? ">" : "<") + (sizeBytesCursor?.inclusive ? "=" : "")
+    );
 
     const baseJoin = Prisma.sql`
       FROM "files"."objects" o
@@ -332,19 +348,20 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
     `;
 
     const cursorClause = sizeBytesCursor
-      ? Prisma.sql`AND (cb."size_bytes" ${op} ${sizeBytesCursor.sizeBytes} OR (cb."size_bytes" = ${sizeBytesCursor.sizeBytes} AND o."id" ${op} ${sizeBytesCursor.id}::uuid))`
+      ? Prisma.sql`AND (cb."size_bytes" ${op} ${sizeBytesCursor.sizeBytes} OR (cb."size_bytes" = ${sizeBytesCursor.sizeBytes} AND o."id" ${idOp} ${sizeBytesCursor.id}::uuid))`
       : Prisma.empty;
 
-    // Over-fetch by one to detect hasMore without a COUNT(*).
-    const idRows = await prisma.$queryRaw<
-      { id: string; size_bytes: bigint }[]
-    >(Prisma.sql`
-      SELECT o."id", cb."size_bytes"
-      ${baseJoin}
-      ${cursorClause}
-      ORDER BY cb."size_bytes" ${direction}, o."id" ${direction}
-      LIMIT ${take + 1}
-    `);
+    // Over-fetch by one to detect hasMore.
+    const [idRows, counted] = await Promise.all([
+      prisma.$queryRaw<{ id: string; size_bytes: bigint }[]>(Prisma.sql`
+        SELECT o."id", cb."size_bytes"
+        ${baseJoin}
+        ${cursorClause}
+        ORDER BY cb."size_bytes" ${direction}, o."id" ${idDirection}
+        LIMIT ${take + 1}
+      `),
+      countTotal(),
+    ]);
 
     const hasMore = idRows.length > take;
     const pageRows = hasMore ? idRows.slice(0, take) : idRows;
@@ -362,21 +379,27 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
         .filter((o): o is ObjectWithCurrent => o !== undefined);
     }
 
-    return { data: objects, hasMore };
+    return {
+      data: objects,
+      hasMore,
+      ...(counted !== undefined && { total: counted }),
+    };
   }
 
-  // Over-fetch by one to detect hasMore without a COUNT(*).
-  const rows = await prisma.object.findMany({
-    where,
-    take: take + 1,
-    orderBy: orderBy || { objectKey: "asc" },
-    include: currentVersionInclude,
-  });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-
-  return { data, hasMore };
+  return await findPage<ObjectWithCurrent, Prisma.ObjectWhereInput>(
+    {
+      take,
+      orderBy: orderBy ?? [{ objectKey: "asc" }],
+      where: additionalWhere,
+      countWhere,
+    },
+    {
+      scope,
+      findMany: (q) =>
+        prisma.object.findMany({ ...q, include: currentVersionInclude }),
+      count: (q) => prisma.object.count(q),
+    }
+  );
 };
 
 /**
@@ -387,22 +410,22 @@ export const getPaginated = async (options: GetPaginatedOptions) => {
 export const getDeletedPaginated = async (
   options: Omit<GetPaginatedOptions, "sizeBytesCursor">
 ) => {
-  const { bucketId, take, orderBy, where: additionalWhere } = options;
-  const rows = await prisma.object.findMany({
-    where: {
-      bucketId,
-      deletedAt: { not: null },
-      thumbnailFor: null,
-      versions: {
-        some: { isCurrent: true, deletedAt: null, isDeleteMarker: true },
-      },
-      ...additionalWhere,
-    },
-    take: take + 1,
-    orderBy: orderBy || { objectKey: "asc" },
-  });
-  const hasMore = rows.length > take;
-  return { data: hasMore ? rows.slice(0, take) : rows, hasMore };
+  const { bucketId, take, orderBy, where, countWhere } = options;
+  return await findPage(
+    { take, orderBy: orderBy ?? [{ objectKey: "asc" }], where, countWhere },
+    {
+      scope: {
+        bucketId,
+        deletedAt: { not: null },
+        thumbnailFor: null,
+        versions: {
+          some: { isCurrent: true, deletedAt: null, isDeleteMarker: true },
+        },
+      } satisfies Prisma.ObjectWhereInput,
+      findMany: (q) => prisma.object.findMany(q),
+      count: (q) => prisma.object.count(q),
+    }
+  );
 };
 
 export const createIdentity = async (
@@ -739,7 +762,7 @@ export const upsertWithBlob = async (
     };
   };
   try {
-    return outerTx ? await run(outerTx) : await prisma.$transaction(run);
+    return outerTx ? await run(outerTx) : await withTransaction(run);
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -939,7 +962,7 @@ export const removeObjectById = async (
     );
     return { ...result, objectKey: existing.objectKey };
   };
-  return tx ? run(tx) : prisma.$transaction(run);
+  return tx ? run(tx) : withTransaction(run);
 };
 
 /**
@@ -988,7 +1011,7 @@ export const removeExpiredObjects = async (
             AND ov."created_at" < ${rule.lastWrittenBefore}
         )`
       : Prisma.sql`o."delete_after" < ${rule.deleteAfterBefore}`;
-  return await prisma.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     // NO KEY UPDATE, not UPDATE: a plain FOR UPDATE would also skip rows held
     // only by a foreign-key check, like the access log written after an upload.
     const rows = await tx.$queryRaw<{ id: string; object_key: string }[]>`
@@ -1194,7 +1217,7 @@ export const restoreObjectVersion = async (
     };
   };
   try {
-    return outerTx ? await run(outerTx) : await prisma.$transaction(run);
+    return outerTx ? await run(outerTx) : await withTransaction(run);
   } catch (err) {
     // A live object created under the same key after the check above.
     if (
@@ -1252,7 +1275,7 @@ export const branchCurrentVersion = async (
     );
     return true;
   };
-  return tx ? await run(tx) : await prisma.$transaction(run);
+  return tx ? await run(tx) : await withTransaction(run);
 };
 
 /**
@@ -1296,7 +1319,7 @@ export const renameObject = async (
     };
   };
   try {
-    return tx ? await run(tx) : await prisma.$transaction(run);
+    return tx ? await run(tx) : await withTransaction(run);
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -1484,6 +1507,58 @@ export const listPrefixes = async (
   };
 };
 
+/**
+ * How many entries `listPrefixes` returns under `prefix` across every page:
+ * its folders (each distinct segment up to the next delimiter) and its leaf
+ * objects, counted by the same conditions as the listing's two queries.
+ */
+export const countPrefixEntries = async (
+  bucketId: number,
+  prefix: string,
+  delimiter: string
+): Promise<number> => {
+  const [row] = await prisma.$queryRaw<{ folders: bigint; leaves: bigint }[]>(
+    Prisma.sql`
+    WITH under AS (
+      SELECT
+        o."id",
+        substring(o."object_key" FROM (char_length(${prefix}) + 1)) AS tail
+      FROM "files"."objects" o
+      WHERE o."bucket_id" = ${bucketId}
+        AND o."deleted_at" IS NULL
+        AND o."thumbnail_for" IS NULL
+        AND o."object_key" LIKE (${escapeLike(prefix)} || '%')
+    )
+    SELECT
+      (
+        SELECT count(DISTINCT substring(u.tail FOR (position(${delimiter} IN u.tail) + char_length(${delimiter}) - 1)))
+        FROM under u
+        INNER JOIN "files"."object_versions" ov
+          ON ov."object_id" = u."id"
+          AND ov."is_current" = true
+          AND ov."deleted_at" IS NULL
+          AND ov."is_delete_marker" = false
+        INNER JOIN "files"."content_blobs" cb
+          ON cb."hash" = ov."content_blob_hash"
+        WHERE position(${delimiter} IN u.tail) > 0
+      )::bigint AS "folders",
+      (
+        SELECT count(*)
+        FROM under u
+        WHERE position(${delimiter} IN u.tail) = 0
+          AND EXISTS (
+            SELECT 1 FROM "files"."object_versions" ov
+            WHERE ov."object_id" = u."id"
+              AND ov."is_current" = true
+              AND ov."deleted_at" IS NULL
+              AND ov."is_delete_marker" = false
+          )
+      )::bigint AS "leaves"
+  `
+  );
+  return Number(row.folders) + Number(row.leaves);
+};
+
 export const getThumbnail = async (parentId: string, size: string) => {
   return await prisma.object.findFirst({
     where: { thumbnailFor: parentId, thumbnailSize: size, deletedAt: null },
@@ -1547,7 +1622,7 @@ export const purgeSoftDeletedObjects = async (
   ) => Promise<void>
 ): Promise<{ purgedIds: string[]; freedHashes: string[] }> => {
   if (ids.length === 0) return { purgedIds: [], freedHashes: [] };
-  return await prisma.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     const rows = await tx.$queryRaw<{ id: string }[]>`
       SELECT "id"
       FROM "files"."objects"
@@ -1650,7 +1725,7 @@ export const removeObjectsBulk = async (
     const remaining = maxTotal - deletedObjects.length;
     const take = Math.min(batchSize, remaining);
 
-    const batch = await prisma.$transaction(async (tx) => {
+    const batch = await withTransaction(async (tx) => {
       let rows: Array<{ id: string; object_key: string }>;
       if (filter.kind === "prefix") {
         rows = await tx.$queryRaw<Array<{ id: string; object_key: string }>>`
@@ -1787,7 +1862,7 @@ export const releaseBucketBlobRefsBatch = async (
   deletedBy: string,
   batchSize: number
 ): Promise<{ processed: number; freedHashes: string[]; hasMore: boolean }> => {
-  return await prisma.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     // Lock this batch of rows under their parent object rows. Using FOR UPDATE
     // SKIP LOCKED means we can run batches concurrently and against an active
     // lifecycle-sweep without deadlocking.
@@ -1852,3 +1927,237 @@ export const releaseBucketBlobRefsBatch = async (
     };
   });
 };
+
+/** A live object's key, in `bucketId`, unless it is a thumbnail. */
+export const findLiveKey = (
+  id: string,
+  bucketId: number,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).object.findFirst({
+    where: { id, bucketId, deletedAt: null, thumbnailFor: null },
+    select: { objectKey: true },
+  });
+
+/** Clears every object's `deleteAfter` in a bucket, in the caller's transaction. */
+export const clearDeleteAfterInBucket = (
+  bucketId: number,
+  tx: Prisma.TransactionClient
+) =>
+  tx.object.updateMany({
+    where: { bucketId, deleteAfter: { not: null } },
+    data: { deleteAfter: null },
+  });
+
+/**
+ * Locks a live object for share while its current version still holds
+ * `blobHash`; no row when it was deleted or written again since.
+ */
+export const lockThumbnailParent = (
+  parentObjectId: string,
+  blobHash: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$queryRaw<{ id: string }[]>`
+            SELECT o."id"
+            FROM "files"."objects" o
+            WHERE o."id" = ${parentObjectId}::uuid
+              AND o."deleted_at" IS NULL
+              AND EXISTS (
+                SELECT 1 FROM "files"."object_versions" ov
+                WHERE ov."object_id" = o."id"
+                  AND ov."is_current" = true
+                  AND ov."deleted_at" IS NULL
+                  AND ov."content_blob_hash" = ${blobHash}
+              )
+            FOR SHARE OF o
+          `;
+
+// ============================================
+// BRANDING IMAGES
+// ============================================
+
+/**
+ * Serializes writes of one key in a bucket, to commit: the lock
+ * `upsertWithBlob` takes.
+ */
+export const lockKey = async (
+  bucketId: number,
+  key: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`files:key:${bucketId}:${key}`}, 0))`;
+};
+
+/** The id of the live object (not a thumbnail) under this key, or null. */
+export const findLiveIdByKey = (
+  bucketId: number,
+  objectKey: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).object.findFirst({
+    where: {
+      bucketId,
+      objectKey,
+      deletedAt: null,
+      thumbnailFor: null,
+    },
+    select: { id: true },
+  });
+
+/**
+ * A live object (not a thumbnail) in the named bucket whose key starts with
+ * `prefix`, with its current version's size.
+ */
+export const findLiveByKeyPrefix = (
+  bucketName: string,
+  prefix: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).object.findFirst({
+    where: {
+      bucket: { name: bucketName },
+      objectKey: { startsWith: prefix },
+      deletedAt: null,
+      thumbnailFor: null,
+    },
+    select: {
+      id: true,
+      objectKey: true,
+      versions: {
+        where: { isCurrent: true, deletedAt: null },
+        select: { contentBlob: { select: { sizeBytes: true } } },
+        take: 1,
+      },
+    },
+  });
+
+/** The keys of the live objects among `ids`. */
+export const listLiveKeys = (ids: string[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).object.findMany({
+    where: { id: { in: ids }, deletedAt: null },
+    select: { id: true, objectKey: true },
+  });
+
+/**
+ * Locks the live objects among `ids` in the named bucket, in id order, for
+ * update; returns the ones found.
+ */
+export const lockLiveInBucket = (
+  ids: string[],
+  bucketName: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$queryRaw<{ id: string }[]>`
+    SELECT o."id" FROM "files"."objects" o
+    JOIN "files"."buckets" b ON b."id" = o."bucket_id"
+    WHERE o."id" = ANY(${ids}::uuid[])
+      AND b."name" = ${bucketName}
+      AND o."deleted_at" IS NULL
+    ORDER BY o."id"
+    FOR UPDATE OF o
+  `;
+
+/** Clears these objects' `delete_after`. */
+export const clearDeleteAfter = async (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`
+    UPDATE "files"."objects" SET "delete_after" = NULL
+    WHERE "id" = ANY(${ids}::uuid[])
+  `;
+};
+
+/** Locks the live objects among `ids`, in id order, for update. */
+export const lockLiveByIds = async (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$queryRaw`
+    SELECT "id" FROM "files"."objects"
+    WHERE "id" = ANY(${ids}::uuid[]) AND "deleted_at" IS NULL
+    ORDER BY "id"
+    FOR UPDATE
+  `;
+};
+
+/** Sets the live objects' `delete_after` among `ids` to `deleteAfter`. */
+export const setDeleteAfterIfLive = async (
+  ids: string[],
+  deleteAfter: Date,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`
+    UPDATE "files"."objects"
+    SET "delete_after" = ${deleteAfter}
+    WHERE "id" = ANY(${ids}::uuid[]) AND "deleted_at" IS NULL
+  `;
+};
+
+/** Locks the object for update if it is live; returns it, or nothing. */
+export const lockLiveById = (id: string, tx: Prisma.TransactionClient) =>
+  tx.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "files"."objects"
+    WHERE "id" = ${id}::uuid AND "deleted_at" IS NULL
+    FOR UPDATE
+  `;
+
+/**
+ * Moves the object's `delete_after` to `deleteAfter` if that is later; left
+ * alone when null (a profile references it).
+ */
+export const extendDeleteAfter = async (
+  id: string,
+  deleteAfter: Date,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$executeRaw`
+    UPDATE "files"."objects"
+    SET "delete_after" = GREATEST("delete_after", ${deleteAfter})
+    WHERE "id" = ${id}::uuid AND "delete_after" IS NOT NULL
+  `;
+};
+
+/** Locks the objects among `ids`, deleted or not, in id order, for update. */
+export const lockByIds = async (
+  ids: string[],
+  tx: Prisma.TransactionClient
+) => {
+  await tx.$queryRaw`
+    SELECT "id" FROM "files"."objects"
+    WHERE "id" = ANY(${ids}::uuid[])
+    ORDER BY "id"
+    FOR UPDATE
+  `;
+};
+
+/**
+ * Locks the live objects in the named bucket with no `delete_after`, in id
+ * order, skipping any another transaction holds; returns them.
+ */
+export const lockUnexpiringInBucket = (
+  bucketName: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$queryRaw<{ id: string }[]>`
+      SELECT o."id" FROM "files"."objects" o
+      JOIN "files"."buckets" b ON b."id" = o."bucket_id"
+      WHERE b."name" = ${bucketName}
+        AND o."deleted_at" IS NULL
+        AND o."delete_after" IS NULL
+      ORDER BY o."id"
+      FOR UPDATE OF o SKIP LOCKED
+    `;
+
+/** Sets these objects' `delete_after`; returns how many changed. */
+export const setDeleteAfter = (
+  ids: string[],
+  deleteAfter: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.$executeRaw`
+      UPDATE "files"."objects"
+      SET "delete_after" = ${deleteAfter}
+      WHERE "id" = ANY(${ids}::uuid[])
+    `;

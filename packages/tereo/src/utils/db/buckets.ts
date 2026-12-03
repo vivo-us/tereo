@@ -2,6 +2,7 @@ import type { BucketPolicy } from "../../../prisma/generated/client/index.js";
 import { orgRefSelect, serviceRefSelect, userRefSelect } from "../refs.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 import {
   ConflictError,
   NotFoundError,
@@ -31,8 +32,10 @@ export interface UpdateBucketInput {
 export interface GetPaginatedOptions {
   userId: string;
   take: number;
-  orderBy?: Record<string, "asc" | "desc">[];
+  orderBy: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The window's `countWhere`: count the buckets it matches, as `total`. */
+  countWhere?: Record<string, unknown>;
   isAdmin?: boolean;
 }
 
@@ -128,25 +131,22 @@ export const getPaginated = async (
     );
   }
 
-  const baseWhere: Prisma.BucketWhereInput = filterWhere
-    ? {
-        deletedAt: null,
-        AND: [...and, filterWhere as Prisma.BucketWhereInput],
-      }
-    : { deletedAt: null, AND: and };
-
-  // Over-fetch by one to detect hasMore without a count(*)
-  const rows = await prisma.bucket.findMany({
-    where: baseWhere,
-    take: take + 1,
-    orderBy,
-    include: withRefs,
-  });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-
-  return { data, hasMore };
+  return await findPage<
+    Prisma.BucketGetPayload<{ include: typeof withRefs }>,
+    Prisma.BucketWhereInput
+  >(
+    {
+      take,
+      orderBy,
+      where: filterWhere as Prisma.BucketWhereInput | undefined,
+      countWhere: options.countWhere as Prisma.BucketWhereInput | undefined,
+    },
+    {
+      scope: { deletedAt: null, AND: and },
+      findMany: (q) => prisma.bucket.findMany({ ...q, include: withRefs }),
+      count: (q) => prisma.bucket.count(q),
+    }
+  );
 };
 
 export const create = async (
@@ -420,3 +420,157 @@ export const organizationInStanding = async (organizationId: string) =>
   (await prisma.organization.count({
     where: { id: organizationId, isActive: true, archivedAt: null },
   })) > 0;
+
+/** A live bucket's id and policy, by name. */
+export const findLivePolicyByName = (
+  name: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findFirst({
+    where: { name, deletedAt: null },
+    select: { id: true, policy: true },
+  });
+
+/** The id, name and organization of each bucket with these ids, live or not. */
+export const listNamesByIds = (ids: number[], tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true, organizationId: true },
+  });
+
+/** Whether a bucket is retired and its service active, or null with no bucket. */
+export const findRetirement = (id: number, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).bucket.findUnique({
+    where: { id },
+    select: { retiredAt: true, service: { select: { isActive: true } } },
+  });
+
+/** The id of the live bucket by this name that the service declares. */
+export const findLiveIdByService = (
+  name: string,
+  serviceId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findFirst({
+    where: { name, serviceId, deletedAt: null },
+    select: { id: true },
+  });
+
+// ============================================
+// DECLARATIONS
+// ============================================
+
+/** Up to five live buckets outside any service named `<prefix>…`, by name. */
+export const listUnownedStartingWith = (
+  prefix: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { serviceId: null, deletedAt: null, name: { startsWith: prefix } },
+    select: { name: true },
+    orderBy: { name: "asc" },
+    take: 5,
+  });
+
+/** The live buckets with these names, whoever owns them. */
+export const listLiveByNames = (
+  names: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { name: { in: names }, deletedAt: null },
+  });
+
+/** Re-applies a declared bucket's description, clearing its missing and retired marks. */
+export const redeclare = (
+  id: number,
+  description: string | null | undefined,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.update({
+    where: { id },
+    data: { description, missingSince: null, retiredAt: null },
+  });
+
+/** Creates a bucket a declaration lists. */
+export const createDeclared = (
+  data: Prisma.BucketUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+) => tx.bucket.create({ data });
+
+/**
+ * Marks missing since `now` the service's buckets not among `names` and not
+ * already missing or retired; returns their names.
+ */
+export const markMissing = (
+  serviceId: string,
+  names: string[],
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.updateManyAndReturn({
+    where: {
+      serviceId,
+      name: { notIn: names },
+      missingSince: null,
+      retiredAt: null,
+    },
+    data: { missingSince: now },
+    select: { name: true },
+  });
+
+/**
+ * Marks missing since `now` every live bucket of the service not already
+ * missing or retired; returns their names.
+ */
+export const markAllMissing = (
+  serviceId: string,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.updateManyAndReturn({
+    where: {
+      serviceId,
+      deletedAt: null,
+      missingSince: null,
+      retiredAt: null,
+    },
+    data: { missingSince: now },
+    select: { name: true },
+  });
+
+/** Retires, as of `now`, the buckets missing since `cutoff` or before. */
+export const retireMissingSince = (
+  cutoff: Date,
+  now: Date,
+  tx: Prisma.TransactionClient
+) =>
+  tx.bucket.updateManyAndReturn({
+    where: { missingSince: { lte: cutoff }, retiredAt: null },
+    data: { retiredAt: now },
+    select: {
+      id: true,
+      name: true,
+      serviceId: true,
+      missingSince: true,
+      organizationId: true,
+    },
+  });
+
+/** A service's buckets, deleted and retired ones included. */
+export const listForService = (
+  serviceId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).bucket.findMany({
+    where: { serviceId },
+    select: {
+      id: true,
+      name: true,
+      policy: true,
+      deletedAt: true,
+      missingSince: true,
+      retiredAt: true,
+    },
+    orderBy: { name: "asc" },
+  });

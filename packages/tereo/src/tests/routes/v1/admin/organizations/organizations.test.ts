@@ -7,6 +7,7 @@ import { createTestClient } from "../../../../support/auth/clients.js";
 import { generateUniqueId } from "../../../../support/auth/crypto.js";
 import { createAdminUser } from "../../../../support/auth/users.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import {
   createTestOrganization,
@@ -189,6 +190,37 @@ describe("GET /v1/admin/organizations", () => {
     for (const o of secondData.data) {
       expect(firstIds.has(o.id)).toBe(false);
     }
+  });
+
+  it("counts the filtered organizations, archived only when included, with includeTotal", async () => {
+    const marker = generateUniqueId();
+    const orgs = [];
+    for (let i = 0; i < 3; i++) {
+      orgs.push(
+        await createTestOrganization(adminToken, {
+          name: `Total ${marker} ${i}`,
+        })
+      );
+    }
+    await prisma.organization.update({
+      where: { id: orgs[2].id },
+      data: { archivedAt: new Date() },
+    });
+    const query = {
+      limit: "1",
+      "filter[name]": marker,
+      "filter[name_op]": "contains",
+    };
+
+    expect(
+      await readTotals("/v1/admin/organizations", adminToken, query)
+    ).toEqual({ total: 2, nextTotal: 2, omittedWithoutFlag: true });
+    expect(
+      await readTotals("/v1/admin/organizations", adminToken, {
+        ...query,
+        includeArchived: "true",
+      })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 
   it("should return 400 for tampered cursor", async () => {

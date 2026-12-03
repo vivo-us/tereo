@@ -1,10 +1,10 @@
 import { isSsoOnlyEmail, issuePasswordLink, lockUser } from "./userLinks.js";
 import { UserType } from "../../prisma/generated/client/index.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
+import { withTransaction } from "./transaction.js";
 import { isUsableAccount } from "./users.js";
 import { ConflictError } from "./errors.js";
 import { emailDomain } from "./email.js";
-import { prisma } from "./db/prisma.js";
 import db from "./db/index.js";
 
 /**
@@ -47,7 +47,7 @@ export const requestPasswordReset = async ({
     clientId !== undefined && (await db.clients.clientIdExists(clientId));
 
   try {
-    await prisma.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       // The checks above ran unlocked: a deactivation or email change that
       // committed since then retired the user's links and must not be undone.
       await lockUser(tx, user.id);

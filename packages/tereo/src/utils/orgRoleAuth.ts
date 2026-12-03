@@ -145,4 +145,4 @@ export const assertAdministersOrganization = async (
  * cannot become one before the change is written.
  */
 export const lockOrgOwners = (tx: Prisma.TransactionClient, orgId: string) =>
-  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`core:org-owners:${orgId}`}, 0))`;
+  db.organizations.lockOwners(orgId, tx);

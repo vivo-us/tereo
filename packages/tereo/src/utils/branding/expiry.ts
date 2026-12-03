@@ -14,25 +14,14 @@ export const referenceImagesTx = async (
 ): Promise<void> => {
   const ids = [...new Set(objectIds)];
   if (ids.length === 0) return;
-  const rows = await tx.$queryRaw<{ id: string }[]>`
-    SELECT o."id" FROM "files"."objects" o
-    JOIN "files"."buckets" b ON b."id" = o."bucket_id"
-    WHERE o."id" = ANY(${ids}::uuid[])
-      AND b."name" = ${BRANDING_BUCKET}
-      AND o."deleted_at" IS NULL
-    ORDER BY o."id"
-    FOR UPDATE OF o
-  `;
+  const rows = await db.objects.lockLiveInBucket(ids, BRANDING_BUCKET, tx);
   if (rows.length !== ids.length) {
     throw new BadRequestError(
       "unknown_branding_image",
       "A referenced branding image does not exist"
     );
   }
-  await tx.$executeRaw`
-    UPDATE "files"."objects" SET "delete_after" = NULL
-    WHERE "id" = ANY(${ids}::uuid[])
-  `;
+  await db.objects.clearDeleteAfter(ids, tx);
 };
 
 /**
@@ -48,18 +37,13 @@ export const releaseImagesTx = async (
   if (candidates.length === 0) return;
   // Lock first: a profile mid-save that references one of these holds the
   // lock until it commits, and the read below then starts after that commit.
-  await tx.$queryRaw`
-    SELECT "id" FROM "files"."objects"
-    WHERE "id" = ANY(${candidates}::uuid[]) AND "deleted_at" IS NULL
-    ORDER BY "id"
-    FOR UPDATE
-  `;
+  await db.objects.lockLiveByIds(candidates, tx);
   const referenced = await db.brandingProfiles.referencedObjectIds(tx);
   const dropped = candidates.filter((id) => !referenced.has(id));
   if (dropped.length === 0) return;
-  await tx.$executeRaw`
-    UPDATE "files"."objects"
-    SET "delete_after" = ${new Date(now.getTime() + BRANDING_IMAGE_GRACE_MS)}
-    WHERE "id" = ANY(${dropped}::uuid[]) AND "deleted_at" IS NULL
-  `;
+  await db.objects.setDeleteAfterIfLive(
+    dropped,
+    new Date(now.getTime() + BRANDING_IMAGE_GRACE_MS),
+    tx
+  );
 };

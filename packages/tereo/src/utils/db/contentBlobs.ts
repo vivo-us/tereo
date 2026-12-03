@@ -1,9 +1,9 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { discardScratchFile } from "../scratchFiles.js";
+import { prisma, withTransaction } from "./prisma.js";
 import { blobStore } from "../blobStore/index.js";
 import { NotFoundError } from "../errors.js";
 import { logger } from "../logger.js";
-import { prisma } from "./prisma.js";
 
 export interface UpsertContentBlobInput {
   hash: string;
@@ -118,7 +118,7 @@ export const releaseStaged = async (blob: {
   stagedPath: string;
 }): Promise<void> => {
   await discardScratchFile(blob.stagedPath);
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await lockHash(blob.hash, tx);
     const row = await tx.contentBlob.findUnique({
       where: { hash: blob.hash },
@@ -399,3 +399,37 @@ export const deleteByHash = async (
 ): Promise<void> => {
   await tx.contentBlob.delete({ where: { hash } });
 };
+
+// ============================================
+// MASTER KEY REWRAP
+// ============================================
+
+/** A page of blobs by hash after `afterHash`, with their wrapped DEKs. */
+export const listWrappedDeksPage = (
+  afterHash: string | undefined,
+  take: number
+) =>
+  prisma.contentBlob.findMany({
+    where: afterHash ? { hash: { gt: afterHash } } : undefined,
+    orderBy: { hash: "asc" },
+    take,
+    select: { hash: true, masterKeyVersion: true, wrappedDek: true },
+  });
+
+/**
+ * Stores a blob's DEK wrapped under `targetVersion`; matches nothing if the
+ * row was rewrapped or deleted since it was read. Returns the rows changed.
+ */
+export const rewrapDek = (
+  row: { hash: string; masterKeyVersion: number; wrappedDek: Uint8Array },
+  newWrapped: Buffer,
+  targetVersion: number
+) =>
+  prisma.$executeRaw`
+        UPDATE "files"."content_blobs"
+        SET "wrapped_dek" = ${newWrapped}::bytea,
+            "master_key_version" = ${targetVersion}
+        WHERE "hash" = ${row.hash}
+          AND "master_key_version" = ${row.masterKeyVersion}
+          AND "wrapped_dek" = ${Buffer.from(row.wrappedDek)}::bytea
+      `;

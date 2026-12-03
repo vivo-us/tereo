@@ -1,8 +1,9 @@
+import type { ListPage } from "../../utils/pages.js";
+import type { OrgRef } from "../refs.js";
+
 // =============================================================================
 // Shared types for the audit request module
 // =============================================================================
-
-import type { OrgRef } from "../refs.js";
 
 /** The actions an app service may write. */
 export type AuditLogWritableAction =
@@ -101,16 +102,10 @@ export interface CreateBatchResult {
  * Cursor-paginated query result. Cursors are HMAC-signed by the service —
  * pass `nextCursor` from the previous page on subsequent calls.
  */
-export interface PaginatedAuditLogEntries {
-  data: AuditLogEntryWithNames[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type PaginatedAuditLogEntries = ListPage<AuditLogEntryWithNames>;
 
 export interface ListEntriesParams {
+  includeTotal?: boolean;
   limit?: number;
   cursor?: string;
   sort?: "createdAt";
@@ -120,10 +115,11 @@ export interface ListEntriesParams {
    * params are passed flat — the SDK builds them from the structured options
    * exposed on `AuditLogServiceClient.query()`.
    */
-  [key: string]: string | number | undefined;
+  [key: string]: string | number | boolean | undefined;
 }
 
 export interface GetByEntityParams {
+  includeTotal?: boolean;
   limit?: number;
   cursor?: string;
   sort?: "createdAt";

@@ -262,6 +262,26 @@ describe("GET /v1/webhooks/event-types", () => {
         );
       });
 
+      it("counts the filtered event types with includeTotal, on every page", async () => {
+        const path = `/event-types?limit=1&filter[eventType]=${tag}&filter[eventType_op]=contains`;
+        const first = await get<{ total?: number; nextCursor: string }>(
+          `${path}&includeTotal=true`,
+          token
+        );
+        expect(first.data.total).toBe(2);
+        const next = await get<{ total?: number }>(
+          `${path}&includeTotal=true&cursor=${encodeURIComponent(first.data.nextCursor)}`,
+          token
+        );
+        expect(next.data.total).toBe(2);
+        const retiredOnly = await get<{ total?: number }>(
+          `${path}&includeTotal=true&filter[retired]=true`,
+          token
+        );
+        expect(retiredOnly.data.total).toBe(1);
+        expect("total" in (await get<object>(path, token)).data).toBe(false);
+      });
+
       it("returns 400, not 500, for a filter named after an Object member", async () => {
         for (const name of ["constructor", "toString", "__proto__"]) {
           const res = await list(`filter[${name}]=x`);

@@ -4,6 +4,7 @@
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
 import { getTestPrincipalToken } from "../../../../../../support/principals.js";
 import { NON_EXISTENT_UUID } from "../../../../../../support/auth/constants.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
 import { describe, it, expect, beforeAll } from "vitest";
@@ -136,7 +137,7 @@ describe("DELETE /v1/admin/groups/:id/scim", () => {
     const hold = new Promise<void>((resolve) => (release = resolve));
     let locked!: () => void;
     const held = new Promise<void>((resolve) => (locked = resolve));
-    const holder = db.$transaction(async (tx) => {
+    const holder = withTransaction(async (tx) => {
       await db.groups.lockGroup(id, tx);
       locked();
       await hold;

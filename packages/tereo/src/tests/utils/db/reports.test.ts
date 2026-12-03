@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag auth
+import { withTransaction } from "../../../utils/transaction.js";
 import { describe, it, expect, afterAll } from "vitest";
 import { prisma } from "../../../utils/db/prisma.js";
 import db from "../../../utils/db/index.js";
@@ -17,7 +18,7 @@ const mkUser = async (label: string, isActive = true) => {
 };
 
 const link = (userId: string, reportsToId: string | null) =>
-  db.$transaction((tx) => db.reports.setReportsTo(userId, reportsToId, tx));
+  withTransaction((tx) => db.reports.setReportsTo(userId, reportsToId, tx));
 
 const limits = { transitive: true, maxUsers: 100, maxDepth: 64 };
 
@@ -52,7 +53,7 @@ describe("db.reports", () => {
     const c = await mkUser("ch-c");
     await link(a.id, b.id);
     await link(b.id, c.id);
-    const chain = await db.$transaction((tx) =>
+    const chain = await withTransaction((tx) =>
       db.reports.chainAbove(a.id, tx)
     );
     expect(chain).toEqual([b.id, c.id]);

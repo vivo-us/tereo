@@ -3,6 +3,7 @@
 
 import type { FakeOidcProvider } from "../../../../support/fakeOidcProvider.js";
 import { startFakeOidcProvider } from "../../../../support/fakeOidcProvider.js";
+import { getPage, readTotals, walkPages } from "../../../../support/pages.js";
 import { getTestPrincipalToken } from "../../../../support/principals.js";
 import { generateUniqueId } from "../../../../support/auth/crypto.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -109,8 +110,12 @@ describe("GET /v1/admin/identity-providers and POST /v1/admin/identity-providers
     expect(row.clientSecret.startsWith("kek1:")).toBe(true);
     expect(row.clientSecret).not.toContain(fake.clientSecret);
 
-    const list = await (await call(readToken, "GET", "")).json();
-    expect(list.find((p: { id: string }) => p.id === body.id)).toBeTruthy();
+    const list = await (
+      await call(readToken, "GET", "?sort=createdAt&sortDir=desc")
+    ).json();
+    expect(
+      list.data.find((p: { id: string }) => p.id === body.id)
+    ).toBeTruthy();
     expect(JSON.stringify(list)).not.toContain("clientSecret");
   });
 
@@ -147,5 +152,77 @@ describe("GET /v1/admin/identity-providers and POST /v1/admin/identity-providers
     const created = await createProvider({ countsAsMfa: true });
     // createProvider posts with writeToken, which may not set the flag.
     expect(created.status).toBe(403);
+  });
+});
+
+describe("GET /v1/admin/identity-providers paging", () => {
+  const PATH = "/v1/admin/identity-providers";
+
+  it("pages every provider forward and back, by displayName by default", async () => {
+    await newProvider();
+    await newProvider();
+    const all = await prisma.identityProvider.findMany({
+      orderBy: [{ displayName: "asc" }, { id: "asc" }],
+      select: { id: true },
+    });
+    // A few pages whatever other files left in the database: a tiny limit
+    // over all of them would run into the rate limiter.
+    const limit = Math.min(200, Math.ceil(all.length / 4));
+    const { pages, forward, backward } = await walkPages(PATH, readToken, {
+      limit: String(limit),
+    });
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages[0].body).toMatchObject({ limit, prevCursor: null });
+    expect(forward).toEqual(all.map((p) => p.id));
+    expect(backward).toEqual(forward);
+  });
+
+  it("sorts by createdAt, newest first", async () => {
+    const a = await newProvider();
+    const b = await newProvider();
+    const page = await getPage(PATH, readToken, {
+      sort: "createdAt",
+      sortDir: "desc",
+      limit: "2",
+    });
+    expect(page.body.data.map((p) => p.id)).toEqual([b.id, a.id]);
+  });
+
+  it("defaults to 50 a page and refuses a limit over 200", async () => {
+    expect((await getPage(PATH, readToken)).body.limit).toBe(50);
+    const over = await getPage(PATH, readToken, { limit: "201" });
+    expect(over.status).toBe(400);
+    expect(over.body.error).toBe("invalid_request");
+  });
+
+  it("refuses a cursor read under another sort or on another list", async () => {
+    await newProvider();
+    await newProvider();
+    const first = await getPage(PATH, readToken, { limit: "1" });
+    const cursor = first.body.nextCursor!;
+    const resorted = await getPage(PATH, readToken, {
+      limit: "1",
+      sort: "slug",
+      cursor,
+    });
+    expect(resorted.status).toBe(400);
+    expect(resorted.body.error).toBe("invalid_cursor");
+    const elsewhere = await getPage("/oauth/upstream/providers", readToken, {
+      limit: "1",
+      cursor,
+    });
+    expect(elsewhere.status).toBe(400);
+    expect(elsewhere.body.error).toBe("invalid_cursor");
+  });
+
+  it("counts every provider with includeTotal", async () => {
+    await newProvider();
+    const count = await prisma.identityProvider.count();
+    const totals = await readTotals(PATH, readToken, { limit: "1" });
+    expect(totals).toEqual({
+      total: count,
+      nextTotal: count,
+      omittedWithoutFlag: true,
+    });
   });
 });

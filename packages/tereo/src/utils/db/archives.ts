@@ -56,6 +56,15 @@ export const markDownloaded = async (
   });
 };
 
+/** Moves an archive request's expiry, in the caller's transaction. */
+export const updateExpiry = async (
+  id: string,
+  expiresAt: Date,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.archiveRequest.update({ where: { id }, data: { expiresAt } });
+};
+
 /**
  * Enumerate object ids under a prefix for an archive snapshot. Bounded by
  * `maxObjects` so one request cannot pull an entire multi-million-object

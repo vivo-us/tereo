@@ -1,10 +1,10 @@
 import { enqueueOrphanBlobCleanupSafe } from "../../jobs/index.js";
 import { brandingObjectKey, type CheckedImage } from "./images.js";
 import { broadcastObjectInvalidate } from "../cacheBroadcast.js";
+import { withTransaction } from "../transaction.js";
 import { saveBlobStream } from "../storage.js";
 import type { Prisma } from "../db/prisma.js";
 import { logAuditTx } from "../outbox.js";
-import { prisma } from "../db/prisma.js";
 import { Readable } from "node:stream";
 import db from "../db/index.js";
 
@@ -23,23 +23,11 @@ export const getLiveImageByHash = async (
   sha256: string,
   tx?: Prisma.TransactionClient
 ): Promise<LiveImage | null> => {
-  const row = await (tx ?? prisma).object.findFirst({
-    where: {
-      bucket: { name: BRANDING_BUCKET },
-      objectKey: { startsWith: `${sha256}.` },
-      deletedAt: null,
-      thumbnailFor: null,
-    },
-    select: {
-      id: true,
-      objectKey: true,
-      versions: {
-        where: { isCurrent: true, deletedAt: null },
-        select: { contentBlob: { select: { sizeBytes: true } } },
-        take: 1,
-      },
-    },
-  });
+  const row = await db.objects.findLiveByKeyPrefix(
+    BRANDING_BUCKET,
+    `${sha256}.`,
+    tx
+  );
   if (!row) return null;
   return {
     objectId: row.id,
@@ -57,17 +45,13 @@ const extendExpiryTx = async (
   tx: Prisma.TransactionClient,
   objectId: string
 ): Promise<boolean> => {
-  const rows = await tx.$queryRaw<{ id: string }[]>`
-    SELECT "id" FROM "files"."objects"
-    WHERE "id" = ${objectId}::uuid AND "deleted_at" IS NULL
-    FOR UPDATE
-  `;
+  const rows = await db.objects.lockLiveById(objectId, tx);
   if (rows.length === 0) return false;
-  await tx.$executeRaw`
-    UPDATE "files"."objects"
-    SET "delete_after" = GREATEST("delete_after", ${new Date(Date.now() + BRANDING_IMAGE_GRACE_MS)})
-    WHERE "id" = ${objectId}::uuid AND "delete_after" IS NOT NULL
-  `;
+  await db.objects.extendDeleteAfter(
+    objectId,
+    new Date(Date.now() + BRANDING_IMAGE_GRACE_MS),
+    tx
+  );
   return true;
 };
 
@@ -85,7 +69,7 @@ export const storeBrandingImage = async (
 
   const existing = await getLiveImageByHash(image.sha256);
   if (existing?.objectKey === key) {
-    const stillLive = await db.$transaction((tx) =>
+    const stillLive = await withTransaction((tx) =>
       extendExpiryTx(tx, existing.objectId)
     );
     if (stillLive) return { objectId: existing.objectId, objectKey: key };
@@ -94,19 +78,11 @@ export const storeBrandingImage = async (
   const saved = await saveBlobStream(Readable.from(image.buffer));
   let written;
   try {
-    written = await db.$transaction(async (tx) => {
+    written = await withTransaction(async (tx) => {
       // Same lock upsertWithBlob takes: the check below and the write it
       // guards cannot interleave with another store of this key.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`files:key:${bucket.id}:${key}`}, 0))`;
-      const live = await tx.object.findFirst({
-        where: {
-          bucketId: bucket.id,
-          objectKey: key,
-          deletedAt: null,
-          thumbnailFor: null,
-        },
-        select: { id: true },
-      });
+      await db.objects.lockKey(bucket.id, key, tx);
+      const live = await db.objects.findLiveIdByKey(bucket.id, key, tx);
       if (live && (await extendExpiryTx(tx, live.id))) {
         return { reused: true as const, id: live.id, released: [] as string[] };
       }

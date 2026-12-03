@@ -7,22 +7,43 @@
       The active identity providers, for the login page's "Sign in with ..."
       buttons: a button for each, labelled `displayName`, navigating to
       `GET /oauth/upstream/{slug}/start` with the authorize request's parameters.
-      Public; reveals nothing but slug and label. Ordered by display name.
+      Public; reveals nothing but slug and label. Paged like core's own lists
+      (it is core's sign-in helper, not a protocol endpoint), by display name;
+      a login page reads every page.
 
       **Required permissions:**
 
       - None: this endpoint takes no bearer token
     operationId: listUpstreamProviders
     security: []
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        description: "`displayName`"
+        schema:
+          type: string
+          enum: [displayName]
+          default: displayName
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: The active providers (possibly none)
+        description: A page of the active providers (possibly empty)
         content:
           application/json:
             schema:
-              type: array
-              items:
-                $ref: "../../components/auth/schemas.yaml#/UpstreamProviderSummary"
+              $ref: "../../components/auth/schemas.yaml#/UpstreamProvidersPage"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":

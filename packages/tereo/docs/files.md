@@ -7,7 +7,7 @@ written out in full.
 Core capabilities: bucket management, dual permission model, SHA-256 content-addressable deduplication, storage quotas, access logging, envelope encryption at rest, object versioning, ETag-conditional requests, multipart uploads, presigned URLs, shares, per-bucket CORS + rate limiting, webhook emission, lifecycle/retention policies, and thumbnail generation.
 
 Mutations pair their audit entry and webhook event with the business write — `logAuditTx(tx, …)`
-and `emitTx(tx, …)` from `src/utils/outbox.ts`, inside the mutation's `db.$transaction` (see the
+and `emitTx(tx, …)` from `src/utils/outbox.ts`, inside the mutation's `withTransaction` (see the
 `outbox` skill).
 
 ## Layout
@@ -221,9 +221,9 @@ share's signed URL serves one request (see _Shares_), so its content has to be f
 
 ## Pagination
 
-All list endpoints (`GET /buckets`, `/buckets/:name/objects`, `/objects/prefixes`, `/objects/by-id/:id/versions`, `/buckets/:name/permissions`, `/buckets/:name/shares`) use **cursor-based keyset pagination**: `limit` (default 50, at most 200) and `cursor`. Response shape: `{ data, hasMore, limit, nextCursor, prevCursor }`. Cursors are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`) bound to the list that minted them (its request path), the requested sort+direction and the request's filters (every query parameter but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`); tampering, or replay on another list, sort or set of filters, returns `400 invalid_cursor`. No `total` count — `COUNT(*)` is not cheap at scale.
+All list endpoints (`GET /buckets`, `/buckets/:name/objects`, `/objects/prefixes`, `/objects/by-id/:id/versions`, `/buckets/:name/permissions`, `/buckets/:name/shares`) use **cursor-based keyset pagination**: `limit` (default 50, at most 200) and `cursor`. Response shape: `{ data, hasMore, limit, nextCursor, prevCursor }`. Cursors are HMAC-signed opaque strings (the shared `CURSOR_SIGNING_KEY_V{n}`) bound to the list that minted them (its request path), the requested sort+direction and the request's filters (every query parameter but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`); tampering, or replay on another list, sort or set of filters, returns `400 invalid_cursor`. Each also takes `includeTotal=true`, which adds `total`: the rows the filters match across every page, ignoring the cursor (for `/objects/prefixes`, its folders and leaf objects under the prefix). It is counted on every request that asks, and a count over a bucket with a great many objects is slow, so ask on the first page only.
 
-Pass a page's `nextCursor` as `cursor` to read the page after it, or its `prevCursor` to read the page before it (`null` on the first page). First request omits the cursor. `/objects/prefixes` merges two sets — folders, then leaf objects — and pages forward only: its `prevCursor` is always `null`.
+Pass a page's `nextCursor` as `cursor` to read the page after it, or its `prevCursor` to read the page before it (`null` on the first page). First request omits the cursor. `/objects/prefixes` merges two sets — folders, then leaf objects — and pages forward only, in that fixed order: it takes no `sort` or `sortDir`, and its `prevCursor` is always `null`.
 
 Sorting by a column that can be NULL — a bucket's `description`, a share's `expiresAt` — pages
 through the NULLs too (last ascending, first descending): the list's schema names the column in

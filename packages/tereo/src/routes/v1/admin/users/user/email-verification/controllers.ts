@@ -1,4 +1,5 @@
 import { adminVerifySendTarget } from "../../../../../../middleware/rateLimit.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
@@ -23,7 +24,7 @@ export const sendEmailVerification = async (req: Request, res: Response) => {
   await assertEmailConfigured();
   await adminVerifySendTarget.check(req, id);
 
-  await db.$transaction((tx) =>
+  await withTransaction((tx) =>
     issueVerifyLink(tx, { userId: id, createdBy: auth.userId })
   );
 

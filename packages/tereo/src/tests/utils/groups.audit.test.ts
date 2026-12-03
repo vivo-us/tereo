@@ -3,6 +3,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { ensureTestOrganization } from "../support/principals.js";
 import { prisma, type Prisma } from "../../utils/db/prisma.js";
+import { withTransaction } from "../../utils/transaction.js";
 import { createTestUser } from "../support/auth/users.js";
 import db from "../../utils/db/index.js";
 import { randomUUID } from "node:crypto";
@@ -51,7 +52,7 @@ interface OutboxEvent {
 const withEvents = <T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>
 ): Promise<{ result: T; events: OutboxEvent[] }> =>
-  db.$transaction(async (tx) => {
+  withTransaction(async (tx) => {
     const groupEvents = {
       destination: "webhook",
       payload: { path: ["entityType"], equals: "Group" },
@@ -187,7 +188,7 @@ describe("group audit entries and events", () => {
   it("removeMembers writes members_removed and tereo.auth.group.members-removed", async () => {
     const { group } = await newGroup(null);
     const user = await createTestUser();
-    await db.$transaction((tx) => addMembers(actor, group.id, [user.id], tx));
+    await withTransaction((tx) => addMembers(actor, group.id, [user.id], tx));
     const { events } = await withEvents((tx) =>
       removeMembers(actor, group.id, [user.id], tx)
     );
@@ -269,9 +270,9 @@ describe("group audit entries and events", () => {
     const untouched = (await newGroup(org)).group;
     const global = (await newGroup(null)).group;
     for (const group of [live, archived, global]) {
-      await db.$transaction((tx) => addMembers(actor, group.id, [user.id], tx));
+      await withTransaction((tx) => addMembers(actor, group.id, [user.id], tx));
     }
-    await db.$transaction((tx) => archiveGroup(actor, archived.id, tx));
+    await withTransaction((tx) => archiveGroup(actor, archived.id, tx));
 
     const { result, events } = await withEvents((tx) =>
       removeFromOrgGroupsTx(tx, actor.auth, org, user.id)

@@ -2,7 +2,7 @@ import { CORE_SERVICE_ID, SYSTEM_USER } from "../definitions/index.js";
 import { broadcastBucketInvalidate } from "./cacheBroadcast.js";
 import type { BucketDefinition } from "../definitions/types.js";
 import { BUCKETS } from "../definitions/buckets.js";
-import { prisma } from "./db/prisma.js";
+import { withTransaction } from "./transaction.js";
 import { logger } from "./logger.js";
 import db from "./db/index.js";
 import {
@@ -28,25 +28,18 @@ export const resetCoreBuckets = async (
 };
 
 const resetCoreBucket = async (definition: BucketDefinition) => {
-  const bucket = await prisma.bucket.findFirst({
-    where: {
-      name: definition.bucketName,
-      serviceId: CORE_SERVICE_ID,
-      deletedAt: null,
-    },
-    select: { id: true },
-  });
+  const bucket = await db.buckets.findLiveIdByService(
+    definition.bucketName,
+    CORE_SERVICE_ID
+  );
   if (!bucket) return;
 
-  const { reset, keepVersioning } = await prisma.$transaction(async (tx) => {
+  const { reset, keepVersioning } = await withTransaction(async (tx) => {
     // Objects before the bucket row, the order every object write and the
     // expiry sweep take them in.
     const { count: expiriesCleared } = definition.managesObjectExpiry
       ? { count: 0 }
-      : await tx.object.updateMany({
-          where: { bucketId: bucket.id, deleteAfter: { not: null } },
-          data: { deleteAfter: null },
-        });
+      : await db.objects.clearDeleteAfterInBucket(bucket.id, tx);
     const current = await db.buckets.getForUpdate(bucket.id, tx);
     // Versioning goes off only without history, which would otherwise become
     // unreachable. Old versions are never deleted here.

@@ -1,4 +1,4 @@
-import { prisma, setStatementTimeout, type Prisma } from "../db/prisma.js";
+import { setStatementTimeout, withTransaction } from "../transaction.js";
 import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
 import { renamedPermissionWarnings, validateSet } from "./validate.js";
 import { getDefaultOrganizationId } from "../defaultOrganization.js";
@@ -15,7 +15,8 @@ import { AppError, ConflictError } from "../errors.js";
 import { assertAdminRemains } from "../adminGuard.js";
 import { resolveProvisionedRole } from "./roles.js";
 import type { CustomRoleEntry } from "./schema.js";
-import { afterGroupChange } from "../groups.js";
+import { notifyGroupChangeTx } from "../groups.js";
+import type { Prisma } from "../db/prisma.js";
 import { logger } from "../logger.js";
 import db from "../db/index.js";
 import env from "../../env.js";
@@ -24,10 +25,10 @@ import {
   redactWebhookUrl,
 } from "../webhookEndpointEvents.js";
 import {
-  disconnectTokenSockets,
-  notifyRoleDeleted,
-  notifyRolePermissionsChanged,
-  notifyRoleStatusChanged,
+  disconnectTokenSocketsTx,
+  notifyRoleDeletedTx,
+  notifyRolePermissionsChangedTx,
+  notifyRoleStatusChangedTx,
 } from "../../utils/realtime.js";
 import {
   applyBranding,
@@ -165,7 +166,7 @@ const integrationLabel = ({ file, integration }: IntegrationInSet) =>
 
 const sortedUnique = (values: string[]) => [...new Set(values)].sort();
 
-const loadState = async (tx: Tx, p: Entries) => {
+const loadState = async (tx: Tx | undefined, p: Entries) => {
   const services = p.services.map((e) => e.service);
   const clients = p.clients.map((e) => e.client);
   const integrations = p.integrations.map((e) => e.integration);
@@ -184,37 +185,17 @@ const loadState = async (tx: Tx, p: Entries) => {
     ...integrations.map((i) => i.secretHash),
   ];
   // One query at a time: a transaction runs on one connection.
-  const serviceRows = await tx.service.findMany({
-    where: { slug: { in: slugs } },
-    include: { client: { include: { serviceAccountUser: true } } },
-  });
-  const clientRows = await tx.oAuthClient.findMany({
-    where: { clientId: { in: clientIds } },
-    include: { service: { select: { slug: true } } },
-  });
-  const roleRows = await tx.role.findMany({
-    where: { serviceId: null, name: { in: p.roles.map((e) => e.role.name) } },
-    select: { name: true, provisioned: true },
-  });
-  const scopes = await tx.scope.findMany({
-    where: { name: { in: clients.flatMap((c) => c.scopes) } },
-    select: { name: true },
-  });
-  const secretHolders = await tx.oAuthClient.findMany({
-    where: {
-      OR: [
-        { clientSecret: { in: hashes } },
-        { previousSecretHash: { in: hashes } },
-        { retiredSecretHashes: { hasSome: hashes } },
-      ],
-    },
-    select: {
-      id: true,
-      clientSecret: true,
-      previousSecretHash: true,
-      retiredSecretHashes: true,
-    },
-  });
+  const serviceRows = await db.services.listBySlugsWithAccount(slugs, tx);
+  const clientRows = await db.clients.listByClientIdsWithService(clientIds, tx);
+  const roleRows = await db.roles.listCustomProvisionedState(
+    p.roles.map((e) => e.role.name),
+    tx
+  );
+  const scopes = await db.scopes.listNames(
+    clients.flatMap((c) => c.scopes),
+    tx
+  );
+  const secretHolders = await db.clients.listHoldingSecrets(hashes, tx);
   return {
     // Integrations too: they share the table, and so the slugs.
     services: new Map(serviceRows.map((s) => [s.slug, s])),
@@ -228,7 +209,7 @@ const loadState = async (tx: Tx, p: Entries) => {
 type State = Awaited<ReturnType<typeof loadState>>;
 
 const findProblems = async (
-  tx: Tx,
+  tx: Tx | undefined,
   p: Entries,
   state: State
 ): Promise<string[]> => {
@@ -302,7 +283,7 @@ const findProblems = async (
         problems.push(`${label}: ${err.message}`);
       }
       const email = serviceAccountEmail(spec.slug);
-      if (await tx.user.findUnique({ where: { email } }))
+      if (await db.users.findByExactEmail(email, tx))
         problems.push(`${label}: a user with email "${email}" already exists`);
     }
 
@@ -356,10 +337,10 @@ const findProblems = async (
   );
   const known = new Set(
     (
-      await tx.organization.findMany({
-        where: { id: { in: sortedUnique(listed.map((l) => l.id)) } },
-        select: { id: true },
-      })
+      await db.organizations.listExistingIds(
+        sortedUnique(listed.map((l) => l.id)),
+        tx
+      )
     ).map((o) => o.id)
   );
   for (const { entry, key, id } of listed)
@@ -374,12 +355,9 @@ const findProblems = async (
     )
   );
   const liveOrgs = new Set(
-    (
-      await tx.organization.findMany({
-        where: { id: { in: integrationOrgs }, archivedAt: null },
-        select: { id: true },
-      })
-    ).map((o) => o.id)
+    (await db.organizations.listUnarchivedIds(integrationOrgs, tx)).map(
+      (o) => o.id
+    )
   );
   for (const entry of p.integrations) {
     const spec = entry.integration;
@@ -411,7 +389,7 @@ const findProblems = async (
           `${label}: no organization with id ${spec.organizationId}`
         );
       const email = serviceAccountEmail(spec.slug);
-      if (await tx.user.findUnique({ where: { email } }))
+      if (await db.users.findByExactEmail(email, tx))
         problems.push(`${label}: a user with email "${email}" already exists`);
     }
 
@@ -450,7 +428,7 @@ const rotateSecret = async (
   now: Date
 ) => {
   const data = rotatedSecretFields(client, hash, now);
-  await tx.oAuthClient.update({ where: { id: client.id }, data });
+  await db.clients.updateById(client.id, data, tx);
   return data.previousSecretExpiresAt;
 };
 
@@ -508,19 +486,17 @@ const applyService = async (
     { name: spec.name, internalHost: spec.internalHost, unprovisionedAt: null }
   );
   if (changes) {
-    await tx.service.update({
-      where: { id: existing.id },
-      data: {
+    await db.services.updateById(
+      existing.id,
+      {
         name: spec.name,
         internalHost: spec.internalHost,
         unprovisionedAt: null,
       },
-    });
+      tx
+    );
     if (existing.client && existing.client.name !== spec.name)
-      await tx.oAuthClient.update({
-        where: { id: existing.client.id },
-        data: { name: spec.name },
-      });
+      await db.clients.updateById(existing.client.id, { name: spec.name }, tx);
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",
@@ -622,10 +598,7 @@ const applyIntegration = async (
 
   const ref = integrationRef(await db.services.getIntegration(existing.id, tx));
   if (existing.unprovisionedAt) {
-    await tx.service.update({
-      where: { id: existing.id },
-      data: { unprovisionedAt: null },
-    });
+    await db.services.updateById(existing.id, { unprovisionedAt: null }, tx);
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",
@@ -699,10 +672,7 @@ const applyIntegrationsAccess = async (
     const spec = from.integration;
     const label = integrationLabel(from);
     const meta = { action: "provisioned", ...documentMeta(from) };
-    const row = await tx.service.findUniqueOrThrow({
-      where: { slug: spec.slug },
-      select: { id: true },
-    });
+    const row = await db.services.getIdBySlug(spec.slug, tx);
     const ref = integrationRef(await db.services.getIntegration(row.id, tx));
 
     const roleIds: string[] = [];
@@ -836,9 +806,9 @@ const applyClient = async (
     { ...fields, unprovisionedAt: null }
   );
   if (changes || secretChange) {
-    const updated = await tx.oAuthClient.update({
-      where: { id: existing.id },
-      data: {
+    const updated = await db.clients.updateById(
+      existing.id,
+      {
         ...fields,
         unprovisionedAt: null,
         ...(secretChange && {
@@ -852,7 +822,8 @@ const applyClient = async (
           ),
         }),
       },
-    });
+      tx
+    );
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",
@@ -933,32 +904,22 @@ export const applyRoles = async (
   const permissionsChanged: string[] = [];
   const statusChanged: string[] = [];
   const revokedJtis: string[] = [];
-  const permissions = await tx.permission.findMany({
-    where: {
-      name: { in: roles.flatMap((e) => e.role.permissions) },
-      retiredAt: null,
-    },
-    select: { id: true, name: true },
-  });
+  const permissions = await db.permissions.listLiveByNames(
+    roles.flatMap((e) => e.role.permissions),
+    tx
+  );
   const idOf = new Map(permissions.map((perm) => [perm.name, perm.id]));
   const adminId = idOf.get(SUPERUSER_PERMISSION);
   const problems: string[] = [];
 
   // Before a role is written: the admin guard's lock comes before row locks.
-  const losingAdmin = await tx.role.findMany({
-    where: {
-      serviceId: null,
-      name: {
-        in: roles
-          .filter((e) => !e.role.permissions.includes(SUPERUSER_PERMISSION))
-          .map((e) => e.role.name),
-      },
-      isActive: true,
-      archivedAt: null,
-      rolePermissions: { some: { permission: { name: SUPERUSER_PERMISSION } } },
-    },
-    select: { name: true },
-  });
+  const losingAdmin = await db.roles.listActiveCustomGranting(
+    roles
+      .filter((e) => !e.role.permissions.includes(SUPERUSER_PERMISSION))
+      .map((e) => e.role.name),
+    SUPERUSER_PERMISSION,
+    tx
+  );
   let hadAdmin = false;
   if (losingAdmin.length > 0) {
     await assertAdminRemains(null, tx);
@@ -982,10 +943,7 @@ export const applyRoles = async (
     }
     const wanted = sortedUnique(spec.permissions.map((n) => idOf.get(n)!));
     const fields = roleFields(spec);
-    const existing = await tx.role.findFirst({
-      where: { name: spec.name, serviceId: null },
-      include: { rolePermissions: true },
-    });
+    const existing = await db.roles.findCustomWithPermissions(spec.name, tx);
 
     if (!existing) {
       const created = await db.roles.create(
@@ -1066,15 +1024,11 @@ export const applyRoles = async (
       }
     }
 
-    await tx.role.update({
-      where: { id: existing.id },
-      data: {
-        ...fields,
-        archivedAt: null,
-        unprovisionedAt: null,
-        isActive: true,
-      },
-    });
+    await db.roles.updateById(
+      existing.id,
+      { ...fields, archivedAt: null, unprovisionedAt: null, isActive: true },
+      tx
+    );
     if (permissionsDiffer)
       await db.roles.setPermissions(existing.id, wanted, tx);
     const role = await db.roles.get(existing.id, tx);
@@ -1163,10 +1117,7 @@ const applyGuests = async (tx: Tx, set: ProvisioningSet) => {
   const sources = set.documents.filter((d) => d.guests?.defaultRoles?.length);
   const meta = { files: sources.map((d) => d.file) };
   const names = set.documents.flatMap((d) => d.guests?.defaultRoles ?? []);
-  const roles = await tx.role.findMany({
-    where: { name: { in: names }, serviceId: null, archivedAt: null },
-    select: { id: true, name: true },
-  });
+  const roles = await db.roles.listUnarchivedCustomIds(names, tx);
   const idOf = new Map(roles.map((r) => [r.name, r.id]));
   const next = names.map((n) => idOf.get(n)!);
   const previous = await getGuestDefaultRoleIds(tx);
@@ -1214,10 +1165,7 @@ const applyWebhooks = async (
 
   for (const from of p.services) {
     const meta = documentMeta(from);
-    const row = await tx.service.findUniqueOrThrow({
-      where: { slug: from.service.slug },
-      include: { client: { include: { serviceAccountUser: true } } },
-    });
+    const row = await db.services.getBySlugWithAccount(from.service.slug, tx);
     const { accountUserId } = serviceRows(row);
 
     for (const w of from.service.webhooks) {
@@ -1228,10 +1176,10 @@ const applyWebhooks = async (
       )) {
         wanted.push(provisioningKey);
         const entry = `webhook:${provisioningKey}`;
-        const existing = await tx.webhookEndpoint.findUnique({
-          where: { provisioningKey },
-          include: { subscriptions: { select: { eventType: true } } },
-        });
+        const existing = await db.webhookEndpoints.findByProvisioningKey(
+          provisioningKey,
+          tx
+        );
 
         if (!existing) {
           const { endpoint } = await db.webhookEndpoints.create(
@@ -1351,19 +1299,7 @@ const applyWebhooks = async (
   }
 
   // No deliveries to a URL the deploy removed, so no grace.
-  const dropped = await tx.webhookEndpoint.findMany({
-    where: {
-      provisioned: true,
-      archivedAt: null,
-      provisioningKey: { notIn: wanted },
-    },
-    select: {
-      id: true,
-      organizationId: true,
-      provisioningKey: true,
-      ownerService: { select: { slug: true } },
-    },
-  });
+  const dropped = await db.webhookEndpoints.listProvisionedOutside(wanted, tx);
   // A service still in the set dropped the entry from its document.
   const documentOf = new Map(
     p.services.map((from) => [from.service.slug, documentMeta(from)])
@@ -1394,19 +1330,13 @@ const markMissing = async (
   now: Date,
   result: ProvisioningResult
 ) => {
-  const services = await tx.service.findMany({
-    where: {
-      kind: "service",
-      provisioned: true,
-      unprovisionedAt: null,
-      slug: { notIn: p.services.map((e) => e.service.slug) },
-    },
-  });
+  const services = await db.services.listProvisionedOutside(
+    "service",
+    p.services.map((e) => e.service.slug),
+    tx
+  );
   for (const service of services) {
-    await tx.service.update({
-      where: { id: service.id },
-      data: { unprovisionedAt: now },
-    });
+    await db.services.updateById(service.id, { unprovisionedAt: now }, tx);
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",
@@ -1432,19 +1362,13 @@ const markMissing = async (
     result.unprovisioned.push(`service:${service.slug}`);
   }
 
-  const integrations = await tx.service.findMany({
-    where: {
-      kind: "integration",
-      provisioned: true,
-      unprovisionedAt: null,
-      slug: { notIn: p.integrations.map((e) => e.integration.slug) },
-    },
-  });
+  const integrations = await db.services.listProvisionedOutside(
+    "integration",
+    p.integrations.map((e) => e.integration.slug),
+    tx
+  );
   for (const integration of integrations) {
-    await tx.service.update({
-      where: { id: integration.id },
-      data: { unprovisionedAt: now },
-    });
+    await db.services.updateById(integration.id, { unprovisionedAt: now }, tx);
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",
@@ -1460,19 +1384,16 @@ const markMissing = async (
     result.unprovisioned.push(`integration:${integration.slug}`);
   }
 
-  const clients = await tx.oAuthClient.findMany({
-    where: {
-      provisioned: true,
-      unprovisionedAt: null,
-      service: { is: null },
-      clientId: { notIn: p.clients.map((e) => e.client.clientId) },
-    },
-  });
+  const clients = await db.clients.listProvisionedOutside(
+    p.clients.map((e) => e.client.clientId),
+    tx
+  );
   for (const client of clients) {
-    const updated = await tx.oAuthClient.update({
-      where: { id: client.id },
-      data: { unprovisionedAt: now },
-    });
+    const updated = await db.clients.updateById(
+      client.id,
+      { unprovisionedAt: now },
+      tx
+    );
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",
@@ -1492,19 +1413,12 @@ const markMissing = async (
     result.unprovisioned.push(`client:${client.clientId}`);
   }
 
-  const roles = await tx.role.findMany({
-    where: {
-      provisioned: true,
-      unprovisionedAt: null,
-      serviceId: null,
-      name: { notIn: p.roles.map((e) => e.role.name) },
-    },
-  });
+  const roles = await db.roles.listProvisionedOutside(
+    p.roles.map((e) => e.role.name),
+    tx
+  );
   for (const role of roles) {
-    await tx.role.update({
-      where: { id: role.id },
-      data: { unprovisionedAt: now },
-    });
+    await db.roles.updateById(role.id, { unprovisionedAt: now }, tx);
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",
@@ -1562,10 +1476,10 @@ const applyServicesContent = async (
 ): Promise<{ problems: string[]; bucketNames: string[] }> => {
   const rows = new Map(
     (
-      await tx.service.findMany({
-        where: { slug: { in: p.services.map((e) => e.service.slug) } },
-        include: { client: { include: { serviceAccountUser: true } } },
-      })
+      await db.services.listBySlugsWithAccount(
+        p.services.map((e) => e.service.slug),
+        tx
+      )
     ).map((row) => [row.slug, row])
   );
   const problems: string[] = [];
@@ -1656,11 +1570,11 @@ export const applyProvisioning = async (
   // Checked before images are stored, so a refused set stores none. Refused,
   // it is reported with the problems the transaction would find, which do not
   // depend on branding.
-  const brandingProblems = await brandingClientProblems(prisma, set);
+  const brandingProblems = await brandingClientProblems(undefined, set);
   if (brandingProblems.length > 0)
     throw new ProvisioningError([
-      ...(await findProblems(prisma, p, await loadState(prisma, p))),
-      ...(await groupProblems(prisma, set)),
+      ...(await findProblems(undefined, p, await loadState(undefined, p))),
+      ...(await groupProblems(undefined, set)),
       ...brandingProblems,
     ]);
   // A dry run stores them too; ones nothing references expire after the
@@ -1669,12 +1583,12 @@ export const applyProvisioning = async (
 
   let applied;
   try {
-    applied = await prisma.$transaction(
+    applied = await withTransaction(
       async (tx) => {
         // Waiting for another pod's apply to finish may take longer than one
         // statement normally may.
         await setStatementTimeout(tx, 120_000);
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${PROVISIONING_LOCK}, 0))`;
+        await db.services.lockProvisioning(PROVISIONING_LOCK, tx);
         const state = await loadState(tx, p);
         // Before any row is written: admin decisions take these first, then
         // rows.
@@ -1726,14 +1640,15 @@ export const applyProvisioning = async (
         await applyBranding(tx, set, brandingImages, result);
         await markMissing(tx, p, now, result);
         await markGroupsMissing(tx, set, now, result);
+        await disconnectTokenSocketsTx(tx, roleChanges.revokedJtis);
+        for (const id of roleChanges.permissionsChanged)
+          await notifyRolePermissionsChangedTx(tx, id);
+        for (const id of roleChanges.statusChanged)
+          await notifyRoleStatusChangedTx(tx, id);
+        await notifyGroupChangeTx(tx, groupChanges);
         // A dry run computed the result against the real rows; roll it back.
         if (options.dryRun) throw new DryRunRollback(result);
-        return {
-          result,
-          bucketNames: content.bucketNames,
-          roleChanges,
-          groupChanges,
-        };
+        return { result, bucketNames: content.bucketNames };
       },
       { timeout: 120_000 }
     );
@@ -1741,7 +1656,7 @@ export const applyProvisioning = async (
     if (err instanceof DryRunRollback) return err.result;
     throw err;
   }
-  const { result, bucketNames, roleChanges, groupChanges } = applied;
+  const { result, bucketNames } = applied;
   // The apply is committed, so a failure here is logged.
   const after = async (what: string, step: () => unknown) => {
     try {
@@ -1750,18 +1665,6 @@ export const applyProvisioning = async (
       logger.error({ err }, `Provisioning: ${what} failed after commit`);
     }
   };
-  disconnectTokenSockets(roleChanges.revokedJtis);
-  for (const id of roleChanges.permissionsChanged)
-    await after("notifying a role's permission change", () =>
-      notifyRolePermissionsChanged(id)
-    );
-  for (const id of roleChanges.statusChanged)
-    await after("notifying a role's status change", () =>
-      notifyRoleStatusChanged(id)
-    );
-  await after("notifying group members", async () =>
-    afterGroupChange(groupChanges)
-  );
   for (const name of new Set(bucketNames))
     await broadcastBucketInvalidate(name);
   if (result.branding.length > 0)
@@ -1789,14 +1692,7 @@ export const archiveDueRoles = async (
   cutoff: Date,
   now: Date
 ): Promise<{ id: string; name: string }[]> => {
-  const dueRoles = await tx.role.findMany({
-    where: {
-      provisioned: true,
-      unprovisionedAt: { lte: cutoff },
-      serviceId: null,
-      archivedAt: null,
-    },
-  });
+  const dueRoles = await db.roles.listDueForArchive(cutoff, tx);
   const archivedRoles: { id: string; name: string }[] = [];
   for (const role of dueRoles) {
     try {
@@ -1809,10 +1705,11 @@ export const archiveDueRoles = async (
       );
       continue;
     }
-    await tx.role.update({
-      where: { id: role.id },
-      data: { isActive: false, archivedAt: now },
-    });
+    await db.roles.updateById(
+      role.id,
+      { isActive: false, archivedAt: now },
+      tx
+    );
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "ARCHIVE",
@@ -1846,124 +1743,104 @@ export const deprovisionMissing = async (
   const cutoff = new Date(
     now.getTime() - env.REGISTRY_RETIREMENT_GRACE_HOURS * 60 * 60 * 1000
   );
-  const {
-    missingBuckets,
-    jtis,
-    services,
-    integrations,
-    clients,
-    archivedRoles,
-  } = await prisma.$transaction(
-    async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${PROVISIONING_LOCK}, 0))`;
-      const stale = { provisioned: true, unprovisionedAt: { lte: cutoff } };
-      const dueServices = await tx.service.findMany({
-        where: { ...stale, kind: "service", isActive: true },
-        include: { client: { include: { serviceAccountUser: true } } },
-      });
-      const missingBuckets: string[] = [];
-      for (const service of dueServices) {
-        const { client, accountUserId } = serviceRows(service);
-        await updateServiceTx(
-          tx,
-          {
-            id: service.id,
-            name: service.name,
-            isActive: true,
-            client,
-            accountUserId,
-          },
-          { isActive: false },
-          SYSTEM_ACTOR
+  const { missingBuckets, services, integrations, clients, archivedRoles } =
+    await withTransaction(
+      async (tx) => {
+        await db.services.lockProvisioning(PROVISIONING_LOCK, tx);
+        const dueServices = await db.services.listDueServices(cutoff, tx);
+        const missingBuckets: string[] = [];
+        for (const service of dueServices) {
+          const { client, accountUserId } = serviceRows(service);
+          await updateServiceTx(
+            tx,
+            {
+              id: service.id,
+              name: service.name,
+              isActive: true,
+              client,
+              accountUserId,
+            },
+            { isActive: false },
+            SYSTEM_ACTOR
+          );
+          await db.accessTokens.revokeByClientId(client.id, tx);
+          // No declaration is left to drop them from; they retire, and can be
+          // deleted, as if one had. A cleared hash makes a return re-apply the
+          // declaration, which brings back the buckets it lists.
+          await db.services.updateById(
+            service.id,
+            { declarationHash: null },
+            tx
+          );
+          const buckets = await db.buckets.markAllMissing(service.id, now, tx);
+          missingBuckets.push(...buckets.map((b) => b.name));
+        }
+
+        // Their tokens are revoked with the deactivation.
+        const dueIntegrations = await db.services.listDueIntegrationIds(
+          cutoff,
+          tx
         );
-        await db.accessTokens.revokeByClientId(client.id, tx);
-        // No declaration is left to drop them from; they retire, and can be
-        // deleted, as if one had. A cleared hash makes a return re-apply the
-        // declaration, which brings back the buckets it lists.
-        await tx.service.update({
-          where: { id: service.id },
-          data: { declarationHash: null },
-        });
-        const buckets = await tx.bucket.updateManyAndReturn({
-          where: {
-            serviceId: service.id,
-            deletedAt: null,
-            missingSince: null,
-            retiredAt: null,
-          },
-          data: { missingSince: now },
-          select: { name: true },
-        });
-        missingBuckets.push(...buckets.map((b) => b.name));
-      }
+        for (const { id } of dueIntegrations)
+          await updateIntegrationTx(
+            tx,
+            integrationRef(await db.services.getIntegration(id, tx)),
+            { isActive: false },
+            SYSTEM_ACTOR,
+            { action: "unprovisioned" }
+          );
 
-      // Their tokens are revoked with the deactivation.
-      const dueIntegrations = await tx.service.findMany({
-        where: { ...stale, kind: "integration", isActive: true },
-        select: { id: true },
-      });
-      for (const { id } of dueIntegrations)
-        await updateIntegrationTx(
-          tx,
-          integrationRef(await db.services.getIntegration(id, tx)),
-          { isActive: false },
-          SYSTEM_ACTOR,
-          { action: "unprovisioned" }
+        const dueClients = await db.clients.listDueForDeprovision(cutoff, tx);
+        // Each delete holds its client's images to commit, so every profile
+        // lock comes first: an admin save of a later client, holding that
+        // lock and waiting on images, would deadlock with the loop.
+        await db.brandingProfiles.lockManyForWrite(
+          dueClients.map((c) => c.id),
+          tx
         );
+        const jtis: string[] = [];
+        for (const client of dueClients)
+          jtis.push(...(await deleteLoginClientTx(tx, client, SYSTEM_ACTOR)));
 
-      const dueClients = await tx.oAuthClient.findMany({
-        where: { ...stale, service: { is: null } },
-      });
-      // Each delete holds its client's images to commit, so every profile
-      // lock comes first: an admin save of a later client, holding that
-      // lock and waiting on images, would deadlock with the loop.
-      await db.brandingProfiles.lockManyForWrite(
-        dueClients.map((c) => c.id),
-        tx
-      );
-      const jtis: string[] = [];
-      for (const client of dueClients)
-        jtis.push(...(await deleteLoginClientTx(tx, client, SYSTEM_ACTOR)));
-
-      const archivedRoles = await archiveDueRoles(tx, cutoff, now);
-      for (const { id } of archivedRoles)
-        await revokeHolderClientTokens(tx, id);
-      return {
-        missingBuckets,
-        jtis,
-        services: dueServices.length,
-        integrations: dueIntegrations.length,
-        clients: dueClients.length,
-        archivedRoles,
-      };
-    },
-    { timeout: 30_000 }
-  );
+        const archivedRoles = await archiveDueRoles(tx, cutoff, now);
+        for (const { id } of archivedRoles)
+          await revokeHolderClientTokens(tx, id);
+        await disconnectTokenSocketsTx(tx, jtis);
+        for (const { id } of archivedRoles) {
+          await notifyRoleDeletedTx(
+            tx,
+            (await db.roles.getUserIdsByRoleId(id, tx)).map((h) => h.userId)
+          );
+        }
+        return {
+          missingBuckets,
+          jtis,
+          services: dueServices.length,
+          integrations: dueIntegrations.length,
+          clients: dueClients.length,
+          archivedRoles,
+        };
+      },
+      { timeout: 30_000 }
+    );
   for (const name of missingBuckets) await broadcastBucketInvalidate(name);
-  disconnectTokenSockets(jtis);
   // Deleted clients took their profiles with them.
   if (clients > 0) await invalidateAfterWrite();
-  for (const { id } of archivedRoles) {
-    notifyRoleDeleted(
-      (await db.roles.getUserIdsByRoleId(id)).map((h) => h.userId)
-    );
-  }
   // Their own transactions: a group with many members, or one waiting on a
   // member's lock, fails alone, and the next run retries it.
   let groups = 0;
   try {
     const archivedGroups = await archiveDueGroups(
       (fn) =>
-        prisma.$transaction(
+        withTransaction(
           async (tx) => {
-            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${PROVISIONING_LOCK}, 0))`;
+            await db.services.lockProvisioning(PROVISIONING_LOCK, tx);
             return fn(tx);
           },
           { timeout: 30_000 }
         ),
       cutoff
     );
-    afterGroupChange(archivedGroups);
     groups = archivedGroups.count;
   } catch (err) {
     logger.error({ err }, "Provisioning: archiving dropped groups failed");

@@ -1,6 +1,7 @@
 import { ARCHIVE_SWEEP_QUEUE, getArchiveSweepQueue } from "./queues.js";
 import { createTimeBoxedLoop, isShuttingDown } from "./jobUtils.js";
 import { revokeShareTx } from "../utils/shareRevocation.js";
+import { withTransaction } from "../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
@@ -23,7 +24,7 @@ async function processArchiveSweepTick(now: Date = new Date()): Promise<{
   hasMore: boolean;
 }> {
   const graceMs = env.FILE_SERVICE_SHARE_RETENTION_DAYS * 24 * 60 * 60 * 1000;
-  const processed = await db.$transaction(async (tx) => {
+  const processed = await withTransaction(async (tx) => {
     const expired = await db.archives.findExpired(
       graceMs,
       now,

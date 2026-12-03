@@ -1,6 +1,6 @@
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { lockForTokenIssue } from "./users.js";
-import { prisma } from "./prisma.js";
+import { withTransaction } from "./prisma.js";
 
 /** Writes a login step with the transaction it hands `write`. */
 export type StepWriter = <T>(
@@ -8,7 +8,7 @@ export type StepWriter = <T>(
 ) => Promise<T>;
 
 /** A step in a transaction of its own. */
-export const writeStep: StepWriter = (write) => prisma.$transaction(write);
+export const writeStep: StepWriter = (write) => withTransaction(write);
 
 /**
  * A step written in the transaction that consumes the one before it
@@ -23,7 +23,7 @@ export const writeStepConsuming =
     consume: (tx: Prisma.TransactionClient) => Promise<void>
   ): StepWriter =>
   (write) =>
-    prisma.$transaction(async (tx) => {
+    withTransaction(async (tx) => {
       await lockForTokenIssue(userId, tx);
       await consume(tx);
       return write(tx);

@@ -596,6 +596,7 @@ describe("BrandingEditor", () => {
             data: {
               data: [
                 {
+                  id: "g1",
                   userId: "u1",
                   email: "ann@acme.test",
                   name: "Ann",

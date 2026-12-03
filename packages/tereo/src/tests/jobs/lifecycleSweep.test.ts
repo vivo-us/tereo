@@ -293,7 +293,14 @@ describe("processLifecycleSweepOrchestrator, processLifecycleSweepPerObjectTtl a
         enabled: true,
       });
       // Any transaction opened after the batch commits fails, as a crash would.
-      vi.spyOn(db, "$transaction").mockRejectedValue(new Error("crashed"));
+      const original = prisma.$transaction.bind(prisma);
+      let opened = 0;
+      vi.spyOn(prisma, "$transaction").mockImplementation(((
+        ...args: unknown[]
+      ) =>
+        opened++ === 0
+          ? (original as (...a: unknown[]) => unknown)(...args)
+          : Promise.reject(new Error("crashed"))) as never);
 
       await processLifecycleSweepPolicy(
         fakeJob({ bucketId: bucket.id, continuation: 0 })

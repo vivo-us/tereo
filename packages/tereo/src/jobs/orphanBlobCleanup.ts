@@ -1,3 +1,4 @@
+import { withTransaction } from "../utils/transaction.js";
 import { blobStore } from "../utils/blobStore/index.js";
 import { blockingConnection } from "../utils/redis.js";
 import { TrackedWorker } from "./workerRegistry.js";
@@ -57,7 +58,7 @@ async function processOrphanBlobCleanup(hash: string): Promise<void> {
   // delete it. We commit the DB intent before touching disk because any
   // concurrent `attach` that was waiting on our row lock will now wake up, see
   // no conflict, and INSERT a fresh row pointing at the same `fs_path`.
-  const claimed = await db.$transaction(async (tx) => {
+  const claimed = await withTransaction(async (tx) => {
     const row = await db.contentBlobs.claimOrphan(
       hash,
       env.FILE_SERVICE_ORPHAN_BLOB_GRACE_SECONDS,
@@ -82,7 +83,7 @@ async function processOrphanBlobCleanup(hash: string): Promise<void> {
   // unlink run under the blob's lock (`lockHash`), which an upload creating
   // the row holds from before it places its file until it commits — so the
   // new row is seen here, or the upload places its file after the unlink.
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.contentBlobs.lockHash(hash, tx);
     if (await db.contentBlobs.getByHash(hash, tx)) {
       logger.info(

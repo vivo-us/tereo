@@ -52,7 +52,10 @@ gives an empty page, and `getById` of another service's entry is a 404. The SDK 
 `filter[source]` as the client's `source` (the `service` option, which must be the service's slug:
 core refuses an entry under any other source with `422 source_mismatch`, which the outbox
 dead-letters at once). Paged
-results are `{ data, hasMore, limit, nextCursor }`; pass `nextCursor` back as `cursor`. Each entry
+results are `{ data, hasMore, limit, nextCursor, prevCursor }` (`ListPage`); pass `nextCursor` back
+as `cursor` for the next page, or `prevCursor` for the one before (`null` on the first page).
+`includeTotal: true` adds `total`, the entries the filters match across every page; ask on the
+first page only, as a count over a great many entries is slow. Each entry
 carries `writerUserId` and names its `user`, `writer` and `organization` (`AuditLogReadResult`).
 
 | Method                                                                                   |                                                                                                                                                                                                                                                                                    |

@@ -1,4 +1,7 @@
-export interface ListPrefixesOptions {
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
+
+/** The prefix listing pages forward in a fixed order: no `sortDir`. */
+export interface ListPrefixesOptions extends Omit<ListQuery, "sortDir"> {
   prefix?: string;
   delimiter?: string;
   limit?: number;
@@ -39,11 +42,4 @@ export type PrefixListEntry = PrefixEntry | PrefixObjectEntry;
  * (type "prefix"), followed by leaf objects (type "object"). Cursor advances
  * through both sub-streams in a single pass.
  */
-export interface ListPrefixesResponse {
-  data: PrefixListEntry[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-  /** Cursor for the page before this one; `null` on the first page. */
-  prevCursor: string | null;
-}
+export type ListPrefixesResponse = ListPage<PrefixListEntry>;

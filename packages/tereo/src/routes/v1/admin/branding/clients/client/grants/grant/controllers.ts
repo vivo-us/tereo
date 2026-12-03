@@ -1,5 +1,6 @@
 import { getDefaultOrganizationId } from "../../../../../../../../utils/defaultOrganization.js";
 import { assertMayManageGrants } from "../../../../../../../../utils/branding/access.js";
+import { withTransaction } from "../../../../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../../../../utils/validateReq.js";
 import { emitTx, logAuditTx } from "../../../../../../../../utils/outbox.js";
 import { NotFoundError } from "../../../../../../../../utils/errors.js";
@@ -14,7 +15,7 @@ export const revokeGrant = async (req: Request, res: Response) => {
   const client = await db.clients.get(id);
   assertMayManageGrants(user, client);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const grant = await db.brandingGrants.getActive(client.id, userId, tx);
     if (
       !grant ||

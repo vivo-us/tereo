@@ -5,6 +5,7 @@ import { orgConnection, pushedGroup } from "../../../../support/scimGroups.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { makeUser, tag } from "../../../../support/scimUsers.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { randomUUID } from "node:crypto";
 import {
   HTTP_STATUS,
@@ -216,6 +217,30 @@ describe("GET /v1/admin/groups", () => {
       admin
     );
     expect(unarchived.body.data.map((g: ApiGroup) => g.id)).toEqual([live.id]);
+  });
+
+  it("counts the filtered groups on every page with includeTotal", async () => {
+    const orgId = await newOrg();
+    const groups = [];
+    for (let i = 0; i < 3; i++) {
+      groups.push(track(await postGroup(admin, { organizationId: orgId })));
+    }
+    await adminApi("POST", `/groups/${groups[2].id}/archive`, admin);
+
+    const totals = { nextTotal: 2, omittedWithoutFlag: true };
+    expect(
+      await readTotals("/v1/admin/groups", admin, {
+        organizationId: orgId,
+        limit: "1",
+      })
+    ).toEqual({ total: 2, ...totals });
+    expect(
+      await readTotals("/v1/admin/groups", admin, {
+        organizationId: orgId,
+        includeArchived: "true",
+        limit: "2",
+      })
+    ).toEqual({ ...totals, total: 3, nextTotal: 3 });
   });
 
   it("lets an org admin without tereo.groups.read list only their organization's groups", async () => {

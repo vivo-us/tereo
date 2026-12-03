@@ -2,7 +2,6 @@
   "$comment": "Production dependencies allowed despite a license outside the allowlist. Each needs a maintainer's approval and a NOTICE entry.",
   "reasons": {
     "@img/sharp-*": "libvips, LGPL-3.0-or-later, a separate native library that sharp loads (standard 1.3's own example)",
-    "elkjs": "EPL-2.0, through the Prisma CLI (prisma → @prisma/studio-core); leaves production when prisma moves to devDependencies",
     "nodemailer": "MIT-0, MIT without the attribution clause",
     "decko": "MIT (LICENSE file); package.json has no license field",
     "stickyfill": "MIT (LICENSE file); package.json has no license field",
@@ -24,7 +23,6 @@
     "@img/sharp-win32-ia32",
     "@img/sharp-win32-x64",
     "decko",
-    "elkjs",
     "nodemailer",
     "stickyfill",
     "url-template"

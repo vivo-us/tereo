@@ -1,5 +1,5 @@
 import "../preload.js";
-import { disconnectDatabase } from "./seed/client.js";
+import { disconnectDatabase } from "../utils/db/index.js";
 import { ensurePartitions } from "./seed/core.js";
 import type { SeedResult } from "./seed/types.js";
 import {

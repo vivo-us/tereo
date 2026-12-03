@@ -7,6 +7,7 @@ import { HTTP_STATUS } from "../../../../../../support/auth/constants.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../../../support/pages.js";
 import db from "../../../../../../../utils/db/index.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -207,6 +208,18 @@ describe("GET /v1/admin/groups/:id/members", () => {
     expect(
       [first.body.data[0].userId, second.body.data[0].userId].sort()
     ).toEqual([...users].sort());
+  });
+
+  it("counts the group's members on every page with includeTotal", async () => {
+    const group = track(await postGroup(admin));
+    await adminApi("POST", `/groups/${group.id}/members`, admin, {
+      userIds: [await newUser(), await newUser(), await newUser()],
+    });
+    expect(
+      await readTotals(`/v1/admin/groups/${group.id}/members`, admin, {
+        limit: "2",
+      })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
   });
 
   it("continues past a member removed since the previous page", async () => {

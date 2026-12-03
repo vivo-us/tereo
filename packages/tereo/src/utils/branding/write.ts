@@ -159,12 +159,7 @@ export const changedSlots = (
 export const lockImagesTx = async (tx: Tx, ids: string[]) => {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return;
-  await tx.$queryRaw`
-    SELECT "id" FROM "files"."objects"
-    WHERE "id" = ANY(${unique}::uuid[])
-    ORDER BY "id"
-    FOR UPDATE
-  `;
+  await db.objects.lockByIds(unique, tx);
 };
 
 const lockAndRead = async (tx: Tx, target: BrandingWriteTarget) => {
@@ -310,10 +305,7 @@ export const deleteClientBrandingTx = async (
   await db.brandingProfiles.lockForWrite({ clientUuid: client.id }, tx);
   // Its row next, as a branding write's foreign key would: a grant added from
   // here on waits, and then finds the client gone.
-  await tx.$queryRaw`
-    SELECT "id" FROM "auth"."oauth_clients"
-    WHERE "id" = ${client.id}::uuid
-    FOR UPDATE`;
+  await db.clients.lockById(client.id, tx);
   const existing = await db.brandingProfiles.getByClientUuid(client.id, tx);
   if (existing) {
     const before = profileRowValues(existing);
@@ -340,11 +332,7 @@ export const deleteClientBrandingTx = async (
 
   // Locked, because a revoke changes no foreign key and so does not wait on
   // the client row: one committing meanwhile makes this wait and re-check.
-  const grants = await tx.$queryRaw<{ id: string; userId: string }[]>`
-    SELECT "id", "user_id" AS "userId" FROM "auth"."branding_grants"
-    WHERE "client_id" = ${client.id}::uuid AND "revoked_at" IS NULL
-    ORDER BY "id"
-    FOR UPDATE`;
+  const grants = await db.brandingGrants.lockActiveForClient(client.id, tx);
   for (const grant of grants) {
     await logAuditTx(tx, {
       auth: actor,

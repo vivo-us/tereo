@@ -1,3 +1,4 @@
+import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
 import { SlugSchema } from "../../../../utils/identityProviders/slug.js";
 import { z } from "zod";
 
@@ -17,3 +18,13 @@ export const CreateIdentityProviderSchema = z.object({
 export type CreateIdentityProviderInput = z.infer<
   typeof CreateIdentityProviderSchema
 >;
+
+export const ListIdentityProvidersQuerySchema = createCursorQuerySchema({
+  sortFields: {
+    displayName: "displayName",
+    slug: "slug",
+    createdAt: "createdAt",
+  },
+  defaultSort: "displayName",
+  defaultDir: "asc",
+});

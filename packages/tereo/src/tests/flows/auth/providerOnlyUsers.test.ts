@@ -152,19 +152,21 @@ describe("Provider-only users, identities and invites", () => {
 
     const before = await admin("GET", `/${user.id}/identities`);
     expect(before.status).toBe(HTTP_STATUS.OK);
-    expect(await before.json()).toEqual({
-      identities: [],
-      invites: [
-        {
-          provider: {
-            id: provider.id,
-            slug: provider.slug,
-            displayName: provider.displayName,
-          },
-          expiresAt: issued.expiresAt,
+    expect((await before.json()).data).toEqual([]);
+    const invites = await admin("GET", `/${user.id}/identity-invites`);
+    expect(invites.status).toBe(HTTP_STATUS.OK);
+    expect((await invites.json()).data).toEqual([
+      {
+        id: expect.any(String),
+        provider: {
+          id: provider.id,
+          slug: provider.slug,
+          displayName: provider.displayName,
         },
-      ],
-    });
+        expiresAt: issued.expiresAt,
+        createdAt: expect.any(String),
+      },
+    ]);
 
     const sub = `sub-${randomUUID()}`;
     const { location } = await upstreamLogin({
@@ -179,13 +181,13 @@ describe("Provider-only users, identities and invites", () => {
 
     const after = (await (
       await admin("GET", `/${user.id}/identities`)
-    ).json()) as {
-      identities: { provider: { slug: string } }[];
-      invites: unknown[];
-    };
-    expect(after.invites).toEqual([]);
-    expect(after.identities).toHaveLength(1);
-    expect(after.identities[0].provider.slug).toBe(provider.slug);
+    ).json()) as { data: { provider: { slug: string } }[] };
+    const afterInvites = (await (
+      await admin("GET", `/${user.id}/identity-invites`)
+    ).json()) as { data: unknown[] };
+    expect(afterInvites.data).toEqual([]);
+    expect(after.data).toHaveLength(1);
+    expect(after.data[0].provider.slug).toBe(provider.slug);
   });
 
   it("claiming an invite with a verified matching email verifies the user", async () => {

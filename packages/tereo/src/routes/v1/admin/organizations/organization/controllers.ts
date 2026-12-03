@@ -2,6 +2,7 @@ import { getDefaultOrganizationId } from "../../../../../utils/defaultOrganizati
 import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
 import { formatOrganization } from "../../../../../utils/transformers.js";
 import { releaseRehomedGuestsTx } from "../../../../../utils/guests.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { requireOrgRole } from "../../../../../utils/orgRoleAuth.js";
 import { hasPermission } from "../../../../../utils/permissions.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
@@ -16,11 +17,11 @@ import {
   validateParams,
 } from "../../../../../utils/validateReq.js";
 import {
-  disconnectOrganizationSockets,
-  notifyBucketAccessChanged,
-  notifyOrgDeactivated,
-  notifyOrgMembershipChanged,
-  notifySessionsRevoked,
+  disconnectOrganizationSocketsTx,
+  notifyBucketAccessChangedTx,
+  notifyOrgDeactivatedTx,
+  notifyOrgMembershipChangedTx,
+  notifySessionsRevokedTx,
 } from "../../../../../utils/realtime.js";
 import {
   BadRequestError,
@@ -80,7 +81,7 @@ export const updateOrganization = async (req: Request, res: Response) => {
   }
 
   const deactivating = body.isActive === false && existing.isActive;
-  const { org, revoked } = await db.$transaction(async (tx) => {
+  const { org, revoked } = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       lockRow(tx, '"auth"."organizations"', params.id)
     );
@@ -104,10 +105,11 @@ export const updateOrganization = async (req: Request, res: Response) => {
     const revoked = deactivating
       ? await revokeOrgTokensAndSessions(params.id, tx)
       : null;
+    if (revoked) await notifyOrgTokensRevokedTx(tx, params.id, revoked);
     return { org: updated, revoked };
   });
 
-  if (revoked) await notifyOrgTokensRevoked(params.id, revoked);
+  if (revoked) logOrgTokensRevoked(params.id, revoked);
 
   res.json(formatOrganization(org));
 };
@@ -116,7 +118,7 @@ export const archiveOrganization = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const archived = await db.organizations.archive(params.id, tx);
     await logAuditTx(tx, {
       auth,
@@ -145,7 +147,7 @@ export const restoreOrganization = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
 
-  const { restored, released } = await db.$transaction(async (tx) => {
+  const restored = await withTransaction(async (tx) => {
     const result = await db.organizations.restore(params.id, tx);
     // A guest re-homed while this organization was archived stays where
     // they went: a guest belongs to one organization.
@@ -166,15 +168,15 @@ export const restoreOrganization = async (req: Request, res: Response) => {
       entityId: result.id,
       data: formatOrganization(result) as Record<string, unknown>,
     });
-    return { restored: result, released };
+    for (const { userId, revokedBuckets } of released) {
+      await notifyOrgMembershipChangedTx(tx, userId, params.id);
+      for (const bucketName of revokedBuckets) {
+        await notifyBucketAccessChangedTx(tx, [userId], bucketName);
+      }
+    }
+    return result;
   });
 
-  for (const { userId, revokedBuckets } of released) {
-    notifyOrgMembershipChanged(userId, params.id);
-    for (const bucketName of revokedBuckets) {
-      notifyBucketAccessChanged([userId], bucketName);
-    }
-  }
   res.json(formatOrganization(restored));
 };
 
@@ -205,13 +207,14 @@ async function revokeOrgTokensAndSessions(
   return { refreshTokens, accessTokens: accessTokens.length, sessions };
 }
 
-async function notifyOrgTokensRevoked(
+async function notifyOrgTokensRevokedTx(
+  tx: Prisma.TransactionClient,
   orgId: string,
-  { refreshTokens, accessTokens, sessions }: RevokedOrgTokens
+  { refreshTokens }: RevokedOrgTokens
 ): Promise<void> {
   // After the revocation, so the refresh it prompts fails; before the
   // sockets close, so they receive it.
-  await notifyOrgDeactivated(orgId);
+  await notifyOrgDeactivatedTx(tx, orgId);
 
   // Clients know their session by its refresh token id.
   const sessionsByUser = new Map<string, string[]>();
@@ -219,11 +222,16 @@ async function notifyOrgTokensRevoked(
     sessionsByUser.set(userId, [...(sessionsByUser.get(userId) ?? []), id]);
   }
   for (const [userId, sessionIds] of sessionsByUser) {
-    notifySessionsRevoked(userId, sessionIds);
+    await notifySessionsRevokedTx(tx, userId, sessionIds);
   }
   // Tokens issued for the org without a session have no session room.
-  disconnectOrganizationSockets(orgId);
+  await disconnectOrganizationSocketsTx(tx, orgId);
+}
 
+function logOrgTokensRevoked(
+  orgId: string,
+  { refreshTokens, accessTokens, sessions }: RevokedOrgTokens
+): void {
   logger.info(
     { orgId, refreshTokens: refreshTokens.length, accessTokens, sessions },
     "Revoked org tokens and sessions"

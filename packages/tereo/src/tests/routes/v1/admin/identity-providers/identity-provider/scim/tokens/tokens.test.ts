@@ -109,4 +109,56 @@ describe("SCIM tokens", () => {
     expect((await fetchJson("DELETE", url, adminToken)).status).toBe(204);
     expect((await fetchJson("DELETE", url, adminToken)).status).toBe(404);
   });
+
+  it("embeds live tokens in the connection and pages every token", async () => {
+    const { providerId } = await createScimConnection();
+    const second = await mint(providerId);
+    expect(second.status).toBe(201);
+    const revoke = await fetchJson(
+      "DELETE",
+      `${BASE}/${providerId}/scim/tokens/${second.body.id}`,
+      adminToken
+    );
+    expect(revoke.status).toBe(204);
+
+    const got = await fetchJson(
+      "GET",
+      `${BASE}/${providerId}/scim`,
+      adminToken
+    );
+    expect(got.body.tokens).toHaveLength(1);
+    expect(got.body.tokens[0].revokedAt).toBeNull();
+
+    const first = await fetchJson(
+      "GET",
+      `${BASE}/${providerId}/scim/tokens?limit=1&includeTotal=true`,
+      adminToken
+    );
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ hasMore: true, limit: 1, total: 2 });
+    const next = await fetchJson(
+      "GET",
+      `${BASE}/${providerId}/scim/tokens?limit=1&cursor=${first.body.nextCursor}`,
+      adminToken
+    );
+    expect(next.body).toMatchObject({ hasMore: false, nextCursor: null });
+    expect(next.body.data).toEqual([
+      expect.objectContaining({
+        id: second.body.id,
+        revokedAt: expect.any(String),
+      }),
+    ]);
+    expect(first.body.data[0].id).not.toBe(second.body.id);
+  });
+
+  it("404s listing the tokens of a provider without a connection", async () => {
+    const a = await createScimConnection();
+    await fetchJson("DELETE", `${BASE}/${a.providerId}/scim`, adminToken);
+    const res = await fetchJson(
+      "GET",
+      `${BASE}/${a.providerId}/scim/tokens`,
+      adminToken
+    );
+    expect(res.status).toBe(404);
+  });
 });

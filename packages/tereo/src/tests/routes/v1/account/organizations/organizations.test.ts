@@ -7,6 +7,7 @@ import { createTestClient } from "../../../../support/auth/clients.js";
 import { browserLogin } from "../../../../support/browserLogin.js";
 import { createTestUser } from "../../../../support/auth/users.js";
 import { prisma } from "../../../../../utils/db/prisma.js";
+import { readTotals } from "../../../../support/pages.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { randomBytes } from "crypto";
 
@@ -209,6 +210,15 @@ describe("GET /v1/account/organizations", () => {
     expect([first.data[0].id, second.data[0].id].sort()).toEqual(
       [f.mine.id, f.owned.id].sort()
     );
+  });
+
+  it("counts the caller's active memberships with includeTotal", async () => {
+    const f = await fixture();
+    const token = await loginToken(f.user, "openid core:organizations");
+    await f.joinAll();
+    expect(
+      await readTotals("/v1/account/organizations", token, { limit: "1" })
+    ).toEqual({ total: 2, nextTotal: 2, omittedWithoutFlag: true });
   });
 
   it("searches every active organization for a support-access holder", async () => {

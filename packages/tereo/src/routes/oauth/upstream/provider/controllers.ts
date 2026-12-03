@@ -8,6 +8,7 @@ import type { AuthorizeRequestParams } from "../../../../utils/authorization.js"
 import { continueAfterFirstFactor } from "../../../../utils/firstFactor.js";
 import { emailTrusted } from "../../../../utils/identityProviders/trust.js";
 import { emailDomain, normalizeEmail } from "../../../../utils/email.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { authFailure } from "../../../../middleware/rateLimit.js";
 import { hashTotpSetupGrant } from "../../../../utils/totp.js";
 import { hashFlowToken } from "../../../../utils/crypto.js";
@@ -509,7 +510,7 @@ const completeLink = async (
   }
 
   try {
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       linkIdentity(
         tx,
         { userId: user.id, email: user.email },

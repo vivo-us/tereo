@@ -1,3 +1,4 @@
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { AddMembersSchema, ListMembersQuerySchema } from "./schemas.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "../middleware.js";
@@ -12,7 +13,7 @@ import {
   pageWindow,
 } from "../../../../../../utils/cursor.js";
 import {
-  afterGroupChange,
+  notifyGroupChangeTx,
   addMembers as addMembersChange,
 } from "../../../../../../utils/groups.js";
 
@@ -20,11 +21,12 @@ export const listMembers = async (req: Request, res: Response) => {
   const { group } = await loadAuthorizedGroup(req, "read");
   const query = validateQuery(ListMembersQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.groups.listMembers(group.id, {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({
@@ -52,17 +54,19 @@ export const addMembers = async (req: Request, res: Response) => {
   );
   const { userIds } = validateBody(AddMembersSchema, req);
 
-  const change = await db.$transaction(
-    (tx) =>
-      addMembersChange(
-        { mode: "admin", auth, grantable, callerOrgRole },
-        group.id,
-        userIds,
-        tx
+  const change = await withTransaction(
+    async (tx) =>
+      notifyGroupChangeTx(
+        tx,
+        await addMembersChange(
+          { mode: "admin", auth, grantable, callerOrgRole },
+          group.id,
+          userIds,
+          tx
+        )
       ),
     { timeout: 30_000 }
   );
-  afterGroupChange(change);
 
   res.json({ added: change.added });
 };

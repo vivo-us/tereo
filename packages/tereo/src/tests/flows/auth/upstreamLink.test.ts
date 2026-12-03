@@ -292,7 +292,7 @@ describe("linking from the account page", () => {
 
     const list = await account(token, "GET", "/identities");
     expect(list.status).toBe(200);
-    expect(await list.json()).toEqual([
+    expect((await list.json()).data).toEqual([
       {
         id: identity!.id,
         provider: { slug: provider.slug, displayName: provider.displayName },

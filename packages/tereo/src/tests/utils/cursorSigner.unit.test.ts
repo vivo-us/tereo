@@ -197,7 +197,11 @@ describe("createCursorSigner", () => {
         signer.pageWindow({ ...query, cursor })
       );
       expect(page.prevCursor).toBeNull();
-      expect(page.nextCursor).not.toBeNull();
+      expect(page.hasMore).toBe(true);
+      expect(signer.decodeListCursor(page.nextCursor!, query)).toMatchObject({
+        id: "c",
+        p: "next",
+      });
     });
 
     it("gives a page reached by a cursor a prevCursor at its first row", () => {
@@ -214,14 +218,81 @@ describe("createCursorSigner", () => {
       });
     });
 
-    it("gives an empty page reached by a cursor no cursors", () => {
+    it("counts over the filters without the cursor, only when asked", () => {
+      const cursor = at("c", "next");
+      expect(
+        signer.pageWindow({ ...query, cursor, includeTotal: true }).countWhere
+      ).toEqual({ name: "x" });
+      expect(
+        signer.pageWindow({
+          ...query,
+          cursor: null,
+          where: undefined,
+          includeTotal: true,
+        }).countWhere
+      ).toEqual({});
+      expect(
+        signer.pageWindow({ ...query, cursor }).countWhere
+      ).toBeUndefined();
+    });
+
+    it("answers total when asked, and refuses a read that counted none", () => {
+      const window = signer.pageWindow({ ...query, cursor: null });
+      const asked = { ...query, cursor: null, includeTotal: true };
+      expect(
+        signer.buildCursorPageResponse(
+          { data: [row("a")], hasMore: false, total: 1 },
+          asked,
+          window
+        ).total
+      ).toBe(1);
+      expect(() =>
+        signer.buildCursorPageResponse(
+          { data: [row("a")], hasMore: false },
+          asked,
+          window
+        )
+      ).toThrow("counted none");
+    });
+
+    it("leads an empty page read forward back to where its cursor stood", () => {
       const cursor = at("c", "next");
       const page = signer.buildCursorPageResponse(
         { data: [], hasMore: false },
         { ...query, cursor },
         signer.pageWindow({ ...query, cursor })
       );
-      expect(page).toMatchObject({ prevCursor: null, nextCursor: null });
+      expect(page).toMatchObject({ hasMore: false, nextCursor: null });
+      const prev = signer.decodeListCursor(page.prevCursor!, query);
+      expect(prev).toMatchObject({ id: "c", p: "prev", i: true });
+      expect(
+        signer.pageWindow({ ...query, cursor: page.prevCursor }).where
+      ).toEqual({
+        AND: [
+          { name: "x" },
+          {
+            OR: [
+              { createdAt: { gt: "2026-10-01T00:00:00.000Z" } },
+              { createdAt: "2026-10-01T00:00:00.000Z", id: { lte: "c" } },
+            ],
+          },
+        ],
+      });
+    });
+
+    it("says a page follows an empty page read backward, from its cursor's row", () => {
+      const cursor = at("d", "prev");
+      const page = signer.buildCursorPageResponse(
+        { data: [], hasMore: false },
+        { ...query, cursor },
+        signer.pageWindow({ ...query, cursor })
+      );
+      expect(page).toMatchObject({ hasMore: true, prevCursor: null });
+      expect(signer.decodeListCursor(page.nextCursor!, query)).toMatchObject({
+        id: "d",
+        p: "next",
+        i: true,
+      });
     });
   });
 

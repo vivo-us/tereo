@@ -1,5 +1,6 @@
 import type { ShareKind } from "../../../../../../../prisma/generated/client/index.js";
 import { Prisma } from "../../../../../../../prisma/generated/client/index.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { hashPassword } from "../../../../../../utils/password.js";
@@ -244,7 +245,7 @@ export const createShare = async (req: Request, res: Response) => {
     prepared = await prepareArchiveShare(bucket, body, expiresAt);
   }
 
-  const share = await db.$transaction(async (tx) => {
+  const share = await withTransaction(async (tx) => {
     let created: ShareWithTargets;
     try {
       if (prepared.kind === "OBJECT") {
@@ -265,22 +266,22 @@ export const createShare = async (req: Request, res: Response) => {
           tx
         );
       } else {
-        const archive = await tx.archiveRequest.create({
-          data: {
+        const archive = await db.archives.create(
+          {
             bucketId: bucket.id,
             prefix:
               body.kind === "ARCHIVE" && body.prefix !== undefined
                 ? body.prefix
                 : null,
-            objects: db.archives.versionLinks(prepared.versionIds),
+            versionIds: prepared.versionIds,
             format: (body as CreateArchiveShareBody).format,
             filename: prepared.filename,
-            objectCount: prepared.versionIds.length,
             totalSizeBytes: prepared.totalBytes,
             expiresAt: prepared.archiveExpiresAt,
             createdByUserId: auth.userId,
           },
-        });
+          tx
+        );
         created = await db.shares.create(
           {
             token,
@@ -481,13 +482,14 @@ export const listShares = async (req: Request, res: Response) => {
   const bucket = await getGrantedBucket(auth, name, "read");
   setAccessLog(res, { bucketId: bucket.id, operation: "LIST_SHARES" });
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const result = await db.shares.getPaginated({
     bucketId: bucket.id,
     take: query.limit,
     orderBy: orderBy as Prisma.ShareOrderByWithRelationInput[],
     where: where as Prisma.ShareWhereInput,
+    countWhere: countWhere as Prisma.ShareWhereInput | undefined,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

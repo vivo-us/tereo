@@ -7,6 +7,7 @@ import { formatWebhookEndpoint } from "../../../../utils/transformers.js";
 import { assertMaySubscribe } from "../../../../utils/webhookAccess.js";
 import { webhookScope } from "../../../../utils/webhookOwnership.js";
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { BadRequestError } from "../../../../utils/errors.js";
@@ -51,7 +52,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
             { ownerService: { is: { kind: "service" as const } } },
           ],
         };
-  const { where, orderBy, direction } = pageWindow(query, {
+  const { where, orderBy, direction, countWhere } = pageWindow(query, {
     ...visible,
     ...(includeArchived || archivedFiltered ? {} : { archivedAt: null }),
   });
@@ -60,6 +61,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const withDeliveries = await db.webhookDeliveries.endpointsWithDeliveries(
@@ -70,7 +72,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
   );
 
   res.json(
-    buildCursorPageResponse({ data, hasMore: result.hasMore }, query, {
+    buildCursorPageResponse({ ...result, data }, query, {
       direction,
     })
   );
@@ -102,7 +104,7 @@ export const createWebhookEndpoint = async (req: Request, res: Response) => {
   }
   await assertMaySubscribe(auth, organizationId, registered);
 
-  const { endpoint, signingSecret } = await db.$transaction(async (tx) => {
+  const { endpoint, signingSecret } = await withTransaction(async (tx) => {
     const created = await db.webhookEndpoints.create(
       {
         organizationId,

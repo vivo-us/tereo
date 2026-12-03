@@ -145,13 +145,13 @@ describe("DELETE /v1/admin/roles/:id/users/:userId?organizationId", () => {
     const listed = await fetch(`${BASE_URL}/v1/admin/roles/${role.id}/users`, {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
-    const { users } = (await listed.json()) as {
-      users: { id: string; organizationId: string | null }[];
+    const { data: users } = (await listed.json()) as {
+      data: { userId: string; organizationId: string | null }[];
     };
     const orgRow = users.find((u) => u.organizationId === org.id)!;
-    expect(orgRow.id).toBe(user.id);
+    expect(orgRow.userId).toBe(user.id);
 
-    const res = await remove(adminToken, role.id, orgRow.id, org.id);
+    const res = await remove(adminToken, role.id, orgRow.userId, org.id);
     expect(res.status).toBe(HTTP_STATUS.NO_CONTENT);
     expect(await scopes(user.id, role.id)).toEqual([null]);
 

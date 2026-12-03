@@ -1,6 +1,7 @@
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { emitTx, logAuditTx } from "./outbox.js";
 import type { Prisma } from "./db/prisma.js";
+import db from "./db/index.js";
 
 /**
  * Stores a user's rate limit override (null clears it) and, only when the
@@ -14,15 +15,10 @@ export const setRateLimitTx = async (
   value: number | null
 ): Promise<boolean> => {
   // Locked, so two concurrent changes each audit the value they replaced.
-  const [row] = await tx.$queryRaw<
-    { email: string; rate_limit_per_second: number | null }[]
-  >`SELECT "email", "rate_limit_per_second" FROM "auth"."users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+  const row = await db.users.lockRateLimit(userId, tx);
   if (row === undefined || row.rate_limit_per_second === value) return false;
 
-  await tx.user.update({
-    where: { id: userId },
-    data: { rateLimitPerSecond: value },
-  });
+  await db.users.updateById(userId, { rateLimitPerSecond: value }, tx);
   await logAuditTx(tx, {
     auth,
     action: "UPDATE",

@@ -3,6 +3,7 @@ import type { Prisma } from "../../../../../../../prisma/generated/client/index.
 import { mapUniqueViolation } from "../../../../../../utils/prismaErrors.js";
 import { assertMayGrantScim } from "../../../../../../utils/scim/tokens.js";
 import { unlinkScimGroupTx } from "../../../../../../utils/scim/groups.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import type { GroupsTarget } from "../../../../../../utils/db/scim.js";
 import { assertIfMatch } from "../../../../../../middleware/etag.js";
 import { scimBaseUrl } from "../../../../../../utils/scim/url.js";
@@ -44,7 +45,7 @@ const formatConnection = async (connectionId: string) => {
   const [connection, tokens, managedUserCount, managedGroupCount] =
     await Promise.all([
       db.scim.getConnection(connectionId),
-      db.scim.listTokens(connectionId),
+      db.scim.listLiveTokens(connectionId),
       db.scim.countLinks(connectionId),
       db.scimGroups.countLinks(connectionId),
     ]);
@@ -135,7 +136,7 @@ export const putScimConnection = async (req: Request, res: Response) => {
   const { id: providerId } = validateParams(IdentityProviderIdParamSchema, req);
   const { isActive, groupsTarget } = validateBody(PutScimConnectionSchema, req);
 
-  const { connectionId, created } = await db.$transaction(async (tx) => {
+  const { connectionId, created } = await withTransaction(async (tx) => {
     const provider = await db.identityProviders.lockForUpdate(providerId, tx);
     const existing = await db.scim.getConnectionByProvider(providerId, tx);
 
@@ -230,7 +231,7 @@ export const deleteScimConnection = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const { id: providerId } = validateParams(IdentityProviderIdParamSchema, req);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const provider = await db.identityProviders.lockForUpdate(providerId, tx);
     const existing = await db.scim.getConnectionByProvider(providerId, tx);
     if (!existing) throw new NotFoundError("SCIM connection not found");

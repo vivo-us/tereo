@@ -2,6 +2,7 @@ import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.
 import { formatAdminUser, formatUser } from "../../../../utils/transformers.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { CreateUserSchema, ListUsersQuerySchema } from "./schemas.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { ConflictError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../utils/auth.js";
@@ -19,7 +20,7 @@ export const createUser = async (req: Request, res: Response) => {
   const existing = await db.users.getByEmail(body.email);
   if (existing) throw new ConflictError("User with this email already exists");
 
-  const user = await db.$transaction(async (tx) => {
+  const user = await withTransaction(async (tx) => {
     const created = await db.users.create(body, tx);
     await logAuditTx(tx, {
       auth,
@@ -49,13 +50,13 @@ export const createUser = async (req: Request, res: Response) => {
 export const listUsers = async (req: Request, res: Response) => {
   const query = validateQuery(ListUsersQuerySchema, req);
 
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const result = await db.users.getPaginated({
     take: query.limit,
     orderBy,
     where,
-    countWhere: query.includeTotal ? (query.where ?? {}) : undefined,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });

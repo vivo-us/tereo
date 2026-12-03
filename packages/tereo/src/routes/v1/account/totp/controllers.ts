@@ -1,6 +1,7 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { recordSessionsRevoked } from "../../../../utils/sessionEvents.js";
 import { accountTotpFailure } from "../../../../middleware/rateLimit.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { validateBody } from "../../../../utils/validateReq.js";
 import { endUserSessions } from "../../../../utils/sessions.js";
@@ -61,7 +62,7 @@ export const initiateSetup = async (req: Request, res: Response) => {
   const expiresAt = new Date(Date.now() + env.TOTP_SETUP_TTL * 1000);
 
   const encryptedSecret = encryptTotpSecret(secret);
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.totp.createSetupSession(
       { userId, setupToken, totpSecret: encryptedSecret, expiresAt },
       tx
@@ -283,7 +284,7 @@ export const regenerateRecoveryCodes = async (req: Request, res: Response) => {
   const { plainCodes, hashedCodes } = await generateRecoveryCodes(
     settings.totpRecoveryCodeCount
   );
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.totp.storeRecoveryCodes(userId, hashedCodes, tx);
     await logAuditTx(tx, {
       auth: { userId: user.id, email: user.email },

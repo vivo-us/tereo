@@ -51,6 +51,7 @@ import { ThingIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
 import { UpdateThingSchema } from "./schemas.js";
 import db from "../../../../utils/db/index.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import {
   computeChanges,
   emitTx,
@@ -64,7 +65,7 @@ export const updateThing = async (req: Request, res: Response) => {
 
   const existing = await db.things.get(params.id);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await db.things.update(params.id, body, tx);
     const next = await db.things.get(params.id, tx);
 
@@ -94,9 +95,12 @@ export const updateThing = async (req: Request, res: Response) => {
 
 `routes/v1/admin/roles/role/controllers.ts` (`updateRole`) is the real version of this.
 
-**Boundary rule**: controllers open transactions with `db.$transaction` from `utils/db/index.ts` —
-every controller in `src/routes/` does; none calls `prisma.$transaction`. Mutation helpers in
-`utils/db/{model}.ts` take an optional trailing `tx?: Prisma.TransactionClient`.
+**Boundary rule**: controllers open transactions with `withTransaction` from `utils/transaction.ts`,
+which refuses to open one inside another (pass `tx` down instead); nothing outside `utils/db/` calls
+Prisma (`tests/conventions/dbBoundary.unit.test.ts`, no exceptions; there is no `db.$transaction`).
+Mutation helpers in
+`utils/db/{model}.ts` take a trailing `tx?: Prisma.TransactionClient`, required for a write that
+must join the caller's transaction.
 
 **Which organization**: org-scoped resources use their own org. A bucket's events spread
 `bucketEventScope(bucket)` (`utils/outbox.ts`): its organization, or for a bucket outside any
@@ -156,8 +160,12 @@ reaper dispatches under it, so the delivery chains off the request that caused i
 
 1. **Inside the transaction**: `logAuditTx` and `emitTx` write to the same `tx` as the business write,
    so they commit or roll back together. Call them last, just before returning from the callback.
-2. **Outside the transaction**: side effects with no database write — WebSocket notifications
-   (`websocket/emitters/`) — run after `db.$transaction` resolves. `updateRole` is the example.
+2. **WebSocket messages are written in the transaction too**: `notify…Tx(tx, …)` /
+   `disconnect…Tx(tx, …)` from `utils/realtime.ts` add a step to the transaction's one `socket` row
+   in `core.outbox`. Only the worker's socket lane sends it, after commit (woken by `onAfterCommit`
+   in its own process, else within its 250 ms poll); API pods never emit. A message may arrive
+   twice; each is a hint or a close of sockets already dead. `updateRole` is the example. Side effects with no
+   database write (a cache invalidation) still run after the transaction resolves.
 
 ## Adding a new event type
 
@@ -330,7 +338,7 @@ Same claim query, backoff, dead-lettering and replay as core's, with these diffe
 
 - **Don't run `logAuditTx`, `emitTx` or `core.outbox.*` outside a transaction.** If there is no
   paired write (rare), open a transaction just for the record.
-- **Don't open `prisma.$transaction` in a core controller** — use `db.$transaction`.
+- **Don't open `prisma.$transaction` in a core controller** — use `withTransaction`.
 - **Don't emit an event type that isn't declared** — core: `definitions/eventTypes.ts`; app: the
   declaration.
 - **Don't use `audit.log` / `webhooks.emit` (or the `Async` variants) for state-changing writes in an

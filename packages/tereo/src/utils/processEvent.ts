@@ -8,10 +8,10 @@ import { RESERVED_EVENT_TYPES } from "../definitions/index.js";
 import type { DeliveryRef } from "./db/webhookDeliveries.js";
 import { createRecipientCheck } from "./webhookAccess.js";
 import { getRedisClient, redisKey } from "./redis.js";
+import { withTransaction } from "./transaction.js";
 import { canonicalJson } from "./idempotency.js";
 import { pgJson, pgText } from "./pgInput.js";
 import type { Prisma } from "./db/prisma.js";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
 import { createHash } from "crypto";
 import db from "./db/index.js";
@@ -75,10 +75,7 @@ async function assertEmittable(
 ): Promise<Map<string, string | null>> {
   assertNoReservedEventTypes(eventTypes);
   const distinct = [...new Set(eventTypes)];
-  const rows = await prisma.eventType.findMany({
-    where: { eventType: { in: distinct } },
-    select: { eventType: true, retiredAt: true, readPermission: true },
-  });
+  const rows = await db.eventTypes.listStates(distinct);
   const byName = new Map(rows.map((r) => [r.eventType, r]));
   for (const eventType of distinct) {
     const row = byName.get(eventType);
@@ -117,10 +114,7 @@ type PlannedEvent = {
  */
 async function resolveRecipients(slugs: string[]): Promise<string[]> {
   const distinct = [...new Set(slugs)];
-  const rows = await prisma.service.findMany({
-    where: { slug: { in: distinct } },
-    select: { id: true, slug: true },
-  });
+  const rows = await db.services.listBySlugs(distinct);
   const known = new Set(rows.map((r) => r.slug));
   const unknown = distinct.filter((slug) => !known.has(slug));
   if (unknown.length > 0) {
@@ -243,7 +237,7 @@ async function processEvents(
   );
   const occurredAt = outbox?.createdAt ?? new Date();
 
-  const deliveries = await db.$transaction(async (tx) => {
+  const deliveries = await withTransaction(async (tx) => {
     if (outbox && !(await db.outboxFanouts.claim(tx, outbox.id))) {
       return events.map((): DeliveryRef[] => []);
     }

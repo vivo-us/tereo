@@ -3,6 +3,7 @@ import { broadcastBucketInvalidate } from "../../../../utils/cacheBroadcast.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { assertBucketNameUnreserved } from "../../../../utils/registry.js";
 import { createBucketSchema, listBucketsQuerySchema } from "./schemas.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../middleware/accessLog.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
@@ -25,9 +26,13 @@ export const listBuckets = async (req: Request, res: Response) => {
 
   // `currentUsageBytes` is a BigInt, which the cursor carries as a string.
   const byUsage = query.sort === "currentUsageBytes";
-  const { where, orderBy, direction } = pageWindow(query, undefined, {
-    decodeSortValue: byUsage ? (k) => BigInt(k as string) : undefined,
-  });
+  const { where, orderBy, direction, countWhere } = pageWindow(
+    query,
+    undefined,
+    {
+      decodeSortValue: byUsage ? (k) => BigInt(k as string) : undefined,
+    }
+  );
 
   const result = await db.buckets.getPaginated({
     userId: auth.userId,
@@ -36,6 +41,7 @@ export const listBuckets = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(
@@ -57,7 +63,7 @@ export const createBucket = async (req: Request, res: Response) => {
 
   await db.buckets.checkUniqueByName(body.name);
 
-  const bucket = await db.$transaction(async (tx) => {
+  const bucket = await withTransaction(async (tx) => {
     await assertBucketNameUnreserved(body.name, tx);
     const created = await db.buckets.create(
       {

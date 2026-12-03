@@ -2,6 +2,7 @@
 // @module-tag auth
 import { makeUser, manage, tag } from "../../support/scimUsers.js";
 import { groupSlug, deleteGroups } from "../../support/groups.js";
+import { withTransaction } from "../../../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../../../definitions/index.js";
 import { createScimConnection } from "../../support/scim.js";
 import { prisma } from "../../../utils/db/prisma.js";
@@ -25,7 +26,7 @@ const linked = async (
   externalId: string | null = null
 ) => {
   const group = await makeGroup();
-  const link = await db.$transaction((tx) =>
+  const link = await withTransaction((tx) =>
     db.scimGroups.createLink(
       { connectionId, groupId: group.id, externalId, displayName },
       tx
@@ -78,7 +79,7 @@ describe("db.scimGroups", () => {
     const a = await makeUser(`a-${tag()}@skip.test`);
     const b = await makeUser(`b-${tag()}@skip.test`);
     try {
-      await db.$transaction(async (tx) => {
+      await withTransaction(async (tx) => {
         await db.scimGroups.setSkipped(
           link.id,
           [a.id, b.id],
@@ -107,7 +108,7 @@ describe("db.scimGroups", () => {
     await manage(c.connectionId, live.id, "live");
     await manage(c.connectionId, gone.id, "gone", { deletedAt: new Date() });
     await manage(c.connectionId, off.id, "off", { unlinkedAt: new Date() });
-    const result = await db.$transaction((tx) =>
+    const result = await withTransaction((tx) =>
       db.scim.filterLiveLinked(c.connectionId, [live.id, gone.id, off.id], tx)
     );
     expect(result).toEqual([live.id]);
@@ -116,14 +117,14 @@ describe("db.scimGroups", () => {
   it("linkedScope is null without links and names the scope with one", async () => {
     const c = await createScimConnection();
     expect(
-      await db.$transaction((tx) =>
+      await withTransaction((tx) =>
         db.scimGroups.linkedScope(c.connectionId, tx)
       )
     ).toBeNull();
     const { group, link } = await linked(c.connectionId, "Scoped");
     try {
       expect(
-        await db.$transaction((tx) =>
+        await withTransaction((tx) =>
           db.scimGroups.linkedScope(c.connectionId, tx)
         )
       ).toEqual({ organizationId: null });
@@ -141,7 +142,7 @@ describe("db.scimGroups", () => {
         data: { groupsTarget: "organization" },
       })
     ).rejects.toThrow();
-    const set = await db.$transaction((tx) =>
+    const set = await withTransaction((tx) =>
       db.scim.setGroupsTarget(
         c.connectionId,
         { kind: "organization", organizationId: c.organizationId },

@@ -4,8 +4,8 @@
       - Admin - Identity Providers
     summary: List identity providers
     description: |
-      Returns every identity provider, active or not, ordered by display name. The
-      client secret is never returned.
+      Returns a page of the identity providers, active or not, by display name unless
+      `sort` says otherwise. The client secret is never returned.
 
       **Required permissions:**
 
@@ -14,15 +14,34 @@
     security:
       - BearerAuth:
           - tereo.identity-providers.read
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        description: "`displayName`, `slug` or `createdAt`"
+        schema:
+          type: string
+          enum: [displayName, slug, createdAt]
+          default: displayName
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: The identity providers
+        description: A page of the identity providers
         content:
           application/json:
             schema:
-              type: array
-              items:
-                $ref: "../../../components/auth/schemas.yaml#/IdentityProvider"
+              $ref: "../../../components/auth/schemas.yaml#/IdentityProvidersPage"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
       "401":
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
@@ -103,10 +122,11 @@
 
       **Required permissions:**
 
-      - None: any signed-in user
+      - `tereo.identity-providers.read`
     operationId: getAdminIdentityProvider
     security:
-      - BearerAuth: []
+      - BearerAuth:
+          - tereo.identity-providers.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
     responses:
@@ -323,7 +343,7 @@
       - Admin - Identity Provider Domains
     summary: List a provider's domains
     description: |
-      Returns the email domains claimed by the provider, ordered by domain, with their organization and default roles.
+      Returns a page of the email domains claimed by the provider, by domain unless `sort` says otherwise, with their organization and default roles.
 
       **Required permissions:**
 
@@ -334,18 +354,34 @@
           - tereo.identity-providers.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/IdentityProviderIdParam"
+      - name: sort
+        in: query
+        required: false
+        description: "`domain` or `createdAt`"
+        schema:
+          type: string
+          enum: [domain, createdAt]
+          default: domain
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: The domains
+        description: A page of the domains
         content:
           application/json:
             schema:
-              type: array
-              items:
-                $ref: "../../../components/auth/schemas.yaml#/IdentityProviderDomain"
+              $ref: "../../../components/auth/schemas.yaml#/IdentityProviderDomainsPage"
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
-        description: Malformed id
+        description: Malformed id or query, or `invalid_cursor`
       "401":
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":

@@ -61,8 +61,12 @@ export interface DuplicateRoleInput {
   description?: string;
 }
 
+/** One direct assignment of a role: a user holding it in several scopes has one each. */
 export interface RoleUser {
+  /** The assignment's id. */
   id: string;
+  userId: string;
+  assignedAt: string;
   email: string;
   name: string | null;
   isActive: boolean;
@@ -80,12 +84,6 @@ export interface RoleGroup {
   /** The group's organization; null for a global group. */
   organizationId: string | null;
   organization: OrgRef | null;
+  createdAt: string;
   memberCount: number;
-}
-
-export interface RoleUsersResponse {
-  roleId: string;
-  /** Direct assignments only, one per scope. */
-  users: RoleUser[];
-  groups: RoleGroup[];
 }

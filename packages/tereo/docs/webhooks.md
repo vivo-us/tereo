@@ -463,8 +463,9 @@ that minted them — its request path, so a cursor from one endpoint's deliverie
 another's — to the requested `sort` + `sortDir`, and to the request's filters (every query parameter
 but `limit`, `cursor`, `sort`, `sortDir`, `includeTotal`); tampering, or replay on another list, sort
 or set of filters, returns `400 invalid_cursor`. Cursors minted before the filter binding (versions 1
-and 2) are refused too: a client mid-way through a list starts it again. There is no `total` —
-`COUNT(*)` is not cheap on the partitioned `webhook_deliveries` table.
+and 2) are refused too: a client mid-way through a list starts it again. `includeTotal=true` adds
+`total`, the rows the filters match across every page. On the partitioned `webhook_deliveries` table
+a count over a great many deliveries is slow: ask on the first page only.
 
 ## Environment Variables
 

@@ -1,11 +1,7 @@
-/**
- * The user lifecycle shared by the admin API, sign-in provisioning and SCIM:
- * profile changes, deactivation, reactivation and creation into an
- * organization.
- */
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { recordSessionsRevoked } from "./sessionEvents.js";
 import { assertAdminRemains } from "./adminGuard.js";
+import { withTransaction } from "./transaction.js";
 import { formatUser } from "./transformers.js";
 import type { Prisma } from "./db/prisma.js";
 import { isUsableAccount } from "./users.js";
@@ -27,6 +23,12 @@ import {
   logAuditTx,
   type AuditLogInput,
 } from "./outbox.js";
+
+/**
+ * The user lifecycle shared by the admin API, sign-in provisioning and SCIM:
+ * profile changes, deactivation, reactivation and creation into an
+ * organization.
+ */
 
 type Tx = Prisma.TransactionClient;
 
@@ -166,7 +168,7 @@ export const deactivateUser = async (
   // endUserSessions, which locks the row before its callback. The user's
   // tokens fail requireAuth as soon as it commits; the sessions end right
   // after.
-  const updated = await db.$transaction(
+  const updated = await withTransaction(
     async (tx) => {
       await opts.authorize?.(tx);
       await assertAdminRemains({ kind: "user", userId: id }, tx);

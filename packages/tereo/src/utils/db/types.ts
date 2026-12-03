@@ -3,4 +3,6 @@ export interface GetPaginatedOptions {
   take: number;
   orderBy: Array<Record<string, "asc" | "desc">>;
   where?: Record<string, unknown>;
+  /** The window's `countWhere`: set only when the caller asked for a total. */
+  countWhere?: Record<string, unknown>;
 }

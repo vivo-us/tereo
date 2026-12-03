@@ -112,6 +112,11 @@ export const listPrefixesQuerySchema = z.object({
   delimiter: pgText().min(1).max(4).default("/"),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   cursor: z.string().optional(),
+  // Strict: z.coerce.boolean() would read "false" as true.
+  includeTotal: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((v) => v === "true"),
 });
 
 export type ListObjectsQuery = z.infer<typeof listObjectsQuerySchema>;

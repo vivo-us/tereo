@@ -1,8 +1,10 @@
 import { hasMasterKey, setMasterKey } from "./masterKeys.js";
 import { ID_TOKEN_HINT_GRACE_SECONDS } from "./tokens.js";
-import { prisma, type Prisma } from "./db/prisma.js";
+import { withTransaction } from "./transaction.js";
+import type { Prisma } from "./db/prisma.js";
 import { ConflictError } from "./errors.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 import jwt from "jsonwebtoken";
 import env from "../env.js";
 import {
@@ -165,11 +167,12 @@ const openRows = async (
       env.NODE_ENV === "production"
     );
     if (rewrap) {
-      const { count } = await prisma.secret.updateMany({
-        where: { name: row.name, value: row.value },
-        data: { value: await sealSecret(k, row.name, value) },
-      });
-      if (count > 0) rewrapped.push(row.name);
+      const replaced = await db.secrets.replaceValue(
+        row.name,
+        row.value,
+        await sealSecret(k, row.name, value)
+      );
+      if (replaced) rewrapped.push(row.name);
     }
     opened.push({ name: row.name, value, createdAt: row.createdAt });
   }
@@ -287,9 +290,7 @@ export const refreshSigningKeys = async (): Promise<void> => {
   if (jwtKeysFromEnv) return;
   const refresh = ++refreshesStarted;
   lastRefresh = Date.now();
-  const rows = await prisma.secret.findMany({
-    where: { name: { startsWith: JWT_KEY_PREFIX } },
-  });
+  const rows = await db.secrets.list(JWT_KEY_PREFIX);
   const keys = toSigningKeys(await openRows(rows));
   if (refresh < appliedRefresh) return;
   appliedRefresh = refresh;
@@ -440,11 +441,11 @@ export const rotateSigningKey = async (
     },
   };
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.secret.createMany({
-      data: [{ name, value, createdAt: activatesAt }],
-      skipDuplicates: true,
-    });
+  await withTransaction(async (tx) => {
+    const count = await db.secrets.insertIfAbsent(
+      [{ name, value, createdAt: activatesAt }],
+      tx
+    );
     if (count === 0) {
       throw new ConflictError(
         "Another rotation of the JWT signing key just ran; check the keys and retry if needed"
@@ -452,15 +453,10 @@ export const rotateSigningKey = async (
     }
     if (immediate) {
       // A pending version goes too: it never signed, and nothing needs it.
-      const older = (
-        await tx.secret.findMany({
-          where: { name: { startsWith: JWT_KEY_PREFIX } },
-          select: { name: true },
-        })
-      )
+      const older = (await db.secrets.listNames(JWT_KEY_PREFIX, tx))
         .map((row) => row.name)
         .filter((n) => (jwtKeyVersion(n) ?? Infinity) <= latest);
-      await tx.secret.deleteMany({ where: { name: { in: older } } });
+      await db.secrets.removeByNames(older, tx);
     }
     await record?.(tx, rotation);
   });
@@ -471,7 +467,7 @@ export const rotateSigningKey = async (
     .filter((k) => !isUsable(k, Date.now()) && k.version !== null)
     .map((k) => `${JWT_KEY_PREFIX}${k.version}`);
   if (expired.length > 0) {
-    await prisma.secret.deleteMany({ where: { name: { in: expired } } });
+    await db.secrets.removeByNames(expired);
     await refreshSigningKeys();
   }
   logger.info(
@@ -566,7 +562,7 @@ const load = async () => {
   jwtKeysFromEnv = jwtEnv.length === 2;
 
   // Stored keys fill whatever env left unset, other versions included.
-  const stored = await openRows(await prisma.secret.findMany());
+  const stored = await openRows(await db.secrets.list());
   for (const { name, value } of stored) {
     if (jwtKeyVersion(name) === null && !isPresent(name)) apply(name, value);
   }
@@ -597,10 +593,8 @@ const load = async () => {
     );
     // One statement, so processes starting together keep the first writer's
     // keys.
-    await prisma.secret.createMany({ data: sealed, skipDuplicates: true });
-    const rows = await prisma.secret.findMany({
-      where: { name: { in: sealed.map((s) => s.name) } },
-    });
+    await db.secrets.insertIfAbsent(sealed);
+    const rows = await db.secrets.listByNames(sealed.map((s) => s.name));
     const created = rows.filter((row) =>
       sealed.some((s) => s.name === row.name && s.value === row.value)
     );

@@ -23,8 +23,7 @@ import {
 } from "../../../../../support/webhooks.js";
 
 interface UserSessionsResponse {
-  userId: string;
-  sessions: Array<{
+  data: Array<{
     id: string;
     clientId: string;
     clientName: string;
@@ -142,7 +141,7 @@ describe("DELETE /v1/admin/users/:id/sessions", () => {
     expect(sessionsResponse.status).toBe(HTTP_STATUS.OK);
     const sessionsData =
       (await sessionsResponse.json()) as UserSessionsResponse;
-    const sessions = sessionsData.sessions;
+    const sessions = sessionsData.data;
 
     expect(Array.isArray(sessions)).toBe(true);
     expect(sessions.length).toBeGreaterThanOrEqual(1);

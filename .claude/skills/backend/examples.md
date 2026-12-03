@@ -247,15 +247,13 @@ export type CreateOrganizationInput = z.infer<typeof CreateOrganizationSchema>;
 import { getDefaultOrganizationId } from "../../../utils/defaultOrganization.js";
 import { validateBody, validateQuery } from "../../../utils/validateReq.js";
 import { formatOrganization } from "../../../utils/transformers.js";
+import { withTransaction } from "../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../utils/outbox.js";
 import { ConflictError } from "../../../utils/errors.js";
 import { validateUser } from "../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../utils/db/index.js";
-import {
-  applyCursorToWhere,
-  buildCursorPageResponse,
-} from "../../../utils/cursor.js";
+import { pageWindow, buildCursorPageResponse } from "../../../utils/cursor.js";
 import {
   CreateOrganizationSchema,
   ListOrganizationsQuerySchema,
@@ -272,7 +270,7 @@ export const createOrganization = async (req: Request, res: Response) => {
     throw new ConflictError("Organization with this slug already exists");
   }
 
-  const org = await db.$transaction(async (tx) => {
+  const org = await withTransaction(async (tx) => {
     const created = await db.organizations.create(body, tx);
     await logAuditTx(tx, {
       auth,
@@ -303,15 +301,18 @@ export const listOrganizations = async (req: Request, res: Response) => {
     req
   );
 
+  // The cursor's window; `countWhere` is set only when `includeTotal=true`.
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.organizations.getPaginated({
     take: query.limit,
-    orderBy: query.orderBy,
-    where: applyCursorToWhere(query),
+    orderBy,
+    where,
+    countWhere,
     includeArchived,
   });
 
-  // { data, hasMore, limit, nextCursor }
-  const page = buildCursorPageResponse(result, query);
+  // { data, hasMore, limit, nextCursor, prevCursor }, plus `total` when asked
+  const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map(formatOrganization) });
 };
 ```
@@ -322,6 +323,7 @@ export const listOrganizations = async (req: Request, res: Response) => {
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { validateBody, validateParams } from "../../../../utils/validateReq.js";
 import { formatOrganization } from "../../../../utils/transformers.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { requireOrgRole } from "../../../../utils/orgRoleAuth.js";
 import { ConflictError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../utils/auth.js";
@@ -350,7 +352,7 @@ export const updateOrganization = async (req: Request, res: Response) => {
     }
   }
 
-  const org = await db.$transaction(async (tx) => {
+  const org = await withTransaction(async (tx) => {
     const updated = await db.organizations.update(params.id, body, tx);
     await logAuditTx(tx, {
       auth,
@@ -382,6 +384,7 @@ The organization comes from the token; ownership is checked after the load.
 ```typescript
 import { validateOrganizationId } from "../../../../../middleware/organizationId.js";
 import { rethrowRestrictedAsConflict } from "../../../../../utils/prismaErrors.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { validateParams } from "../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../middleware/auth.js";
 import { ForbiddenError } from "../../../../../utils/errors.js";
@@ -400,7 +403,7 @@ export const deleteWebhookEndpoint = async (req: Request, res: Response) => {
     throw new ForbiddenError("Resource does not belong to this client");
   }
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     try {
       await db.webhookEndpoints.remove(id, tx);
     } catch (err) {
@@ -437,6 +440,8 @@ interface GetPaginatedOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
   /** Include archived rows (default false). Admin listing only. */
   includeArchived?: boolean;
 }
@@ -453,24 +458,27 @@ export const get = async (id: string, tx?: Prisma.TransactionClient) => {
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where, includeArchived } = options;
+  const { take, orderBy, where, countWhere, includeArchived } = options;
 
   // The archive guard spreads LAST so no caller-supplied filter can override it.
-  const whereClause = {
-    ...where,
-    ...(includeArchived ? {} : { archivedAt: null }),
-  };
+  const guard = includeArchived ? {} : { archivedAt: null };
 
-  // Over-fetch one row to learn whether another page exists.
-  const rows = await prisma.organization.findMany({
-    take: take + 1,
-    orderBy,
-    where: whereClause,
-    include: { _count: { select: { members: true } } },
-  });
+  // Over-fetch one row to learn whether another page exists; count only when
+  // the caller asked for `includeTotal`.
+  const [rows, total] = await Promise.all([
+    prisma.organization.findMany({
+      take: take + 1,
+      orderBy,
+      where: { ...where, ...guard },
+      include: { _count: { select: { members: true } } },
+    }),
+    countWhere
+      ? prisma.organization.count({ where: { ...countWhere, ...guard } })
+      : undefined,
+  ]);
 
   const hasMore = rows.length > take;
-  return { data: hasMore ? rows.slice(0, take) : rows, hasMore };
+  return { data: hasMore ? rows.slice(0, take) : rows, hasMore, total };
 };
 
 export const archive = async (id: string, tx?: Prisma.TransactionClient) => {
@@ -504,8 +512,8 @@ export const archive = async (id: string, tx?: Prisma.TransactionClient) => {
 ```
 
 Register a new file in `src/utils/db/index.ts` (`import * as organizations from "./organizations.js"`,
-added to the default export under its area) — `db` is one object across every table, plus
-`db.$transaction`.
+added to the default export under its area) — `db` is one object across every table. Transactions open with `withTransaction`
+(`src/utils/transaction.ts`), never through `db`.
 
 ## Raw SQL — `src/utils/db/buckets.ts`
 

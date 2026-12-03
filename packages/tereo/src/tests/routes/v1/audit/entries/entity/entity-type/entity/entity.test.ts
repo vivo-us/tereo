@@ -116,6 +116,30 @@ describe("GET /v1/audit/entries/entity/:entityType/:entityId", () => {
         expect(updates.map((e) => e.action)).toEqual(["UPDATE"]);
       });
 
+      it("counts the filtered history with includeTotal, on every page", async () => {
+        const entityType = "Product";
+        const entityId = `product-${generateUniqueId()}`;
+        for (const action of ["CREATE", "UPDATE", "UPDATE"]) {
+          await createEntry({ entityType, entityId, action });
+        }
+        await createEntry({ entityType, entityId, source: "other-service" });
+
+        const get = (params: Record<string, string>) =>
+          axios.get(`${BASE_URL}/entries/entity/${entityType}/${entityId}`, {
+            params: { "filter[source]": "test-service", limit: "2", ...params },
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        const first = await get({ includeTotal: "true" });
+        expect(first.data.total).toBe(3);
+        const next = await get({
+          includeTotal: "true",
+          cursor: first.data.nextCursor,
+        });
+        expect(next.data.data).toHaveLength(1);
+        expect(next.data.total).toBe(3);
+        expect("total" in (await get({})).data).toBe(false);
+      });
+
       it("should return empty array for non-existent entity", async () => {
         const response = await axios.get(
           `${BASE_URL}/entries/entity/NonExistent/no-such-id-${generateUniqueId()}`,

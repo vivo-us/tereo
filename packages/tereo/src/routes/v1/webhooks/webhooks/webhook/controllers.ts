@@ -6,6 +6,7 @@ import { enqueueCommittedDelivery } from "../../../../../jobs/webhookQueues.js";
 import { formatWebhookEndpoint } from "../../../../../utils/transformers.js";
 import { logAuditTx, computeChanges } from "../../../../../utils/outbox.js";
 import { webhookScope } from "../../../../../utils/webhookOwnership.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { TEST_EVENT_TYPE } from "../../../../../definitions/index.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../middleware/auth.js";
@@ -125,7 +126,7 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
     );
   }
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     // Masks resolve against the row as it is now: one read before this
     // transaction could write back a header value changed since.
     const current = await assertIfMatch(req, tx, () =>
@@ -205,7 +206,7 @@ export const archiveWebhookEndpoint = async (req: Request, res: Response) => {
     throw new AlreadyArchivedError("Webhook endpoint is already archived");
   }
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     const result = await db.webhookEndpoints.archive(id, tx);
     if (!result) throw new NotFoundError("Webhook endpoint not found");
     await logAuditTx(tx, {
@@ -234,7 +235,7 @@ export const restoreWebhookEndpoint = async (req: Request, res: Response) => {
     throw new NotArchivedError("Webhook endpoint is not archived");
   }
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     const result = await db.webhookEndpoints.restore(id, tx);
     if (!result) throw new NotFoundError("Webhook endpoint not found");
     await logAuditTx(tx, {
@@ -260,7 +261,7 @@ export const deleteWebhookEndpoint = async (req: Request, res: Response) => {
   const existing = await getVisibleEndpoint(id, auth, scope);
   assertNotProvisioned(existing);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     try {
       await db.webhookEndpoints.remove(id, tx);
     } catch (err) {
@@ -301,7 +302,7 @@ export const rotateSecret = async (req: Request, res: Response) => {
   const previousSecretExpiresAt =
     overlapMs > 0 ? new Date(Date.now() + overlapMs) : null;
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     const result = await db.webhookEndpoints.rotateSecret(
       id,
       previousSecretExpiresAt,
@@ -338,7 +339,7 @@ export const revokePreviousSecret = async (req: Request, res: Response) => {
   assertNotProvisioned(existing);
   assertNotManagedByIntegration(existing, scope);
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     const result = await db.webhookEndpoints.revokePreviousSecret(id, tx);
     await logAuditTx(tx, {
       auth,
@@ -384,7 +385,7 @@ export const testWebhookEndpoint = async (req: Request, res: Response) => {
     },
   };
 
-  const delivery = await db.$transaction(async (tx) => {
+  const delivery = await withTransaction(async (tx) => {
     const created = await db.webhookDeliveries.create(
       {
         webhookEndpointId: endpoint.id,

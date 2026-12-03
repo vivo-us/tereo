@@ -22,6 +22,7 @@ const toIso = (at: Date | string): string =>
 const listParams = (options: ListGuestsOptions) => {
   const params: Record<string, string | number | boolean> = {};
   if (options.limit != null) params.limit = options.limit;
+  if (options.includeTotal) params.includeTotal = true;
   if (options.cursor) params.cursor = options.cursor;
   if (options.sort) params.sort = options.sort;
   if (options.sortDir) params.sortDir = options.sortDir;

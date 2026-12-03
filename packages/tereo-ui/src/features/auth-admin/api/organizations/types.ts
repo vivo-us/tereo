@@ -27,11 +27,6 @@ export interface OrganizationMember {
   };
 }
 
-export interface OrganizationMembersResponse {
-  organizationId: string;
-  members: OrganizationMember[];
-}
-
 export interface CreateOrganizationInput {
   name: string;
   slug: string;

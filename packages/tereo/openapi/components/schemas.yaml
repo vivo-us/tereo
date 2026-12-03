@@ -54,3 +54,10 @@ RoleRef:
       type: string
     displayName:
       type: string
+
+ListTotal:
+  description: |
+    With `includeTotal=true`, how many rows the request's filters match across
+    every page, ignoring `cursor`. Absent otherwise.
+  type: integer
+  minimum: 0

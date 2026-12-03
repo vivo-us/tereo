@@ -26,7 +26,8 @@ interface ProviderDomainsProps {
 export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
   const { hasPermission } = useAuth();
   const canWrite = hasPermission("tereo.identity-providers.write");
-  const { data: domains, isLoading } = useProviderDomains(providerId);
+  const domainsQuery = useProviderDomains(providerId);
+  const domains = domainsQuery.data?.pages.flatMap((p) => p.data) ?? [];
   const deleteMutation = useDeleteProviderDomain();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<ProviderDomain | null>(null);
@@ -112,16 +113,28 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
           ) : undefined
         }
       />
-      {isLoading ? (
+      {domainsQuery.isLoading ? (
         <Spinner size="md" />
       ) : (
-        <Table
-          columns={columns}
-          rows={domains ?? []}
-          rowKey={(d) => d.id}
-          hover={false}
-          emptyMessage="No domains. Only invited people can sign in through this provider."
-        />
+        <>
+          <Table
+            columns={columns}
+            rows={domains}
+            rowKey={(d) => d.id}
+            hover={false}
+            emptyMessage="No domains. Only invited people can sign in through this provider."
+          />
+          {domainsQuery.hasNextPage && (
+            <Button
+              variant="secondary"
+              size="sm"
+              isLoading={domainsQuery.isFetchingNextPage}
+              onClick={() => domainsQuery.fetchNextPage()}
+            >
+              Load more
+            </Button>
+          )}
+        </>
       )}
       <DomainModal
         providerId={providerId}

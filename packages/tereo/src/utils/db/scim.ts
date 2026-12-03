@@ -3,9 +3,10 @@ import type { User } from "../../../prisma/generated/client/index.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { SYSTEM_USER_ID } from "../../definitions/systemUser.js";
 import { emailDomain, normalizeEmail } from "../email.js";
+import { prisma, withTransaction } from "./prisma.js";
 import type { ScimFilter } from "../scim/filter.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
-import { prisma } from "./prisma.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -102,12 +103,24 @@ export const touchConnection = async (id: string, tokenId: string) => {
   `;
 };
 
-export const listTokens = async (connectionId: string, tx?: Tx) => {
+/** The connection's unrevoked tokens, oldest first: at most a handful. */
+export const listLiveTokens = async (connectionId: string, tx?: Tx) => {
   return await (tx ?? prisma).scimToken.findMany({
-    where: { connectionId },
-    orderBy: { createdAt: "asc" },
+    where: { connectionId, revokedAt: null },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
 };
+
+/** A page of the connection's tokens, revoked ones included. */
+export const listTokensPage = (
+  connectionId: string,
+  opts: PageArgs<Prisma.ScimTokenWhereInput>
+) =>
+  findPage(opts, {
+    scope: { connectionId },
+    findMany: (q) => prisma.scimToken.findMany(q),
+    count: (q) => prisma.scimToken.count(q),
+  });
 
 export const createToken = async (
   input: { connectionId: string; hash: string; createdBy: string },
@@ -438,20 +451,19 @@ export const listVisibleUsers = async (
   if (filter.length === 0) {
     const where = managedWhere(scope.connectionId);
     // One snapshot, so the total and the page agree.
-    const [items, total] = await prisma.$transaction(
-      [
-        prisma.user.findMany({
+    return await withTransaction(
+      async (tx) => ({
+        items: await tx.user.findMany({
           where,
           include: { scimLink: true },
           orderBy: { id: "asc" },
           skip: page.skip,
           take: page.take,
         }),
-        prisma.user.count({ where }),
-      ],
+        total: await tx.user.count({ where }),
+      }),
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
     );
-    return { items, total };
   }
 
   const domains = domainsOnce(scope.providerId);

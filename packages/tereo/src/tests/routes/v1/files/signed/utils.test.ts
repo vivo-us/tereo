@@ -2,11 +2,10 @@
 // @module-tag files
 import { auditAndSpendShareUrl } from "../../../../../routes/v1/files/signed/utils.js";
 import { storeShareUrlNonce } from "../../../../../utils/shareUrlNonces.js";
+import { prisma, type Prisma } from "../../../../../utils/db/prisma.js";
 import { SYSTEM_USER_ID } from "../../../../../definitions/index.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { logAuditTx } from "../../../../../utils/outbox.js";
-import { prisma } from "../../../../../utils/db/prisma.js";
-import db from "../../../../../utils/db/index.js";
 import { randomUUID } from "crypto";
 
 describe("auditAndSpendShareUrl", () => {
@@ -76,13 +75,14 @@ describe("auditAndSpendShareUrl", () => {
 
   it("gives the nonce back when the commit fails after spending it", async () => {
     const verified = await minted();
-    const real = db.$transaction;
-    vi.spyOn(db, "$transaction").mockImplementationOnce((fn) =>
+    const real = prisma.$transaction.bind(prisma);
+    vi.spyOn(prisma, "$transaction").mockImplementationOnce(((
+      fn: (tx: Prisma.TransactionClient) => Promise<unknown>
+    ) =>
       real(async (tx) => {
         await fn(tx);
         throw new Error("commit failed");
-      })
-    );
+      })) as never);
     const failed = randomUUID();
     await expect(
       auditAndSpendShareUrl(verified, capped, auditFor(failed))

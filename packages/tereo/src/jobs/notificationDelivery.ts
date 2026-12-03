@@ -7,6 +7,7 @@ import { toConnectionView } from "../utils/notifications/connections.js";
 import { senderAccessSchema } from "../utils/notifications/accept.js";
 import { takeSendToken } from "../utils/notifications/rateLimit.js";
 import type { DeliveryRef } from "../utils/db/notifications.js";
+import { withTransaction } from "../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blobStore } from "../utils/blobStore/index.js";
 import { blockingConnection } from "../utils/redis.js";
@@ -17,7 +18,6 @@ import { isUsableAccount } from "../utils/users.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import type { Prisma } from "../utils/db/prisma.js";
 import { DelayedError, type Job } from "bullmq";
-import { prisma } from "../utils/db/prisma.js";
 import { emitTx } from "../utils/outbox.js";
 import { logger } from "../utils/logger.js";
 import db from "../utils/db/index.js";
@@ -55,9 +55,7 @@ const resolveConnection = async (
   connectionId: string | null
 ): Promise<NotificationConnection | null> => {
   const connection = connectionId
-    ? await prisma.notificationConnection.findUnique({
-        where: { id: connectionId },
-      })
+    ? await db.notificationConnections.findById(connectionId)
     : await db.notificationConnections.getDefault(channel);
   return connection?.isEnabled ? connection : null;
 };
@@ -90,19 +88,13 @@ const assertAttachmentsReadable = async (
   if (notification.senderUserId === SYSTEM_USER_ID) return;
   const buckets = [...new Set(attachments.map((a) => a.bucket))];
   const access = senderAccessSchema.safeParse(notification.senderAccess);
-  const sender = await prisma.user.findUnique({
-    where: { id: notification.senderUserId },
-    select: { isActive: true, expiresAt: true },
-  });
+  const sender = await db.users.findAccountState(notification.senderUserId);
   if (!access.success || !sender || !isUsableAccount(sender)) {
     throw attachmentForbidden(buckets[0]);
   }
   const { organizationId, ceiling } = access.data;
   if (organizationId) {
-    const organization = await prisma.organization.findFirst({
-      where: { id: organizationId, isActive: true, archivedAt: null },
-      select: { id: true },
-    });
+    const organization = await db.organizations.findActiveId(organizationId);
     if (!organization) throw attachmentForbidden(buckets[0]);
   }
   const auth = {
@@ -122,14 +114,9 @@ const assertAttachmentsReadable = async (
   // A public bucket serves anyone its current content, but its history only
   // grant holders (as at accept): a version made non-current since, or a
   // grant revoked since, must not still send.
-  const history = await prisma.objectVersion.findMany({
-    where: {
-      id: { in: attachments.map((a) => a.versionId) },
-      isCurrent: false,
-      object: { bucket: { policy: "public" } },
-    },
-    select: { object: { select: { bucket: { select: { name: true } } } } },
-  });
+  const history = await db.objectVersions.listPublicHistory(
+    attachments.map((a) => a.versionId)
+  );
   for (const bucket of new Set(history.map((v) => v.object.bucket.name))) {
     if (!(await holdsBucketGrant(auth, bucket))) {
       throw attachmentForbidden(bucket);
@@ -143,19 +130,11 @@ const toAttachmentStream = (a: StoredAttachment): AttachmentStream => ({
   contentType: a.contentType,
   size: a.size,
   async open() {
-    const version = await prisma.objectVersion.findFirst({
-      where: {
-        id: a.versionId,
-        objectId: a.objectId,
-        deletedAt: null,
-        isDeleteMarker: false,
-        object: {
-          deletedAt: null,
-          bucket: { name: a.bucket, deletedAt: null },
-        },
-      },
-      include: { contentBlob: true },
-    });
+    const version = await db.objectVersions.findStored(
+      a.versionId,
+      a.objectId,
+      a.bucket
+    );
     const blob = version?.contentBlob;
     if (!blob) throw attachmentMissing(a);
     if (!(await blobStore.exists(blob.fsPath))) throw attachmentMissing(a);
@@ -255,7 +234,7 @@ export async function processNotificationDelivery(
     connectionSlug: string | null,
     update: (tx: Prisma.TransactionClient) => Promise<{ count: number }>
   ) =>
-    prisma.$transaction(async (tx) => {
+    withTransaction(async (tx) => {
       if ((await update(tx)).count === 0) return false;
       const rolledUp = await db.notifications.rollUp(
         tx,
@@ -283,10 +262,7 @@ export async function processNotificationDelivery(
   if (delivery.attempts >= NOTIFICATION_DELIVERY_ATTEMPTS) {
     const lastError = delivery.lastError ?? "attempts_exhausted";
     const used = delivery.connectionId
-      ? await prisma.notificationConnection.findUnique({
-          where: { id: delivery.connectionId },
-          select: { slug: true },
-        })
+      ? await db.notificationConnections.findSlug(delivery.connectionId)
       : null;
     await settle("failed", used?.slug ?? null, (tx) =>
       db.notifications.markFailed(tx, ref, lastError, "pending")

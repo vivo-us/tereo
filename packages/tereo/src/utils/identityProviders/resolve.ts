@@ -7,6 +7,7 @@ import { createUserInOrganizationTx } from "../userLifecycle.js";
 import { uniqueViolationFields } from "../prismaErrors.js";
 import { emailDomain, normalizeEmail } from "../email.js";
 import { markVerifiedFromProvider } from "./verify.js";
+import { withTransaction } from "../transaction.js";
 import type { ScimUserLink } from "../db/scim.js";
 import { isUsableAccount } from "../users.js";
 import type { Prisma } from "../db/prisma.js";
@@ -105,7 +106,7 @@ const signInLinked = async (
   // A deactivated or expired account is not signed in: the provider's word
   // about it changes nothing.
   if (user.emailVerifiedAt === null && isUsableAccount(user)) {
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       markVerifiedFromProvider(tx, { userId: user.id, provider, identity })
     );
   }
@@ -172,7 +173,7 @@ const claimScimUser = async (
   // Again under the user's row lock, which SCIM's writes and an admin's
   // unlink take: a deactivation, delete, unlink or pause that committed
   // since the checks above stops the link.
-  const outcome = await db.$transaction(async (tx) => {
+  const outcome = await withTransaction(async (tx) => {
     await db.users.lockForSignInChange(user.id, tx);
     const link = await db.scim.getLinkByUser(user.id, tx);
     const current = await db.scim.getConnectionByProvider(provider.id, tx);
@@ -247,7 +248,7 @@ const resolveOnce = async (
         (await signInLinked(provider, identity)) ?? { error: "account_exists" }
       );
     }
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       linkIdentity(
         tx,
         { userId: invite.userId, email: invite.user.email },
@@ -292,7 +293,7 @@ const provision = async (
 ): Promise<string> => {
   const placement = await domainPlacement(provider.id, domainId);
 
-  return await db.$transaction(async (tx) => {
+  return await withTransaction(async (tx) => {
     const firstName = clip(identity.firstName);
     const lastName = clip(identity.lastName);
     const user = await createUserInOrganizationTx(

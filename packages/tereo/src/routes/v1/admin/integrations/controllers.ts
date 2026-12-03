@@ -2,6 +2,7 @@ import { assertAdministersOrganization } from "../../../../utils/orgRoleAuth.js"
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { createIntegrationTx } from "../../../../utils/integrations.js";
 import { formatIntegration } from "../../../../utils/transformers.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { BadRequestError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../utils/auth.js";
 import { slugify } from "../../../../utils/services.js";
@@ -48,7 +49,7 @@ export const createIntegration = async (req: Request, res: Response) => {
   const clientId = generateClientId();
   const { plainSecret, hashedSecret } = generateClientSecret();
 
-  const integration = await db.$transaction((tx) =>
+  const integration = await withTransaction((tx) =>
     createIntegrationTx(
       tx,
       {
@@ -70,11 +71,12 @@ export const createIntegration = async (req: Request, res: Response) => {
 
 export const listIntegrations = async (req: Request, res: Response) => {
   const query = validateQuery(ListIntegrationsQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.services.getIntegrationsPaginated({
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: page.data.map(formatIntegration) });

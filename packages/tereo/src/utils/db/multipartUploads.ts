@@ -1,6 +1,6 @@
 import { BadRequestError, ConflictError, NotFoundError } from "../errors.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
-import { prisma } from "./prisma.js";
+import { prisma, withTransaction } from "./prisma.js";
 import { v7 as uuidv7 } from "uuid";
 import {
   generateStagingDek,
@@ -153,7 +153,7 @@ export const listParts = async (uploadId: string) => {
  * read here are not displaced while being read.
  */
 export const getActiveWithParts = async (uploadId: string) =>
-  prisma.$transaction(async (tx) => {
+  withTransaction(async (tx) => {
     await tx.$queryRaw`
       SELECT "id" FROM "files"."multipart_uploads"
       WHERE "id" = ${uploadId}::uuid
@@ -201,7 +201,7 @@ export const upsertPart = async (
     };
   }
 ) =>
-  prisma.$transaction(async (tx) => {
+  withTransaction(async (tx) => {
     // Parts of one upload are recorded one at a time, so each sees the bytes
     // the others staged.
     const rows = await tx.$queryRaw<{ active: boolean }[]>`
@@ -403,3 +403,49 @@ export const listFinalisedNeedingCleanup = async (
     orderBy: { createdAt: "asc" },
   });
 };
+
+// ============================================
+// MASTER KEY REWRAP
+// ============================================
+
+/** A page of open uploads by id after `afterId`, with their staging DEKs. */
+export const listStagingDeksPage = (
+  afterId: string | undefined,
+  take: number
+) =>
+  prisma.multipartUpload.findMany({
+    where: {
+      completedAt: null,
+      abortedAt: null,
+      ...(afterId ? { id: { gt: afterId } } : {}),
+    },
+    orderBy: { id: "asc" },
+    take,
+    select: {
+      id: true,
+      wrappedStagingDek: true,
+      stagingDekMasterKeyVersion: true,
+    },
+  });
+
+/**
+ * Stores an upload's staging DEK wrapped under `targetVersion`; matches
+ * nothing if the row changed since it was read. Returns the rows changed.
+ */
+export const rewrapStagingDek = (
+  row: {
+    id: string;
+    stagingDekMasterKeyVersion: number;
+    wrappedStagingDek: Uint8Array;
+  },
+  newWrapped: Buffer,
+  targetVersion: number
+) =>
+  prisma.$executeRaw`
+        UPDATE "files"."multipart_uploads"
+        SET "wrapped_staging_dek" = ${newWrapped}::bytea,
+            "staging_dek_master_key_version" = ${targetVersion}
+        WHERE "id" = ${row.id}
+          AND "staging_dek_master_key_version" = ${row.stagingDekMasterKeyVersion}
+          AND "wrapped_staging_dek" = ${Buffer.from(row.wrappedStagingDek)}::bytea
+      `;

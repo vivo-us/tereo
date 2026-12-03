@@ -47,6 +47,7 @@
           maximum: 200
           default: 50
       - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
       - $ref: "../../components/parameters.yaml#/SortParam"
       - $ref: "../../components/parameters.yaml#/SortDirParam"
       - $ref: "../../components/parameters.yaml#/FilterValueParam"

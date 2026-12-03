@@ -16,7 +16,7 @@ export const getByEntity = async (req: Request, res: Response) => {
 
   // filter[organizationId] was already applied by resolveAuditOrganizationId.
   const { organizationId: _requested, ...filters } = query.where ?? {};
-  const { where, orderBy, direction } = pageWindow(
+  const { where, orderBy, direction, countWhere } = pageWindow(
     { ...query, where: filters },
     {
       entityType: params.entityType,
@@ -30,6 +30,7 @@ export const getByEntity = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   res.json(buildCursorPageResponse(result, query, { direction }));
 };

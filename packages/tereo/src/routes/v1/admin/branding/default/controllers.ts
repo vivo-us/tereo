@@ -1,5 +1,6 @@
 import { AdminProfileBodySchema } from "../../../../../utils/branding/schema.js";
 import { assertBrandingAdmin } from "../../../../../utils/branding/access.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { profileView } from "../../../../../utils/branding/view.js";
 import { validateBody } from "../../../../../utils/validateReq.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
@@ -26,7 +27,7 @@ export const putDefaultBranding = async (req: Request, res: Response) => {
   const values = await resolveImageRefs(
     validateBody(AdminProfileBodySchema, req)
   );
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () =>
       db.brandingProfiles.lockForWrite({ clientUuid: null }, tx)
     );
@@ -39,7 +40,7 @@ export const putDefaultBranding = async (req: Request, res: Response) => {
 export const deleteDefaultBranding = async (req: Request, res: Response) => {
   const user = validateUser(req);
   assertBrandingAdmin(user);
-  await db.$transaction((tx) => deleteProfileTx(tx, { client: null }, user));
+  await withTransaction((tx) => deleteProfileTx(tx, { client: null }, user));
   await invalidateAfterWrite();
   res.status(204).send();
 };

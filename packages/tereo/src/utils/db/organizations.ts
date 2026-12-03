@@ -1,7 +1,11 @@
-import { OrgMemberRole } from "../../../prisma/generated/client/index.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
+import { findPage, type PageArgs } from "./page.js";
 import { replaceAssignments } from "./roles.js";
 import { prisma } from "./prisma.js";
+import {
+  OrgMemberRole,
+  UserType,
+} from "../../../prisma/generated/client/index.js";
 import {
   AlreadyArchivedError,
   ArchivedError,
@@ -30,6 +34,8 @@ interface GetPaginatedOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The filters without the cursor's clause: given, `total` counts them. */
+  countWhere?: Record<string, unknown>;
   /** Include archived rows (default false). Admin listing only. */
   includeArchived?: boolean;
 }
@@ -71,6 +77,23 @@ export const getNames = async (ids: string[]): Promise<Map<string, string>> => {
   return new Map(rows.map((o) => [o.id, o.name]));
 };
 
+/** The organization's id when it is active and not archived, else null. */
+export const findActiveId = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.findFirst({
+    where: { id, isActive: true, archivedAt: null },
+    select: { id: true },
+  });
+
+/** Which of `ids` name an organization, archived included. */
+export const listExistingIds = async (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organization.findMany({
+    where: { id: { in: ids } },
+    select: { id: true },
+  });
+
 /** Admin lookup that also returns archived organizations. */
 export const getAny = async (id: string, tx?: Prisma.TransactionClient) => {
   const db = tx ?? prisma;
@@ -103,26 +126,28 @@ export const getByCodeAny = async (code: string) => {
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where, includeArchived } = options;
+  const { take, orderBy, where, countWhere, includeArchived } = options;
 
   // The archive guard spreads LAST so no caller-supplied filter can
   // override it.
-  const whereClause = {
-    ...where,
-    ...(includeArchived ? {} : { archivedAt: null }),
-  };
+  const guard = includeArchived ? {} : { archivedAt: null };
 
-  const rows = await prisma.organization.findMany({
-    take: take + 1,
-    orderBy: orderBy as Record<string, "asc" | "desc">[],
-    where: whereClause,
-    include: { _count: { select: { members: true } } },
-  });
+  const [rows, total] = await Promise.all([
+    prisma.organization.findMany({
+      take: take + 1,
+      orderBy: orderBy as Record<string, "asc" | "desc">[],
+      where: { ...where, ...guard },
+      include: { _count: { select: { members: true } } },
+    }),
+    countWhere
+      ? prisma.organization.count({ where: { ...countWhere, ...guard } })
+      : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = hasMore ? rows.slice(0, take) : rows;
 
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 export const create = async (
@@ -237,6 +262,31 @@ export const getMembers = async (orgId: string) => {
   });
 };
 
+/** A page of the organization's members, each with their user. */
+export const listMembersPage = (
+  orgId: string,
+  args: PageArgs<Prisma.OrganizationMemberWhereInput>
+) =>
+  findPage(args, {
+    scope: { organizationId: orgId },
+    findMany: (q) =>
+      prisma.organizationMember.findMany({
+        ...q,
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              isActive: true,
+              expiresAt: true,
+            },
+          },
+        },
+      }),
+    count: (q) => prisma.organizationMember.count(q),
+  });
+
 export const getMembership = async (
   orgId: string,
   userId: string,
@@ -275,6 +325,28 @@ export const hasManagingMembership = async (
     select: { id: true },
   });
   return row !== null;
+};
+
+/**
+ * Whether the user is a member of the organization while it is active, and
+ * with `roles`, in one of those roles.
+ */
+export const isActiveMember = async (
+  userId: string,
+  organizationId: string,
+  roles?: ("member" | "admin" | "owner")[],
+  tx?: Prisma.TransactionClient
+): Promise<boolean> => {
+  const member = await (tx ?? prisma).organizationMember.findFirst({
+    where: {
+      userId,
+      organizationId,
+      ...(roles && { memberRole: { in: roles } }),
+      organization: { isActive: true, archivedAt: null },
+    },
+    select: { id: true },
+  });
+  return member !== null;
 };
 
 export const getUserOrganizations = async (userId: string) => {
@@ -320,33 +392,44 @@ export const searchActive = async (options: {
   orderBy: Record<string, "asc" | "desc">[];
   /** The page's cursor clause. */
   where?: Record<string, unknown>;
+  /** The window without the cursor's clause: given, `total` counts it. */
+  countWhere?: Record<string, unknown>;
 }) => {
-  const { userId, membersOnly, search, take, orderBy, where } = options;
-  const rows = await prisma.organization.findMany({
-    take: take + 1,
-    orderBy,
-    where: {
-      AND: [
-        (where ?? {}) as Prisma.OrganizationWhereInput,
-        { isActive: true, archivedAt: null },
-        membersOnly ? { members: { some: { userId } } } : {},
-        search
-          ? {
-              OR: [
-                { name: { contains: search, mode: "insensitive" } },
-                { slug: { contains: search, mode: "insensitive" } },
-              ],
-            }
-          : {},
-      ],
-    },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      members: { where: { userId }, select: { memberRole: true } },
-    },
+  const { userId, membersOnly, search, take, orderBy, where, countWhere } =
+    options;
+  const scoped = (
+    clause: Record<string, unknown> | undefined
+  ): Prisma.OrganizationWhereInput => ({
+    AND: [
+      (clause ?? {}) as Prisma.OrganizationWhereInput,
+      { isActive: true, archivedAt: null },
+      membersOnly ? { members: { some: { userId } } } : {},
+      search
+        ? {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { slug: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : {},
+    ],
   });
+  const [rows, total] = await Promise.all([
+    prisma.organization.findMany({
+      take: take + 1,
+      orderBy,
+      where: scoped(where),
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        members: { where: { userId }, select: { memberRole: true } },
+      },
+    }),
+    countWhere
+      ? prisma.organization.count({ where: scoped(countWhere) })
+      : undefined,
+  ]);
 
   const hasMore = rows.length > take;
   const data = (hasMore ? rows.slice(0, take) : rows).map(
@@ -355,7 +438,7 @@ export const searchActive = async (options: {
       memberRole: members[0]?.memberRole ?? null,
     })
   );
-  return { data, hasMore };
+  return { data, hasMore, total };
 };
 
 export const addMember = async (
@@ -453,4 +536,153 @@ export const setMemberRoles = async (
   // Roles that stay keep their rows, and so their expiry.
   await replaceAssignments(tx ?? prisma, userId, orgId, roleIds, creatable);
   return await getMemberRoles(orgId, userId, tx);
+};
+
+/** Which of `ids` name an organization that is not archived. */
+export const listUnarchivedIds = (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organization.findMany({
+    where: { id: { in: ids }, archivedAt: null },
+    select: { id: true },
+  });
+
+/** An organization other than `exceptId` holding this slug or code, or null. */
+export const findSlugOrCodeHolder = (
+  slug: string,
+  code: string,
+  exceptId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organization.findFirst({
+    where: { id: { not: exceptId }, OR: [{ slug }, { code }] },
+  });
+
+/** The organization's row, or null. */
+export const findRow = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.findUnique({ where: { id } });
+
+/** The organization's row. */
+export const getRow = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.findUniqueOrThrow({ where: { id } });
+
+/** Writes these columns of the organization's row; returns it. */
+export const updateById = (
+  id: string,
+  data: Prisma.OrganizationUncheckedUpdateInput,
+  tx: Prisma.TransactionClient
+) => tx.organization.update({ where: { id }, data });
+
+/** Inserts the organizations, skipping any that clash. */
+export const insertIfAbsent = async (
+  data: Prisma.OrganizationCreateManyInput[],
+  tx?: Prisma.TransactionClient
+) => {
+  await (tx ?? prisma).organization.createMany({ data, skipDuplicates: true });
+};
+
+/** Adds the user to the organization with this role; returns the membership row. */
+export const insertMember = (
+  data: Prisma.OrganizationMemberUncheckedCreateInput,
+  tx: Prisma.TransactionClient
+) => tx.organizationMember.create({ data });
+
+/** These users' memberships of organizations that are not archived. */
+export const listLiveMemberships = (
+  userIds: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organizationMember.findMany({
+    where: {
+      userId: { in: userIds },
+      organization: { archivedAt: null },
+    },
+    select: { userId: true, organizationId: true },
+  });
+
+/** How many owners the organization has besides this user. */
+export const countOwnersExcept = (
+  orgId: string,
+  userId: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.organizationMember.count({
+    where: { organizationId: orgId, memberRole: "owner", NOT: { userId } },
+  });
+
+/** Serializes changes to the organization's owners, to commit. */
+export const lockOwners = (orgId: string, tx: Prisma.TransactionClient) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`core:org-owners:${orgId}`}, 0))`;
+
+/** 1 if the organization exists and is not archived, else 0. */
+export const countUnarchived = (id: string, tx?: Prisma.TransactionClient) =>
+  (tx ?? prisma).organization.count({ where: { id, archivedAt: null } });
+
+/** How many of these users own the organization. */
+export const countOwnersAmong = (
+  organizationId: string,
+  userIds: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.organizationMember.count({
+    where: { organizationId, userId: { in: userIds }, memberRole: "owner" },
+  });
+
+/** The ids of these users who are members of the organization. */
+export const listMemberIdsAmong = async (
+  organizationId: string,
+  userIds: string[],
+  tx?: Prisma.TransactionClient
+): Promise<string[]> => {
+  const rows = await (tx ?? prisma).organizationMember.findMany({
+    where: { organizationId, userId: { in: userIds } },
+    select: { userId: true },
+  });
+  return rows.map((m) => m.userId);
+};
+
+/**
+ * The organization a user belongs to through a membership of one not
+ * archived (a guest has at most one), or null.
+ */
+export const findLiveMembershipOrgId = (
+  userId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).organizationMember.findFirst({
+    where: { userId, organization: { archivedAt: null } },
+    select: { organizationId: true },
+  });
+
+/**
+ * The organization's guest members who also belong to another organization
+ * that is not archived, with their email.
+ */
+export const listGuestsMemberElsewhere = (
+  organizationId: string,
+  tx: Prisma.TransactionClient
+) =>
+  tx.organizationMember.findMany({
+    where: {
+      organizationId,
+      user: {
+        userType: UserType.guest,
+        organizationMembers: {
+          some: {
+            organizationId: { not: organizationId },
+            organization: { archivedAt: null },
+          },
+        },
+      },
+    },
+    include: { user: { select: { email: true } } },
+  });
+
+/** Deletes the membership row. */
+export const deleteMemberById = async (
+  id: string,
+  tx: Prisma.TransactionClient
+) => {
+  await tx.organizationMember.delete({ where: { id } });
 };

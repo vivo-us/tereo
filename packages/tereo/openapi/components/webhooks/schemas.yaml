@@ -371,6 +371,8 @@ ListWebhookEndpointsResponse:
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
       examples:
         - "eyJ2IjoxLCJrdiI6MSwicyI6ImNyZWF0ZWRBdCJ9.abc..."
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -512,6 +514,8 @@ ListWebhookDeliveriesResponse:
     prevCursor:
       type: [string, "null"]
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore
@@ -617,6 +621,8 @@ ListEventTypesResponse:
     prevCursor:
       type: [string, "null"]
       description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
   required:
     - data
     - hasMore

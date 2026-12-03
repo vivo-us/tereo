@@ -3,9 +3,8 @@ import { closeRedisEmitter } from "../websocket/emitters/redisEmitter.js";
 import { runGenerateSecretCli } from "./generateSecret/index.js";
 import { runOutboxReplayCli } from "./outboxReplay/index.js";
 import { runRegisterCoreCli } from "./registerCore/index.js";
-import { disconnectDatabase } from "../utils/db/prisma.js";
+import { disconnectDatabase } from "../utils/db/index.js";
 import { runRewrapCli } from "./rewrapMasterKey/index.js";
-import { flushRealtime } from "../utils/realtime.js";
 import {
   runProvisionCli,
   runProvisioningSchemaCli,
@@ -64,8 +63,6 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    // Websocket messages a command queued, before the database closes.
-    await flushRealtime();
     await closeRedisEmitter();
     await disconnectDatabase();
   });

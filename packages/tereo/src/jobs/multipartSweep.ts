@@ -2,6 +2,7 @@ import { getMultipartSweepQueue, MULTIPART_SWEEP_QUEUE } from "./queues.js";
 import { bucketEventScope, emitTx, logAuditTx } from "../utils/outbox.js";
 import { createTimeBoxedLoop, isShuttingDown } from "./jobUtils.js";
 import { sweepStaleScratchFiles } from "../utils/scratchFiles.js";
+import { withTransaction } from "../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blobStore } from "../utils/blobStore/index.js";
 import { blockingConnection } from "../utils/redis.js";
@@ -28,7 +29,7 @@ async function processMultipartSweepTick(): Promise<{
   for (const upload of expired) {
     if (isShuttingDown()) break;
     try {
-      const aborted = await db.$transaction(async (tx) => {
+      const aborted = await withTransaction(async (tx) => {
         if (!(await db.multipartUploads.markAborted(upload.id, tx))) {
           return false;
         }

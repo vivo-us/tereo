@@ -11,6 +11,7 @@ import {
   archiveGroup,
   createGroup,
   emitGroupEvent,
+  notifyGroupChangeTx,
   restoreGroup,
   setGroupRoles,
   updateGroup,
@@ -44,11 +45,7 @@ const resultEntry = (group: { slug: string; organizationId?: string | null }) =>
  */
 const lockMembers = async (tx: Tx, groupIds: string[]): Promise<void> => {
   if (groupIds.length === 0) return;
-  const rows = await tx.groupMember.findMany({
-    where: { groupId: { in: groupIds } },
-    select: { userId: true },
-    distinct: ["userId"],
-  });
+  const rows = await db.groups.listMemberUserIdsOf(groupIds, tx);
   for (const id of rows.map((r) => r.userId).sort())
     await db.users.lockAuthority(id, tx);
 };
@@ -60,7 +57,7 @@ const lockMembers = async (tx: Tx, groupIds: string[]): Promise<void> => {
  * another scope, which is fixed once created.
  */
 export const groupProblems = async (
-  tx: Tx,
+  tx: Tx | undefined,
   set: ProvisioningSet
 ): Promise<string[]> => {
   const declared = declaredGroups(set);
@@ -69,23 +66,12 @@ export const groupProblems = async (
     ...new Set(declared.flatMap(({ group }) => group.organizationId ?? [])),
   ];
   const liveOrgs = new Set(
-    (
-      await tx.organization.findMany({
-        where: { id: { in: orgIds }, archivedAt: null },
-        select: { id: true },
-      })
-    ).map((o) => o.id)
+    (await db.organizations.listUnarchivedIds(orgIds, tx)).map((o) => o.id)
   );
-  const rows = await tx.group.findMany({
-    where: { slug: { in: declared.map(({ group }) => group.slug) } },
-    select: {
-      slug: true,
-      organizationId: true,
-      definitionSource: true,
-      unprovisionedAt: true,
-      archivedAt: true,
-    },
-  });
+  const rows = await db.groups.listSlugStates(
+    declared.map(({ group }) => group.slug),
+    tx
+  );
   const declaredKeys = new Set(
     declared.map(({ group }) => groupScopeKey(group))
   );
@@ -132,8 +118,8 @@ export const groupProblems = async (
 /**
  * Creates or brings in line each declared group, once the roles it names
  * exist: name, description and roles, restoring one archived after it was
- * dropped. Members are never touched. Returns what `afterGroupChange` needs
- * once the apply commits.
+ * dropped. Members are never touched. Returns what `notifyGroupChangeTx`
+ * needs, in the apply's transaction.
  */
 export const applyGroups = async (
   tx: Tx,
@@ -169,13 +155,11 @@ export const applyGroups = async (
 
   const planned = [];
   for (const { group, roleIds } of resolved) {
-    const existing = await tx.group.findFirst({
-      where: {
-        slug: group.slug,
-        organizationId: group.organizationId ?? null,
-        definitionSource: "provisioned",
-      },
-    });
+    const existing = await db.groups.findProvisioned(
+      group.slug,
+      group.organizationId ?? null,
+      tx
+    );
     // setGroupRoles locks every member's authority: skipped when nothing
     // would change, as on most starts.
     const current = new Set(
@@ -286,13 +270,7 @@ const undeclaredLiveGroups = async (tx: Tx, set: ProvisioningSet) => {
   const declaredKeys = new Set(
     declaredGroups(set).map(({ group }) => groupScopeKey(group))
   );
-  const rows = await tx.group.findMany({
-    where: {
-      definitionSource: "provisioned",
-      unprovisionedAt: null,
-      archivedAt: null,
-    },
-  });
+  const rows = await db.groups.listLiveProvisioned(tx);
   return rows.filter((row) => !declaredKeys.has(groupScopeKey(row)));
 };
 
@@ -329,21 +307,16 @@ export const markGroupsMissing = async (
  * so a return restores them. Each group in its own transaction from
  * `inTransaction`, which holds the provisioning lock: one transaction never
  * holds a group's admin-remains lock while it waits on the next group's
- * locks, and a group that fails is logged and left to the next run. Returns
- * the count and the members whose permissions changed, for
- * `afterGroupChange` once committed.
+ * locks, and a group that fails is logged and left to the next run. Each
+ * tells its members to refresh in its transaction. Returns the count and the
+ * members whose permissions changed.
  */
 export const archiveDueGroups = async (
   inTransaction: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>,
   cutoff: Date
 ): Promise<{ count: number } & Changes> => {
-  const dueWhere = {
-    definitionSource: "provisioned" as const,
-    unprovisionedAt: { lte: cutoff },
-    archivedAt: null,
-  };
   const due = await inTransaction((tx) =>
-    tx.group.findMany({ where: dueWhere, select: { id: true } })
+    db.groups.listDueForArchive(cutoff, tx)
   );
   const affected = new Set<string>();
   let count = 0;
@@ -351,11 +324,16 @@ export const archiveDueGroups = async (
     try {
       const change = await inTransaction(async (tx) => {
         // An apply in between may have declared it again.
-        if (!(await tx.group.findFirst({ where: { id, ...dueWhere } }))) {
+        if (!(await db.groups.isDueForArchive(id, cutoff, tx))) {
           return null;
         }
         await lockMembers(tx, [id]);
-        return archiveGroup(PROVISIONING, id, tx);
+        const archived = await archiveGroup(PROVISIONING, id, tx);
+        await notifyGroupChangeTx(tx, {
+          affectedUserIds: archived.affectedUserIds,
+          revokedJtis: [],
+        });
+        return archived;
       });
       if (!change) continue;
       count++;

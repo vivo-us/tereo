@@ -1,4 +1,5 @@
 import { getAccessibleBucket } from "../../../../../../utils/bucketAccess.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../middleware/accessLog.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
@@ -93,7 +94,7 @@ export const createArchive = async (req: Request, res: Response) => {
 
   // Signed inside the transaction, so a signing failure leaves no archive row
   // or audit entry behind.
-  const { archive, signed } = await db.$transaction(async (tx) => {
+  const { archive, signed } = await withTransaction(async (tx) => {
     const a = await db.archives.create(
       {
         bucketId: bucket.id,

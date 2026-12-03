@@ -15,10 +15,6 @@ const ALLOWED: Record<string, string> = {
   "utils/db/roles.ts": "owns the merge of direct and group assignments",
   "utils/db/organizations.ts":
     "getMemberRoles backs the org role editor, which edits direct assignments only",
-  "utils/serviceAccess.ts":
-    "a service's access is held by its service account, never a group member",
-  "utils/integrations.ts":
-    "an integration's roles are held by its service account, never a group member",
   "utils/provisioning/apply.ts":
     "revokes guests' tokens; guests are never group members",
   "routes/v1/admin/roles/role/controllers.ts":

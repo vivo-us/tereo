@@ -1,9 +1,9 @@
 // @module-tag int
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import db from "../../../../../../../utils/db/index.js";
 import { randomUUID } from "node:crypto";
 import {
   HTTP_STATUS,
@@ -26,6 +26,11 @@ import {
   PROVISIONING,
   type ApiGroup,
 } from "../../../../../../support/groups.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../../support/pages.js";
 
 const groupIds: string[] = [];
 let reader: string;
@@ -35,7 +40,7 @@ const groupWith = async (
   userId: string,
   organizationId: string | null = null
 ) => {
-  const group = await db.$transaction(async (tx) => {
+  const group = await withTransaction(async (tx) => {
     const { group } = await createGroup(
       PROVISIONING,
       { organizationId, slug: groupSlug("user"), name: "Member of" },
@@ -96,7 +101,7 @@ describe("GET /v1/admin/users/:id/groups", () => {
   it("leaves archived groups out unless includeArchived=true", async () => {
     const user = (await createTestUser()).id;
     const group = await groupWith(user);
-    await db.$transaction((tx) => archiveGroup(PROVISIONING, group.id, tx));
+    await withTransaction((tx) => archiveGroup(PROVISIONING, group.id, tx));
 
     const live = await adminApi("GET", `/users/${user}/groups`, reader);
     expect(live.body.data).toEqual([]);
@@ -106,6 +111,61 @@ describe("GET /v1/admin/users/:id/groups", () => {
       reader
     );
     expect(all.body.data.map((g: ApiGroup) => g.id)).toEqual([group.id]);
+  });
+
+  it("pages the groups oldest first, under the same includeArchived", async () => {
+    const user = (await createTestUser()).id;
+    const groups: Awaited<ReturnType<typeof groupWith>>[] = [];
+    for (let i = 0; i < 5; i++) groups.push(await groupWith(user));
+    await withTransaction((tx) => archiveGroup(PROVISIONING, groups[4].id, tx));
+    const path = `/v1/admin/users/${user}/groups`;
+
+    const all = await walkPages(path, reader, {
+      limit: "2",
+      includeArchived: "true",
+    });
+    expect(all.pages.map((p) => p.body.data.length)).toEqual([2, 2, 1]);
+    expect(all.forward).toEqual(groups.map((g) => g.id));
+    expect(all.backward).toEqual(groups.map((g) => g.id));
+    const live = await walkPages(path, reader, { limit: "2" });
+    expect(live.forward).toEqual(groups.slice(0, 4).map((g) => g.id));
+
+    const other = await getPage(path, reader, {
+      limit: "2",
+      cursor: all.pages[0].body.nextCursor!,
+    });
+    expect(other.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(other.body.error).toBe("invalid_cursor");
+  });
+
+  it("counts the user's groups, under the same includeArchived, with includeTotal", async () => {
+    const user = (await createTestUser()).id;
+    const groups: Awaited<ReturnType<typeof groupWith>>[] = [];
+    for (let i = 0; i < 3; i++) groups.push(await groupWith(user));
+    await withTransaction((tx) => archiveGroup(PROVISIONING, groups[2].id, tx));
+    const path = `/v1/admin/users/${user}/groups`;
+
+    expect(await readTotals(path, reader, { limit: "1" })).toEqual({
+      total: 2,
+      nextTotal: 2,
+      omittedWithoutFlag: true,
+    });
+    expect(
+      await readTotals(path, reader, { limit: "2", includeArchived: "true" })
+    ).toEqual({ total: 3, nextTotal: 3, omittedWithoutFlag: true });
+  });
+
+  it("defaults to 50 groups a page and refuses a limit over 200", async () => {
+    const user = (await createTestUser()).id;
+    const path = `/v1/admin/users/${user}/groups`;
+    expect((await getPage(path, reader)).body).toMatchObject({
+      hasMore: false,
+      limit: 50,
+      nextCursor: null,
+      prevCursor: null,
+    });
+    const over = await getPage(path, reader, { limit: "201" });
+    expect(over.status).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
   it("returns 404 for a missing user", async () => {

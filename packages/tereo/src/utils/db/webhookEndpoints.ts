@@ -1,6 +1,7 @@
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import { newEndpointSecret } from "../webhookSecrets.js";
 import type { GetPaginatedOptions } from "./types.js";
+import { findPage, type PageArgs } from "./page.js";
 import { NotFoundError } from "../errors.js";
 import { userRefSelect } from "../refs.js";
 import { prisma } from "./prisma.js";
@@ -96,20 +97,14 @@ export const getForUpdate = async (
 };
 
 export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where: filterWhere } = options;
-  const where = filterWhere ?? {};
-
-  const rows = await prisma.webhookEndpoint.findMany({
-    where,
-    take: take + 1,
-    orderBy,
-    include,
-  });
-
-  const hasMore = rows.length > take;
-  const data = (hasMore ? rows.slice(0, take) : rows).map(withEventTypes);
-
-  return { data, hasMore };
+  const page = await findPage(
+    options as PageArgs<Prisma.WebhookEndpointWhereInput>,
+    {
+      findMany: (q) => prisma.webhookEndpoint.findMany({ ...q, include }),
+      count: (q) => prisma.webhookEndpoint.count(q),
+    }
+  );
+  return { ...page, data: page.data.map(withEventTypes) };
 };
 
 /**
@@ -354,3 +349,109 @@ export const findActiveByOrgAndEvent = async (
   });
   return rows.map(withEventTypes);
 };
+
+// ============================================
+// SIGNING SECRETS
+// ============================================
+
+/** An endpoint's id and its stored (sealed or not) signing secrets. */
+export interface StoredEndpointSecrets {
+  id: string;
+  signingSecret: string;
+  previousSigningSecret: string | null;
+  previousSecretExpiresAt: Date | null;
+}
+
+/**
+ * Writes the current secret back resealed, while it still holds `stored`:
+ * a rotation meanwhile wins. A reseal is not an edit, so updatedAt stays.
+ */
+export const resealSigningSecret = (
+  id: string,
+  resealed: string,
+  hint: string,
+  stored: string
+) =>
+  prisma.$executeRaw`
+          UPDATE "webhooks"."webhook_endpoints"
+          SET "signing_secret" = ${resealed},
+              "signing_secret_hint" = COALESCE("signing_secret_hint", ${hint})
+          WHERE "id" = ${id}::uuid AND "signing_secret" = ${stored}`;
+
+/** `resealSigningSecret` for the previous secret. */
+export const resealPreviousSigningSecret = (
+  id: string,
+  resealed: string,
+  stored: string
+) =>
+  prisma.$executeRaw`
+          UPDATE "webhooks"."webhook_endpoints"
+          SET "previous_signing_secret" = ${resealed}
+          WHERE "id" = ${id}::uuid AND "previous_signing_secret" = ${stored}`;
+
+/**
+ * Clears every previous secret past its overlap. Not an edit, so updatedAt
+ * stays. Returns how many endpoints it cleared.
+ */
+export const clearExpiredPreviousSecrets = () =>
+  prisma.$executeRaw`
+    UPDATE "webhooks"."webhook_endpoints"
+    SET "previous_signing_secret" = NULL, "previous_secret_expires_at" = NULL
+    WHERE "previous_signing_secret" IS NOT NULL
+      AND ("previous_secret_expires_at" IS NULL
+        OR "previous_secret_expires_at" <= now())`;
+
+/**
+ * A page, by id after `after`, of the endpoints whose current secret, or
+ * previous one while it still signs, is not stored like `prefix`.
+ */
+export const listSecretsNotLike = (
+  prefix: string,
+  after: string,
+  limit: number
+) =>
+  prisma.$queryRaw<StoredEndpointSecrets[]>`
+      SELECT "id"::text AS "id",
+             "signing_secret" AS "signingSecret",
+             "previous_signing_secret" AS "previousSigningSecret",
+             "previous_secret_expires_at" AS "previousSecretExpiresAt"
+      FROM "webhooks"."webhook_endpoints"
+      WHERE "id" > ${after}::uuid
+        AND ("signing_secret" NOT LIKE ${prefix}
+          OR ("previous_signing_secret" NOT LIKE ${prefix}
+            AND "previous_secret_expires_at" > now()))
+      ORDER BY "id"
+      LIMIT ${limit}`;
+
+// ============================================
+// PROVISIONING
+// ============================================
+
+/** The endpoint provisioned under this key, with its subscriptions. */
+export const findByProvisioningKey = (
+  provisioningKey: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).webhookEndpoint.findUnique({
+    where: { provisioningKey },
+    include: { subscriptions: { select: { eventType: true } } },
+  });
+
+/** The live provisioned endpoints whose key is not among `keys`. */
+export const listProvisionedOutside = (
+  keys: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.webhookEndpoint.findMany({
+    where: {
+      provisioned: true,
+      archivedAt: null,
+      provisioningKey: { notIn: keys },
+    },
+    select: {
+      id: true,
+      organizationId: true,
+      provisioningKey: true,
+      ownerService: { select: { slug: true } },
+    },
+  });

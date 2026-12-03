@@ -34,6 +34,7 @@
       - $ref: "../../../components/parameters.yaml#/FilterValueParam"
       - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of organizations
@@ -449,8 +450,9 @@
       - Admin - Organization Members
     summary: List organization members
     description: |
-      Returns the members of the organization, ordered by email. Not
-      paginated. Archived organizations' members stay viewable.
+      Returns a page of the organization's members, by the member's `email`
+      (default) or by when they joined (`createdAt`). Archived organizations'
+      members stay viewable.
 
       **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
 
@@ -462,9 +464,26 @@
       - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [email, createdAt]
+          default: email
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: List of organization members
+        description: A page of the organization's members
         headers:
           X-RateLimit-Limit:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"

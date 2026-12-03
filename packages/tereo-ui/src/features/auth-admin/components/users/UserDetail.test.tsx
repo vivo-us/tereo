@@ -72,12 +72,14 @@ const renderDetail = (
       };
     }
     if (url.endsWith("/groups")) return { data: { data: groups } };
+    if (url.endsWith("/reports")) return { data: { data: [] } };
     if (url.endsWith("/roles")) return { data: userRoles };
     if (url.endsWith("/permissions")) return { data: { permissions: [] } };
-    if (url.endsWith("/sessions")) return { data: { sessions: [] } };
+    if (url.endsWith("/sessions"))
+      return { data: { data: [], hasMore: false, nextCursor: null } };
     if (url.endsWith("/totp")) return { data: { totpEnabled: false } };
-    if (url.endsWith("/identities"))
-      return { data: { identities: [], invites: [] } };
+    if (url.endsWith("/identities") || url.endsWith("/identity-invites"))
+      return { data: { data: [], hasMore: false, nextCursor: null } };
     if (url.endsWith("/identity-providers")) return { data: { data: [] } };
     if (url.endsWith("/settings")) return { data: settings };
     return { data: user };
@@ -255,7 +257,7 @@ describe("UserDetail", () => {
       expect(await screen.findByText("archived")).toBeVisible();
       expect(authMock.axios.get).toHaveBeenCalledWith(
         "/v1/admin/users/u1/groups",
-        { params: { includeArchived: true } }
+        { params: { includeArchived: "true", limit: 200 } }
       );
     });
 

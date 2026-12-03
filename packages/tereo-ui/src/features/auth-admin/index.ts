@@ -3,6 +3,6 @@
 
 export { default as useAvatarPhoto } from "./api/users/useAvatarPhoto";
 export { UserTypeahead } from "./components/users/UserTypeahead";
-export { default as useOrganizationMembers } from "./api/organizations/useOrganizationMembers";
+export { default as useAllOrganizationMembers } from "./api/organizations/useAllOrganizationMembers";
 export type { UserListItem } from "./types/user";
 export { default as useSettings } from "./api/settings/useSettings";

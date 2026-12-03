@@ -1,6 +1,7 @@
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { formatGroup, formatGroups } from "../../../../utils/transformers.js";
 import { authorizeGroup, requireGroupOrgAdmin } from "./group/middleware.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { ForbiddenError } from "../../../../utils/errors.js";
@@ -11,7 +12,7 @@ import {
   pageWindow,
 } from "../../../../utils/cursor.js";
 import {
-  afterGroupChange,
+  notifyGroupChangeTx,
   createGroup as createGroupChange,
 } from "../../../../utils/groups.js";
 import {
@@ -63,20 +64,22 @@ export const createGroup = async (req: Request, res: Response) => {
   );
   const body = validateBody(CreateGroupSchema, req);
 
-  const change = await db.$transaction((tx) =>
-    createGroupChange(
-      { mode: "admin", auth, grantable, callerOrgRole },
-      {
-        organizationId,
-        slug: body.slug,
-        name: body.name,
-        description: body.description ?? null,
-        roleIds: body.roleIds,
-      },
-      tx
+  const change = await withTransaction(async (tx) =>
+    notifyGroupChangeTx(
+      tx,
+      await createGroupChange(
+        { mode: "admin", auth, grantable, callerOrgRole },
+        {
+          organizationId,
+          slug: body.slug,
+          name: body.name,
+          description: body.description ?? null,
+          roleIds: body.roleIds,
+        },
+        tx
+      )
     )
   );
-  afterGroupChange(change);
 
   res.status(201).json(formatGroup(change.group, 0));
 };

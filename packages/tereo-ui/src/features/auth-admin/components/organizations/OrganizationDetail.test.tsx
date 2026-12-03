@@ -46,7 +46,7 @@ beforeEach(() => {
   authMock.axios.get.mockImplementation(async (url: string) => {
     if (url === "/v1/admin/organizations/o1") return { data: organization };
     if (url === "/v1/admin/organizations/o1/members") {
-      return { data: { members: [] } };
+      return { data: { data: [], hasMore: false, nextCursor: null } };
     }
     if (url.startsWith("/v1/admin/groups?")) {
       return {

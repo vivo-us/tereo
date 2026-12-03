@@ -1,8 +1,9 @@
 import { decrementUsage, lockForWrite, reserveQuota } from "./buckets.js";
 import type { Prisma } from "../../../prisma/generated/client/index.js";
 import { BadRequestError, NotFoundError } from "../errors.js";
+import { prisma, withTransaction } from "./prisma.js";
 import * as contentBlobs from "./contentBlobs.js";
-import { prisma } from "./prisma.js";
+import { findPage } from "./page.js";
 
 export interface CreateVersionInput {
   objectId: string;
@@ -22,6 +23,8 @@ export interface ListVersionsOptions {
   take: number;
   orderBy?: Record<string, "asc" | "desc">[];
   where?: Record<string, unknown>;
+  /** The window's `countWhere`: count the versions it matches, as `total`. */
+  countWhere?: Record<string, unknown>;
 }
 
 /**
@@ -82,28 +85,24 @@ export const getByVersionId = async (
 };
 
 export const listPaginated = async (options: ListVersionsOptions) => {
-  const baseWhere: Prisma.ObjectVersionWhereInput = {
-    objectId: options.objectId,
-    deletedAt: null,
-  };
-
-  const where: Prisma.ObjectVersionWhereInput = options.where
-    ? {
-        AND: [baseWhere, options.where as Prisma.ObjectVersionWhereInput],
-      }
-    : baseWhere;
-
-  const rows = await prisma.objectVersion.findMany({
-    where,
-    take: options.take + 1,
-    orderBy: options.orderBy ?? [{ createdAt: "desc" }],
-    include: { contentBlob: true },
-  });
-
-  const hasMore = rows.length > options.take;
-  const data = hasMore ? rows.slice(0, options.take) : rows;
-
-  return { data, hasMore };
+  return await findPage(
+    {
+      take: options.take,
+      orderBy: options.orderBy ?? [{ createdAt: "desc" }],
+      where: options.where as Prisma.ObjectVersionWhereInput | undefined,
+      countWhere: options.countWhere as
+        Prisma.ObjectVersionWhereInput | undefined,
+    },
+    {
+      scope: {
+        objectId: options.objectId,
+        deletedAt: null,
+      } satisfies Prisma.ObjectVersionWhereInput,
+      findMany: (q) =>
+        prisma.objectVersion.findMany({ ...q, include: { contentBlob: true } }),
+      count: (q) => prisma.objectVersion.count(q),
+    }
+  );
 };
 
 /**
@@ -283,7 +282,7 @@ export const softDeleteVersion = async (
 ) => {
   const run = (tx: Prisma.TransactionClient) =>
     softDelete(bucketId, objectId, versionId, deletedBy, tx);
-  return outerTx ? await run(outerTx) : await prisma.$transaction(run);
+  return outerTx ? await run(outerTx) : await withTransaction(run);
 };
 
 export interface PurgeNonCurrentResult {
@@ -342,7 +341,7 @@ export const purgeNonCurrentBulk = async (
     const remaining = maxTotal - purgedCount;
     const take = Math.min(batchSize, remaining);
 
-    const batch = await prisma.$transaction(async (tx) => {
+    const batch = await withTransaction(async (tx) => {
       const rows = await tx.$queryRaw<
         Array<{
           id: string;
@@ -465,3 +464,55 @@ const softDelete = async (
   }
   return version;
 };
+
+/** A version of `objectId` not deleted, with its content blob. */
+export const findLiveWithBlob = (
+  id: string,
+  objectId: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).objectVersion.findFirst({
+    where: { id, objectId, deletedAt: null },
+    include: { contentBlob: true },
+  });
+
+/**
+ * Of these versions, those no longer current in a public bucket, with the
+ * bucket's name.
+ */
+export const listPublicHistory = (
+  ids: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).objectVersion.findMany({
+    where: {
+      id: { in: ids },
+      isCurrent: false,
+      object: { bucket: { policy: "public" } },
+    },
+    select: { object: { select: { bucket: { select: { name: true } } } } },
+  });
+
+/**
+ * The version with its content blob, while neither it, its object nor its
+ * bucket (named `bucketName`) is deleted and it is no delete marker.
+ */
+export const findStored = (
+  id: string,
+  objectId: string,
+  bucketName: string,
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).objectVersion.findFirst({
+    where: {
+      id,
+      objectId,
+      deletedAt: null,
+      isDeleteMarker: false,
+      object: {
+        deletedAt: null,
+        bucket: { name: bucketName, deletedAt: null },
+      },
+    },
+    include: { contentBlob: true },
+  });

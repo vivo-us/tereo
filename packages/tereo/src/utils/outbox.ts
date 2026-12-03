@@ -1,8 +1,8 @@
 import { getRequestId, getRequestIpAddress } from "./requestId.js";
 import type { Prisma } from "./db/prisma.js";
 import { randomUUID } from "node:crypto";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 import {
   acceptNotification,
   type NotificationInput,
@@ -74,8 +74,8 @@ export interface AuditLogInput {
  */
 export async function logAuditTx(tx: Tx, input: AuditLogInput): Promise<void> {
   const ip = getRequestIpAddress();
-  await tx.auditLogEntry.create({
-    data: {
+  await db.auditLogEntries.insert(
+    {
       source: CORE_SOURCE,
       organizationId: input.organizationId ?? null,
       userId: input.auth.userId,
@@ -90,7 +90,8 @@ export async function logAuditTx(tx: Tx, input: AuditLogInput): Promise<void> {
       correlationId: input.correlationId ?? getRequestId(),
       writerUserId: SYSTEM_USER_ID,
     },
-  });
+    tx
+  );
 }
 
 // A delegated token acts for its user through a third-party client, which
@@ -214,14 +215,15 @@ export async function emitTx(tx: Tx, event: EmitTxInput): Promise<void> {
     throw new Error(`Reserved webhook event type "${event.eventType}"`);
   }
   const trace = captureTraceContext();
-  await tx.outbox.create({
-    data: {
+  await db.outbox.insert(
+    {
       destination: "webhook",
       payload: event as unknown as Prisma.InputJsonValue,
       traceparent: trace.traceparent,
       tracestate: trace.tracestate,
     },
-  });
+    tx
+  );
 }
 
 // ===========================================================================
@@ -237,8 +239,8 @@ export async function enqueueNotificationTx(
   notification: { id: string; createdAt: Date }
 ): Promise<void> {
   const trace = captureTraceContext();
-  await tx.outbox.create({
-    data: {
+  await db.outbox.insert(
+    {
       destination: "notification",
       payload: {
         notificationId: notification.id,
@@ -247,7 +249,8 @@ export async function enqueueNotificationTx(
       traceparent: trace.traceparent,
       tracestate: trace.tracestate,
     },
-  });
+    tx
+  );
 }
 
 /**
@@ -352,6 +355,8 @@ export interface OutboxReaperOptions {
 export interface OutboxReaper {
   start: () => void;
   stop: () => Promise<void>;
+  /** Claims again now rather than at the next poll: rows were just committed. */
+  wake: () => void;
 }
 
 const restoreTraceContext = (row: OutboxRow) => {
@@ -446,80 +451,21 @@ export const createOutboxReaper = (
   let stopRequested = false;
   let inFlight: Promise<void> | null = null;
   let timer: NodeJS.Timeout | null = null;
+  let sleeping: (() => void) | null = null;
+  let woken = false;
 
-  // Staleness is judged by the database's clock, which wrote `claimed_at`.
-  const claimBatch = async (): Promise<OutboxRow[]> => {
-    return prisma.$queryRaw<OutboxRow[]>`
-      UPDATE "core"."outbox" o
-      SET claimed_at = NOW(), claimed_by = ${workerId}
-      WHERE o.id IN (
-        SELECT id FROM "core"."outbox"
-        WHERE next_attempt_at <= NOW()
-          AND dead_lettered_at IS NULL
-          AND (
-            claimed_at IS NULL
-            OR claimed_at < NOW() - ${claimTtlMs}::int * INTERVAL '1 millisecond'
-          )
-          AND (${only}::text[] IS NULL OR destination = ANY(${only}::text[]))
-          AND NOT (destination = ANY(${except}::text[]))
-        ORDER BY next_attempt_at ASC
-        LIMIT ${batchSize}
-        FOR UPDATE SKIP LOCKED
-      )
-      RETURNING o.*;
-    `;
-  };
-
-  // The writes below touch the row only while this worker still holds its
-  // claim: a dispatch that outlived the claim TTL leaves the row to whichever
-  // worker re-claimed it. Each returns whether it wrote.
-  const deleteRow = async (id: string): Promise<boolean> =>
-    (await prisma.$executeRaw`
-      DELETE FROM "core"."outbox"
-      WHERE id = ${id}::uuid AND claimed_by = ${workerId};
-    `) > 0;
-
-  const markDeadLettered = async (
-    id: string,
-    attempts: number,
-    error: string
-  ): Promise<boolean> =>
-    (await prisma.$executeRaw`
-      UPDATE "core"."outbox"
-      SET attempts = ${attempts},
-          last_error = ${error.slice(0, 1000)},
-          dead_lettered_at = NOW(),
-          claimed_at = NULL
-      WHERE id = ${id}::uuid AND claimed_by = ${workerId};
-    `) > 0;
-
-  const markFailed = async (
+  const claimBatch = (): Promise<OutboxRow[]> =>
+    db.outbox.claimBatch({ workerId, claimTtlMs, only, except, batchSize });
+  const deleteRow = (id: string) => db.outbox.deleteRow(id, workerId);
+  const markDeadLettered = (id: string, attempts: number, error: string) =>
+    db.outbox.markDeadLettered(id, workerId, attempts, error);
+  const markFailed = (
     id: string,
     attempts: number,
     error: string,
     nextAttemptAt: Date
-  ): Promise<boolean> =>
-    (await prisma.$executeRaw`
-      UPDATE "core"."outbox"
-      SET attempts = ${attempts},
-          last_error = ${error.slice(0, 1000)},
-          next_attempt_at = ${nextAttemptAt},
-          claimed_at = NULL
-      WHERE id = ${id}::uuid AND claimed_by = ${workerId};
-    `) > 0;
-
-  /**
-   * Renews the claim on `id` just before it is dispatched. The batch is
-   * claimed at once but dispatched a few rows at a time, so a row near the
-   * end of a slow batch could outlive the claim TTL and be claimed (and
-   * dispatched) by another worker as well; false when that already happened.
-   */
-  const renewClaim = async (id: string): Promise<boolean> =>
-    (await prisma.$executeRaw`
-      UPDATE "core"."outbox"
-      SET claimed_at = NOW()
-      WHERE id = ${id}::uuid AND claimed_by = ${workerId};
-    `) > 0;
+  ) => db.outbox.markFailed(id, workerId, attempts, error, nextAttemptAt);
+  const renewClaim = (id: string) => db.outbox.renewClaim(id, workerId);
 
   const logLostClaim = (row: OutboxRow): void => {
     logger.warn(
@@ -643,9 +589,14 @@ export const createOutboxReaper = (
       await inFlight;
       inFlight = null;
       if (stopRequested) break;
-      await new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, pollIntervalMs);
-      });
+      if (!woken) {
+        await new Promise<void>((resolve) => {
+          sleeping = resolve;
+          timer = setTimeout(resolve, pollIntervalMs);
+        });
+      }
+      woken = false;
+      sleeping = null;
       timer = null;
     }
   };
@@ -673,9 +624,16 @@ export const createOutboxReaper = (
         clearTimeout(timer);
         timer = null;
       }
+      sleeping?.();
       if (inFlight) await inFlight;
       running = false;
       logger.info({ workerId }, "Outbox reaper stopped");
+    },
+    wake: () => {
+      if (!running || stopRequested) return;
+      woken = true;
+      if (timer) clearTimeout(timer);
+      sleeping?.();
     },
   };
 };

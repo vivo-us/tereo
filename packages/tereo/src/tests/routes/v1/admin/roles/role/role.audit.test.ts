@@ -1,14 +1,13 @@
 // @module-tag int
 // @module-tag auth
-
 import { ensureDefaultOrganization } from "../../../../../../utils/defaultOrganization.js";
 import { createGroup, setGroupRoles } from "../../../../../../utils/groups.js";
 import { ensureTestOrganization } from "../../../../../support/principals.js";
 import { getAccessTokenForUser } from "../../../../../support/auth/login.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { generateUniqueId } from "../../../../../support/auth/crypto.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../utils/db/prisma.js";
-import db from "../../../../../../utils/db/index.js";
 import {
   BASE_URL,
   HTTP_STATUS,
@@ -145,7 +144,7 @@ describe("DELETE /v1/admin/roles/:id on a role groups hold", () => {
     organizationId: string | null,
     roleIds: string[]
   ) => {
-    const { group } = await db.$transaction(async (tx) => {
+    const { group } = await withTransaction(async (tx) => {
       const made = await createGroup(
         PROVISIONING,
         {

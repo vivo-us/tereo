@@ -1,5 +1,5 @@
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 import env from "../env.js";
 import {
   LOGIN_CLIENT,
@@ -26,9 +26,7 @@ export const ensureLoginClient = async ({
   uiBaseUrl = env.UI_BASE_URL,
   production = env.NODE_ENV === "production",
 }: EnsureLoginClientOptions = {}): Promise<void> => {
-  const client = await prisma.oAuthClient.findUnique({
-    where: { clientId: LOGIN_CLIENT.clientId },
-  });
+  const client = await db.clients.findByClientId(LOGIN_CLIENT.clientId);
   if (!client) {
     logger.warn(
       { clientId: LOGIN_CLIENT.clientId },
@@ -54,14 +52,11 @@ export const ensureLoginClient = async ({
     return;
   }
 
-  await prisma.oAuthClient.update({
-    where: { id: client.id },
-    data: {
-      clientType: want.clientType,
-      redirectUris,
-      grantTypes: want.grantTypes,
-      scopes,
-    },
+  await db.clients.updateById(client.id, {
+    clientType: want.clientType,
+    redirectUris,
+    grantTypes: want.grantTypes,
+    scopes,
   });
   logger.info(
     { clientId: client.clientId, redirectUris },

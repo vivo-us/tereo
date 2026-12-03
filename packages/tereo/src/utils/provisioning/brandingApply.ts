@@ -44,7 +44,7 @@ const declaredProfiles = (set: ProvisioningSet) =>
  * none.
  */
 export const brandingClientProblems = async (
-  tx: Pick<Tx, "oAuthClient">,
+  tx: Tx | undefined,
   set: ProvisioningSet
 ): Promise<string[]> => {
   const inSet = new Set(
@@ -61,10 +61,10 @@ export const brandingClientProblems = async (
   if (outside.length === 0) return [];
   const rows = new Map(
     (
-      await tx.oAuthClient.findMany({
-        where: { clientId: { in: outside.map((d) => d.clientId) } },
-        select: { clientId: true, provisioned: true },
-      })
+      await db.clients.listProvisionedState(
+        outside.map((d) => d.clientId),
+        tx
+      )
     ).map((c) => [c.clientId, c])
   );
   return outside.flatMap(({ file, clientId }) => {
@@ -132,28 +132,18 @@ export const applyBranding = async (
   const clientIds = declared.flatMap((d) => (d.clientId ? [d.clientId] : []));
   const readClients = async () =>
     new Map(
-      (
-        await tx.oAuthClient.findMany({
-          where: { clientId: { in: clientIds } },
-          select: { id: true, clientId: true },
-        })
-      ).map((c) => [c.clientId, c])
+      (await db.clients.listIdsByClientIds(clientIds, tx)).map((c) => [
+        c.clientId,
+        c,
+      ])
     );
   const clients = await readClients();
 
   const stillDeclared = new Set(declared.map((d) => d.clientId));
   const readReleased = async (where: Prisma.BrandingProfileWhereInput) =>
-    (
-      await tx.brandingProfile.findMany({
-        where: { ...where, provisioned: true },
-        select: {
-          id: true,
-          clientId: true,
-          provisionedFrom: true,
-          client: { select: { clientId: true } },
-        },
-      })
-    ).filter((row) => !stillDeclared.has(row.client?.clientId ?? null));
+    (await db.brandingProfiles.listProvisioned(where, tx)).filter(
+      (row) => !stillDeclared.has(row.client?.clientId ?? null)
+    );
   const releasedBefore = await readReleased({});
 
   // Every profile lock before any image row lock, in one stable order: an
@@ -193,9 +183,7 @@ export const applyBranding = async (
   // Then every image any of these saves locks, in one statement: each save
   // locks its own in id order, but across profiles the order would be the
   // declaration's, which an admin save sharing images could cross.
-  const current = await tx.brandingProfile.findMany({
-    where: { OR: [...lockKeys].map((clientId) => ({ clientId })) },
-  });
+  const current = await db.brandingProfiles.listByClients([...lockKeys], tx);
   await lockImagesTx(tx, [
     ...declared.flatMap(({ profile }) =>
       imageIds(valuesOf(profile, objectIds))
@@ -222,10 +210,7 @@ export const applyBranding = async (
 
   for (const row of released) {
     const name = row.client?.clientId ?? null;
-    await tx.brandingProfile.update({
-      where: { id: row.id },
-      data: { provisioned: false, provisionedFrom: null },
-    });
+    await db.brandingProfiles.release(row.id, tx);
     await logAuditTx(tx, {
       auth: SYSTEM_ACTOR,
       action: "UPDATE",

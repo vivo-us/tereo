@@ -127,6 +127,9 @@ describe("group requests", () => {
       "AS_0117",
     ],
   ])("%s", async (_name, call, requestName, method, url, code) => {
+    tryHandleRequest.mockResolvedValue({
+      data: { data: [], hasMore: false, nextCursor: null },
+    });
     await call();
     expect(sent()[0]).toMatchObject({
       clientName: CORE_CLIENT,
@@ -156,6 +159,50 @@ describe("group requests", () => {
     tryHandleRequest.mockClear();
     await setGroupRoles(ID, ["r"], { ifMatch: '"t"' });
     expect(sent()[0].data).toEqual({ roleIds: ["r"] });
+  });
+
+  it("reads every page of a group's roles, all at the first page's version", async () => {
+    const page = (ids: string[], etag: string, next: string | null) => ({
+      data: {
+        data: ids.map((id) => ({ id })),
+        hasMore: next !== null,
+        nextCursor: next,
+      },
+      headers: { etag },
+    });
+    tryHandleRequest
+      .mockResolvedValueOnce(page(["a"], '"1"', "c1"))
+      .mockResolvedValueOnce(page(["b"], '"2"', null))
+      .mockResolvedValueOnce(page(["a"], '"2"', "c2"))
+      .mockResolvedValueOnce(page(["c"], '"2"', null));
+
+    expect(await listGroupRoles(ID)).toEqual({
+      data: [{ id: "a" }, { id: "c" }],
+      nextCursor: null,
+      prevCursor: null,
+      version: '"2"',
+    });
+    expect(
+      tryHandleRequest.mock.calls.map(([config]) => config.params)
+    ).toEqual([
+      { limit: 200 },
+      { limit: 200, cursor: "c1" },
+      { limit: 200 },
+      { limit: 200, cursor: "c2" },
+    ]);
+  });
+
+  it("gives up on a group's roles that keep changing", async () => {
+    let n = 0;
+    tryHandleRequest.mockImplementation(async () => ({
+      data: { data: [], hasMore: true, nextCursor: "c" },
+      headers: { etag: `"${n++}"` },
+    }));
+    await expect(listGroupRoles(ID)).rejects.toMatchObject({
+      name: "RequestError",
+      code: "AS_0122",
+    });
+    expect(tryHandleRequest).toHaveBeenCalledTimes(8);
   });
 
   it("escapes ids as path segments", async () => {

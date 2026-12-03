@@ -1,6 +1,7 @@
 import type { NotificationConnection } from "../../../../../../../prisma/generated/client/index.js";
 import { getAdapter } from "../../../../../../utils/notifications/channels/index.js";
 import { computeChanges, logAuditTx } from "../../../../../../utils/outbox.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { assertIfMatch } from "../../../../../../middleware/etag.js";
 import type { Prisma } from "../../../../../../utils/db/prisma.js";
 import { validateUser } from "../../../../../../utils/auth.js";
@@ -10,7 +11,6 @@ import type { Request, Response } from "express";
 import {
   auditView,
   formatConnection,
-  lockChannel,
   parseWith,
   record,
   seal,
@@ -76,7 +76,7 @@ export const updateConnection = async (req: Request, res: Response) => {
     );
   }
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     // Compared under the row's lock: a concurrent update that stored secrets
     // or moved the server cannot slip between the check and the write.
     const before = await assertIfMatch(req, tx, () =>
@@ -124,9 +124,9 @@ export const setDefaultConnection = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const { id } = validateParams(ConnectionIdParamSchema, req);
 
-  const result = await db.$transaction(async (tx) => {
+  const result = await withTransaction(async (tx) => {
     const target = await db.notificationConnections.get(id, tx);
-    await lockChannel(tx, target.channel);
+    await db.notificationConnections.lockChannel(target.channel, tx);
     const before = new Map<string, NotificationConnection>();
     const current = await db.notificationConnections.getDefault(
       target.channel,
@@ -155,15 +155,17 @@ export const deleteConnection = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const { id } = validateParams(ConnectionIdParamSchema, req);
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const existing = await db.notificationConnections.get(id, tx);
     // Against a concurrent create or set-default changing which is default.
-    await lockChannel(tx, existing.channel);
+    await db.notificationConnections.lockChannel(existing.channel, tx);
     if (
       existing.isDefault &&
-      (await tx.notificationConnection.count({
-        where: { channel: existing.channel, id: { not: id } },
-      })) > 0
+      (await db.notificationConnections.countOthersInChannel(
+        existing.channel,
+        id,
+        tx
+      )) > 0
     ) {
       throw new ConflictError(
         "This is the channel's default connection; make another the default before deleting it",
@@ -208,7 +210,7 @@ export const testConnection = async (req: Request, res: Response) => {
   const connection = await db.notificationConnections.get(id);
   const adapter = getAdapter(connection.channel);
 
-  await db.$transaction((tx) =>
+  await withTransaction((tx) =>
     logAuditTx(tx, {
       auth,
       action: "UPDATE",

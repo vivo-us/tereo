@@ -36,6 +36,7 @@
       - $ref: "../../../components/parameters.yaml#/FilterOperatorParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
       - $ref: "../../../components/auth/parameters.yaml#/IncludeRetiredParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
         description: Paginated list of roles
@@ -647,12 +648,13 @@
       - Admin - Role Users
     summary: Get users with role
     description: |
-      Returns every direct assignment of the role (global and in any
-      organization) as `users`, ordered by email: a user holding it in
-      several scopes appears once per scope, told apart by `organizationId`.
-      The unarchived groups holding the role are listed as `groups`, with
-      their member counts; their members are not in `users` — list them with
-      `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
+      Returns a page of the role's direct assignments (global and in any
+      organization), one row per assignment: a user holding it in several
+      scopes appears once per scope, under each assignment's `id`, told apart
+      by `organizationId`. Sorts by the user's `email` (default) or
+      `assignedAt`. Users holding the role through a group are not listed
+      here: `GET /v1/admin/roles/{id}/groups` lists those groups. Works for
+      archived roles too.
 
       **Required permissions:**
 
@@ -663,9 +665,26 @@
           - tereo.roles.read
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [email, assignedAt]
+          default: email
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: Users with this role
+        description: A page of the role's direct assignments
         headers:
           X-RateLimit-Limit:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
@@ -677,6 +696,70 @@
           application/json:
             schema:
               $ref: "../../../components/auth/schemas.yaml#/RoleUsersResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: Forbidden - missing tereo.roles.read permission
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+/admin/roles/{id}/groups:
+  get:
+    tags:
+      - Admin - Role Users
+    summary: Get groups holding a role
+    description: |
+      Returns a page of the unarchived groups holding the role, with their
+      member counts, by `name` (default) or `createdAt`. Their members hold
+      the role through the group, in the group's scope; list them with
+      `GET /v1/admin/groups/{id}/members`. Works for archived roles too.
+
+      **Required permissions:**
+
+      - `tereo.roles.read`
+    operationId: getAdminRoleGroups
+    security:
+      - BearerAuth:
+          - tereo.roles.read
+    parameters:
+      - $ref: "../../../components/auth/parameters.yaml#/RoleIdParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [name, createdAt]
+          default: name
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
+    responses:
+      "200":
+        description: A page of the groups holding the role
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/schemas.yaml#/RoleGroupsResponse"
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
       "401":

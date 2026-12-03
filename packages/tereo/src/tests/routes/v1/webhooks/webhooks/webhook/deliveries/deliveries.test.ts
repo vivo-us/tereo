@@ -133,6 +133,27 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         }
       });
 
+      it("counts the endpoint's deliveries with includeTotal, on every page", async () => {
+        const path = `/webhooks/${endpointId}/deliveries?limit=1`;
+        const first = await get<{ total?: number; nextCursor: string }>(
+          `${path}&includeTotal=true`,
+          testToken
+        );
+        expect(first.data.total).toBe(2);
+        const next = await get<{ total?: number }>(
+          `${path}&includeTotal=true&cursor=${encodeURIComponent(first.data.nextCursor)}`,
+          testToken
+        );
+        expect(next.data.total).toBe(2);
+        const failed = await get<{ total?: number }>(
+          `${path}&includeTotal=true&filter[status]=FAILED`,
+          testToken
+        );
+        expect(failed.data.total).toBe(0);
+        const plain = await get<object>(path, testToken);
+        expect("total" in plain.data).toBe(false);
+      });
+
       it("should filter by eventType", async () => {
         const response = await axios.get<
           PaginatedResponse<WebhookDeliveryResponse>

@@ -1,5 +1,6 @@
 // @module-tag int
 // @module-tag auth
+import { withTransaction } from "../../../utils/transaction.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { prisma } from "../../../utils/db/prisma.js";
 import db from "../../../utils/db/index.js";
@@ -27,7 +28,7 @@ const makeProvider = async (label: string) =>
 
 const makeConnection = async (label: string) => {
   const provider = await makeProvider(label);
-  return await db.$transaction((tx) =>
+  return await withTransaction((tx) =>
     db.scim.createConnection(
       { providerId: provider.id, createdBy: actorId },
       tx
@@ -42,7 +43,7 @@ const link = async (
   userName: string,
   externalId: string | null
 ) =>
-  await db.$transaction(async (tx) =>
+  await withTransaction(async (tx) =>
     db.scim.createLink(
       {
         connectionId,
@@ -64,7 +65,7 @@ describe("db.scim", () => {
   it("allows one connection per provider", async () => {
     const connection = await makeConnection("one-per");
     await expect(
-      db.$transaction((tx) =>
+      withTransaction((tx) =>
         db.scim.createConnection(
           { providerId: connection.providerId, createdBy: actorId },
           tx
@@ -97,7 +98,7 @@ describe("db.scim", () => {
   it("finds a live token but not a revoked one", async () => {
     const connection = await makeConnection("tokens");
     const hash = randomUUID().replaceAll("-", "");
-    const token = await db.$transaction((tx) =>
+    const token = await withTransaction((tx) =>
       db.scim.createToken(
         { connectionId: connection.id, hash, createdBy: actorId },
         tx
@@ -107,7 +108,7 @@ describe("db.scim", () => {
     expect(found?.id).toBe(token.id);
     expect(found?.connection.provider.id).toBe(connection.providerId);
 
-    await db.$transaction((tx) =>
+    await withTransaction((tx) =>
       db.scim.revokeToken(connection.id, token.id, tx)
     );
     expect(await db.scim.findLiveToken(hash)).toBeNull();
@@ -115,7 +116,7 @@ describe("db.scim", () => {
 
   it("touches a connection at most once a minute", async () => {
     const connection = await makeConnection("touch");
-    const token = await db.$transaction((tx) =>
+    const token = await withTransaction((tx) =>
       db.scim.createToken(
         {
           connectionId: connection.id,
@@ -146,7 +147,7 @@ describe("db.scim", () => {
       data: { email: `jxsmith-${run}@claim.test` },
     });
     for (const user of [wanted, lookalike]) {
-      await db.$transaction((tx) =>
+      await withTransaction((tx) =>
         db.scim.createLink(
           {
             connectionId: connection.id,
@@ -222,7 +223,7 @@ describe("db.scim", () => {
     const connection = await makeConnection("key");
     const row = await link(connection.id, `Mixed-${run}@Example.com`, null);
     expect(row.userNameKey).toBe(`mixed-${run}@example.com`);
-    const updated = await db.$transaction((tx) =>
+    const updated = await withTransaction((tx) =>
       db.scim.updateLink(row.id, { userName: `Other-${run}` }, tx)
     );
     expect(updated.userNameKey).toBe(`other-${run}`);
@@ -230,22 +231,41 @@ describe("db.scim", () => {
 
   describe("lookups by exact value", () => {
     // Under enable_seqscan = off a plan names an index only when one fits.
-    const plan = async (sql: string, ...values: unknown[]) =>
-      await prisma.$transaction(async (tx) => {
-        await tx.$executeRawUnsafe("SET LOCAL enable_seqscan = off");
-        const rows = await tx.$queryRawUnsafe<{ "QUERY PLAN": string }[]>(
-          `EXPLAIN ${sql}`,
-          ...values
-        );
-        return rows.map((r) => r["QUERY PLAN"]).join("\n");
-      });
+    // `hide` drops indexes for the plan alone (the transaction rolls back):
+    // on scim_users the connection_id index costs the same as the key
+    // indexes, so which one a plan names would be the planner's tie-break.
+    const ROLLBACK = new Error("rollback");
+    const CONNECTION_INDEX = "scim_users_connection_id_idx";
+    const plan = async (
+      sql: string,
+      values: unknown[],
+      hide: string[] = []
+    ) => {
+      let text = "";
+      await prisma
+        .$transaction(async (tx) => {
+          await tx.$executeRawUnsafe("SET LOCAL enable_seqscan = off");
+          for (const index of hide) {
+            await tx.$executeRawUnsafe(`DROP INDEX "auth"."${index}"`);
+          }
+          const rows = await tx.$queryRawUnsafe<{ "QUERY PLAN": string }[]>(
+            `EXPLAIN ${sql}`,
+            ...values
+          );
+          text = rows.map((r) => r["QUERY PLAN"]).join("\n");
+          throw ROLLBACK;
+        })
+        .catch((err: unknown) => {
+          if (err !== ROLLBACK) throw err;
+        });
+      return text;
+    };
 
     it("can find a user by email through users_email_key", async () => {
       expect(
-        await plan(
-          `SELECT * FROM "auth"."users" WHERE "email" = $1`,
-          `x-${run}@example.com`
-        )
+        await plan(`SELECT * FROM "auth"."users" WHERE "email" = $1`, [
+          `x-${run}@example.com`,
+        ])
       ).toContain("users_email_key");
     });
 
@@ -253,8 +273,8 @@ describe("db.scim", () => {
       expect(
         await plan(
           `SELECT * FROM "auth"."scim_users" WHERE "connection_id" = $1::uuid AND "user_name_key" = $2`,
-          randomUUID(),
-          `x-${run}`
+          [randomUUID(), `x-${run}`],
+          [CONNECTION_INDEX]
         )
       ).toContain("scim_users_connection_user_name_key");
     });
@@ -263,8 +283,8 @@ describe("db.scim", () => {
       expect(
         await plan(
           `SELECT * FROM "auth"."scim_users" WHERE "connection_id" = $1::uuid AND "external_id" = $2`,
-          randomUUID(),
-          `x-${run}`
+          [randomUUID(), `x-${run}`],
+          [CONNECTION_INDEX]
         )
       ).toContain("scim_users_connection_external_id_key");
     });

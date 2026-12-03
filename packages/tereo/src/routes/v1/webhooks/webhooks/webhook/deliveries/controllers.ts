@@ -1,5 +1,6 @@
 import { enqueueCommittedDelivery } from "../../../../../../jobs/webhookQueues.js";
 import { webhookScope } from "../../../../../../utils/webhookOwnership.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { logAuditTx } from "../../../../../../utils/outbox.js";
 import db from "../../../../../../utils/db/index.js";
@@ -39,7 +40,7 @@ export const listDeliveries = async (req: Request, res: Response) => {
 
   await getVisibleEndpoint(id, auth, scope);
 
-  const { where, orderBy, direction } = pageWindow(query, {
+  const { where, orderBy, direction, countWhere } = pageWindow(query, {
     webhookEndpointId: id,
   });
 
@@ -47,6 +48,7 @@ export const listDeliveries = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const data = await redactUnreadable(auth, scope, result.data);
@@ -89,7 +91,7 @@ export const bulkRetryDeliveries = async (req: Request, res: Response) => {
     );
   }
 
-  const reset = await db.$transaction(async (tx) => {
+  const reset = await withTransaction(async (tx) => {
     const rows = await db.webhookDeliveries.bulkResetForRetry(
       id,
       { ...body, excludeFileEvents: !withFileEvents },

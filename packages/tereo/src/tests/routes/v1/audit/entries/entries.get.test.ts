@@ -1359,13 +1359,23 @@ describe("GET /v1/audit/entries and /v1/audit/entries/facets", () => {
       }
     );
 
-    it("refuses includeTotal, which this list does not offer", async () => {
-      const res = await axios.get(`${BASE_URL}/entries`, {
-        params: { "filter[source]": source, includeTotal: "true" },
-        headers: { Authorization: `Bearer ${token}` },
-        validateStatus: () => true,
+    it.each([
+      ["a filtered list", {}],
+      ["a text search", { "filter[q]": `paged-${runId}` }],
+    ])("counts %s with includeTotal, on every page", async (_, extra) => {
+      const get = (params: Record<string, string>) =>
+        axios.get(`${BASE_URL}/entries`, {
+          params: { "filter[source]": source, limit: "2", ...extra, ...params },
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      const first = await get({ includeTotal: "true" });
+      expect(first.data.total).toBe(5);
+      const next = await get({
+        includeTotal: "true",
+        cursor: first.data.nextCursor,
       });
-      expect(res.status).toBe(400);
+      expect(next.data.total).toBe(5);
+      expect("total" in (await get({})).data).toBe(false);
     });
   });
 });

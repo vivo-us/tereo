@@ -2,9 +2,10 @@ import type { Group } from "../../../prisma/generated/client/index.js";
 import { resolveGroupOps, type GroupPatchOp } from "./groupPatch.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import type { ScimGroupLink } from "../db/scimGroups.js";
-import { prisma, type Prisma } from "../db/prisma.js";
+import { withTransaction } from "../transaction.js";
 import type { ScimGroupFilter } from "./filter.js";
 import type { ScimContext } from "./context.js";
+import type { Prisma } from "../db/prisma.js";
 import { logAuditTx } from "../outbox.js";
 import db from "../db/index.js";
 import {
@@ -17,7 +18,7 @@ import {
 } from "./groupMapping.js";
 import {
   addMembers,
-  afterGroupChange,
+  notifyGroupChangeTx,
   archiveGroup,
   createGroup,
   emitGroupEvent,
@@ -73,11 +74,7 @@ const findLink = async (ctx: ScimContext, groupId: string, tx?: Tx) => {
 };
 
 const membersOf = async (groupId: string, tx?: Tx) => {
-  const rows = await (tx ?? prisma).groupMember.findMany({
-    where: { groupId },
-    orderBy: { userId: "asc" },
-    select: { user: { select: { id: true, name: true } } },
-  });
+  const rows = await db.scimGroups.listMemberRefs(groupId, tx);
   return rows.map((r) => r.user);
 };
 
@@ -230,7 +227,7 @@ export const createScimGroup = async (
   const prefix = withSlugSuffix(base, 99999).slice(0, -"-99999".length);
   for (let attempt = 1; attempt <= SLUG_RACE_ATTEMPTS; attempt++) {
     try {
-      const { view, changes } = await db.$transaction(async (tx) => {
+      const view = await withTransaction(async (tx) => {
         const connection = await db.scim.lockConnectionForGroups(
           ctx.connection.id,
           tx
@@ -273,16 +270,15 @@ export const createScimGroup = async (
           recorded: [],
           desired: wanted,
         });
+        for (const change of [created, ...applied.changes]) {
+          await notifyGroupChangeTx(tx, change);
+        }
         return {
-          view: {
-            link: await findLink(ctx, created.group.id, tx),
-            group: await db.groups.getAny(created.group.id, tx),
-            members: await membersOf(created.group.id, tx),
-          },
-          changes: [created, ...applied.changes],
+          link: await findLink(ctx, created.group.id, tx),
+          group: await db.groups.getAny(created.group.id, tx),
+          members: await membersOf(created.group.id, tx),
         };
       });
-      for (const change of changes) afterGroupChange(change);
       return view;
     } catch (err) {
       if (err instanceof ConflictError && err.code === "group_slug_taken") {
@@ -364,7 +360,7 @@ export const deleteScimGroup = async (
 ): Promise<void> => {
   requireEnabled(ctx.connection.groupsTarget);
   const link = await findLink(ctx, groupId);
-  const change = await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     let archived: GroupChange | null = null;
     const group = await db.groups.getAny(link.groupId, tx);
     if (!group.archivedAt) {
@@ -376,9 +372,8 @@ export const deleteScimGroup = async (
     }
     await db.groups.lockGroup(link.groupId, tx);
     await unlinkScimGroupTx(tx, SYSTEM_ACTOR, link.groupId, "scim_deleted");
-    return archived;
+    if (archived) await notifyGroupChangeTx(tx, archived);
   });
-  if (change) afterGroupChange(change);
 };
 
 const mergeChanges = (group: Group, changes: GroupChange[]): GroupChange => ({
@@ -403,7 +398,7 @@ const changeScimGroup = async (
   if (ops.length === 0) {
     return await getScimGroup(ctx, groupId, { members: true });
   }
-  const { view, changes } = await db.$transaction(async (tx) => {
+  const view = await withTransaction(async (tx) => {
     const connection = await db.scim.lockConnectionForGroups(
       ctx.connection.id,
       tx
@@ -454,16 +449,13 @@ const changeScimGroup = async (
       await db.scimGroups.touchLink(locked.id, tx);
     }
     const group = await db.groups.getAny(link.groupId, tx);
+    await notifyGroupChangeTx(tx, mergeChanges(group, changes));
     return {
-      view: {
-        link: await findLink(ctx, groupId, tx),
-        group,
-        members: await membersOf(group.id, tx),
-      },
-      changes: [mergeChanges(group, changes)],
+      link: await findLink(ctx, groupId, tx),
+      group,
+      members: await membersOf(group.id, tx),
     };
   });
-  for (const change of changes) afterGroupChange(change);
   return view;
 };
 
@@ -513,8 +505,8 @@ export const lockScimGroupsForUser = async (
  * authority lock, the groups, then `assertAdminRemains` inside each removal;
  * the connection row is not locked. A caller that takes the user's row lock or
  * the last-admin lock itself first calls `lockScimGroupsForUser` before
- * either, and runs `afterGroupChange` on the result once the transaction
- * commits.
+ * either, and runs `notifyGroupChangeTx` on the result in the same
+ * transaction.
  */
 export const leaveScimGroupsTx = async (
   tx: Tx,

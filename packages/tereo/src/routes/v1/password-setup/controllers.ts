@@ -110,14 +110,15 @@ export const setPassword = async (req: Request, res: Response) => {
         await passwordSetupFailure.recordFailure(req);
         throw new NotFoundError("Not found");
       }
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
+      await db.users.updateById(
+        user.id,
+        {
           passwordHash,
           passwordChangeRequired: false,
           passwordSetByUser: true,
         },
-      });
+        tx
+      );
       await logAuditTx(tx, {
         auth: { userId: user.id, email: user.email },
         action: "UPDATE",

@@ -33,8 +33,8 @@ JWKS), `/health`, `/oauth` (OAuth 2.0/OIDC), `/scim` (SCIM 2.0), `/v1`, then the
 app shell as the catch-all. `/oauth`, `/.well-known` and `/scim` follow their RFCs, not 5.15 (see
 CLAUDE.md). `routes/v1/index.ts` mounts `files/`, `webhooks/`, `audit/` and `notifications/` (each
 sets its body limits after authentication), then `account/`, `admin/`, `setup/`, `password-reset/`,
-`email-verification/` and `password-setup/` with the small body parsers. Health is `/health` and
-`/health/ready` today; `/health/live` and the 100 KB default limit arrive with #80. -->
+`email-verification/` and `password-setup/` with the small (10 KB) body parsers. The areas'
+`apiBodyParsers` (`middleware/bodyParsers.ts`) default to 100 KB. -->
 
 ## Authentication and Permissions
 

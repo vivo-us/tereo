@@ -157,10 +157,27 @@ describe("GET /v1/admin/notifications", () => {
       expect(cursor).toBeNull();
     });
 
-    it("does not take /connections and /channels as an id", async () => {
-      expect((await api("GET", "/connections", readToken)).body.data).toEqual(
-        []
+    it("counts the filtered log with includeTotal, on every page", async () => {
+      for (let i = 0; i < 3; i++) await seed({ senderUserId: senderA });
+      await seed({ senderUserId: senderB });
+      const query = `?limit=2&filter[senderUserId]=${senderA}`;
+      const first = await api("GET", `${query}&includeTotal=true`, readToken);
+      expect(first.body.total).toBe(3);
+      const next = await api(
+        "GET",
+        `${query}&includeTotal=true&cursor=${encodeURIComponent(first.body.nextCursor)}`,
+        readToken
       );
+      expect(next.body.data).toHaveLength(1);
+      expect(next.body.total).toBe(3);
+      expect("total" in (await api("GET", query, readToken)).body).toBe(false);
+    });
+
+    it("does not take /connections and /channels as an id", async () => {
+      expect((await api("GET", "/connections", readToken)).body).toMatchObject({
+        limit: 50,
+        prevCursor: null,
+      });
       const channels = await api("GET", "/channels", readToken);
       expect(channels.status).toBe(200);
       expect(channels.body.data[0].channel).toBe("email");

@@ -4,8 +4,9 @@
       - Admin - Notifications
     summary: List notification channels
     description: |
-      Lists the channels core can send through, with a JSON Schema of the `settings` and the
-      `secrets` a connection to each takes. An admin UI can build its connection form from it.
+      Returns a page of the channels core can send through, by `channel`, with a JSON Schema of
+      the `settings` and the `secrets` a connection to each takes. An admin UI can build its
+      connection form from it.
 
       **Required permission:** `tereo.notifications.deliveries.read`
 
@@ -16,9 +17,27 @@
     security:
       - BearerAuth:
           - tereo.notifications.deliveries.read
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [channel]
+          default: channel
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: The channels
+        description: A page of the channels
         headers:
           X-RateLimit-Limit:
             $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
@@ -30,6 +49,8 @@
           application/json:
             schema:
               $ref: "../../components/notifications/schemas.yaml#/ListNotificationChannelsResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
       "401":
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
@@ -46,7 +67,8 @@
       - Admin - Notifications
     summary: List notification connections
     description: |
-      Lists connections, optionally of one channel. Secrets are never returned.
+      Returns a page of the connections, optionally of one channel (`channel`, bound to the
+      cursor), by `slug` (default) or `createdAt`. Secrets are never returned.
 
       **Required permission:** `tereo.notifications.deliveries.read`
 
@@ -59,9 +81,26 @@
           - tereo.notifications.deliveries.read
     parameters:
       - $ref: "../../components/notifications/parameters.yaml#/NotificationChannelFilterParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [slug, createdAt]
+          default: slug
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
     responses:
       "200":
-        description: The connections
+        description: A page of the connections
         headers:
           X-RateLimit-Limit:
             $ref: "../../components/headers.yaml#/X-RateLimit-Limit"

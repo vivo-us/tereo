@@ -1,17 +1,18 @@
 import { watchPublishes } from "../websocket/emitters/publishTracker.js";
 import * as emitters from "../websocket/emitters/index.js";
 import { PermanentDispatchError } from "./outbox.js";
+import { onAfterCommit } from "./transaction.js";
 import type { Prisma } from "./db/prisma.js";
-import { prisma } from "./db/prisma.js";
-import { logger } from "./logger.js";
+import db from "./db/index.js";
 
-// Websocket messages after a change commits. The pod that made the change
-// sends them at once (through socket.io's Redis adapter, so every node's
-// sockets hear them), and a `socket` row in `core.outbox` is the durable
-// retry: it is deleted once every message went out, else the worker's socket
-// reaper sends it again. Messages are hints to refetch and disconnects of
-// sockets whose token is already dead, so one sent twice is harmless. Who
-// hears of a change is worked out when it is sent.
+// Websocket messages about a change, written as a `socket` row in
+// `core.outbox` in the change's own transaction, so they exist exactly when
+// it commits. Only the worker sends them: its socket lane claims the row
+// and broadcasts through socket.io (its own server's Redis adapter, or the
+// Redis emitter on a worker with no server), so every node's sockets hear
+// them; API pods never emit. Messages are hints to refetch and disconnects
+// of sockets whose token is already dead, so one sent twice (a claim retried)
+// is harmless. Who hears of a change is worked out when it is sent.
 
 type Emitters = typeof emitters;
 type EmitterName = keyof Emitters;
@@ -79,92 +80,80 @@ export const dispatchSocketCause = async (payload: unknown): Promise<void> => {
   await sendSteps(steps);
 };
 
-let pending: SocketCause[] = [];
-const sending = new Set<Promise<void>>();
+const payloadOf = (steps: SocketCause[]): Prisma.InputJsonValue =>
+  ({ steps }) satisfies SocketMessages as unknown as Prisma.InputJsonValue;
 
-/** Writes the row, sends its messages, and deletes it if they all went out. */
-const deliver = async (steps: SocketCause[]): Promise<void> => {
-  const row = await prisma.outbox.create({
-    data: {
-      destination: SOCKET_DESTINATION,
-      payload: {
-        steps,
-      } satisfies SocketMessages as unknown as Prisma.InputJsonValue,
-    },
-    select: { id: true },
-  });
-  try {
-    await sendSteps(steps);
-  } catch (err) {
-    logger.warn(
-      { err, kinds: steps.map((s) => s.kind), outboxId: row.id },
-      "Websocket messages not sent; the outbox will retry them"
-    );
+let wakeSender: (() => void) | null = null;
+
+/**
+ * Lets the socket lane of a worker in this process claim a row as soon as
+ * its transaction commits, rather than at its next poll.
+ */
+export const setSocketSenderWake = (wake: (() => void) | null): void => {
+  wakeSender = wake;
+};
+
+/** The `socket` row each transaction writes its messages to. */
+const rows = new WeakMap<
+  Prisma.TransactionClient,
+  { steps: SocketCause[]; id: Promise<string> }
+>();
+
+/**
+ * Records a websocket message about a change in the change's transaction:
+ * the transaction's messages share one `socket` row, in the order they were
+ * recorded ("your session ended", then the socket closes). The worker's
+ * socket lane sends it once the transaction commits; a rollback takes it
+ * with it.
+ */
+const publishTx = async (
+  tx: Prisma.TransactionClient,
+  cause: SocketCause
+): Promise<void> => {
+  const open = rows.get(tx);
+  if (open) {
+    open.steps.push(cause);
+    await db.outbox.setPayload(await open.id, payloadOf(open.steps), tx);
     return;
   }
-  // Unless a reaper has claimed it meanwhile, which then sends it once more.
-  await prisma.outbox.deleteMany({ where: { id: row.id, claimedAt: null } });
-};
-
-const flush = (): void => {
-  if (pending.length === 0) return;
-  const steps = pending;
-  pending = [];
-  const send = deliver(steps)
-    .catch((err: unknown) => {
-      logger.warn(
-        { err, kinds: steps.map((s) => s.kind) },
-        "Websocket messages not queued"
-      );
-    })
-    .finally(() => sending.delete(send));
-  sending.add(send);
-};
-
-/**
- * Sends the messages queued so far and waits for every send in flight: for
- * a process about to exit (the CLI, a draining server) before it closes the
- * database.
- */
-export const flushRealtime = async (): Promise<void> => {
-  flush();
-  await Promise.all(sending);
-};
-
-/**
- * Queues a websocket message about a change that has committed. The messages
- * queued in one turn of the event loop go out together, in order. A failure
- * is logged and left to the outbox, never thrown at the request.
- */
-const publish = (cause: SocketCause): void => {
-  if (pending.length === 0) setImmediate(flush);
-  pending.push(cause);
+  const steps = [cause];
+  const id = db.outbox
+    .insert({ destination: SOCKET_DESTINATION, payload: payloadOf(steps) }, tx)
+    .then((row) => row.id);
+  rows.set(tx, { steps, id });
+  onAfterCommit(tx, () => wakeSender?.());
+  await id;
 };
 
 const publisher =
   <K extends EmitterName>(kind: K) =>
-  (...args: Parameters<Emitters[K]>): void =>
-    publish({ kind, args } as SocketCause);
+  (
+    tx: Prisma.TransactionClient,
+    ...args: Parameters<Emitters[K]>
+  ): Promise<void> =>
+    publishTx(tx, { kind, args } as SocketCause);
 
-export const notifyUserRolesChanged = publisher("notifyUserRolesChanged");
-export const notifyUsersRolesChanged = publisher("notifyUsersRolesChanged");
-export const notifyRolePermissionsChanged = publisher(
+export const notifyUserRolesChangedTx = publisher("notifyUserRolesChanged");
+export const notifyUsersRolesChangedTx = publisher("notifyUsersRolesChanged");
+export const notifyRolePermissionsChangedTx = publisher(
   "notifyRolePermissionsChanged"
 );
-export const notifyRoleStatusChanged = publisher("notifyRoleStatusChanged");
-export const notifyRoleDeleted = publisher("notifyRoleDeleted");
-export const notifyBucketAccessChanged = publisher("notifyBucketAccessChanged");
-export const notifySessionsRevoked = publisher("notifySessionsRevoked");
-export const disconnectTokenSockets = publisher("disconnectTokenSockets");
-export const disconnectUserSockets = publisher("disconnectUserSockets");
-export const disconnectOrganizationSockets = publisher(
+export const notifyRoleStatusChangedTx = publisher("notifyRoleStatusChanged");
+export const notifyRoleDeletedTx = publisher("notifyRoleDeleted");
+export const notifyBucketAccessChangedTx = publisher(
+  "notifyBucketAccessChanged"
+);
+export const notifySessionsRevokedTx = publisher("notifySessionsRevoked");
+export const disconnectTokenSocketsTx = publisher("disconnectTokenSockets");
+export const disconnectUserSocketsTx = publisher("disconnectUserSockets");
+export const disconnectOrganizationSocketsTx = publisher(
   "disconnectOrganizationSockets"
 );
-export const notifyOrgMembershipChanged = publisher(
+export const notifyOrgMembershipChangedTx = publisher(
   "notifyOrgMembershipChanged"
 );
-export const notifyOrgRolesChanged = publisher("notifyOrgRolesChanged");
-export const notifyOrgDeactivated = publisher("notifyOrgDeactivated");
+export const notifyOrgRolesChangedTx = publisher("notifyOrgRolesChanged");
+export const notifyOrgDeactivatedTx = publisher("notifyOrgDeactivated");
 
 /**
  * During a rolling upgrade, workers of the release before this one claim
@@ -173,15 +162,5 @@ export const notifyOrgDeactivated = publisher("notifyOrgDeactivated");
  * stale). Only that dead-letter reason is touched, so it is safe to run on
  * every start. Returns the ids re-queued.
  */
-export const redriveUndispatchedSocketRows = async (): Promise<string[]> => {
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
-    UPDATE "core"."outbox"
-    SET dead_lettered_at = NULL, last_error = NULL, attempts = 0,
-        next_attempt_at = NOW(), claimed_at = NULL, claimed_by = NULL
-    WHERE destination = ${SOCKET_DESTINATION}
-      AND dead_lettered_at >= NOW() - INTERVAL '1 hour'
-      AND last_error LIKE 'No dispatcher registered%'
-    RETURNING id::text;
-  `;
-  return rows.map((r) => r.id);
-};
+export const redriveUndispatchedSocketRows = (): Promise<string[]> =>
+  db.outbox.redriveUndispatched(SOCKET_DESTINATION);

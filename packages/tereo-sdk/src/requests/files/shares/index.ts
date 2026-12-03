@@ -1,5 +1,6 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
+import { toListPage } from "../../../utils/pages.js";
 import { urlPath } from "../../paths.js";
 import {
   ifMatchHeaders,
@@ -55,7 +56,7 @@ export const listShares = async (
     "FS_0121",
     `Failed to list shares for ${bucket}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const getShare = async (

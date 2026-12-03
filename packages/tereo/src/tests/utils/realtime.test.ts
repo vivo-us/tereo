@@ -2,6 +2,7 @@
 // @module-tag platform
 import { connect, received, within } from "../support/socket.js";
 import { PermanentDispatchError } from "../../utils/outbox.js";
+import { withTransaction } from "../../utils/transaction.js";
 import { generateAccessToken } from "../../utils/tokens.js";
 import { LOGIN_CLIENT } from "../../definitions/index.js";
 import { createTestUser } from "../support/auth/users.js";
@@ -13,10 +14,9 @@ import {
   redisEmitterClient,
 } from "../../websocket/emitters/redisEmitter.js";
 import {
-  disconnectUserSockets,
+  disconnectUserSocketsTx,
   dispatchSocketCause,
-  flushRealtime,
-  notifyUserRolesChanged,
+  notifyUserRolesChangedTx,
   redriveUndispatchedSocketRows,
 } from "../../utils/realtime.js";
 
@@ -56,19 +56,73 @@ const rolesChanged = (userId: string) => ({
 });
 
 describe("websocket messages", () => {
-  it("go out at once, and leave no outbox row once sent", async () => {
+  it("are written in the change's transaction, and none go out when it rolls back", async () => {
     const { user, socket } = await userSocket();
+    const failure = new Error("rolled back");
+    let written: { id: string }[] = [];
     try {
-      notifyUserRolesChanged(user.id);
-      await flushRealtime();
-      await received(socket, "auth:permissions:changed", 2000);
+      await expect(
+        withTransaction(async (tx) => {
+          await notifyUserRolesChangedTx(tx, user.id);
+          written = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id::text FROM "core"."outbox"
+            WHERE destination = 'socket' AND payload::text LIKE ${`%${user.id}%`}`;
+          throw failure;
+        })
+      ).rejects.toBe(failure);
+      expect(written).toHaveLength(1);
       expect(await socketRowsNaming(user.id)).toEqual([]);
+      // Several of the worker's polls.
+      await new Promise((r) => setTimeout(r, 1500));
+      expect(socket.events.map((e) => e.name)).not.toContain(
+        "auth:permissions:changed"
+      );
     } finally {
       socket.close();
     }
   });
 
-  it("are sent again from the outbox when the first send did not happen", async () => {
+  it("commit with the change, one row per transaction in the order recorded", async () => {
+    const { user, socket } = await userSocket();
+    const other = crypto.randomUUID();
+    try {
+      // Read in the transaction, before the worker can claim and delete it.
+      const rows = await withTransaction(async (tx) => {
+        await notifyUserRolesChangedTx(tx, user.id);
+        await disconnectUserSocketsTx(tx, other);
+        return tx.$queryRaw<{ payload: unknown }[]>`
+          SELECT payload FROM "core"."outbox"
+          WHERE destination = 'socket' AND payload::text LIKE ${`%${user.id}%`}`;
+      });
+      expect(rows).toHaveLength(1);
+      expect(rows[0].payload).toEqual({
+        steps: [
+          { kind: "notifyUserRolesChanged", args: [user.id] },
+          { kind: "disconnectUserSockets", args: [other] },
+        ],
+      });
+      await received(socket, "auth:permissions:changed", 2000);
+    } finally {
+      socket.close();
+    }
+  });
+
+  it("are sent by the worker once committed, which then deletes the row", async () => {
+    const { user, socket } = await userSocket();
+    try {
+      await withTransaction((tx) => notifyUserRolesChangedTx(tx, user.id));
+      await received(socket, "auth:permissions:changed", 2000);
+      const deadline = Date.now() + 2000;
+      while ((await socketRowsNaming(user.id)).length > 0) {
+        expect(Date.now()).toBeLessThan(deadline);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    } finally {
+      socket.close();
+    }
+  });
+
+  it("are sent from a row the worker finds", async () => {
     const { user, socket } = await userSocket();
     try {
       await prisma.outbox.create({
@@ -82,8 +136,7 @@ describe("websocket messages", () => {
 
   it("disconnect a user's sockets", async () => {
     const { user, socket } = await userSocket();
-    disconnectUserSockets(user.id);
-    await flushRealtime();
+    await withTransaction((tx) => disconnectUserSocketsTx(tx, user.id));
     await within(socket.closed, 5000, "socket closed");
   });
 

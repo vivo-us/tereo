@@ -7,6 +7,7 @@ import {
   buildCursorWhere,
   mergeCursorWhere,
   orderByFor,
+  valueAtPath,
   type CursorDirection,
   type CursorKeyResolver,
   type DecodedCursor,
@@ -20,6 +21,8 @@ export interface ListCursorPayload {
   id: string | number;
   /** Default `next`. */
   direction?: CursorDirection;
+  /** Reads the row at `sortValue` and `id` too, not only those past it. */
+  inclusive?: boolean;
 }
 
 export interface CursorSigner {
@@ -41,7 +44,10 @@ export interface CursorSigner {
   /**
    * The list response for rows read through `window`: rows in the list's
    * order, `nextCursor` at the last, `prevCursor` at the first (null on the
-   * first page).
+   * first page). `hasMore` says whether a page follows this one: on a page
+   * read backward it does, the page the cursor was taken from. A page with
+   * no rows mints its cursors where the request's cursor stood, reading that
+   * row too, so an empty page still leads back and forth without a skip.
    */
   buildCursorPageResponse<T extends Record<string, unknown>>(
     result: CursorResult<T>,
@@ -76,7 +82,7 @@ export type CursorWindowQuery = Pick<
   | "tiebreaker"
   | "orderBy"
   | "where"
-> & { sortNullable?: boolean };
+> & { sortNullable?: boolean; includeTotal?: boolean };
 
 export interface CursorWindow {
   where?: Record<string, unknown>;
@@ -84,12 +90,18 @@ export interface CursorWindow {
   direction: CursorDirection;
   /** The cursor read, for a list that pages in its own SQL. */
   cursor?: DecodedCursor;
+  /**
+   * With `includeTotal`, the `where` to count `total` over: the window's
+   * filters without the cursor's keyset clause (`{}` when there are none).
+   * Absent otherwise, so a `db` function counts only when it is set.
+   */
+  countWhere?: Record<string, unknown>;
 }
 
 export type CursorPageQuery = Pick<
   ParsedCursorQuery,
   "cursor" | "sort" | "sortDir" | "sortPrismaField" | "tiebreaker" | "limit"
->;
+> & { includeTotal?: boolean };
 
 export interface CursorPage<T> {
   data: T[];
@@ -190,8 +202,14 @@ export const createCursorSigner = (config: {
     const base = additionalWhere
       ? mergeCursorWhere(parsed.where, additionalWhere)
       : parsed.where;
+    const count = parsed.includeTotal ? { countWhere: base ?? {} } : {};
     if (!parsed.cursor) {
-      return { where: base, orderBy: parsed.orderBy, direction: "next" };
+      return {
+        where: base,
+        orderBy: parsed.orderBy,
+        direction: "next",
+        ...count,
+      };
     }
     const decoded = decodeListCursor(parsed.cursor, {
       sort: parsed.sort,
@@ -220,6 +238,7 @@ export const createCursorSigner = (config: {
       orderBy: orderByFor(parsed, decoded.p),
       direction: decoded.p,
       cursor: decoded,
+      ...count,
     };
   };
 
@@ -229,11 +248,16 @@ export const createCursorSigner = (config: {
     window: Pick<CursorWindow, "direction">,
     options: PageResponseOptions<T> = {}
   ): CursorPage<T> => {
+    if (query.includeTotal && result.total === undefined) {
+      // Every list offers includeTotal; one whose read left it out is a bug.
+      throw new Error("The list was asked for a total and counted none");
+    }
     const backward = window.direction === "prev";
     // A backward read fetched its rows in reverse.
     const data = backward ? [...result.data].reverse() : result.data;
     const sortValueOf =
-      options.sortValue ?? ((row: T) => row[query.sortPrismaField]);
+      options.sortValue ??
+      ((row: T) => valueAtPath(row, query.sortPrismaField));
     const at = (
       row: T | undefined,
       direction: CursorDirection
@@ -250,19 +274,50 @@ export const createCursorSigner = (config: {
         direction,
       });
     };
+    // Where the request's cursor stood, reading its row too: for a page
+    // with no row of its own to mint a cursor at.
+    const atRequestCursor = (direction: CursorDirection): string | null => {
+      if (query.cursor == null) return null;
+      const read = decodeListCursor(query.cursor, {
+        sort: query.sort,
+        sortDir: query.sortDir,
+      });
+      return encodeListCursor({
+        sort: query.sort,
+        sortDir: query.sortDir,
+        sortValue: read.k,
+        id: read.id,
+        direction,
+        inclusive: true,
+      });
+    };
     const first = data[0];
     const last = data[data.length - 1];
-    // Reading backward, `hasMore` says whether rows precede the page; the
-    // page it was read from follows it.
+    const total = result.total !== undefined && { total: result.total };
+    if (backward) {
+      // `result.hasMore` says whether rows precede the page. The page the
+      // cursor was taken from follows it.
+      return {
+        data,
+        hasMore: true,
+        limit: query.limit,
+        nextCursor: last ? at(last, "next") : atRequestCursor("next"),
+        prevCursor: result.hasMore ? at(first, "prev") : null,
+        ...total,
+      };
+    }
     return {
       data,
-      hasMore: backward ? data.length > 0 : result.hasMore,
+      hasMore: result.hasMore,
       limit: query.limit,
-      nextCursor: backward || result.hasMore ? at(last, "next") : null,
-      prevCursor: (backward ? result.hasMore : query.cursor != null)
-        ? at(first, "prev")
-        : null,
-      ...(result.total !== undefined && { total: result.total }),
+      nextCursor: result.hasMore ? at(last, "next") : null,
+      prevCursor:
+        query.cursor == null
+          ? null
+          : first
+            ? at(first, "prev")
+            : atRequestCursor("prev"),
+      ...total,
     };
   };
 

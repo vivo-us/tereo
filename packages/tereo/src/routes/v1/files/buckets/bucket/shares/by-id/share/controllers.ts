@@ -1,5 +1,6 @@
 import { PERMISSIONS } from "../../../../../../../../definitions/permissions.js";
 import { revokeShareTx } from "../../../../../../../../utils/shareRevocation.js";
+import { withTransaction } from "../../../../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../../../../middleware/accessLog.js";
 import { hasPermission } from "../../../../../../../../utils/permissions.js";
 import { validateUser } from "../../../../../../../../middleware/auth.js";
@@ -164,17 +165,18 @@ export const updateShare = async (req: Request, res: Response) => {
       ? archiveExpiryFor(expiresAt)
       : null;
 
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await withTransaction(async (tx) => {
     await assertIfMatch(req, tx, () => lockRow(tx, '"files"."shares"', id));
     if (
       archiveExpiresAt &&
       existing.archiveRequest &&
       archiveExpiresAt > existing.archiveRequest.expiresAt
     ) {
-      await tx.archiveRequest.update({
-        where: { id: existing.archiveRequest.id },
-        data: { expiresAt: archiveExpiresAt },
-      });
+      await db.archives.updateExpiry(
+        existing.archiveRequest.id,
+        archiveExpiresAt,
+        tx
+      );
     }
     const next = await db.shares.update(id, update, tx);
 
@@ -247,7 +249,7 @@ export const revokeShare = async (req: Request, res: Response) => {
   }
 
   // Only the first of two concurrent revokes is audited.
-  await db.$transaction((tx) =>
+  await withTransaction((tx) =>
     revokeShareTx(tx, auth, { id, kind: existing.kind, bucket })
   );
 

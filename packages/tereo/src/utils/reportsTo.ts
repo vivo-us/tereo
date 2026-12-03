@@ -5,6 +5,7 @@ import { computeChanges, emitTx, logAuditTx } from "./outbox.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { globalGrantablePermissions } from "./grants.js";
 import type { Actor, UserRow } from "./userLifecycle.js";
+import { withTransaction } from "./transaction.js";
 import { hasPermission } from "./permissions.js";
 import type { ReportRow } from "./db/reports.js";
 import type { Prisma } from "./db/prisma.js";
@@ -133,7 +134,7 @@ export const setReportsTo = async (
   /** Runs with the hierarchy locked, before any read: an update's `If-Match` check. */
   locked?: (tx: Tx) => Promise<unknown>
 ): Promise<ReportsToView> =>
-  await db.$transaction(
+  await withTransaction(
     async (tx) => {
       await db.reports.lockHierarchy(tx);
       await locked?.(tx);
@@ -176,7 +177,7 @@ export const clearReportsTo = async (
   actor: Actor,
   userId: string
 ): Promise<void> => {
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.reports.lockHierarchy(tx);
     const user = await db.users.get(userId, tx);
     assertNotSystemUser(userId);

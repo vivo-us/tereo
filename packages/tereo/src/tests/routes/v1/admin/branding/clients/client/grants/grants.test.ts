@@ -10,6 +10,11 @@ import {
   createBrandingClient,
   deleteBrandingClients,
 } from "../../../../../../../support/branding.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../../../support/pages.js";
 
 type Principal = Awaited<ReturnType<typeof brandingPrincipal>>;
 
@@ -72,6 +77,60 @@ describe("/v1/admin/branding/clients/:id/grants", () => {
     expect(
       (await fetchJson("GET", grantsUrl(client.id), owner.token)).body.data
     ).toEqual([]);
+  });
+
+  it("pages the grants oldest first or by email, both ways, and counts them", async () => {
+    const client = await newClient();
+    const grantees = [];
+    for (let i = 0; i < 5; i++) {
+      const p = await brandingPrincipal(["tereo.branding.write"]);
+      const res = await fetchJson("POST", grantsUrl(client.id), owner.token, {
+        userId: p.userId,
+      });
+      expect(res.status).toBe(201);
+      grantees.push(p.userId);
+    }
+    const path = `/v1/admin/branding/clients/${client.id}/grants`;
+
+    const { pages, forward, backward } = await walkPages(path, owner.token, {
+      limit: "2",
+    });
+    expect(pages.map((p) => p.body.data.length)).toEqual([2, 2, 1]);
+    expect(pages[0].body).toMatchObject({ limit: 2, prevCursor: null });
+    expect(backward).toEqual(forward);
+    const byGrantee = pages.flatMap((p) =>
+      p.body.data.map((g) => (g as unknown as { userId: string }).userId)
+    );
+    expect(byGrantee).toEqual(grantees);
+
+    const byEmail = await walkPages(path, owner.token, {
+      limit: "2",
+      sort: "email",
+    });
+    const emails = byEmail.pages.flatMap((p) =>
+      p.body.data.map((g) => (g as unknown as { email: string }).email)
+    );
+    expect(emails).toEqual([...emails].sort());
+    expect(await readTotals(path, owner.token, { limit: "2" })).toEqual({
+      total: 5,
+      nextTotal: 5,
+      omittedWithoutFlag: true,
+    });
+
+    const cursor = pages[0].body.nextCursor!;
+    const other = await newClient();
+    for (const [p, query] of [
+      [`/v1/admin/branding/clients/${other.id}/grants`, { limit: "2", cursor }],
+      [path, { limit: "2", cursor, sort: "email" }],
+    ] as const) {
+      const res = await getPage(p, owner.token, query);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe("invalid_cursor");
+    }
+    expect((await getPage(path, owner.token)).body.limit).toBe(50);
+    expect((await getPage(path, owner.token, { limit: "201" })).status).toBe(
+      400
+    );
   });
 
   it("can grant again after a revoke", async () => {

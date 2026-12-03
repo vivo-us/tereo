@@ -1,6 +1,6 @@
-import { prisma } from "../../utils/db/prisma.js";
 import { logger } from "../../utils/logger.js";
 import { loadKeys } from "../../utils/keys.js";
+import db from "../../utils/db/index.js";
 import env from "../../env.js";
 import z from "zod";
 import {
@@ -119,16 +119,10 @@ export async function rewrapMasterKey(
   // ---- Content blobs --------------------------------------------------------
   let blobCursor: string | undefined = opts.fromHash;
   while (result.blobs.scanned < limit) {
-    const page = await prisma.contentBlob.findMany({
-      where: blobCursor ? { hash: { gt: blobCursor } } : undefined,
-      orderBy: { hash: "asc" },
-      take: Math.min(pageSize, limit - result.blobs.scanned),
-      select: {
-        hash: true,
-        masterKeyVersion: true,
-        wrappedDek: true,
-      },
-    });
+    const page = await db.contentBlobs.listWrappedDeksPage(
+      blobCursor,
+      Math.min(pageSize, limit - result.blobs.scanned)
+    );
     if (page.length === 0) break;
 
     for (const row of page) {
@@ -159,14 +153,11 @@ export async function rewrapMasterKey(
       }
 
       // Matches nothing if the row was rewrapped or deleted since it was read.
-      const updated = await prisma.$executeRaw`
-        UPDATE "files"."content_blobs"
-        SET "wrapped_dek" = ${newWrapped}::bytea,
-            "master_key_version" = ${targetVersion}
-        WHERE "hash" = ${row.hash}
-          AND "master_key_version" = ${row.masterKeyVersion}
-          AND "wrapped_dek" = ${Buffer.from(row.wrappedDek)}::bytea
-      `;
+      const updated = await db.contentBlobs.rewrapDek(
+        row,
+        newWrapped,
+        targetVersion
+      );
       if (updated === 1) result.blobs.rewrapped++;
       else result.blobs.skipped++;
     }
@@ -181,20 +172,10 @@ export async function rewrapMasterKey(
   // ---- Multipart staging DEKs ----------------------------------------------
   let uploadCursor: string | undefined = opts.fromUpload;
   while (result.multipartUploads.scanned < limit) {
-    const page = await prisma.multipartUpload.findMany({
-      where: {
-        completedAt: null,
-        abortedAt: null,
-        ...(uploadCursor ? { id: { gt: uploadCursor } } : {}),
-      },
-      orderBy: { id: "asc" },
-      take: Math.min(pageSize, limit - result.multipartUploads.scanned),
-      select: {
-        id: true,
-        wrappedStagingDek: true,
-        stagingDekMasterKeyVersion: true,
-      },
-    });
+    const page = await db.multipartUploads.listStagingDeksPage(
+      uploadCursor,
+      Math.min(pageSize, limit - result.multipartUploads.scanned)
+    );
     if (page.length === 0) break;
 
     for (const row of page) {
@@ -224,14 +205,11 @@ export async function rewrapMasterKey(
         continue;
       }
 
-      const updated = await prisma.$executeRaw`
-        UPDATE "files"."multipart_uploads"
-        SET "wrapped_staging_dek" = ${newWrapped}::bytea,
-            "staging_dek_master_key_version" = ${targetVersion}
-        WHERE "id" = ${row.id}
-          AND "staging_dek_master_key_version" = ${row.stagingDekMasterKeyVersion}
-          AND "wrapped_staging_dek" = ${Buffer.from(row.wrappedStagingDek)}::bytea
-      `;
+      const updated = await db.multipartUploads.rewrapStagingDek(
+        row,
+        newWrapped,
+        targetVersion
+      );
       if (updated === 1) result.multipartUploads.rewrapped++;
       else result.multipartUploads.skipped++;
     }

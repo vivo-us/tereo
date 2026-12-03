@@ -1,6 +1,7 @@
 import { RENAMED_EVENT_TYPES } from "../../definitions/renamedEventTypes.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import type { GetPaginatedOptions } from "./types.js";
+import { findPage, type PageArgs } from "./page.js";
 import { runPartitionDdl } from "./partitionDdl.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
@@ -106,21 +107,11 @@ export const endpointsWithDeliveries = async (
   return new Set(rows.map((r) => r.id));
 };
 
-export const getPaginated = async (options: GetPaginatedOptions) => {
-  const { take, orderBy, where: filterWhere } = options;
-  const where = filterWhere ?? {};
-
-  const rows = await prisma.webhookDelivery.findMany({
-    where,
-    take: take + 1,
-    orderBy,
+export const getPaginated = (options: GetPaginatedOptions) =>
+  findPage(options as PageArgs<Prisma.WebhookDeliveryWhereInput>, {
+    findMany: (q) => prisma.webhookDelivery.findMany(q),
+    count: (q) => prisma.webhookDelivery.count(q),
   });
-
-  const hasMore = rows.length > take;
-  const data = hasMore ? rows.slice(0, take) : rows;
-
-  return { data, hasMore };
-};
 
 export const create = async (
   data: CreateWebhookDeliveryInput,

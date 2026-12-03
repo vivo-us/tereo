@@ -1,4 +1,5 @@
 import { unlinkScimGroupTx } from "../../../../../../utils/scim/groups.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { validateUser } from "../../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "../middleware.js";
 import db from "../../../../../../utils/db/index.js";
@@ -13,7 +14,7 @@ export const unlinkGroup = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const { group } = await loadAuthorizedGroup(req, "write");
 
-  await db.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     await db.groups.lockGroup(group.id, tx);
     await unlinkScimGroupTx(tx, auth, group.id, "admin");
   });

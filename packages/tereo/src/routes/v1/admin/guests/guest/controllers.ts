@@ -1,5 +1,6 @@
-import { disconnectTokenSockets } from "../../../../../utils/realtime.js";
+import { disconnectTokenSocketsTx } from "../../../../../utils/realtime.js";
 import { formatAdminUser } from "../../../../../utils/transformers.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { GuestIdParamSchema, UpdateGuestSchema } from "./schemas.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../utils/auth.js";
@@ -30,12 +31,11 @@ export const updateGuest = async (req: Request, res: Response) => {
   const { id } = validateParams(GuestIdParamSchema, req);
   const body = validateBody(UpdateGuestSchema, req);
 
-  const { user, organizationId, revokedJtis } = await db.$transaction(
-    async (tx) => {
-      await assertIfMatch(req, tx, () => db.users.lockForSignInChange(id, tx));
-      return update(tx, auth, id, body);
-    }
-  );
-  disconnectTokenSockets(revokedJtis);
+  const { user, organizationId } = await withTransaction(async (tx) => {
+    await assertIfMatch(req, tx, () => db.users.lockForSignInChange(id, tx));
+    const updated = await update(tx, auth, id, body);
+    await disconnectTokenSocketsTx(tx, updated.revokedJtis);
+    return updated;
+  });
   res.json({ ...formatAdminUser(user), organizationId });
 };

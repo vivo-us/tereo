@@ -4,6 +4,7 @@ import { contentDisposition } from "../../buckets/bucket/objects/utils.js";
 import { downloadContentType } from "../../../../../utils/contentType.js";
 import { servesWithoutToken } from "../../../../../utils/bucketAccess.js";
 import { sign as presignSign } from "../../../../../utils/presigning.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../middleware/accessLog.js";
 import { SYSTEM_USER_ID } from "../../../../../definitions/index.js";
 import { ipRateLimitKey } from "../../../../../utils/rateLimit.js";
@@ -301,7 +302,7 @@ export const getShareViaToken = async (req: Request, res: Response) => {
   // Minted before the download is counted: a capped share's URL needs Redis,
   // and when Redis is down the 503 shouldn't spend one of its downloads.
   const signed = await mintSignedUrlFor(share);
-  const incremented = await db.$transaction(async (tx) => {
+  const incremented = await withTransaction(async (tx) => {
     const inc = await db.shares.atomicIncrementDownloads(share.id, tx);
     if (!inc) return null;
     await logShareAccessTx(tx, share, req, false);
@@ -445,7 +446,7 @@ const logUnlockFailure = async (
   req: Request,
   metadata: { reason: string; attemptsInWindow: number }
 ) =>
-  await db.$transaction((tx) =>
+  await withTransaction((tx) =>
     logAuditTx(tx, {
       auth: { userId: SYSTEM_USER_ID, email: null },
       organizationId: share.organizationId ?? undefined,
@@ -528,7 +529,7 @@ export const unlockShare = async (req: Request, res: Response) => {
   }
 
   const signed = await mintSignedUrlFor(share);
-  const incremented = await db.$transaction(async (tx) => {
+  const incremented = await withTransaction(async (tx) => {
     const inc = await db.shares.atomicIncrementDownloads(share.id, tx);
     if (!inc) return null;
     await logShareAccessTx(tx, share, req, true);

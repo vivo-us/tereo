@@ -1,5 +1,6 @@
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { createServiceTx, slugify } from "../../../../utils/services.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { withDeciders } from "../../../../utils/serviceAccess.js";
 import { formatService } from "../../../../utils/transformers.js";
 import { BadRequestError } from "../../../../utils/errors.js";
@@ -41,7 +42,7 @@ export const createService = async (req: Request, res: Response) => {
   const clientId = generateClientId();
   const { plainSecret, hashedSecret } = generateClientSecret();
 
-  const service = await db.$transaction((tx) =>
+  const service = await withTransaction((tx) =>
     createServiceTx(
       tx,
       {
@@ -63,11 +64,12 @@ export const createService = async (req: Request, res: Response) => {
 
 export const listServices = async (req: Request, res: Response) => {
   const query = validateQuery(ListServicesQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.services.getPaginated({
     take: query.limit,
     orderBy,
-    where: { ...where, kind: "service" },
+    where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({
@@ -79,11 +81,12 @@ export const listServices = async (req: Request, res: Response) => {
 /** Access rows across every service. */
 export const listServiceAccess = async (req: Request, res: Response) => {
   const query = validateQuery(ListServiceAccessQuerySchema, req);
-  const { where, orderBy, direction } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
   const result = await db.services.getAccessPaginated({
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
   const page = buildCursorPageResponse(result, query, { direction });
   res.json({ ...page, data: await withDeciders(page.data) });

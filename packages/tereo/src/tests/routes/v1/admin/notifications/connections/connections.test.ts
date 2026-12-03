@@ -10,6 +10,11 @@ import {
   connectionPayload,
   createConnection,
 } from "../../../../../support/notificationConnections.js";
+import {
+  getPage,
+  readTotals,
+  walkPages,
+} from "../../../../../support/pages.js";
 
 let adminToken: string;
 let readToken: string;
@@ -51,6 +56,48 @@ describe("/v1/admin/notifications/connections", () => {
       expect(list.body.data.map((x: { id: string }) => x.id)).toContain(c.id);
     });
 
+    it("pages the connections by slug, both ways, and counts them", async () => {
+      const mine = new Set<string>();
+      for (let i = 0; i < 3; i++) mine.add((await create()).id);
+      const path = "/v1/admin/notifications/connections";
+      const query = { limit: "2", channel: "email" };
+
+      const { forward, backward, pages } = await walkPages(
+        path,
+        readToken,
+        query
+      );
+      expect(pages[0].body).toMatchObject({ limit: 2, prevCursor: null });
+      expect(backward).toEqual(forward);
+      const slugs = pages.flatMap((p) =>
+        p.body.data.map((c) => (c as unknown as { slug: string }).slug)
+      );
+      expect(slugs).toEqual([...slugs].sort());
+      expect(forward.filter((id) => mine.has(id))).toHaveLength(3);
+      const count = await prisma.notificationConnection.count({
+        where: { channel: "email" },
+      });
+      expect(await readTotals(path, readToken, query)).toEqual({
+        total: count,
+        nextTotal: count,
+        omittedWithoutFlag: true,
+      });
+
+      const cursor = pages[0].body.nextCursor!;
+      for (const q of [
+        { limit: "2", cursor },
+        { ...query, cursor, sort: "createdAt" },
+      ]) {
+        const res = await getPage(path, readToken, q);
+        expect(res.status).toBe(400);
+        expect(res.body.error).toBe("invalid_cursor");
+      }
+      expect((await getPage(path, readToken)).body.limit).toBe(50);
+      expect((await getPage(path, readToken, { limit: "201" })).status).toBe(
+        400
+      );
+    });
+
     describe("lastDeliveryError", () => {
       const deliver = async (
         connectionId: string,
@@ -78,7 +125,11 @@ describe("/v1/admin/notifications/connections", () => {
       };
 
       const lastErrorOf = async (id: string) => {
-        const list = await connectionsApi("GET", "/connections", readToken);
+        const list = await connectionsApi(
+          "GET",
+          "/connections?limit=200",
+          readToken
+        );
         return list.body.data.find((x: { id: string }) => x.id === id)
           .lastDeliveryError;
       };

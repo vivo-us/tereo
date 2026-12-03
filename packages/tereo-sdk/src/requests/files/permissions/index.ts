@@ -1,5 +1,6 @@
 import { tryHandleRequest } from "../../../utils/tryHandleRequest.js";
 import { CORE_CLIENT, CORE_ONCE_CLIENT } from "../../../handler.js";
+import { toListPage } from "../../../utils/pages.js";
 import { urlPath } from "../../paths.js";
 import type {
   BucketPermission,
@@ -25,7 +26,7 @@ export const listBucketPermissions = async (
     "FS_0020",
     `Failed to list permissions for bucket ${bucket}`
   );
-  return res.data;
+  return toListPage(res.data);
 };
 
 export const grantBucketPermission = async (

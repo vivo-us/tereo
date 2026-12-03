@@ -1,4 +1,5 @@
 import type { BlobListCursor } from "../utils/blobStore/index.js";
+import { withTransaction } from "../utils/transaction.js";
 import { blobStore } from "../utils/blobStore/index.js";
 import { TrackedWorker } from "./workerRegistry.js";
 import { logger } from "../utils/logger.js";
@@ -234,7 +235,7 @@ async function tickShard(
       // Re-check and delete under the blob's lock: an upload creating the
       // row holds it from before it places its blob until it commits, so
       // its row is seen here or its blob lands after the delete.
-      const removed = await db.$transaction(async (tx) => {
+      const removed = await withTransaction(async (tx) => {
         await db.contentBlobs.lockHash(name, tx);
         if (await db.contentBlobs.getByHash(name, tx)) return false;
         // False when someone else (manual cleanup, another worker) already

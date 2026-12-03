@@ -207,6 +207,30 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
       });
     });
 
+    describe("GET /webhooks with includeTotal", () => {
+      it("counts the filtered endpoints on every page", async () => {
+        const uniqueId = generateUniqueId();
+        for (let i = 0; i < 3; i++) {
+          await createTestWebhookEndpoint(testToken, {
+            url: `https://total-${uniqueId}-${i}.example.com/webhook`,
+          });
+        }
+        const query = `filter[url]=total-${uniqueId}&filter[url_op]=contains&limit=2`;
+        const first = await get<{ total?: number; nextCursor: string }>(
+          `/webhooks?${query}&includeTotal=true`,
+          testToken
+        );
+        expect(first.data.total).toBe(3);
+        const next = await get<{ total?: number }>(
+          `/webhooks?${query}&includeTotal=true&cursor=${encodeURIComponent(first.data.nextCursor)}`,
+          testToken
+        );
+        expect(next.data.total).toBe(3);
+        const plain = await get<object>(`/webhooks?${query}`, testToken);
+        expect("total" in plain.data).toBe(false);
+      });
+    });
+
     describe("Custom Headers", () => {
       it("should create an endpoint with custom headers", async () => {
         const et = await createTestEventType(testToken);

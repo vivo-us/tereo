@@ -1,23 +1,29 @@
 import { formatUserIdentity } from "../../../../../../utils/identityProviders/identities.js";
-import { validateParams } from "../../../../../../utils/validateReq.js";
+import { ListUserIdentitiesQuerySchema } from "./schemas.js";
 import db from "../../../../../../utils/db/index.js";
 import { UserIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
+import {
+  validateParams,
+  validateQuery,
+} from "../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../utils/cursor.js";
 
+/** A page of the identities linked to the user. */
 export const listUserIdentities = async (req: Request, res: Response) => {
   const { id } = validateParams(UserIdParamSchema, req);
+  const query = validateQuery(ListUserIdentitiesQuerySchema, req);
   await db.users.get(id);
-  const identities = await db.userIdentities.listForUser(id);
-  const invites = await db.userIdentities.listInvites(id);
-  res.json({
-    identities: identities.map(formatUserIdentity),
-    invites: invites.map((invite) => ({
-      provider: {
-        id: invite.provider.id,
-        slug: invite.provider.slug,
-        displayName: invite.provider.displayName,
-      },
-      expiresAt: invite.expiresAt.toISOString(),
-    })),
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const result = await db.userIdentities.listForUserPage(id, {
+    take: query.limit,
+    orderBy,
+    where,
+    countWhere,
   });
+  const page = buildCursorPageResponse(result, query, { direction });
+  res.json({ ...page, data: page.data.map(formatUserIdentity) });
 };

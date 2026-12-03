@@ -1,13 +1,13 @@
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { InviteGuestSchema, ListGuestsQuerySchema } from "./schemas.js";
 import { formatAdminUser } from "../../../../utils/transformers.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { validateUser } from "../../../../utils/auth.js";
-import { prisma } from "../../../../utils/db/prisma.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
-  disconnectTokenSockets,
-  notifyOrgRolesChanged,
+  disconnectTokenSocketsTx,
+  notifyOrgRolesChangedTx,
 } from "../../../../utils/realtime.js";
 import {
   inviteGuest as invite,
@@ -22,10 +22,13 @@ export const inviteGuest = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const body = validateBody(InviteGuestSchema, req);
 
-  const result = await db.$transaction((tx) => invite(tx, auth, body));
+  const result = await withTransaction(async (tx) => {
+    const result = await invite(tx, auth, body);
+    await disconnectTokenSocketsTx(tx, result.revokedJtis);
+    await notifyOrgRolesChangedTx(tx, result.user.id, result.organizationId);
+    return result;
+  });
 
-  disconnectTokenSockets(result.revokedJtis);
-  notifyOrgRolesChanged(result.user.id, result.organizationId);
   res.status(result.created ? 201 : 200).json({
     user: {
       ...formatAdminUser(result.user),
@@ -43,7 +46,7 @@ export const listGuests = async (req: Request, res: Response) => {
   const query = validateQuery(ListGuestsQuerySchema, req);
 
   const visible = await visibleGuestsWhere(auth);
-  const { where, orderBy, direction } = pageWindow(query, {
+  const { where, orderBy, direction, countWhere } = pageWindow(query, {
     userType: "guest",
     ...(visible && { AND: [visible] }),
   });
@@ -52,16 +55,13 @@ export const listGuests = async (req: Request, res: Response) => {
     take: query.limit,
     orderBy,
     where,
+    countWhere,
   });
 
   const page = buildCursorPageResponse(result, query, { direction });
-  const memberships = await prisma.organizationMember.findMany({
-    where: {
-      userId: { in: page.data.map((u) => u.id) },
-      organization: { archivedAt: null },
-    },
-    select: { userId: true, organizationId: true },
-  });
+  const memberships = await db.organizations.listLiveMemberships(
+    page.data.map((u) => u.id)
+  );
   const orgOf = new Map(memberships.map((m) => [m.userId, m.organizationId]));
   res.json({
     ...page,

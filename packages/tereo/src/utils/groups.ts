@@ -12,8 +12,8 @@ import type {
   OrgMemberRole,
 } from "../../prisma/generated/client/index.js";
 import {
-  disconnectTokenSockets,
-  notifyUsersRolesChanged,
+  disconnectTokenSocketsTx,
+  notifyUsersRolesChangedTx,
 } from "../utils/realtime.js";
 import {
   computeChanges,
@@ -36,7 +36,7 @@ import {
  * The one way groups change: the admin API and provisioning both come here,
  * so every guard on direct role grants holds for grants through a group.
  * Callers own the transaction (provisioning applies many changes in one) and
- * call `afterGroupChange` once it commits.
+ * call `notifyGroupChangeTx` in it.
  *
  * Lock order, in each transaction. A directory's group writers take the SCIM
  * connection row (`FOR NO KEY UPDATE`) before step 1; nothing takes a
@@ -134,22 +134,9 @@ export const chunkUserIds = (ids: string[], size: number): string[][] => {
   return chunks;
 };
 
-const rolePermissions = {
-  rolePermissions: {
-    include: {
-      permission: {
-        select: { name: true, retiredAt: true, orgAssignable: true },
-      },
-    },
-  },
-} as const;
-
 /** Every role the group holds, whatever its state: one may come back. */
 const groupRoles = (groupId: string, tx: Tx) =>
-  tx.role.findMany({
-    where: { groupRoles: { some: { groupId } } },
-    include: rolePermissions,
-  });
+  db.roles.listHeldByGroup(groupId, tx);
 
 const requiresLive2fa = (
   roles: {
@@ -234,13 +221,11 @@ const assertOrgAdminSparesOwners = async (
     return;
   }
   await lockOrgOwners(tx, group.organizationId);
-  const owners = await tx.organizationMember.count({
-    where: {
-      organizationId: group.organizationId,
-      userId: { in: userIds },
-      memberRole: "owner",
-    },
-  });
+  const owners = await db.organizations.countOwnersAmong(
+    group.organizationId,
+    userIds,
+    tx
+  );
   if (owners > 0) {
     throw new ForbiddenError(refusal);
   }
@@ -404,10 +389,7 @@ export const createGroup = async (
   tx: Tx
 ): Promise<GroupChange> => {
   if (input.organizationId) {
-    const org = await tx.organization.findUnique({
-      where: { id: input.organizationId },
-      select: { archivedAt: true },
-    });
+    const org = await db.organizations.findRow(input.organizationId, tx);
     if (!org || org.archivedAt) {
       throw new BadRequestError(
         "unknown_organization",
@@ -536,7 +518,7 @@ export const addMembers = async (
     ids = ids.filter((id) => live.has(id));
     // One ineligible member must not fail a directory push: left out too.
     const ineligible = new Set(
-      (await tx.user.findMany({ where: { id: { in: ids } } }))
+      (await db.users.listByIds(ids, tx))
         .filter(
           (u) =>
             u.id === SYSTEM_USER_ID ||
@@ -556,12 +538,7 @@ export const addMembers = async (
   // unknown user, a guest or a service account elsewhere apart.
   if (group.organizationId) {
     const members = new Set(
-      (
-        await tx.organizationMember.findMany({
-          where: { organizationId: group.organizationId, userId: { in: ids } },
-          select: { userId: true },
-        })
-      ).map((m) => m.userId)
+      await db.organizations.listMemberIdsAmong(group.organizationId, ids, tx)
     );
     const outside = ids.filter((id) => !members.has(id));
     if (actor.mode === "scim") {
@@ -575,7 +552,7 @@ export const addMembers = async (
     }
   }
 
-  const users = await tx.user.findMany({ where: { id: { in: ids } } });
+  const users = await db.users.listByIds(ids, tx);
   const found = new Map(users.map((u) => [u.id, u]));
   const missing = ids.filter((id) => !found.has(id));
   if (missing.length > 0) {
@@ -765,10 +742,7 @@ export const setGroupRoles = async (
   const addedRoles =
     toAdd.length > 0 ? await checkAddedRoles(actor, group, toAdd, tx) : [];
   if (actor.mode === "admin" && toRemove.length > 0) {
-    const removedRoles = await tx.role.findMany({
-      where: { id: { in: toRemove } },
-      include: rolePermissions,
-    });
+    const removedRoles = await db.roles.listByIdsAnyState(toRemove, tx);
     assertCanTakeAway(
       actor.grantable,
       db.roles.grantedPermissionNames(removedRoles)
@@ -997,10 +971,19 @@ export const recordRoleDeletedFromGroupsTx = async (
   }
 };
 
-/** After commit: ends sockets of revoked tokens and tells members to refresh. */
-export const afterGroupChange = (
-  change: Pick<GroupChange, "affectedUserIds" | "revokedJtis">
-): void => {
-  if (change.revokedJtis.length > 0) disconnectTokenSockets(change.revokedJtis);
-  notifyUsersRolesChanged(change.affectedUserIds);
+/**
+ * In the change's transaction: ends sockets of revoked tokens and tells
+ * members to refresh, once it commits. Returns `change`.
+ */
+export const notifyGroupChangeTx = async <
+  C extends Pick<GroupChange, "affectedUserIds" | "revokedJtis">,
+>(
+  tx: Tx,
+  change: C
+): Promise<C> => {
+  if (change.revokedJtis.length > 0) {
+    await disconnectTokenSocketsTx(tx, change.revokedJtis);
+  }
+  await notifyUsersRolesChangedTx(tx, change.affectedUserIds);
+  return change;
 };

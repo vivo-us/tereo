@@ -1,3 +1,4 @@
+import { createCursorQuerySchema } from "../../../../../utils/parseQueryString.js";
 import { emailSchema } from "../../../../../utils/email.js";
 import { passwordSchema } from "../schemas.js";
 import { z } from "zod";
@@ -22,6 +23,13 @@ export const UserIdParamSchema = z.object({
 
 export const SetUserRolesSchema = z.object({
   roleIds: z.array(z.guid()).max(100),
+});
+
+/** A user's live sessions, newest first by default, as they were listed. */
+export const ListUserSessionsQuerySchema = createCursorQuerySchema({
+  sortFields: { createdAt: "createdAt", expiresAt: "expiresAt" },
+  defaultSort: "createdAt",
+  defaultDir: "desc",
 });
 
 export const RevokeSessionSchema = z.object({

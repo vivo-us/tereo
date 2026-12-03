@@ -1,22 +1,28 @@
 import type { OrgMemberRole } from "../../../../../../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganization.js";
 import { formatOrganizationMember } from "../../../../../../utils/transformers.js";
-import { notifyOrgMembershipChanged } from "../../../../../../utils/realtime.js";
+import { notifyOrgMembershipChangedTx } from "../../../../../../utils/realtime.js";
 import { UserType } from "../../../../../../../prisma/generated/client/index.js";
+import { withTransaction } from "../../../../../../utils/transaction.js";
 import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
 import { guestOrganizationId } from "../../../../../../utils/guests.js";
 import { emitTx, logAuditTx } from "../../../../../../utils/outbox.js";
+import { AddMemberSchema, ListMembersQuerySchema } from "./schemas.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
 import { OrgIdParamSchema } from "../../schemas.js";
 import type { Request, Response } from "express";
-import { AddMemberSchema } from "./schemas.js";
 import {
   validateBody,
   validateParams,
+  validateQuery,
 } from "../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../utils/cursor.js";
 
 export const listMembers = async (req: Request, res: Response) => {
   const params = validateParams(OrgIdParamSchema, req);
@@ -25,11 +31,19 @@ export const listMembers = async (req: Request, res: Response) => {
   // must stay visible for archived organizations.
   await db.organizations.getAny(params.id);
 
-  const members = await db.organizations.getMembers(params.id);
-  res.json({
-    organizationId: params.id,
-    members: members.map(formatOrganizationMember),
-  });
+  const query = validateQuery(ListMembersQuerySchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.organizations.listMembersPage(params.id, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
+  res.json({ ...page, data: page.data.map(formatOrganizationMember) });
 };
 
 export const addMember = async (req: Request, res: Response) => {
@@ -62,7 +76,7 @@ export const addMember = async (req: Request, res: Response) => {
     }
   }
 
-  const member = await db.$transaction(
+  const member = await withTransaction(
     async (tx) => {
       // An owner or admin tier is authority a credential reset checks for.
       await db.users.lockAuthority(user.id, tx);
@@ -104,10 +118,10 @@ export const addMember = async (req: Request, res: Response) => {
           memberRole: created.memberRole,
         },
       });
+      await notifyOrgMembershipChangedTx(tx, created.userId, params.id);
       return created;
     },
     { timeout: 30_000 }
   );
-  notifyOrgMembershipChanged(member.userId, params.id);
   res.status(201).json(formatOrganizationMember(member));
 };

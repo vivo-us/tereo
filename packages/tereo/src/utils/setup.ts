@@ -1,11 +1,12 @@
 import { ConflictError, NotFoundError, UnauthorizedError } from "./errors.js";
 import { computeChanges, emitTx, logAuditTx } from "./outbox.js";
 import { markEmailVerified } from "./userLinks.js";
+import { withTransaction } from "./transaction.js";
 import { formatUser } from "./transformers.js";
 import { createHash, randomInt } from "crypto";
 import { hashPassword } from "./crypto.js";
-import { prisma } from "./db/prisma.js";
 import { logger } from "./logger.js";
+import db from "./db/index.js";
 import env from "../env.js";
 import {
   CORE_SERVICE_ID,
@@ -40,10 +41,8 @@ const ENV_TOKEN_EXPIRY = new Date("9999-12-31T23:59:59Z");
 const hashToken = (token: string) =>
   createHash("sha256").update(normalizeToken(token)).digest("hex");
 
-export const isSetupComplete = async (): Promise<boolean> => {
-  const instance = await prisma.instance.findUnique({ where: { id: 1 } });
-  return instance?.setupCompletedAt != null;
-};
+export const isSetupComplete = (): Promise<boolean> =>
+  db.setup.isSetupComplete();
 
 /** A fresh setup token, valid for 24 hours. Expired ones are removed. */
 export const issueSetupToken = async (): Promise<string> => {
@@ -53,15 +52,11 @@ export const issueSetupToken = async (): Promise<string> => {
       () => ALPHABET[randomInt(ALPHABET.length)]
     ).join("")
   ).join("-");
-  await prisma.setupToken.deleteMany({
-    where: { expiresAt: { lte: new Date() } },
-  });
-  await prisma.setupToken.create({
-    data: {
-      hash: hashToken(token),
-      expiresAt: new Date(Date.now() + TOKEN_TTL_MS),
-    },
-  });
+  await db.setup.removeTokensExpiringBy(new Date());
+  await db.setup.createToken(
+    hashToken(token),
+    new Date(Date.now() + TOKEN_TTL_MS)
+  );
   return token;
 };
 
@@ -70,23 +65,14 @@ export const announceSetupIfPending = async (): Promise<void> => {
   if (await isSetupComplete()) return;
   if (env.SETUP_TOKEN) {
     const hash = hashToken(env.SETUP_TOKEN);
-    await prisma.$transaction([
-      prisma.setupToken.deleteMany({ where: { hash: { not: hash } } }),
-      prisma.setupToken.upsert({
-        where: { hash },
-        create: { hash, expiresAt: ENV_TOKEN_EXPIRY },
-        update: { expiresAt: ENV_TOKEN_EXPIRY },
-      }),
-    ]);
+    await db.setup.replaceTokens(hash, ENV_TOKEN_EXPIRY);
     logger.warn(
       { setupUrl: `${env.UI_BASE_URL}/setup` },
       "Core is not set up; use the token from SETUP_TOKEN"
     );
     return;
   }
-  await prisma.setupToken.deleteMany({
-    where: { expiresAt: { gte: ENV_TOKEN_EXPIRY } },
-  });
+  await db.setup.removeTokensExpiringFrom(ENV_TOKEN_EXPIRY);
   const token = await issueSetupToken();
   const url = `${env.UI_BASE_URL}/setup`;
   logger.warn(
@@ -106,53 +92,47 @@ const ADMIN_ROLES = ["admin", "platform_admin"];
 export const completeSetup = async (input: CompleteSetupInput) => {
   const passwordHash = await hashPassword(input.admin.password);
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await withTransaction(async (tx) => {
     // Serializes concurrent attempts: the second waits, then sees setup done.
-    const [instance] = await tx.$queryRaw<
-      { setup_completed_at: Date | null }[]
-    >`SELECT "setup_completed_at" FROM "core"."instance" WHERE "id" = 1 FOR UPDATE`;
+    const instance = await db.setup.lockInstance(tx);
     if (!instance || instance.setup_completed_at) {
       throw new NotFoundError("Setup is already complete");
     }
 
-    const token = await tx.setupToken.findUnique({
-      where: { hash: hashToken(input.token) },
-    });
+    const token = await db.setup.findToken(hashToken(input.token), tx);
     if (!token || token.expiresAt <= new Date()) {
       throw new UnauthorizedError("Invalid or expired setup token");
     }
 
     const { admin, organization } = input;
-    if (await tx.user.findUnique({ where: { email: admin.email } })) {
+    if (await db.users.findByExactEmail(admin.email, tx)) {
       throw new ConflictError("A user with this email already exists");
     }
-    const clash = await tx.organization.findFirst({
-      where: {
-        id: { not: DEFAULT_ORGANIZATION_ID },
-        OR: [{ slug: organization.slug }, { code: organization.code }],
-      },
-    });
+    const clash = await db.organizations.findSlugOrCodeHolder(
+      organization.slug,
+      organization.code,
+      DEFAULT_ORGANIZATION_ID,
+      tx
+    );
     if (clash) {
       throw new ConflictError(
         "An organization with this slug or code already exists"
       );
     }
 
-    const roles = await tx.role.findMany({
-      where: {
-        name: { in: ADMIN_ROLES },
-        serviceId: CORE_SERVICE_ID,
-        retiredAt: null,
-      },
-    });
+    const roles = await db.roles.listUnretiredInService(
+      CORE_SERVICE_ID,
+      ADMIN_ROLES,
+      tx
+    );
     if (roles.length !== ADMIN_ROLES.length) {
       throw new Error(
         `Roles ${ADMIN_ROLES.join(", ")} not found — core registers them on start`
       );
     }
 
-    const user = await tx.user.create({
-      data: {
+    const user = await db.users.insert(
+      {
         email: admin.email,
         name: admin.name,
         passwordHash,
@@ -160,28 +140,26 @@ export const completeSetup = async (input: CompleteSetupInput) => {
         isActive: true,
         userRoles: { create: roles.map((role) => ({ roleId: role.id })) },
       },
-    });
+      tx
+    );
 
-    const before = await tx.organization.findUniqueOrThrow({
-      where: { id: DEFAULT_ORGANIZATION_ID },
-    });
-    const org = await tx.organization.update({
-      where: { id: DEFAULT_ORGANIZATION_ID },
-      data: {
+    const before = await db.organizations.getRow(DEFAULT_ORGANIZATION_ID, tx);
+    const org = await db.organizations.updateById(
+      DEFAULT_ORGANIZATION_ID,
+      {
         name: organization.name,
         slug: organization.slug,
         code: organization.code,
       },
-    });
-    const member = await tx.organizationMember.create({
-      data: { organizationId: org.id, userId: user.id, memberRole: "owner" },
-    });
+      tx
+    );
+    const member = await db.organizations.insertMember(
+      { organizationId: org.id, userId: user.id, memberRole: "owner" },
+      tx
+    );
 
-    await tx.instance.update({
-      where: { id: 1 },
-      data: { setupCompletedAt: new Date(), setupCompletedBy: user.id },
-    });
-    await tx.setupToken.deleteMany({});
+    await db.setup.markSetupComplete(user.id, tx);
+    await db.setup.removeAllTokens(tx);
 
     await markEmailVerified(tx, { userId: user.id, via: "setup" });
 

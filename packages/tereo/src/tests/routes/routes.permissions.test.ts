@@ -25,6 +25,7 @@
  */
 import { collectRoutes, type RouteEntry } from "../support/routeTable.js";
 import { getTestPrincipalToken } from "../support/principals.js";
+import { hasPermission } from "../../utils/permissions.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CORE_URL } from "../support/coreUrl.js";
 import { fileURLToPath } from "node:url";
@@ -96,18 +97,29 @@ describe("route table", () => {
     );
   });
 
-  it("reports the permission each route requires", () => {
+  it("reports the permissions each route requires", () => {
     const find = (method: string, path: string) =>
       routes.find((r) => r.method === method && r.path === path);
-    expect(find("patch", "/v1/admin/roles/:id")?.permission).toBe(
-      "tereo.roles.write"
-    );
-    expect(find("get", "/v1/admin/roles")?.permission).toBe("tereo.roles.read");
-    for (const route of routes) {
-      expect([typeof route.permission]).toContain(
-        route.permission === null ? "object" : "string"
-      );
-    }
+    expect(find("patch", "/v1/admin/roles/:id")?.permissions).toEqual([
+      "tereo.roles.write",
+    ]);
+    expect(find("get", "/v1/admin/roles")?.permissions).toEqual([
+      "tereo.roles.read",
+    ]);
+    // A path-less requirePermission on the router gates the routes after it;
+    // a route naming its own needs both.
+    expect(
+      find("get", "/v1/admin/identity-providers/:id")?.permissions
+    ).toEqual(["tereo.identity-providers.read"]);
+    expect(
+      find("get", "/v1/admin/identity-providers/:id/scim")?.permissions
+    ).toEqual(["tereo.identity-providers.read"]);
+    expect(
+      find("patch", "/v1/admin/identity-providers/:id")?.permissions
+    ).toEqual([
+      "tereo.identity-providers.read",
+      "tereo.identity-providers.write",
+    ]);
   });
 
   it("lists only routes that exist", () => {
@@ -218,23 +230,31 @@ describe("OpenAPI matches the routes", () => {
     expect(orphans).toEqual([]);
   });
 
-  it("gives each operation its route's permission as the scope", () => {
+  // The permissions a request must hold, less any another of them includes
+  // (a gate's `read` under the route's own `write`): what the spec names.
+  const required = (r: RouteEntry) =>
+    r.permissions
+      .filter(
+        (p) => !r.permissions.some((q) => q !== p && hasPermission([q], p))
+      )
+      .sort();
+
+  it("gives each operation its route's permissions as the scopes", () => {
     expect(
       fails(
         (r, op) =>
-          JSON.stringify(op.security?.[0]?.BearerAuth) ===
-          JSON.stringify(r.permission ? [r.permission] : [])
+          JSON.stringify([...(op.security?.[0]?.BearerAuth ?? [])].sort()) ===
+          JSON.stringify(required(r))
       )
     ).toEqual([]);
   });
 
-  it("names the permission in each description", () => {
+  it("names every permission in each description", () => {
     expect(
       fails(
         (r, op) =>
           (op.description ?? "").includes("**Required permissions:**") &&
-          (!r.permission ||
-            (op.description ?? "").includes(`\`${r.permission}\``))
+          required(r).every((p) => (op.description ?? "").includes(`\`${p}\``))
       )
     ).toEqual([]);
   });

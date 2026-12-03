@@ -1,4 +1,5 @@
 import { getAdapter } from "../../../../../utils/notifications/channels/index.js";
+import { withTransaction } from "../../../../../utils/transaction.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import { ConflictError } from "../../../../../utils/errors.js";
 import { validateUser } from "../../../../../utils/auth.js";
@@ -6,7 +7,6 @@ import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {
   formatConnection,
-  lockChannel,
   parseWith,
   record,
   seal,
@@ -16,18 +16,35 @@ import {
   validateQuery,
 } from "../../../../../utils/validateReq.js";
 import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../utils/cursor.js";
+import {
   CreateConnectionSchema,
+  ListConnectionsFiltersSchema,
   ListConnectionsQuerySchema,
 } from "./schemas.js";
 
 export const listConnections = async (req: Request, res: Response) => {
   const query = validateQuery(ListConnectionsQuerySchema, req);
-  const rows = await db.notificationConnections.list(query);
+  const filters = validateQuery(ListConnectionsFiltersSchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.notificationConnections.listPage(filters, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
   const errors = await db.notificationConnections.latestDeliveryErrors(
-    rows.map((r) => r.id)
+    page.data.map((r) => r.id)
   );
   res.json({
-    data: rows.map((r) => {
+    ...page,
+    data: page.data.map((r) => {
       const error = errors.get(r.id);
       return {
         ...formatConnection(r),
@@ -53,8 +70,8 @@ export const createConnection = async (req: Request, res: Response) => {
       ? undefined
       : parseWith(adapter.secretsSchema, body.secrets, "invalid_secrets");
 
-  const created = await db.$transaction(async (tx) => {
-    await lockChannel(tx, body.channel);
+  const created = await withTransaction(async (tx) => {
+    await db.notificationConnections.lockChannel(body.channel, tx);
     if (
       await db.notificationConnections.getBySlug(body.channel, body.slug, tx)
     ) {

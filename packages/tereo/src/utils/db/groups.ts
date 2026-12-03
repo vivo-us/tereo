@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError } from "../errors.js";
 import { uniqueViolationFields } from "../prismaErrors.js";
+import { findPage, type PageArgs } from "./page.js";
 import { prisma } from "./prisma.js";
 import type {
   GroupDefinitionSource,
@@ -36,12 +37,7 @@ export interface ListGroupsOptions {
 }
 
 /** One page of a keyset-paged list (`pageWindow`). */
-export interface PageOptions<Where> {
-  take: number;
-  orderBy: Array<Record<string, "asc" | "desc">>;
-  /** The list's filters and the cursor's keyset clause. */
-  where?: Where;
-}
+export type PageOptions<Where> = PageArgs<Where>;
 
 const SLUG_TAKEN = "A group with this slug already exists here";
 
@@ -202,16 +198,20 @@ export const listMembers = async (
   opts: PageOptions<Prisma.GroupMemberWhereInput>,
   tx?: Prisma.TransactionClient
 ) => {
-  const rows = await (tx ?? prisma).groupMember.findMany({
-    where: { ...opts.where, groupId },
-    orderBy: opts.orderBy,
-    take: opts.take + 1,
-    include: {
-      user: { select: { id: true, email: true, name: true, isActive: true } },
-    },
+  const db = tx ?? prisma;
+  return await findPage(opts, {
+    scope: { groupId },
+    findMany: (q) =>
+      db.groupMember.findMany({
+        ...q,
+        include: {
+          user: {
+            select: { id: true, email: true, name: true, isActive: true },
+          },
+        },
+      }),
+    count: (q) => db.groupMember.count(q),
   });
-  const hasMore = rows.length > opts.take;
-  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
 };
 
 /** Adds those not yet members; returns the ids actually added. */
@@ -331,6 +331,21 @@ export const getUserGroups = (
     orderBy: { id: "asc" },
   });
 
+/** A page of the groups the user belongs to, global and in any organization. */
+export const listUserGroupsPage = async (
+  userId: string,
+  opts: { includeArchived: boolean } & PageOptions<Prisma.GroupWhereInput>
+) => {
+  return await findPage(opts, {
+    scope: {
+      members: { some: { userId } },
+      ...(opts.includeArchived ? {} : { archivedAt: null }),
+    },
+    findMany: (q) => prisma.group.findMany(q),
+    count: (q) => prisma.group.count(q),
+  });
+};
+
 /** Ids of the organization's groups the user belongs to, archived included. */
 export const getOrgGroupIdsForUser = async (
   orgId: string,
@@ -365,3 +380,88 @@ export const listRoles = (groupId: string, tx?: Prisma.TransactionClient) =>
     select: { id: true, name: true, displayName: true, serviceId: true },
     orderBy: [{ name: "asc" }, { id: "asc" }],
   });
+
+/** A page of the roles the group holds, whatever their state. */
+export const listRolesPage = async (
+  groupId: string,
+  opts: PageOptions<Prisma.RoleWhereInput>
+) => {
+  return await findPage(opts, {
+    scope: { groupRoles: { some: { groupId } } },
+    findMany: (q) =>
+      prisma.role.findMany({
+        ...q,
+        select: { id: true, name: true, displayName: true, serviceId: true },
+      }),
+    count: (q) => prisma.role.count(q),
+  });
+};
+
+// ============================================
+// PROVISIONING
+// ============================================
+
+/** The members of any of these groups, each once. */
+export const listMemberUserIdsOf = (
+  groupIds: string[],
+  tx: Prisma.TransactionClient
+) =>
+  tx.groupMember.findMany({
+    where: { groupId: { in: groupIds } },
+    select: { userId: true },
+    distinct: ["userId"],
+  });
+
+/** The groups, in any scope, with these slugs: how each was defined and its state. */
+export const listSlugStates = (
+  slugs: string[],
+  tx?: Prisma.TransactionClient
+) =>
+  (tx ?? prisma).group.findMany({
+    where: { slug: { in: slugs } },
+    select: {
+      slug: true,
+      organizationId: true,
+      definitionSource: true,
+      unprovisionedAt: true,
+      archivedAt: true,
+    },
+  });
+
+/** The provisioned group with this slug in this scope, or null. */
+export const findProvisioned = (
+  slug: string,
+  organizationId: string | null,
+  tx: Prisma.TransactionClient
+) =>
+  tx.group.findFirst({
+    where: { slug, organizationId, definitionSource: "provisioned" },
+  });
+
+/** The live provisioned groups not yet unprovisioned. */
+export const listLiveProvisioned = (tx: Prisma.TransactionClient) =>
+  tx.group.findMany({
+    where: {
+      definitionSource: "provisioned",
+      unprovisionedAt: null,
+      archivedAt: null,
+    },
+  });
+
+const dueWhere = (cutoff: Date) => ({
+  definitionSource: "provisioned" as const,
+  unprovisionedAt: { lte: cutoff },
+  archivedAt: null,
+});
+
+/** The unarchived provisioned groups unprovisioned at or before `cutoff`. */
+export const listDueForArchive = (cutoff: Date, tx: Prisma.TransactionClient) =>
+  tx.group.findMany({ where: dueWhere(cutoff), select: { id: true } });
+
+/** Whether the group is still due for archiving as of `cutoff`. */
+export const isDueForArchive = async (
+  id: string,
+  cutoff: Date,
+  tx: Prisma.TransactionClient
+): Promise<boolean> =>
+  (await tx.group.findFirst({ where: { id, ...dueWhere(cutoff) } })) !== null;

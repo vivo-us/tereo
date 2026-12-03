@@ -1,8 +1,8 @@
+import { withTransaction } from "../../../utils/transaction.js";
 import { validateBody } from "../../../utils/validateReq.js";
 import { validateUser } from "../../../middleware/auth.js";
 import { SendNotificationSchema } from "./schemas.js";
 import type { Request, Response } from "express";
-import db from "../../../utils/db/index.js";
 import {
   validateNotification,
   writeNotification,
@@ -36,7 +36,7 @@ export const sendNotification = async (req: Request, res: Response) => {
         sender,
         input as NotificationInput
       );
-      const { id } = await db.$transaction((tx) =>
+      const { id } = await withTransaction((tx) =>
         writeNotification(tx, sender, notification)
       );
       return { id, status: "pending" };

@@ -1,3 +1,4 @@
+import type { ListPage, ListQuery } from "../../../utils/pages.js";
 import type { AuthServiceUserType } from "../types.js";
 import type { GuestStatus } from "../guests/types.js";
 
@@ -94,9 +95,17 @@ export interface AuthServiceUserPermissionsResponse {
 // Reports-to
 // ---------------------------------------------------------------------------
 
-export interface ListUserReportsQuery {
+export interface ListUserReportsQuery extends ListQuery {
   /** Include reports at every depth, not only direct ones. */
   transitive?: boolean;
+  /** Default `email`. */
+  sort?: "email" | "depth";
+  /** Default `asc`. */
+  sortDir?: "asc" | "desc";
+  /** A page's `nextCursor` or `prevCursor`, read with the same filters. */
+  cursor?: string;
+  /** 1 to 200, default 50. */
+  limit?: number;
 }
 
 /** A user who reports to the one asked about; `depth` 1 is a direct report. */
@@ -110,12 +119,8 @@ export interface UserReport {
   depth: number;
 }
 
-/** Response of `GET /v1/admin/users/:id/reports`, ordered by depth then email. */
-export interface UserReportsResult {
-  data: UserReport[];
-  nextCursor: null;
-  prevCursor: null;
-}
+/** A page of `GET /v1/admin/users/:id/reports`, by email unless sorted by depth. */
+export type UserReportsResult = ListPage<UserReport>;
 
 export interface ReportsToUser {
   id: string;

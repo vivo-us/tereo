@@ -1,9 +1,9 @@
 import { ForbiddenError, NotFoundError } from "../../../../utils/errors.js";
 import { signedObjectParamsSchema, signedQuerySchema } from "./schemas.js";
+import { withTransaction } from "../../../../utils/transaction.js";
 import { validateQuery } from "../../../../utils/validateReq.js";
 import type { Prisma } from "../../../../utils/db/prisma.js";
 import { isUsableAccount } from "../../../../utils/users.js";
-import { prisma } from "../../../../utils/db/prisma.js";
 import type { Request, Response } from "express";
 import { pipeline as pipelineCb } from "stream";
 import db from "../../../../utils/db/index.js";
@@ -99,7 +99,7 @@ export async function auditAndSpendShareUrl(
 ): Promise<void> {
   let spent = false;
   try {
-    await db.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       await audit(tx);
       spent = await spendShareUrl(verified, share);
     });
@@ -127,10 +127,7 @@ const signerAccessor = async (
   userId: string,
   organizationId: string | null
 ) => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { isActive: true, expiresAt: true },
-  });
+  const user = await db.users.findAccountState(userId);
   if (!user || !isUsableAccount(user)) return null;
   if (!organizationId) {
     return {
@@ -139,14 +136,7 @@ const signerAccessor = async (
       permissions: await db.roles.getUserPermissions(userId, "memberships"),
     };
   }
-  const member = await prisma.organizationMember.findFirst({
-    where: {
-      userId,
-      organizationId,
-      organization: { isActive: true, archivedAt: null },
-    },
-    select: { id: true },
-  });
+  const member = await db.organizations.isActiveMember(userId, organizationId);
   const scope = member ? organizationId : null;
   return {
     userId,
