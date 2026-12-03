@@ -1,9 +1,9 @@
 import { type PermissionRequirement, hasPermission } from "./permissions.js";
 import { type StoredTokens, decodeJwt, readTokens } from "./tokens.js";
+import { endLocalSession, isLeaving, signOut } from "./signOut.js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type EventSocket, startTereoEvents } from "./events.js";
 import { type AxiosInstance, isAxiosError } from "axios";
-import { endLocalSession, signOut } from "./signOut.js";
 import { useStoredValue } from "./storage.js";
 import { refreshTokens } from "./refresh.js";
 import { createApiClients } from "./api.js";
@@ -140,7 +140,8 @@ export const TereoAuthProvider = ({
   }, [tokens, queryClient, clientId]);
 
   useEffect(() => {
-    if (tokens || restoring || hasSession()) return;
+    // A sign-out here cleared the tokens and is navigating by itself.
+    if (tokens || restoring || hasSession() || isLeaving()) return;
     if (resolved.isPublicPath(currentRoutePath(resolved))) return;
     window.location.href = `${resolved.basePath}${resolved.signedOutPath}`;
   }, [tokens, restoring, resolved]);
