@@ -1,7 +1,7 @@
+import { endLocalSession, resetSignOutState, signOut } from "../signOut.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveConfig, setActiveConfig } from "../config.js";
 import { isLoggedOut, markSignedIn } from "../markers.js";
-import { endLocalSession, resetSignOutState, signOut } from "../signOut.js";
 import { readTokens } from "../tokens.js";
 import axios from "axios";
 
