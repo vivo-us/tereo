@@ -101,6 +101,41 @@ describe("GET /v1/account/sessions", () => {
     expect((await getPage(path, token)).body.limit).toBe(50);
   });
 
+  it("leaves out the current session with excludeCurrent, and counts the others", async () => {
+    const user = await createTestUser();
+    const tokens: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      tokens.push(await getAccessTokenForUser(user, testClient));
+    }
+    const path = "/v1/account/sessions";
+    // The current session is the newest: last on the oldest-first page.
+    const page = await getPage(path, tokens[2], {
+      excludeCurrent: "true",
+      includeTotal: "true",
+      sortDir: "asc",
+      limit: "1",
+    });
+    expect(page.status).toBe(HTTP_STATUS.OK);
+    expect(page.body).toMatchObject({ total: 2, hasMore: true });
+    const all = await walkPages(path, tokens[2], { excludeCurrent: "true" });
+    expect(all.forward).toHaveLength(2);
+    const plain = await getPage(path, tokens[2]);
+    const current = (
+      plain.body.data as unknown as SessionsResponse["data"]
+    ).find((s) => s.isCurrent)!;
+    expect(all.forward).not.toContain(current.id);
+
+    const flagged = await getPage(path, tokens[2], {
+      excludeCurrent: "true",
+      limit: "1",
+    });
+    const unflagged = await getPage(path, tokens[2], {
+      limit: "1",
+      cursor: flagged.body.nextCursor!,
+    });
+    expect(unflagged.body.error).toBe("invalid_cursor");
+  });
+
   it("should return 401 with error for request without auth token", async () => {
     const response = await fetch(`${BASE_URL}/v1/account/sessions`);
 

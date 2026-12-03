@@ -65,6 +65,14 @@
           type: string
           enum: [asc, desc]
           default: desc
+      - name: excludeCurrent
+        in: query
+        required: false
+        description: "`true` leaves out the session the request's token belongs to, so `total` counts the other sessions (bound to the cursor like a filter)"
+        schema:
+          type: string
+          enum: ["true", "false"]
+          default: "false"
       - $ref: "../../components/parameters.yaml#/LimitParam"
       - $ref: "../../components/parameters.yaml#/CursorParam"
       - $ref: "../../components/parameters.yaml#/IncludeTotalParam"

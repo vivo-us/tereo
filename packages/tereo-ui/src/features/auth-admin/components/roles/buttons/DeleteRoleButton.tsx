@@ -8,14 +8,20 @@ import { useState } from "react";
 
 interface DeleteRoleButtonProps {
   role: Role;
-  /**
-   * Holders who lose the role (and their sessions) on delete: its direct
-   * assignments plus its groups' members, so a user may count more than once.
-   */
+  /** The role's direct assignments, every page counted. */
   userCount: number;
+  /** The groups holding the role, every page counted; their members hold it too. */
+  groupCount: number;
 }
 
-const DeleteRoleButton = ({ role, userCount }: DeleteRoleButtonProps) => {
+const plural = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
+const DeleteRoleButton = ({
+  role,
+  userCount,
+  groupCount,
+}: DeleteRoleButtonProps) => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
   const [showModal, setShowModal] = useState(false);
@@ -33,10 +39,16 @@ const DeleteRoleButton = ({ role, userCount }: DeleteRoleButtonProps) => {
     });
   };
 
+  // A user can hold the role directly and through groups, so the holders
+  // are named by kind rather than summed into one count.
+  const held = [
+    ...(userCount > 0 ? [plural(userCount, "user", "users")] : []),
+    ...(groupCount > 0 ? [plural(groupCount, "group", "groups")] : []),
+  ];
   const holders =
-    userCount === 0
-      ? "No users hold it."
-      : `${userCount} ${userCount === 1 ? "user loses" : "users lose"} it and must sign in again.`;
+    held.length === 0
+      ? "No user or group holds it."
+      : `${held.join(" and ")} hold it: every user who holds it, directly or through a group, loses it and must sign in again.`;
 
   return (
     <>

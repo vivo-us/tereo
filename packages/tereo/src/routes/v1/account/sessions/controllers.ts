@@ -1,4 +1,3 @@
-import { ListSessionsQuerySchema, RevokeAllSessionsSchema } from "./schemas.js";
 import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { recordSessionsRevoked } from "../../../../utils/sessionEvents.js";
 import { endUserSessions } from "../../../../utils/sessions.js";
@@ -9,12 +8,23 @@ import {
   buildCursorPageResponse,
   pageWindow,
 } from "../../../../utils/cursor.js";
+import {
+  ListSessionsFiltersSchema,
+  ListSessionsQuerySchema,
+  RevokeAllSessionsSchema,
+} from "./schemas.js";
 
 export const getSessions = async (req: Request, res: Response) => {
   const user = validateUser(req);
   const query = validateQuery(ListSessionsQuerySchema, req);
+  const { excludeCurrent } = validateQuery(ListSessionsFiltersSchema, req);
 
-  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(
+    query,
+    excludeCurrent && user.currentSessionId
+      ? { id: { not: user.currentSessionId } }
+      : undefined
+  );
   const page = buildCursorPageResponse(
     await db.refreshTokens.listActivePage(user.userId, {
       take: query.limit,

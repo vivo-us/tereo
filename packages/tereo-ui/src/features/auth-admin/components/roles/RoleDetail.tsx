@@ -219,10 +219,8 @@ export const RoleDetail = () => {
                 <DeleteRoleButton
                   key="delete"
                   role={role}
-                  userCount={
-                    (usersQuery.total ?? usersQuery.rows.length) +
-                    groupsQuery.rows.reduce((n, g) => n + g.memberCount, 0)
-                  }
+                  userCount={usersQuery.total ?? usersQuery.rows.length}
+                  groupCount={groupsQuery.total ?? groupsQuery.rows.length}
                 />,
               ]
         }

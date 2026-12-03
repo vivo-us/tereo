@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { Role } from "@/features/auth-admin/api/roles/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { render, screen } from "@testing-library/react";
 import { authMock } from "@/testing/authMock";
 import { RoleDetail } from "./RoleDetail";
 
@@ -72,12 +72,17 @@ const groups = [
 const renderDetail = (
   data: Role,
   rows: object[] = users,
-  heldBy: object[] = []
+  heldBy: object[] = [],
+  totals: { users?: number; groups?: number } = {}
 ) => {
   authMock.axios.get.mockImplementation(async (url: string) => {
     const path = String(url);
-    if (path.endsWith("/users")) return { data: { data: rows } };
-    if (path.endsWith("/groups")) return { data: { data: heldBy } };
+    if (path.endsWith("/users")) {
+      return { data: { data: rows, total: totals.users } };
+    }
+    if (path.endsWith("/groups")) {
+      return { data: { data: heldBy, total: totals.groups } };
+    }
     return { data };
   });
   render(
@@ -107,6 +112,16 @@ describe("RoleDetail", () => {
     expect(
       screen.queryByText("Managed by provisioning")
     ).not.toBeInTheDocument();
+  });
+
+  it("counts every page's holders in the delete dialog", async () => {
+    renderDetail(role, users, groups, { users: 120, groups: 61 });
+
+    await screen.findByText("Role Details");
+    fireEvent.click(screen.getByTitle("Delete"));
+    expect(
+      await screen.findByText(/120 users and 61 groups hold it/)
+    ).toBeVisible();
   });
 
   it("badges a provisioned role and hides its edit, delete and permission controls", async () => {

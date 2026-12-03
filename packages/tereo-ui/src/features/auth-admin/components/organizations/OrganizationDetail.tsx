@@ -300,7 +300,6 @@ export const OrganizationDetail = () => {
           />
           <AddMemberModal
             orgId={id}
-            members={membersQuery.rows}
             show={showAddMember}
             onAdd={() => setShowAddMember(false)}
             onClose={() => setShowAddMember(false)}

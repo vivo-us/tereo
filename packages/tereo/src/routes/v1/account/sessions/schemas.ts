@@ -12,3 +12,12 @@ export const ListSessionsQuerySchema = createCursorQuerySchema({
   defaultSort: "createdAt",
   defaultDir: "desc",
 });
+
+/** The list's own flag, read beside the paging parameters. */
+export const ListSessionsFiltersSchema = z.object({
+  // Leaves out the session the request's token belongs to.
+  excludeCurrent: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+});

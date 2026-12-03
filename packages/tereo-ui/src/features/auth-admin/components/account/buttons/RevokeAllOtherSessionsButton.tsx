@@ -1,5 +1,5 @@
 import useRevokeAllAccountSessions from "@/features/auth-admin/api/account/useRevokeAllAccountSessions";
-import useAccountSessions from "@/features/auth-admin/api/account/useAccountSessions";
+import useOtherSessionsCount from "@/features/auth-admin/api/account/useOtherSessionsCount";
 import { Button, Checkbox, Modal } from "@kosmeo-ui/react";
 import { useLogout } from "@/lib/auth";
 import { useState } from "react";
@@ -10,13 +10,9 @@ const RevokeAllOtherSessionsButton = () => {
   const [showRevokeAllModal, setShowRevokeAllModal] = useState(false);
   const [includeCurrentSession, setIncludeCurrentSession] = useState(false);
 
-  const { rows: sessions, total } = useAccountSessions();
+  const { data: otherSessionsCount = 0 } = useOtherSessionsCount();
 
   const revokeAllMutation = useRevokeAllAccountSessions();
-
-  // Sessions are paged; the total counts every one, the current one included.
-  const otherSessionsCount =
-    (total ?? sessions.length) - (sessions.some((s) => s.isCurrent) ? 1 : 0);
 
   const handleRevokeAllSessions = () => {
     revokeAllMutation.mutate(

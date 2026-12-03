@@ -1,17 +1,14 @@
 import UserTypeahead from "@/features/auth-admin/components/users/UserTypeahead";
 import useAddMember from "@/features/auth-admin/api/organizations/useAddMember";
 import { Button, Col, FormError, Input, Modal, Select } from "@kosmeo-ui/react";
+import type { MemberRole } from "@/features/auth-admin/api/organizations/types";
 import type { UserListItem } from "@/features/auth-admin/types/user";
+import type { AxiosError } from "axios";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
-import type {
-  MemberRole,
-  OrganizationMember,
-} from "@/features/auth-admin/api/organizations/types";
 
 interface AddMemberModalProps {
   orgId: string;
-  members: OrganizationMember[];
   show: boolean;
   onAdd: () => void;
   onClose: () => void;
@@ -19,7 +16,6 @@ interface AddMemberModalProps {
 
 const AddMemberModal = ({
   orgId,
-  members,
   show,
   onAdd,
   onClose,
@@ -49,17 +45,22 @@ const AddMemberModal = ({
       );
       return;
     }
-    if (members.some((m) => m.user.id === userId)) {
-      setUserError("Already a member of this organization");
-      return;
-    }
-
+    // Members are paged, so whether the user is one already is core's to
+    // say: a 409 that shows on the form.
     addMember(
       { userId, memberRole },
       {
         onSuccess: () => {
           reset();
           onAdd();
+        },
+        onError: (error: AxiosError<{ error_description?: string }>) => {
+          if (error.response?.status === 409) {
+            setUserError(
+              error.response.data?.error_description ??
+                "Already a member of this organization"
+            );
+          }
         },
       }
     );
