@@ -194,6 +194,7 @@ export type {
   ListGroupsQuery,
   ListUserGroupsQuery,
   PaginatedGroupMembers,
+  PaginatedGroupRoles,
   PaginatedGroups,
   SetGroupRolesResult,
   UpdateGroupBody,

@@ -1516,18 +1516,21 @@ UserReport:
 
 UserReportsResponse:
   type: object
-  required: [data, nextCursor, prevCursor]
+  description: Cursor-paginated list of the users below a user
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
       items:
         $ref: "#/UserReport"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
     nextCursor:
-      type: "null"
-      description: Always `null`; the list is never paginated
+      type: [string, "null"]
     prevCursor:
-      type: "null"
-      description: Always `null`; the list is never paginated
+      type: [string, "null"]
 
 CreateUserRequest:
   type: object
@@ -4979,8 +4982,8 @@ ListGroupsResponse:
 
 UserGroupsResponse:
   type: object
-  description: Every group the user belongs to, global and in any organization (not paginated; `nextCursor` is always null)
-  required: [data, nextCursor, prevCursor]
+  description: Cursor-paginated list of the groups a user belongs to, global and in any organization
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
@@ -4995,10 +4998,14 @@ UserGroupsResponse:
                 oneOf:
                   - $ref: "#/GroupOrganizationRef"
                   - type: "null"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
     nextCursor:
-      type: "null"
+      type: [string, "null"]
     prevCursor:
-      type: "null"
+      type: [string, "null"]
 
 CreateGroupRequest:
   type: object
@@ -5121,17 +5128,21 @@ GroupRole:
 
 ListGroupRolesResponse:
   type: object
-  description: Every role the group holds, whatever its state (not paginated; `nextCursor` is always null)
-  required: [data, nextCursor, prevCursor]
+  description: Cursor-paginated list of the roles a group holds, whatever their state
+  required: [data, hasMore, limit, nextCursor, prevCursor]
   properties:
     data:
       type: array
       items:
         $ref: "#/GroupRole"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
     nextCursor:
-      type: "null"
+      type: [string, "null"]
     prevCursor:
-      type: "null"
+      type: [string, "null"]
 
 SetGroupRolesRequest:
   type: object

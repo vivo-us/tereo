@@ -97,6 +97,14 @@ export interface AuthServiceUserPermissionsResponse {
 export interface ListUserReportsQuery {
   /** Include reports at every depth, not only direct ones. */
   transitive?: boolean;
+  /** Default `email`. */
+  sort?: "email" | "depth";
+  /** Default `asc`. */
+  sortDir?: "asc" | "desc";
+  /** A page's `nextCursor` or `prevCursor`, read with the same filters. */
+  cursor?: string;
+  /** 1 to 200, default 50. */
+  limit?: number;
 }
 
 /** A user who reports to the one asked about; `depth` 1 is a direct report. */
@@ -110,11 +118,14 @@ export interface UserReport {
   depth: number;
 }
 
-/** Response of `GET /v1/admin/users/:id/reports`, ordered by depth then email. */
+/** A page of `GET /v1/admin/users/:id/reports`, by email unless sorted by depth. */
 export interface UserReportsResult {
   data: UserReport[];
-  nextCursor: null;
-  prevCursor: null;
+  nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
+  hasMore: boolean;
+  limit: number;
 }
 
 export interface ReportsToUser {

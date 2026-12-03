@@ -883,12 +883,12 @@ to let a manager see the records of everyone below them; core only stores and se
   user and for their reports. A SCIM-managed user can have one too: SCIM does not own it, and its
   enterprise `manager` attribute is not read yet.
 
-| Route                                                    | Permission                  | Does                                                                                                                                  |
-| -------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `PUT /v1/admin/users/:id/reports-to` `{ userId }`        | `tereo.users.reports.write` | Set who the user reports to; `200 { userId, reportsTo }`                                                                              |
-| `DELETE /v1/admin/users/:id/reports-to`                  | `tereo.users.reports.write` | Clear it; `204`, also when none was set; not checked by the authority guard                                                           |
-| `GET /v1/admin/users/:id/reports?transitive=true\|false` | `tereo.users.read`          | Who reports to the user, directly or with `transitive=true` everyone below, ordered by depth then email; `{ data, nextCursor: null }` |
-| `GET /v1/admin/users/:id`                                | `tereo.users.read`          | Also carries `reportsTo` and `directReportCount`                                                                                      |
+| Route                                                    | Permission                  | Does                                                                                                                 |
+| -------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `PUT /v1/admin/users/:id/reports-to` `{ userId }`        | `tereo.users.reports.write` | Set who the user reports to; `200 { userId, reportsTo }`                                                             |
+| `DELETE /v1/admin/users/:id/reports-to`                  | `tereo.users.reports.write` | Clear it; `204`, also when none was set; not checked by the authority guard                                          |
+| `GET /v1/admin/users/:id/reports?transitive=true\|false` | `tereo.users.read`          | A page of who reports to the user, directly or with `transitive=true` everyone below, by `email` or `depth` (`sort`) |
+| `GET /v1/admin/users/:id`                                | `tereo.users.read`          | Also carries `reportsTo` and `directReportCount`                                                                     |
 
 **Permission.** `tereo.users.reports.write` ("Write Reporting Lines") is global-only (not org-assignable).
 `tereo.users.write` does not include it; `admin` and `users.admin` do, so it is inside the `core:admin` scope

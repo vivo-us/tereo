@@ -297,9 +297,10 @@
       - Admin - Groups
     summary: Get user groups
     description: |
-      Returns every group the user belongs to, global and in any organization,
-      ordered by id, each with its organization's id and name (`organization`,
-      null for a global group). Archived groups are left out unless `includeArchived=true`.
+      Returns a page of the groups the user belongs to, global and in any
+      organization, oldest first by default, each with its organization's id
+      and name (`organization`, null for a global group). Archived groups are
+      left out unless `includeArchived=true`.
 
       **Required permissions:**
 
@@ -311,9 +312,25 @@
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/UserIdParam"
       - $ref: "../../../components/parameters.yaml#/IncludeArchivedParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [createdAt, name]
+          default: createdAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
       "200":
-        description: The user's groups
+        description: A page of the user's groups
         headers:
           X-RateLimit-Limit:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
@@ -344,13 +361,13 @@
       - Admin - Users
     summary: List users who report to a user
     description: |
-      Returns the users who report to this one: the direct reports, or with `transitive=true` everyone
-      below them as well, ordered by depth (1 is a direct report) and then email. Deactivated users are
-      listed and the chain passes through them.
+      Returns a page of the users who report to this one: the direct reports, or with `transitive=true`
+      everyone below them as well, by email unless `sort=depth` (1 is a direct report). Deactivated
+      users are listed and the chain passes through them.
 
-      The response is not paginated, on purpose (`nextCursor` is always `null`): a caller needs the
-      whole set or a refusal, so it fails closed. A tree with more than 10,000 users or 64 levels below
-      the user is `422 reports_limit_exceeded`, never a truncated list.
+      Every page reads the whole tree, so it fails closed: a tree with more than 10,000 users or 64
+      levels below the user is `422 reports_limit_exceeded` on any page, never a truncated list. A
+      change to the tree between pages can repeat or skip a user, as on any list.
 
       **Required permissions:**
 
@@ -368,9 +385,25 @@
         schema:
           type: boolean
           default: false
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [email, depth]
+          default: email
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
       "200":
-        description: The users below the user
+        description: A page of the users below the user
         headers:
           X-RateLimit-Limit:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"

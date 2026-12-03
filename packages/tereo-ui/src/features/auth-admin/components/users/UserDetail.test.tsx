@@ -72,6 +72,7 @@ const renderDetail = (
       };
     }
     if (url.endsWith("/groups")) return { data: { data: groups } };
+    if (url.endsWith("/reports")) return { data: { data: [] } };
     if (url.endsWith("/roles")) return { data: userRoles };
     if (url.endsWith("/permissions")) return { data: { permissions: [] } };
     if (url.endsWith("/sessions")) return { data: { sessions: [] } };
@@ -255,7 +256,7 @@ describe("UserDetail", () => {
       expect(await screen.findByText("archived")).toBeVisible();
       expect(authMock.axios.get).toHaveBeenCalledWith(
         "/v1/admin/users/u1/groups",
-        { params: { includeArchived: true } }
+        { params: { includeArchived: "true", limit: 200 } }
       );
     });
 

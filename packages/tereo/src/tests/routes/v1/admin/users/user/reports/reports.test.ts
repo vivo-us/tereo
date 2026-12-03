@@ -2,6 +2,7 @@
 // @module-tag auth
 import { getTestPrincipalToken } from "../../../../../../support/principals.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
+import { getPage, walkPages } from "../../../../../../support/pages.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
 import { adminApi } from "../../../../../../support/groups.js";
@@ -93,7 +94,59 @@ describe("GET /v1/admin/users/:id/reports", () => {
     const lone = await user();
     const res = await reports(lone, "?transitive=true");
     expect(res.status).toBe(HTTP_STATUS.OK);
-    expect(res.body).toEqual({ data: [], nextCursor: null, prevCursor: null });
+    expect(res.body).toEqual({
+      data: [],
+      hasMore: false,
+      limit: 50,
+      nextCursor: null,
+      prevCursor: null,
+    });
+  });
+
+  it("pages everyone below by email or by depth, the filter bound to the cursor", async () => {
+    const { d, c, b, e, a } = await tree();
+    const path = `/v1/admin/users/${d}/reports`;
+    const emails = new Map(
+      (
+        await prisma.user.findMany({
+          where: { id: { in: [c, b, e, a] } },
+          select: { id: true, email: true },
+        })
+      ).map((u) => [u.id, u.email])
+    );
+    const byEmail = [c, b, e, a].sort((x, y) =>
+      emails.get(x)! < emails.get(y)! ? -1 : 1
+    );
+
+    const email = await walkPages(path, reader, {
+      transitive: "true",
+      limit: "3",
+    });
+    expect(email.pages.map((p) => p.body.data.length)).toEqual([3, 1]);
+    expect(email.forward).toEqual(byEmail);
+    expect(email.backward).toEqual(byEmail);
+
+    const depth = await walkPages(path, reader, {
+      transitive: "true",
+      sort: "depth",
+      sortDir: "desc",
+      limit: "1",
+    });
+    expect(depth.forward[0]).toBe(a);
+    expect(depth.forward[3]).toBe(c);
+    expect(depth.backward).toEqual(depth.forward);
+
+    const direct = await getPage(path, reader, {
+      limit: "3",
+      cursor: email.pages[0].body.nextCursor!,
+    });
+    expect(direct.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(direct.body.error).toBe("invalid_cursor");
+  });
+
+  it("refuses a limit over 200", async () => {
+    const res = await reports(await user(), "?limit=201");
+    expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
   it("unknown user is 404", async () => {

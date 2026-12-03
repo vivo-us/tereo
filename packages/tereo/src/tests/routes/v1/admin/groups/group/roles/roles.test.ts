@@ -1,6 +1,7 @@
 // @module-tag int
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
+import { getPage, walkPages } from "../../../../../../support/pages.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createGroup } from "../../../../../../../utils/groups.js";
 import db from "../../../../../../../utils/db/index.js";
@@ -74,6 +75,64 @@ describe("/v1/admin/groups/:id/roles", () => {
     const list = await adminApi("GET", `/groups/${group.id}/roles`, admin);
     expect(list.status).toBe(HTTP_STATUS.OK);
     expect(list.body.data.map((r: { id: string }) => r.id)).toEqual([r2.id]);
+  });
+
+  it("pages the roles by name, every page with the group's ETag", async () => {
+    const roles = await Promise.all(
+      Array.from({ length: 5 }, () => roleGranting())
+    );
+    const group = track(
+      await postGroup(admin, { roleIds: roles.map((r) => r.id) })
+    );
+    const path = `/v1/admin/groups/${group.id}/roles`;
+    const byName = [...roles]
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+      .map((r) => r.id);
+
+    const { pages, forward, backward } = await walkPages(path, admin, {
+      limit: "2",
+    });
+    expect(pages.map((p) => p.body.data.length)).toEqual([2, 2, 1]);
+    expect(pages.map((p) => p.body.hasMore)).toEqual([true, true, false]);
+    expect(pages[0].body).toMatchObject({ limit: 2, prevCursor: null });
+    expect(forward).toEqual(byName);
+    expect(backward).toEqual(byName);
+    const etag = (await getPage(`/v1/admin/groups/${group.id}`, admin)).etag;
+    expect(etag).toBeTruthy();
+    expect(pages.map((p) => p.etag)).toEqual([etag, etag, etag]);
+  });
+
+  it("defaults to 50 roles a page and refuses a limit over 200", async () => {
+    const group = track(await postGroup(admin));
+    const path = `/v1/admin/groups/${group.id}/roles`;
+    expect((await getPage(path, admin)).body).toEqual({
+      data: [],
+      hasMore: false,
+      limit: 50,
+      nextCursor: null,
+      prevCursor: null,
+    });
+    const over = await getPage(path, admin, { limit: "201" });
+    expect(over.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(over.body.error).toBe("invalid_request");
+  });
+
+  it("refuses another group's cursor", async () => {
+    const roles = [await roleGranting(), await roleGranting()];
+    const ids = roles.map((r) => r.id);
+    const [a, b] = [
+      track(await postGroup(admin, { roleIds: ids })),
+      track(await postGroup(admin, { roleIds: ids })),
+    ];
+    const first = await getPage(`/v1/admin/groups/${a.id}/roles`, admin, {
+      limit: "1",
+    });
+    const other = await getPage(`/v1/admin/groups/${b.id}/roles`, admin, {
+      limit: "1",
+      cursor: first.body.nextCursor!,
+    });
+    expect(other.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(other.body.error).toBe("invalid_cursor");
   });
 
   it("gives current members a role added to the group", async () => {

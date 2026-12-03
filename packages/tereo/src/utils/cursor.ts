@@ -1,7 +1,12 @@
 import { getRequestPath, getRequestQuery } from "./requestId.js";
-import { createCursorSigner } from "./cursorSigner.js";
 import { filterHash } from "./parseQueryString.js";
 import env from "../env.js";
+import {
+  createCursorSigner,
+  type CursorPageQuery,
+  type CursorResult,
+  type CursorWindow,
+} from "./cursorSigner.js";
 
 const requestFilters = (): string | undefined => {
   const query = getRequestQuery();
@@ -28,3 +33,46 @@ export const {
 });
 
 export { buildCursorWhere, mergeCursorWhere } from "./parseQueryString.js";
+
+const compareValues = (a: unknown, b: unknown): number =>
+  (a as string | number) < (b as string | number)
+    ? -1
+    : (a as string | number) > (b as string | number)
+      ? 1
+      : 0;
+
+/**
+ * A page of rows already read in full, for a bounded list no query pages by
+ * keyset (a recursive one): the rows after a `next` cursor's row, or before
+ * a `prev` one, cut as `pageWindow`'s `where` and `orderBy` would cut them.
+ * Feed the result to `buildCursorPageResponse` with the same `window`.
+ */
+export const pageLoadedRows = <T extends Record<string, unknown>>(
+  rows: T[],
+  query: CursorPageQuery,
+  window: Pick<CursorWindow, "direction" | "cursor">
+): CursorResult<T> => {
+  const key = (row: T): [unknown, unknown] => [
+    row[query.sortPrismaField],
+    row[query.tiebreaker],
+  ];
+  const compare = (
+    [ak, aid]: [unknown, unknown],
+    [bk, bid]: [unknown, unknown]
+  ) =>
+    (query.sortDir === "asc" ? 1 : -1) * compareValues(ak, bk) ||
+    compareValues(aid, bid);
+  const ordered = [...rows].sort((a, b) => compare(key(a), key(b)));
+  const { cursor } = window;
+  const read = !cursor
+    ? ordered
+    : window.direction === "prev"
+      ? ordered
+          .filter((r) => compare(key(r), [cursor.k, cursor.id]) < 0)
+          .reverse()
+      : ordered.filter((r) => compare(key(r), [cursor.k, cursor.id]) > 0);
+  return {
+    data: read.slice(0, query.limit),
+    hasMore: read.length > query.limit,
+  };
+};

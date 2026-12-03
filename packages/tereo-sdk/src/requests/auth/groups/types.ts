@@ -112,6 +112,14 @@ export interface ListGroupMembersQuery {
 export interface ListUserGroupsQuery {
   /** Include archived groups; by default they are left out. */
   includeArchived?: boolean;
+  /** Default `createdAt`. */
+  sort?: "createdAt" | "name";
+  /** Default `asc`. */
+  sortDir?: "asc" | "desc";
+  /** A page's `nextCursor` or `prevCursor`, read with the same filters. */
+  cursor?: string;
+  /** 1 to 200, default 50. */
+  limit?: number;
 }
 
 export interface PaginatedGroupMembers {
@@ -136,11 +144,24 @@ export interface GroupRole {
   serviceId: string | null;
 }
 
-/** Every role the group holds; not paginated. */
+/**
+ * Every role the group holds, read from every page of
+ * `GET /v1/admin/groups/:id/roles`.
+ */
 export interface GroupRolesResult {
   data: GroupRole[];
   nextCursor: null;
   prevCursor: null;
+}
+
+/** One page of `GET /v1/admin/groups/:id/roles`. */
+export interface PaginatedGroupRoles {
+  data: GroupRole[];
+  nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
+  hasMore: boolean;
+  limit: number;
 }
 
 export interface SetGroupRolesResult {
@@ -154,9 +175,12 @@ export interface UserGroup extends Group {
   organization: { id: string; name: string } | null;
 }
 
-/** The groups the user belongs to; not paginated. */
+/** A page of the groups the user belongs to. */
 export interface UserGroupsResult {
   data: UserGroup[];
-  nextCursor: null;
-  prevCursor: null;
+  nextCursor: string | null;
+  /** Cursor for the page before this one; `null` on the first page. */
+  prevCursor: string | null;
+  hasMore: boolean;
+  limit: number;
 }

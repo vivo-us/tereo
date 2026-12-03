@@ -714,9 +714,11 @@
       - Admin - Groups
     summary: List group roles
     description: |
-      Returns every role the group holds, whatever its state, by name, with
-      the group's `ETag`, read with these roles: an editor of them sends it as
-      `PUT`'s `If-Match`.
+      Returns a page of the roles the group holds, whatever their state, by
+      name, with the group's `ETag`, read with these roles: an editor of them
+      sends it as `PUT`'s `If-Match`. An editor reads every page and compares
+      each page's `ETag` with the first's; a different one means the group
+      changed between pages, so it reads them again.
 
       **Authorization:** `tereo.groups.read`, or, for an organization's group, being an
       `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
@@ -732,9 +734,25 @@
       - BearerAuth: []
     parameters:
       - $ref: "../../../components/auth/parameters.yaml#/GroupIdParam"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [name]
+          default: name
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - $ref: "../../../components/auth/parameters.yaml#/GroupsLimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
     responses:
       "200":
-        description: "The group's roles"
+        description: "A page of the group's roles"
         headers:
           X-RateLimit-Limit:
             $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"

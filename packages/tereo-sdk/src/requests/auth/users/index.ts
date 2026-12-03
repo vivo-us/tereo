@@ -80,7 +80,7 @@ export const getUsersByIds = async (
   return res.data.data;
 };
 
-/** The users who report to this one, directly or at any depth. */
+/** A page of the users who report to this one, directly or at any depth. */
 export const listUserReports = async (
   userId: string,
   query: ListUserReportsQuery = {}

@@ -5172,9 +5172,10 @@ paths:
         - Admin - Groups
       summary: Get user groups
       description: |
-        Returns every group the user belongs to, global and in any organization,
-        ordered by id, each with its organization's id and name (`organization`,
-        null for a global group). Archived groups are left out unless `includeArchived=true`.
+        Returns a page of the groups the user belongs to, global and in any
+        organization, oldest first by default, each with its organization's id
+        and name (`organization`, null for a global group). Archived groups are
+        left out unless `includeArchived=true`.
 
         **Required permissions:**
 
@@ -5186,9 +5187,29 @@ paths:
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - $ref: '#/components/parameters/IncludeArchivedParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - name
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
       responses:
         '200':
-          description: The user's groups
+          description: A page of the user's groups
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -5219,13 +5240,13 @@ paths:
         - Admin - Users
       summary: List users who report to a user
       description: |
-        Returns the users who report to this one: the direct reports, or with `transitive=true` everyone
-        below them as well, ordered by depth (1 is a direct report) and then email. Deactivated users are
-        listed and the chain passes through them.
+        Returns a page of the users who report to this one: the direct reports, or with `transitive=true`
+        everyone below them as well, by email unless `sort=depth` (1 is a direct report). Deactivated
+        users are listed and the chain passes through them.
 
-        The response is not paginated, on purpose (`nextCursor` is always `null`): a caller needs the
-        whole set or a refusal, so it fails closed. A tree with more than 10,000 users or 64 levels below
-        the user is `422 reports_limit_exceeded`, never a truncated list.
+        Every page reads the whole tree, so it fails closed: a tree with more than 10,000 users or 64
+        levels below the user is `422 reports_limit_exceeded` on any page, never a truncated list. A
+        change to the tree between pages can repeat or skip a user, as on any list.
 
         **Required permissions:**
 
@@ -5243,9 +5264,29 @@ paths:
           schema:
             type: boolean
             default: false
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - email
+              - depth
+            default: email
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
       responses:
         '200':
-          description: The users below the user
+          description: A page of the users below the user
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -8145,9 +8186,11 @@ paths:
         - Admin - Groups
       summary: List group roles
       description: |
-        Returns every role the group holds, whatever its state, by name, with
-        the group's `ETag`, read with these roles: an editor of them sends it as
-        `PUT`'s `If-Match`.
+        Returns a page of the roles the group holds, whatever their state, by
+        name, with the group's `ETag`, read with these roles: an editor of them
+        sends it as `PUT`'s `If-Match`. An editor reads every page and compares
+        each page's `ETag` with the first's; a different one means the group
+        changed between pages, so it reads them again.
 
         **Authorization:** `tereo.groups.read`, or, for an organization's group, being an
         `admin` or `owner` of that organization (`tereo.organizations.write` also passes, as on
@@ -8163,9 +8206,28 @@ paths:
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/GroupIdParam'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - name
+            default: name
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - $ref: '#/components/parameters/GroupsLimitParam'
+        - $ref: '#/components/parameters/CursorParam'
       responses:
         '200':
-          description: The group's roles
+          description: A page of the group's roles
           headers:
             X-RateLimit-Limit:
               $ref: '#/components/headers/X-RateLimit-Limit'
@@ -29744,9 +29806,11 @@ components:
             - 'null'
     UserGroupsResponse:
       type: object
-      description: Every group the user belongs to, global and in any organization (not paginated; `nextCursor` is always null)
+      description: Cursor-paginated list of the groups a user belongs to, global and in any organization
       required:
         - data
+        - hasMore
+        - limit
         - nextCursor
         - prevCursor
       properties:
@@ -29764,10 +29828,18 @@ components:
                     oneOf:
                       - $ref: '#/components/schemas/GroupOrganizationRef'
                       - type: 'null'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
         nextCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
         prevCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
     CreateGroupRequest:
       type: object
       additionalProperties: false
@@ -29914,9 +29986,11 @@ components:
           description: The service that declares a system role; null for a custom role
     ListGroupRolesResponse:
       type: object
-      description: Every role the group holds, whatever its state (not paginated; `nextCursor` is always null)
+      description: Cursor-paginated list of the roles a group holds, whatever their state
       required:
         - data
+        - hasMore
+        - limit
         - nextCursor
         - prevCursor
       properties:
@@ -29924,10 +29998,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GroupRole'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
         nextCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
         prevCursor:
-          type: 'null'
+          type:
+            - string
+            - 'null'
     SetGroupRolesRequest:
       type: object
       additionalProperties: false
@@ -35844,8 +35926,11 @@ components:
           description: 1 for a direct report of the user asked about, 2 for a report's report, and so on
     UserReportsResponse:
       type: object
+      description: Cursor-paginated list of the users below a user
       required:
         - data
+        - hasMore
+        - limit
         - nextCursor
         - prevCursor
       properties:
@@ -35853,12 +35938,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UserReport'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
         nextCursor:
-          type: 'null'
-          description: Always `null`; the list is never paginated
+          type:
+            - string
+            - 'null'
         prevCursor:
-          type: 'null'
-          description: Always `null`; the list is never paginated
+          type:
+            - string
+            - 'null'
     SetReportsToRequest:
       type: object
       required:

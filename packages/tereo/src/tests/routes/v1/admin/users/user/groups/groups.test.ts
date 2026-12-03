@@ -2,6 +2,7 @@
 // @module-tag auth
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
 import { createTestUser } from "../../../../../../support/auth/users.js";
+import { getPage, walkPages } from "../../../../../../support/pages.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import db from "../../../../../../../utils/db/index.js";
 import { randomUUID } from "node:crypto";
@@ -106,6 +107,44 @@ describe("GET /v1/admin/users/:id/groups", () => {
       reader
     );
     expect(all.body.data.map((g: ApiGroup) => g.id)).toEqual([group.id]);
+  });
+
+  it("pages the groups oldest first, under the same includeArchived", async () => {
+    const user = (await createTestUser()).id;
+    const groups: Awaited<ReturnType<typeof groupWith>>[] = [];
+    for (let i = 0; i < 5; i++) groups.push(await groupWith(user));
+    await db.$transaction((tx) => archiveGroup(PROVISIONING, groups[4].id, tx));
+    const path = `/v1/admin/users/${user}/groups`;
+
+    const all = await walkPages(path, reader, {
+      limit: "2",
+      includeArchived: "true",
+    });
+    expect(all.pages.map((p) => p.body.data.length)).toEqual([2, 2, 1]);
+    expect(all.forward).toEqual(groups.map((g) => g.id));
+    expect(all.backward).toEqual(groups.map((g) => g.id));
+    const live = await walkPages(path, reader, { limit: "2" });
+    expect(live.forward).toEqual(groups.slice(0, 4).map((g) => g.id));
+
+    const other = await getPage(path, reader, {
+      limit: "2",
+      cursor: all.pages[0].body.nextCursor!,
+    });
+    expect(other.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(other.body.error).toBe("invalid_cursor");
+  });
+
+  it("defaults to 50 groups a page and refuses a limit over 200", async () => {
+    const user = (await createTestUser()).id;
+    const path = `/v1/admin/users/${user}/groups`;
+    expect((await getPage(path, reader)).body).toMatchObject({
+      hasMore: false,
+      limit: 50,
+      nextCursor: null,
+      prevCursor: null,
+    });
+    const over = await getPage(path, reader, { limit: "201" });
+    expect(over.status).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
   it("returns 404 for a missing user", async () => {

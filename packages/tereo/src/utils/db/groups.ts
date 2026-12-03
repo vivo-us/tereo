@@ -331,6 +331,24 @@ export const getUserGroups = (
     orderBy: { id: "asc" },
   });
 
+/** A page of the groups the user belongs to, global and in any organization. */
+export const listUserGroupsPage = async (
+  userId: string,
+  opts: { includeArchived: boolean } & PageOptions<Prisma.GroupWhereInput>
+) => {
+  const rows = await prisma.group.findMany({
+    where: {
+      ...opts.where,
+      members: { some: { userId } },
+      ...(opts.includeArchived ? {} : { archivedAt: null }),
+    },
+    orderBy: opts.orderBy,
+    take: opts.take + 1,
+  });
+  const hasMore = rows.length > opts.take;
+  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
+};
+
 /** Ids of the organization's groups the user belongs to, archived included. */
 export const getOrgGroupIdsForUser = async (
   orgId: string,
@@ -365,3 +383,18 @@ export const listRoles = (groupId: string, tx?: Prisma.TransactionClient) =>
     select: { id: true, name: true, displayName: true, serviceId: true },
     orderBy: [{ name: "asc" }, { id: "asc" }],
   });
+
+/** A page of the roles the group holds, whatever their state. */
+export const listRolesPage = async (
+  groupId: string,
+  opts: PageOptions<Prisma.RoleWhereInput>
+) => {
+  const rows = await prisma.role.findMany({
+    where: { ...opts.where, groupRoles: { some: { groupId } } },
+    select: { id: true, name: true, displayName: true, serviceId: true },
+    orderBy: opts.orderBy,
+    take: opts.take + 1,
+  });
+  const hasMore = rows.length > opts.take;
+  return { data: hasMore ? rows.slice(0, opts.take) : rows, hasMore };
+};

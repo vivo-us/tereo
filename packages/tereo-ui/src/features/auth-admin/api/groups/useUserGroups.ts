@@ -1,3 +1,4 @@
+import fetchAllPages from "@/utils/fetchAllPages";
 import { useQuery } from "@tanstack/react-query";
 import type { UserGroup } from "./types";
 import { useAxios } from "@/lib/auth";
@@ -7,10 +8,9 @@ const useUserGroups = (userId: string) => {
 
   const queryFn = async (): Promise<UserGroup[]> => {
     // Archived groups too: their roles come back on restore.
-    const res = await axios.get(`/v1/admin/users/${userId}/groups`, {
-      params: { includeArchived: true },
+    return fetchAllPages<UserGroup>(axios, `/v1/admin/users/${userId}/groups`, {
+      includeArchived: "true",
     });
-    return res.data.data;
   };
 
   return useQuery({

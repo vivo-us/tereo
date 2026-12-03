@@ -4,6 +4,7 @@ import { authContextFromIntrospection } from "../utils/authContext.js";
 import type { Request, Response, NextFunction } from "express";
 import { getOriginalStatus, requests } from "../handler.js";
 import { hasPermission } from "../utils/permissions.js";
+import { readAllPages } from "../utils/pages.js";
 import { logger } from "../utils/logger.js";
 import { UsersClient } from "./users.js";
 import crypto from "crypto";
@@ -365,19 +366,25 @@ export class AuthServiceClient {
   }
 
   /**
-   * The groups the user belongs to, global and in any organization. Null when
-   * core answers 404: no such user, or a core that predates groups. Needs
-   * `tereo.users.read` (the `user_resolver` role). Not cached.
+   * The groups the user belongs to, global and in any organization, read from
+   * every page. Null when core answers 404: no such user, or a core that
+   * predates groups. Needs `tereo.users.read` (the `user_resolver` role). Not
+   * cached.
    *
    * In test mode (`createCoreClient({ testMode: true })`), returns no groups.
    */
   async listUserGroups(
     userId: string,
-    query: ListUserGroupsQuery = {}
+    query: Pick<ListUserGroupsQuery, "includeArchived"> = {}
   ): Promise<UserGroup[] | null> {
     if (this.testMode) return [];
     try {
-      return (await requests.auth.listUserGroups(userId, query)).data;
+      return await readAllPages((page) =>
+        requests.auth.listUserGroups(userId, {
+          includeArchived: query.includeArchived,
+          ...page,
+        })
+      );
     } catch (error) {
       if (getOriginalStatus(error) === 404) return null;
       throw error;
@@ -385,22 +392,35 @@ export class AuthServiceClient {
   }
 
   /**
-   * The users who report to this one, ordered by depth then email: direct
-   * reports, or with `transitive` everyone below, deactivated users included.
-   * Null when core answers 404 (no such user, or a core that predates the
-   * hierarchy); any other failure rejects with a `RequestError`, including
-   * `httpStatus` 422 when more than 10,000 users or 64 levels are below, so a
-   * list is never truncated. Needs `tereo.users.read` (`user_resolver`). Not cached.
+   * The users who report to this one, ordered by depth then email, read from
+   * every page: direct reports, or with `transitive` everyone below,
+   * deactivated users included. Null when core answers 404 (no such user, or
+   * a core that predates the hierarchy); any other failure rejects with a
+   * `RequestError`, including `httpStatus` 422 when more than 10,000 users or
+   * 64 levels are below, so a list is never truncated. Needs `tereo.users.read`
+   * (`user_resolver`). Not cached.
    *
    * In test mode (`createCoreClient({ testMode: true })`), returns no reports.
    */
   async listUserReports(
     userId: string,
-    query: ListUserReportsQuery = {}
+    query: Pick<ListUserReportsQuery, "transitive"> = {}
   ): Promise<UserReport[] | null> {
     if (this.testMode) return [];
     try {
-      return (await requests.auth.listUserReports(userId, query)).data;
+      const rows = await readAllPages((page) =>
+        requests.auth.listUserReports(userId, {
+          transitive: query.transitive,
+          sort: "depth",
+          ...page,
+        })
+      );
+      // Core pages by depth then id; email breaks a depth's ties, as before.
+      return rows.sort(
+        (a, b) =>
+          a.depth - b.depth ||
+          (a.email < b.email ? -1 : a.email > b.email ? 1 : 0)
+      );
     } catch (error) {
       if (getOriginalStatus(error) === 404) return null;
       throw error;
