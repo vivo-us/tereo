@@ -6,6 +6,7 @@ import env from "../env.js";
 import {
   createHmac,
   randomBytes,
+  randomInt,
   timingSafeEqual,
   createCipheriv,
   createDecipheriv,
@@ -141,7 +142,7 @@ const generateRecoveryCodeString = (): string => {
   for (let s = 0; s < 3; s++) {
     let segment = "";
     for (let c = 0; c < 4; c++) {
-      const randomIndex = randomBytes(1)[0] % RECOVERY_CODE_CHARS.length;
+      const randomIndex = randomInt(RECOVERY_CODE_CHARS.length);
       segment += RECOVERY_CODE_CHARS[randomIndex];
     }
     segments.push(segment);

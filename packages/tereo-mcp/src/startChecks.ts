@@ -1,5 +1,5 @@
+import { parseOrigin, trimTrailingSlashes } from "./validation.js";
 import type { OAuthMetadata } from "@modelcontextprotocol/server";
-import { parseOrigin } from "./validation.js";
 import type {
   ListenOptions,
   ResourceDefinition,
@@ -31,7 +31,7 @@ const checkPublicUrl = (publicUrl: string): string => {
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     fail(`publicUrl ${JSON.stringify(publicUrl)} must be http or https`);
   }
-  if (url.pathname.replace(/\/+$/, "") !== "") {
+  if (trimTrailingSlashes(url.pathname) !== "") {
     fail(
       `publicUrl ${JSON.stringify(publicUrl)} must have no path; set the MCP path with the path option`
     );
@@ -165,7 +165,7 @@ const fetchMetadata = async (
   coreUrl: string,
   fetchImpl: typeof fetch
 ): Promise<OAuthMetadata> => {
-  const url = `${coreUrl.replace(/\/+$/, "")}/.well-known/oauth-authorization-server`;
+  const url = `${trimTrailingSlashes(coreUrl)}/.well-known/oauth-authorization-server`;
   let res: Response;
   try {
     res = await fetchImpl(url);
