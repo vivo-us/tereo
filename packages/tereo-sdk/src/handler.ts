@@ -1,5 +1,6 @@
 import RequestHandler, { buildClientName } from "@dianemo/core";
 import { redisBackend } from "@dianemo/backend-redis";
+import { trimTrailingSlashes } from "./utils/url.js";
 import _requests from "./requests/index.js";
 import { logger } from "./utils/logger.js";
 import type { Redis } from "ioredis";
@@ -68,7 +69,7 @@ export const createHandler = (options: HandlerOptions): RequestHandler => {
     h.addLocalTemplateClient(CORE_TEMPLATE, {
       instanceId: INSTANCE_ID,
       organizationId: null,
-      baseUrl: options.url.replace(/\/+$/, ""),
+      baseUrl: trimTrailingSlashes(options.url),
       clientId: options.clientId,
       clientSecret: options.clientSecret,
     })

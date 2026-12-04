@@ -8,6 +8,14 @@ import {
 // alone: a type from @modelcontextprotocol/express there would bring its
 // req.auth declaration into the importing app.
 
+// A loop, not /\/+$/: that regex backtracks quadratically on a long run of
+// slashes followed by anything else.
+export const trimTrailingSlashes = (value: string): string => {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+  return value.slice(0, end);
+};
+
 /** `entry` as a URL when it is an http or https origin, with no path. */
 export const parseOrigin = (entry: string): URL | undefined => {
   let url: URL;

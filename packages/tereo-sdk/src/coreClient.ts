@@ -9,6 +9,7 @@ import { AuditLogServiceClient } from "./clients/audit.js";
 import { FileServiceClient } from "./clients/files.js";
 import type { OutboxOptions } from "./types/outbox.js";
 import { AuthServiceClient } from "./clients/auth.js";
+import { trimTrailingSlashes } from "./utils/url.js";
 import { GuestsClient } from "./clients/guests.js";
 import { OutboxClient } from "./clients/outbox.js";
 import { useCacheRedis } from "./utils/cache.js";
@@ -129,7 +130,7 @@ export const createCoreClient = (options: CoreClientOptions): CoreClient => {
   }
   // Before createHandler, which claims the one-client-per-process slot.
   resolveUploadOptions(options.files);
-  const url = option(options.url, "CORE_URL", "url").replace(/\/+$/, "");
+  const url = trimTrailingSlashes(option(options.url, "CORE_URL", "url"));
   const clientId = option(options.clientId, "CORE_CLIENT_ID", "clientId");
   const handler = createHandler({
     url,

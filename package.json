@@ -26,26 +26,41 @@
     "brace-expansion": "^5.0.5",
     "follow-redirects": "^1.16.0",
     "yaml": "^2.9.0",
-    "@hono/node-server": "1.19.14",
+    "@hono/node-server": "^2.1.11",
     "ioredis": "^6.0.0",
     "nx": {
-      "undici": "^7.29.1",
-      "minimatch": "^11.0.3"
+      "undici": "^7.29.1"
     },
     "prisma": {
       "mysql2": "^3.24.6"
     },
     "@prisma/config": {
-      "deepmerge-ts": "^8.0.2"
+      "deepmerge-ts": "^8.0.2",
+      "effect": "^3.22.6"
     },
     "glob": "^14.0.3",
-    "@nx/devkit": {
-      "minimatch": "^11.0.3"
+    "vite": "8.3.4",
+    "cross-spawn": "^7.1.2",
+    "dompurify": "^3.5.1",
+    "fast-xml-parser": "^5.12.1",
+    "ws": "^8.23.1",
+    "engine.io": "^6.6.13",
+    "minimatch": "^11.0.10",
+    "@redocly/openapi-core": {
+      "minimatch": "5.1.9"
     },
-    "readdir-glob": {
-      "minimatch": "^11.0.3"
+    "eslint-plugin-import-x": {
+      "minimatch": "^10.2.6"
     },
-    "vite": "8.3.4"
+    "eslint": {
+      "minimatch": "^11.0.10"
+    },
+    "@eslint/config-array": {
+      "minimatch": "^11.0.10"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.10"
+    }
   },
   "engines": {
     "node": "26.x.x"
