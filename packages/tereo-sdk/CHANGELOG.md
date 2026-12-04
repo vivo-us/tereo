@@ -1,3 +1,13 @@
+## 0.6.1 (2026-12-04)
+
+### 🩹 Fixes
+
+- Trailing slashes on `url` / `CORE_URL` are trimmed without a regular expression, which took quadratic time on a long run of slashes. ([#105](https://github.com/vivo-us/tereo/pull/105))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.6.0 (2026-12-03)
 
 ### 🚀 Features

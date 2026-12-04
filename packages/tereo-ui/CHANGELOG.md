@@ -1,3 +1,13 @@
+## 0.9.3 (2026-12-04)
+
+### 🩹 Fixes
+
+- Security updates: `ws` 8.23 and `engine.io` 6.6.13 under the websocket (unbounded pong responses, unhandled upgrade errors), `dompurify` 3.5 under the API docs page, and patched `@hono/node-server`, `fast-xml-parser`, `cross-spawn` and `minimatch` in the toolchain. Recovery code characters are drawn with `crypto.randomInt`. ([#105](https://github.com/vivo-us/tereo/pull/105))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.9.2 (2026-12-03)
 
 ### 🩹 Fixes
