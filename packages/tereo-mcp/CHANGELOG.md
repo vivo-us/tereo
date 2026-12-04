@@ -1,3 +1,13 @@
+## 0.3.1 (2026-12-04)
+
+### 🩹 Fixes
+
+- Trailing slashes on `publicUrl`'s path and on core's URL are trimmed without a regular expression, which took quadratic time on a long run of slashes. ([#105](https://github.com/vivo-us/tereo/pull/105))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.3.0 (2026-12-03)
 
 ### 🩹 Fixes
