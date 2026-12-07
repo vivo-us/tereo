@@ -2,6 +2,7 @@
 // @module-tag auth
 
 import { getAccessTokenForUser } from "../../../support/auth/login.js";
+import { SYSTEM_USER_ID } from "../../../../definitions/index.js";
 import { insertInvite } from "../../../support/organizationInvites.js";
 import { createTestClient } from "../../../support/auth/clients.js";
 import { emittedEvents } from "../../../support/outboxLog.js";
@@ -67,7 +68,8 @@ describe("an inviter who has lost authority since inviting", () => {
   const expectRevoked = async (
     inviteId: string,
     orgId: string,
-    email: string
+    email: string,
+    failed: "deactivated" | "removed" | "demoted"
   ) => {
     const row = await prisma.organizationInvite.findUniqueOrThrow({
       where: { id: inviteId },
@@ -88,6 +90,16 @@ describe("an inviter who has lost authority since inviting", () => {
       status: "revoked",
       reason: "inviter_authority_lost",
     });
+    // The audit entry says which condition failed.
+    const entries = await prisma.auditLogEntry.findMany({
+      where: { entityType: "organizationInvite", entityId: inviteId },
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0].userId).toBe(SYSTEM_USER_ID);
+    expect(entries[0].metadata).toEqual({
+      reason: "inviter_authority_lost",
+      failed,
+    });
   };
 
   it("an admin invite from an inviter demoted to member is 409 invite_not_pending and revoked, for a new person", async () => {
@@ -101,7 +113,7 @@ describe("an inviter who has lost authority since inviting", () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error).toBe("invite_not_pending");
-    await expectRevoked(invite.id, org.id, email);
+    await expectRevoked(invite.id, org.id, email, "demoted");
   });
 
   it("a member invite from an inviter demoted to member is 409 invite_not_pending and revoked", async () => {
@@ -115,7 +127,20 @@ describe("an inviter who has lost authority since inviting", () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error).toBe("invite_not_pending");
-    await expectRevoked(invite.id, org.id, email);
+    await expectRevoked(invite.id, org.id, email, "demoted");
+  });
+
+  it("an inviter deactivated since is revoked, and the audit entry says so", async () => {
+    const { org, staff, email, invite, token } = await setup("member", "admin");
+    await prisma.user.update({
+      where: { id: staff.id },
+      data: { isActive: false },
+    });
+
+    const res = await accept(null, signUp(token));
+
+    expect(res.status).toBe(409);
+    await expectRevoked(invite.id, org.id, email, "deactivated");
   });
 
   it("is refused for an existing user too, and an inviter removed from the organization loses every role", async () => {
@@ -137,6 +162,13 @@ describe("an inviter who has lost authority since inviting", () => {
       where: { id: invite.id },
     });
     expect(row.status).toBe("revoked");
+    expect(
+      (
+        await prisma.auditLogEntry.findFirstOrThrow({
+          where: { entityType: "organizationInvite", entityId: invite.id },
+        })
+      ).metadata
+    ).toEqual({ reason: "inviter_authority_lost", failed: "removed" });
     expect(
       await prisma.organizationMember.count({
         where: { organizationId: org.id, userId: user.id },

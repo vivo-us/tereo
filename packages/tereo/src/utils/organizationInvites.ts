@@ -85,7 +85,8 @@ const endInviteTx = async (
   auth: Actor,
   invite: InviteRow,
   to: "revoked" | "replaced",
-  reason?: string
+  reason?: string,
+  metadata?: Record<string, unknown>
 ): Promise<InviteRow | null> => {
   const ended = await db.organizationInvites.setStatus(
     invite.id,
@@ -113,6 +114,7 @@ const endInviteTx = async (
     entityId: ended.id,
     entityName: ended.email,
     changes: { status: { old: "pending", new: to } },
+    ...(metadata ? { metadata } : {}),
   });
   return ended;
 };
@@ -414,12 +416,27 @@ const revokeIfInviterLostAuthorityTx = async (
   invite: InviteRow
 ): Promise<boolean> => {
   if (await inviterMayStillGrant(tx, invite)) return false;
+  // Which condition failed, for whoever asks why the invite vanished: the
+  // account is unusable, it left the organization (or is a guest), or its
+  // role no longer reaches the invite's.
+  const inviter = await db.users.get(invite.invitedBy, tx);
+  const membership = await db.organizations.getMembership(
+    invite.organizationId,
+    invite.invitedBy,
+    tx
+  );
+  const failed = !isUsableAccount(inviter)
+    ? "deactivated"
+    : inviter.userType === UserType.guest || membership === null
+      ? "removed"
+      : "demoted";
   await endInviteTx(
     tx,
     SYSTEM_ACTOR,
     invite,
     "revoked",
-    "inviter_authority_lost"
+    "inviter_authority_lost",
+    { reason: "inviter_authority_lost", failed }
   );
   return true;
 };

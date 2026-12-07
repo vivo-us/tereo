@@ -905,7 +905,9 @@ addressed to someone else (in-app accept and decline) is likewise 404 `invite_no
 still grant it: a holder of `tereo.organizations.write`, or an active member of the organization whose role is
 at or above the invite's. If the inviter was removed, deactivated or demoted below the role when someone
 accepts, nothing is granted: the invite becomes `revoked` (`invite-revoked` with `reason:
-"inviter_authority_lost"`, audit entry by the system user) and the accept answers 409 `invite_not_pending`.
+"inviter_authority_lost"`, audit entry by the system user, whose `metadata.failed` is `deactivated`,
+`removed` (left the organization, or is a guest) or `demoted`) and the accept answers 409
+`invite_not_pending`.
 An inviter who is demoted to `member` keeps no authority over any pending invite, member invites included,
 since inviting needs `admin`.
 
