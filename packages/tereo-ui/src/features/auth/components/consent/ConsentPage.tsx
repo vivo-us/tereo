@@ -133,13 +133,19 @@ export const ConsentPage = () => {
           </strong>
         </Alert>
 
-        <ListCard
-          listTitle="This application will be able to:"
-          items={consentDetails.scopes.map((scope) => {
-            const display = getScopeDisplay(scope);
-            return { label: display.name, value: display.description };
-          })}
-        />
+        {consentDetails.scopes.length === 0 ? (
+          <p>
+            This application will be able to see your basic account information.
+          </p>
+        ) : (
+          <ListCard
+            listTitle="This application will be able to:"
+            items={consentDetails.scopes.map((scope) => {
+              const display = getScopeDisplay(scope);
+              return { label: display.name, value: display.description };
+            })}
+          />
+        )}
 
         <FormActions align="fill">
           <Button
