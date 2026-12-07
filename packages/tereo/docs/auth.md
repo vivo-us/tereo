@@ -847,7 +847,7 @@ caller has the platform permission, so owners and org admins cannot rename it, r
 change member tiers, or assign roles. Members can still read it.
 
 **Members.** `POST /v1/admin/organizations/:id/members` needs the platform permission
-`tereo.organizations.write`; an organization's owners and admins cannot add anyone (403), though they
+`tereo.organizations.write`; an organization's owners and admins cannot add anyone directly (403; they [invite](#organization-invites) instead), though they
 still change members' tiers and roles and remove them. It adds only an active person: core's system
 user, a service account or an inactive user is refused with 400 `user_not_addable`, as is a guest
 who already belongs to an organization; a guest joins only as `member` (400 `guest_tier`). An org admin
@@ -863,6 +863,94 @@ organization. Userinfo also carries a `groups` claim (`id`, `slug`, `name`, `org
 user's active global groups plus the token's organization's while it is active and the user still a
 member, for the callers that get `roles`, except that a `delegated` token gets `groups` (only with
 the `account` or `admin` area, an empty list otherwise) and an empty `roles`. For a guest, inert roles are left out ([Guest users](#guest-users)).
+
+## Organization invites
+
+An organization's owners and admins bring people in by inviting an email address with an org role.
+The invitee accepts before they become a member. Both people with an account and people without one
+can be invited; an account is created only when a new person accepts. An invite grants the org role
+(`member`, `admin` or `owner`) and nothing else: give Tereo roles afterwards through
+`PUT …/members/:userId/roles`. Guests and the platform's direct `POST …/members` are unchanged.
+
+**Who may invite.** `tereo.organizations.write`, or an `owner` or `admin` of an **active**
+organization (`requireOrgRole`), on `POST|GET /v1/admin/organizations/:id/invites`,
+`GET …/invites/:inviteId` and `POST …/invites/:inviteId/revoke`. The role ceiling: an owner may
+invite owners, admins and members; an admin admins and members (403 above that); the platform
+permission may invite any role. Any owner or admin of the organization may revoke, and so may the
+inviter while they still hold that role. An inactive organization refuses new invites (409
+`organization_not_active`). An address that already belongs to a member is refused with 409
+`already_member` (a guest visible in the organization: 409 `guest_not_allowed`); the inviter
+can already see members, so this reveals nothing new. The reserved service-account domain is a 400
+`invalid_request`.
+
+**Lifecycle.** An invite is `pending` until it becomes one of:
+
+| Status     | How                                                                                          |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| `accepted` | The invitee joined (`acceptedUserId` is set)                                                 |
+| `declined` | The invitee declined                                                                         |
+| `revoked`  | An inviter revoked it                                                                        |
+| `expired`  | Its `expiresAt` passed; the worker's hourly sweep marks it, and it cannot be accepted before |
+| `replaced` | A newer invite for the same address was created, with a new token                            |
+
+There is one pending invite per organization and address. Inviting the address again replaces the
+pending one. Rows are kept; only the status changes. A response to anything but `pending` is 409
+`invite_not_pending` (accept, decline and revoke) or, by token, 404 `invite_not_found`.
+
+**Expiry.** `ORG_INVITE_TTL_DAYS` (default 7, 1–30) sets `expiresAt` when the invite is created; changing it
+does not move existing invites.
+
+**Email and no-email deploys.** Whether core can send email is decided once, when the invite is
+created, and kept on the invite as `emailed`.
+
+- With email configured, core mails the invitee a link, `${UI_BASE_URL}/invite?token=…`, and the
+  response carries no token. Accepting through that link proves the mailbox, so a new account
+  has its email marked verified, as does an existing account that was not yet verified.
+- Without email, the create response includes `link` once (the inviter delivers it) and the token
+  is never shown again. A new account created through such a link is **not** marked verified: the
+  inviter could have used the link. An existing user accepts in the app instead.
+
+Creating without email returns a secret, so the route stores no response body
+([errors.md](errors.md#retries-and-concurrent-updates))
+
+**Two sets of routes for the invitee.**
+
+- _In-app_, signed in, under `/v1/account/organization-invites`: `GET` lists the pending, unexpired
+  invites addressed to the caller's email; `POST /:inviteId/accept` and `…/decline`. The account's
+  email must equal the invite's, verified or not (users cannot change their own email). An invite
+  addressed to someone else is a 404, the same as a missing one.
+- _By token_, under `/v1/organization-invites`, for the emailed link: `POST /inspect`
+  (`{ token }` → organization, role, inviter's name, email, `expiresAt`, `ssoOnly`), `POST /accept` and
+  `POST /decline`. Accept and decline take an **optional** bearer token, which is why the spec shows
+  `security: []` for them: a signed-in caller must hold the invite's address (403
+  `invite_for_other_account`), and a bad token is a 401 as anywhere. Without a bearer, accept takes `{ token, name, password }`
+  and creates the account in one transaction (same defaults, default organization and password
+  rules as `POST /v1/admin/users`, `passwordSetByUser: true`); 409 `user_exists` when the address
+  already has an account (sign in, then accept) and 409 `sso_only_domain` when the address's domain
+  signs in only through a provider.
+
+Accepting is also refused with 409 `organization_not_active`, `user_inactive` (a deactivated or
+archived account) and `guest_not_allowed` (guests are single-organization). A user who became a member in
+the meantime gets the invite marked `accepted` with no second membership. Membership is added
+through the same path as `POST …/members`, so `tereo.auth.organization.member-added`, the audit
+entry and the permissions-changed socket message fire as usual.
+
+**Nothing reveals whether an address has an account.** Inspect has no `accountExists`; create does
+not look at accounts except to refuse `already_member`; the response and timing to the inviter do
+not depend on whether the address has one. The one exception is `user_exists` on an anonymous
+accept, which only someone holding the invite's token sees.
+
+**Rate limits.** Per inviter 20 invites an hour, and per organization and address 3 an hour (both
+`429` to the inviter, staff whose own limit reveals nothing about accounts). The token routes are
+per IP: 20 an hour for accept, 60 for inspect and decline, on top of the pre-auth limiter. Every
+request spends one, whatever it answers. See [Rate limits](#rate-limits).
+
+**Events and audit.** In the mutation's transaction, with the audit entity type `organizationInvite`:
+`tereo.auth.organization.invite-created`, `invite-accepted`, `invite-declined`, `invite-revoked` and
+`invite-expired`. A `replaced` invite emits `invite-revoked` with `reason: "replaced"`. The payload is
+`{ inviteId, organizationId, email, role, invitedBy, status }`, with `userId` on accepted. A new
+account also emits `tereo.auth.user.created`. The admin UI's members page invites and revokes, and
+its `/invite` page serves the link.
 
 ## Reporting lines
 
