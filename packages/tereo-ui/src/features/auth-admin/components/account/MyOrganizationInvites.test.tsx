@@ -12,7 +12,7 @@ vi.mock("@/lib/auth", async () =>
 const row = {
   id: "i1",
   organizationId: "o1",
-  organization: { id: "o1", name: "Acme" },
+  organization: { id: "o1", name: "Acme", slug: "acme" },
   email: "jane@customer.com",
   role: "admin",
   status: "pending",
@@ -38,7 +38,10 @@ beforeEach(() => {
     data: { data: [row], hasMore: false, nextCursor: null },
   });
   authMock.axios.post.mockResolvedValue({
-    data: { organization: { id: "o1", name: "Acme" }, role: "admin" },
+    data: {
+      organization: { id: "o1", name: "Acme", slug: "acme" },
+      role: "admin",
+    },
   });
 });
 
@@ -61,7 +64,9 @@ describe("MyOrganizationInvites", () => {
     const long = "A".repeat(120);
     authMock.axios.get.mockResolvedValue({
       data: {
-        data: [{ ...row, organization: { id: "o1", name: long } }],
+        data: [
+          { ...row, organization: { id: "o1", name: long, slug: "acme" } },
+        ],
         hasMore: false,
         nextCursor: null,
       },

@@ -28,6 +28,8 @@ const acceptFailure = (err: unknown): string => {
     case "invite_not_pending":
     case "invite_not_found":
       return INVALID;
+    case "invite_requires_account":
+      return "This invite can only be accepted by signing in to an existing account.";
     case "invite_for_other_account":
       return "This invite is for a different account. Sign out and open the link again.";
     default:
@@ -159,6 +161,23 @@ export const InvitePage = () => {
             onClick={() => decline.mutate(token)}
           >
             Decline
+          </Button>
+        </Col>
+      </BrandedAuthPage>
+    );
+  }
+
+  // Signed out, and no email carried this link: only an existing account may
+  // accept it. This says nothing about whether the address has one.
+  if (!details.emailed && !details.ssoOnly) {
+    return (
+      <BrandedAuthPage title={TITLE} subtitle={subtitle}>
+        <Col>
+          <Alert variant="warning">
+            Sign in as {details.email} to accept this invite.
+          </Alert>
+          <Button fullWidth onClick={signInToAccept}>
+            Sign in to accept
           </Button>
         </Col>
       </BrandedAuthPage>

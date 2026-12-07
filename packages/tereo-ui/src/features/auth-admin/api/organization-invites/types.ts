@@ -24,7 +24,7 @@ export interface CreatedOrganizationInvite extends OrganizationInvite {
 
 /** An invite addressed to the signed-in user, with its organization. */
 export interface AccountOrganizationInvite extends OrganizationInvite {
-  organization: { id: string; name: string };
+  organization: { id: string; name: string; slug: string };
 }
 
 export interface CreateOrganizationInviteInput {
