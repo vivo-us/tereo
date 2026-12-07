@@ -226,6 +226,24 @@ describe("/v1/audit/entries", () => {
       }
     );
 
+    it.each([
+      ["a string", { changes: { status: "closed" } }],
+      ["an array", { changes: { status: ["open", "closed"] } }],
+      ["null", { changes: { status: null } }],
+      ["an object with another key", { changes: { status: { was: 1 } } }],
+    ])(
+      "refuses a changes value that is %s with a 400",
+      async (_label, override) => {
+        const res = await axios.post(
+          `${BASE_URL}/entries`,
+          { ...entry, ...override },
+          cfg()
+        );
+        expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        expect(res.data.error).toBe("invalid_request");
+      }
+    );
+
     it("still reads metadata filters and filter[organizationId]=none", async () => {
       const ok = await get(
         `/entries?metadata[k_equals]=x&metadata[j_contains]=&filter[organizationId]=${ORG_1}`

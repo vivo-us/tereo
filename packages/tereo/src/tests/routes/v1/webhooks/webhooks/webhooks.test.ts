@@ -345,6 +345,17 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
       it("refuses filter[archived]", async () => {
         const res = await listEndpoints(`filter[archived]=true`, token);
         expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        const body = res.data as unknown as {
+          error: string;
+          issues: { path: string; message: string }[];
+        };
+        expect(body.error).toBe("invalid_request");
+        expect(body.issues).toEqual([
+          {
+            path: "filter[archived]",
+            message: expect.stringContaining("archived"),
+          },
+        ]);
       });
 
       it("hides archived endpoints by default", async () => {
