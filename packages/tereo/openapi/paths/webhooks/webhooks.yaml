@@ -30,9 +30,8 @@
       - `description`: `contains`
       - `eventType`: `equals`, `contains` — matches endpoints subscribed to
         such an event type
-      - `archived`: `equals` (`true` lists only archived endpoints, `false`
-        only unarchived ones). Without it archived endpoints are hidden unless
-        `includeArchived=true`; when both are given, `filter[archived]` wins.
+
+      Archived endpoints are hidden unless `includeArchived=true`.
 
       `contains` is case-insensitive.
 
@@ -45,7 +44,7 @@
       - `?filter[description]=billing&filter[description_op]=contains`
       - `?filter[eventType]=tereo.auth.user.created`
       - `?filter[eventType]=auth.user&filter[eventType_op]=contains`
-      - `?filter[archived]=true`
+      - `?includeArchived=true`
       - `?sort=createdAt&sortDir=asc`
     operationId: listWebhookEndpoints
     security:
@@ -110,16 +109,6 @@
             - equals
             - contains
           default: equals
-        x-generated: filters
-      - name: filter[archived]
-        in: query
-        required: false
-        description: "Filter by `archived`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
-        schema:
-          type: string
-          enum:
-            - "true"
-            - "false"
         x-generated: filters
       - $ref: "../../components/webhooks/parameters.yaml#/WebhooksIncludeArchivedParam"
     responses:
@@ -410,7 +399,7 @@
     description: |
       Archives (retires) a webhook endpoint by setting `archivedAt`. Archived
       endpoints never receive event deliveries and are hidden from the default
-      list (pass `filter[archived]=true` or `includeArchived=true` to see them).
+      list (pass `includeArchived=true` to see them).
       Already archived is `409 already_archived`. Archiving is independent of
       `status` and can be applied from any status. Reversible via
       `POST /v1/webhooks/webhooks/{id}/restore`. A provisioned endpoint is

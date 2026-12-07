@@ -35,7 +35,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
   const query = validateQuery(getWebhookEndpointsQuerySchema, req, {
     siblings: [listWebhookEndpointsExtraQuerySchema],
   });
-  const { includeArchived, archivedFiltered } = validateQuery(
+  const { includeArchived } = validateQuery(
     listWebhookEndpointsExtraQuerySchema,
     req,
     {
@@ -59,7 +59,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
         };
   const { where, orderBy, direction, countWhere } = pageWindow(query, {
     ...visible,
-    ...(includeArchived || archivedFiltered ? {} : { archivedAt: null }),
+    ...(includeArchived ? {} : { archivedAt: null }),
   });
 
   const result = await db.webhookEndpoints.getPaginated({

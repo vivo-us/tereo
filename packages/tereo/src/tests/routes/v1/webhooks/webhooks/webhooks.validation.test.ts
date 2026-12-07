@@ -145,9 +145,9 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
       token = await getTestAccessToken();
     });
 
-    describe("GET /webhooks — description, eventType and archived", () => {
-      it("returns 400 for a non-boolean archived filter", async () => {
-        const res = await listEndpoints("filter[archived]=maybe", token);
+    describe("GET /webhooks — description, eventType and includeArchived", () => {
+      it("returns 400 for a non-boolean includeArchived", async () => {
+        const res = await listEndpoints("includeArchived=maybe", token);
         expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
         expect(res.data).toMatchObject({
           error: "invalid_request",

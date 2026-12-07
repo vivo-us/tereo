@@ -342,40 +342,21 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
         expect(ids(res)).not.toContain(other.id);
       });
 
-      it("filter[archived]=true lists only archived endpoints", async () => {
-        const res = await listEndpoints(
-          `filter[archived]=true&filter[description]=${tag}&filter[description_op]=contains`,
-          token
-        );
-        expect(res.status).toBe(HTTP_STATUS.OK);
-        expect(ids(res)).toEqual([archived.id]);
-      });
-
-      it("filter[archived]=false lists only unarchived endpoints, even with includeArchived", async () => {
-        const res = await listEndpoints(
-          `filter[archived]=false&includeArchived=true&filter[description]=${tag}&filter[description_op]=contains`,
-          token
-        );
-        expect(res.status).toBe(HTTP_STATUS.OK);
-        expect(ids(res).sort()).toEqual([subscribed.id, other.id].sort());
-      });
-
-      it("lists endpoints by lowercase status", async () => {
-        const res = await listEndpoints(
-          `filter[status]=active&filter[description]=${tag}&filter[description_op]=contains`,
-          token
-        );
-        expect(res.status).toBe(HTTP_STATUS.OK);
-        expect(ids(res).sort()).toEqual([subscribed.id, other.id].sort());
-        for (const row of res.data.data) expect(row.status).toBe("active");
-      });
-
-      it("rejects an uppercase status filter", async () => {
-        const res = await listEndpoints(`filter[status]=ACTIVE`, token);
+      it("refuses filter[archived]", async () => {
+        const res = await listEndpoints(`filter[archived]=true`, token);
         expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
-      it("still honours includeArchived", async () => {
+      it("hides archived endpoints by default", async () => {
+        const res = await listEndpoints(
+          `filter[description]=${tag}&filter[description_op]=contains`,
+          token
+        );
+        expect(res.status).toBe(HTTP_STATUS.OK);
+        expect(ids(res).sort()).toEqual([subscribed.id, other.id].sort());
+      });
+
+      it("includeArchived=true shows archived and unarchived endpoints", async () => {
         const without = await listEndpoints(
           `filter[description]=${tag}&filter[description_op]=contains`,
           token

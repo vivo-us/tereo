@@ -16,7 +16,7 @@ retention (`WEBHOOK_DELIVERY_RETENTION_DAYS`, 90 days by default). Every route n
 `archivedAt` is an additive lifecycle marker, **independent of `status`** (active/paused/disabled
 all stay operational). Archive (`POST /v1/webhooks/webhooks/:id/archive`, `tereo.webhooks.archive`) retires an
 endpoint from any status; archived endpoints never receive deliveries and are hidden from the default
-list (`filter[archived]=true` shows only them, `?includeArchived=true` shows both). Restore (`POST /v1/webhooks/webhooks/:id/restore`) clears
+list (`?includeArchived=true` shows both). Restore (`POST /v1/webhooks/webhooks/:id/restore`) clears
 `archivedAt`, leaving `status` untouched. Archived endpoints are read-only (PATCH, rotate-secret,
 revoke-previous-secret, test and delivery retries 409) until restored.
 
@@ -173,11 +173,11 @@ events to the service. They are ordinary endpoints with an owner:
 `filter[field]=value` with `filter[field_op]=operator` (default `equals`); `contains` is
 case-insensitive.
 
-| List                                       | Filters                                                                                                                                                                                                                                         |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /v1/webhooks/webhooks`                | `status` (`equals`, `in`), `url` (`contains`), `description` (`contains`), `eventType` (`equals`, `contains` — endpoints subscribed to a matching event type), `archived` (`true` / `false`; takes precedence over the older `includeArchived`) |
-| `GET /v1/webhooks/webhooks/:id/deliveries` | `status` (`equals`, `in`), `eventType` (`equals`), `createdAt_gte` / `createdAt_lte` (ISO 8601; the bulk retry's `createdAfter` / `createdBefore` window)                                                                                       |
-| `GET /v1/webhooks/event-types`             | `source` (`equals`), `eventType` (`contains`), `retired` (`true` / `false`; omitted lists both)                                                                                                                                                 |
+| List                                       | Filters                                                                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/webhooks/webhooks`                | `status` (`equals`, `in`), `url` (`contains`), `description` (`contains`), `eventType` (`equals`, `contains` — endpoints subscribed to a matching event type) |
+| `GET /v1/webhooks/webhooks/:id/deliveries` | `status` (`equals`, `in`), `eventType` (`equals`), `createdAt_gte` / `createdAt_lte` (ISO 8601; the bulk retry's `createdAfter` / `createdBefore` window)     |
+| `GET /v1/webhooks/event-types`             | `source` (`equals`), `eventType` (`contains`), `retired` (`true` / `false`; omitted lists both)                                                               |
 
 An endpoint subscribes to at most 100 event types (create and PATCH).
 

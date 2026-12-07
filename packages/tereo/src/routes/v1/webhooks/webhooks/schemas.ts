@@ -94,13 +94,6 @@ export const getWebhookEndpointsQuerySchema = createCursorQuerySchema({
       schema: pgText(),
       toWhere: (clause) => ({ subscriptions: { some: { eventType: clause } } }),
     },
-    archived: {
-      operators: ["equals"],
-      schema: z.boolean(),
-      toWhere: ({ equals }) => ({
-        archivedAt: equals ? { not: null } : null,
-      }),
-    },
   },
   sortFields: {
     createdAt: "createdAt",
@@ -111,20 +104,9 @@ export const getWebhookEndpointsQuerySchema = createCursorQuerySchema({
 
 const booleanQuery = z.enum(["true", "false"]);
 
-export const listWebhookEndpointsExtraQuerySchema = z
-  .object({
-    // Kept for clients that predate filter[archived], which takes precedence.
-    includeArchived: booleanQuery
-      .optional()
-      .default("false")
-      .transform((v) => v === "true"),
-    // As the cursor query accepts it, a repeated key included; it applies
-    // the filter, this only tells whether one was given.
-    "filter[archived]": z
-      .union([booleanQuery, z.array(booleanQuery)])
-      .optional(),
-  })
-  .transform(({ includeArchived, "filter[archived]": archived }) => ({
-    includeArchived,
-    archivedFiltered: archived !== undefined,
-  }));
+export const listWebhookEndpointsExtraQuerySchema = z.object({
+  includeArchived: booleanQuery
+    .optional()
+    .default("false")
+    .transform((v) => v === "true"),
+});

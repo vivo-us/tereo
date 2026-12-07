@@ -96,11 +96,8 @@ export const WebhookEndpointList = () => {
         {
           type: "SELECT",
           title: "Archived",
-          dataKey: "archived",
-          options: [
-            { id: "false", name: "Not archived", selected: false },
-            { id: "true", name: "Archived", selected: false },
-          ],
+          dataKey: "includeArchived",
+          options: [{ id: "true", name: "Include archived", selected: false }],
         },
       ],
       sort: {

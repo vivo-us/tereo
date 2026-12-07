@@ -153,7 +153,7 @@ describe("/v1/webhooks/webhooks", () => {
         "a filter value over 500 characters",
         { "filter[url]": "u".repeat(501), "filter[url_op]": "contains" },
       ],
-      ["a non-boolean archived filter", { "filter[archived]": "maybe" }],
+      ["an archived filter", { "filter[archived]": "true" }],
     ])("rejects %s", (_label, query) => {
       expect(getWebhookEndpointsQuerySchema.safeParse(query).success).toBe(
         false
@@ -191,21 +191,23 @@ describe("/v1/webhooks/webhooks", () => {
         message: NUL,
       });
     });
-
-    it("accepts a boolean archived filter", () => {
-      const result = getWebhookEndpointsQuerySchema.safeParse({
-        "filter[archived]": "true",
-      });
-      expect(result.success).toBe(true);
-    });
   });
 
   describe("listWebhookEndpointsExtraQuerySchema", () => {
-    it("rejects a non-boolean archived filter", () => {
+    it("rejects a non-boolean includeArchived", () => {
       const result = listWebhookEndpointsExtraQuerySchema.safeParse({
-        "filter[archived]": "maybe",
+        includeArchived: "maybe",
       });
       expect(result.success).toBe(false);
+    });
+
+    it("reads includeArchived as a boolean, false by default", () => {
+      expect(listWebhookEndpointsExtraQuerySchema.parse({})).toEqual({
+        includeArchived: false,
+      });
+      expect(
+        listWebhookEndpointsExtraQuerySchema.parse({ includeArchived: "true" })
+      ).toEqual({ includeArchived: true });
     });
   });
 });
