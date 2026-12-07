@@ -1357,9 +1357,6 @@ model MultipartPart {
   etag       String   @db.VarChar(64)
   fsPath     String   @map("fs_path") @db.VarChar(1024)
   uploadedAt DateTime @default(now()) @map("uploaded_at")
-  // Encrypted with AAD `${uploadId}|${partNumber}`; false for parts staged
-  // before parts were bound, which decrypt without AAD.
-  aadBound   Boolean  @default(false) @map("aad_bound")
 
   upload MultipartUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
 

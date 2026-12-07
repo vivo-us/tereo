@@ -5,19 +5,12 @@ import { multipartClient } from "../../../../../../../support/multipart.js";
 import { getRedisClient } from "../../../../../../../../utils/redis.js";
 import { prisma } from "../../../../../../../../utils/db/prisma.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import db from "../../../../../../../../utils/db/index.js";
 import { randomBytes, randomUUID } from "crypto";
 import env from "../../../../../../../../env.js";
 import { execFileSync } from "child_process";
-import { Readable } from "stream";
 import fs from "fs/promises";
 import axios from "axios";
 import path from "path";
-import {
-  aadForPart,
-  createMultipartPartDecryptStream,
-  createMultipartPartEncryptStream,
-} from "../../../../../../../../utils/encryption.js";
 import {
   FIXTURE_USER_IDS,
   ensureTestMembership,
@@ -45,36 +38,6 @@ describe("POST, GET and DELETE /v1/files/buckets/:name/multipart/:uploadId", () 
       token,
       bucketName,
     }));
-
-    // Re-encrypts a staged part as it was staged before parts were bound.
-    const unbindPart = async (uploadId: string, partNumber: number) => {
-      const upload = await db.multipartUploads.getAny(uploadId);
-      const dek = db.multipartUploads.unwrapStagingDek(upload);
-      const part = await prisma.multipartPart.findUniqueOrThrow({
-        where: { uploadId_partNumber: { uploadId, partNumber } },
-      });
-      const chunks: Buffer[] = [];
-      for await (const chunk of Readable.from([
-        await fs.readFile(part.fsPath),
-      ]).pipe(
-        createMultipartPartDecryptStream(dek, aadForPart(uploadId, partNumber))
-      )) {
-        chunks.push(chunk as Buffer);
-      }
-      const legacy: Buffer[] = [];
-      // An empty AAD is what GCM authenticates when none is set.
-      for await (const chunk of Readable.from([Buffer.concat(chunks)]).pipe(
-        createMultipartPartEncryptStream(dek, Buffer.alloc(0))
-      )) {
-        legacy.push(chunk as Buffer);
-      }
-      await fs.writeFile(part.fsPath, Buffer.concat(legacy));
-      await prisma.multipartPart.update({
-        where: { id: part.id },
-        data: { aadBound: false },
-      });
-      return part;
-    };
 
     const swapPartFiles = async (uploadId: string) => {
       const [one, two] = await prisma.multipartPart.findMany({
@@ -125,33 +88,6 @@ describe("POST, GET and DELETE /v1/files/buckets/:name/multipart/:uploadId", () 
           where: { id: uploadId },
         })
       ).toMatchObject({ completedAt: null });
-    });
-
-    it("refuses to complete with unbound parts whose contents were swapped", async () => {
-      const { uploadId, parts } = await twoParts();
-      await unbindPart(uploadId, 1);
-      await unbindPart(uploadId, 2);
-      await swapPartFiles(uploadId);
-      const res = await complete(uploadId, parts);
-      expect(res.status).toBe(422);
-      expect(res.data.error).toBe("part_integrity_mismatch");
-    });
-
-    it("completes an upload with a part staged before parts were bound", async () => {
-      const uploadId = await initiate();
-      const content = Buffer.from(`legacy ${randomBytes(8).toString("hex")}`);
-      const put = await putPart(uploadId, 1, content);
-      await unbindPart(uploadId, 1);
-
-      const res = await complete(uploadId, [
-        { partNumber: 1, etag: put.data.etag },
-      ]);
-      expect(res.status).toBe(HTTP_STATUS.CREATED);
-      const download = await axios.get(
-        `${BASE_URL}/buckets/${bucketName}/objects/${res.data.key}`,
-        { ...as(), responseType: "arraybuffer" }
-      );
-      expect(Buffer.from(download.data).equals(content)).toBe(true);
     });
 
     describe("preconditions at complete", () => {

@@ -1,7 +1,7 @@
 /*
   Warnings:
 
-  - Made the column `signing_secret_hint` on table `webhook_endpoints` required. Rows with a NULL hint get '' first; the reseal on next use fills the real hint.
+  - Made the column `signing_secret_hint` on table `webhook_endpoints` required. Rows with a NULL hint get '' first; the real hint is filled only when the secret is next resealed (on start for a plaintext or old-KEK secret, or on use), else it stays empty.
 
 */
 -- Backfill
