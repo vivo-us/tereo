@@ -111,6 +111,13 @@ describe("processShareSweepTick", () => {
       });
 
       it("fills at most a batch per tick, and asks for another when it filled one", async () => {
+        // The sweep takes batches from every bucket; other suites' rows would
+        // fill them, so clear those first.
+        for (
+          let i = 0;
+          i < 100 && (await processShareSweepTick()).hasMore;
+          i++
+        );
         const share = await create();
         const createdAt = new Date(Date.now() - 370 * 24 * 60 * 60 * 1000);
         const row = await prisma.share.update({
