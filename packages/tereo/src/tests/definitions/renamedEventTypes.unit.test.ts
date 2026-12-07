@@ -15,12 +15,25 @@ import {
 const eventTypes = EVENT_TYPES.map((e) => e.eventType);
 const buckets = BUCKETS.map((b) => b.bucketName);
 
+// Declared first in 0.10, under their final names: nothing to rename from.
+const NEW_IN_THIS_RELEASE = [
+  "tereo.auth.organization.invite-created",
+  "tereo.auth.organization.invite-accepted",
+  "tereo.auth.organization.invite-declined",
+  "tereo.auth.organization.invite-revoked",
+  "tereo.auth.organization.invite-expired",
+];
+
 const mapsOnto = (table: Readonly<Record<string, string>>, names: string[]) => {
   const olds = Object.keys(table);
   const news = Object.values(table);
   expect(news.filter((name) => !names.includes(name))).toEqual([]);
   expect(new Set(news).size).toBe(news.length);
-  expect(names.filter((name) => !news.includes(name))).toEqual([]);
+  expect(
+    names.filter(
+      (name) => !news.includes(name) && !NEW_IN_THIS_RELEASE.includes(name)
+    )
+  ).toEqual([]);
   expect(olds.filter((name) => names.includes(name))).toEqual([]);
 };
 

@@ -31,6 +31,7 @@ describe("EnvSchema", () => {
     ["WEBHOOK_STALE_DELIVERY_SECONDS", "86401"],
     ["DB_POOL_MAX", "1001"],
     ["DB_POOL_CONNECTION_TIMEOUT_MS", "600001"],
+    ["ORG_INVITE_TTL_DAYS", "31"],
   ])("rejects %s above its maximum (%s)", (name, value) => {
     expect(parse({ [name]: value }).success).toBe(false);
   });
@@ -48,12 +49,21 @@ describe("EnvSchema", () => {
     "FILE_SERVICE_MAX_UPLOAD_SIZE_MB",
     "OUTBOX_DEAD_LETTER_RETENTION_DAYS",
     "DB_POOL_MAX",
+    "ORG_INVITE_TTL_DAYS",
   ])("rejects %s of 0, negative or fractional", (name) => {
     for (const value of ["0", "-1"]) {
       expect(parse({ [name]: value }).success).toBe(false);
     }
     if (name.endsWith("_MB")) return;
     expect(parse({ [name]: "1.5" }).success).toBe(false);
+  });
+
+  it("defaults ORG_INVITE_TTL_DAYS to 7 and accepts 1 and 30", () => {
+    const result = parse({});
+    expect(result.success && result.data.ORG_INVITE_TTL_DAYS).toBe(7);
+    for (const value of ["1", "30"]) {
+      expect(parse({ ORG_INVITE_TTL_DAYS: value }).success).toBe(true);
+    }
   });
 
   it("rejects a SETUP_TOKEN shorter than 24 characters", () => {
