@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { Request } from "express";
 import { z } from "zod";
 import {
+  declareQueryKeys,
   refuseBody,
   refuseQuery,
   validateBody,
@@ -98,12 +99,81 @@ describe("validateParams, validateQuery, validateBody", () => {
       });
     });
 
-    it("accepts keys declared by a sibling", () => {
-      expect(() =>
+    it("accepts keys declared by a sibling, and returns only the schema's own", () => {
+      expect(
         validateQuery(schema, req({ query: { a: "1", zz: "2" } }), {
           siblings: [z.object({ zz: z.string() })],
         })
+      ).toEqual({ a: "1" });
+    });
+
+    it("still rejects a key that no sibling declares either", () => {
+      expect(() =>
+        validateQuery(schema, req({ query: { a: "1", yy: "2" } }), {
+          siblings: [z.object({ zz: z.string() })],
+        })
+      ).toThrow(
+        expect.objectContaining({
+          details: {
+            issues: [{ path: "yy", message: "Unknown query parameter" }],
+          },
+        })
+      );
+    });
+
+    it("accepts keys and key prefixes a schema declares for itself", () => {
+      const reads = declareQueryKeys(z.object({}), {
+        keys: ["sort"],
+        prefixes: ["filter["],
+      });
+      expect(
+        validateQuery(
+          reads,
+          req({ query: { sort: "a", "filter[x]": "1", "filter[y][in]": "2" } })
+        )
+      ).toEqual({});
+      expect(() =>
+        validateQuery(reads, req({ query: { filters: "1" } }))
+      ).toThrow(/filters: Unknown query parameter/);
+      expect(() =>
+        validateQuery(reads, req({ query: { "other[x]": "1" } }))
+      ).toThrow(/other\[x\]: Unknown query parameter/);
+    });
+
+    it.each([
+      ["optional", z.object({ a: z.string() }).optional()],
+      ["nullable", z.object({ a: z.string() }).nullable()],
+      ["default", z.object({ a: z.string() }).default({ a: "x" })],
+      ["readonly", z.object({ a: z.string() }).readonly()],
+      [
+        "pipe",
+        z
+          .object({ a: z.string() })
+          .transform((v) => v)
+          .pipe(z.object({ a: z.string() })),
+      ],
+      [
+        "union",
+        z.union([z.object({ a: z.string() }), z.object({ b: z.string() })]),
+      ],
+    ])("reads declared keys through %s", (_name, wrapped) => {
+      expect(() =>
+        validateQuery(wrapped, req({ query: { a: "1" } }))
       ).not.toThrow();
+      expect(() => validateQuery(wrapped, req({ query: { zz: "1" } }))).toThrow(
+        /zz: Unknown query parameter/
+      );
+    });
+
+    it("reads both sides of an intersection", () => {
+      const both = z.intersection(
+        z.object({ a: z.string() }),
+        z.object({ b: z.string() })
+      );
+      expect(validateQuery(both, req({ query: { a: "1", b: "2" } }))).toEqual({
+        a: "1",
+        b: "2",
+      });
     });
 
     it("accepts paging and filter keys on a cursor schema", () => {
@@ -133,12 +203,12 @@ describe("validateParams, validateQuery, validateBody", () => {
       );
     });
 
-    it("ignores unknown keys when asked", () => {
-      expect(() =>
-        validateQuery(schema, req({ query: { zz: "2" } }), {
+    it("ignores unknown keys when asked, leaving them out of the result", () => {
+      expect(
+        validateQuery(schema, req({ query: { a: "1", zz: "2" } }), {
           unknownKeys: "ignore",
         })
-      ).not.toThrow();
+      ).toEqual({ a: "1" });
     });
   });
 });
