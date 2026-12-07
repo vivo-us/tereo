@@ -26,6 +26,7 @@ const RevokeSessionButton = ({ userId, session }: RevokeSessionButtonProps) => {
       <IconButton
         icon={faTrash}
         title="Revoke"
+        aria-label="Revoke"
         variant="danger"
         size="sm"
         onClick={() => setShowConfirm(true)}

@@ -3,6 +3,7 @@ import useOrganizationInvites from "@/features/auth-admin/api/organization-invit
 import type { OrganizationInvite } from "@/features/auth-admin/api/organization-invites/types";
 import { Badge, Button, Col, SectionHeader, Table } from "@kosmeo-ui/react";
 import "@/features/auth-admin/components/invite-cell.css";
+import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { formatDateTime } from "@/utils/formatDate";
 import { useMemo } from "react";
@@ -71,12 +72,14 @@ export const PendingInvites = ({ orgId, canRevoke }: PendingInvitesProps) => {
       <SectionHeader
         title={`Pending invites (${invites.total ?? invites.rows.length})`}
       />
-      <Table<OrganizationInvite>
-        rows={invites.rows}
-        columns={columns}
-        emptyMessage="No pending invites"
-        maxHeight="20rem"
-      />
+      <TableScroll>
+        <Table<OrganizationInvite>
+          rows={invites.rows}
+          columns={columns}
+          emptyMessage="No pending invites"
+          maxHeight="20rem"
+        />
+      </TableScroll>
       {invites.hasNextPage && (
         <Button
           variant="secondary"

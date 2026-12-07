@@ -11,6 +11,7 @@ import RemoveMemberButton from "./buttons/RemoveMemberButton";
 import InviteMemberModal from "./modals/InviteMemberModal";
 import InviteGuestModal from "./modals/InviteGuestModal";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
+import { TableScroll } from "@/components/TableScroll";
 import AddMemberModal from "./modals/AddMemberModal";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
@@ -74,15 +75,21 @@ export const OrganizationDetail = () => {
         title: "Email",
         dataKey: "user",
         cellElement: (member) => (
-          <Link to={`/auth-admin/users/${member.user.id}`} className="k-link">
-            {member.user.email}
-          </Link>
+          <span className="t-truncate" title={member.user.email}>
+            <Link to={`/auth-admin/users/${member.user.id}`} className="k-link">
+              {member.user.email}
+            </Link>
+          </span>
         ),
       },
       {
         title: "Name",
         dataKey: "user",
-        cellElement: (member) => member.user.name || "-",
+        cellElement: (member) => (
+          <span className="t-truncate" title={member.user.name ?? undefined}>
+            {member.user.name || "-"}
+          </span>
+        ),
       },
       {
         title: "Role",
@@ -271,12 +278,14 @@ export const OrganizationDetail = () => {
                           )
                         }
                       />
-                      <Table<OrganizationMember>
-                        rows={membersQuery.rows}
-                        columns={memberColumns}
-                        emptyMessage="No members in this organization"
-                        maxHeight="30rem"
-                      />
+                      <TableScroll>
+                        <Table<OrganizationMember>
+                          rows={membersQuery.rows}
+                          columns={memberColumns}
+                          emptyMessage="No members in this organization"
+                          maxHeight="30rem"
+                        />
+                      </TableScroll>
                       {membersQuery.hasNextPage && (
                         <Button
                           variant="secondary"

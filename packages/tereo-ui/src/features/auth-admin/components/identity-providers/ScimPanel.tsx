@@ -5,6 +5,7 @@ import useRevokeScimToken from "@/features/auth-admin/api/identity-providers/use
 import useScimConnection from "@/features/auth-admin/api/identity-providers/useScimConnection";
 import useScimTokens from "@/features/auth-admin/api/identity-providers/useScimTokens";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
+import { TableScroll } from "@/components/TableScroll";
 import ScimTokenModal from "./modals/ScimTokenModal";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
@@ -269,13 +270,15 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
             : "never"
         }
       />
-      <Table
-        columns={columns}
-        rows={tokensQuery.rows}
-        rowKey={(t) => t.id}
-        hover={false}
-        emptyMessage="No tokens. Generate one and give it to the provider."
-      />
+      <TableScroll>
+        <Table
+          columns={columns}
+          rows={tokensQuery.rows}
+          rowKey={(t) => t.id}
+          hover={false}
+          emptyMessage="No tokens. Generate one and give it to the provider."
+        />
+      </TableScroll>
       {tokensQuery.hasNextPage && (
         <Button
           variant="secondary"

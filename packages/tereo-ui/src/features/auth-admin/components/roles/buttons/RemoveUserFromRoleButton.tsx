@@ -31,6 +31,7 @@ const RemoveUserFromRoleButton = ({
       <IconButton
         icon={faTrash}
         title="Remove"
+        aria-label="Remove"
         variant="danger"
         size="sm"
         onClick={() => setShowConfirm(true)}

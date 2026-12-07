@@ -1,5 +1,6 @@
 import { BorderedSection, Col, Table, Tabs } from "@kosmeo-ui/react";
 import formatHours from "@/features/services/formatHours";
+import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { RetirementBadge } from "./StatusBadges";
 import type { ReactNode } from "react";
@@ -105,48 +106,56 @@ export const DeclaredItemsSection = ({
               key: "permissions",
               label: label("Permissions", permissions),
               content: (
-                <Table<DeclaredPermission>
-                  columns={permissionColumns}
-                  rows={byStatus(permissions)}
-                  rowKey={(p) => p.id}
-                  emptyMessage="No permissions declared."
-                />
+                <TableScroll>
+                  <Table<DeclaredPermission>
+                    columns={permissionColumns}
+                    rows={byStatus(permissions)}
+                    rowKey={(p) => p.id}
+                    emptyMessage="No permissions declared."
+                  />
+                </TableScroll>
               ),
             },
             {
               key: "systemRoles",
               label: label("System Roles", systemRoles),
               content: (
-                <Table<DeclaredSystemRole>
-                  columns={roleColumns}
-                  rows={byStatus(systemRoles)}
-                  rowKey={(r) => r.id}
-                  emptyMessage="No system roles declared."
-                />
+                <TableScroll>
+                  <Table<DeclaredSystemRole>
+                    columns={roleColumns}
+                    rows={byStatus(systemRoles)}
+                    rowKey={(r) => r.id}
+                    emptyMessage="No system roles declared."
+                  />
+                </TableScroll>
               ),
             },
             {
               key: "buckets",
               label: label("Buckets", buckets),
               content: (
-                <Table<DeclaredBucket>
-                  columns={bucketColumns}
-                  rows={byStatus(buckets)}
-                  rowKey={(b) => b.id}
-                  emptyMessage="No buckets declared."
-                />
+                <TableScroll>
+                  <Table<DeclaredBucket>
+                    columns={bucketColumns}
+                    rows={byStatus(buckets)}
+                    rowKey={(b) => b.id}
+                    emptyMessage="No buckets declared."
+                  />
+                </TableScroll>
               ),
             },
             {
               key: "eventTypes",
               label: label("Event Types", eventTypes),
               content: (
-                <Table<DeclaredEventType>
-                  columns={eventTypeColumns}
-                  rows={byStatus(eventTypes)}
-                  rowKey={(e) => e.eventType}
-                  emptyMessage="No event types declared."
-                />
+                <TableScroll>
+                  <Table<DeclaredEventType>
+                    columns={eventTypeColumns}
+                    rows={byStatus(eventTypes)}
+                    rowKey={(e) => e.eventType}
+                    emptyMessage="No event types declared."
+                  />
+                </TableScroll>
               ),
             },
           ]}
