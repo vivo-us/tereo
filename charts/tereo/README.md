@@ -166,16 +166,7 @@ The chart deploys neither. Core expects:
   `redis.masterName`), and `maxmemory-policy noeviction`: the job queues must not be evicted. Every
   command times out after `REDIS_COMMAND_TIMEOUT_MS` (2 s).
 
-## Upgrading from the single-Deployment layout
-
-Values written for earlier charts fail rendering with the key's new name:
-
-| Old                   | New                                                 |
-| --------------------- | --------------------------------------------------- |
-| `replicaCount`        | `api.replicaCount`                                  |
-| `resources`           | `api.resources` (`worker.resources` defaults to it) |
-| `preStopSleepSeconds` | `api.preStopSleepSeconds`                           |
-| `worker.enabled`      | removed: the worker Deployment always runs          |
+## Storage and replicas
 
 The default files volume is now `ReadWriteMany`, for new claims. An existing release on a
 `ReadWriteOnce` claim keeps it: set `mode: single` to upgrade in place, or move the files to a
