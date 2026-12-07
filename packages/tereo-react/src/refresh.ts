@@ -22,6 +22,23 @@ export const isRefreshRejected = (error: unknown): boolean => {
   return status === 400 || status === 401;
 };
 
+/**
+ * Core's description for a refresh that met another one on the same cookie
+ * (packages/tereo, oauth/token; a core test pins it). The cookie is shared by
+ * every origin on one core while the refresh lock is per origin, so another
+ * app may be rotating it; the code stays invalid_grant (RFC 6749).
+ */
+export const REFRESH_IN_PROGRESS_DESCRIPTION =
+  "refresh_token is being processed";
+
+const RETRY_DELAY_MS = 300;
+
+const isRefreshInProgress = (error: unknown): boolean =>
+  isAxiosError(error) &&
+  error.response?.status === 400 &&
+  (error.response.data as { error_description?: unknown } | undefined)
+    ?.error_description === REFRESH_IN_PROGRESS_DESCRIPTION;
+
 const subjectOf = (accessToken: string | undefined): string | null => {
   const sub = accessToken ? decodeJwt(accessToken)?.sub : null;
   return typeof sub === "string" ? sub : null;
@@ -86,7 +103,15 @@ const refreshAcrossTabs = (): Promise<StoredTokens> => {
     ) {
       return stored;
     }
-    return requestRefresh();
+    try {
+      return await requestRefresh();
+    } catch (error) {
+      if (!isRefreshInProgress(error)) throw error;
+      // Another origin is rotating the shared cookie: retry once, after it
+      // has most likely finished.
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      return requestRefresh();
+    }
   };
 
   // navigator.locks is missing outside secure contexts (plain-http hosts).
