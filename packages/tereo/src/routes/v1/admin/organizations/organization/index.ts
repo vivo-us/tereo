@@ -2,6 +2,7 @@ import { guardArchivedOrganization, requireOrgMember } from "./middleware.js";
 import { ifMatch, withEtag } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import { requirePermission } from "../../../../../middleware/auth.js";
+import invitesRouter from "./invites/index.js";
 import membersRouter from "./members/index.js";
 import { Router } from "express";
 import {
@@ -16,6 +17,7 @@ const router = Router({ mergeParams: true });
 router.use(requireOrgMember);
 router.use(guardArchivedOrganization);
 
+router.use("/invites", invitesRouter);
 router.use("/members", membersRouter);
 
 // Archive / restore are platform-admin operations. There is no delete:

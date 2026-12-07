@@ -573,6 +573,26 @@ export const RESOURCE_SCOPED: Allowlist = [
     "/v1/admin/organizations/:id/members/:userId/roles",
     "requireOrgMember: tereo.organizations.read bypasses it, otherwise the caller must be a member of :id",
   ],
+  [
+    "get",
+    "/v1/admin/organizations/:id/invites",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
+  [
+    "post",
+    "/v1/admin/organizations/:id/invites",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
+  [
+    "get",
+    "/v1/admin/organizations/:id/invites/:inviteId",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
+  [
+    "post",
+    "/v1/admin/organizations/:id/invites/:inviteId/revoke",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
 ];
 
 /**

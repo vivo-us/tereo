@@ -268,3 +268,24 @@ export const adminVerifySendTarget = createFailureLimiter({
     "Too many verification emails for this user. Try again later.",
   getKey: (_req, userId) => `user:${userId}`,
 });
+
+// Organization invites sent per inviter: each one can mail a stranger. The
+// inviter is signed-in staff, so the 429 reveals nothing about any account.
+export const organizationInviteInviter = createFailureLimiter({
+  keyPrefix: "rl:organization-invite:inviter",
+  points: 20,
+  duration: 3600,
+  errorDescription: "Too many invitations sent. Try again later.",
+  getKey: (req) => `user:${req.auth?.userId ?? getIpIdentifier(req)}`,
+});
+
+// Invites per organization and address, whoever sends them: an address
+// cannot be used to flood someone's inbox. Spent by every invite for it,
+// known or not.
+export const organizationInviteAddress = createFailureLimiter({
+  keyPrefix: "rl:organization-invite:address",
+  points: 3,
+  duration: 3600,
+  errorDescription: "Too many invitations for this address. Try again later.",
+  getKey: (_req, subject) => hashFlowToken(subject ?? ""),
+});

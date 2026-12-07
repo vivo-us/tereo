@@ -1,4 +1,5 @@
 import { findPage, type PageArgs } from "./page.js";
+import { normalizeEmail } from "../email.js";
 import { prisma } from "./prisma.js";
 import type {
   OrganizationInviteStatus,
@@ -7,10 +8,41 @@ import type {
 
 type Tx = Prisma.TransactionClient;
 
+/** Stores the address as users' are: trimmed and lower-cased. */
 export const create = (
   data: Prisma.OrganizationInviteUncheckedCreateInput,
   tx: Tx = prisma
-) => tx.organizationInvite.create({ data });
+) =>
+  tx.organizationInvite.create({
+    data: { ...data, email: normalizeEmail(data.email) },
+  });
+
+/** The organization's pending invite for the address, whatever its case. */
+export const findPendingForEmail = (
+  organizationId: string,
+  email: string,
+  tx: Tx = prisma
+) =>
+  tx.organizationInvite.findFirst({
+    where: {
+      organizationId,
+      email: { equals: email, mode: "insensitive" },
+      status: "pending",
+    },
+  });
+
+/**
+ * Serializes invites to one address in one organization for the transaction,
+ * so two concurrent invites cannot both find no pending one and then collide
+ * on the one-pending-invite index.
+ */
+export const lockAddress = async (
+  organizationId: string,
+  email: string,
+  tx: Tx
+) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`organization-invite:${organizationId}:${normalizeEmail(email)}`}, 0))`;
+};
 
 export const findById = (id: string, tx: Tx = prisma) =>
   tx.organizationInvite.findUnique({ where: { id } });
@@ -64,10 +96,10 @@ export const setStatus = async (
 };
 
 /**
- * Marks up to `limit` pending invites that expired before `now` as expired
- * and returns them. Rows another sweep holds are skipped.
+ * Marks up to `limit` pending invites past their `expires_at` as expired and
+ * returns them. Rows another sweep holds are skipped.
  */
-export const expireOverdue = async (now: Date, limit: number, tx: Tx) =>
+export const expireOverdue = async (limit: number, tx: Tx) =>
   tx.$queryRaw<
     Array<{
       id: string;
@@ -78,10 +110,10 @@ export const expireOverdue = async (now: Date, limit: number, tx: Tx) =>
     }>
   >`
     UPDATE "auth"."organization_invites" AS i
-    SET "status" = 'expired', "responded_at" = ${now}
+    SET "status" = 'expired', "responded_at" = NOW()
     WHERE i."id" IN (
       SELECT "id" FROM "auth"."organization_invites"
-      WHERE "status" = 'pending' AND "expires_at" < ${now}
+      WHERE "status" = 'pending' AND "expires_at" < NOW()
       ORDER BY "expires_at"
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED

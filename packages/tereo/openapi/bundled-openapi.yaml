@@ -886,6 +886,8 @@ tags:
     description: Admin endpoints for managing organization memberships
   - name: Admin - Organization Member Roles
     description: Admin endpoints for managing org-scoped role assignments
+  - name: Admin - Organization Invites
+    description: Owners and admins invite people to an organization, list invites and revoke them
   - name: Admin - Identity Providers
     description: Admin endpoints for upstream identity providers and their lifecycle events
   - name: Admin - Identity Provider Domains
@@ -10724,6 +10726,278 @@ paths:
         '409':
           $ref: '#/components/responses/ArchivedResponse'
           description: The organization is archived (`resource_archived`)
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/organizations/{id}/invites:
+    get:
+      tags:
+        - Admin - Organization Invites
+      summary: List an organization's invites
+      description: |
+        Returns a page of the organization's invites, newest first (`createdAt`,
+        `sortDir` defaults to `desc`; `email` sorts by address). A pending invite
+        past its `expiresAt` shows `pending` until the hourly sweep marks it
+        `expired`, but can no longer be accepted.
+
+        **Filter fields and operators:**
+        - `status`: `equals`, `in`
+        - `email`: `contains`, `equals`
+        - `role`: `equals`, `in`
+
+        **Authorization:** the platform permission `tereo.organizations.write`, or the organization role `admin` or `owner` in an active organization `{id}`, checked inside the handler.
+
+        **Required permissions:**
+
+        - `tereo.organizations.write`, or the organization role `admin` (or higher) in `{id}`
+      operationId: getAdminOrganizationInvites
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/SortDirParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+        - name: filter[status]
+          in: query
+          required: false
+          description: 'The invite''s status. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - pending
+              - accepted
+              - declined
+              - revoked
+              - expired
+              - replaced
+          x-generated: filters
+        - name: filter[status_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[status]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+        - name: filter[email]
+          in: query
+          required: false
+          description: 'The invited address. Operators: `contains`, `equals`. `contains`, `startsWith` and `endsWith` ignore case and match the value literally. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+          x-generated: filters
+        - name: filter[email_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[email]`: `contains`, `equals`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - contains
+              - equals
+            default: equals
+          x-generated: filters
+        - name: filter[role]
+          in: query
+          required: false
+          description: 'The organization role offered. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - owner
+              - admin
+              - member
+          x-generated: filters
+        - name: filter[role_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[role]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+      responses:
+        '200':
+          description: A page of the organization's invites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInvitesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+    post:
+      tags:
+        - Admin - Organization Invites
+      summary: Invite someone to an organization
+      description: |
+        Invites an email address to the organization with an organization role.
+        The invitee accepts before they become a member. The address is
+        normalised (trimmed, lower-cased); a service-account address
+        (`@services.tereo.internal`) is refused with `400 invalid_request`.
+
+        The role may not exceed the caller's own: an `owner` may invite owners,
+        admins and members; an `admin`, admins and members; the platform
+        permission any role (otherwise `403`).
+
+        The response is the same whether or not the address has an account.
+        The only refusals that depend on the address are for a person the caller
+        can already see: `409 already_member`, and `409 guest_not_allowed` for a
+        guest of this organization. An existing pending invite for the address
+        is set `replaced` (a `tereo.auth.organization.invite-revoked` event with
+        `reason: "replaced"`) and a new one created.
+
+        With a default email connection the invite is emailed, with a link to
+        `/invite?token=…` on the admin UI, and `emailed` is `true`. Without one,
+        `emailed` is `false` and the response carries the one-time `link` for the
+        inviter to deliver. The token is never returned otherwise. Whether the
+        invite is emailed is decided once, here.
+
+        Limited to 20 invites per hour per inviter and 3 per hour per
+        organization and address (`429`).
+
+        An audit log entry is created and a `tereo.auth.organization.invite-created`
+        event is emitted.
+
+        **Required permissions:**
+
+        - `tereo.organizations.write`, or the organization role `admin` (or higher) in `{id}`
+
+        **Idempotency:** the response may hold the one-time link, so it is never
+        stored. A retry under the same `Idempotency-Key` after this request
+        succeeded is `409 idempotency_response_not_stored`, not a replay.
+      operationId: postAdminOrganizationInvite
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrganizationInviteRequest'
+      responses:
+        '201':
+          description: The invite, with the one-time `link` when no email carried it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedOrganizationInvite'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: The caller is not an owner or admin of the organization and lacks `tereo.organizations.write`, or the role is above the caller's own
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The address belongs to a member (`already_member`) or a guest of the organization (`guest_not_allowed`), the organization is inactive (`organization_not_active`) or archived (`resource_archived`), or a retry of a request that succeeded (`idempotency_response_not_stored`)
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/organizations/{id}/invites/{inviteId}:
+    get:
+      tags:
+        - Admin - Organization Invites
+      summary: Get an organization invite
+      description: |
+        Returns one invite of the organization (`404` for another organization's).
+
+        **Required permissions:**
+
+        - `tereo.organizations.write`, or the organization role `admin` (or higher) in `{id}`
+      operationId: getAdminOrganizationInvite
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdParam'
+        - $ref: '#/components/parameters/OrganizationInviteIdParam'
+      responses:
+        '200':
+          description: The invite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInvite'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/organizations/{id}/invites/{inviteId}/revoke:
+    post:
+      tags:
+        - Admin - Organization Invites
+      summary: Revoke a pending invite
+      description: |
+        Sets a pending invite `revoked`; its link stops working. Any owner or
+        admin of the organization may revoke, not only the inviter. An invite
+        already accepted, declined, revoked, expired or replaced is
+        `409 invite_not_pending`.
+
+        An audit log entry is created and a `tereo.auth.organization.invite-revoked`
+        event is emitted.
+
+        **Required permissions:**
+
+        - `tereo.organizations.write`, or the organization role `admin` (or higher) in `{id}`
+      operationId: postAdminOrganizationInviteRevoke
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdParam'
+        - $ref: '#/components/parameters/OrganizationInviteIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: The revoked invite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInvite'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The invite is no longer pending (`invite_not_pending`), or the organization is archived (`resource_archived`)
         '429':
           $ref: '#/components/responses/RateLimitResponse'
         '500':
@@ -27742,6 +28016,13 @@ components:
           - 'true'
           - 'false'
         default: 'false'
+    OrganizationInviteIdParam:
+      name: inviteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     IfMatchOrCreateHeader:
       name: If-Match
       in: header
@@ -39063,6 +39344,124 @@ components:
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
         total:
           $ref: '#/components/schemas/ListTotal'
+    OrganizationInvite:
+      type: object
+      required:
+        - id
+        - organizationId
+        - email
+        - role
+        - status
+        - emailed
+        - invitedBy
+        - expiresAt
+        - createdAt
+        - respondedAt
+        - acceptedUserId
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - declined
+            - revoked
+            - expired
+            - replaced
+        emailed:
+          type: boolean
+          description: Whether core emailed the invite. Decided once, when it was created.
+        invitedBy:
+          type: string
+          format: uuid
+          description: The user who invited (a service's account for a client).
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        acceptedUserId:
+          type:
+            - string
+            - 'null'
+          format: uuid
+    OrganizationInvitesResponse:
+      type: object
+      description: Cursor-paginated list of an organization's invites
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizationInvite'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+    CreateOrganizationInviteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - role
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: The address to invite, normalised (trimmed, lower-cased). `@services.tereo.internal` is reserved.
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+          description: The organization role offered; at most the caller's own (the platform permission may offer any).
+    CreatedOrganizationInvite:
+      description: The invite as created. `link` is only here, and only when no email carried it (`emailed` false).
+      allOf:
+        - $ref: '#/components/schemas/OrganizationInvite'
+        - type: object
+          properties:
+            link:
+              type: string
+              description: The one-time link to hand to the invitee.
+              x-secret: true
     IdentityProvider:
       type: object
       description: An upstream identity provider. The client secret is write-only and never returned.
@@ -41312,6 +41711,7 @@ x-tagGroups:
       - Admin - Organizations
       - Admin - Organization Members
       - Admin - Organization Member Roles
+      - Admin - Organization Invites
       - Admin - Identity Providers
       - Admin - Identity Provider Domains
       - Admin - Identity Provider SCIM

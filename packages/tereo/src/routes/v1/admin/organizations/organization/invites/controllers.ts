@@ -1,0 +1,67 @@
+import { CreateInviteSchema, ListInvitesQuerySchema } from "./schemas.js";
+import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
+import { ForbiddenError } from "../../../../../../utils/errors.js";
+import { validateUser } from "../../../../../../utils/auth.js";
+import db from "../../../../../../utils/db/index.js";
+import { OrgIdParamSchema } from "../../schemas.js";
+import type { Request, Response } from "express";
+import {
+  createInvite,
+  formatInvite,
+  mayInviteAs,
+} from "../../../../../../utils/organizationInvites.js";
+import {
+  organizationInviteAddress,
+  organizationInviteInviter,
+} from "../../../../../../middleware/rateLimit.js";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../../../../../../utils/validateReq.js";
+import {
+  buildCursorPageResponse,
+  pageWindow,
+} from "../../../../../../utils/cursor.js";
+
+export const postInvite = async (req: Request, res: Response) => {
+  const auth = validateUser(req);
+  const params = validateParams(OrgIdParamSchema, req);
+  const body = validateBody(CreateInviteSchema, req);
+  const callerRole = await requireOrgRole("admin", req, params.id);
+  if (!mayInviteAs(callerRole, body.role)) {
+    throw new ForbiddenError(
+      `You cannot invite someone as ${body.role}: that is above your own role`
+    );
+  }
+
+  await organizationInviteInviter.check(req);
+  await organizationInviteAddress.check(req, `${params.id}:${body.email}`);
+
+  const invite = await createInvite({
+    auth,
+    organizationId: params.id,
+    email: body.email,
+    role: body.role,
+  });
+  res.status(201).json(invite);
+};
+
+export const listInvites = async (req: Request, res: Response) => {
+  const params = validateParams(OrgIdParamSchema, req);
+  await requireOrgRole("admin", req, params.id);
+
+  const query = validateQuery(ListInvitesQuerySchema, req);
+  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const page = buildCursorPageResponse(
+    await db.organizationInvites.listForOrganization(params.id, {
+      take: query.limit,
+      where,
+      orderBy,
+      countWhere,
+    }),
+    query,
+    { direction }
+  );
+  res.json({ ...page, data: page.data.map((i) => formatInvite(i)) });
+};

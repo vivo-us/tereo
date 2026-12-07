@@ -890,6 +890,8 @@ tags:
     description: Admin endpoints for managing organization memberships
   - name: Admin - Organization Member Roles
     description: Admin endpoints for managing org-scoped role assignments
+  - name: Admin - Organization Invites
+    description: Owners and admins invite people to an organization, list invites and revoke them
   - name: Admin - Identity Providers
     description: Admin endpoints for upstream identity providers and their lifecycle events
   - name: Admin - Identity Provider Domains
@@ -1024,6 +1026,7 @@ x-tagGroups:
       - Admin - Organizations
       - Admin - Organization Members
       - Admin - Organization Member Roles
+      - Admin - Organization Invites
       - Admin - Identity Providers
       - Admin - Identity Provider Domains
       - Admin - Identity Provider SCIM
@@ -1265,6 +1268,12 @@ paths:
     $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}"
   /v1/admin/organizations/{id}/members/{userId}/roles:
     $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}~1roles"
+  /v1/admin/organizations/{id}/invites:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites"
+  /v1/admin/organizations/{id}/invites/{inviteId}:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}"
+  /v1/admin/organizations/{id}/invites/{inviteId}/revoke:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}~1revoke"
   /v1/admin/permissions:
     $ref: "./paths/auth/admin/permissions.yaml#/~1admin~1permissions"
   /v1/admin/permissions/{id}:

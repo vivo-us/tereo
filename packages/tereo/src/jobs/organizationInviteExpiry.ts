@@ -17,12 +17,12 @@ export const ORG_INVITE_EXPIRY_BATCH_LIMIT = 500;
 let worker: Worker | null = null;
 
 /** Expires one batch of overdue pending invites, each with its event and audit entry. */
-export async function processOrganizationInviteExpiryTick(
-  now = new Date()
-): Promise<{ processed: number; hasMore: boolean }> {
+export async function processOrganizationInviteExpiryTick(): Promise<{
+  processed: number;
+  hasMore: boolean;
+}> {
   const expired = await withTransaction(async (tx) => {
     const rows = await db.organizationInvites.expireOverdue(
-      now,
       ORG_INVITE_EXPIRY_BATCH_LIMIT,
       tx
     );
