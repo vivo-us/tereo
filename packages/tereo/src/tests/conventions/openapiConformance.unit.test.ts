@@ -5,8 +5,8 @@
  * bundled OpenAPI: operation matching, schema validation and recording, over
  * a small inline spec and a loopback app the test opens and closes.
  */
+import { mkdtempSync, readFileSync, existsSync, writeFileSync } from "fs";
 import { spec as bundled } from "../support/pure/openapiLists.js";
-import { mkdtempSync, readFileSync, existsSync } from "fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
@@ -17,6 +17,8 @@ import {
   checkResponses,
   installResponseRecorder,
   matchOperation,
+  startConformanceLog,
+  writeConformanceReport,
   type RecordedResponse,
 } from "../support/pure/openapiConformance.js";
 
@@ -35,6 +37,12 @@ const spec = {
           },
         },
       },
+    },
+    "/v1/buckets/{name}/objects/{objectKey}": {
+      put: { responses: { "200": { description: "stored" } } },
+    },
+    "/v1/buckets/{name}/objects": {
+      get: { responses: { "200": { description: "list" } } },
     },
     "/v1/users/me": {
       get: {
@@ -83,6 +91,18 @@ describe("matchOperation", () => {
   it("prefers a static segment over a parameter", () => {
     expect(matchOperation(spec, "get", "/v1/users/me")?.path).toBe(
       "/v1/users/me"
+    );
+  });
+
+  it("lets a final parameter take the rest of a path whose key has slashes", () => {
+    expect(
+      matchOperation(spec, "put", "/v1/buckets/b1/objects/docs/a/b.txt")?.path
+    ).toBe("/v1/buckets/{name}/objects/{objectKey}");
+  });
+
+  it("prefers an exact-length match over a final parameter taking more", () => {
+    expect(matchOperation(spec, "get", "/v1/buckets/b1/objects")?.path).toBe(
+      "/v1/buckets/{name}/objects"
     );
   });
 
@@ -160,6 +180,30 @@ describe("the bundled spec", () => {
     expect(responses.length).toBeGreaterThan(200);
     const findings = checkResponses(bundled as never, responses);
     expect(findings.filter((f) => f.kind !== "schema-mismatch")).toEqual([]);
+  });
+});
+
+describe("conformance log and report", () => {
+  it("starts an empty log, creating its directory, even if a previous run left lines", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "conformance-"));
+    const file = path.join(dir, "nested", "log.ndjson");
+    startConformanceLog(file);
+    writeFileSync(file, "stale\n");
+    startConformanceLog(file);
+    expect(readFileSync(file, "utf8")).toBe("");
+  });
+
+  it("writes a report with no responses when the log is missing", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "conformance-"));
+    const out = path.join(dir, "report.json");
+    writeFileSync(out, JSON.stringify({ responses: 18, findings: [{}] }));
+    expect(await writeConformanceReport(path.join(dir, "none"), out)).toEqual(
+      []
+    );
+    expect(JSON.parse(readFileSync(out, "utf8"))).toEqual({
+      responses: 0,
+      findings: [],
+    });
   });
 });
 

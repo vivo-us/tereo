@@ -4,11 +4,17 @@
  * (`installResponseRecorder`) when `OPENAPI_CONFORMANCE_LOG` is set, and writes
  * the findings at teardown (`writeConformanceReport`). Nothing here fails a run.
  */
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "fs";
 import type { Express, Response } from "express";
-import { Ajv2020 } from "ajv/dist/2020.js";
 import type { ValidateFunction } from "ajv";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import path from "path";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "fs";
 
 type Node = Record<string, unknown>;
 type Spec = { paths: Record<string, Node> } & Node;
@@ -38,21 +44,28 @@ const isParam = (segment: string) => /^(\{.+\}|:.+|\*.+)$/.test(segment);
 /**
  * Whether a spec path matches a route, segment by segment: a route param
  * matches only a spec param, and a spec param matches any concrete segment.
+ * With `rest`, a final spec param also takes every remaining segment, as an
+ * object key with slashes does.
  */
-const matches = (specPath: string, route: string) => {
+const matches = (specPath: string, route: string, rest = false) => {
   const a = segments(specPath);
   const b = segments(route);
+  const last = a.length - 1;
+  const lengthFits =
+    a.length === b.length ||
+    (rest && last >= 0 && isParam(a[last]) && b.length > a.length);
   return (
-    a.length === b.length &&
+    lengthFits &&
     a.every((s, i) => (isParam(b[i]) ? isParam(s) : isParam(s) || s === b[i]))
   );
 };
 
 /**
  * The operation documenting `method route`. `route` is an Express template
- * (`/users/:id`) or, for a response sent outside a matched route, a concrete
- * path. The candidate with the most static segments wins, so `/users/me`
- * beats `/users/{id}`.
+ * (`/users/:id`) or, in practice, the concrete path (Express 5 gives routers'
+ * base paths concretely). Exact-length matches come first; only when there is
+ * none may a final param take several segments. Among candidates the one with
+ * the most static segments wins, so `/users/me` beats `/users/{id}`.
  */
 export const matchOperation = (
   spec: Spec,
@@ -60,15 +73,17 @@ export const matchOperation = (
   route: string
 ): { path: string; operation: Node } | null => {
   const m = method.toLowerCase();
-  const candidates = Object.entries(spec.paths)
-    .filter(([p, item]) => item[m] && matches(p, route))
-    .map(([p, item]) => ({
-      path: p,
-      operation: item[m] as Node,
-      statics: segments(p).filter((s) => !isParam(s)).length,
-    }))
-    .sort((x, y) => y.statics - x.statics);
-  const best = candidates[0];
+  const candidatesFor = (rest: boolean) =>
+    Object.entries(spec.paths)
+      .filter(([p, item]) => item[m] && matches(p, route, rest))
+      .map(([p, item]) => ({
+        path: p,
+        operation: item[m] as Node,
+        statics: segments(p).filter((s) => !isParam(s)).length,
+      }))
+      .sort((x, y) => y.statics - x.statics);
+  const exact = candidatesFor(false);
+  const best = exact.length > 0 ? exact[0] : candidatesFor(true)[0];
   return best ? { path: best.path, operation: best.operation } : null;
 };
 
@@ -207,12 +222,21 @@ export const installResponseRecorder = (app: Express, file: string): void => {
   };
 };
 
+/** An empty log at `file`, its directory created, so runs never mix. */
+export const startConformanceLog = (file: string): void => {
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, "");
+};
+
 /** Checks the recorded responses against the bundled spec and writes the findings to `out`. */
 export const writeConformanceReport = async (
   file: string,
   out: string
 ): Promise<ConformanceFinding[]> => {
-  if (!existsSync(file)) return [];
+  if (!existsSync(file)) {
+    writeFileSync(out, JSON.stringify({ responses: 0, findings: [] }, null, 2));
+    return [];
+  }
   const { spec } = await import("./openapiLists.js");
   const responses = readFileSync(file, "utf8")
     .split("\n")

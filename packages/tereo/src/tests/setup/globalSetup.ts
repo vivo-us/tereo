@@ -79,9 +79,10 @@ export async function setup() {
   // is up; Express reads `app.response` on every request.
   const conformanceLog = process.env.OPENAPI_CONFORMANCE_LOG;
   if (conformanceLog) {
-    const { installResponseRecorder } =
+    const { installResponseRecorder, startConformanceLog } =
       await import("../support/pure/openapiConformance.js");
     const { default: app } = await import("../../app.js");
+    startConformanceLog(conformanceLog);
     installResponseRecorder(app, conformanceLog);
   }
   delete process.env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS;
