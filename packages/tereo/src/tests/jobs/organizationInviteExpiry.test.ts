@@ -118,6 +118,42 @@ describe("processOrganizationInviteExpiryTick", () => {
     expect(entries).toHaveLength(1);
     expect(entries[0].organizationId).toBe(organizationId);
   });
+
+  it("skips an overdue invite a concurrent accept holds, which then stays accepted", async () => {
+    const overdue = await invite({ expiresAt: at(-HOUR) });
+    let sweptWhileLocked: string | undefined;
+
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "auth"."organization_invites"
+        WHERE "id" = ${overdue.id} FOR UPDATE`;
+      // The sweep runs on its own connection; the row is locked, so it skips.
+      await processOrganizationInviteExpiryTick();
+      sweptWhileLocked = (
+        await prisma.organizationInvite.findUnique({
+          where: { id: overdue.id },
+        })
+      )?.status;
+      await tx.organizationInvite.update({
+        where: { id: overdue.id },
+        data: {
+          status: "accepted",
+          acceptedUserId: invitedBy,
+          respondedAt: new Date(),
+        },
+      });
+    });
+    await processOrganizationInviteExpiryTick();
+
+    expect(sweptWhileLocked).toBe("pending");
+    const after = await prisma.organizationInvite.findUnique({
+      where: { id: overdue.id },
+    });
+    expect(after?.status).toBe("accepted");
+    expect(
+      await emittedEvents(overdue.id, "tereo.auth.organization.invite-expired")
+    ).toHaveLength(0);
+  });
 });
 
 describe("auth.organization_invites constraints", () => {
