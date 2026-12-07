@@ -28,6 +28,7 @@ const BRANDED_AUTH_PATHS = [
   "/set-password",
   "/forgot-password",
   "/verify-email",
+  "/invite",
 ];
 const AUTH_ROUTES = "src/app/routes/auth.tsx";
 

@@ -33,6 +33,7 @@ export const BRANDED_AUTH_PATHS: readonly string[] = [
   "/set-password",
   "/forgot-password",
   "/verify-email",
+  "/invite",
 ];
 
 // Lowercased and without a trailing slash, as the UI's router matches them.
