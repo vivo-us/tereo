@@ -40,7 +40,14 @@ export interface ValidationIssue {
 }
 
 export const issuesOf = (error: ZodError): ValidationIssue[] =>
-  error.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
+  error.issues.flatMap((i) =>
+    i.code === "unrecognized_keys"
+      ? i.keys.map((key) => ({
+          path: [...i.path, key].join("."),
+          message: "Unknown field",
+        }))
+      : [{ path: i.path.join("."), message: i.message }]
+  );
 
 export class ValidationError extends AppError {
   constructor(message: string, issues?: ValidationIssue[]) {
