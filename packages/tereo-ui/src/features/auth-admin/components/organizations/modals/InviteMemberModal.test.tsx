@@ -71,6 +71,7 @@ describe("InviteMemberModal", () => {
       )
     );
     expect(await screen.findByText(/invite was sent/i)).toBeVisible();
+    expect(screen.getByText("Invite sent")).toBeVisible();
   });
 
   it("shows the link to copy when core did not send email", async () => {
@@ -88,6 +89,8 @@ describe("InviteMemberModal", () => {
     await user.click(screen.getByRole("button", { name: "Send invite" }));
 
     expect(await screen.findByText(/token=abc/)).toBeVisible();
+    expect(screen.getByText("Invite created")).toBeVisible();
+    expect(screen.queryByText("Invite sent")).toBeNull();
   });
 
   it("says when the person is already a member", async () => {

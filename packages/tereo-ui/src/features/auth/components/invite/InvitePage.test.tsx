@@ -165,13 +165,12 @@ describe("InvitePage", () => {
     expect(await screen.findByText(/You joined Acme/)).toBeVisible();
   });
 
-  it("turns user_exists into the sign-in prompt", async () => {
+  const createAccountRefused = async (code: string) => {
     const user = userEvent.setup();
     script({}, () => {
-      throw failed(409, "user_exists");
+      throw failed(409, code);
     });
     renderPage();
-
     await user.click(
       await screen.findByRole("button", { name: "Create an account" })
     );
@@ -180,8 +179,22 @@ describe("InvitePage", () => {
     await user.click(
       screen.getByRole("button", { name: "Create account and join" })
     );
+  };
 
+  it("turns user_exists into the sign-in prompt", async () => {
+    await createAccountRefused("user_exists");
     expect(await screen.findByText(/already has an account/)).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Sign in to accept" })
+    ).toBeVisible();
+  });
+
+  it("turns sso_only_domain into a provider sign-in prompt, not 'has an account'", async () => {
+    await createAccountRefused("sso_only_domain");
+    expect(
+      await screen.findByText(/through its organization's sign-in provider/)
+    ).toBeVisible();
+    expect(screen.queryByText(/already has an account/)).toBeNull();
     expect(
       screen.getByRole("button", { name: "Sign in to accept" })
     ).toBeVisible();

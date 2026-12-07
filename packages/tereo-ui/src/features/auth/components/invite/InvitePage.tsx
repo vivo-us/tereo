@@ -56,7 +56,7 @@ export const InvitePage = () => {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   // A refusal that turns the form into a sign-in prompt.
-  const [mustSignIn, setMustSignIn] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
 
   const returnTo = `/invite?token=${encodeURIComponent(token)}`;
   const signInToAccept = () => void startLogin({}, returnTo);
@@ -166,14 +166,16 @@ export const InvitePage = () => {
   }
 
   // Signed out. Core does not say whether the address has an account.
-  if (details.ssoOnly || mustSignIn) {
+  if (details.ssoOnly || refusal) {
     return (
       <BrandedAuthPage title={TITLE} subtitle={subtitle}>
         <Col>
           <Alert variant="warning">
             {details.ssoOnly
               ? `${details.email} signs in through single sign-on. Sign in with your provider, then accept the invite.`
-              : `${details.email} already has an account. Sign in to accept the invite.`}
+              : refusal === "sso_only_domain"
+                ? `${details.email} must sign in through its organization's sign-in provider, then accept the invite.`
+                : `${details.email} already has an account. Sign in to accept the invite.`}
           </Alert>
           <Button fullWidth onClick={signInToAccept}>
             Sign in to accept
@@ -210,7 +212,7 @@ export const InvitePage = () => {
         onError: (err) => {
           const code = errorCodeOf(err);
           if (code === "user_exists" || code === "sso_only_domain") {
-            setMustSignIn(true);
+            setRefusal(code);
           }
         },
       }

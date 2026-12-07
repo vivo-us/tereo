@@ -57,6 +57,19 @@ describe("MyOrganizationInvites", () => {
     );
   });
 
+  it("gives a long organization name its full text as a title", async () => {
+    const long = "A".repeat(120);
+    authMock.axios.get.mockResolvedValue({
+      data: {
+        data: [{ ...row, organization: { id: "o1", name: long } }],
+        hasMore: false,
+        nextCursor: null,
+      },
+    });
+    renderList();
+    expect(await screen.findByTitle(long)).toHaveClass("t-invite-cell");
+  });
+
   it("declines one by id", async () => {
     const user = userEvent.setup();
     renderList();

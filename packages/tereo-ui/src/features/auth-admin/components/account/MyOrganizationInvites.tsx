@@ -2,6 +2,7 @@ import useAccountOrganizationInvites from "@/features/auth-admin/api/organizatio
 import useAnswerAccountInvite from "@/features/auth-admin/api/organization-invites/useAnswerAccountInvite";
 import type { AccountOrganizationInvite } from "@/features/auth-admin/api/organization-invites/types";
 import { Button, Card, Row, SectionHeader, Table } from "@kosmeo-ui/react";
+import "@/features/auth-admin/components/invite-cell.css";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { formatDateTime } from "@/utils/formatDate";
 
@@ -20,7 +21,11 @@ export const MyOrganizationInvites = () => {
     {
       title: "Organization",
       dataKey: "organization",
-      cellElement: (invite) => invite.organization.name,
+      cellElement: (invite) => (
+        <span className="t-invite-cell" title={invite.organization.name}>
+          {invite.organization.name}
+        </span>
+      ),
     },
     {
       title: "Role",

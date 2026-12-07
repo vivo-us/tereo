@@ -2,6 +2,7 @@ import useRevokeOrganizationInvite from "@/features/auth-admin/api/organization-
 import useOrganizationInvites from "@/features/auth-admin/api/organization-invites/useOrganizationInvites";
 import type { OrganizationInvite } from "@/features/auth-admin/api/organization-invites/types";
 import { Badge, Button, Col, SectionHeader, Table } from "@kosmeo-ui/react";
+import "@/features/auth-admin/components/invite-cell.css";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { formatDateTime } from "@/utils/formatDate";
 import { useMemo } from "react";
@@ -20,7 +21,15 @@ export const PendingInvites = ({ orgId, canRevoke }: PendingInvitesProps) => {
 
   const columns: TableColumn<OrganizationInvite>[] = useMemo(
     () => [
-      { title: "Email", dataKey: "email" },
+      {
+        title: "Email",
+        dataKey: "email",
+        cellElement: (invite) => (
+          <span className="t-invite-cell" title={invite.email}>
+            {invite.email}
+          </span>
+        ),
+      },
       {
         title: "Role",
         dataKey: "role",

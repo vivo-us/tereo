@@ -68,7 +68,7 @@ const InviteMemberModal = ({
       <Modal
         show={show}
         onClose={close}
-        title="Invite sent"
+        title={result.link ? "Invite created" : "Invite sent"}
         footerButtons={[
           <Button key="done" onClick={close}>
             Done
