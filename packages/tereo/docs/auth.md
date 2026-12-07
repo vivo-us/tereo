@@ -899,7 +899,7 @@ pending one. Rows are kept; only the status changes. Accept, decline and revoke 
 used, expired or revoked token; token accept and decline answer 404 only for an unknown token, and 409
 `invite_not_pending` otherwise.
 
-**Expiry.** `ORG_INVITE_TTL_DAYS` (default 7, 1–30) sets `expiresAt` when the invite is created; changing it
+**Expiry.** `ORGANIZATION_INVITE_TTL_SECONDS` (default 604800, 86400–2592000: 1 to 30 days) sets `expiresAt` when the invite is created; changing it
 does not move existing invites.
 
 **Email and no-email deploys.** Whether core can send email is decided once, when the invite is

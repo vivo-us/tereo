@@ -141,8 +141,8 @@ describe("POST /v1/admin/organizations/:id/invites", () => {
       where: { id: res.body.id },
     });
     expect(row.tokenHash).toBe(hashInviteToken(token!));
-    const days = (row.expiresAt.getTime() - row.createdAt.getTime()) / 864e5;
-    expect(Math.round(days)).toBe(env.ORG_INVITE_TTL_DAYS);
+    const seconds = (row.expiresAt.getTime() - row.createdAt.getTime()) / 1000;
+    expect(Math.round(seconds)).toBe(env.ORGANIZATION_INVITE_TTL_SECONDS);
   });
 
   it("normalises the address", async () => {

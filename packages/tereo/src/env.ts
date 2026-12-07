@@ -558,7 +558,7 @@ const EnvFields = z
     // deletes it.
     FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS: int(1, 3650, 90),
     // How long an organization invite stays acceptable after it is created.
-    ORG_INVITE_TTL_DAYS: int(1, 30, 7),
+    ORGANIZATION_INVITE_TTL_SECONDS: int(DAY, 30 * DAY, 7 * DAY),
     FILE_SERVICE_SWEEP_TIME_BOX_SECONDS: int(1, HOUR, 60),
     FILE_SERVICE_SWEEP_HEARTBEAT_SECONDS: int(1, HOUR, 5),
     FILE_SERVICE_DISK_RECONCILIATION_MAX_FILES_PER_SHARD: int(

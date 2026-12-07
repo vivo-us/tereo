@@ -170,7 +170,7 @@ export const createInvite = async ({
     );
     const token = newInviteToken();
     const expiresAt = new Date(
-      Date.now() + env.ORG_INVITE_TTL_DAYS * 24 * 60 * 60 * 1000
+      Date.now() + env.ORGANIZATION_INVITE_TTL_SECONDS * 1000
     );
     const invite = await db.organizationInvites.create(
       {
