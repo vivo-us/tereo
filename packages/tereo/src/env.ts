@@ -111,11 +111,12 @@ const DAY = 24 * HOUR;
 const int = (min: number, max: number, fallback: number) =>
   z.coerce.number().int().min(min).max(max).default(fallback);
 
+/** A flag: exactly `true` or `false`. */
 const bool = (fallback: "true" | "false") =>
   z
-    .string()
+    .enum(["true", "false"])
     .default(fallback)
-    .transform((val) => val === "true" || val === "1");
+    .transform((val) => val === "true");
 
 /**
  * `COOKIE_SECURE` as set, or else on in production and off elsewhere (plain
@@ -127,7 +128,7 @@ export const resolveCookieSecure = (
 ): boolean =>
   value === undefined || value === ""
     ? nodeEnv === "production"
-    : value === "true" || value === "1";
+    : value === "true";
 
 const DEV_PUBLIC_URL = "http://localhost:4001";
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -242,46 +243,6 @@ export const checkCorsOrigins = (
   return insecure.length > 0
     ? `CORS_ALLOWED_ORIGINS must list https:// origins in production: ${insecure.join(", ")}`
     : undefined;
-};
-
-/**
- * Settings that still point at the paths core served before its API moved
- * under `/v1` and the admin UI to `/`, or use a variable since renamed.
- * None has an alias, so they break quietly: file links 404, UI redirects land
- * on the app shell, and a provisioning file is never read.
- */
-export const stalePathWarnings = (source: {
-  FILE_SERVICE_PUBLIC_BASE_URL?: string;
-  UI_BASE_URL?: string;
-  PROVISIONING_FILE?: string;
-  PROVISIONING_PATH?: string;
-}): string[] => {
-  const pathOf = (url: string | undefined) => {
-    if (!url) return undefined;
-    try {
-      return new URL(url).pathname.replace(/\/+$/, "");
-    } catch {
-      return undefined;
-    }
-  };
-  const warnings: string[] = [];
-  const filesPath = pathOf(source.FILE_SERVICE_PUBLIC_BASE_URL);
-  if (filesPath?.endsWith("/files") && !filesPath.endsWith("/v1/files")) {
-    warnings.push(
-      "FILE_SERVICE_PUBLIC_BASE_URL ends in /files; core serves files at /v1/files (the default is ${PUBLIC_URL}/v1/files)"
-    );
-  }
-  if (pathOf(source.UI_BASE_URL)?.endsWith("/ui")) {
-    warnings.push(
-      "UI_BASE_URL ends in /ui; core serves the admin UI at / (the default is PUBLIC_URL in production)"
-    );
-  }
-  if (source.PROVISIONING_FILE && !source.PROVISIONING_PATH) {
-    warnings.push(
-      "PROVISIONING_FILE is no longer read; set PROVISIONING_PATH to a JSON provisioning document or a folder of them"
-    );
-  }
-  return warnings;
 };
 
 const DEFAULT_TRUST_PROXY = "loopback";
@@ -446,16 +407,13 @@ const EnvFields = z
     // A JSON provisioning document, or a folder of them, declaring the
     // services, login clients and custom roles core applies at start.
     PROVISIONING_PATH: z.string().optional(),
-    // Retired for PROVISIONING_PATH; read only to warn that it is ignored
-    // (`stalePathWarnings`).
-    PROVISIONING_FILE: z.string().optional(),
     // The admin UI's build, served at the root when present (the Docker image has
     // it). Missing, core serves the API alone.
     UI_DIST_PATH: z.string().default(DEFAULT_UI_DIST_PATH),
     COOKIE_DOMAIN: z.string().optional(),
     // Defaults to true when NODE_ENV=production, false otherwise. Refused
     // when off in production.
-    COOKIE_SECURE: z.string().optional(),
+    COOKIE_SECURE: z.enum(["true", "false"]).optional(),
     TOTP_ENCRYPTION_KEY: z.string().length(64).optional(),
     // HMAC for the known-device login cookie (base64, 32 bytes).
     KNOWN_DEVICE_KEY: z.string().optional(),

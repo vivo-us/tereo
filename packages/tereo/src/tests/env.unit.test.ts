@@ -11,7 +11,6 @@ import {
   EnvSchema,
   EnvShape,
   checkPublicUrl,
-  stalePathWarnings,
   checkTrustProxy,
 } from "../env.js";
 
@@ -57,9 +56,43 @@ describe("resolveCookieSecure", () => {
 
   it("lets an explicit value win", () => {
     expect(resolveCookieSecure("false", "production")).toBe(false);
-    expect(resolveCookieSecure("0", "production")).toBe(false);
     expect(resolveCookieSecure("true", "development")).toBe(true);
-    expect(resolveCookieSecure("1", "test")).toBe(true);
+  });
+});
+
+describe("boolean variables", () => {
+  it.each(["1", "yes", "TRUE", "0"])(
+    "refuses OIDC_ALLOW_PRIVATE_ISSUERS=%j, naming the variable",
+    (value) => {
+      expect(issuesFor({ OIDC_ALLOW_PRIVATE_ISSUERS: value })).toContain(
+        "OIDC_ALLOW_PRIVATE_ISSUERS"
+      );
+    }
+  );
+
+  it.each([
+    "FILE_SERVICE_EMIT_SHARE_ACCESS_EVENTS",
+    "NOTIFICATIONS_ALLOW_PRIVATE_HOSTS",
+    "ALLOW_PLAINTEXT_SMTP",
+  ])("refuses %s=1", (name) => {
+    expect(issuesFor({ [name]: "1" })).toContain(name);
+  });
+
+  it("reads true and false", () => {
+    expect(parse({ OIDC_ALLOW_PRIVATE_ISSUERS: "true" })).toMatchObject({
+      OIDC_ALLOW_PRIVATE_ISSUERS: true,
+    });
+    expect(parse({ OIDC_ALLOW_PRIVATE_ISSUERS: "false" })).toMatchObject({
+      OIDC_ALLOW_PRIVATE_ISSUERS: false,
+    });
+  });
+
+  it("refuses COOKIE_SECURE=1 and reads true and false", () => {
+    expect(issuesFor({ COOKIE_SECURE: "1" })).toContain("COOKIE_SECURE");
+    expect(issuesFor({ COOKIE_SECURE: "yes" })).toContain("COOKIE_SECURE");
+    expect(parse({ COOKIE_SECURE: "false" }).COOKIE_SECURE).toBe(false);
+    expect(parse({ COOKIE_SECURE: "true" }).COOKIE_SECURE).toBe(true);
+    expect(parse({ COOKIE_SECURE: "" }).COOKIE_SECURE).toBe(false);
   });
 });
 
@@ -304,54 +337,6 @@ describe("checkPublicUrl", () => {
   });
 });
 
-describe("stalePathWarnings", () => {
-  it.each([
-    "https://core.example.com/files",
-    "https://core.example.com/files/",
-  ])("warns about FILE_SERVICE_PUBLIC_BASE_URL=%s", (url) => {
-    expect(stalePathWarnings({ FILE_SERVICE_PUBLIC_BASE_URL: url })).toEqual([
-      expect.stringMatching(/^FILE_SERVICE_PUBLIC_BASE_URL.*\/v1\/files/),
-    ]);
-  });
-
-  it("warns about a UI_BASE_URL ending in /ui", () => {
-    expect(
-      stalePathWarnings({ UI_BASE_URL: "https://core.example.com/ui/" })
-    ).toEqual([expect.stringMatching(/^UI_BASE_URL/)]);
-  });
-
-  it("warns about PROVISIONING_FILE without PROVISIONING_PATH", () => {
-    expect(
-      stalePathWarnings({ PROVISIONING_FILE: "/etc/tereo/provisioning.yaml" })
-    ).toEqual([expect.stringMatching(/^PROVISIONING_FILE.*PROVISIONING_PATH/)]);
-    expect(
-      stalePathWarnings({
-        PROVISIONING_FILE: "/etc/tereo/provisioning.yaml",
-        PROVISIONING_PATH: "/etc/tereo/provisioning",
-      })
-    ).toEqual([]);
-  });
-
-  it("accepts the current paths and the defaults", () => {
-    expect(
-      stalePathWarnings({
-        FILE_SERVICE_PUBLIC_BASE_URL: "https://core.example.com/v1/files",
-        UI_BASE_URL: "https://core.example.com",
-      })
-    ).toEqual([]);
-    expect(stalePathWarnings({})).toEqual([]);
-  });
-
-  it("leaves a /ui-named host or deeper path alone", () => {
-    expect(
-      stalePathWarnings({
-        UI_BASE_URL: "https://ui.example.com/admin",
-        FILE_SERVICE_PUBLIC_BASE_URL: "https://cdn.example.com/files/v2",
-      })
-    ).toEqual([]);
-  });
-});
-
 describe("checkTrustProxy", () => {
   it.each([undefined, ""])("refuses %j in production", (value) => {
     expect(checkTrustProxy(value, "production")).toMatch(/must be set/);
@@ -437,9 +422,6 @@ const OUTSIDE_SCHEMA = new Set([
 // Not variables: `SIGNING_KEYS` gathers the `*_SIGNING_KEY_V{n}` keys by name.
 const NOT_VARIABLES = new Set(["SIGNING_KEYS"]);
 
-// Retired: read only to warn that they are ignored, so not offered.
-const RETIRED = new Set(["PROVISIONING_FILE"]);
-
 const listed = (): Set<string> => {
   const names = new Set<string>();
   for (const line of readFileSync(EXAMPLE, "utf8").split("\n")) {
@@ -453,8 +435,7 @@ describe(".env.example", () => {
   it("lists every env variable", () => {
     const names = listed();
     const missing = Object.keys(EnvShape.shape).filter(
-      (name) =>
-        !NOT_VARIABLES.has(name) && !RETIRED.has(name) && !names.has(name)
+      (name) => !NOT_VARIABLES.has(name) && !names.has(name)
     );
     expect(missing).toEqual([]);
     expect(names.has("CURSOR_SIGNING_KEY_V1")).toBe(true);
