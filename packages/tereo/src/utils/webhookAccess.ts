@@ -1,5 +1,4 @@
 import { SYSTEM_USER_ID, TEST_EVENT_TYPE } from "../definitions/index.js";
-import { currentEventType } from "../definitions/renamedEventTypes.js";
 import { PERMISSIONS } from "../definitions/permissions.js";
 import type { WebhookScope } from "./webhookOwnership.js";
 import { canReadBucket } from "./bucketAccess.js";
@@ -33,12 +32,9 @@ const BUCKET_EVENT_PREFIX = "tereo.files.";
  */
 const GROUP_EVENT_PREFIX = "tereo.auth.group.";
 
-// By current name, so a delivery recorded under an old core name is treated
-// as the event it now is.
 const isGroupEvent = (eventType: string) =>
-  currentEventType(eventType).startsWith(GROUP_EVENT_PREFIX);
-const isTestEvent = (eventType: string) =>
-  currentEventType(eventType) === TEST_EVENT_TYPE;
+  eventType.startsWith(GROUP_EVENT_PREFIX);
+const isTestEvent = (eventType: string) => eventType === TEST_EVENT_TYPE;
 
 export interface EventReadRule {
   eventType: string;
@@ -300,7 +296,7 @@ export const assertNotManagedByIntegration = (
 };
 
 export const isFileEvent = (eventType: string) =>
-  currentEventType(eventType).startsWith(BUCKET_EVENT_PREFIX);
+  eventType.startsWith(BUCKET_EVENT_PREFIX);
 
 /**
  * Whether `caller` may choose where `endpoint`'s file events go. They are

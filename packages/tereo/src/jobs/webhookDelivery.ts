@@ -12,10 +12,6 @@ import type { Worker, Job } from "bullmq";
 import db from "../utils/db/index.js";
 import type { Agent } from "undici";
 import {
-  currentEventType,
-  withEventType,
-} from "../definitions/renamedEventTypes.js";
-import {
   BlockedAddressError,
   UnresolvableHostError,
   assertExternalTargetSafe,
@@ -258,10 +254,8 @@ export async function processWebhookDelivery(
     return;
   }
 
-  const eventType = currentEventType(delivery.eventType);
-  const payloadJson = JSON.stringify(
-    withEventType(delivery.payload, eventType)
-  );
+  const eventType = delivery.eventType;
+  const payloadJson = JSON.stringify(delivery.payload);
   const timestamp = Math.floor(Date.now() / 1000);
 
   // A secret that cannot be opened (sealed under a KEK this process lacks, or

@@ -26280,10 +26280,6 @@ webhooks:
                           items:
                             type: string
                             format: uuid
-                        pendingCleanup:
-                          type: boolean
-                          deprecated: true
-                          description: Always false. The event is written in the batch's transaction, before storage reclaim is queued; a failed enqueue is picked up by the hourly orphan backstop.
                       required:
                         - bucketId
                         - bucketName
@@ -26291,7 +26287,6 @@ webhooks:
                         - processed
                         - entityType
                         - entityIds
-                        - pendingCleanup
       responses:
         2XX:
           description: Any 2xx marks the delivery successful; anything else is retried with exponential backoff.
