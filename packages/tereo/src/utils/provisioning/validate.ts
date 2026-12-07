@@ -1,15 +1,10 @@
 import { ROLES, isRequestableCoreRole } from "../../definitions/roles.js";
-import { renamedEventType } from "../../definitions/renamedEventTypes.js";
 import { isCorePermission } from "../../definitions/guests.js";
 import { guestAssignableProblems } from "../guestRoles.js";
 import { checkGroups, groupScopeKey } from "./groups.js";
 import { hasPermission } from "../permissions.js";
 import { checkBrandingSet } from "./branding.js";
 import { roleTargetProblems } from "./roles.js";
-import {
-  RENAMED_IN,
-  RENAMED_PERMISSIONS,
-} from "../../definitions/renamedPermissions.js";
 import {
   CORE_DECLARATION,
   CORE_RESERVED_NAMESPACES,
@@ -292,11 +287,8 @@ const checkWebhooks = (
           .find((e) => e.eventType === event) ??
         CORE_EVENT_TYPES.find((e) => e.eventType === event);
       if (!type) {
-        const renamedTo = renamedEventType(event);
         problems.push(
-          renamedTo
-            ? `${where}: event "${event}" was renamed to "${renamedTo}" in tereo ${RENAMED_IN}`
-            : `${where}: event "${event}" is declared by no service in the set nor by core`
+          `${where}: event "${event}" is declared by no service in the set nor by core`
         );
         continue;
       }
@@ -358,15 +350,10 @@ const checkCustomRoles = (
       const owner = services.find(({ service }) =>
         permission.startsWith(`${service.namespace}.`)
       );
-      const renamedTo = Object.hasOwn(RENAMED_PERMISSIONS, permission)
-        ? RENAMED_PERMISSIONS[permission]
-        : undefined;
       problems.push(
         owner
           ? `${filesOf(doc.file, owner.file)}: ${where}: permission "${permission}" is not declared by ${owner.service.slug} (${owner.file}, version ${owner.version})`
-          : renamedTo
-            ? `${doc.file}: ${where}: permission "${permission}" was renamed to "${renamedTo}" in tereo ${RENAMED_IN}`
-            : `${doc.file}: ${where}: permission "${permission}" is declared by no service in the set nor by core`
+          : `${doc.file}: ${where}: permission "${permission}" is declared by no service in the set nor by core`
       );
     }
 
@@ -469,35 +456,6 @@ const checkIntegration = (
  * concerned. Needs no database: references resolve within the set or against
  * core's declaration. Empty when the set may be applied.
  */
-/**
- * A custom role granting a name core used before its permissions were
- * renamed, which an app service in the set now declares. It is valid (the
- * grant is that service's permission), but a document written for core's old
- * permission would now grant something else, so the operator is told.
- */
-export const renamedPermissionWarnings = (set: ProvisioningSet): string[] => {
-  const declaredBy = new Map<string, string>();
-  for (const doc of set.documents)
-    for (const permission of doc.service?.permissions ?? [])
-      declaredBy.set(permission.name, doc.service!.slug);
-
-  const warnings: string[] = [];
-  for (const doc of set.documents)
-    for (const role of doc.roles)
-      for (const permission of role.permissions) {
-        const slug = declaredBy.get(permission);
-        if (
-          slug === undefined ||
-          !Object.hasOwn(RENAMED_PERMISSIONS, permission)
-        )
-          continue;
-        warnings.push(
-          `${doc.file}: roles[${role.name}]: permission "${permission}" is ${slug}'s; core's permission of that name was renamed to "${RENAMED_PERMISSIONS[permission]}" in tereo ${RENAMED_IN}`
-        );
-      }
-  return warnings;
-};
-
 export const validateSet = (set: ProvisioningSet): string[] => {
   const problems: string[] = [];
   const services = servicesOf(set);

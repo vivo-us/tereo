@@ -1,19 +1,14 @@
 // @module-tag unit
 // @module-tag provisioning
-import { RENAMED_IN } from "../../../definitions/renamedPermissions.js";
+import { validateSet } from "../../../utils/provisioning/validate.js";
 import { describe, expect, it } from "vitest";
-import {
-  renamedPermissionWarnings,
-  validateSet,
-} from "../../../utils/provisioning/validate.js";
 import type {
   LoadedDocument,
   ResolvedService,
 } from "../../../utils/provisioning/load.js";
 
-// Core's permissions were renamed to `tereo.<area>.<level>`: a document still
-// granting an old name is told the new one, unless a service in the set
-// declares that name itself.
+// A custom role may grant only permissions core or a service in the set
+// declares; core's pre-0.9 names are declared by no one.
 
 const service = (
   slug: string,
@@ -62,8 +57,8 @@ const role = (name: string, permissions: string[]) => ({
 
 const validate = (...documents: LoadedDocument[]) => validateSet({ documents });
 
-describe("renamed core permissions in custom roles", () => {
-  it("names the replacement of an old core permission", () => {
+describe("permissions in custom roles", () => {
+  it("refuses an old core permission as declared by no service", () => {
     expect(
       validate(
         doc("roles.json", {
@@ -76,27 +71,27 @@ describe("renamed core permissions in custom roles", () => {
         })
       )
     ).toEqual([
-      `roles.json: roles[support]: permission "file-service.objects.read" was renamed to "tereo.files.objects.read" in tereo ${RENAMED_IN}`,
+      'roles.json: roles[support]: permission "file-service.objects.read" is declared by no service in the set nor by core',
     ]);
   });
 
-  it("names the replacement of the old superuser", () => {
+  it("refuses the old superuser the same way", () => {
     expect(
       validate(doc("roles.json", { roles: [role("root", ["admin"])] }))
     ).toEqual([
-      `roles.json: roles[root]: permission "admin" was renamed to "tereo.admin" in tereo ${RENAMED_IN}`,
+      'roles.json: roles[root]: permission "admin" is declared by no service in the set nor by core',
     ]);
   });
 
-  it("reports every old name across documents in one run", () => {
+  it("reports every undeclared name across documents in one run", () => {
     expect(
       validate(
         doc("a.json", { roles: [role("one", ["webhooks.emit"])] }),
         doc("b.json", { roles: [role("two", ["services.approve"])] })
       )
     ).toEqual([
-      `a.json: roles[one]: permission "webhooks.emit" was renamed to "tereo.webhooks.events.write" in tereo ${RENAMED_IN}`,
-      `b.json: roles[two]: permission "services.approve" was renamed to "tereo.services.access.write" in tereo ${RENAMED_IN}`,
+      'a.json: roles[one]: permission "webhooks.emit" is declared by no service in the set nor by core',
+      'b.json: roles[two]: permission "services.approve" is declared by no service in the set nor by core',
     ]);
   });
 
@@ -110,13 +105,13 @@ describe("renamed core permissions in custom roles", () => {
     ).toEqual([]);
   });
 
-  it("treats a released prefix nobody declares as the old core name", () => {
+  it("refuses a released prefix nobody declares", () => {
     expect(
       validate(
         doc("roles.json", { roles: [role("auditor", ["audit-logs.read"])] })
       )
     ).toEqual([
-      `roles.json: roles[auditor]: permission "audit-logs.read" was renamed to "tereo.audit.read" in tereo ${RENAMED_IN}`,
+      'roles.json: roles[auditor]: permission "audit-logs.read" is declared by no service in the set nor by core',
     ]);
   });
 
@@ -170,47 +165,5 @@ describe("renamed core permissions in custom roles", () => {
         )
       ).toEqual([expect.stringContaining(`overlaps core's`)]);
     }
-  });
-});
-
-describe("renamedPermissionWarnings", () => {
-  const auditService = doc("audit.json", {
-    service: service("audit-logs-service", "audit-logs", ["audit-logs.read"]),
-  });
-
-  it("warns when a role grants an old core name a service now declares", () => {
-    expect(
-      renamedPermissionWarnings({
-        documents: [
-          auditService,
-          doc("roles.json", { roles: [role("auditor", ["audit-logs.read"])] }),
-        ],
-      })
-    ).toEqual([
-      `roles.json: roles[auditor]: permission "audit-logs.read" is audit-logs-service's; core's permission of that name was renamed to "tereo.audit.read" in tereo ${RENAMED_IN}`,
-    ]);
-  });
-
-  it("says nothing of a service's own names that core never used", () => {
-    expect(
-      renamedPermissionWarnings({
-        documents: [
-          doc("zz.json", {
-            service: service("zz-service", "zz", ["zz.items.read"]),
-          }),
-          doc("roles.json", { roles: [role("reader", ["zz.items.read"])] }),
-        ],
-      })
-    ).toEqual([]);
-  });
-
-  it("says nothing of an old name no service declares, which validation refuses", () => {
-    expect(
-      renamedPermissionWarnings({
-        documents: [
-          doc("roles.json", { roles: [role("auditor", ["audit-logs.read"])] }),
-        ],
-      })
-    ).toEqual([]);
   });
 });

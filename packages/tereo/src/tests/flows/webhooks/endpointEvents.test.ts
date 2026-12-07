@@ -1,7 +1,6 @@
 // @module-tag int
 // @module-tag webhooks
 import { getTestPrincipalToken, testOrgId } from "../../support/principals.js";
-import { CORE_SERVICE_ID } from "../../../definitions/coreService.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createTestBucket } from "../../support/files.js";
 import { prisma } from "../../../utils/db/prisma.js";
@@ -361,70 +360,6 @@ describe("who may redirect an endpoint's file events", () => {
     expect(Object.fromEntries(statuses.map((d) => [d.id, d.status]))).toEqual({
       [fileDelivery]: "FAILED",
       [otherDelivery]: "PENDING",
-    });
-  });
-
-  // History from before core's event types moved under `tereo` keeps the old
-  // names; it must be guarded as the file events they are.
-  describe("deliveries recorded under the old file event names", () => {
-    const OLD = "file-service.object.created";
-
-    beforeAll(async () => {
-      const now = new Date();
-      await prisma.eventType.upsert({
-        where: { eventType: OLD },
-        update: {},
-        create: {
-          eventType: OLD,
-          description: "Object created (before 0.9.0)",
-          source: "tereo",
-          serviceId: CORE_SERVICE_ID,
-          readPermission: "tereo.files.objects.read",
-          missingSince: now,
-          retiredAt: now,
-        },
-      });
-    });
-
-    it("refuses anyone else a retry of one", async () => {
-      const deliveryId = await failedDelivery(OLD);
-      const retry = (token: string) =>
-        api.post(
-          `${BASE_URL}/webhooks/${endpointId}/deliveries/${deliveryId}/retry`,
-          {},
-          auth(token)
-        );
-      expect((await retry(editor)).status).toBe(HTTP_STATUS.FORBIDDEN);
-      expect((await retry(creator)).status).toBe(HTTP_STATUS.ACCEPTED);
-    });
-
-    it("leaves them out of anyone else's bulk retry", async () => {
-      const fileDelivery = await failedDelivery(OLD);
-      expect(
-        (
-          await api.post(
-            `${BASE_URL}/webhooks/${endpointId}/deliveries/retry`,
-            { eventType: OLD },
-            auth(editor)
-          )
-        ).status
-      ).toBe(HTTP_STATUS.FORBIDDEN);
-      expect(
-        (
-          await api.post(
-            `${BASE_URL}/webhooks/${endpointId}/deliveries/retry`,
-            {},
-            auth(editor)
-          )
-        ).status
-      ).toBe(HTTP_STATUS.ACCEPTED);
-      expect(
-        (
-          await prisma.webhookDelivery.findFirstOrThrow({
-            where: { id: fileDelivery },
-          })
-        ).status
-      ).toBe("FAILED");
     });
   });
 });

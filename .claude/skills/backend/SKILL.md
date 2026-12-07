@@ -36,7 +36,7 @@ table's generic `updateById(id, data, tx)`. Lists page through `pageWindow` (`ut
 (`tests/conventions/listShape.unit.test.ts`). Websocket messages are written in the change's
 transaction (`notify…Tx` / `disconnect…Tx`, `utils/realtime.ts`) and sent only by the worker
 (`tests/conventions/socketEmits.unit.test.ts`). Core's permissions are
-`tereo.<area>.<level>` (`tereo.users.read`, `tereo.files.admin`); `definitions/renamedPermissions.ts` maps their old names.
+`tereo.<area>.<level>` (`tereo.users.read`, `tereo.files.admin`).
 Core's permissions, system roles, buckets and event types are declared in `src/definitions/`
 (`CORE_DECLARATION`) and registered by `registerCore()` on every start; app services declare theirs
 in provisioning documents. Longer examples: [examples.md](examples.md). -->
@@ -312,5 +312,5 @@ Related skills: `routes`, `outbox`, `openapi`, `test`, `docs`, `new-feature`.
 
 <!-- project: per-area notes in `packages/tereo/docs/` (`auth.md`, `groups.md`, `scim.md`,
 `branding.md`, `integrations.md`, `files.md`, `webhooks.md`, `notifications.md`, `audit.md`,
-`provisioning.md`, `registry.md`, `realtime.md`, `renamed-event-types.md`, `configuration.md`, `errors.md`, `telemetry.md`), CLAUDE.md, and
+`provisioning.md`, `registry.md`, `realtime.md`, `configuration.md`, `errors.md`, `telemetry.md`), CLAUDE.md, and
 [examples.md](examples.md) for code examples. -->

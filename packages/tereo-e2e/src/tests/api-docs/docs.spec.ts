@@ -7,7 +7,8 @@ test("the API docs render core's spec", async ({ page }) => {
   await expect(page).toHaveURL(/\/docs$/);
 
   // Redoc's own navigation, built from the bundled OpenAPI spec. Redoc
-  // parses the whole spec in the browser, which takes over 20s on CI.
+  // parses the whole spec in the browser, which took over 20s on CI as YAML;
+  // the page now loads JSON (#72). Lower these once CI shows the speed-up.
   await expect(
     page.getByRole("menuitem", { name: "Setup", exact: true })
   ).toBeVisible({

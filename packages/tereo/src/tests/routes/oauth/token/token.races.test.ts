@@ -2,8 +2,10 @@
 // @module-tag auth
 // @module-tag race
 import { holdLocks, waitForLockWait } from "../../../support/dbLocks.js";
+import { acquireLock, releaseLock } from "../../../../utils/redis.js";
 import { createTestClient } from "../../../support/auth/clients.js";
 import { browserLogin } from "../../../support/browserLogin.js";
+import { hashFlowToken } from "../../../../utils/crypto.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { prisma } from "../../../../utils/db/prisma.js";
 import {
@@ -75,6 +77,37 @@ describe("POST /oauth/token", () => {
         .map((r) => r.status)
         .sort();
       expect(statuses).toEqual([200, 400]);
+    });
+  });
+
+  describe("A refresh that meets one in flight", () => {
+    it("is refused with the description @tereo-io/react retries on", async () => {
+      const tokens = await loginAndExchange(
+        publicClient,
+        user,
+        REDIRECT_URI,
+        SCOPE
+      );
+      const key = `refresh_token:${hashFlowToken(tokens.refresh_token)}`;
+      const held = await acquireLock(key);
+      expect(held).not.toBeNull();
+      try {
+        const res = await postForm("/oauth/token", {
+          grant_type: "refresh_token",
+          client_id: publicClient.clientId,
+          refresh_token: tokens.refresh_token,
+        });
+        expect(res.status).toBe(400);
+        // The error code stays invalid_grant (RFC 6749); the description is
+        // not normally a contract, but @tereo-io/react's refresh.ts keys on
+        // this exact text to retry instead of signing the tab out (#73).
+        expect(await json(res)).toMatchObject({
+          error: "invalid_grant",
+          error_description: "refresh_token is being processed",
+        });
+      } finally {
+        await releaseLock(key, held!);
+      }
     });
   });
 
