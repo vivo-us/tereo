@@ -1,4 +1,5 @@
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
+import { ListAccountOrganizationsQuerySchema } from "./schemas.js";
 import { validateQuery } from "../../../../utils/validateReq.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
@@ -8,10 +9,6 @@ import {
   pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
-import {
-  AccountOrganizationsSearchSchema,
-  ListAccountOrganizationsQuerySchema,
-} from "./schemas.js";
 
 /**
  * The caller's active memberships; with `filter[q]`, those that match — or, for
@@ -20,12 +17,7 @@ import {
  */
 export const listAccountOrganizations = async (req: Request, res: Response) => {
   const auth = validateUser(req);
-  const query = validateQuery(ListAccountOrganizationsQuerySchema, req, {
-    siblings: [AccountOrganizationsSearchSchema],
-  });
-  validateQuery(AccountOrganizationsSearchSchema, req, {
-    siblings: [ListAccountOrganizationsQuerySchema],
-  });
+  const query = validateQuery(ListAccountOrganizationsQuerySchema, req);
   const search = query.filterClauses.q?.[0]?.equals;
 
   const supportSearch =

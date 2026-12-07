@@ -60,7 +60,7 @@ export interface GroupRole {
 }
 
 export interface CreateGroupInput {
-  organizationId?: string | null;
+  organizationId?: string;
   slug: string;
   name: string;
   description?: string | null;

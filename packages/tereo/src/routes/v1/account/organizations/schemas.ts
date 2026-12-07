@@ -1,6 +1,5 @@
 import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
 import { pgText } from "../../../../utils/pgInput.js";
-import { z } from "zod";
 
 export const ListAccountOrganizationsQuerySchema = createCursorQuerySchema({
   filters: {
@@ -20,9 +19,4 @@ export const ListAccountOrganizationsQuerySchema = createCursorQuerySchema({
   sortFields: { name: "name", slug: "slug" },
   defaultSort: "name",
   defaultDir: "asc",
-});
-
-/** The bare `search` it was before it was `filter[q]`: refused. */
-export const AccountOrganizationsSearchSchema = z.object({
-  search: z.undefined({ error: "Use filter[q]" }).optional(),
 });

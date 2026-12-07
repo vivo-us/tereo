@@ -5202,9 +5202,9 @@ CreateGroupRequest:
   required: [slug, name]
   properties:
     organizationId:
-      type: [string, "null"]
+      type: string
       format: uuid
-      description: The organization the group belongs to; omit or null for a global group. Fixed once created.
+      description: The organization the group belongs to; omit for a global group. Fixed once created.
     slug:
       type: string
       pattern: "^[a-z0-9-]{1,100}$"

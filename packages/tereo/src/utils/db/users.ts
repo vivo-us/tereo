@@ -136,7 +136,6 @@ export const create = async (
       // A password given here is the admin's choice, not the user's.
       passwordSetByUser: passwordHash === null,
       name: data.name,
-      userType: data.userType,
     },
   });
 };

@@ -21,17 +21,11 @@ import {
 } from "../../../../../utils/cursor.js";
 import {
   CreateConnectionSchema,
-  ListConnectionsFiltersSchema,
   ListConnectionsQuerySchema,
 } from "./schemas.js";
 
 export const listConnections = async (req: Request, res: Response) => {
-  const query = validateQuery(ListConnectionsQuerySchema, req, {
-    siblings: [ListConnectionsFiltersSchema],
-  });
-  validateQuery(ListConnectionsFiltersSchema, req, {
-    siblings: [ListConnectionsQuerySchema],
-  });
+  const query = validateQuery(ListConnectionsQuerySchema, req);
   const { where, orderBy, direction, countWhere } = pageWindow(query);
   const page = buildCursorPageResponse(
     await db.notificationConnections.listPage({

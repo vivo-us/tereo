@@ -19,8 +19,6 @@ export const CreateUserSchema = z.strictObject({
   // Omitted for a user who signs in only through an identity provider.
   password: passwordSchema.optional(),
   name: z.string().max(100).optional(),
-  // Service accounts come with their service, from POST /admin/services.
-  userType: z.literal("human").default("human"),
 });
 
 export type CreateUserInput = z.infer<typeof CreateUserSchema>;

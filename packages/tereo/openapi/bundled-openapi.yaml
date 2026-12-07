@@ -5132,9 +5132,9 @@ paths:
         - Admin - Users
       summary: Create user
       description: |
-        Creates a new person user. `userType` may be omitted; only `human` is
-        accepted — a service account comes with its service, from
-        `POST /v1/admin/services`, and `service_account` here is a `400`.
+        Creates a new person user. There is no `userType`: a body that names
+        one is a `400`. A service account comes with its service, from
+        `POST /v1/admin/services`.
 
         The email is trimmed and lower-cased before it is stored, and
         uniqueness ignores case: an email differing from an existing one only
@@ -32352,11 +32352,9 @@ components:
         - name
       properties:
         organizationId:
-          type:
-            - string
-            - 'null'
+          type: string
           format: uuid
-          description: The organization the group belongs to; omit or null for a global group. Fixed once created.
+          description: The organization the group belongs to; omit for a global group. Fixed once created.
         slug:
           type: string
           pattern: ^[a-z0-9-]{1,100}$

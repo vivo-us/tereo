@@ -22,11 +22,6 @@ export const ListConnectionsQuerySchema = createCursorQuerySchema({
   defaultDir: "asc",
 });
 
-/** The bare `channel` it was before it was `filter[channel]`: refused. */
-export const ListConnectionsFiltersSchema = z.object({
-  channel: z.undefined({ error: "Use filter[channel]" }).optional(),
-});
-
 // `settings` and `secrets` are validated by the channel's adapter.
 export const CreateConnectionSchema = z.strictObject({
   channel,

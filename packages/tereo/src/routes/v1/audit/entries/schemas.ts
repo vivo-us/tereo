@@ -52,11 +52,8 @@ export const createEntrySchema = entryFieldsSchema.extend({
   idempotencyKey: text().min(1).max(255).optional(),
 });
 
-/** Batch entries do not support per-entry idempotency keys — reject unknown fields. */
-const batchEntrySchema = entryFieldsSchema;
-
 export const createBatchSchema = z.strictObject({
-  entries: z.array(batchEntrySchema).min(1).max(1000),
+  entries: z.array(entryFieldsSchema).min(1).max(1000),
   idempotencyKey: text().min(1).max(255).optional(),
 });
 
