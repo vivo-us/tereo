@@ -5,15 +5,15 @@
  * declare is a 400, never silently dropped. Free-form maps (`z.record`) stay
  * open. /oauth and /scim bodies keep their RFCs and are not scanned.
  */
-import {
-  bodySchemaNames,
-  isStrictDeep,
-} from "../support/pure/strictSchemas.js";
 import { fileURLToPath, pathToFileURL } from "url";
 import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import path from "path";
 import { z } from "zod";
+import {
+  bodySchemaNames,
+  isStrictDeep,
+} from "../support/pure/strictSchemas.js";
 
 const V1 = fileURLToPath(new URL("../../routes/v1", import.meta.url));
 

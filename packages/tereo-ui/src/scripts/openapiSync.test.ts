@@ -1,3 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { execFileSync, spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { parse } from "yaml";
+import path from "node:path";
 import {
   existsSync,
   mkdtempSync,
@@ -5,11 +10,6 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { execFileSync, spawnSync } from "node:child_process";
-import { tmpdir } from "node:os";
-import { parse } from "yaml";
-import path from "node:path";
 
 // Vitest runs from the package root.
 const script = path.resolve(process.cwd(), "scripts/openapi-sync.mjs");

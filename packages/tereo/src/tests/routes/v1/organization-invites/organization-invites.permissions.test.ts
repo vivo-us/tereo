@@ -2,9 +2,9 @@
 // @module-tag auth
 
 import { getAccessTokenForUser } from "../../../support/auth/login.js";
-import { SYSTEM_USER_ID } from "../../../../definitions/index.js";
 import { insertInvite } from "../../../support/organizationInvites.js";
 import { createTestClient } from "../../../support/auth/clients.js";
+import { SYSTEM_USER_ID } from "../../../../definitions/index.js";
 import { emittedEvents } from "../../../support/outboxLog.js";
 import { BASE_URL } from "../../../support/auth/constants.js";
 import { describe, it, expect, beforeAll } from "vitest";
