@@ -267,7 +267,8 @@ async function logShareAccessTx(
  * endpoint from becoming an oracle for share validity.
  */
 export const getShareViaToken = async (req: Request, res: Response) => {
-  refuseQuery(req);
+  // The query is ignored: people paste these links into sites that append
+  // tracking parameters (`fbclid`, `utm_*`).
   const { token } = validateParams(tokenParamSchema, req);
 
   const share = await loadShareForDownload(token);
@@ -343,7 +344,8 @@ const PROBE_HEADERS = [
  * name, type and size plus the share's remaining downloads and expiry.
  */
 export const probeShareViaToken = async (req: Request, res: Response) => {
-  refuseQuery(req);
+  // The query is ignored: people paste these links into sites that append
+  // tracking parameters (`fbclid`, `utm_*`).
   const { token } = validateParams(tokenParamSchema, req);
 
   const share = await loadShareForDownload(token);

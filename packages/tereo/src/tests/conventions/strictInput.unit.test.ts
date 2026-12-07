@@ -22,6 +22,10 @@ const QUERY_VALIDATED_ELSEWHERE: Record<string, string> = {
   uploadViaSignedUrl: "verifySignedQuery in the signed-URL middleware",
   downloadObject: "resolveKeyDownload validates the query",
   getObjectMetadata: "resolveKeyDownload validates the query",
+  getShareViaToken:
+    "deliberately ignores the query: share links are pasted into sites that append fbclid and utm_*",
+  probeShareViaToken:
+    "deliberately ignores the query: share links are pasted into sites that append fbclid and utm_*",
 };
 
 /** Handlers that read the request as a stream or multipart form, not as JSON. */
