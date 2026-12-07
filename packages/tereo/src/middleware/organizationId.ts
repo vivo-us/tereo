@@ -68,7 +68,7 @@ export const resolveWebhookOrganizationId = async (
 const AUDIT_SYSTEM_WIDE_FILTER = "none";
 
 /** An organization id, `null` for `none` (system-wide), `undefined` for none given. */
-const auditOrganizationQuerySchema = z.object({
+export const auditOrganizationQuerySchema = z.object({
   "filter[organizationId]": z
     .union(
       [
@@ -84,7 +84,9 @@ const auditOrganizationQuerySchema = z.object({
 const parseAuditOrganizationFilter = (
   req: Request
 ): string | null | undefined =>
-  validateQuery(auditOrganizationQuerySchema, req)["filter[organizationId]"];
+  validateQuery(auditOrganizationQuerySchema, req, { unknownKeys: "ignore" })[
+    "filter[organizationId]"
+  ];
 
 /**
  * The scope of an app service reading the audit log with a token without an

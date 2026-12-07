@@ -21,7 +21,9 @@ import {
 } from "../../../utils/cookies.js";
 
 export const orgSelectGetHandler = async (req: Request, res: Response) => {
-  const query = validateQuery(OrgSelectGetSchema, req);
+  const query = validateQuery(OrgSelectGetSchema, req, {
+    unknownKeys: "ignore",
+  });
 
   const session = await db.orgSelectionSessions.get(query.session);
   if (!session) {

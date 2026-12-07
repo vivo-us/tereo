@@ -68,7 +68,9 @@ const UNKNOWN_USER_HASH = hashPassword(generateRandomString(32));
 export const authorizeGetHandler = async (req: Request, res: Response) => {
   // RFC 6749 section 4.1.2.1: errors go back to the caller until the client
   // and redirect URI check out, and to the redirect URI after.
-  const target = validateQuery(AuthorizeTargetSchema, req);
+  const target = validateQuery(AuthorizeTargetSchema, req, {
+    unknownKeys: "ignore",
+  });
   const client = await getClientForAuthorize(target.client_id);
   if (!client.redirectUris.includes(target.redirect_uri)) {
     throw new OAuth2Error("invalid_request", "Invalid redirect URI");

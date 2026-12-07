@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { declareQueryKeys } from "./validateReq.js";
 import { BadRequestError } from "./errors.js";
 import { escapeLike } from "./db/like.js";
 import { z } from "zod";
@@ -795,7 +796,10 @@ export const createCursorQuerySchema = (config: CursorQuerySchemaConfig) => {
       };
     });
   declaredFilters.set(schema, filters);
-  return schema;
+  return declareQueryKeys(schema, {
+    keys: [...PAGING_PARAMS],
+    prefixes: ["filter["],
+  });
 };
 
 /**

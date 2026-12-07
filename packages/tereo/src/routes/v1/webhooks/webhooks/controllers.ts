@@ -32,10 +32,15 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const { organizationId, owner } = webhookScope(req);
 
-  const query = validateQuery(getWebhookEndpointsQuerySchema, req);
+  const query = validateQuery(getWebhookEndpointsQuerySchema, req, {
+    siblings: [listWebhookEndpointsExtraQuerySchema],
+  });
   const { includeArchived, archivedFiltered } = validateQuery(
     listWebhookEndpointsExtraQuerySchema,
-    req
+    req,
+    {
+      siblings: [getWebhookEndpointsQuerySchema],
+    }
   );
 
   // As getVisibleEndpoint shows them: an integration's own; otherwise the

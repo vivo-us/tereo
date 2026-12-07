@@ -77,7 +77,7 @@ const handleEndSession = async (
 ) => {
   const params =
     source === "query"
-      ? validateQuery(EndSessionRequestSchema, req)
+      ? validateQuery(EndSessionRequestSchema, req, { unknownKeys: "ignore" })
       : validateBody(EndSessionRequestSchema, req);
 
   if (!params.id_token_hint && !params.client_id) {
@@ -322,7 +322,9 @@ export const endSessionConfirmGetHandler = async (
   req: Request,
   res: Response
 ) => {
-  const query = validateQuery(EndSessionConfirmGetSchema, req);
+  const query = validateQuery(EndSessionConfirmGetSchema, req, {
+    unknownKeys: "ignore",
+  });
   const client = await getConfirmedClient(
     req,
     query.client_id,

@@ -58,13 +58,18 @@ export const createRole = async (req: Request, res: Response) => {
 };
 
 export const listRoles = async (req: Request, res: Response) => {
-  const query = validateQuery(ListRolesQuerySchema, req);
+  const query = validateQuery(ListRolesQuerySchema, req, {
+    siblings: [listRolesExtraQuerySchema],
+  });
 
   const { where, orderBy, direction } = pageWindow(query);
 
   const { includeArchived, includeRetired } = validateQuery(
     listRolesExtraQuerySchema,
-    req
+    req,
+    {
+      siblings: [ListRolesQuerySchema],
+    }
   );
 
   const retired = includeRetired ? {} : { retiredAt: null };

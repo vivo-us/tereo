@@ -14,7 +14,7 @@ import {
 } from "../../../utils/cookies.js";
 
 export const consentGetHandler = async (req: Request, res: Response) => {
-  const query = validateQuery(ConsentGetSchema, req);
+  const query = validateQuery(ConsentGetSchema, req, { unknownKeys: "ignore" });
 
   const details = await db.consent
     .getConsentDetails(query.session)

@@ -65,13 +65,18 @@ export const createOrganization = async (req: Request, res: Response) => {
 };
 
 export const listOrganizations = async (req: Request, res: Response) => {
-  const query = validateQuery(ListOrganizationsQuerySchema, req);
+  const query = validateQuery(ListOrganizationsQuerySchema, req, {
+    siblings: [listOrganizationsExtraQuerySchema],
+  });
 
   const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const { includeArchived } = validateQuery(
     listOrganizationsExtraQuerySchema,
-    req
+    req,
+    {
+      siblings: [ListOrganizationsQuerySchema],
+    }
   );
 
   const result = await db.organizations.getPaginated({

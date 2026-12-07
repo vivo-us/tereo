@@ -126,7 +126,9 @@ export const upstreamStart = async (req: Request, res: Response) => {
     return;
   }
   const { slug } = validateParams(UpstreamProviderParamsSchema, req);
-  const query = validateQuery(UpstreamStartQuerySchema, req);
+  const query = validateQuery(UpstreamStartQuerySchema, req, {
+    unknownKeys: "ignore",
+  });
 
   const client = await getClientForAuthorize(query.client_id);
   if (!client.grantTypes.includes("authorization_code")) {
@@ -192,7 +194,9 @@ export const upstreamStart = async (req: Request, res: Response) => {
  */
 const startForcedLink = async (req: Request, res: Response) => {
   const { slug } = validateParams(UpstreamProviderParamsSchema, req);
-  const { grant } = validateQuery(UpstreamStartGrantQuerySchema, req);
+  const { grant } = validateQuery(UpstreamStartGrantQuerySchema, req, {
+    unknownKeys: "ignore",
+  });
 
   const linkGrant = await db.upstreamAuth.getLinkGrant(
     hashTotpSetupGrant(grant)
@@ -304,7 +308,9 @@ const completeCallback = async (
   const params = UpstreamProviderParamsSchema.safeParse(req.params);
   if (!params.success) throw new LoginFailure("session_expired");
   const { slug } = params.data;
-  const { state } = validateQuery(UpstreamCallbackQuerySchema, req);
+  const { state } = validateQuery(UpstreamCallbackQuerySchema, req, {
+    unknownKeys: "ignore",
+  });
   const cookie = getUpstreamAuthFromCookie(req);
   if (!state || !cookie) throw new LoginFailure("session_expired");
   const stateHash = hashFlowToken(state);

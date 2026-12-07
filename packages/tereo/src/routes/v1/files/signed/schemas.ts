@@ -10,6 +10,8 @@ const optional = z
   .transform((v) => (v ? v : null));
 
 export const signedQuerySchema = z.object({
+  // Minted into every URL, with the operation the path already names.
+  op: z.string().optional(),
   expires: required,
   nonce: required,
   v: required,

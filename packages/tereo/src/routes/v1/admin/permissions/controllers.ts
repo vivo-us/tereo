@@ -14,13 +14,18 @@ import {
 // (utils/registry.ts); admins read them and compose custom roles from them.
 
 export const listPermissions = async (req: Request, res: Response) => {
-  const query = validateQuery(ListPermissionsQuerySchema, req);
+  const query = validateQuery(ListPermissionsQuerySchema, req, {
+    siblings: [listPermissionsExtraQuerySchema],
+  });
 
   const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const { includeRetired } = validateQuery(
     listPermissionsExtraQuerySchema,
-    req
+    req,
+    {
+      siblings: [ListPermissionsQuerySchema],
+    }
   );
 
   const result = await db.permissions.getPaginated({

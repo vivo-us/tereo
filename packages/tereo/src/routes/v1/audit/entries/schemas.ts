@@ -1,4 +1,5 @@
 import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
+import { declareQueryKeys } from "../../../../utils/validateReq.js";
 import { escapeLike } from "../../../../utils/db/like.js";
 import { isIP } from "node:net";
 import { z } from "zod";
@@ -144,45 +145,48 @@ export type MetadataFilter = z.infer<typeof metadataFilterSchema>;
  * `metadata[...]` param is refused rather than silently widening the result;
  * an empty value is no filter.
  */
-export const metadataFiltersQuerySchema = z
-  .record(z.string(), z.unknown())
-  .transform((query, ctx): MetadataFilter[] => {
-    const filters: MetadataFilter[] = [];
-    for (const [param, value] of Object.entries(query)) {
-      if (!param.startsWith("metadata[")) continue;
-      const match = param.match(METADATA_FILTER_PARAM);
-      if (!match) {
-        ctx.addIssue({
-          code: "custom",
-          path: [param],
-          message:
-            "metadata filters take the form metadata[<key>_equals] or metadata[<key>_contains]",
-        });
-        continue;
-      }
-      const parsed = metadataFilterSchema.safeParse({
-        key: match[1],
-        operator: match[2],
-        value,
-      });
-      if (!parsed.success) {
-        for (const issue of parsed.error.issues) {
+export const metadataFiltersQuerySchema = declareQueryKeys(
+  z
+    .record(z.string(), z.unknown())
+    .transform((query, ctx): MetadataFilter[] => {
+      const filters: MetadataFilter[] = [];
+      for (const [param, value] of Object.entries(query)) {
+        if (!param.startsWith("metadata[")) continue;
+        const match = param.match(METADATA_FILTER_PARAM);
+        if (!match) {
           ctx.addIssue({
             code: "custom",
             path: [param],
-            message: `${issue.path.join(".")} ${issue.message}`,
+            message:
+              "metadata filters take the form metadata[<key>_equals] or metadata[<key>_contains]",
           });
+          continue;
         }
-        continue;
+        const parsed = metadataFilterSchema.safeParse({
+          key: match[1],
+          operator: match[2],
+          value,
+        });
+        if (!parsed.success) {
+          for (const issue of parsed.error.issues) {
+            ctx.addIssue({
+              code: "custom",
+              path: [param],
+              message: `${issue.path.join(".")} ${issue.message}`,
+            });
+          }
+          continue;
+        }
+        if (parsed.data.value !== "") filters.push(parsed.data);
       }
-      if (parsed.data.value !== "") filters.push(parsed.data);
-    }
-    if (filters.length > MAX_METADATA_FILTERS) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["metadata"],
-        message: `At most ${MAX_METADATA_FILTERS} metadata filters`,
-      });
-    }
-    return filters;
-  });
+      if (filters.length > MAX_METADATA_FILTERS) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["metadata"],
+          message: `At most ${MAX_METADATA_FILTERS} metadata filters`,
+        });
+      }
+      return filters;
+    }),
+  { prefixes: ["metadata["] }
+);

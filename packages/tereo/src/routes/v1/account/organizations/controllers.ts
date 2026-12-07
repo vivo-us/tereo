@@ -20,8 +20,12 @@ import {
  */
 export const listAccountOrganizations = async (req: Request, res: Response) => {
   const auth = validateUser(req);
-  const query = validateQuery(ListAccountOrganizationsQuerySchema, req);
-  validateQuery(AccountOrganizationsSearchSchema, req);
+  const query = validateQuery(ListAccountOrganizationsQuerySchema, req, {
+    siblings: [AccountOrganizationsSearchSchema],
+  });
+  validateQuery(AccountOrganizationsSearchSchema, req, {
+    siblings: [ListAccountOrganizationsQuerySchema],
+  });
   const search = query.filterClauses.q?.[0]?.equals;
 
   const supportSearch =

@@ -28,8 +28,12 @@ import {
  */
 export const listGroups = async (req: Request, res: Response) => {
   const auth = validateUser(req);
-  const query = validateQuery(ListGroupsQuerySchema, req);
-  const filters = validateQuery(ListGroupsFiltersSchema, req);
+  const query = validateQuery(ListGroupsQuerySchema, req, {
+    siblings: [ListGroupsFiltersSchema],
+  });
+  const filters = validateQuery(ListGroupsFiltersSchema, req, {
+    siblings: [ListGroupsQuerySchema],
+  });
   if (!hasPermission(auth.permissions, "tereo.groups.read")) {
     const organizationId = query.filterClauses.organizationId?.[0]?.equals;
     if (typeof organizationId !== "string" || organizationId === "global") {

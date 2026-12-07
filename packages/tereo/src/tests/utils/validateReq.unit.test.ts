@@ -1,5 +1,7 @@
 // @module-tag unit
 // @module-tag platform
+import { createCursorQuerySchema } from "../../utils/parseQueryString.js";
+import { ValidationError } from "../../utils/errors.js";
 import { describe, expect, it } from "vitest";
 import type { Request } from "express";
 import { z } from "zod";
@@ -72,6 +74,69 @@ describe("validateParams, validateQuery, validateBody", () => {
       owner: { userId: LOWER },
       none: null,
       label: UPPER,
+    });
+  });
+
+  describe("unknown query keys", () => {
+    const schema = z.object({ a: z.string().optional() });
+
+    it("rejects a query key no schema declares", () => {
+      let error: unknown;
+      try {
+        validateQuery(schema, req({ query: { a: "1", zz: "2" } }));
+      } catch (e) {
+        error = e;
+      }
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(error).toMatchObject({
+        code: "invalid_request",
+        details: {
+          issues: [{ path: "zz", message: "Unknown query parameter" }],
+        },
+      });
+    });
+
+    it("accepts keys declared by a sibling", () => {
+      expect(() =>
+        validateQuery(schema, req({ query: { a: "1", zz: "2" } }), {
+          siblings: [z.object({ zz: z.string() })],
+        })
+      ).not.toThrow();
+    });
+
+    it("accepts paging and filter keys on a cursor schema", () => {
+      const list = createCursorQuerySchema({
+        filters: { name: { operators: ["equals"], schema: z.string() } },
+        sortFields: { createdAt: "createdAt" },
+        defaultSort: "createdAt",
+      });
+      expect(() =>
+        validateQuery(
+          list,
+          req({
+            query: {
+              limit: "5",
+              cursor: "x",
+              includeTotal: "true",
+              "filter[name]": "a",
+            },
+          })
+        )
+      ).not.toThrow();
+      expect(() =>
+        validateQuery(list, req({ query: { "filter[nope]": "a" } }))
+      ).toThrow(ValidationError);
+      expect(() => validateQuery(list, req({ query: { page: "2" } }))).toThrow(
+        /Unknown query parameter/
+      );
+    });
+
+    it("ignores unknown keys when asked", () => {
+      expect(() =>
+        validateQuery(schema, req({ query: { zz: "2" } }), {
+          unknownKeys: "ignore",
+        })
+      ).not.toThrow();
     });
   });
 });

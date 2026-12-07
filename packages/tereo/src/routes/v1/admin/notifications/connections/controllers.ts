@@ -26,8 +26,12 @@ import {
 } from "./schemas.js";
 
 export const listConnections = async (req: Request, res: Response) => {
-  const query = validateQuery(ListConnectionsQuerySchema, req);
-  validateQuery(ListConnectionsFiltersSchema, req);
+  const query = validateQuery(ListConnectionsQuerySchema, req, {
+    siblings: [ListConnectionsFiltersSchema],
+  });
+  validateQuery(ListConnectionsFiltersSchema, req, {
+    siblings: [ListConnectionsQuerySchema],
+  });
   const { where, orderBy, direction, countWhere } = pageWindow(query);
   const page = buildCursorPageResponse(
     await db.notificationConnections.listPage({

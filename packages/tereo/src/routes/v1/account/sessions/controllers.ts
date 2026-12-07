@@ -16,8 +16,12 @@ import {
 
 export const getSessions = async (req: Request, res: Response) => {
   const user = validateUser(req);
-  const query = validateQuery(ListSessionsQuerySchema, req);
-  const { excludeCurrent } = validateQuery(ListSessionsFiltersSchema, req);
+  const query = validateQuery(ListSessionsQuerySchema, req, {
+    siblings: [ListSessionsFiltersSchema],
+  });
+  const { excludeCurrent } = validateQuery(ListSessionsFiltersSchema, req, {
+    siblings: [ListSessionsQuerySchema],
+  });
 
   const { where, orderBy, direction, countWhere } = pageWindow(
     query,

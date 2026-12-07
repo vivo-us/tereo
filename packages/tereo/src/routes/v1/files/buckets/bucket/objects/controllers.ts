@@ -55,8 +55,12 @@ export const listObjects = async (req: Request, res: Response) => {
 
   setAccessLog(res, { bucketId: bucket.id, operation: "LIST_OBJECTS" });
 
-  const query = validateQuery(listObjectsQuerySchema, req);
-  const { deleted } = validateQuery(listObjectsExtraQuerySchema, req);
+  const query = validateQuery(listObjectsQuerySchema, req, {
+    siblings: [listObjectsExtraQuerySchema],
+  });
+  const { deleted } = validateQuery(listObjectsExtraQuerySchema, req, {
+    siblings: [listObjectsQuerySchema],
+  });
 
   if (deleted) {
     if (!(await seesBucketHistory(req, bucket))) {
