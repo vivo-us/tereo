@@ -289,7 +289,7 @@ export const authorizeGetHandler = async (req: Request, res: Response) => {
             ...authorization,
             sessionToken: consentSessionToken,
             clientId: client.id,
-            expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL * 1000),
+            expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL_SECONDS * 1000),
             prompt: query.prompt || null,
           });
           setConsentSessionCookie(res, consentSessionToken, client.clientId);
@@ -467,7 +467,9 @@ const ssoOnlyLinkRequired = async (
         maxAge: request.maxAge,
         acrValues: request.acrValues,
         prompt: request.prompt,
-        expiresAt: new Date(Date.now() + env.TOTP_VERIFICATION_TTL * 1000),
+        expiresAt: new Date(
+          Date.now() + env.TOTP_VERIFICATION_TTL_SECONDS * 1000
+        ),
       },
       tx
     )

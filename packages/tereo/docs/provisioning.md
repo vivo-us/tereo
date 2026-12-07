@@ -579,7 +579,7 @@ is allowed on a provisioned service, since the file cannot express it.
 
 Rotating a secret, or ending its overlap, stops the old secret minting tokens; it does not revoke
 the access tokens already minted with it, which stay valid until they expire
-(`JWT_ACCESS_TOKEN_TTL`, an hour by default). Deactivating the service
+(`JWT_ACCESS_TOKEN_TTL_SECONDS`, an hour by default). Deactivating the service
 (`PATCH /v1/admin/services/:id` with `isActive: false`) revokes them at once.
 
 Core refuses to start if the new value is the previous secret, which is what happens when a deploy

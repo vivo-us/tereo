@@ -116,7 +116,7 @@ export const handlePostAuthOrgSelection = async (
           codeChallengeMethod,
           nonce,
           authTime,
-          expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL * 1000),
+          expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL_SECONDS * 1000),
           maxAge,
           acrValues,
           prompt,
@@ -158,7 +158,7 @@ export const handlePostAuthOrgSelection = async (
         prompt,
         authMethods,
         provider,
-        expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL * 1000),
+        expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL_SECONDS * 1000),
       },
       tx
     )

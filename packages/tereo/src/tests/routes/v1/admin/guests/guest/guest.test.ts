@@ -264,7 +264,7 @@ describe("PATCH /v1/admin/guests/:id", () => {
   });
 
   it("extending keeps an existing refresh token usable past the old expiry", async () => {
-    // JWT_REFRESH_TOKEN_TTL is longer than a day, so sign-in caps the
+    // JWT_REFRESH_TOKEN_TTL_SECONDS is longer than a day, so sign-in caps the
     // refresh token at the account's expiry.
     const oldExpiry = new Date(Date.now() + DAY_MS);
     const g = await createTestGuest({
@@ -296,12 +296,12 @@ describe("PATCH /v1/admin/guests/:id", () => {
 
     await patch(g.user.id, {
       expiresAt: new Date(
-        Date.now() + (env.JWT_REFRESH_TOKEN_TTL + 3600) * 1000
+        Date.now() + (env.JWT_REFRESH_TOKEN_TTL_SECONDS + 3600) * 1000
       ).toISOString(),
     });
 
     expect(await liveRefreshExpiries(g.user.id)).toEqual([
-      token.createdAt.getTime() + env.JWT_REFRESH_TOKEN_TTL * 1000,
+      token.createdAt.getTime() + env.JWT_REFRESH_TOKEN_TTL_SECONDS * 1000,
     ]);
   });
 });

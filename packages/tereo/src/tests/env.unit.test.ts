@@ -472,3 +472,37 @@ describe(".env.example", () => {
     expect(unknown).toEqual([]);
   });
 });
+
+describe("duration variables name their unit", () => {
+  const renamed = {
+    JWT_ACCESS_TOKEN_TTL_SECONDS: 111,
+    JWT_REFRESH_TOKEN_TTL_SECONDS: 222,
+    USER_SESSION_TTL_SECONDS: 5000,
+    USER_SESSION_IDLE_TTL_SECONDS: 333,
+    AUTHORIZATION_CODE_TTL_SECONDS: 44,
+    LOGIN_FLOW_TTL_SECONDS: 55,
+    TOTP_VERIFICATION_TTL_SECONDS: 66,
+    TOTP_SETUP_TTL_SECONDS: 77,
+    FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS: 12,
+  } as const;
+
+  it("reads each duration under its unit-suffixed name", () => {
+    const env = parse(
+      Object.fromEntries(
+        Object.entries(renamed).map(([name, value]) => [name, String(value)])
+      )
+    ) as Record<string, unknown>;
+    for (const [name, value] of Object.entries(renamed)) {
+      expect(env[name], name).toBe(value);
+    }
+  });
+
+  it("does not read the old names", () => {
+    const env = parse({
+      JWT_ACCESS_TOKEN_TTL: "5",
+      ACCESS_LOG_RETENTION_DAYS: "5",
+    }) as Record<string, unknown>;
+    expect(env.JWT_ACCESS_TOKEN_TTL_SECONDS).toBe(3600);
+    expect(env.FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS).toBe(90);
+  });
+});

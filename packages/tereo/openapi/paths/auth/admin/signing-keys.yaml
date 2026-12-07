@@ -5,7 +5,7 @@
     summary: List JWT signing keys
     description: |
       The active signing key, a rotated-in key not yet active, and any
-      retired key still within its retention (`JWT_ACCESS_TOKEN_TTL` plus the
+      retired key still within its retention (`JWT_ACCESS_TOKEN_TTL_SECONDS` plus the
       one-hour `id_token_hint` grace) — the keys `/.well-known/jwks.json`
       publishes. Newest first. No key material.
 

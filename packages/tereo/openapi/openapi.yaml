@@ -233,10 +233,10 @@ info:
 
     ### Token Lifetimes
 
-    - **Access Tokens**: 1 hour (`JWT_ACCESS_TOKEN_TTL`, 3600 seconds)
-    - **Refresh Tokens**: 30 days (`JWT_REFRESH_TOKEN_TTL`), absolute from the code exchange;
+    - **Access Tokens**: 1 hour (`JWT_ACCESS_TOKEN_TTL_SECONDS`, 3600 seconds)
+    - **Refresh Tokens**: 30 days (`JWT_REFRESH_TOKEN_TTL_SECONDS`), absolute from the code exchange;
       issued only to clients with the `refresh_token` grant type
-    - **Authorization Codes**: 2 minutes (`AUTHORIZATION_CODE_TTL`, 120 seconds)
+    - **Authorization Codes**: 2 minutes (`AUTHORIZATION_CODE_TTL_SECONDS`, 120 seconds)
     - **ID Tokens**: Same as access tokens
 
     ### Security Best Practices

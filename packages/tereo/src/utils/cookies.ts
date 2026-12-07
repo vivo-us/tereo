@@ -227,7 +227,7 @@ export const setConsentSessionCookie = (
     CONSENT_SESSION_COOKIE_NAME,
     clientId,
     sessionToken,
-    env.LOGIN_FLOW_TTL
+    env.LOGIN_FLOW_TTL_SECONDS
   );
 
 export const clearConsentSessionCookie = (res: Response, clientId: string) =>
@@ -272,7 +272,7 @@ export const setTotpSessionCookie = (
     TOTP_SESSION_COOKIE_NAME,
     clientId,
     sessionToken,
-    env.TOTP_VERIFICATION_TTL
+    env.TOTP_VERIFICATION_TTL_SECONDS
   );
 
 export const clearTotpSessionCookie = (res: Response, clientId: string) =>
@@ -294,7 +294,7 @@ export const setTotpSetupGrantCookie = (
     TOTP_SETUP_GRANT_COOKIE_NAME,
     clientId,
     grant,
-    env.TOTP_VERIFICATION_TTL
+    env.TOTP_VERIFICATION_TTL_SECONDS
   );
 
 export const clearTotpSetupGrantCookie = (res: Response, clientId: string) =>
@@ -316,7 +316,7 @@ export const setPasswordChangeGrantCookie = (
     PASSWORD_CHANGE_GRANT_COOKIE_NAME,
     clientId,
     grant,
-    env.TOTP_VERIFICATION_TTL
+    env.TOTP_VERIFICATION_TTL_SECONDS
   );
 
 export const clearPasswordChangeGrantCookie = (
@@ -340,7 +340,7 @@ export const setOrgSelectSessionCookie = (
     ORG_SELECT_SESSION_COOKIE_NAME,
     clientId,
     sessionToken,
-    env.LOGIN_FLOW_TTL
+    env.LOGIN_FLOW_TTL_SECONDS
   );
 
 export const clearOrgSelectSessionCookie = (res: Response, clientId: string) =>
@@ -363,7 +363,7 @@ export const setAuthSessionCookie = (
     SESSION_COOKIE_NAME,
     clientId,
     sessionId,
-    env.LOGIN_FLOW_TTL
+    env.LOGIN_FLOW_TTL_SECONDS
   );
 
 export const clearAuthSessionCookie = (res: Response, clientId: string) =>
@@ -460,7 +460,7 @@ export const setIdentityLinkGrantCookie = (
     IDENTITY_LINK_GRANT_COOKIE_NAME,
     clientId,
     grant,
-    env.TOTP_VERIFICATION_TTL
+    env.TOTP_VERIFICATION_TTL_SECONDS
   );
 
 export const getIdentityLinkGrantFromCookie = (

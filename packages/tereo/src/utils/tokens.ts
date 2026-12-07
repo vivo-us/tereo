@@ -79,7 +79,7 @@ export const generateAccessToken = (
 ): { token: string; jti: string; expiresAt: Date } => {
   const jti = uuidv4();
   const now = Math.floor(Date.now() / 1000);
-  const expiresIn = options.expiresIn ?? env.JWT_ACCESS_TOKEN_TTL;
+  const expiresIn = options.expiresIn ?? env.JWT_ACCESS_TOKEN_TTL_SECONDS;
   const exp = now + expiresIn;
 
   const payload: AccessTokenPayload = {
@@ -185,7 +185,7 @@ export const generateIdToken = (
   options: IdTokenGenerationOptions
 ): { token: string; expiresAt: Date } => {
   const now = Math.floor(Date.now() / 1000);
-  const expiresIn = options.expiresIn ?? env.JWT_ACCESS_TOKEN_TTL;
+  const expiresIn = options.expiresIn ?? env.JWT_ACCESS_TOKEN_TTL_SECONDS;
   const exp = now + expiresIn;
 
   const payload: IdTokenPayload = {

@@ -202,7 +202,9 @@ describe("/v1/admin/signing-keys", () => {
       expect(old.retiredAt).toBe(activatesAt);
       expect(
         new Date(old.expiresAt!).getTime() - new Date(old.retiredAt!).getTime()
-      ).toBe((env.JWT_ACCESS_TOKEN_TTL + ID_TOKEN_HINT_GRACE_SECONDS) * 1000);
+      ).toBe(
+        (env.JWT_ACCESS_TOKEN_TTL_SECONDS + ID_TOKEN_HINT_GRACE_SECONDS) * 1000
+      );
 
       const audit = await prisma.auditLogEntry.findFirst({
         where: { entityType: "SigningKey", entityId: newKid },
@@ -212,7 +214,7 @@ describe("/v1/admin/signing-keys", () => {
 
     it("emits tereo.signing-key.rotated with both kids and no key material", async () => {
       const retention =
-        (env.JWT_ACCESS_TOKEN_TTL + ID_TOKEN_HINT_GRACE_SECONDS) * 1000;
+        (env.JWT_ACCESS_TOKEN_TTL_SECONDS + ID_TOKEN_HINT_GRACE_SECONDS) * 1000;
       // emitTx → core.outbox → reaper → fan-out creates the delivery.
       const where = {
         webhookEndpointId: endpointId,
@@ -345,7 +347,7 @@ describe("/v1/admin/signing-keys", () => {
         (row) => Number(row.name.slice(JWT_KEY_PREFIX.length)) >= newVersion
       );
       const retention =
-        (env.JWT_ACCESS_TOKEN_TTL + ID_TOKEN_HINT_GRACE_SECONDS) * 1000;
+        (env.JWT_ACCESS_TOKEN_TTL_SECONDS + ID_TOKEN_HINT_GRACE_SECONDS) * 1000;
       for (const row of later) {
         const version = Number(row.name.slice(JWT_KEY_PREFIX.length));
         await prisma.secret.update({
