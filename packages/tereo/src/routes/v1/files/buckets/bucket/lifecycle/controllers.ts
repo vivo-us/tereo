@@ -14,6 +14,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../utils/validateReq.js";
 import {
   bucketEventScope,
@@ -22,6 +24,7 @@ import {
 } from "../../../../../../utils/outbox.js";
 
 export const getLifecyclePolicy = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const bucket = await getManagedBucket(auth, name, "read");
@@ -42,6 +45,7 @@ export const getLifecyclePolicy = async (req: Request, res: Response) => {
 };
 
 export const upsertLifecyclePolicy = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const bucket = await getManagedBucket(auth, name, "write");
@@ -121,6 +125,8 @@ export const upsertLifecyclePolicy = async (req: Request, res: Response) => {
 };
 
 export const deleteLifecyclePolicy = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const bucket = await getManagedBucket(auth, name, "delete");

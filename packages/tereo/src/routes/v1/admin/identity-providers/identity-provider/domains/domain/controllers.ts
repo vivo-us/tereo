@@ -14,6 +14,8 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../../utils/validateReq.js";
 import {
   computeChanges,
@@ -30,11 +32,13 @@ import {
 } from "../utils.js";
 
 export const getDomain = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id, domainId } = validateParams(DomainIdParamSchema, req);
   res.json(formatDomain(await db.identityProviders.getDomain(id, domainId)));
 };
 
 export const updateDomain = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id: providerId, domainId } = validateParams(DomainIdParamSchema, req);
   const body = validateBody(UpdateDomainSchema, req);
@@ -157,6 +161,8 @@ export const updateDomain = async (req: Request, res: Response) => {
 };
 
 export const deleteDomain = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id: providerId, domainId } = validateParams(DomainIdParamSchema, req);
   const existing = await db.identityProviders.getDomain(providerId, domainId);

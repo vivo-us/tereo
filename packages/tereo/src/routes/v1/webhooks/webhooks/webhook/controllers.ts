@@ -31,6 +31,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   AlreadyArchivedError,
@@ -68,6 +70,7 @@ const withoutSecrets = ({
 > => rest;
 
 export const getWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { id } = validateParams(webhookEndpointIdParamSchema, req);
@@ -78,6 +81,7 @@ export const getWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const updateWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -194,6 +198,8 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const archiveWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -223,6 +229,8 @@ export const archiveWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const restoreWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -252,6 +260,8 @@ export const restoreWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const deleteWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -287,6 +297,8 @@ export const deleteWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const rotateSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -329,6 +341,8 @@ export const rotateSecret = async (req: Request, res: Response) => {
 };
 
 export const revokePreviousSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -356,6 +370,8 @@ export const revokePreviousSecret = async (req: Request, res: Response) => {
 };
 
 export const testWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -410,6 +426,7 @@ export const testWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const getEndpointStats = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { id } = validateParams(webhookEndpointIdParamSchema, req);

@@ -1,10 +1,14 @@
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { InviteGuestSchema, ListGuestsQuerySchema } from "./schemas.js";
 import { formatAdminUser } from "../../../../utils/transformers.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   disconnectTokenSocketsTx,
   notifyOrgRolesChangedTx,
@@ -19,6 +23,7 @@ import {
 } from "../../../../utils/cursor.js";
 
 export const inviteGuest = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(InviteGuestSchema, req);
 

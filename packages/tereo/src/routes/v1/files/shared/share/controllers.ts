@@ -22,6 +22,7 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../utils/validateReq.js";
 import {
   bucketEventScope,
@@ -266,6 +267,7 @@ async function logShareAccessTx(
  * endpoint from becoming an oracle for share validity.
  */
 export const getShareViaToken = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { token } = validateParams(tokenParamSchema, req);
 
   const share = await loadShareForDownload(token);
@@ -341,6 +343,7 @@ const PROBE_HEADERS = [
  * name, type and size plus the share's remaining downloads and expiry.
  */
 export const probeShareViaToken = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { token } = validateParams(tokenParamSchema, req);
 
   const share = await loadShareForDownload(token);
@@ -480,6 +483,7 @@ const logUnlockFailure = async (
  * guesser needs a fresh address for every guess while the delay lasts.
  */
 export const unlockShare = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { token } = validateParams(tokenParamSchema, req);
   const body = validateBody(unlockBodySchema, req);
   // The limiter's key: by the address's /64 for IPv6, as the other limiters

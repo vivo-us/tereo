@@ -26,6 +26,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../utils/validateReq.js";
 import {
   AppError,
@@ -41,11 +43,13 @@ import {
 const ENTITY_TYPE = "NotificationConnection";
 
 export const getConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(ConnectionIdParamSchema, req);
   res.json(formatConnection(await db.notificationConnections.get(id)));
 };
 
 export const updateConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(ConnectionIdParamSchema, req);
   const body = validateBody(UpdateConnectionSchema, req);
@@ -121,6 +125,8 @@ export const updateConnection = async (req: Request, res: Response) => {
 };
 
 export const setDefaultConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id } = validateParams(ConnectionIdParamSchema, req);
 
@@ -152,6 +158,8 @@ export const setDefaultConnection = async (req: Request, res: Response) => {
 };
 
 export const deleteConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id } = validateParams(ConnectionIdParamSchema, req);
 
@@ -203,6 +211,7 @@ const describeTestFailure = (err: unknown): string | null => {
  * answer. Audited before the send, so no message goes out unrecorded.
  */
 export const testConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(ConnectionIdParamSchema, req);
   const { to } = validateBody(TestConnectionSchema, req);

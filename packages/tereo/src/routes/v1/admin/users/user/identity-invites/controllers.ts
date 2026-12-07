@@ -10,6 +10,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -62,6 +63,7 @@ export const listIdentityInvites = async (req: Request, res: Response) => {
 };
 
 export const createIdentityInvite = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   const { providerId } = validateBody(CreateIdentityInviteSchema, req);

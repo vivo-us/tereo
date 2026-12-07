@@ -18,6 +18,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -47,6 +48,7 @@ export const listMembers = async (req: Request, res: Response) => {
 };
 
 export const addMember = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
   const body = validateBody(AddMemberSchema, req);

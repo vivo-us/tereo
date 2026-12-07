@@ -12,6 +12,7 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../../../../../utils/validateReq.js";
 
 /**
@@ -21,6 +22,7 @@ import {
  * writer of an upload through the URL.
  */
 export const presignObjectById = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(byIdParamsSchema, req);
   const body = validateBody(presignBodySchema, req);

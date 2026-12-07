@@ -1,6 +1,6 @@
+import { validateParams, refuseQuery } from "../../../../utils/validateReq.js";
 import { ForbiddenError, NotFoundError } from "../../../../utils/errors.js";
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
-import { validateParams } from "../../../../utils/validateReq.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { NotificationIdParamsSchema } from "./schemas.js";
@@ -10,6 +10,7 @@ import db from "../../../../utils/db/index.js";
 const { SEND, READ } = PERMISSIONS.NOTIFICATIONS;
 
 export const getNotification = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const canReadAll = hasPermission(auth.permissions, READ);
   if (!canReadAll && !hasPermission(auth.permissions, SEND)) {

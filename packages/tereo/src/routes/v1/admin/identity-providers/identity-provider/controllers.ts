@@ -25,6 +25,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   computeChanges,
@@ -37,6 +39,7 @@ import {
 } from "./schemas.js";
 
 export const getIdentityProvider = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
   res.json(formatProvider(await db.identityProviders.get(id)));
 };
@@ -111,6 +114,7 @@ const assertMayMoveScim = (
   );
 
 export const updateIdentityProvider = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
   const body = validateBody(UpdateIdentityProviderSchema, req);
@@ -264,10 +268,14 @@ export const deactivateIdentityProvider = async (
   req: Request,
   res: Response
 ) => {
+  refuseQuery(req);
+  refuseBody(req);
   await setActive(req, res, false);
 };
 
 export const activateIdentityProvider = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
   // It may have been down or reconfigured at the provider while inactive.
   const provider = await db.identityProviders.get(id);

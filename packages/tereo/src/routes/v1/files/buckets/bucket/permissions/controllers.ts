@@ -18,6 +18,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   BadRequestError,
@@ -94,6 +95,7 @@ export const listPermissions = async (req: Request, res: Response) => {
  * POST /buckets/:name/permissions
  */
 export const grantPermission = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const body = validateBody(grantPermissionSchema, req);

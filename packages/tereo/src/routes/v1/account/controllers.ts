@@ -1,12 +1,12 @@
 import { getDefaultOrganizationId } from "../../../utils/defaultOrganization.js";
 import { BadRequestError, NotFoundError } from "../../../utils/errors.js";
 import { beginPasswordAttempt } from "../../../utils/passwordAttempts.js";
+import { validateBody, refuseQuery } from "../../../utils/validateReq.js";
 import { hashPassword, verifyPassword } from "../../../utils/crypto.js";
 import { recordSessionsRevoked } from "../../../utils/sessionEvents.js";
 import { presignUserPhotoUrl } from "../../../utils/userPhotos.js";
 import { retirePasswordLinks } from "../../../utils/userLinks.js";
 import { emitTx, logAuditTx } from "../../../utils/outbox.js";
-import { validateBody } from "../../../utils/validateReq.js";
 import { endUserSessions } from "../../../utils/sessions.js";
 import { validateUser } from "../../../utils/auth.js";
 import { ChangePasswordSchema } from "./schemas.js";
@@ -19,6 +19,7 @@ import {
 } from "../../../middleware/rateLimit.js";
 
 export const getProfile = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { userId, organizationId } = validateUser(req);
 
   const user = await db.users.get(userId);
@@ -59,6 +60,7 @@ export const getProfile = async (req: Request, res: Response) => {
 };
 
 export const changePassword = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const caller = validateUser(req);
   const { userId } = caller;
   const body = validateBody(ChangePasswordSchema, req);

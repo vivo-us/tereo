@@ -1,3 +1,4 @@
+import { refuseQuery, refuseBody } from "../../../../utils/validateReq.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
@@ -14,6 +15,8 @@ import {
 
 /** Emails the caller a link confirming their address. */
 export const resendEmailVerification = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
 
   // A refusal that sends nothing must not cost a slot of the limiters.

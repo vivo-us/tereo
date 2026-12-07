@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import type { Request } from "express";
 import { z } from "zod";
 import {
+  refuseBody,
+  refuseQuery,
   validateBody,
   validateParams,
   validateQuery,
@@ -138,5 +140,41 @@ describe("validateParams, validateQuery, validateBody", () => {
         })
       ).not.toThrow();
     });
+  });
+});
+
+describe("refuseQuery and refuseBody", () => {
+  it("refuseQuery names every key, and accepts those a schema declares", () => {
+    expect(() => refuseQuery(req({ query: {} }))).not.toThrow();
+    expect(() => refuseQuery(req({ query: { a: "1", b: "2" } }))).toThrow(
+      expect.objectContaining({
+        details: {
+          issues: [
+            { path: "a", message: "Unknown query parameter" },
+            { path: "b", message: "Unknown query parameter" },
+          ],
+        },
+      })
+    );
+    expect(() =>
+      refuseQuery(req({ query: { a: "1" } }), z.object({ a: z.string() }))
+    ).not.toThrow();
+  });
+
+  it("refuseBody passes an absent or empty body and names every field otherwise", () => {
+    expect(() => refuseBody(req({ body: undefined }))).not.toThrow();
+    expect(() => refuseBody(req({ body: {} }))).not.toThrow();
+    expect(() => refuseBody(req({ body: { reason: "x", n: 1 } }))).toThrow(
+      expect.objectContaining({
+        code: "invalid_request",
+        details: {
+          issues: [
+            { path: "reason", message: "Unknown field" },
+            { path: "n", message: "Unknown field" },
+          ],
+        },
+      })
+    );
+    expect(() => refuseBody(req({ body: [1] }))).toThrow(ValidationError);
   });
 });

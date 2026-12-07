@@ -18,6 +18,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -25,6 +26,7 @@ import {
 } from "../../../../../../utils/cursor.js";
 
 export const postInvite = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
   const body = validateBody(CreateInviteSchema, req);

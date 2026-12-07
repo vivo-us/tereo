@@ -16,6 +16,8 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../utils/validateReq.js";
 import {
   bucketEventScope,
@@ -229,6 +231,7 @@ export const listObjectPrefixes = async (req: Request, res: Response) => {
  * so SDK consumers drop their cached rows promptly.
  */
 export const bulkDeleteObjects = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const body = validateBody(bulkDeleteBodySchema, req);
@@ -326,6 +329,8 @@ export const bulkDeleteObjects = async (req: Request, res: Response) => {
  * `tereo.files.admin` may purge.
  */
 export const purgeNonCurrentVersions = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
 

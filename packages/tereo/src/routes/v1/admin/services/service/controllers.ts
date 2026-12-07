@@ -27,6 +27,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   revokePreviousSecretTx,
@@ -88,6 +90,7 @@ const getEditableAppService = async (req: Request) => {
  * period before acting.
  */
 export const getService = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(ServiceIdParamSchema, req);
   const service = await getServiceRow(id);
   const [permissions, systemRoles, buckets, eventTypes, access] =
@@ -123,6 +126,7 @@ export const getService = async (req: Request, res: Response) => {
  * A deactivated service's tokens stop.
  */
 export const updateService = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(UpdateServiceSchema, req);
   const existing = await getEditableAppService(req);
@@ -168,6 +172,8 @@ export const updateService = async (req: Request, res: Response) => {
  * `SERVICE_SECRET_OVERLAP_HOURS`, so running copies survive the rollout.
  */
 export const regenerateSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const service = await getEditableAppService(req);
   const { plainSecret, hashedSecret } = generateClientSecret();
@@ -222,6 +228,8 @@ export const regenerateSecret = async (req: Request, res: Response) => {
  * old secret must not wait out the overlap.
  */
 export const revokePreviousSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const service = await getAppService(req);
 
@@ -254,6 +262,7 @@ export const revokePreviousSecret = async (req: Request, res: Response) => {
  * The approver must hold whatever is newly granted.
  */
 export const approveAccess = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { ids } = validateBody(AccessDecisionSchema, req);
   const service = await getAppService(req);
@@ -276,6 +285,7 @@ export const approveAccess = async (req: Request, res: Response) => {
  * makes fetches a token without what was revoked.
  */
 export const revokeAccess = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { ids } = validateBody(AccessDecisionSchema, req);
   const service = await getAppService(req);

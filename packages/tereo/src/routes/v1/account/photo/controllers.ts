@@ -1,5 +1,6 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import type { Prisma } from "../../../../../prisma/generated/client/index.js";
+import { refuseQuery, refuseBody } from "../../../../utils/validateReq.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { formatUser } from "../../../../utils/transformers.js";
 import { validateUser } from "../../../../utils/auth.js";
@@ -33,6 +34,7 @@ const emitUserUpdated = (
   });
 
 export const uploadPhoto = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { userId } = auth;
 
@@ -91,6 +93,8 @@ export const uploadPhoto = async (req: Request, res: Response) => {
 };
 
 export const deletePhoto = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { userId } = auth;
 

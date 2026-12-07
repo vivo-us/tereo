@@ -17,6 +17,7 @@ import {
 import {
   validateHeaders,
   validateParams,
+  refuseQuery,
 } from "../../../../../../../../../utils/validateReq.js";
 import {
   AppError,
@@ -31,6 +32,7 @@ import {
 } from "../../../utils.js";
 
 export const uploadPart = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(partParamsSchema, req);
 

@@ -1,5 +1,4 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { CreateClientSchema, ListClientsQuerySchema } from "./schemas.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { formatClient } from "../../../../utils/transformers.js";
@@ -7,6 +6,11 @@ import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   pageWindow,
   buildCursorPageResponse,
@@ -23,6 +27,7 @@ import {
 } from "./utils.js";
 
 export const createClient = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateClientSchema, req);
 

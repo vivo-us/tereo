@@ -9,6 +9,10 @@ import { byIdVersionParamsSchema } from "./schemas.js";
 import env from "../../../../../../../../../../env.js";
 import type { Request, Response } from "express";
 import {
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../../../../../utils/validateReq.js";
+import {
   bucketEventScope,
   logAuditTx,
   emitTx,
@@ -36,6 +40,7 @@ export const downloadObjectVersionById = async (
   req: Request,
   res: Response
 ) => {
+  refuseQuery(req);
   const { bucket, object, params, history } = await resolveObjectById(
     req,
     "read",
@@ -71,6 +76,7 @@ export const downloadObjectVersionById = async (
 };
 
 export const getObjectVersionById = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { bucket, object, params, history } = await resolveObjectById(
     req,
     "read",
@@ -95,6 +101,8 @@ export const getObjectVersionById = async (req: Request, res: Response) => {
  * version of a deleted object undeletes it.
  */
 export const restoreObjectVersionById = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { bucket, object, params } = await resolveObjectById(
     req,
@@ -200,6 +208,8 @@ export const restoreObjectVersionById = async (req: Request, res: Response) => {
  * picked up by the orphan-blob worker.
  */
 export const deleteObjectVersionById = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { bucket, object, params } = await resolveObjectById(
     req,

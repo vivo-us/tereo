@@ -1,5 +1,4 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { formatRole } from "../../../../utils/transformers.js";
@@ -7,6 +6,11 @@ import { ConflictError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   pageWindow,
   buildCursorPageResponse,
@@ -18,6 +22,7 @@ import {
 } from "./schemas.js";
 
 export const createRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateRoleSchema, req);
 

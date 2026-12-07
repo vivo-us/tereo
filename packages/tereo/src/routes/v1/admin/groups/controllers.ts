@@ -1,4 +1,3 @@
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { formatGroup, formatGroups } from "../../../../utils/transformers.js";
 import { authorizeGroup, requireGroupOrgAdmin } from "./group/middleware.js";
 import { withTransaction } from "../../../../utils/transaction.js";
@@ -7,6 +6,11 @@ import { validateUser } from "../../../../middleware/auth.js";
 import { ForbiddenError } from "../../../../utils/errors.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
   pageWindow,
@@ -57,6 +61,7 @@ export const listGroups = async (req: Request, res: Response) => {
 };
 
 export const createGroup = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { organizationId = null } = validateBody(CreateGroupScopeSchema, req);
   const { grantable, callerOrgRole } = await authorizeGroup(

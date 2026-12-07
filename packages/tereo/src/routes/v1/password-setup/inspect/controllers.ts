@@ -1,5 +1,5 @@
+import { validateBody, refuseQuery } from "../../../../utils/validateReq.js";
 import { passwordSetupFailure } from "../../../../middleware/rateLimit.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import { InspectPasswordSetupSchema } from "../schemas.js";
 import { findUsableSetupToken } from "../controllers.js";
 import type { Request, Response } from "express";
@@ -9,6 +9,7 @@ import type { Request, Response } from "express";
  * Consumes nothing.
  */
 export const inspectPasswordSetup = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { token } = validateBody(InspectPasswordSetupSchema, req);
   await passwordSetupFailure.assertUnderLimit(req);
   const { user, expiresAt, purpose } = await findUsableSetupToken(req, token);

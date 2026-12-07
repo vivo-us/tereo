@@ -26,6 +26,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   BadRequestError,
@@ -111,6 +113,7 @@ export const bucketVersion = (representation: unknown): unknown => {
  * GET /buckets/:name
  */
 export const getBucket = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
 
@@ -133,6 +136,7 @@ export const getBucket = async (req: Request, res: Response) => {
  * PUT /buckets/:name
  */
 export const updateBucket = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const body = validateBody(updateBucketSchema, req);
@@ -224,6 +228,8 @@ export const updateBucket = async (req: Request, res: Response) => {
  * DELETE /buckets/:name
  */
 export const deleteBucket = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
 
@@ -290,6 +296,7 @@ export const deleteBucket = async (req: Request, res: Response) => {
  * GET /buckets/:name/my-permissions
  */
 export const getMyPermissions = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
 

@@ -33,6 +33,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../../utils/validateReq.js";
 import {
   openMultipartPartStream,
@@ -59,6 +61,7 @@ import {
 const MIME_SNIFF_BYTES = 4 * 1024;
 
 export const listMultipartParts = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(uploadIdParamsSchema, req);
 
@@ -91,6 +94,8 @@ export const listMultipartParts = async (req: Request, res: Response) => {
 };
 
 export const abortMultipart = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(uploadIdParamsSchema, req);
 
@@ -157,6 +162,7 @@ export const abortMultipart = async (req: Request, res: Response) => {
 };
 
 export const completeMultipart = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(uploadIdParamsSchema, req);
   const body = validateBody(completeBodySchema, req);

@@ -1,9 +1,9 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
+import { validateBody, refuseQuery } from "../../../../utils/validateReq.js";
 import { disconnectTokenSocketsTx } from "../../../../utils/realtime.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import type { TotpPolicy } from "../../../../utils/db/settings.js";
 import { assertGlobalAdmin } from "../../../../utils/grants.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import { assertIfMatch } from "../../../../middleware/etag.js";
 import { BadRequestError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../utils/auth.js";
@@ -49,11 +49,13 @@ export const settingsVersion = (representation: unknown): unknown => {
   return settings;
 };
 
-export const getSettings = async (_req: Request, res: Response) => {
+export const getSettings = async (req: Request, res: Response) => {
+  refuseQuery(req);
   res.json(settingsResponse(await db.settings.getTotpSettings()));
 };
 
 export const updateSettings = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(UpdateSettingsSchema, req);
 

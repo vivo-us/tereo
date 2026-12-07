@@ -15,6 +15,7 @@ import {
 import {
   validateParams,
   validateQuery,
+  refuseBody,
 } from "../../../../../../../utils/validateReq.js";
 
 /**
@@ -22,6 +23,7 @@ import {
  * DELETE /buckets/:name/permissions/:userId[?revokeShares=true]
  */
 export const revokePermission = async (req: Request, res: Response) => {
+  refuseBody(req);
   const auth = validateUser(req);
   const { name, userId } = validateParams(userIdParamSchema, req);
   const { revokeShares } = validateQuery(revokePermissionQuerySchema, req);

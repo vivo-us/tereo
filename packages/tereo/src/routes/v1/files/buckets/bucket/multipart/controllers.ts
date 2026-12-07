@@ -12,6 +12,7 @@ import env from "../../../../../../env.js";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   bucketEventScope,
@@ -24,6 +25,7 @@ import {
 } from "../objects/utils.js";
 
 export const initiateMultipart = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(initiateParamsSchema, req);
   const body = validateBody(initiateBodySchema, req);

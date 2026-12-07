@@ -3,13 +3,17 @@ import { recordSessionsRevoked } from "../../../../utils/sessionEvents.js";
 import { accountTotpFailure } from "../../../../middleware/rateLimit.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import { endUserSessions } from "../../../../utils/sessions.js";
 import { validateUser } from "../../../../utils/auth.js";
 import { logger } from "../../../../utils/logger.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import env from "../../../../env.js";
+import {
+  validateBody,
+  refuseQuery,
+  refuseBody,
+} from "../../../../utils/validateReq.js";
 import {
   AppError,
   BadRequestError,
@@ -32,6 +36,7 @@ import {
 } from "./schemas.js";
 
 export const getTotpStatus = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { userId } = validateUser(req);
 
   const status = await db.totp.getUserTotpStatus(userId);
@@ -45,6 +50,8 @@ export const getTotpStatus = async (req: Request, res: Response) => {
 };
 
 export const initiateSetup = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const { userId } = validateUser(req);
   await assertTotpSetupAllowed();
 
@@ -92,6 +99,7 @@ export const initiateSetup = async (req: Request, res: Response) => {
 };
 
 export const verifySetup = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const caller = validateUser(req);
   const { userId } = caller;
   await accountTotpFailure.check(req);
@@ -188,6 +196,7 @@ export const verifySetup = async (req: Request, res: Response) => {
 };
 
 export const disableTotp = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const caller = validateUser(req);
   const { userId } = caller;
   await accountTotpFailure.check(req);
@@ -256,6 +265,7 @@ export const disableTotp = async (req: Request, res: Response) => {
 };
 
 export const regenerateRecoveryCodes = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { userId } = validateUser(req);
   await accountTotpFailure.check(req);
   const body = validateBody(RegenerateRecoveryCodesSchema, req);

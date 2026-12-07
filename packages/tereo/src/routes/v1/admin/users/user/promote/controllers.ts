@@ -2,16 +2,22 @@ import { assertMayResetCredentials, assertNotSystemUser } from "../guards.js";
 import { getGuest, promoteGuest } from "../../../../../../utils/guests.js";
 import { formatAdminUser } from "../../../../../../utils/transformers.js";
 import { withTransaction } from "../../../../../../utils/transaction.js";
-import { validateParams } from "../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import { UserIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
+import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../utils/validateReq.js";
 import {
   disconnectTokenSocketsTx,
   notifyUserRolesChangedTx,
 } from "../../../../../../utils/realtime.js";
 
 export const promoteUser = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   assertNotSystemUser(id);

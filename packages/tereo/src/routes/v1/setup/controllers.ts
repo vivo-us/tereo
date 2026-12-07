@@ -1,12 +1,13 @@
+import { validateBody, refuseQuery } from "../../../utils/validateReq.js";
 import { completeSetup, isSetupComplete } from "../../../utils/setup.js";
 import { setupFailure } from "../../../middleware/rateLimit.js";
-import { validateBody } from "../../../utils/validateReq.js";
 import { NotFoundError } from "../../../utils/errors.js";
 import { CompleteSetupSchema } from "./schemas.js";
 import type { Request, Response } from "express";
 
 /** Whether the UI should show the setup screen. Public. */
-export const getSetupStatus = async (_req: Request, res: Response) => {
+export const getSetupStatus = async (req: Request, res: Response) => {
+  refuseQuery(req);
   res.json({ setupComplete: await isSetupComplete() });
 };
 
@@ -15,6 +16,7 @@ export const getSetupStatus = async (_req: Request, res: Response) => {
  * setup token from the log. 404 once setup is complete.
  */
 export const postSetup = async (req: Request, res: Response) => {
+  refuseQuery(req);
   if (await isSetupComplete()) throw new NotFoundError("Not found");
   await setupFailure.check(req);
 

@@ -14,6 +14,8 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   disconnectTokenSocketsTx,
@@ -67,6 +69,7 @@ const refuseAdminForIntegrations = async (
 };
 
 export const getRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const params = validateParams(RoleIdParamSchema, req);
 
   // getAny: archived roles stay viewable (read-only) for admins.
@@ -75,6 +78,7 @@ export const getRole = async (req: Request, res: Response) => {
 };
 
 export const updateRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(RoleIdParamSchema, req);
   const body = validateBody(UpdateRoleSchema, req);
@@ -227,6 +231,7 @@ export const updateRole = async (req: Request, res: Response) => {
  * starting point for an admin who wants a system role with changes.
  */
 export const duplicateRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(RoleIdParamSchema, req);
   const body = validateBody(DuplicateRoleSchema, req);
@@ -294,6 +299,8 @@ export const duplicateRole = async (req: Request, res: Response) => {
 };
 
 export const archiveRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(RoleIdParamSchema, req);
   refuseProvisioned(await db.roles.get(params.id));
@@ -330,6 +337,8 @@ export const archiveRole = async (req: Request, res: Response) => {
 };
 
 export const restoreRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(RoleIdParamSchema, req);
   refuseProvisioned(await db.roles.getAny(params.id));
@@ -358,6 +367,8 @@ export const restoreRole = async (req: Request, res: Response) => {
 };
 
 export const deleteRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(RoleIdParamSchema, req);
 
@@ -420,6 +431,7 @@ export const deleteRole = async (req: Request, res: Response) => {
 };
 
 export const setRolePermissions = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(RoleIdParamSchema, req);
   const body = validateBody(SetPermissionsSchema, req);

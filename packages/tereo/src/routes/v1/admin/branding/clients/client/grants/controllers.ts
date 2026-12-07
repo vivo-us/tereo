@@ -10,6 +10,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -64,6 +65,7 @@ const alreadyGranted = () =>
   new ConflictError("This user already holds a grant on the client");
 
 export const addGrant = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const user = validateUser(req);
   const client = await loadClient(req);
   assertMayManageGrants(user, client);

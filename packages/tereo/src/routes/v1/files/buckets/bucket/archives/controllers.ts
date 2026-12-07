@@ -13,6 +13,7 @@ import env from "../../../../../../env.js";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   assertPresignTtl,
@@ -33,6 +34,7 @@ const ARCHIVE_FILENAME_FALLBACK = "archive";
  * objects uploaded under the prefix afterwards are not added.
  */
 export const createArchive = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const body = validateBody(createArchiveBodySchema, req);

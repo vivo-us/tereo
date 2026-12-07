@@ -1,5 +1,4 @@
 import { assertSafeWebhookUrlForRegistration } from "../../../../utils/ssrfGuard.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { assertNoReservedEventTypes } from "../../../../utils/processEvent.js";
 import { resolveMaskedHeaders } from "../../../../utils/webhookHeaders.js";
 import { formatWebhookEndpoint } from "../../../../utils/transformers.js";
@@ -17,6 +16,11 @@ import {
   emitEndpointEventTx,
   redactWebhookUrl,
 } from "../../../../utils/webhookEndpointEvents.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   pageWindow,
   buildCursorPageResponse,
@@ -83,6 +87,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
 };
 
 export const createWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { organizationId, owner } = webhookScope(req);
 

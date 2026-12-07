@@ -16,6 +16,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   ArchivedError,
@@ -69,6 +70,7 @@ export const assertRetryableEndpoint = (status: string): void => {
 };
 
 export const bulkRetryDeliveries = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
