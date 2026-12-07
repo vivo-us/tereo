@@ -8,7 +8,7 @@ export interface AuthAttrsLike {
   userId: string;
   userType: string;
   organizationId?: string | null;
-  oauthClientId?: string | null;
+  clientId?: string | null;
 }
 
 /**
@@ -30,8 +30,7 @@ export const setAuthSpanAttrs = (auth: AuthAttrsLike): void => {
   span.setAttribute(ATTR_USER_ROLES, [auth.userType]);
   if (auth.organizationId)
     span.setAttribute("tereo.org.id", auth.organizationId);
-  if (auth.oauthClientId)
-    span.setAttribute("tereo.oauth.client_id", auth.oauthClientId);
+  if (auth.clientId) span.setAttribute("tereo.oauth.client_id", auth.clientId);
 };
 
 /**

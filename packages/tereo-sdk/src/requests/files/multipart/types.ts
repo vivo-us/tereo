@@ -24,11 +24,6 @@ export interface InitiateMultipartResponse {
 
 export interface UploadPartInput {
   body: Buffer;
-  /**
-   * @deprecated Ignored: a part is sent as `application/octet-stream`. The
-   * object's type is the one given to `initiateMultipart`.
-   */
-  contentType?: string;
 }
 
 export interface UploadPartResponse {
