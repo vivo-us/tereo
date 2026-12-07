@@ -132,4 +132,24 @@ describe("WebhookEndpointDetail", () => {
       screen.queryByRole("button", { name: "Re-enable" })
     ).not.toBeInTheDocument();
   });
+
+  it("titles the page with the URL and puts the description beneath it", async () => {
+    renderDetail(endpoint);
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "https://billing.example.com/hook",
+      })
+    ).toBeVisible();
+    const description = screen.getByTitle("Billing hook");
+    expect(description).toHaveClass("t-clamp");
+  });
+
+  it("shows no subtitle for an endpoint without a description", async () => {
+    renderDetail({ ...endpoint, description: null });
+
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByTitle("Billing hook")).toBeNull();
+  });
 });

@@ -204,6 +204,7 @@ export const IntegrationDetail = () => {
               ]}
             />
             <Card>
+              <h3>Rate limit</h3>
               <RateLimitField
                 value={integration.rateLimitPerSecond}
                 readOnly={!canWrite}
