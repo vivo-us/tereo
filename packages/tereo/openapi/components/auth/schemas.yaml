@@ -5723,6 +5723,19 @@ OrganizationInvitesResponse:
     total:
       $ref: "../schemas.yaml#/ListTotal"
 
+OrganizationInviteOrganization:
+  type: object
+  description: The organization an invitation is to; the same shape wherever one is shown.
+  required: [id, name, slug]
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    slug:
+      type: string
+
 AccountOrganizationInvite:
   description: An invitation addressed to the caller, with the organization's name.
   allOf:
@@ -5731,14 +5744,7 @@ AccountOrganizationInvite:
       required: [organization]
       properties:
         organization:
-          type: object
-          required: [id, name]
-          properties:
-            id:
-              type: string
-              format: uuid
-            name:
-              type: string
+          $ref: "#/OrganizationInviteOrganization"
 
 AccountOrganizationInvitesResponse:
   type: object
@@ -5773,17 +5779,10 @@ OrganizationInviteTokenRequest:
 
 OrganizationInviteInspectResponse:
   type: object
-  required: [organization, role, inviter, email, expiresAt, ssoOnly]
+  required: [organization, role, inviter, email, expiresAt, ssoOnly, emailed]
   properties:
     organization:
-      type: object
-      required: [id, name]
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
+      $ref: "#/OrganizationInviteOrganization"
     role:
       type: string
       enum: [owner, admin, member]
@@ -5803,6 +5802,9 @@ OrganizationInviteInspectResponse:
     ssoOnly:
       type: boolean
       description: Whether the address's domain signs in only through an identity provider, so the person signs in that way and then accepts.
+    emailed:
+      type: boolean
+      description: Whether the invitation was sent by email. Only an emailed invitation lets someone with no account create one from it; otherwise they must sign in to an existing account (`invite_requires_account`). A property of the invitation, not of the address, so it says nothing about whether an account exists.
 
 OrganizationInviteAcceptRequest:
   type: object
@@ -5832,16 +5834,7 @@ OrganizationInviteAcceptResponse:
   required: [organization, role]
   properties:
     organization:
-      type: object
-      required: [id, name, slug]
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        slug:
-          type: string
+      $ref: "#/OrganizationInviteOrganization"
     role:
       type: string
       enum: [owner, admin, member]

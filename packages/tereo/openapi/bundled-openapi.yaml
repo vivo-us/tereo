@@ -3704,7 +3704,7 @@ paths:
       summary: List the caller's pending organization invitations
       description: |
         A page of the pending, unexpired invitations addressed to the email on the
-        caller's account (verified or not), newest first (`createdAt`). The tokens
+        caller's account now (verified or not; read from the account, not the token), newest first (`createdAt`). The tokens
         are not shown; accept or decline by `id`.
 
         **Required permissions:**
@@ -3763,13 +3763,17 @@ paths:
         adding a member: an audit log entry, `tereo.auth.organization.member-added`
         and `tereo.auth.organization.invite-accepted`, and a permissions update to
         the user's open sockets. The caller's email must equal the invitation's;
-        another's invitation and an unknown id are both `404`. Unlike the emailed
-        link, this does not verify the address. A membership the caller gained
-        meanwhile is kept as it is.
+        another's invitation and an unknown id are both `404 invite_not_found`. The
+        address is read from the account when the request is made, not from the
+        token, so a token issued before an admin changed the address answers
+        nothing for the old one. Unlike the emailed link, this does not verify
+        the address. A membership the caller gained meanwhile is kept as it is.
 
-        Refused with `409 invite_not_pending` (answered, revoked or expired),
-        `409 organization_not_active`, and `409 guest_not_allowed` (guests belong
-        to one organization only).
+        Refused with `409 invite_not_pending` (answered, revoked or expired, or
+        revoked by this request because the inviter no longer holds the authority
+        to grant the role: they were removed, deactivated or demoted below it),
+        `409 organization_not_active`, `409 guest_not_allowed` (guests belong
+        to one organization only) and `409 service_account_not_allowed`.
 
         **Required permissions:**
 
@@ -3795,9 +3799,10 @@ paths:
           $ref: '#/components/responses/ForbiddenResponse'
         '404':
           $ref: '#/components/responses/NotFoundResponse'
+          description: Another's invitation or an unknown id (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`) or inactive (`user_inactive`)
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
         '414':
           $ref: '#/components/responses/UriTooLongResponse'
         '429':
@@ -3812,7 +3817,7 @@ paths:
       description: |
         Sets the invitation `declined`, with an audit log entry and a
         `tereo.auth.organization.invite-declined` event. Another's invitation and an
-        unknown id are both `404`; one already answered, revoked or expired is
+        unknown id are both `404 invite_not_found`; one already answered, revoked or expired is
         `409 invite_not_pending`.
 
         **Required permissions:**
@@ -3839,6 +3844,7 @@ paths:
           $ref: '#/components/responses/ForbiddenResponse'
         '404':
           $ref: '#/components/responses/NotFoundResponse'
+          description: Another's invitation or an unknown id (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
           description: The invitation is no longer pending (`invite_not_pending`)
@@ -3857,7 +3863,9 @@ paths:
         What the invitation page shows: the organization, the role offered, who
         invited, the address it is for, when it expires, and whether the address
         is on an SSO-only domain (`ssoOnly`: the person signs in through their
-        provider, then accepts). Public: the token from the link is the
+        provider, then accepts), and whether the invitation was emailed
+        (`emailed`: only then may someone with no account create one from it).
+        Public: the token from the link is the
         credential. Consumes nothing.
 
         The answer does not say whether the address has an account: whoever holds
@@ -3923,7 +3931,8 @@ paths:
         for someone with no account).
 
         **Signed in** (a core access token is sent) with `{ token }`: the
-        caller's email must equal the invitation's, else `403 invite_for_other_account`.
+        email on the caller's account now (not the one their token was issued
+        with) must equal the invitation's, else `403 invite_for_other_account`.
         If the invitation was emailed, accepting marks the caller's address verified,
         since the link proved the mailbox.
 
@@ -3932,15 +3941,22 @@ paths:
         the password marked as the person's own), adds the membership and
         answers the invitation, in one transaction, emitting
         `tereo.auth.user.created`, `tereo.auth.organization.member-added` and
-        `tereo.auth.organization.invite-accepted`. The address is verified only
-        when the invitation was emailed. Refused with `409 user_exists` when an
-        account for the address exists, whatever its state (the page then asks
-        the person to sign in and accept; the signed-in accept gives the
-        specific refusal), and `409 sso_only_domain` on an SSO-only domain
-        (sign in through the provider, then accept).
+        `tereo.auth.organization.invite-accepted`. Only for an invitation that was
+        emailed (`emailed` in the inspect answer), whose link only the mailbox
+        holder has, and the address is then verified. An invitation that was not
+        emailed (the inviter holds its link) is refused with `409
+        invite_requires_account`, the same answer whether or not an account
+        exists for the address: the person signs in to an existing account and
+        accepts, signed in or in the app. For an emailed one, `409 user_exists`
+        answers when an account for the address exists, whatever its state (the
+        page then asks the person to sign in and accept; the signed-in accept
+        gives the specific refusal), and `409 sso_only_domain` on an SSO-only
+        domain (sign in through the provider, then accept).
 
         Both: `409 invite_not_pending` when the invitation was answered,
-        revoked or expired, `409 organization_not_active`, and `404
+        revoked or expired, or revoked by this request because the inviter no
+        longer holds the authority to grant the role (removed, deactivated or
+        demoted below it), `409 organization_not_active`, and `404
         invite_not_found` for an unknown token. A membership the user gained
         meanwhile is kept as it is. Limited to 20 requests per hour per IP (`429`).
 
@@ -3985,7 +4001,7 @@ paths:
           description: Unknown token (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, an account exists for the address, whatever its state (`user_exists`), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive` and `guest_not_allowed` refuse the caller's own account
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, the invitation was not emailed (`invite_requires_account`, whether or not an account exists), an account exists for the address, whatever its state (`user_exists`, emailed invitations only), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive`, `service_account_not_allowed` and `guest_not_allowed` refuse the caller's own account
         '413':
           $ref: '#/components/responses/PayloadTooLargeResponse'
         '414':
@@ -11598,7 +11614,7 @@ paths:
         - Admin - Organization Invites
       summary: Get an organization invite
       description: |
-        Returns one invite of the organization (`404` for another organization's).
+        Returns one invite of the organization (`404 invite_not_found` for another organization's or an unknown id).
 
         **Required permissions:**
 
@@ -11624,6 +11640,7 @@ paths:
           $ref: '#/components/responses/ForbiddenResponse'
         '404':
           $ref: '#/components/responses/NotFoundResponse'
+          description: Another organization's invite or an unknown id (`invite_not_found`)
         '414':
           $ref: '#/components/responses/UriTooLongResponse'
         '429':
@@ -11639,7 +11656,8 @@ paths:
         Sets a pending invite `revoked`; its link stops working. Any owner or
         admin of the organization may revoke, not only the inviter. An invite
         already accepted, declined, revoked, expired or replaced is
-        `409 invite_not_pending`.
+        `409 invite_not_pending`; an unknown id or another organization's is
+        `404 invite_not_found`.
 
         An audit log entry is created and a `tereo.auth.organization.invite-revoked`
         event is emitted.
@@ -11669,6 +11687,7 @@ paths:
           $ref: '#/components/responses/ForbiddenResponse'
         '404':
           $ref: '#/components/responses/NotFoundResponse'
+          description: Another organization's invite or an unknown id (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
           description: The invite is no longer pending (`invite_not_pending`), or the organization is archived (`resource_archived`)
@@ -24588,6 +24607,329 @@ webhooks:
                             type: string
                             format: uuid
                           description: The member's org-scoped role ids after the change
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.organization.invite-created:
+    post:
+      tags:
+        - Admin - Organization Invites
+      summary: Organization invite created
+      description: |
+        Fired when an owner, admin or platform admin invites an address to an organization with `POST /v1/admin/organizations/{id}/invites`. A pending invite for the same address that the new one replaces is ended first, with `invite-revoked` and `reason: replaced`. Delivered to the invited organization's endpoints.
+      operationId: webhookOrganizationInviteCreated
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.organization.invite-created
+                    entityType:
+                      const: organizationInvite
+                    data:
+                      type: object
+                      required:
+                        - inviteId
+                        - organizationId
+                        - email
+                        - role
+                        - invitedBy
+                        - status
+                      properties:
+                        inviteId:
+                          type: string
+                          format: uuid
+                        organizationId:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                          description: The address invited, normalised.
+                        role:
+                          type: string
+                          enum:
+                            - owner
+                            - admin
+                            - member
+                        invitedBy:
+                          type: string
+                          format: uuid
+                          description: The inviting user.
+                        status:
+                          type: string
+                          const: pending
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.organization.invite-accepted:
+    post:
+      tags:
+        - Admin - Organization Invites
+      summary: Organization invite accepted
+      description: |
+        Fired when the invitee accepts, from the link (signed in, or creating an account) or in the app. `userId` is the account that joined. A new account also emits `tereo.auth.user.created`, and the membership `tereo.auth.organization.member-added`. Delivered to the invited organization's endpoints.
+      operationId: webhookOrganizationInviteAccepted
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.organization.invite-accepted
+                    entityType:
+                      const: organizationInvite
+                    data:
+                      type: object
+                      required:
+                        - inviteId
+                        - organizationId
+                        - email
+                        - role
+                        - invitedBy
+                        - status
+                        - userId
+                      properties:
+                        inviteId:
+                          type: string
+                          format: uuid
+                        organizationId:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                          description: The address invited, normalised.
+                        role:
+                          type: string
+                          enum:
+                            - owner
+                            - admin
+                            - member
+                        invitedBy:
+                          type: string
+                          format: uuid
+                          description: The inviting user.
+                        status:
+                          type: string
+                          const: accepted
+                        userId:
+                          type: string
+                          format: uuid
+                          description: The account that joined.
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.organization.invite-declined:
+    post:
+      tags:
+        - Admin - Organization Invites
+      summary: Organization invite declined
+      description: |
+        Fired when the invitee declines, from the link or in the app. Delivered to the invited organization's endpoints.
+      operationId: webhookOrganizationInviteDeclined
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.organization.invite-declined
+                    entityType:
+                      const: organizationInvite
+                    data:
+                      type: object
+                      required:
+                        - inviteId
+                        - organizationId
+                        - email
+                        - role
+                        - invitedBy
+                        - status
+                      properties:
+                        inviteId:
+                          type: string
+                          format: uuid
+                        organizationId:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                          description: The address invited, normalised.
+                        role:
+                          type: string
+                          enum:
+                            - owner
+                            - admin
+                            - member
+                        invitedBy:
+                          type: string
+                          format: uuid
+                          description: The inviting user.
+                        status:
+                          type: string
+                          const: declined
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.organization.invite-revoked:
+    post:
+      tags:
+        - Admin - Organization Invites
+      summary: Organization invite revoked
+      description: |
+        Fired when an invite ends without being answered: an owner, admin or platform admin revoked it (`status: revoked`), a newer invite to the same address replaced it (`status: replaced`, `reason: replaced`), or accepting it found its inviter no longer holds the authority to grant the role (`status: revoked`, `reason: inviter_authority_lost`). Delivered to the invited organization's endpoints.
+      operationId: webhookOrganizationInviteRevoked
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.organization.invite-revoked
+                    entityType:
+                      const: organizationInvite
+                    data:
+                      type: object
+                      required:
+                        - inviteId
+                        - organizationId
+                        - email
+                        - role
+                        - invitedBy
+                        - status
+                      properties:
+                        inviteId:
+                          type: string
+                          format: uuid
+                        organizationId:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                          description: The address invited, normalised.
+                        role:
+                          type: string
+                          enum:
+                            - owner
+                            - admin
+                            - member
+                        invitedBy:
+                          type: string
+                          format: uuid
+                          description: The inviting user.
+                        status:
+                          type: string
+                          enum:
+                            - revoked
+                            - replaced
+                        reason:
+                          type: string
+                          enum:
+                            - replaced
+                            - inviter_authority_lost
+                          description: Present when no admin revoked it. `replaced`, a newer invite to the address took its place; `inviter_authority_lost`, its inviter no longer holds the authority to grant its role.
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.organization.invite-expired:
+    post:
+      tags:
+        - Admin - Organization Invites
+      summary: Organization invite expired
+      description: |
+        Fired by the hourly sweep for a pending invite past its expiry. An invite stops being acceptable at its `expiresAt`, whatever its status says; this records the status change. Delivered to the invited organization's endpoints.
+      operationId: webhookOrganizationInviteExpired
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.organization.invite-expired
+                    entityType:
+                      const: organizationInvite
+                    data:
+                      type: object
+                      required:
+                        - inviteId
+                        - organizationId
+                        - email
+                        - role
+                        - invitedBy
+                        - status
+                      properties:
+                        inviteId:
+                          type: string
+                          format: uuid
+                        organizationId:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                          description: The address invited, normalised.
+                        role:
+                          type: string
+                          enum:
+                            - owner
+                            - admin
+                            - member
+                        invitedBy:
+                          type: string
+                          format: uuid
+                          description: The inviting user.
+                        status:
+                          type: string
+                          const: expired
       responses:
         2XX:
           description: Any 2xx response acknowledges the delivery; anything else is retried.
@@ -39781,6 +40123,21 @@ components:
             - string
             - 'null'
           format: uuid
+    OrganizationInviteOrganization:
+      type: object
+      description: The organization an invitation is to; the same shape wherever one is shown.
+      required:
+        - id
+        - name
+        - slug
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
     AccountOrganizationInvite:
       description: An invitation addressed to the caller, with the organization's name.
       allOf:
@@ -39790,16 +40147,7 @@ components:
             - organization
           properties:
             organization:
-              type: object
-              required:
-                - id
-                - name
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
+              $ref: '#/components/schemas/OrganizationInviteOrganization'
     AccountOrganizationInvitesResponse:
       type: object
       description: Cursor-paginated list of the caller's pending invitations
@@ -39835,19 +40183,7 @@ components:
         - role
       properties:
         organization:
-          type: object
-          required:
-            - id
-            - name
-            - slug
-          properties:
-            id:
-              type: string
-              format: uuid
-            name:
-              type: string
-            slug:
-              type: string
+          $ref: '#/components/schemas/OrganizationInviteOrganization'
         role:
           type: string
           enum:
@@ -39875,18 +40211,10 @@ components:
         - email
         - expiresAt
         - ssoOnly
+        - emailed
       properties:
         organization:
-          type: object
-          required:
-            - id
-            - name
-          properties:
-            id:
-              type: string
-              format: uuid
-            name:
-              type: string
+          $ref: '#/components/schemas/OrganizationInviteOrganization'
         role:
           type: string
           enum:
@@ -39910,6 +40238,9 @@ components:
         ssoOnly:
           type: boolean
           description: Whether the address's domain signs in only through an identity provider, so the person signs in that way and then accepts.
+        emailed:
+          type: boolean
+          description: Whether the invitation was sent by email. Only an emailed invitation lets someone with no account create one from it; otherwise they must sign in to an existing account (`invite_requires_account`). A property of the invitation, not of the address, so it says nothing about whether an account exists.
     OrganizationInviteAcceptRequest:
       type: object
       additionalProperties: false

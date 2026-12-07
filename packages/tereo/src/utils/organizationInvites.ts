@@ -1,5 +1,4 @@
 import { isSsoOnlyEmail, markEmailVerified, uiBase } from "./userLinks.js";
-import { AppError, ConflictError, NotFoundError } from "./errors.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { UserType } from "../../prisma/generated/client/index.js";
 import { createUserInOrganizationTx } from "./userLifecycle.js";
@@ -8,7 +7,9 @@ import { emitTx, logAuditTx, notifyTx } from "./outbox.js";
 import { hashFlowToken, hashPassword } from "./crypto.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { mapUniqueViolation } from "./prismaErrors.js";
+import { AppError, ConflictError } from "./errors.js";
 import { withTransaction } from "./transaction.js";
+import { hasPermission } from "./permissions.js";
 import { isUsableAccount } from "./users.js";
 import { normalizeEmail } from "./email.js";
 import { randomBytes } from "node:crypto";
@@ -78,7 +79,8 @@ const endInviteTx = async (
   tx: Prisma.TransactionClient,
   auth: Actor,
   invite: InviteRow,
-  to: "revoked" | "replaced"
+  to: "revoked" | "replaced",
+  reason?: string
 ): Promise<InviteRow | null> => {
   const ended = await db.organizationInvites.setStatus(
     invite.id,
@@ -93,7 +95,10 @@ const endInviteTx = async (
     eventType: "tereo.auth.organization.invite-revoked",
     entityType: "organizationInvite",
     entityId: ended.id,
-    data: eventData(ended, to === "replaced" ? { reason: "replaced" } : {}),
+    data: eventData(
+      ended,
+      to === "replaced" ? { reason: "replaced" } : reason ? { reason } : {}
+    ),
   });
   await logAuditTx(tx, {
     auth,
@@ -105,6 +110,41 @@ const endInviteTx = async (
     changes: { status: { old: "pending", new: to } },
   });
   return ended;
+};
+
+const NAME_LIMIT = 100;
+
+/** A name from another person, safe for a subject line and a sentence: one line, at most 100 characters. */
+const clip = (value: string): string => {
+  const line = value.replace(/[\p{Cc}\s]+/gu, " ").trim();
+  return line.length > NAME_LIMIT ? `${line.slice(0, NAME_LIMIT - 1)}…` : line;
+};
+
+/**
+ * The invitation email, plain text only (nothing is rendered as markup). The
+ * inviter and organization names are other people's text, so they are clipped
+ * and kept to one line; a blank inviter name reads as "Someone", never the
+ * inviter's address.
+ */
+export const inviteEmailContent = ({
+  inviterName,
+  orgName,
+  role,
+  link,
+  expiresAt,
+}: {
+  inviterName: string | null | undefined;
+  orgName: string;
+  role: OrgMemberRole;
+  link: string;
+  expiresAt: Date;
+}) => {
+  const who = clip(inviterName ?? "") || "Someone";
+  const org = clip(orgName);
+  return {
+    subject: `${who} invited you to join ${org}`,
+    text: `${who} invited you to join ${org} (role: ${role}).\n\nUse this link to accept:\n\n${link}\n\nThe link expires on ${expiresAt.toUTCString()}. If you weren't expecting this invitation, you can ignore this email.`,
+  };
 };
 
 /**
@@ -188,15 +228,17 @@ export const createInvite = async ({
 
     if (emailed) {
       const inviter = await db.users.get(auth.userId, tx);
-      const who = inviter?.name ?? inviter?.email ?? "Someone";
       await notifyTx(tx, {
         channel: "email",
         sensitive: true,
         recipients: [{ address }],
-        content: {
-          subject: `${who} invited you to join ${org.name}`,
-          text: `${who} invited you to join ${org.name} (role: ${role}).\n\nUse this link to accept:\n\n${link}\n\nThe link expires on ${expiresAt.toUTCString()}. If you weren't expecting this invitation, you can ignore this email.`,
-        },
+        content: inviteEmailContent({
+          inviterName: inviter?.name,
+          orgName: org.name,
+          role,
+          link,
+          expiresAt,
+        }),
       });
     }
 
@@ -220,6 +262,10 @@ export const createInvite = async ({
   });
 };
 
+/** 404 `invite_not_found`: an unknown id or token, or another's, are not told apart. */
+export const inviteNotFound = () =>
+  new AppError(404, "invite_not_found", "This invitation is not valid");
+
 /** Revokes a pending invite of the organization: 404 for another's, 409 `invite_not_pending` for one already answered. */
 export const revokeInvite = async ({
   auth,
@@ -233,7 +279,7 @@ export const revokeInvite = async ({
   withTransaction(async (tx) => {
     const invite = await db.organizationInvites.findById(inviteId, tx);
     if (!invite || invite.organizationId !== organizationId) {
-      throw new NotFoundError("Invite not found");
+      throw inviteNotFound();
     }
     const ended = await endInviteTx(tx, auth, invite, "revoked");
     if (!ended) {
@@ -251,9 +297,6 @@ type TokenInvite = NonNullable<
 >;
 
 const SYSTEM_ACTOR: Actor = { userId: SYSTEM_USER_ID, email: null };
-
-const inviteNotFound = () =>
-  new AppError(404, "invite_not_found", "This invitation is not valid");
 
 const invitePending = () =>
   new ConflictError("The invite is no longer pending", "invite_not_pending");
@@ -299,19 +342,82 @@ export const inspectInvite = async (token: string) => {
     email: invite.email,
     expiresAt: invite.expiresAt.toISOString(),
     ssoOnly: await isSsoOnlyEmail(invite.email),
+    emailed: invite.emailed,
   };
 };
 
-/** The invite addressed to the caller; 404 for another's, as for an unknown id. */
+/**
+ * The address on the user's account now. A token carries the address it was
+ * issued with, which an admin may have changed since, so every check of "is it
+ * for them" reads the account.
+ */
+export const currentEmailOf = async (userId: string): Promise<string> =>
+  (await db.users.get(userId)).email;
+
+/** The invite addressed to the account's current address; 404 for another's, as for an unknown id. */
 const findForAddressee = async (
   inviteId: string,
-  email: string
+  userId: string
 ): Promise<InviteRow> => {
   const invite = await db.organizationInvites.findById(inviteId);
-  if (!invite || !isAddressedTo(invite, email)) {
-    throw new NotFoundError("Invite not found");
+  if (!invite || !isAddressedTo(invite, await currentEmailOf(userId))) {
+    throw inviteNotFound();
   }
   return invite;
+};
+
+/**
+ * Whether the inviter may still grant the invite's role: a platform
+ * `tereo.organizations.write` holder may grant any; otherwise they must still
+ * be a usable account and a member of the organization at or above the role
+ * (a member invites nobody above member, and an inviter removed from the
+ * organization or deactivated grants nothing). Creation requires the same
+ * authority, so this only fails when it was lost since.
+ */
+const inviterMayStillGrant = async (
+  tx: Prisma.TransactionClient,
+  invite: Pick<InviteRow, "invitedBy" | "organizationId" | "role">
+): Promise<boolean> => {
+  const inviter = await db.users.get(invite.invitedBy, tx);
+  if (!isUsableAccount(inviter)) return false;
+  if (
+    hasPermission(
+      await db.roles.getUserPermissions(inviter.id, null, tx),
+      "tereo.organizations.write"
+    )
+  ) {
+    return true;
+  }
+  const membership = await db.organizations.getMembership(
+    invite.organizationId,
+    inviter.id,
+    tx
+  );
+  return (
+    inviter.userType !== UserType.guest &&
+    membership !== null &&
+    mayInviteAs(membership.memberRole, invite.role)
+  );
+};
+
+/**
+ * Revokes the invite (event and audit entry by the system) when its inviter
+ * lost the authority to grant its role. True when it did, in which case the
+ * caller commits and then answers 409 `invite_not_pending`.
+ */
+const revokeIfInviterLostAuthorityTx = async (
+  tx: Prisma.TransactionClient,
+  invite: InviteRow
+): Promise<boolean> => {
+  if (await inviterMayStillGrant(tx, invite)) return false;
+  await endInviteTx(
+    tx,
+    SYSTEM_ACTOR,
+    invite,
+    "revoked",
+    "inviter_authority_lost"
+  );
+  return true;
 };
 
 /**
@@ -350,9 +456,14 @@ const assertMayJoin = (user: UserRow) => {
   }
   if (
     user.id === SYSTEM_USER_ID ||
-    user.userType === UserType.service_account ||
-    !isUsableAccount(user)
+    user.userType === UserType.service_account
   ) {
+    throw new ConflictError(
+      "A service account cannot join an organization by invitation",
+      "service_account_not_allowed"
+    );
+  }
+  if (!isUsableAccount(user)) {
     throw new ConflictError("This account is not active", "user_inactive");
   }
 };
@@ -418,9 +529,10 @@ const acceptAsUser = async (
       if (!invite) throw inviteNotFound();
       const { invite: open, org } = await lockOpenInviteTx(tx, invite);
       assertMayJoin(user);
-      // The link proves the mailbox it went to, so only an account still
-      // at that address may take the verification from it.
-      if (verifyEmail && !isAddressedTo(open, user.email)) throw otherAccount();
+      // Whoever answers must be at the invite's address now, whatever address
+      // their token was issued for.
+      if (!isAddressedTo(open, user.email)) throw otherAccount();
+      if (await revokeIfInviterLostAuthorityTx(tx, open)) return null;
 
       let role = open.role;
       const existing = await db.organizations.getMembership(
@@ -471,14 +583,18 @@ const acceptAsUser = async (
       };
     },
     { timeout: 30_000 }
-  );
+  ).then((joined) => {
+    // The revocation is committed; the answer follows it.
+    if (joined === null) throw invitePending();
+    return joined;
+  });
 
 /** In-app accept by the signed-in user the invite is addressed to. */
 export const acceptInviteInApp = async (
   auth: { userId: string; email: string },
   inviteId: string
 ) => {
-  await findForAddressee(inviteId, auth.email);
+  await findForAddressee(inviteId, auth.userId);
   return acceptAsUser(inviteId, auth.userId, { verifyEmail: false });
 };
 
@@ -488,7 +604,9 @@ export const acceptInviteWithToken = async (
   token: string
 ) => {
   const invite = await findByToken(token);
-  if (!isAddressedTo(invite, auth.email)) throw otherAccount();
+  if (!isAddressedTo(invite, await currentEmailOf(auth.userId))) {
+    throw otherAccount();
+  }
   return acceptAsUser(invite.id, auth.userId, {
     verifyEmail: invite.emailed,
   });
@@ -498,9 +616,11 @@ export const acceptInviteWithToken = async (
  * Accept from the link by a person with no account, who creates it here:
  * the account (through the same steps as every other sign-up path), its
  * membership at the invite's role and the invite's answer are one
- * transaction. The address is verified only when the invite was emailed.
- * Refused where an account for the address exists (the page then asks them to
- * sign in) or the domain signs in only through a provider.
+ * transaction. Only for an invite that was emailed (409
+ * `invite_requires_account` otherwise, whether or not an account exists), and
+ * the address is verified by it. Refused where an account for the address
+ * exists (the page then asks them to sign in) or the domain signs in only
+ * through a provider.
  */
 export const acceptInviteAsNewPerson = async ({
   token,
@@ -513,11 +633,21 @@ export const acceptInviteAsNewPerson = async ({
 }) => {
   const first = await findByToken(token);
   if (!isOpen(first)) throw invitePending();
+  // No email carried this link, so the inviter holds it: they could make an
+  // account at any address. Only the mailbox holder may create one, so this
+  // answers the same whether or not the address has an account.
+  if (!first.emailed) {
+    throw new ConflictError(
+      "This invitation can only be accepted by an existing account: sign in, then accept it",
+      "invite_requires_account"
+    );
+  }
   const passwordHash = await hashPassword(password);
 
   return withTransaction(
     async (tx) => {
       const { invite, org } = await lockOpenInviteTx(tx, first);
+      if (await revokeIfInviterLostAuthorityTx(tx, invite)) return null;
       if (await isSsoOnlyEmail(invite.email, tx)) {
         throw new ConflictError(
           "This address signs in through its identity provider: sign in that way, then accept the invitation",
@@ -565,7 +695,11 @@ export const acceptInviteAsNewPerson = async ({
       };
     },
     { timeout: 30_000 }
-  );
+  ).then((joined) => {
+    // The revocation is committed; the answer follows it.
+    if (joined === null) throw invitePending();
+    return joined;
+  });
 };
 
 /** Ends the invite as declined. `by` is the signed-in user; without one the token itself is the credential. */
@@ -608,7 +742,7 @@ const declineTx = async (
 export const declineInviteInApp = async (
   auth: { userId: string; email: string },
   inviteId: string
-) => declineTx(await findForAddressee(inviteId, auth.email), auth);
+) => declineTx(await findForAddressee(inviteId, auth.userId), auth);
 
 /** Decline from the link; a signed-in caller must be the address it is for (403 otherwise). */
 export const declineInviteWithToken = async (
@@ -616,6 +750,8 @@ export const declineInviteWithToken = async (
   token: string
 ) => {
   const invite = await findByToken(token);
-  if (auth && !isAddressedTo(invite, auth.email)) throw otherAccount();
+  if (auth && !isAddressedTo(invite, await currentEmailOf(auth.userId))) {
+    throw otherAccount();
+  }
   return declineTx(invite, auth);
 };

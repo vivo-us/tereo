@@ -17,7 +17,7 @@ export const create = (
     data: { ...data, email: normalizeEmail(data.email) },
   });
 
-/** The organization's pending invite for the address, whatever its case. */
+/** The organization's pending invite for the address (stored normalised, so matched exactly). */
 export const findPendingForEmail = (
   organizationId: string,
   email: string,
@@ -26,7 +26,7 @@ export const findPendingForEmail = (
   tx.organizationInvite.findFirst({
     where: {
       organizationId,
-      email: { equals: email, mode: "insensitive" },
+      email: normalizeEmail(email),
       status: "pending",
     },
   });
@@ -69,26 +69,31 @@ export const findByTokenHash = (tokenHash: string, tx: Tx = prisma) =>
   tx.organizationInvite.findUnique({
     where: { tokenHash },
     include: {
-      organization: { select: { id: true, name: true } },
+      organization: { select: { id: true, name: true, slug: true } },
       inviter: { select: { name: true, email: true } },
     },
   });
 
-/** One page of the pending, unexpired invites addressed to the address, whatever its case. */
+/**
+ * One page of the pending, unexpired invites addressed to the address
+ * (stored normalised, so an exact match that `organization_invites_pending_email_idx` serves).
+ */
 export const listPendingForEmail = (
   email: string,
   page: PageArgs<Prisma.OrganizationInviteWhereInput>
 ) =>
   findPage(page, {
     scope: {
-      email: { equals: email, mode: "insensitive" },
+      email: normalizeEmail(email),
       status: "pending",
       expiresAt: { gt: new Date() },
     },
     findMany: (q) =>
       prisma.organizationInvite.findMany({
         ...q,
-        include: { organization: { select: { id: true, name: true } } },
+        include: {
+          organization: { select: { id: true, name: true, slug: true } },
+        },
       }),
     count: (q) => prisma.organizationInvite.count(q),
   });

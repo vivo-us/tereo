@@ -2254,6 +2254,16 @@ webhooks:
     $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-removed"
   tereo.auth.organization.member-roles-changed:
     $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-roles-changed"
+  tereo.auth.organization.invite-created:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-created"
+  tereo.auth.organization.invite-accepted:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-accepted"
+  tereo.auth.organization.invite-declined:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-declined"
+  tereo.auth.organization.invite-revoked:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-revoked"
+  tereo.auth.organization.invite-expired:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-expired"
   tereo.auth.organization.support-access:
     $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.support-access"
   tereo.auth.user.created:
