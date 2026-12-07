@@ -375,6 +375,33 @@ describe("POST /v1/admin/organizations/:id/invites", () => {
 
     expect(res.status).toBe(429);
   });
+
+  it("an admin of an inactive organization: 403", async () => {
+    const other = await createTestOrganization(platformToken);
+    const adminUser = await createTestUser();
+    await addTestOrgMember(platformToken, other.id, adminUser.id, "admin");
+    const patched = await fetchJson(
+      "PATCH",
+      `${BASE_URL}/v1/admin/organizations/${other.id}`,
+      platformToken,
+      { isActive: false }
+    );
+    expect(patched.status).toBe(200);
+    // Deactivating revokes the members' tokens; sign in again afterwards.
+    const token = await getAccessTokenForUser(
+      adminUser,
+      await createTestClient()
+    );
+
+    const refused = await invite(
+      token,
+      { email: newEmail(), role: "member" },
+      other.id
+    );
+
+    expect(refused.status).toBe(403);
+    expect(refused.body.error).toBe("forbidden");
+  });
 });
 
 describe("GET /v1/admin/organizations/:id/invites", () => {
