@@ -183,11 +183,16 @@ export const installResponseRecorder = (app: Express, file: string): void => {
   app.response.json = function (this: Response, body?: unknown) {
     try {
       const req = this.req;
+      const concrete = req.originalUrl.split("?")[0];
       const routePath = req.route?.path;
-      const route =
+      const template =
         typeof routePath === "string"
           ? `${req.baseUrl}${routePath === "/" && req.baseUrl ? "" : routePath}`
-          : req.originalUrl.split("?")[0];
+          : null;
+      // An app-level error handler sees the matched route without the
+      // routers' base paths; the concrete path is right there.
+      const route =
+        template && matches(template, concrete) ? template : concrete;
       const line: RecordedResponse = {
         method: req.method.toLowerCase(),
         route,

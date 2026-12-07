@@ -175,12 +175,27 @@ describe("installResponseRecorder", () => {
     app.get("/v1/users/:userId", (_req, res) => {
       res.status(201).json({ id: "u1", email: "a@b.c" });
     });
+    const nested = express.Router();
+    nested.get("/", () => {
+      throw new Error("boom");
+    });
+    app.use("/health", nested);
     app.get("/text", (_req, res) => {
       res.send("x");
     });
     app.delete("/empty", (_req, res) => {
       res.status(204).end();
     });
+    app.use(
+      (
+        _err: unknown,
+        _req: express.Request,
+        res: express.Response,
+        _next: express.NextFunction
+      ) => {
+        res.status(500).json({ error: "server_error" });
+      }
+    );
     server = app.listen(0, "127.0.0.1");
     await new Promise((ok) => server!.once("listening", ok));
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -201,6 +216,13 @@ describe("installResponseRecorder", () => {
         body: { id: "u1", email: "a@b.c" },
       },
     ]);
+  });
+
+  it("records the full path when an app-level error handler responds for a nested route", async () => {
+    const { base, file } = await start();
+    expect((await fetch(`${base}/health?x=1`)).status).toBe(500);
+    const [line] = readFileSync(file, "utf8").trim().split("\n");
+    expect(JSON.parse(line)).toMatchObject({ route: "/health", status: 500 });
   });
 
   it("records nothing for text and empty responses", async () => {

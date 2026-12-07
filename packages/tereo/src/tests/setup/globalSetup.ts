@@ -70,8 +70,13 @@ export async function setup() {
     data: { setupCompletedAt: new Date(), setupCompletedBy: owner.id },
   });
 
+  const { createAppServer } = await import("../../index.js");
+  server = createAppServer(Number(process.env.PORT ?? 4001));
+  await server.start();
+
   // Report-only: records every JSON response for the OpenAPI conformance
-  // report written at teardown.
+  // report written at teardown. After start, which loads the app once Redis
+  // is up; Express reads `app.response` on every request.
   const conformanceLog = process.env.OPENAPI_CONFORMANCE_LOG;
   if (conformanceLog) {
     const { installResponseRecorder } =
@@ -79,10 +84,6 @@ export async function setup() {
     const { default: app } = await import("../../app.js");
     installResponseRecorder(app, conformanceLog);
   }
-
-  const { createAppServer } = await import("../../index.js");
-  server = createAppServer(Number(process.env.PORT ?? 4001));
-  await server.start();
   delete process.env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS;
 }
 
