@@ -38,7 +38,13 @@ export const postInvite = async (req: Request, res: Response) => {
   }
 
   await organizationInviteInviter.check(req);
-  await organizationInviteAddress.check(req, `${params.id}:${body.email}`);
+  try {
+    await organizationInviteAddress.check(req, `${params.id}:${body.email}`);
+  } catch (err) {
+    // Nothing was sent, so the inviter keeps the point the check above spent.
+    await organizationInviteInviter.refund(req);
+    throw err;
+  }
 
   const invite = await createInvite({
     auth,

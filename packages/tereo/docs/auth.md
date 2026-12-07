@@ -983,8 +983,9 @@ code.
 
 **Rate limits.** Per inviter 20 invites an hour, and per organization and address 3 an hour (both
 `429` to the inviter, staff whose own limit reveals nothing about accounts). The inviter's limit is
-spent first and the address limit second, so an invite refused by the address limit still counts
-against the inviter's 20. The token routes are
+spent first and the address limit second; when the address limit refuses, the inviter's point is
+refunded, so an invite that sent nothing does not count against the inviter's 20. The same holds for
+a resend. The token routes are
 per IP: 20 an hour for accept, 60 for inspect and decline, on top of the pre-auth limiter. Every
 request spends one, whatever it answers. See [Rate limits](#rate-limits).
 

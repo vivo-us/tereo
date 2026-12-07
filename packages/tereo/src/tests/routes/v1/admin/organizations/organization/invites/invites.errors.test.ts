@@ -395,3 +395,58 @@ describe("POST /v1/admin/organizations/:id/invites/:inviteId/resend", () => {
     expect(res.status).toBe(429);
   });
 });
+
+describe("the per-address limit and the inviter's quota", () => {
+  it("an invite the address limit refuses does not spend the inviter's quota", async () => {
+    const inviter = await staff("admin");
+    const crowded = newEmail();
+    for (let i = 0; i < 3; i++) {
+      expect(
+        (await invite(inviter.token, { email: crowded, role: "member" })).status
+      ).toBe(201);
+    }
+    // 17 of the inviter's 20 are left; refused attempts must not eat them.
+    for (let i = 0; i < 5; i++) {
+      expect(
+        (await invite(inviter.token, { email: crowded, role: "member" })).status
+      ).toBe(429);
+    }
+
+    for (let i = 0; i < 17; i++) {
+      const res = await invite(inviter.token, {
+        email: newEmail(),
+        role: "member",
+      });
+      expect(res.status).toBe(201);
+    }
+    const over = await invite(inviter.token, {
+      email: newEmail(),
+      role: "member",
+    });
+    expect(over.status).toBe(429);
+  });
+
+  it("a resend the address limit refuses does not spend it either", async () => {
+    const inviter = await staff("admin");
+    const email = newEmail();
+    const first = await invite(inviter.token, { email, role: "member" });
+    expect(first.status).toBe(201);
+    const resend = () =>
+      fetchJson("POST", resendUrl(first.body.id), inviter.token);
+    expect((await resend()).status).toBe(200);
+    expect((await resend()).status).toBe(200);
+    for (let i = 0; i < 5; i++) expect((await resend()).status).toBe(429);
+
+    // 3 spent on that address; 17 remain.
+    for (let i = 0; i < 17; i++) {
+      expect(
+        (await invite(inviter.token, { email: newEmail(), role: "member" }))
+          .status
+      ).toBe(201);
+    }
+    expect(
+      (await invite(inviter.token, { email: newEmail(), role: "member" }))
+        .status
+    ).toBe(429);
+  });
+});

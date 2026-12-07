@@ -58,7 +58,13 @@ export const postResendInvite = async (req: Request, res: Response) => {
 
   // Each resend mails a stranger, so it spends what a create does.
   await organizationInviteInviter.check(req);
-  await organizationInviteAddress.check(req, `${params.id}:${invite.email}`);
+  try {
+    await organizationInviteAddress.check(req, `${params.id}:${invite.email}`);
+  } catch (err) {
+    // Nothing was sent, so the inviter keeps the point the check above spent.
+    await organizationInviteInviter.refund(req);
+    throw err;
+  }
 
   res.json(
     await resendInvite({
