@@ -9687,6 +9687,8 @@ paths:
                     type: string
                     enum:
                       - conflict
+                      - name_taken
+                      - managed_by_provisioning
                       - resource_archived
                   error_description:
                     type: string
@@ -9837,7 +9839,11 @@ paths:
                     type: string
                     enum:
                       - conflict
+                      - name_taken
                       - resource_archived
+                      - idempotency_key_reused
+                      - idempotency_key_in_progress
+                      - idempotency_response_not_stored
                   error_description:
                     type: string
         '413':
@@ -9917,6 +9923,10 @@ paths:
                     enum:
                       - conflict
                       - already_archived
+                      - managed_by_provisioning
+                      - idempotency_key_reused
+                      - idempotency_key_in_progress
+                      - idempotency_response_not_stored
                   error_description:
                     type: string
         '414':
@@ -10075,6 +10085,7 @@ paths:
                       - conflict
                       - resource_archived
                       - role_assigned_in_org
+                      - managed_by_provisioning
                   error_description:
                     type: string
         '412':
@@ -10788,6 +10799,9 @@ paths:
                     enum:
                       - conflict
                       - already_archived
+                      - idempotency_key_reused
+                      - idempotency_key_in_progress
+                      - idempotency_response_not_stored
                   error_description:
                     type: string
         '414':
@@ -11016,6 +11030,9 @@ paths:
                     enum:
                       - conflict
                       - resource_archived
+                      - idempotency_key_reused
+                      - idempotency_key_in_progress
+                      - idempotency_response_not_stored
                   error_description:
                     type: string
         '413':

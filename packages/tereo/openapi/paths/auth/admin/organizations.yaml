@@ -448,7 +448,14 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, already_archived]
+                  enum:
+                    [
+                      conflict,
+                      already_archived,
+                      idempotency_key_reused,
+                      idempotency_key_in_progress,
+                      idempotency_response_not_stored,
+                    ]
                 error_description:
                   type: string
       "414":
@@ -672,7 +679,14 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, resource_archived]
+                  enum:
+                    [
+                      conflict,
+                      resource_archived,
+                      idempotency_key_reused,
+                      idempotency_key_in_progress,
+                      idempotency_response_not_stored,
+                    ]
                 error_description:
                   type: string
       "413":
