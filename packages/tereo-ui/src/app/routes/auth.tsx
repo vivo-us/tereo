@@ -8,6 +8,7 @@ import {
   ChangePasswordPage,
   ConsentPage,
   ForgotPasswordPage,
+  InvitePage,
   LinkRequiredPage,
   LoginPage,
   LogoutPage,
@@ -71,6 +72,10 @@ export const authRoutes: RouteObject[] = [
       {
         path: "/verify-email",
         element: suspended(VerifyEmailPage),
+      },
+      {
+        path: "/invite",
+        element: suspended(InvitePage),
       },
       {
         path: "/login/link-required",

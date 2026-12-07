@@ -4,6 +4,7 @@ import RegenerateRecoveryCodesButton from "./buttons/RegenerateRecoveryCodesButt
 import useAccountProfile from "@/features/auth-admin/api/account/useAccountProfile";
 import RevokeAllOtherSessionsButton from "./buttons/RevokeAllOtherSessionsButton";
 import ChangePasswordButton from "./buttons/ChangePasswordButton";
+import { MyOrganizationInvites } from "./MyOrganizationInvites";
 import "@/features/auth-admin/components/users/sessions.css";
 import DisableTotpButton from "./buttons/DisableTotpButton";
 import EnableTotpButton from "./buttons/EnableTotpButton";
@@ -73,6 +74,7 @@ export const MyAccountPage = () => {
           </Row>
         </Alert>
       )}
+      <MyOrganizationInvites />
       <Row>
         <Col>
           <Row>
