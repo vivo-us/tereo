@@ -49,6 +49,7 @@ describe("processArchiveSweepTick", () => {
         bucketId,
         format: "zip",
         filename: "archive.zip",
+        createdByUserId: getTestUserId(),
         objectCount: 1,
         totalSizeBytes: BigInt(8),
         expiresAt,

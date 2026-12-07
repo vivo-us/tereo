@@ -154,13 +154,12 @@ export async function stagePart(
 
 /**
  * Open a read stream that yields plaintext bytes from a staged multipart
- * part. The part is decrypted under the upload's staging DEK as it streams;
- * `aad` is null for a part staged unbound (`aad_bound = false`).
+ * part. The part is decrypted under the upload's staging DEK as it streams.
  */
 export function openMultipartPartStream(
   fsPath: string,
   stagingDek: Buffer,
-  aad: Buffer | null
+  aad: Buffer
 ): Readable {
   const decrypt = createMultipartPartDecryptStream(stagingDek, aad);
   // pipeline, not pipe: a read error (a missing part) reaches the reader.

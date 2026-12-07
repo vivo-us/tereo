@@ -1360,9 +1360,6 @@ model MultipartPart {
   etag       String   @db.VarChar(64)
   fsPath     String   @map("fs_path") @db.VarChar(1024)
   uploadedAt DateTime @default(now()) @map("uploaded_at")
-  // Encrypted with AAD `${uploadId}|${partNumber}`; false for parts staged
-  // before parts were bound, which decrypt without AAD.
-  aadBound   Boolean  @default(false) @map("aad_bound")
 
   upload MultipartUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
 
@@ -1455,14 +1452,14 @@ model ArchiveRequest {
   objectCount     Int       @map("object_count")
   totalSizeBytes  BigInt    @map("total_size_bytes")
   expiresAt       DateTime  @map("expires_at")
-  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
   createdAt       DateTime  @default(now()) @map("created_at")
   downloadedAt    DateTime? @map("downloaded_at")
 
   bucket  Bucket                 @relation(fields: [bucketId], references: [id], onDelete: Cascade)
   shares  Share[]
   objects ArchiveRequestObject[]
-  creator User?                  @relation("ArchiveRequestCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  creator User                   @relation("ArchiveRequestCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
 
   @@index([bucketId])
   @@index([expiresAt])
@@ -1646,7 +1643,7 @@ model WebhookEndpoint {
   // before sealing is sealed on start or on first use.
   signingSecret           String                @map("signing_secret")
   // The first characters of the plaintext secret, shown in place of it.
-  signingSecretHint       String?               @map("signing_secret_hint") @db.VarChar(8)
+  signingSecretHint       String                @map("signing_secret_hint") @db.VarChar(8)
   // The secret a rotation replaced, sealed like signingSecret; deliveries are
   // signed with it as well until previousSecretExpiresAt.
   previousSigningSecret   String?               @map("previous_signing_secret")
@@ -1755,7 +1752,7 @@ model AuditLogEntry {
   // entity_id is polymorphic — references PKs across many services and types
   // (some Int autoincrement, some UUID, some compound). Stays TEXT.
   entityId       String        @map("entity_id")
-  entityName     String?       @map("entity_name") @db.VarChar(500)
+  entityName     String?       @map("entity_name") @db.VarChar(1024)
   changes        Json?
   metadata       Json?
   ipAddress      String?       @map("ip_address") @db.VarChar(45)

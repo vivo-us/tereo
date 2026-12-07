@@ -334,7 +334,7 @@ const runComplete = async (
         for await (const chunk of openMultipartPartStream(
           part.fsPath,
           stagingDek,
-          part.aadBound ? aadForPart(params.uploadId, part.partNumber) : null
+          aadForPart(params.uploadId, part.partNumber)
         )) {
           md5.update(chunk as Buffer);
           yield chunk as Buffer;

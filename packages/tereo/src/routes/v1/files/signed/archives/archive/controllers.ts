@@ -59,7 +59,7 @@ const resolveSignedArchive = async (req: Request) => {
   const share = await assertShareServeable(verified);
   // The archive's creator signed its URL; a share's URL follows the share.
   const signer = verified.by ?? archive.createdByUserId;
-  if (!share && signer) await assertSignerMayAccess(signer, bucket, "read");
+  if (!share) await assertSignerMayAccess(signer, bucket, "read");
 
   const objects = await db.archives.loadSnapshotForStreaming(archive.id);
   if (objects.length === 0) {
