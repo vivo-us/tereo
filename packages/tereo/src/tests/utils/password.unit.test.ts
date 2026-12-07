@@ -57,5 +57,9 @@ describe("verifyPassword", () => {
     );
     expect(await verifyPassword("not-a-hash", "x")).toBe(false);
     expect(needsRehash("not-a-hash")).toBe(true);
+    // The pre-0.10 `saltHex:keyHex` format neither verifies nor parses.
+    const legacy = `${"ab".repeat(16)}:${"cd".repeat(64)}`;
+    expect(await verifyPassword(legacy, "x")).toBe(false);
+    expect(needsRehash(legacy)).toBe(true);
   });
 });
