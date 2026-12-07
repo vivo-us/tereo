@@ -104,6 +104,36 @@ const prepareEnv = (input: unknown): unknown => {
   };
 };
 
+/**
+ * Names removed in 0.10. Core refuses to start while one is set, because
+ * ignoring it would silently fall back to the default (a longer session, a
+ * longer log retention) in a deploy that meant a tighter limit.
+ */
+const RENAMED_ENV: Record<string, string> = {
+  JWT_ACCESS_TOKEN_TTL: "JWT_ACCESS_TOKEN_TTL_SECONDS",
+  JWT_REFRESH_TOKEN_TTL: "JWT_REFRESH_TOKEN_TTL_SECONDS",
+  USER_SESSION_TTL: "USER_SESSION_TTL_SECONDS",
+  USER_SESSION_IDLE_TTL: "USER_SESSION_IDLE_TTL_SECONDS",
+  AUTHORIZATION_CODE_TTL: "AUTHORIZATION_CODE_TTL_SECONDS",
+  LOGIN_FLOW_TTL: "LOGIN_FLOW_TTL_SECONDS",
+  TOTP_VERIFICATION_TTL: "TOTP_VERIFICATION_TTL_SECONDS",
+  TOTP_SETUP_TTL: "TOTP_SETUP_TTL_SECONDS",
+  ACCESS_LOG_RETENTION_DAYS: "FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS",
+  PROVISIONING_FILE: "PROVISIONING_PATH",
+};
+
+const refuseRenamedEnv = (input: unknown, ctx: z.RefinementCtx) => {
+  if (typeof input !== "object" || input === null) return;
+  for (const [oldName, newName] of Object.entries(RENAMED_ENV)) {
+    if ((input as Record<string, unknown>)[oldName] === undefined) continue;
+    ctx.addIssue({
+      code: "custom",
+      path: [oldName],
+      message: `${oldName} is no longer read; rename it to ${newName}`,
+    });
+  }
+};
+
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 
@@ -768,7 +798,10 @@ const EnvFields = z
 /** Every variable the schema reads, before cross-field checks and derived defaults. */
 export const EnvShape = EnvFields.in;
 
-export const EnvSchema = z.preprocess(prepareEnv, EnvFields);
+export const EnvSchema = z
+  .unknown()
+  .superRefine(refuseRenamedEnv)
+  .pipe(z.preprocess(prepareEnv, EnvFields));
 
 export type Env = z.infer<typeof EnvSchema>;
 

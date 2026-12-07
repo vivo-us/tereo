@@ -478,12 +478,27 @@ describe("duration variables name their unit", () => {
     }
   });
 
-  it("does not read the old names", () => {
-    const env = parse({
-      JWT_ACCESS_TOKEN_TTL: "5",
-      ACCESS_LOG_RETENTION_DAYS: "5",
-    }) as Record<string, unknown>;
-    expect(env.JWT_ACCESS_TOKEN_TTL_SECONDS).toBe(3600);
-    expect(env.FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS).toBe(90);
+  it.each([
+    ["JWT_ACCESS_TOKEN_TTL", "JWT_ACCESS_TOKEN_TTL_SECONDS"],
+    ["JWT_REFRESH_TOKEN_TTL", "JWT_REFRESH_TOKEN_TTL_SECONDS"],
+    ["USER_SESSION_TTL", "USER_SESSION_TTL_SECONDS"],
+    ["USER_SESSION_IDLE_TTL", "USER_SESSION_IDLE_TTL_SECONDS"],
+    ["AUTHORIZATION_CODE_TTL", "AUTHORIZATION_CODE_TTL_SECONDS"],
+    ["LOGIN_FLOW_TTL", "LOGIN_FLOW_TTL_SECONDS"],
+    ["TOTP_VERIFICATION_TTL", "TOTP_VERIFICATION_TTL_SECONDS"],
+    ["TOTP_SETUP_TTL", "TOTP_SETUP_TTL_SECONDS"],
+    ["ACCESS_LOG_RETENTION_DAYS", "FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS"],
+    ["PROVISIONING_FILE", "PROVISIONING_PATH"],
+  ])("refuses to start with the old name %s, naming %s", (oldName, newName) => {
+    const res = EnvSchema.safeParse({
+      NODE_ENV: "test",
+      DATABASE_URL: "postgresql://core:core@localhost:5432/core",
+      REDIS_URL: "redis://localhost:6379",
+      [oldName]: "5",
+    });
+    expect(res.success).toBe(false);
+    const message = res.error?.issues.map((i) => i.message).join("\n");
+    expect(message).toContain(oldName);
+    expect(message).toContain(newName);
   });
 });
