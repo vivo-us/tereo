@@ -9,7 +9,7 @@ export interface InviteAnswer {
 }
 
 export interface AcceptedInvite {
-  organization: { id: string; name: string };
+  organization: { id: string; name: string; slug: string };
   role: string;
 }
 

@@ -897,7 +897,17 @@ There is one pending invite per organization and address. Inviting the address a
 pending one. Rows are kept; only the status changes. Accept, decline and revoke on an invite that is no longer
 `pending` answer 409 `invite_not_pending`. By token, inspect answers 404 `invite_not_found` for an unknown,
 used, expired or revoked token; token accept and decline answer 404 only for an unknown token, and 409
-`invite_not_pending` otherwise.
+`invite_not_pending` otherwise. An invite id that is unknown, another organization's (admin get and revoke) or
+addressed to someone else (in-app accept and decline) is likewise 404 `invite_not_found`, never the generic
+`not_found`. The organization in an inspect, accept or account-list answer is `{ id, name, slug }` everywhere.
+
+**The inviter's authority is re-checked at accept.** An invite grants its role only while its inviter could
+still grant it: a holder of `tereo.organizations.write`, or an active member of the organization whose role is
+at or above the invite's. If the inviter was removed, deactivated or demoted below the role when someone
+accepts, nothing is granted: the invite becomes `revoked` (`invite-revoked` with `reason:
+"inviter_authority_lost"`, audit entry by the system user) and the accept answers 409 `invite_not_pending`.
+An inviter who is demoted to `member` keeps no authority over any pending invite, member invites included,
+since inviting needs `admin`.
 
 **Expiry.** `ORGANIZATION_INVITE_TTL_SECONDS` (default 604800, 86400–2592000: 1 to 30 days) sets `expiresAt` when the invite is created; changing it
 does not move existing invites.
@@ -909,9 +919,13 @@ created, and kept on the invite as `emailed`.
   response carries no token. Accepting through that link proves the mailbox, so a new account
   has its email marked verified, as does an existing account that was not yet verified.
 - Without email, the create response includes `link` once (the inviter delivers it) and the token
-  is never shown again. A new account created through such a link is **not** marked verified: the
-  inviter could have used the link. An existing user accepts in the app, or through the link while signed in (their address is not
-  marked verified).
+  is never shown again. The inviter holds that link, so it **cannot create an account**: an anonymous
+  accept of it is refused 409 `invite_requires_account`, the same answer whether or not the address has an
+  account (so it cannot probe for one, and an org admin cannot squat an address by inviting it). Only an
+  existing user accepts such an invite, in the app, or through the link while signed in (their address is
+  not marked verified). Inspect shows `emailed`, a property of the invite, so the `/invite` page offers a
+  signed-out visitor only "Sign in to accept". Whether a new person may be invited at all therefore depends
+  on email being configured.
 
 Creating without email returns a secret, so the route stores no response body
 ([errors.md](errors.md#retries-and-concurrent-updates)).
@@ -919,30 +933,35 @@ Creating without email returns a secret, so the route stores no response body
 **Two sets of routes for the invitee.**
 
 - _In-app_, signed in, under `/v1/account/organization-invites`: `GET` lists the pending, unexpired
-  invites addressed to the caller's email; `POST /:inviteId/accept` and `…/decline`. The account's
-  email must equal the invite's, verified or not (users cannot change their own email). An invite
+  invites addressed to the caller's email; `POST /:inviteId/accept` and `…/decline`. The email on the account **now** (read
+  from the account, not the token, which an admin's change of address leaves stale) must equal the invite's,
+  verified or not (users cannot change their own email). An invite
   addressed to someone else is a 404, the same as a missing one.
 - _By token_, under `/v1/organization-invites`, for the emailed link: `POST /inspect`
-  (`{ token }` → organization, role, inviter's name, email, `expiresAt`, `ssoOnly`; an inviter
+  (`{ token }` → organization, role, inviter's name, email, `expiresAt`, `ssoOnly`, `emailed`; an inviter
   with no name, or a blank one, shows as `Someone`, and the inviter's address is never shown), `POST /accept` and
   `POST /decline`. Accept and decline take an **optional** bearer token, which is why the spec shows
   `security: []` for them: a signed-in caller must hold the invite's address (403
   `invite_for_other_account`), and a bad token is a 401 as anywhere. Without a bearer, accept takes `{ token, name, password }`
   and creates the account in one transaction (same defaults, default organization and password
-  rules as `POST /v1/admin/users`, `passwordSetByUser: true`); 409 `user_exists` when the address
+  rules as `POST /v1/admin/users`, `passwordSetByUser: true`), for an **emailed** invite only (409
+  `invite_requires_account` otherwise); 409 `user_exists` when the address
   already has an account (sign in, then accept) and 409 `sso_only_domain` when the address's domain
   signs in only through a provider.
 
 Accepting signed in is also refused with 409 `organization_not_active`, `user_inactive` (a deactivated or
-archived account) and `guest_not_allowed` (guests are single-organization). A user who became a member in
+archived account), `service_account_not_allowed` (a service account) and `guest_not_allowed` (guests are
+single-organization). Every accept re-checks, inside its transaction, that the account's current address is
+the invite's. A user who became a member in
 the meantime gets the invite marked `accepted` with no second membership. Membership has the same effects as
 `POST …/members`: `tereo.auth.organization.member-added`, the audit entry and the permissions-changed
 socket message fire as usual.
 
 **Nothing reveals whether an address has an account.** Inspect has no `accountExists`; create does
 not look at accounts except to refuse `already_member`; the response and timing to the inviter do
-not depend on whether the address has one. The one exception is `user_exists` on an anonymous
-accept, which only someone holding the invite's token sees; it is answered for any account on the
+not depend on whether the address has one, and an anonymous accept of an invite that was not emailed
+(the only kind the inviter holds) is refused alike either way. The one exception is `user_exists` on an
+anonymous accept of an emailed invite, which only the mailbox holder sees; it is answered for any account on the
 address, before any check of its state (deactivated, guest). The signed-in accept gives the specific
 code.
 
@@ -954,7 +973,10 @@ request spends one, whatever it answers. See [Rate limits](#rate-limits).
 **Events and audit.** In the mutation's transaction, with the audit entity type `organizationInvite`:
 `tereo.auth.organization.invite-created`, `invite-accepted`, `invite-declined`, `invite-revoked` and
 `invite-expired`. A `replaced` invite emits `invite-revoked` with `reason: "replaced"`. The payload is
-`{ inviteId, organizationId, email, role, invitedBy, status }`, with `userId` on accepted. A new
+`{ inviteId, organizationId, email, role, invitedBy, status }`, with `userId` on accepted and `reason` on a
+`replaced` or authority-lost revoke; all five are in the spec's `webhooks:` section. The email names the
+inviter as `Someone` when they have no name, and clips the inviter's and organization's names to 100
+characters on one line; it is plain text, so markup in a name is not rendered. A new
 account also emits `tereo.auth.user.created`. The admin UI's members page invites and revokes, and
 its `/invite` page serves the link.
 

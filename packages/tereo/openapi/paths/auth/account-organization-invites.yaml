@@ -5,7 +5,7 @@
     summary: List the caller's pending organization invitations
     description: |
       A page of the pending, unexpired invitations addressed to the email on the
-      caller's account (verified or not), newest first (`createdAt`). The tokens
+      caller's account now (verified or not; read from the account, not the token), newest first (`createdAt`). The tokens
       are not shown; accept or decline by `id`.
 
       **Required permissions:**
@@ -62,13 +62,17 @@
       adding a member: an audit log entry, `tereo.auth.organization.member-added`
       and `tereo.auth.organization.invite-accepted`, and a permissions update to
       the user's open sockets. The caller's email must equal the invitation's;
-      another's invitation and an unknown id are both `404`. Unlike the emailed
-      link, this does not verify the address. A membership the caller gained
-      meanwhile is kept as it is.
+      another's invitation and an unknown id are both `404 invite_not_found`. The
+      address is read from the account when the request is made, not from the
+      token, so a token issued before an admin changed the address answers
+      nothing for the old one. Unlike the emailed link, this does not verify
+      the address. A membership the caller gained meanwhile is kept as it is.
 
-      Refused with `409 invite_not_pending` (answered, revoked or expired),
-      `409 organization_not_active`, and `409 guest_not_allowed` (guests belong
-      to one organization only).
+      Refused with `409 invite_not_pending` (answered, revoked or expired, or
+      revoked by this request because the inviter no longer holds the authority
+      to grant the role: they were removed, deactivated or demoted below it),
+      `409 organization_not_active`, `409 guest_not_allowed` (guests belong
+      to one organization only) and `409 service_account_not_allowed`.
 
       **Required permissions:**
 
@@ -94,9 +98,10 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: Another's invitation or an unknown id (`invite_not_found`)
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
-        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`) or inactive (`user_inactive`)
+        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
       "414":
         $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
@@ -112,7 +117,7 @@
     description: |
       Sets the invitation `declined`, with an audit log entry and a
       `tereo.auth.organization.invite-declined` event. Another's invitation and an
-      unknown id are both `404`; one already answered, revoked or expired is
+      unknown id are both `404 invite_not_found`; one already answered, revoked or expired is
       `409 invite_not_pending`.
 
       **Required permissions:**
@@ -139,6 +144,7 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: Another's invitation or an unknown id (`invite_not_found`)
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: The invitation is no longer pending (`invite_not_pending`)

@@ -82,7 +82,7 @@ describe("GET /v1/account/organization-invites", () => {
     expect(res.body.data).toHaveLength(1);
     expect(res.body.data[0]).toMatchObject({
       id: mine.invite.id,
-      organization: { id: a.id, name: a.name },
+      organization: { id: a.id, name: a.name, slug: a.slug },
       role: "admin",
       email: user.email,
     });
@@ -114,7 +114,7 @@ describe("POST /v1/account/organization-invites/:id/accept", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      organization: { id: org.id, name: org.name },
+      organization: { id: org.id, name: org.name, slug: org.slug },
       role: "admin",
     });
     const member = await prisma.organizationMember.findFirstOrThrow({
@@ -191,11 +191,70 @@ describe("POST /v1/account/organization-invites/:id/accept", () => {
     );
 
     expect(foreign.status).toBe(404);
+    expect(foreign.body.error).toBe("invite_not_found");
     expect(unknown.status).toBe(404);
+    expect(unknown.body.error).toBe("invite_not_found");
     const row = await prisma.organizationInvite.findUniqueOrThrow({
       where: { id: invite.id },
     });
     expect(row.status).toBe("pending");
+  });
+
+  it("is 409 service_account_not_allowed, not user_inactive, for a service account", async () => {
+    const org = await newOrg();
+    const user = await createTestUser();
+    const token = await tokenFor(user);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { userType: "service_account" },
+    });
+    const { invite } = await insertInvite({
+      organizationId: org.id,
+      email: user.email,
+      invitedBy: inviterId,
+    });
+
+    const res = await fetchJson("POST", `${URL}/${invite.id}/accept`, token);
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("service_account_not_allowed");
+  });
+
+  it("a token for an address the admin has since changed cannot answer the old address's invites", async () => {
+    const org = await newOrg();
+    const user = await createTestUser();
+    const oldToken = await tokenFor(user);
+    const { invite } = await insertInvite({
+      organizationId: org.id,
+      email: user.email,
+      invitedBy: inviterId,
+    });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { email: `moved-${user.email}` },
+    });
+
+    const list = await fetchJson("GET", URL, oldToken);
+    const accepted = await fetchJson(
+      "POST",
+      `${URL}/${invite.id}/accept`,
+      oldToken
+    );
+    const declined = await fetchJson(
+      "POST",
+      `${URL}/${invite.id}/decline`,
+      oldToken
+    );
+
+    expect(list.status).toBe(200);
+    expect(list.body.data).toEqual([]);
+    expect(accepted.status).toBe(404);
+    expect(declined.status).toBe(404);
+    expect(
+      await prisma.organizationMember.count({
+        where: { organizationId: org.id, userId: user.id },
+      })
+    ).toBe(0);
   });
 
   it("answers 409 invite_not_pending once answered, revoked or expired", async () => {

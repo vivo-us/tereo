@@ -92,12 +92,13 @@ describe("POST /v1/organization-invites/inspect", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      organization: { id: org.id, name: org.name },
+      organization: { id: org.id, name: org.name, slug: org.slug },
       role: "admin",
       inviter: { name: inviter.name },
       email: user.email,
       expiresAt: invite.expiresAt.toISOString(),
       ssoOnly: false,
+      emailed: false,
     });
   });
 
@@ -114,6 +115,7 @@ describe("POST /v1/organization-invites/inspect", () => {
     expect(res.status).toBe(200);
     expect(Object.keys(res.body).sort()).toEqual([
       "email",
+      "emailed",
       "expiresAt",
       "inviter",
       "organization",
@@ -380,12 +382,42 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
     expect(token).toBeTruthy();
   });
 
-  it("leaves the address unverified when no email carried the link", async () => {
-    const { email, res } = await acceptAs(false);
+  it("is 409 invite_requires_account for an invite no email carried, creating no account", async () => {
+    const { email, invite, res } = await acceptAs(false);
 
-    expect(res.status).toBe(200);
-    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-    expect(user.emailVerifiedAt).toBeNull();
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("invite_requires_account");
+    expect(await prisma.user.count({ where: { email } })).toBe(0);
+    const row = await prisma.organizationInvite.findUniqueOrThrow({
+      where: { id: invite.id },
+    });
+    expect(row.status).toBe("pending");
+  });
+
+  it("answers a non-emailed invite the same whether or not the address has an account", async () => {
+    const org = await newOrg();
+    const user = await createTestUser();
+    const withAccount = await insertInvite({
+      organizationId: org.id,
+      email: user.email,
+      invitedBy: inviter.id,
+      emailed: false,
+    });
+    const without = await insertInvite({
+      organizationId: org.id,
+      email: newEmail(),
+      invitedBy: inviter.id,
+      emailed: false,
+    });
+
+    const a = await accept(null, signUp(withAccount.token));
+    const b = await accept(null, signUp(without.token));
+
+    expect(a.status).toBe(409);
+    expect(a.body.error).toBe("invite_requires_account");
+    expect(b.status).toBe(a.status);
+    expect(b.body.error).toBe(a.body.error);
+    expect(b.body.message).toBe(a.body.message);
   });
 
   it("is 409 user_exists for an address that has an account, and changes nothing", async () => {
@@ -395,6 +427,7 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
       organizationId: org.id,
       email: user.email,
       invitedBy: inviter.id,
+      emailed: true,
     });
 
     const res = await accept(null, signUp(token));
@@ -427,11 +460,13 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
       organizationId: org.id,
       email: inactive.email,
       invitedBy: inviter.id,
+      emailed: true,
     });
     const b = await insertInvite({
       organizationId: org.id,
       email: guest.email,
       invitedBy: inviter.id,
+      emailed: true,
     });
 
     const first = await accept(null, signUp(a.token));
@@ -452,6 +487,7 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
       organizationId: org.id,
       email,
       invitedBy: inviter.id,
+      emailed: true,
     });
 
     const res = await accept(null, signUp(token));
@@ -468,6 +504,7 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
       organizationId: org.id,
       email,
       invitedBy: inviter.id,
+      emailed: true,
     });
     await prisma.organization.update({
       where: { id: org.id },
@@ -530,6 +567,7 @@ describe("simultaneous accepts", () => {
       organizationId: org.id,
       email,
       invitedBy: inviter.id,
+      emailed: true,
     });
 
     const results = await Promise.all([
@@ -583,11 +621,13 @@ describe("simultaneous accepts", () => {
       organizationId: orgA.id,
       email,
       invitedBy: inviter.id,
+      emailed: true,
     });
     const b = await insertInvite({
       organizationId: orgB.id,
       email,
       invitedBy: inviter.id,
+      emailed: true,
     });
 
     const results = await Promise.all([

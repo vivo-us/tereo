@@ -25,12 +25,13 @@ const startLogin = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@/lib/auth/pkce", () => ({ startLogin }));
 
 const details = {
-  organization: { id: "o1", name: "Acme" },
+  organization: { id: "o1", name: "Acme", slug: "acme" },
   role: "member",
   inviter: { name: "Grace" },
   email: "jane@customer.com",
   expiresAt: "2026-12-14T00:00:00Z",
   ssoOnly: false,
+  emailed: true,
 };
 
 const failed = (status: number, error: string) =>
@@ -138,6 +139,21 @@ describe("InvitePage", () => {
       await screen.findByRole("button", { name: "Sign in to accept" })
     );
     expect(startLogin).toHaveBeenCalledWith({}, "/invite?token=tok");
+  });
+
+  it("offers only sign in for a link no email carried, with no way to create an account", async () => {
+    const user = userEvent.setup();
+    script({ emailed: false });
+    renderPage();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Sign in to accept" })
+    );
+
+    expect(startLogin).toHaveBeenCalledWith({}, "/invite?token=tok");
+    expect(
+      screen.queryByRole("button", { name: "Create an account" })
+    ).toBeNull();
   });
 
   it("creates the account with a name and password", async () => {

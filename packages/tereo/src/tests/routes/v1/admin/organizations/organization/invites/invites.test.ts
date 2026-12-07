@@ -145,6 +145,23 @@ describe("POST /v1/admin/organizations/:id/invites", () => {
     expect(Math.round(seconds)).toBe(env.ORGANIZATION_INVITE_TTL_SECONDS);
   });
 
+  it("names a nameless inviter Someone in the email, never their address, and clips long names", async () => {
+    const nameless = await staff("admin");
+    await prisma.user.update({
+      where: { id: nameless.id },
+      data: { name: "  " },
+    });
+    const email = newEmail();
+
+    const res = await invite(nameless.token, { email, role: "member" });
+
+    expect(res.status).toBe(201);
+    await waitFor(async () => mailsTo(email).length >= 1, 10_000, 50);
+    const mail = mailsTo(email)[0];
+    expect(mail.parsed.subject).toBe(`Someone invited you to join ${org.name}`);
+    expect(mail.parsed.text).not.toContain("@test.local invited");
+  });
+
   it("normalises the address", async () => {
     const email = newEmail();
 
@@ -426,12 +443,21 @@ describe("GET and revoke /v1/admin/organizations/:id/invites/:inviteId", () => {
       platformToken
     );
     expect(foreign.status).toBe(404);
+    expect(foreign.body.error).toBe("invite_not_found");
     const unknown = await fetchJson(
       "GET",
       `${invitesUrl()}/${NON_EXISTENT_UUID}`,
       adminToken
     );
     expect(unknown.status).toBe(404);
+    expect(unknown.body.error).toBe("invite_not_found");
+    const revoke = await fetchJson(
+      "POST",
+      `${invitesUrl()}/${NON_EXISTENT_UUID}/revoke`,
+      adminToken
+    );
+    expect(revoke.status).toBe(404);
+    expect(revoke.body.error).toBe("invite_not_found");
   });
 
   it("revokes a pending invite with an audit entry and an event; again is 409 invite_not_pending", async () => {
