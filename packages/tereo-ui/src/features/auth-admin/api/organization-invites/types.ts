@@ -3,6 +3,9 @@ import type { MemberRole } from "@/lib/types/organization";
 export type InviteStatus =
   "pending" | "accepted" | "declined" | "revoked" | "expired" | "replaced";
 
+/** `pending` until delivered, then `sent` or `failed`; null when the invite was not emailed. */
+export type InviteEmailStatus = "pending" | "sent" | "failed";
+
 export interface OrganizationInvite {
   id: string;
   organizationId: string;
@@ -10,6 +13,7 @@ export interface OrganizationInvite {
   role: MemberRole;
   status: InviteStatus;
   emailed: boolean;
+  emailStatus: InviteEmailStatus | null;
   invitedBy: string;
   expiresAt: string;
   createdAt: string;
