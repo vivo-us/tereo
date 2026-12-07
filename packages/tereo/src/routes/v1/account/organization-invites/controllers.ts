@@ -5,7 +5,7 @@ import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
   currentEmailOf,
-  formatInvite,
+  formatInvites,
 } from "../../../../utils/organizationInvites.js";
 import {
   buildCursorPageResponse,
@@ -30,11 +30,12 @@ export const listMyInvites = async (req: Request, res: Response) => {
     query,
     { direction }
   );
+  const formatted = await formatInvites(page.data);
   res.json({
     ...page,
-    data: page.data.map((invite) => ({
-      ...formatInvite(invite),
-      organization: invite.organization,
+    data: formatted.map((invite, i) => ({
+      ...invite,
+      organization: page.data[i].organization,
     })),
   });
 };

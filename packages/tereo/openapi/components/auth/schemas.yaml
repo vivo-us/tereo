@@ -5652,6 +5652,7 @@ OrganizationInvite:
     - role
     - status
     - emailed
+    - emailStatus
     - invitedBy
     - expiresAt
     - createdAt
@@ -5675,6 +5676,13 @@ OrganizationInvite:
     emailed:
       type: boolean
       description: Whether core emailed the invite. Decided once, when it was created.
+    emailStatus:
+      type: [string, "null"]
+      enum: [pending, sent, failed, null]
+      description: |
+        How the invite's email is doing, from the notification that carries it: `pending` until
+        delivered, `sent`, or `failed` once core gave up (resend it). `null` when the invite was
+        not emailed.
     invitedBy:
       type: string
       format: uuid

@@ -623,6 +623,11 @@ export const RESOURCE_SCOPED: Allowlist = [
     "/v1/admin/organizations/:id/invites/:inviteId/revoke",
     "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
   ],
+  [
+    "post",
+    "/v1/admin/organizations/:id/invites/:inviteId/resend",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
 ];
 
 /**

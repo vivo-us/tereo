@@ -5,6 +5,12 @@ export type OrganizationInviteRole = "owner" | "admin" | "member";
 export type OrganizationInviteStatus =
   "pending" | "accepted" | "declined" | "revoked" | "expired" | "replaced";
 
+/**
+ * How an emailed invite's email is doing: `pending` until delivered, `sent`,
+ * or `failed` once core gave up (use `resend`). `null` when it was not emailed.
+ */
+export type OrganizationInviteEmailStatus = "pending" | "sent" | "failed";
+
 /** An invitation to join an organization, as the organization's staff see it. */
 export interface OrganizationInvite {
   id: string;
@@ -19,6 +25,8 @@ export interface OrganizationInvite {
   status: OrganizationInviteStatus;
   /** Whether core emailed the invite; decided once, at creation. */
   emailed: boolean;
+  /** Delivery state of the email; `null` when `emailed` is false. */
+  emailStatus: OrganizationInviteEmailStatus | null;
   /** The user who invited (a service's account for a client). */
   invitedBy: string;
   /** ISO-8601 timestamp. */

@@ -7,7 +7,7 @@ import { OrgIdParamSchema } from "../../schemas.js";
 import type { Request, Response } from "express";
 import {
   createInvite,
-  formatInvite,
+  formatInvites,
   mayInviteAs,
 } from "../../../../../../utils/organizationInvites.js";
 import {
@@ -65,5 +65,5 @@ export const listInvites = async (req: Request, res: Response) => {
     query,
     { direction }
   );
-  res.json({ ...page, data: page.data.map((i) => formatInvite(i)) });
+  res.json({ ...page, data: await formatInvites(page.data) });
 };

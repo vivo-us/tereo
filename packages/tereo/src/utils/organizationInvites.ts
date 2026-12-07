@@ -48,14 +48,65 @@ type InviteRow = NonNullable<
   Awaited<ReturnType<typeof db.organizationInvites.findById>>
 >;
 
+/** How the invite's email is doing: `null` when the invite was not emailed. */
+export type EmailStatus = "pending" | "sent" | "failed" | null;
+
+/**
+ * The delivery state of each invite's email, from its linked notification:
+ * `sent` once delivered, `failed` once every attempt is settled and none
+ * went, else `pending`. An emailed invite whose notification is gone
+ * (retention dropped it, long after the invite itself ended) reads `sent`.
+ */
+export const emailStatusesOf = async (
+  invites: Array<Pick<InviteRow, "id" | "emailed" | "emailNotificationId">>
+): Promise<Map<string, EmailStatus>> => {
+  const found = new Map(
+    (
+      await db.notifications.statusesByIds(
+        invites.flatMap((i) =>
+          i.emailNotificationId ? [i.emailNotificationId] : []
+        )
+      )
+    ).map((n) => [n.id, n.status])
+  );
+  return new Map(
+    invites.map((i): [string, EmailStatus] => {
+      if (!i.emailed) return [i.id, null];
+      const status = i.emailNotificationId
+        ? found.get(i.emailNotificationId)
+        : undefined;
+      if (status === undefined) return [i.id, "sent"];
+      return [
+        i.id,
+        status === "pending"
+          ? "pending"
+          : status === "sent"
+            ? "sent"
+            : "failed",
+      ];
+    })
+  );
+};
+
+/** The invites as the API shows them, each with its email status. */
+export const formatInvites = async (invites: InviteRow[]) => {
+  const statuses = await emailStatusesOf(invites);
+  return invites.map((i) => formatInvite(i, statuses.get(i.id) ?? null));
+};
+
 /** The invite as the API shows it. `link` is the one place a token leaves core, and only when no email carried it. */
-export const formatInvite = (invite: InviteRow, link?: string) => ({
+export const formatInvite = (
+  invite: InviteRow,
+  emailStatus: EmailStatus,
+  link?: string
+) => ({
   id: invite.id,
   organizationId: invite.organizationId,
   email: invite.email,
   role: invite.role,
   status: invite.status,
   emailed: invite.emailed,
+  emailStatus,
   invitedBy: invite.invitedBy,
   expiresAt: invite.expiresAt.toISOString(),
   createdAt: invite.createdAt.toISOString(),
@@ -152,6 +203,37 @@ export const inviteEmailContent = ({
   };
 };
 
+/** Queues the invitation email and records its notification on the invite. */
+const sendInviteEmailTx = async (
+  tx: Prisma.TransactionClient,
+  {
+    invite,
+    inviterId,
+    orgName,
+    link,
+  }: {
+    invite: Pick<InviteRow, "id" | "email" | "role" | "expiresAt">;
+    inviterId: string;
+    orgName: string;
+    link: string;
+  }
+) => {
+  const inviter = await db.users.get(inviterId, tx);
+  const { id } = await notifyTx(tx, {
+    channel: "email",
+    sensitive: true,
+    recipients: [{ address: invite.email }],
+    content: inviteEmailContent({
+      inviterName: inviter?.name,
+      orgName,
+      role: invite.role,
+      link,
+      expiresAt: invite.expiresAt,
+    }),
+  });
+  return db.organizationInvites.linkEmail(invite.id, id, tx);
+};
+
 /**
  * Invites the address to the organization at `role`, in one transaction: an
  * earlier pending invite for the address is replaced, and the link is emailed
@@ -230,18 +312,11 @@ export const createInvite = async ({
     const link = `${uiBase()}/invite?token=${token}`;
 
     if (emailed) {
-      const inviter = await db.users.get(auth.userId, tx);
-      await notifyTx(tx, {
-        channel: "email",
-        sensitive: true,
-        recipients: [{ address }],
-        content: inviteEmailContent({
-          inviterName: inviter?.name,
-          orgName: org.name,
-          role,
-          link,
-          expiresAt,
-        }),
+      await sendInviteEmailTx(tx, {
+        invite,
+        inviterId: auth.userId,
+        orgName: org.name,
+        link,
       });
     }
 
@@ -261,7 +336,11 @@ export const createInvite = async ({
       entityId: invite.id,
       data: eventData(invite),
     });
-    return formatInvite(invite, emailed ? undefined : link);
+    return formatInvite(
+      invite,
+      emailed ? "pending" : null,
+      emailed ? undefined : link
+    );
   });
 };
 
@@ -291,7 +370,76 @@ export const revokeInvite = async ({
         "invite_not_pending"
       );
     }
-    return formatInvite(ended);
+    return formatInvite(
+      ended,
+      (await emailStatusesOf([ended])).get(ended.id) ?? null
+    );
+  });
+
+/**
+ * Sends a pending, unexpired, emailed invite again: the token is replaced (the
+ * link in the first email stops working), the email is queued anew and linked,
+ * and `expiresAt` stays. Refuses what is not an open invite (409
+ * `invite_not_pending`), one that no email carried (409 `invite_not_emailed`:
+ * the inviter holds its link) and an inactive organization. Nothing here looks
+ * at the address's account. Audited; no event, since the invite's state does
+ * not change.
+ */
+export const resendInvite = async ({
+  auth,
+  organizationId,
+  inviteId,
+}: {
+  auth: Actor;
+  organizationId: string;
+  inviteId: string;
+}) =>
+  withTransaction(async (tx) => {
+    const found = await db.organizationInvites.findById(inviteId, tx);
+    if (!found || found.organizationId !== organizationId) {
+      throw inviteNotFound();
+    }
+    await db.organizationInvites.lockAddress(organizationId, found.email, tx);
+    const current = await db.organizationInvites.findById(inviteId, tx);
+    if (!current || !isOpen(current)) throw invitePending();
+    if (!current.emailed) {
+      throw new ConflictError(
+        "This invite was not emailed: there is no email to send again",
+        "invite_not_emailed"
+      );
+    }
+    const org = await db.organizations.getAny(organizationId, tx);
+    if (!org.isActive) {
+      throw new ConflictError(
+        "This organization is inactive; it cannot invite anyone",
+        "organization_not_active"
+      );
+    }
+
+    const token = newInviteToken();
+    const link = `${uiBase()}/invite?token=${token}`;
+    const rotated = await db.organizationInvites.rotateToken(
+      current.id,
+      hashInviteToken(token),
+      tx
+    );
+    if (!rotated) throw invitePending();
+    const invite = await sendInviteEmailTx(tx, {
+      invite: rotated,
+      inviterId: rotated.invitedBy,
+      orgName: org.name,
+      link,
+    });
+    await logAuditTx(tx, {
+      auth,
+      organizationId,
+      action: "UPDATE",
+      entityType: "organizationInvite",
+      entityId: invite.id,
+      entityName: invite.email,
+      metadata: { resend: true },
+    });
+    return formatInvite(invite, "pending");
   });
 
 type UserRow = Awaited<ReturnType<typeof db.users.get>>;
@@ -738,7 +886,10 @@ const declineTx = async (
       entityId: declined.id,
       data: eventData(declined),
     });
-    return formatInvite(declined);
+    return formatInvite(
+      declined,
+      (await emailStatusesOf([declined])).get(declined.id) ?? null
+    );
   });
 };
 

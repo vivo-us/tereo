@@ -48,6 +48,22 @@ export class OrganizationInvitesClient {
       inviteId
     );
   }
+
+  /**
+   * Sends a pending, emailed invite again with a new link (the old one stops
+   * working); `expiresAt` is kept. Throws with 409 `invite_not_pending` when
+   * the invite is no longer open, 409 `invite_not_emailed` when no email
+   * carried it, and 429 at the same limits as `create`.
+   */
+  async resend(
+    organizationId: string,
+    inviteId: string
+  ): Promise<OrganizationInvite> {
+    return await requests.auth.resendOrganizationInvite(
+      organizationId,
+      inviteId
+    );
+  }
 }
 
 /** Organization-side operations for an app service. */
