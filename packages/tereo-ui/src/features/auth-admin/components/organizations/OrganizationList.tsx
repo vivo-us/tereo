@@ -15,12 +15,24 @@ import {
   TableCellLink,
 } from "@kosmeo-ui/react";
 
+/**
+ * Whether any row offers an action: archiving is offered only for an
+ * inactive or already archived organization, so a list of active ones has
+ * none and the Actions column would be empty.
+ */
+export const hasRowActions = (rows: Organization[], canArchive: boolean) =>
+  canArchive && rows.some((org) => org.archivedAt !== null || !org.isActive);
+
 export const OrganizationList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
   const { data, hasMore, isLoading, onQueryChange, reload } =
     useInfiniteOrganizations();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const showActions = hasRowActions(
+    data,
+    hasPermission("tereo.organizations.archive")
+  );
 
   const columns: TableColumn<Organization>[] = useMemo(
     () => [
@@ -67,17 +79,21 @@ export const OrganizationList = () => {
         dataKey: "createdAt",
         cellElement: (org) => formatDate(org.createdAt),
       },
-      {
-        title: "Actions",
-        disableRowClick: true,
-        width: "7rem",
-        align: "center",
-        cellElement: (org) => (
-          <ArchiveRestoreOrganizationListButton organization={org} />
-        ),
-      },
+      ...(showActions
+        ? [
+            {
+              title: "Actions",
+              disableRowClick: true,
+              width: "7rem",
+              align: "center" as const,
+              cellElement: (org: Organization) => (
+                <ArchiveRestoreOrganizationListButton organization={org} />
+              ),
+            },
+          ]
+        : []),
     ],
-    []
+    [showActions]
   );
 
   const menu: InfiniteScrollMenu = useMemo(

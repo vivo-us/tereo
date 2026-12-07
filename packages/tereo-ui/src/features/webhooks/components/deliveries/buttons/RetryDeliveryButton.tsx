@@ -43,6 +43,7 @@ const RetryDeliveryButton = ({
     <IconButton
       icon={faRotateRight}
       title="Retry"
+      aria-label="Retry"
       variant="secondary"
       size="sm"
       isLoading={retryMutation.isPending}

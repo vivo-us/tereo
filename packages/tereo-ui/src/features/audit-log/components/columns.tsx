@@ -18,11 +18,13 @@ const timestamp = (
 ): TableColumn<AuditLogEntry> => ({
   title: "Timestamp",
   dataKey: "createdAt",
-  width: "13rem",
+  width: "11rem",
   cellElement: (entry) =>
     opener(
       entry,
-      <span title={entry.createdAt}>{formatTimestamp(entry.createdAt)}</span>
+      <span className="t-nowrap" title={entry.createdAt}>
+        {formatTimestamp(entry.createdAt)}
+      </span>
     ),
 });
 
@@ -41,7 +43,10 @@ const user: TableColumn<AuditLogEntry> = {
   dataKey: "userId",
   width: "16rem",
   cellElement: (entry) => (
-    <span title={`${entry.user.email} (${entry.userId})`}>
+    <span
+      className="t-truncate"
+      title={`${entry.user.email} (${entry.userId})`}
+    >
       {formatUser(entry.user)}
     </span>
   ),
@@ -52,7 +57,7 @@ const organization: TableColumn<AuditLogEntry> = {
   dataKey: "organizationId",
   width: "12rem",
   cellElement: (entry) => (
-    <span title={entry.organizationId ?? undefined}>
+    <span className="t-truncate" title={entry.organizationId ?? undefined}>
       {formatOrganization(entry)}
     </span>
   ),
@@ -76,9 +81,13 @@ const entity: TableColumn<AuditLogEntry> = {
   dataKey: "entityName",
   cellElement: (entry) =>
     entry.entityName ? (
-      <span title={entry.entityId}>{entry.entityName}</span>
+      <span className="t-truncate t-truncate-wide" title={entry.entityId}>
+        {entry.entityName}
+      </span>
     ) : (
-      entry.entityId
+      <span className="t-truncate t-truncate-wide" title={entry.entityId}>
+        {entry.entityId}
+      </span>
     ),
 };
 

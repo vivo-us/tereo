@@ -23,6 +23,8 @@ const DownloadObjectButton = ({
   return (
     <IconButton
       icon={faDownload}
+      title="Download"
+      aria-label="Download"
       onClick={handleDownload}
       variant="primary"
       size="sm"
