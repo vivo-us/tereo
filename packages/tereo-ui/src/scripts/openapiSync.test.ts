@@ -1,6 +1,12 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { parse } from "yaml";
 import path from "node:path";
@@ -39,5 +45,20 @@ describe("openapi-sync", () => {
     const json = readFileSync(path.join(outDir, "tereo.json"), "utf8");
     expect(yaml).toBe(SPEC);
     expect(JSON.parse(json)).toEqual(parse(SPEC));
+  });
+
+  it("only warns when the source is missing, and writes nothing", () => {
+    const outDir = path.join(dir, "out");
+    const result = spawnSync("node", [
+      script,
+      "--source",
+      path.join(dir, "missing.yaml"),
+      "--out-dir",
+      outDir,
+    ]);
+
+    expect(result.status).toBe(0);
+    expect(result.stderr.toString()).toContain("not found");
+    expect(existsSync(outDir)).toBe(false);
   });
 });
