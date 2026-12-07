@@ -23,6 +23,20 @@ import {
   uploadTestObjectAndGetId,
 } from "../support/files.js";
 
+// Ticks take batches from every bucket, so rows other suites leave behind
+// can share them; keep ticking until `remaining` reports none of ours, and
+// fail loudly (rather than stop silently) if the tick cap is reached.
+const MAX_SWEEP_TICKS = 100;
+async function sweepUntilEmpty(remaining: () => Promise<number>) {
+  for (let tick = 0; tick < MAX_SWEEP_TICKS; tick++) {
+    if ((await remaining()) === 0) return;
+    await processShareSweepTick();
+  }
+  throw new Error(
+    `shares still left after ${MAX_SWEEP_TICKS} sweep ticks (batch limit ${SHARE_SWEEP_BATCH_LIMIT})`
+  );
+}
+
 describe("processShareSweepTick", () => {
   describe("Shares", () => {
     interface ShareResponse {
@@ -111,13 +125,6 @@ describe("processShareSweepTick", () => {
       });
 
       it("fills at most a batch per tick, and asks for another when it filled one", async () => {
-        // The sweep takes batches from every bucket; other suites' rows would
-        // fill them, so clear those first.
-        for (
-          let i = 0;
-          i < 100 && (await processShareSweepTick()).hasMore;
-          i++
-        );
         const share = await create();
         const createdAt = new Date(Date.now() - 370 * 24 * 60 * 60 * 1000);
         const row = await prisma.share.update({
@@ -139,13 +146,7 @@ describe("processShareSweepTick", () => {
         const left = await prisma.share.count({ where: ours });
         expect(left).toBeGreaterThanOrEqual(1);
 
-        for (
-          let i = 0;
-          i < 5 && (await prisma.share.count({ where: ours }));
-          i++
-        ) {
-          await processShareSweepTick();
-        }
+        await sweepUntilEmpty(() => prisma.share.count({ where: ours }));
         expect(await prisma.share.count({ where: ours })).toBe(0);
 
         const entries = await prisma.auditLogEntry.findMany({
