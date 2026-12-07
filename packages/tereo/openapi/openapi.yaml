@@ -627,7 +627,10 @@ info:
       urlencoded form) is `400 invalid_request` on every route. On every `/v1` route, a query
       parameter or body field the operation does not list is also `400 invalid_request`, with one
       entry in `issues` per name ("Unknown query parameter", "Unknown field"; the path is dotted);
-      a route that reads no body accepts none, though an absent body or `{}` passes
+      a route that reads no body accepts none, though an absent body or `{}` passes. Exceptions:
+      unknown text fields in a multipart upload, a non-JSON body on a POST that takes no body, the
+      query of the public share link (`/v1/files/shared/{token}`, so appended tracking parameters
+      such as `fbclid` are ignored), and the protocol routes (`/oauth`, `/.well-known`, `/scim`)
     - `payload_too_large` - A JSON or form body over the body parser's limit (`413`, every route):
       10 MB under `/v1/files`, `/v1/webhooks` and `/v1/audit`, 10 KB for the auth routes
     - `uri_too_long` - The URL's path is over 8 KiB or its query string over 64 KiB, in bytes as sent

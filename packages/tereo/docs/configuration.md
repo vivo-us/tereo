@@ -131,6 +131,11 @@ reads the same schema, so give it the same environment as core.
 Defaults are what core uses when the variable is unset. Numeric settings have bounds, given in the
 notes as a range; a value outside its range stops core at startup with the variable's name.
 
+An empty value counts as unset. Names removed in 0.10 (`JWT_ACCESS_TOKEN_TTL`, `JWT_REFRESH_TOKEN_TTL`,
+`USER_SESSION_TTL`, `USER_SESSION_IDLE_TTL`, `AUTHORIZATION_CODE_TTL`, `LOGIN_FLOW_TTL`,
+`TOTP_VERIFICATION_TTL`, `TOTP_SETUP_TTL`, `ACCESS_LOG_RETENTION_DAYS`, `PROVISIONING_FILE`) are not
+read; while one is set to a non-empty value, core refuses to start and names its replacement.
+
 ### Process and network
 
 | Variable                                  | Default                                     | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
