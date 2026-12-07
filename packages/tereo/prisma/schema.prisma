@@ -1749,7 +1749,7 @@ model AuditLogEntry {
   // entity_id is polymorphic — references PKs across many services and types
   // (some Int autoincrement, some UUID, some compound). Stays TEXT.
   entityId       String        @map("entity_id")
-  entityName     String?       @map("entity_name") @db.VarChar(500)
+  entityName     String?       @map("entity_name") @db.VarChar(1024)
   changes        Json?
   metadata       Json?
   ipAddress      String?       @map("ip_address") @db.VarChar(45)

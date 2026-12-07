@@ -134,4 +134,21 @@ describe("PUT /v1/files/buckets/:name/objects/*objectKey", () => {
     });
     expect(count).toBe(0);
   });
+
+  it("uploads a 1024-character key and audits it", async () => {
+    const bucket = await createTestBucket(token);
+    const key = `${"k".repeat(1020)}.txt`;
+    const uploaded = await uploadTestObject(
+      token,
+      bucket.name,
+      key,
+      createTestFile("long key")
+    );
+
+    const entry = await prisma.auditLogEntry.findFirstOrThrow({
+      where: { entityId: uploaded.id, action: "CREATE" },
+    });
+    expect(key).toHaveLength(1024);
+    expect(entry.entityName).toBe(key);
+  });
 });
