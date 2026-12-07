@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authMock, sentIfMatch } from "@/testing/authMock";
+import { flushSearchListBlur } from "@/testing/searchList";
 import { UserReportsCard } from "./UserReportsCard";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
@@ -169,6 +170,7 @@ describe("UserReportsCard", () => {
     ).toBeVisible();
     await user.click(await screen.findByText("boss@example.com"));
     await user.click(screen.getByRole("button", { name: "Save" }));
+    await flushSearchListBlur();
 
     await waitFor(() =>
       expect(authMock.axios.put).toHaveBeenCalledWith(
@@ -211,6 +213,7 @@ describe("UserReportsCard", () => {
     await user.click(await screen.findByRole("button", { name: "Change" }));
     await user.click(await screen.findByText("boss@example.com"));
     await user.click(screen.getByRole("button", { name: "Save" }));
+    await flushSearchListBlur();
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith("That would make a loop")
