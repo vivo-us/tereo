@@ -1,6 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { formatAdminUser, formatUser } from "../../../../utils/transformers.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { CreateUserSchema, ListUsersQuerySchema } from "./schemas.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
@@ -9,11 +8,17 @@ import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
+import {
   pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
 
 export const createUser = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateUserSchema, req);
 

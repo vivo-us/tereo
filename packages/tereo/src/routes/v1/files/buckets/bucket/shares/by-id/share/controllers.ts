@@ -19,6 +19,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../../../utils/validateReq.js";
 import {
   assertIfMatch,
@@ -59,6 +61,7 @@ export const shareVersion = (representation: unknown): unknown => {
  * GET /buckets/:name/shares/by-id/:id
  */
 export const getShare = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name, id } = validateParams(shareIdParamSchema, req);
 
@@ -107,6 +110,7 @@ const loosensShare = (
  * PATCH /buckets/:name/shares/by-id/:id
  */
 export const updateShare = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name, id } = validateParams(shareIdParamSchema, req);
   const body = validateBody(updateShareBodySchema, req);
@@ -230,6 +234,8 @@ export const updateShare = async (req: Request, res: Response) => {
  * DELETE /buckets/:name/shares/by-id/:id — soft revoke.
  */
 export const revokeShare = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { name, id } = validateParams(shareIdParamSchema, req);
 

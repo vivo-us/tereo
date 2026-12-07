@@ -2,7 +2,6 @@ import { clientSecretName } from "../../../../utils/identityProviders/clientSecr
 import { assertMayCountAsMfa } from "../../../../utils/identityProviders/mfaGuard.js";
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { formatProvider } from "../../../../utils/identityProviders/format.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { BadRequestError, ConflictError } from "../../../../utils/errors.js";
 import { adapterFor } from "../../../../utils/identityProviders/index.js";
 import { mapUniqueViolation } from "../../../../utils/prismaErrors.js";
@@ -13,6 +12,11 @@ import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import { v7 as uuidv7 } from "uuid";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
   pageWindow,
@@ -37,6 +41,7 @@ export const listIdentityProviders = async (req: Request, res: Response) => {
 };
 
 export const createIdentityProvider = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateIdentityProviderSchema, req);
 

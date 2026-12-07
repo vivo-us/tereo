@@ -8,6 +8,7 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   assertIfMatch,
@@ -47,6 +48,7 @@ export const listGroupRoles = async (req: Request, res: Response) => {
  * each role added and take away each role removed.
  */
 export const setGroupRoles = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { group, grantable, callerOrgRole } = await loadAuthorizedGroup(
     req,

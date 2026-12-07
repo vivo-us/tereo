@@ -1,11 +1,11 @@
 import { validateUser, type AuthContext } from "../../../../middleware/auth.js";
 import { ForbiddenError, BadRequestError } from "../../../../utils/errors.js";
+import { validateBody, refuseQuery } from "../../../../utils/validateReq.js";
 import { assertEmitScope } from "../../../../middleware/organizationId.js";
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
 import { emitEventSchema, batchEmitEventSchema } from "./schemas.js";
 import { CORE_SERVICE_ID } from "../../../../definitions/index.js";
 import { hasPermission } from "../../../../utils/permissions.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
 import {
@@ -76,6 +76,7 @@ const assertOrganizationsExist = async (organizationIds: string[]) => {
 };
 
 export const emitEvent = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(emitEventSchema, req);
   assertNoReservedEventTypes([body.eventType]);
@@ -87,6 +88,7 @@ export const emitEvent = async (req: Request, res: Response) => {
 };
 
 export const batchEmitEvents = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(batchEmitEventSchema, req);
   const eventTypes = body.events.map((e) => e.eventType);

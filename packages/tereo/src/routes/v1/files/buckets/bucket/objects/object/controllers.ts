@@ -26,6 +26,7 @@ import {
   validateHeaders,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../../utils/validateReq.js";
 import {
   BadRequestError,
@@ -60,6 +61,7 @@ export const authorizeUpload = async (
   res: Response,
   next: NextFunction
 ) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   standardizeObjectKey(req);
   const params = validateParams(objectParamsSchema, req);

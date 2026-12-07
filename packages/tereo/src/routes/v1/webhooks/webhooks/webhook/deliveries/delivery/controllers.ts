@@ -1,7 +1,6 @@
 import { enqueueCommittedDelivery } from "../../../../../../../jobs/webhookQueues.js";
 import { webhookScope } from "../../../../../../../utils/webhookOwnership.js";
 import { withTransaction } from "../../../../../../../utils/transaction.js";
-import { validateParams } from "../../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../../middleware/auth.js";
 import { logAuditTx } from "../../../../../../../utils/outbox.js";
 import { assertRetryableEndpoint } from "../controllers.js";
@@ -17,12 +16,18 @@ import {
   redactUnreadable,
 } from "../../../../../../../utils/webhookAccess.js";
 import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../../utils/validateReq.js";
+import {
   BadRequestError,
   ArchivedError,
   ForbiddenError,
 } from "../../../../../../../utils/errors.js";
 
 export const getDelivery = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { id, deliveryId } = validateParams(webhookDeliveryIdParamSchema, req);
@@ -39,6 +44,8 @@ export const getDelivery = async (req: Request, res: Response) => {
 };
 
 export const retryDelivery = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;

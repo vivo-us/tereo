@@ -1,5 +1,5 @@
+import { validateBody, refuseQuery } from "../../../../utils/validateReq.js";
 import { AcceptNewPersonSchema, AcceptSignedInSchema } from "../schemas.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import type { Request, Response } from "express";
 import {
   acceptInviteAsNewPerson,
@@ -12,6 +12,7 @@ import {
  * account here.
  */
 export const postAccept = async (req: Request, res: Response) => {
+  refuseQuery(req);
   if (req.auth) {
     const { token } = validateBody(AcceptSignedInSchema, req);
     res.json(await acceptInviteWithToken(req.auth, token));

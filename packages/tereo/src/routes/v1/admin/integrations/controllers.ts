@@ -1,5 +1,4 @@
 import { assertAdministersOrganization } from "../../../../utils/orgRoleAuth.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { createIntegrationTx } from "../../../../utils/integrations.js";
 import { formatIntegration } from "../../../../utils/transformers.js";
 import { withTransaction } from "../../../../utils/transaction.js";
@@ -8,6 +7,11 @@ import { validateUser } from "../../../../utils/auth.js";
 import { slugify } from "../../../../utils/services.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   pageWindow,
   buildCursorPageResponse,
@@ -26,6 +30,7 @@ import {
  * in this response and nowhere else — only its hash is stored.
  */
 export const createIntegration = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateIntegrationSchema, req);
 

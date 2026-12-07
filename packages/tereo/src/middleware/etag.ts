@@ -79,7 +79,13 @@ const representation = (read: RequestHandler, req: Request): Promise<unknown> =>
       json: (body: unknown) => resolve(body),
       send: (body: unknown) => resolve(body),
     };
-    Promise.resolve(read(req, stub as unknown as Response, reject)).catch(
+    // The read answers for the resource alone: the caller's query (paging) and
+    // body belong to the request that asked, and the read refuses both.
+    const asRead = Object.create(req, {
+      query: { value: {} },
+      body: { value: undefined },
+    }) as Request;
+    Promise.resolve(read(asRead, stub as unknown as Response, reject)).catch(
       reject
     );
   });

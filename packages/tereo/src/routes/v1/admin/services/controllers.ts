@@ -1,4 +1,3 @@
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { createServiceTx, slugify } from "../../../../utils/services.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { withDeciders } from "../../../../utils/serviceAccess.js";
@@ -7,6 +6,11 @@ import { BadRequestError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   pageWindow,
   buildCursorPageResponse,
@@ -27,6 +31,7 @@ import {
  * response and nowhere else — only its hash is stored.
  */
 export const createService = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateServiceSchema, req);
 

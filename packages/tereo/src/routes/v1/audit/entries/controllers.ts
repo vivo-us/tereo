@@ -1,4 +1,3 @@
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { withAuditIdempotency } from "../../../../utils/auditIdempotency.js";
 import { CORE_SERVICE, CORE_SOURCE } from "../../../../definitions/index.js";
 import { callerService } from "../../../../utils/callerService.js";
@@ -10,6 +9,11 @@ import {
   assertAuditWriteScope,
   auditOrganizationQuerySchema,
 } from "../../../../middleware/organizationId.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   BadRequestError,
   UnprocessableEntityError,
@@ -110,6 +114,7 @@ const assertSourceAllowed = async (
 };
 
 export const createEntry = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { idempotencyKey, ...entryData } = validateBody(createEntrySchema, req);
   await assertAuditWriteScope(auth, [entryData.organizationId]);
@@ -130,6 +135,7 @@ export const createEntry = async (req: Request, res: Response) => {
 };
 
 export const createBatch = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { idempotencyKey, entries } = validateBody(createBatchSchema, req);
   await assertAuditWriteScope(

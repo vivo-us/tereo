@@ -22,6 +22,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   revokePreviousSecretTx,
@@ -49,6 +51,7 @@ const getEditable = async (req: Request) => {
 };
 
 export const getIntegration = async (req: Request, res: Response) => {
+  refuseQuery(req);
   res.json(formatAdminIntegration(await getRow(req)));
 };
 
@@ -57,6 +60,7 @@ export const getIntegration = async (req: Request, res: Response) => {
  * A deactivated integration's tokens stop.
  */
 export const updateIntegration = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(UpdateIntegrationSchema, req);
   const existing = await getEditable(req);
@@ -88,6 +92,7 @@ export const updateIntegration = async (req: Request, res: Response) => {
  * roles otherwise. The caller must hold what is newly granted.
  */
 export const setRoles = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { roleIds } = validateBody(SetIntegrationRolesSchema, req);
   const existing = await getEditable(req);
@@ -107,6 +112,7 @@ export const setRoles = async (req: Request, res: Response) => {
  * so tereo.services.access.write, as for a client's audience.
  */
 export const setAudiences = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   assertMayChangeAudience(auth);
   const { slugs } = validateBody(SetIntegrationAudiencesSchema, req);
@@ -127,6 +133,8 @@ export const setAudiences = async (req: Request, res: Response) => {
  * `SERVICE_SECRET_OVERLAP_HOURS`, as for services.
  */
 export const regenerateSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const integration = await getEditable(req);
   const { plainSecret, hashedSecret } = generateClientSecret();
@@ -180,6 +188,8 @@ export const regenerateSecret = async (req: Request, res: Response) => {
  * cannot express it, and a leaked old secret must not wait out the overlap.
  */
 export const revokePreviousSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const integration = integrationRef(await getRow(req));
 

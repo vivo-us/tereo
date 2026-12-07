@@ -1,12 +1,16 @@
 import { withTransaction } from "../../../../../utils/transaction.js";
 import { formatGroup } from "../../../../../utils/transformers.js";
-import { validateBody } from "../../../../../utils/validateReq.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "./middleware.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import { UpdateGroupSchema } from "./schemas.js";
+import {
+  validateBody,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../utils/validateReq.js";
 import {
   notifyGroupChangeTx,
   archiveGroup as archiveGroupChange,
@@ -37,11 +41,13 @@ export const groupVersion = async (representation: unknown) => {
 };
 
 export const getGroup = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { group } = await loadAuthorizedGroup(req, "read");
   res.json(await withMemberCount(group));
 };
 
 export const updateGroup = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { group, grantable, callerOrgRole } = await loadAuthorizedGroup(
     req,
@@ -71,6 +77,8 @@ export const updateGroup = async (req: Request, res: Response) => {
 };
 
 export const archiveGroup = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { group, grantable, callerOrgRole } = await loadAuthorizedGroup(
     req,
@@ -94,6 +102,8 @@ export const archiveGroup = async (req: Request, res: Response) => {
 };
 
 export const restoreGroup = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { group, grantable, callerOrgRole } = await loadAuthorizedGroup(
     req,

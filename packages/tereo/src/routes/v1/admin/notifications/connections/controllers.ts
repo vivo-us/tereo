@@ -14,6 +14,7 @@ import {
 import {
   validateBody,
   validateQuery,
+  refuseQuery,
 } from "../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -55,6 +56,7 @@ export const listConnections = async (req: Request, res: Response) => {
 };
 
 export const createConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateConnectionSchema, req);
   const adapter = getAdapter(body.channel);

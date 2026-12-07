@@ -9,6 +9,7 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../utils/validateReq.js";
 import {
   getManagedGuest,
@@ -17,6 +18,7 @@ import {
 } from "../../../../../utils/guests.js";
 
 export const getGuest = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(GuestIdParamSchema, req);
   const user = await getManagedGuest(auth, id);
@@ -27,6 +29,7 @@ export const getGuest = async (req: Request, res: Response) => {
 };
 
 export const updateGuest = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(GuestIdParamSchema, req);
   const body = validateBody(UpdateGuestSchema, req);

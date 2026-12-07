@@ -169,6 +169,36 @@ export const validateQuery = <T extends ZodSchema>(
   return lowerCaseUuids(schema, result.data) as z.infer<T>;
 };
 
+/**
+ * For a handler that takes no query: any key is a 400 `invalid_request`.
+ * `allow` names schemas whose keys an earlier middleware reads from the query.
+ */
+export const refuseQuery = (req: Request, ...allow: ZodSchema[]): void => {
+  refuseUnknownQueryKeys(req.query, allow);
+};
+
+/**
+ * For a handler that reads no body: an absent body or `{}` passes, anything
+ * else is a 400 `invalid_request` with one issue per field.
+ */
+export const refuseBody = (req: Request): void => {
+  const body: unknown = req.body;
+  if (body === undefined || body === null) return;
+  const issues: ValidationIssue[] =
+    typeof body === "object" && !Array.isArray(body)
+      ? Object.keys(body).map((key) => ({
+          path: key,
+          message: "Unknown field",
+        }))
+      : [{ path: "", message: "Request body must be empty" }];
+  if (issues.length > 0) {
+    throw new ValidationError(
+      `Invalid request body. ${issues.map((i) => `${i.path}: ${i.message}`).join(", ")}`,
+      issues
+    );
+  }
+};
+
 export const validateBody = <T extends ZodSchema>(
   schema: T,
   req: Request

@@ -1,7 +1,7 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
+import { validateBody, refuseQuery } from "../../../../utils/validateReq.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { assertGlobalAdmin } from "../../../../utils/grants.js";
-import { validateBody } from "../../../../utils/validateReq.js";
 import { validateUser } from "../../../../utils/auth.js";
 import { RotateSigningKeySchema } from "./schemas.js";
 import type { Request, Response } from "express";
@@ -10,7 +10,8 @@ import {
   rotateSigningKey,
 } from "../../../../utils/keys.js";
 
-export const listSigningKeys = async (_req: Request, res: Response) => {
+export const listSigningKeys = async (req: Request, res: Response) => {
+  refuseQuery(req);
   res.json({ keys: describeSigningKeys() });
 };
 
@@ -23,6 +24,7 @@ export const listSigningKeys = async (_req: Request, res: Response) => {
  * `tereo.signing-key.rotated` is emitted.
  */
 export const rotateSigningKeys = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { immediate } = validateBody(RotateSigningKeySchema, req);
   // It refuses every token issued so far, which no narrower permission is

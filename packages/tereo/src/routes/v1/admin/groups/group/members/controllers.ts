@@ -7,6 +7,7 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -47,6 +48,7 @@ export const listMembers = async (req: Request, res: Response) => {
  * every role the group holds.
  */
 export const addMembers = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { group, grantable, callerOrgRole } = await loadAuthorizedGroup(
     req,

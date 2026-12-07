@@ -18,6 +18,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   deleteLoginClientTx,
@@ -125,6 +127,7 @@ const assertOwnerOrAdmin = (
 };
 
 export const getClient = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const user = validateUser(req);
   const params = validateParams(ClientIdParamSchema, req);
 
@@ -134,6 +137,7 @@ export const getClient = async (req: Request, res: Response) => {
 };
 
 export const updateClient = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const user = validateUser(req);
   const params = validateParams(ClientIdParamSchema, req);
   await refuseServiceClient(params.id);
@@ -246,6 +250,8 @@ export const updateClient = async (req: Request, res: Response) => {
 };
 
 export const deleteClient = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const user = validateUser(req);
   const params = validateParams(ClientIdParamSchema, req);
   await refuseServiceClient(params.id);
@@ -280,6 +286,8 @@ export const deleteClient = async (req: Request, res: Response) => {
 };
 
 export const regenerateClientSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const user = validateUser(req);
   const params = validateParams(ClientIdParamSchema, req);
   await refuseServiceClient(params.id);

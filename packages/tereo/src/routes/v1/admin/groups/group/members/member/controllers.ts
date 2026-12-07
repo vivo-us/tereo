@@ -1,16 +1,22 @@
 import { withTransaction } from "../../../../../../../utils/transaction.js";
-import { validateParams } from "../../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../../middleware/auth.js";
 import { NotFoundError } from "../../../../../../../utils/errors.js";
 import { loadAuthorizedGroup } from "../../middleware.js";
 import { MemberUserIdParamSchema } from "./schemas.js";
 import type { Request, Response } from "express";
 import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../../utils/validateReq.js";
+import {
   notifyGroupChangeTx,
   removeMembers,
 } from "../../../../../../../utils/groups.js";
 
 export const removeMember = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { group, grantable, callerOrgRole } = await loadAuthorizedGroup(
     req,

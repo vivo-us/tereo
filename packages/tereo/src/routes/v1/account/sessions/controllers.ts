@@ -1,9 +1,13 @@
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { recordSessionsRevoked } from "../../../../utils/sessionEvents.js";
 import { endUserSessions } from "../../../../utils/sessions.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
   pageWindow,
@@ -54,6 +58,7 @@ export const getSessions = async (req: Request, res: Response) => {
   });
 };
 export const revokeAllSessions = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(RevokeAllSessionsSchema, req);
 

@@ -9,6 +9,8 @@ import type { Request, Response } from "express";
 import {
   validateParams,
   validateQuery,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../../utils/validateReq.js";
 import {
   assertMayGrantScim,
@@ -51,6 +53,8 @@ export const listScimTokens = async (req: Request, res: Response) => {
 };
 
 export const createScimToken = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id: providerId } = validateParams(IdentityProviderIdParamSchema, req);
   const connection = await db.scim.getConnectionByProvider(providerId);

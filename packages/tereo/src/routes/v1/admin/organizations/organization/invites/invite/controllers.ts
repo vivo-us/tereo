@@ -1,5 +1,4 @@
 import { requireOrgRole } from "../../../../../../../utils/orgRoleAuth.js";
-import { validateParams } from "../../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../../utils/auth.js";
 import db from "../../../../../../../utils/db/index.js";
 import { InviteParamsSchema } from "./schemas.js";
@@ -9,8 +8,14 @@ import {
   inviteNotFound,
   revokeInvite,
 } from "../../../../../../../utils/organizationInvites.js";
+import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../../utils/validateReq.js";
 
 export const getInvite = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const params = validateParams(InviteParamsSchema, req);
   await requireOrgRole("admin", req, params.id);
   const invite = await db.organizationInvites.findById(params.inviteId);
@@ -21,6 +26,8 @@ export const getInvite = async (req: Request, res: Response) => {
 };
 
 export const postRevokeInvite = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(InviteParamsSchema, req);
   await requireOrgRole("admin", req, params.id);

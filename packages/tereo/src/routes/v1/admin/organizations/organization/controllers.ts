@@ -15,6 +15,8 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   disconnectOrganizationSocketsTx,
@@ -35,6 +37,7 @@ import {
 } from "../../../../../utils/outbox.js";
 
 export const getOrganization = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const params = validateParams(OrgIdParamSchema, req);
   await requireOrgRole("member", req, params.id);
   // getAny: archived organizations stay viewable (read-only) by their
@@ -44,6 +47,7 @@ export const getOrganization = async (req: Request, res: Response) => {
 };
 
 export const updateOrganization = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
   await requireOrgRole("owner", req, params.id);
@@ -115,6 +119,8 @@ export const updateOrganization = async (req: Request, res: Response) => {
 };
 
 export const archiveOrganization = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
 
@@ -144,6 +150,8 @@ export const archiveOrganization = async (req: Request, res: Response) => {
 };
 
 export const restoreOrganization = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(OrgIdParamSchema, req);
 

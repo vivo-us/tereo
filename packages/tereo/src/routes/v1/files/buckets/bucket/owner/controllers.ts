@@ -19,6 +19,7 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   bucketEventScope,
@@ -31,6 +32,7 @@ import {
  * PUT /buckets/:name/owner
  */
 export const transferBucketOwnership = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const body = validateBody(transferOwnershipBodySchema, req);

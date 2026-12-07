@@ -22,6 +22,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../utils/validateReq.js";
 import {
   BrandingClientParamsSchema,
@@ -56,6 +58,7 @@ const view = async (
 };
 
 export const getClientBranding = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const user = validateUser(req);
   const client = await loadClient(req);
   await assertMayReadClientBranding(user, client);
@@ -63,6 +66,7 @@ export const getClientBranding = async (req: Request, res: Response) => {
 };
 
 export const putClientBranding = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const user = validateUser(req);
   const client = await loadClient(req);
   await assertMayEditClientBranding(user, client);
@@ -80,6 +84,8 @@ export const putClientBranding = async (req: Request, res: Response) => {
 };
 
 export const deleteClientBranding = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const user = validateUser(req);
   const client = await loadClient(req);
   await assertMayEditClientBranding(user, client);

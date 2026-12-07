@@ -18,6 +18,7 @@ import {
 import {
   validateParams,
   validateQuery,
+  refuseBody,
 } from "../../../../../../../utils/validateReq.js";
 import {
   ArchivedError,
@@ -34,6 +35,7 @@ import {
  * `PUT /admin/users/:id/roles` does.
  */
 export const removeRoleUser = async (req: Request, res: Response) => {
+  refuseBody(req);
   const auth = validateUser(req);
   const { id: roleId } = validateParams(RoleIdParamSchema, req);
   const { userId } = validateParams(UserIdParamSchema, req);

@@ -23,6 +23,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../utils/validateReq.js";
 import {
   assertScimAllows,
@@ -89,6 +90,7 @@ export const userVersion = async (representation: unknown) => {
 };
 
 export const getUser = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(UserIdParamSchema, req);
   const user = await db.users.get(id);
   res.json({
@@ -103,6 +105,7 @@ export const getUser = async (req: Request, res: Response) => {
 };
 
 export const updateUser = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   const body = validateBody(UpdateUserSchema, req);
@@ -263,6 +266,7 @@ export const updateUser = async (req: Request, res: Response) => {
 };
 
 export const getUserPermissions = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(UserIdParamSchema, req);
 
   await db.users.get(id);
@@ -297,6 +301,7 @@ const userRolesResponse = async (
 
 /** The user's roles, with the user's ETag: the version holding them. */
 export const getUserRoles = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(UserIdParamSchema, req);
   res.json(
     await withParentEtag(req, res, getUser, userVersion, async () => {
@@ -307,6 +312,7 @@ export const getUserRoles = async (req: Request, res: Response) => {
 };
 
 export const setUserRoles = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   const body = validateBody(SetUserRolesSchema, req);
@@ -447,6 +453,7 @@ export const getUserSessions = async (req: Request, res: Response) => {
 };
 
 export const revokeUserSession = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   const { sessionId } = validateBody(RevokeSessionSchema, req);
@@ -463,6 +470,7 @@ export const revokeUserSession = async (req: Request, res: Response) => {
 };
 
 export const revokeAllUserSessions = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   const body = validateBody(RevokeAllSessionsSchema, req);

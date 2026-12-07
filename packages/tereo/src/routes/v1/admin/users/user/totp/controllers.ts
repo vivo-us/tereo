@@ -1,6 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../../../utils/defaultOrganization.js";
 import { recordSessionsRevoked } from "../../../../../../utils/sessionEvents.js";
-import { validateParams } from "../../../../../../utils/validateReq.js";
 import { emitTx, logAuditTx } from "../../../../../../utils/outbox.js";
 import { endUserSessions } from "../../../../../../utils/sessions.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
@@ -11,12 +10,18 @@ import db from "../../../../../../utils/db/index.js";
 import { UserIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
 import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../utils/validateReq.js";
+import {
   assertMayResetCredentials,
   assertNotServiceAccount,
   assertNotSystemUser,
 } from "../guards.js";
 
 export const getUserTotpStatus = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(UserIdParamSchema, req);
 
   await db.users.get(id);
@@ -38,6 +43,8 @@ export const getUserTotpStatus = async (req: Request, res: Response) => {
  * anyone with tereo.users.write sign in past the user's MFA.
  */
 export const adminResetUserTotp = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   assertNotSystemUser(id);

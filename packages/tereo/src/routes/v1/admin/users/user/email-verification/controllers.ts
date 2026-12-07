@@ -1,10 +1,14 @@
 import { adminVerifySendTarget } from "../../../../../../middleware/rateLimit.js";
 import { withTransaction } from "../../../../../../utils/transaction.js";
-import { validateParams } from "../../../../../../utils/validateReq.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
 import { UserIdParamSchema } from "../schemas.js";
 import type { Request, Response } from "express";
+import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../utils/validateReq.js";
 import {
   assertEmailConfigured,
   assertVerifiable,
@@ -16,6 +20,8 @@ import {
  * response: only the inbox holds it, so the admin cannot confirm for them.
  */
 export const sendEmailVerification = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
 

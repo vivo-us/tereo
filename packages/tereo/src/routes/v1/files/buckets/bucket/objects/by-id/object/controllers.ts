@@ -18,6 +18,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../../../utils/validateReq.js";
 import {
   BadRequestError,
@@ -44,6 +46,7 @@ const patchableFields = (object: ObjectWithCurrent) => ({
  * Returns the object's metadata — same shape as the upload/list responses.
  */
 export const getObjectById = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const params = validateParams(byIdParamsSchema, req);
 
   const bucket = await getReadableBucket(req, params.name);
@@ -65,6 +68,8 @@ export const getObjectById = async (req: Request, res: Response) => {
  * as the new current version. Returns 204.
  */
 export const deleteObjectById = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const params = validateParams(byIdParamsSchema, req);
 
@@ -131,6 +136,7 @@ export const deleteObjectById = async (req: Request, res: Response) => {
  * by callers stay valid after a rename.
  */
 export const patchObject = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const params = validateParams(byIdParamsSchema, req);
   const body = validateBody(patchObjectBodySchema, req);

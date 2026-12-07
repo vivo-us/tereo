@@ -1,12 +1,12 @@
 import { getDefaultOrganizationId } from "../../../utils/defaultOrganization.js";
 import { PASSWORD_LINK_PURPOSES } from "../../../utils/db/userLinkTokens.js";
+import { validateBody, refuseQuery } from "../../../utils/validateReq.js";
 import { recordSessionsRevoked } from "../../../utils/sessionEvents.js";
 import { hashPassword, hashFlowToken } from "../../../utils/crypto.js";
 import { canResetPassword } from "../../../utils/passwordReset.js";
 import { markEmailVerified } from "../../../utils/userLinks.js";
 import { emitTx, logAuditTx } from "../../../utils/outbox.js";
 import { endUserSessions } from "../../../utils/sessions.js";
-import { validateBody } from "../../../utils/validateReq.js";
 import { isUsableAccount } from "../../../utils/users.js";
 import { NotFoundError } from "../../../utils/errors.js";
 import { emailDomain } from "../../../utils/email.js";
@@ -87,6 +87,7 @@ export const findUsableSetupToken = async (req: Request, token: string) => {
  * two concurrent requests with one token exactly one wins.
  */
 export const setPassword = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { token, password } = validateBody(SetPasswordSchema, req);
   await passwordSetupFailure.assertUnderLimit(req);
   const { id: tokenId, user, purpose } = await findUsableSetupToken(req, token);
