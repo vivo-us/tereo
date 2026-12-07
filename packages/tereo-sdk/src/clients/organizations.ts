@@ -16,6 +16,15 @@ export class OrganizationInvitesClient {
    * Invites an email address with an organization role; the invitee accepts
    * before becoming a member. The result carries a one-time `link` only when
    * core could not email the invite (`emailed` is false).
+   *
+   * Takes no idempotency key from the caller, and core never stores this
+   * response (it can carry the one-time link), so nothing replays it. Do not
+   * retry blindly: the SDK's own retries (429, 5xx, dropped connections) share
+   * one automatic key, and if the first attempt succeeded and its answer was
+   * lost, the retry is a `RequestError` with `coreCode`
+   * `idempotency_response_not_stored`. A new call for the same address
+   * replaces the pending invite (and emails again); to recover from a lost
+   * answer, `list` the organization's invites by `email` first.
    */
   async create(
     organizationId: string,

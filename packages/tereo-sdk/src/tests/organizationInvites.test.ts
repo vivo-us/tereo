@@ -72,6 +72,56 @@ describe("core.organizations.invites", () => {
     });
   });
 
+  it("list: email wins over emailContains, which is then not sent", async () => {
+    send.mockResolvedValue({
+      data: { data: [], hasMore: false, limit: 50, nextCursor: null },
+    });
+    await invites.list(ORG, { email: "a@example.com", emailContains: "exam" });
+    expect(send.mock.calls[0][0].params).toEqual({
+      "filter[email]": "a@example.com",
+    });
+  });
+
+  it("list: a single status, an exact email and sorting send plain params", async () => {
+    send.mockResolvedValue({
+      data: { data: [], hasMore: false, limit: 50, nextCursor: null },
+    });
+    await invites.list(ORG, {
+      status: "pending",
+      email: "a@example.com",
+      sort: "email",
+      cursor: "c1",
+    });
+    expect(send.mock.calls[0][0].params).toEqual({
+      "filter[status]": "pending",
+      "filter[email]": "a@example.com",
+      sort: "email",
+      cursor: "c1",
+    });
+  });
+
+  it("list: several roles use the in operator, and an empty array sends nothing", async () => {
+    send.mockResolvedValue({
+      data: { data: [], hasMore: false, limit: 50, nextCursor: null },
+    });
+    await invites.list(ORG, { role: ["owner", "admin"], status: [] });
+    expect(send.mock.calls[0][0].params).toEqual({
+      "filter[role]": "owner,admin",
+      "filter[role_op]": "in",
+    });
+  });
+
+  it("list: a one-element array still uses the in operator", async () => {
+    send.mockResolvedValue({
+      data: { data: [], hasMore: false, limit: 50, nextCursor: null },
+    });
+    await invites.list(ORG, { status: ["expired"] });
+    expect(send.mock.calls[0][0].params).toEqual({
+      "filter[status]": "expired",
+      "filter[status_op]": "in",
+    });
+  });
+
   it("list without a query sends no params beyond none", async () => {
     send.mockResolvedValue({
       data: { data: [], hasMore: false, limit: 50, nextCursor: null },

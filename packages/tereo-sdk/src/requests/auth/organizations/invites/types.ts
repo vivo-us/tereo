@@ -50,9 +50,9 @@ export interface ListOrganizationInvitesQuery extends ListQuery {
   sort?: "createdAt" | "email";
   /** One status, or several (any matches). */
   status?: OrganizationInviteStatus | OrganizationInviteStatus[];
-  /** The address, exactly. */
+  /** The address, exactly. Wins over `emailContains` when both are given. */
   email?: string;
-  /** Part of the address, ignoring case. */
+  /** Part of the address, ignoring case. Ignored when `email` is set. */
   emailContains?: string;
   /** One role, or several (any matches). */
   role?: OrganizationInviteRole | OrganizationInviteRole[];
