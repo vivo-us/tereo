@@ -852,6 +852,8 @@ tags:
     description: User profile, password, and photo management
   - name: Account - Organizations
     description: The organizations the caller belongs to, and, for support staff, any active one
+  - name: Account - Organization Invites
+    description: The organization invitations addressed to the signed-in user, to accept or decline in the app
   - name: Account - Sessions
     description: Session management and revocation
   - name: Account - TOTP
@@ -902,6 +904,8 @@ tags:
     description: An identity provider pushes groups and their members (RFC 7644 §3, RFC 7643 §4.2). See `docs/scim.md`
   - name: Admin - Guests
     description: Admin endpoints for guest users — temporary single-organization logins that invite, extend, expire and promote
+  - name: Organization Invites
+    description: Public pages behind an organization invitation link — inspect it, accept it (signed in, or creating an account) or decline it; the invitation's token is the credential
   - name: Password Setup
     description: Public pages behind a password setup link — inspect the link and set the first password (the one-time token is the credential)
   - name: Password Reset
@@ -3675,6 +3679,352 @@ paths:
           $ref: '#/components/responses/RateLimitResponse'
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/organization-invites:
+    get:
+      tags:
+        - Account - Organization Invites
+      summary: List the caller's pending organization invitations
+      description: |
+        A page of the pending, unexpired invitations addressed to the email on the
+        caller's account (verified or not), newest first (`createdAt`). The tokens
+        are not shown; accept or decline by `id`.
+
+        **Required permissions:**
+
+        - None: any signed-in user
+      operationId: getAccountOrganizationInvites
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - createdAt
+            default: createdAt
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+      responses:
+        '200':
+          description: A page of invitations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountOrganizationInvitesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/organization-invites/{inviteId}/accept:
+    post:
+      tags:
+        - Account - Organization Invites
+      summary: Accept an invitation addressed to the caller
+      description: |
+        Joins the organization at the role offered, through the same steps as
+        adding a member: an audit log entry, `tereo.auth.organization.member-added`
+        and `tereo.auth.organization.invite-accepted`, and a permissions update to
+        the user's open sockets. The caller's email must equal the invitation's;
+        another's invitation and an unknown id are both `404`. Unlike the emailed
+        link, this does not verify the address. A membership the caller gained
+        meanwhile is kept as it is.
+
+        Refused with `409 invite_not_pending` (answered, revoked or expired),
+        `409 organization_not_active`, and `409 guest_not_allowed` (guests belong
+        to one organization only).
+
+        **Required permissions:**
+
+        - None: any signed-in user
+      operationId: postAccountOrganizationInviteAccept
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationInviteIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: The organization joined and the role held
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInviteAcceptResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`) or inactive (`user_inactive`)
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/organization-invites/{inviteId}/decline:
+    post:
+      tags:
+        - Account - Organization Invites
+      summary: Decline an invitation addressed to the caller
+      description: |
+        Sets the invitation `declined`, with an audit log entry and a
+        `tereo.auth.organization.invite-declined` event. Another's invitation and an
+        unknown id are both `404`; one already answered, revoked or expired is
+        `409 invite_not_pending`.
+
+        **Required permissions:**
+
+        - None: any signed-in user
+      operationId: postAccountOrganizationInviteDecline
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizationInviteIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: The declined invite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInvite'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The invitation is no longer pending (`invite_not_pending`)
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/organization-invites/inspect:
+    post:
+      tags:
+        - Organization Invites
+      summary: Inspect an organization invitation link
+      description: |
+        What the invitation page shows: the organization, the role offered, who
+        invited, the address it is for, when it expires, and whether the address
+        is on an SSO-only domain (`ssoOnly`: the person signs in through their
+        provider, then accepts). Public: the token from the link is the
+        credential. Consumes nothing.
+
+        The answer does not say whether the address has an account: whoever holds
+        a link the inviter saw must not learn that. Every miss, whether the token
+        is unknown, revoked, answered or expired, is `404 invite_not_found`.
+        Limited to 60 requests per hour per IP (`429`).
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a one-time token.
+
+        **Required permissions:**
+
+        - None: this endpoint takes no bearer token
+      operationId: inspectOrganizationInvite
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationInviteTokenRequest'
+      responses:
+        '200':
+          description: The invitation
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInviteInspectResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: A browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`. Refused before any limit is counted; a request with no `Origin` header is not checked
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: Unknown, revoked, answered or expired token (`invite_not_found`)
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+  /v1/organization-invites/accept:
+    post:
+      tags:
+        - Organization Invites
+      summary: Accept an organization invitation from its link
+      description: |
+        Joins the organization at the role offered. One route serves both kinds
+        of invitee, told apart by whether a bearer token is sent (the operation
+        takes no *required* credential: the invitation's token is the credential
+        for someone with no account).
+
+        **Signed in** (a core access token is sent) with `{ token }`: the
+        caller's email must equal the invitation's, else `403 invite_for_other_account`.
+        If the invitation was emailed, accepting marks the caller's address verified,
+        since the link proved the mailbox.
+
+        **Not signed in** with `{ token, name, password }`: creates the account
+        (the same defaults and password rules as `POST /v1/admin/users`, with
+        the password marked as the person's own), adds the membership and
+        answers the invitation, in one transaction, emitting
+        `tereo.auth.user.created`, `tereo.auth.organization.member-added` and
+        `tereo.auth.organization.invite-accepted`. The address is verified only
+        when the invitation was emailed. Refused with `409 user_exists` when an
+        account for the address exists (the page then asks the person to sign
+        in and accept), `409 user_inactive` or `409 guest_not_allowed` for such an
+        account that cannot join, and `409 sso_only_domain` on an SSO-only domain
+        (sign in through the provider, then accept).
+
+        Both: `409 invite_not_pending` when the invitation was answered,
+        revoked or expired, `409 organization_not_active`, and `404
+        invite_not_found` for an unknown token. A membership the user gained
+        meanwhile is kept as it is. Limited to 20 requests per hour per IP (`429`).
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a one-time token.
+
+        **Required permissions:**
+
+        - None: a bearer token is optional; without one the body creates the account
+      operationId: acceptOrganizationInvite
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationInviteAcceptRequest'
+      responses:
+        '200':
+          description: The organization joined and the role held
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInviteAcceptResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+          description: A bearer token was sent and is not valid
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: The invitation is for another account (`invite_for_other_account`), or a browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: Unknown token (`invite_not_found`)
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, an account exists (`user_exists`, `user_inactive`, `guest_not_allowed`) or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive` and `guest_not_allowed` refuse the caller's own account
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+  /v1/organization-invites/decline:
+    post:
+      tags:
+        - Organization Invites
+      summary: Decline an organization invitation from its link
+      description: |
+        Turns the invitation down: `declined`, with an audit log entry and a
+        `tereo.auth.organization.invite-declined` event. The token is the
+        credential; a bearer token is optional, and when sent the caller's email
+        must equal the invitation's (`403 invite_for_other_account`). Answered,
+        revoked or expired is `409 invite_not_pending`; an unknown token is
+        `404 invite_not_found`. Limited to 60 requests per hour per IP (`429`).
+
+        **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+        no key scope (stored results are kept per caller), and the body holds a one-time token.
+
+        **Required permissions:**
+
+        - None: a bearer token is optional
+      operationId: declineOrganizationInvite
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationInviteTokenRequest'
+      responses:
+        '200':
+          description: The declined invite
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInvite'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+          description: A bearer token was sent and is not valid
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: The invitation is for another account (`invite_for_other_account`), or a browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: Unknown token (`invite_not_found`)
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The invitation is no longer pending (`invite_not_pending`)
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
   /v1/account/sessions:
     get:
       tags:
@@ -27966,6 +28316,13 @@ components:
       schema:
         type: string
         format: uuid
+    OrganizationInviteIdParam:
+      name: inviteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     IdempotencyKeyHeader:
       name: Idempotency-Key
       in: header
@@ -28016,13 +28373,6 @@ components:
           - 'true'
           - 'false'
         default: 'false'
-    OrganizationInviteIdParam:
-      name: inviteId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     IfMatchOrCreateHeader:
       name: If-Match
       in: header
@@ -38626,6 +38976,219 @@ components:
             - 'null'
         total:
           $ref: '#/components/schemas/ListTotal'
+    OrganizationInvite:
+      type: object
+      required:
+        - id
+        - organizationId
+        - email
+        - role
+        - status
+        - emailed
+        - invitedBy
+        - expiresAt
+        - createdAt
+        - respondedAt
+        - acceptedUserId
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - declined
+            - revoked
+            - expired
+            - replaced
+        emailed:
+          type: boolean
+          description: Whether core emailed the invite. Decided once, when it was created.
+        invitedBy:
+          type: string
+          format: uuid
+          description: The user who invited (a service's account for a client).
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        acceptedUserId:
+          type:
+            - string
+            - 'null'
+          format: uuid
+    AccountOrganizationInvite:
+      description: An invitation addressed to the caller, with the organization's name.
+      allOf:
+        - $ref: '#/components/schemas/OrganizationInvite'
+        - type: object
+          required:
+            - organization
+          properties:
+            organization:
+              type: object
+              required:
+                - id
+                - name
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+    AccountOrganizationInvitesResponse:
+      type: object
+      description: Cursor-paginated list of the caller's pending invitations
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountOrganizationInvite'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          $ref: '#/components/schemas/ListTotal'
+    OrganizationInviteAcceptResponse:
+      type: object
+      required:
+        - organization
+        - role
+      properties:
+        organization:
+          type: object
+          required:
+            - id
+            - name
+            - slug
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            slug:
+              type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+          description: The role held in the organization.
+    OrganizationInviteTokenRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: The token from the invitation link.
+    OrganizationInviteInspectResponse:
+      type: object
+      required:
+        - organization
+        - role
+        - inviter
+        - email
+        - expiresAt
+        - ssoOnly
+      properties:
+        organization:
+          type: object
+          required:
+            - id
+            - name
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - member
+        inviter:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+              description: The inviter's name, or their address when they have none.
+        email:
+          type: string
+          description: The address the invitation is for.
+        expiresAt:
+          type: string
+          format: date-time
+        ssoOnly:
+          type: boolean
+          description: Whether the address's domain signs in only through an identity provider, so the person signs in that way and then accepts.
+    OrganizationInviteAcceptRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - token
+      description: |
+        Signed in, `token` alone. Not signed in, `name` and `password` too: they
+        create the account.
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Required when not signed in.
+        password:
+          type: string
+          minLength: 12
+          maxLength: 256
+          description: Required when not signed in; follows the password rules.
     UserIdentity:
       type: object
       description: A user's account at an identity provider
@@ -39344,67 +39907,6 @@ components:
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
         total:
           $ref: '#/components/schemas/ListTotal'
-    OrganizationInvite:
-      type: object
-      required:
-        - id
-        - organizationId
-        - email
-        - role
-        - status
-        - emailed
-        - invitedBy
-        - expiresAt
-        - createdAt
-        - respondedAt
-        - acceptedUserId
-      properties:
-        id:
-          type: string
-          format: uuid
-        organizationId:
-          type: string
-          format: uuid
-        email:
-          type: string
-        role:
-          type: string
-          enum:
-            - owner
-            - admin
-            - member
-        status:
-          type: string
-          enum:
-            - pending
-            - accepted
-            - declined
-            - revoked
-            - expired
-            - replaced
-        emailed:
-          type: boolean
-          description: Whether core emailed the invite. Decided once, when it was created.
-        invitedBy:
-          type: string
-          format: uuid
-          description: The user who invited (a service's account for a client).
-        expiresAt:
-          type: string
-          format: date-time
-        createdAt:
-          type: string
-          format: date-time
-        respondedAt:
-          type:
-            - string
-            - 'null'
-          format: date-time
-        acceptedUserId:
-          type:
-            - string
-            - 'null'
-          format: uuid
     OrganizationInvitesResponse:
       type: object
       description: Cursor-paginated list of an organization's invites
@@ -41690,11 +42192,13 @@ x-tagGroups:
       - OAuth2/OIDC - Permissions
       - Account - Profile
       - Account - Organizations
+      - Account - Organization Invites
       - Account - Sessions
       - Account - TOTP
       - Account - Sign-in Methods
       - Admin - Users
       - Admin - Guests
+      - Organization Invites
       - Password Setup
       - Password Reset
       - Email Verification

@@ -5722,3 +5722,127 @@ OrganizationInvitesResponse:
       type: [string, "null"]
     total:
       $ref: "../schemas.yaml#/ListTotal"
+
+AccountOrganizationInvite:
+  description: An invitation addressed to the caller, with the organization's name.
+  allOf:
+    - $ref: "#/OrganizationInvite"
+    - type: object
+      required: [organization]
+      properties:
+        organization:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+
+AccountOrganizationInvitesResponse:
+  type: object
+  description: Cursor-paginated list of the caller's pending invitations
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/AccountOrganizationInvite"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
+OrganizationInviteTokenRequest:
+  type: object
+  additionalProperties: false
+  required: [token]
+  properties:
+    token:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: The token from the invitation link.
+
+OrganizationInviteInspectResponse:
+  type: object
+  required: [organization, role, inviter, email, expiresAt, ssoOnly]
+  properties:
+    organization:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    role:
+      type: string
+      enum: [owner, admin, member]
+    inviter:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          description: The inviter's name, or their address when they have none.
+    email:
+      type: string
+      description: The address the invitation is for.
+    expiresAt:
+      type: string
+      format: date-time
+    ssoOnly:
+      type: boolean
+      description: Whether the address's domain signs in only through an identity provider, so the person signs in that way and then accepts.
+
+OrganizationInviteAcceptRequest:
+  type: object
+  additionalProperties: false
+  required: [token]
+  description: |
+    Signed in, `token` alone. Not signed in, `name` and `password` too: they
+    create the account.
+  properties:
+    token:
+      type: string
+      minLength: 1
+      maxLength: 128
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: Required when not signed in.
+    password:
+      type: string
+      minLength: 12
+      maxLength: 256
+      description: Required when not signed in; follows the password rules.
+
+OrganizationInviteAcceptResponse:
+  type: object
+  required: [organization, role]
+  properties:
+    organization:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+    role:
+      type: string
+      enum: [owner, admin, member]
+      description: The role held in the organization.

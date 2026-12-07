@@ -289,3 +289,19 @@ export const organizationInviteAddress = createFailureLimiter({
   errorDescription: "Too many invitations for this address. Try again later.",
   getKey: (_req, subject) => hashFlowToken(subject ?? ""),
 });
+
+// The invitation link's routes take no sign-in, so each is bounded per IP
+// (inspect and decline read or end one invite; accept hashes a password and
+// can create an account). Every request spends one, whatever it answers.
+const perIp = (action: string, points: number) =>
+  createFailureLimiter({
+    keyPrefix: `rl:organization-invite:${action}:ip`,
+    points,
+    duration: 3600,
+    errorDescription: "Too many requests. Try again later.",
+    getKey: (req) => `ip:${getIpIdentifier(req)}`,
+  });
+
+export const organizationInviteInspectIp = perIp("inspect", 60);
+export const organizationInviteAcceptIp = perIp("accept", 20);
+export const organizationInviteDeclineIp = perIp("decline", 60);

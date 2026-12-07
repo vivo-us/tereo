@@ -856,6 +856,8 @@ tags:
     description: User profile, password, and photo management
   - name: Account - Organizations
     description: The organizations the caller belongs to, and, for support staff, any active one
+  - name: Account - Organization Invites
+    description: The organization invitations addressed to the signed-in user, to accept or decline in the app
   - name: Account - Sessions
     description: Session management and revocation
   - name: Account - TOTP
@@ -906,6 +908,8 @@ tags:
     description: An identity provider pushes groups and their members (RFC 7644 §3, RFC 7643 §4.2). See `docs/scim.md`
   - name: Admin - Guests
     description: Admin endpoints for guest users — temporary single-organization logins that invite, extend, expire and promote
+  - name: Organization Invites
+    description: Public pages behind an organization invitation link — inspect it, accept it (signed in, or creating an account) or decline it; the invitation's token is the credential
   - name: Password Setup
     description: Public pages behind a password setup link — inspect the link and set the first password (the one-time token is the credential)
   - name: Password Reset
@@ -1005,11 +1009,13 @@ x-tagGroups:
       - OAuth2/OIDC - Permissions
       - Account - Profile
       - Account - Organizations
+      - Account - Organization Invites
       - Account - Sessions
       - Account - TOTP
       - Account - Sign-in Methods
       - Admin - Users
       - Admin - Guests
+      - Organization Invites
       - Password Setup
       - Password Reset
       - Email Verification
@@ -1132,6 +1138,18 @@ paths:
     $ref: "./paths/auth/account.yaml#/~1account~1me"
   /v1/account/organizations:
     $ref: "./paths/auth/account.yaml#/~1account~1organizations"
+  /v1/account/organization-invites:
+    $ref: "./paths/auth/account-organization-invites.yaml#/~1account~1organization-invites"
+  /v1/account/organization-invites/{inviteId}/accept:
+    $ref: "./paths/auth/account-organization-invites.yaml#/~1account~1organization-invites~1{inviteId}~1accept"
+  /v1/account/organization-invites/{inviteId}/decline:
+    $ref: "./paths/auth/account-organization-invites.yaml#/~1account~1organization-invites~1{inviteId}~1decline"
+  /v1/organization-invites/inspect:
+    $ref: "./paths/auth/organization-invites.yaml#/~1organization-invites~1inspect"
+  /v1/organization-invites/accept:
+    $ref: "./paths/auth/organization-invites.yaml#/~1organization-invites~1accept"
+  /v1/organization-invites/decline:
+    $ref: "./paths/auth/organization-invites.yaml#/~1organization-invites~1decline"
   /v1/account/sessions:
     $ref: "./paths/auth/account.yaml#/~1account~1sessions"
   /v1/account/sessions/{sessionId}:

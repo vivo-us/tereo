@@ -1,11 +1,16 @@
+import { isSsoOnlyEmail, markEmailVerified, uiBase } from "./userLinks.js";
+import { AppError, ConflictError, NotFoundError } from "./errors.js";
+import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { UserType } from "../../prisma/generated/client/index.js";
-import { ConflictError, NotFoundError } from "./errors.js";
+import { createUserInOrganizationTx } from "./userLifecycle.js";
+import { notifyOrgMembershipChangedTx } from "./realtime.js";
 import { emitTx, logAuditTx, notifyTx } from "./outbox.js";
+import { hashFlowToken, hashPassword } from "./crypto.js";
+import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { withTransaction } from "./transaction.js";
+import { isUsableAccount } from "./users.js";
 import { normalizeEmail } from "./email.js";
-import { hashFlowToken } from "./crypto.js";
 import { randomBytes } from "node:crypto";
-import { uiBase } from "./userLinks.js";
 import db from "./db/index.js";
 import env from "../env.js";
 import type {
@@ -238,3 +243,367 @@ export const revokeInvite = async ({
     }
     return formatInvite(ended);
   });
+
+type UserRow = Awaited<ReturnType<typeof db.users.get>>;
+type TokenInvite = NonNullable<
+  Awaited<ReturnType<typeof db.organizationInvites.findByTokenHash>>
+>;
+
+const SYSTEM_ACTOR: Actor = { userId: SYSTEM_USER_ID, email: null };
+
+const inviteNotFound = () =>
+  new AppError(404, "invite_not_found", "This invitation is not valid");
+
+const invitePending = () =>
+  new ConflictError("The invite is no longer pending", "invite_not_pending");
+
+const otherAccount = () =>
+  new AppError(
+    403,
+    "invite_for_other_account",
+    "This invitation is for another account; sign out and use that one"
+  );
+
+const isOpen = (invite: Pick<InviteRow, "status" | "expiresAt">) =>
+  invite.status === "pending" && invite.expiresAt > new Date();
+
+/** Whether the address is the one the invite is for. */
+const isAddressedTo = (invite: Pick<InviteRow, "email">, email: string) =>
+  normalizeEmail(invite.email) === normalizeEmail(email);
+
+/** The invite the token names, in whatever state; 404 `invite_not_found` when none does. */
+const findByToken = async (
+  token: string,
+  tx?: Prisma.TransactionClient
+): Promise<TokenInvite> => {
+  const invite = await db.organizationInvites.findByTokenHash(
+    hashInviteToken(token),
+    tx
+  );
+  if (!invite) throw inviteNotFound();
+  return invite;
+};
+
+/**
+ * What the invitation page shows. Says nothing about whether the address has
+ * an account: whoever holds a link the inviter saw must not learn that.
+ */
+export const inspectInvite = async (token: string) => {
+  const invite = await findByToken(token);
+  if (!isOpen(invite)) throw inviteNotFound();
+  return {
+    organization: invite.organization,
+    role: invite.role,
+    inviter: { name: invite.inviter.name ?? invite.inviter.email },
+    email: invite.email,
+    expiresAt: invite.expiresAt.toISOString(),
+    ssoOnly: await isSsoOnlyEmail(invite.email),
+  };
+};
+
+/** The invite addressed to the caller; 404 for another's, as for an unknown id. */
+const findForAddressee = async (
+  inviteId: string,
+  email: string
+): Promise<InviteRow> => {
+  const invite = await db.organizationInvites.findById(inviteId);
+  if (!invite || !isAddressedTo(invite, email)) {
+    throw new NotFoundError("Invite not found");
+  }
+  return invite;
+};
+
+/**
+ * Re-reads the invite with the address locked (so two accepts of one invite
+ * run one after the other) and refuses one no longer pending or an
+ * organization no longer active.
+ */
+const lockOpenInviteTx = async (
+  tx: Prisma.TransactionClient,
+  invite: InviteRow
+) => {
+  await db.organizationInvites.lockAddress(
+    invite.organizationId,
+    invite.email,
+    tx
+  );
+  const current = await db.organizationInvites.findById(invite.id, tx);
+  if (!current || !isOpen(current)) throw invitePending();
+  const org = await db.organizations.getAny(current.organizationId, tx);
+  if (!org.isActive) {
+    throw new ConflictError(
+      "This organization is inactive; it cannot take new members",
+      "organization_not_active"
+    );
+  }
+  return { invite: current, org };
+};
+
+/** Refuses an account that cannot become a member: a guest, a deactivated or expired account, a service account. */
+const assertMayJoin = (user: UserRow) => {
+  if (user.userType === UserType.guest) {
+    throw new ConflictError(
+      "A guest belongs to one organization only",
+      "guest_not_allowed"
+    );
+  }
+  if (
+    user.id === SYSTEM_USER_ID ||
+    user.userType === UserType.service_account ||
+    !isUsableAccount(user)
+  ) {
+    throw new ConflictError("This account is not active", "user_inactive");
+  }
+};
+
+/** Ends the invite as accepted by the user, with its event and audit entry. */
+const acceptedTx = async (
+  tx: Prisma.TransactionClient,
+  invite: InviteRow,
+  user: Pick<UserRow, "id" | "email">,
+  verifyEmail: boolean
+) => {
+  const accepted = await db.organizationInvites.setStatus(
+    invite.id,
+    "pending",
+    "accepted",
+    { acceptedUserId: user.id },
+    tx
+  );
+  if (!accepted) throw invitePending();
+  if (verifyEmail) {
+    // The link went to the inbox, so following it proves the address.
+    await markEmailVerified(tx, {
+      userId: user.id,
+      via: "link",
+      email: user.email,
+    });
+  }
+  await logAuditTx(tx, {
+    auth: { userId: user.id, email: user.email },
+    organizationId: accepted.organizationId,
+    action: "UPDATE",
+    entityType: "organizationInvite",
+    entityId: accepted.id,
+    entityName: accepted.email,
+    changes: { status: { old: "pending", new: "accepted" } },
+  });
+  await emitTx(tx, {
+    organizationId: accepted.organizationId,
+    eventType: "tereo.auth.organization.invite-accepted",
+    entityType: "organizationInvite",
+    entityId: accepted.id,
+    data: eventData(accepted, { userId: user.id }),
+  });
+};
+
+/**
+ * Accepts the invite as an existing user: they join at the invite's role
+ * through the same steps as the admin API's add-member (a membership they
+ * gained meanwhile is kept as it is). `verifyEmail` is for the link, whose
+ * token proved the mailbox. The caller has checked the invite is addressed to
+ * the user.
+ */
+const acceptAsUser = async (
+  inviteId: string,
+  userId: string,
+  { verifyEmail }: { verifyEmail: boolean }
+) =>
+  withTransaction(
+    async (tx) => {
+      await db.users.lockAuthority(userId, tx);
+      const user = await db.users.get(userId, tx);
+      const invite = await db.organizationInvites.findById(inviteId, tx);
+      if (!invite) throw inviteNotFound();
+      const { invite: open, org } = await lockOpenInviteTx(tx, invite);
+      assertMayJoin(user);
+
+      let role = open.role;
+      const existing = await db.organizations.getMembership(
+        open.organizationId,
+        user.id,
+        tx
+      );
+      if (existing) {
+        role = existing.memberRole;
+      } else {
+        const member = await db.organizations.addMember(
+          open.organizationId,
+          user.id,
+          open.role,
+          tx
+        );
+        await logAuditTx(tx, {
+          auth: { userId: user.id, email: user.email },
+          organizationId: open.organizationId,
+          action: "CREATE",
+          entityType: "OrganizationMember",
+          entityId: member.id,
+          entityName: user.email,
+          metadata: {
+            userId: user.id,
+            memberRole: member.memberRole,
+            inviteId: open.id,
+          },
+        });
+        await emitTx(tx, {
+          organizationId: getDefaultOrganizationId(),
+          eventType: "tereo.auth.organization.member-added",
+          entityType: "OrganizationMember",
+          entityId: member.id,
+          data: {
+            organizationId: open.organizationId,
+            userId: user.id,
+            email: user.email,
+            memberRole: member.memberRole,
+          },
+        });
+        await notifyOrgMembershipChangedTx(tx, user.id, open.organizationId);
+      }
+      await acceptedTx(tx, open, user, verifyEmail);
+      return {
+        organization: { id: org.id, name: org.name, slug: org.slug },
+        role,
+      };
+    },
+    { timeout: 30_000 }
+  );
+
+/** In-app accept by the signed-in user the invite is addressed to. */
+export const acceptInviteInApp = async (
+  auth: { userId: string; email: string },
+  inviteId: string
+) => {
+  await findForAddressee(inviteId, auth.email);
+  return acceptAsUser(inviteId, auth.userId, { verifyEmail: false });
+};
+
+/** Accept from the link by a signed-in user: the link must be for their address (403 otherwise). */
+export const acceptInviteWithToken = async (
+  auth: { userId: string; email: string },
+  token: string
+) => {
+  const invite = await findByToken(token);
+  if (!isAddressedTo(invite, auth.email)) throw otherAccount();
+  return acceptAsUser(invite.id, auth.userId, {
+    verifyEmail: invite.emailed,
+  });
+};
+
+/**
+ * Accept from the link by a person with no account, who creates it here:
+ * the account (through the same steps as every other sign-up path), its
+ * membership at the invite's role and the invite's answer are one
+ * transaction. The address is verified only when the invite was emailed.
+ * Refused where an account for the address exists (the page then asks them to
+ * sign in) or the domain signs in only through a provider.
+ */
+export const acceptInviteAsNewPerson = async ({
+  token,
+  name,
+  password,
+}: {
+  token: string;
+  name: string;
+  password: string;
+}) => {
+  const first = await findByToken(token);
+  if (!isOpen(first)) throw invitePending();
+  const passwordHash = await hashPassword(password);
+
+  return withTransaction(
+    async (tx) => {
+      const { invite, org } = await lockOpenInviteTx(tx, first);
+      if (await isSsoOnlyEmail(invite.email, tx)) {
+        throw new ConflictError(
+          "This address signs in through its identity provider: sign in that way, then accept the invitation",
+          "sso_only_domain"
+        );
+      }
+      const existing = await db.users.getByEmail(invite.email, tx);
+      if (existing) {
+        assertMayJoin(existing);
+        throw new ConflictError(
+          "An account for this address exists: sign in, then accept the invitation",
+          "user_exists"
+        );
+      }
+      const user = await createUserInOrganizationTx(
+        tx,
+        SYSTEM_ACTOR,
+        {
+          email: invite.email,
+          name,
+          firstName: null,
+          lastName: null,
+          passwordHash,
+        },
+        {
+          organizationId: invite.organizationId,
+          roleIds: [],
+          memberRole: invite.role,
+        },
+        { via: "organization_invite", inviteId: invite.id },
+        { inviteId: invite.id }
+      );
+      await acceptedTx(tx, invite, user, invite.emailed);
+      return {
+        organization: { id: org.id, name: org.name, slug: org.slug },
+        role: invite.role,
+      };
+    },
+    { timeout: 30_000 }
+  );
+};
+
+/** Ends the invite as declined. `by` is the signed-in user; without one the token itself is the credential. */
+const declineTx = async (
+  invite: InviteRow,
+  by: { userId: string; email: string } | null
+) => {
+  if (!isOpen(invite)) throw invitePending();
+  return withTransaction(async (tx) => {
+    const declined = await db.organizationInvites.setStatus(
+      invite.id,
+      "pending",
+      "declined",
+      {},
+      tx
+    );
+    if (!declined) throw invitePending();
+    await logAuditTx(tx, {
+      auth: by ?? SYSTEM_ACTOR,
+      organizationId: declined.organizationId,
+      action: "UPDATE",
+      entityType: "organizationInvite",
+      entityId: declined.id,
+      entityName: declined.email,
+      changes: { status: { old: "pending", new: "declined" } },
+      ...(by === null && { metadata: { via: "link" } }),
+    });
+    await emitTx(tx, {
+      organizationId: declined.organizationId,
+      eventType: "tereo.auth.organization.invite-declined",
+      entityType: "organizationInvite",
+      entityId: declined.id,
+      data: eventData(declined),
+    });
+    return formatInvite(declined);
+  });
+};
+
+/** In-app decline by the signed-in user the invite is addressed to. */
+export const declineInviteInApp = async (
+  auth: { userId: string; email: string },
+  inviteId: string
+) => declineTx(await findForAddressee(inviteId, auth.email), auth);
+
+/** Decline from the link; a signed-in caller must be the address it is for (403 otherwise). */
+export const declineInviteWithToken = async (
+  auth: { userId: string; email: string } | null,
+  token: string
+) => {
+  const invite = await findByToken(token);
+  if (auth && !isAddressedTo(invite, auth.email)) throw otherAccount();
+  return declineTx(invite, auth);
+};

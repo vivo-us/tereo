@@ -64,16 +64,33 @@ export const listForOrganization = (
     count: (q) => prisma.organizationInvite.count(q),
   });
 
-/** Pending, unexpired invites addressed to the address, whatever its case. */
-export const listPendingForEmail = (email: string, tx: Tx = prisma) =>
-  tx.organizationInvite.findMany({
-    where: {
+/** The invite whose token has this hash, in whatever state, with what the invitee's page shows. */
+export const findByTokenHash = (tokenHash: string, tx: Tx = prisma) =>
+  tx.organizationInvite.findUnique({
+    where: { tokenHash },
+    include: {
+      organization: { select: { id: true, name: true } },
+      inviter: { select: { name: true, email: true } },
+    },
+  });
+
+/** One page of the pending, unexpired invites addressed to the address, whatever its case. */
+export const listPendingForEmail = (
+  email: string,
+  page: PageArgs<Prisma.OrganizationInviteWhereInput>
+) =>
+  findPage(page, {
+    scope: {
       email: { equals: email, mode: "insensitive" },
       status: "pending",
       expiresAt: { gt: new Date() },
     },
-    include: { organization: { select: { id: true, name: true } } },
-    orderBy: { createdAt: "desc" },
+    findMany: (q) =>
+      prisma.organizationInvite.findMany({
+        ...q,
+        include: { organization: { select: { id: true, name: true } } },
+      }),
+    count: (q) => prisma.organizationInvite.count(q),
   });
 
 /**
