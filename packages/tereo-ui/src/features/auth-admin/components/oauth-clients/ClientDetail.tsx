@@ -7,12 +7,13 @@ import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import DeleteClientButton from "./buttons/DeleteClientButton";
 import EditClientButton from "./buttons/EditClientButton";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
+import { useNavigate, useParams } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
-import { Link, useParams } from "react-router";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
 import {
+  Button,
   Card,
   Centered,
   Col,
@@ -26,6 +27,7 @@ import {
 
 export const ClientDetail = () => {
   const { clientId } = useParams<{ clientId: string }>();
+  const navigate = useNavigate();
   const { data: client, isLoading } = useClient(clientId ?? "");
   const { hasPermission, user } = useAuth();
 
@@ -62,12 +64,15 @@ export const ClientDetail = () => {
         actions={[
           ...(hasPermission("tereo.branding.read")
             ? [
-                <Link
+                <Button
                   key="branding"
-                  to={`/auth-admin/branding/clients/${client.id}`}
+                  variant="secondary"
+                  onClick={() =>
+                    navigate(`/auth-admin/branding/clients/${client.id}`)
+                  }
                 >
                   Branding
-                </Link>,
+                </Button>,
               ]
             : []),
           ...(client.service || client.provisioned || !canManage

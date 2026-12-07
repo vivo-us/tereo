@@ -224,12 +224,12 @@ const ObjectListTable = ({
               .slice(nameDisplayPrefix.length)
               .replace(/\/$/, "");
             const inner = (
-              <>
+              <span className="t-object-tree-name-cell">
                 <span className="t-object-tree-icon">
                   <FontAwesomeIcon icon={faFolder} />
                 </span>
                 <span className="t-object-tree-name">{label}</span>
-              </>
+              </span>
             );
             return onNavigateFolder ? (
               <Button
@@ -242,7 +242,7 @@ const ObjectListTable = ({
                 {inner}
               </Button>
             ) : (
-              <div className="t-object-tree-name-cell">{inner}</div>
+              inner
             );
           }
           return (

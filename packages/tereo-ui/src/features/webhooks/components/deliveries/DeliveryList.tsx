@@ -3,6 +3,7 @@ import { DeliveryStatusBadge } from "@/features/webhooks/components/badges";
 import { Button, InfiniteScroll, TableCellButton } from "@kosmeo-ui/react";
 import BulkRetryDeliveriesModal from "./modals/BulkRetryDeliveriesModal";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import RetryDeliveryButton from "./buttons/RetryDeliveryButton";
 import DeliveryDetailModal from "./modals/DeliveryDetailModal";
 import { formatDateTime } from "@/utils/formatDate";
@@ -164,6 +165,9 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
         columns={columns}
         onReload={reload}
         onRowClick={(d) => setOpenDeliveryId(d.id)}
+        emptyMessage={asEmptyMessage(
+          <ListEmpty>No deliveries found</ListEmpty>
+        )}
         hideSelectColumn
       />
       <DeliveryDetailModal

@@ -4,6 +4,7 @@ import { InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import CreateIntegrationModal from "./modals/CreateIntegrationModal";
 import type { Integration } from "@/features/integrations/api/types";
 import { IntegrationStatusBadge, ScopeBadge } from "./StatusBadges";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
@@ -98,6 +99,18 @@ export const IntegrationList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.integrations.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create integration"
+          >
+            No integrations found
+          </ListEmpty>
+        )}
         onRowClick={(i) => navigate(`/integrations/${i.id}`)}
         hideSelectColumn
       />

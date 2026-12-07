@@ -9,6 +9,7 @@ import { TableScroll } from "@/components/TableScroll";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
+import { ListEmpty } from "@/components/ListEmpty";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -23,7 +24,6 @@ import {
   Badge,
   Button,
   ConfirmationModal,
-  EmptyState,
   IconButton,
   Page,
   Row,
@@ -36,6 +36,9 @@ const endpointOf = (c: NotificationConnection) => {
   const { host, port } = c.settings as { host?: string; port?: number };
   return host ? `${host}${port ? `:${port}` : ""}` : "";
 };
+
+const DISABLED_DEFAULT_NOTE =
+  "This is the default connection, but it is disabled: core does not send through it until it is enabled.";
 
 export const ConnectionList = () => {
   const { hasPermission } = useAuth();
@@ -115,6 +118,11 @@ export const ConnectionList = () => {
               <Badge size="sm" subtle variant="warning">
                 Disabled
               </Badge>
+            )}
+            {c.isDefault && !c.isEnabled && (
+              <div className="k-muted-text" title={DISABLED_DEFAULT_NOTE}>
+                Not used while disabled
+              </div>
             )}
           </Row>
         ),
@@ -212,10 +220,13 @@ export const ConnectionList = () => {
             rows={data}
             rowKey={(c) => c.id}
             emptyMessage={
-              <EmptyState layout="block">
+              <ListEmpty
+                onCreate={canAdmin ? () => setCreating(true) : undefined}
+                createLabel="New connection"
+              >
                 No connections yet. A connection is how core reaches a mail
                 server; sends fail until one exists.
-              </EmptyState>
+              </ListEmpty>
             }
           />
         </TableScroll>

@@ -240,4 +240,69 @@ describe("InvitePage", () => {
       screen.getByRole("button", { name: "Sign in to accept" })
     ).toBeVisible();
   });
+
+  describe("when accepting is refused", () => {
+    const acceptRefused = async (status: number, code: string) => {
+      const user = userEvent.setup();
+      session.user = { email: "jane@customer.com" };
+      script({}, () => {
+        throw failed(status, code);
+      });
+      renderPage();
+      await user.click(await screen.findByRole("button", { name: "Accept" }));
+      return await screen.findByRole("alert");
+    };
+
+    it.each([
+      [
+        "invite_not_pending",
+        409,
+        "This invite is no longer valid or has expired.",
+      ],
+      [
+        "invite_for_other_account",
+        403,
+        "This invite is for a different account. Sign out and open the link again.",
+      ],
+      [
+        "invite_requires_account",
+        409,
+        "This invite can only be accepted by signing in to an existing account.",
+      ],
+      [
+        "rate_limited",
+        429,
+        "Too many attempts or the service is busy. Try again shortly.",
+      ],
+      [
+        "unavailable",
+        503,
+        "Too many attempts or the service is busy. Try again shortly.",
+      ],
+    ])("says what %s means (%i)", async (code, status, text) => {
+      const alert = await acceptRefused(status, code);
+      expect(alert).toHaveTextContent(text);
+      expect(alert).toHaveClass("k-alert-danger");
+    });
+  });
+
+  describe("when inspecting is throttled or the service is down", () => {
+    it.each([429, 503])(
+      "offers Try again, not a dead link, on %i",
+      async (status) => {
+        const user = userEvent.setup();
+        authMock.axios.post.mockRejectedValueOnce(failed(status, "busy"));
+        authMock.axios.post.mockImplementation(async () => ({ data: details }));
+        renderPage();
+
+        expect(await screen.findByText(/Try again shortly/)).toBeVisible();
+        expect(screen.queryByText(/no longer valid/)).toBeNull();
+
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(
+          await screen.findByText(/Grace invited you to join/)
+        ).toBeVisible();
+      }
+    );
+  });
 });

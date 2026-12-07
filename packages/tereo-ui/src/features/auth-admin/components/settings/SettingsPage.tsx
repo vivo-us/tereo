@@ -173,6 +173,11 @@ export const SettingsPage = () => {
             >
               Save Changes
             </Button>
+            {!hasChanges && (
+              <span className="k-help-text">
+                Change a setting to enable saving.
+              </span>
+            )}
           </FormActions>
         )}
       </Card>

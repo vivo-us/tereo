@@ -154,3 +154,39 @@
     max-width: 26rem;
   }
 }
+
+/* On narrow screens the section menu is a second bar under the top bar. It
+   sits in the page's own background with no rule, so it reads as a menu row
+   of the page rather than a second navigation bar, and costs less height. */
+.k-section-layout-narrow > .k-section-layout-bar {
+  padding: 0.25rem 0.75rem 0;
+  border-bottom: none;
+  background-color: var(--k-background-color);
+}
+
+.k-section-layout-narrow .k-section-layout-bar-toggle {
+  padding: 0.25rem 0.5rem;
+  border-color: transparent;
+  color: var(--k-primary-color);
+}
+
+.k-section-layout-narrow .k-section-layout-bar-toggle:hover {
+  border-color: var(--k-border-color);
+}
+
+/* A bare paragraph in a column already has the column's gap around it; the
+   browser's own paragraph margin would double it. */
+.t-flush-text {
+  margin: 0;
+}
+
+/* Without scroll-driven animations (Firefox) the fade cannot follow the scroll
+   position, so useScrollFadeFallback marks the containers that have more to
+   the right, and they are faded statically. */
+@supports not (animation-timeline: scroll()) {
+  .t-table-scroll[data-more],
+  .k-table-scroll-container[data-more],
+  .k-infinite-scroll-table-container[data-more] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+}

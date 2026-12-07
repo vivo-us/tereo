@@ -50,6 +50,13 @@ describe("ConsentPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("sets the fallback text without its own margin, so the column's gap is the only space", () => {
+    renderPage([]);
+    expect(screen.getByText(/see your basic account information/)).toHaveClass(
+      "t-flush-text"
+    );
+  });
+
   it("lists the scopes when there are some", () => {
     renderPage([{ name: "email", description: null }]);
     expect(

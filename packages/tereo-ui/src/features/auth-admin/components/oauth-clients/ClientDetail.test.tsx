@@ -122,4 +122,12 @@ describe("ClientDetail", () => {
     expect(screen.getByText("On")).toBeVisible();
     expect(screen.queryByTitle("Edit")).not.toBeInTheDocument();
   });
+
+  it("offers Branding as a button, beside the other controls", async () => {
+    renderDetail(client);
+
+    const branding = await screen.findByRole("button", { name: "Branding" });
+    expect(branding).toHaveClass("k-button-secondary");
+    expect(screen.queryByRole("link", { name: "Branding" })).toBeNull();
+  });
 });

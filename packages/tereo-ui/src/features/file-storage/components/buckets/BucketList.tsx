@@ -3,6 +3,7 @@ import { canDeleteBucket } from "@/features/file-storage/api/buckets/bucketOwner
 import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { Bucket } from "@/features/file-storage/api/buckets/types";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import DeleteBucketButton from "./buttons/DeleteBucketButton";
 import CreateBucketModal from "./modals/CreateBucketModal";
 import BucketOriginBadges from "./BucketOriginBadges";
@@ -138,6 +139,18 @@ export const BucketList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.files.buckets.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create bucket"
+          >
+            No buckets found
+          </ListEmpty>
+        )}
         onRowClick={(b) => navigate(`/file-storage/buckets/${b.name}`)}
         hideSelectColumn
       />

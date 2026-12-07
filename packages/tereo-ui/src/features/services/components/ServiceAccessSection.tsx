@@ -1,4 +1,5 @@
 import useDecideServiceAccess from "@/features/services/api/useDecideServiceAccess";
+import { Card, Button, Col, RowActions, Table } from "@kosmeo-ui/react";
 import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { AccessStatusBadge } from "./StatusBadges";
@@ -9,13 +10,6 @@ import type {
   ServiceAccess,
   ServiceDetail,
 } from "@/features/services/api/types";
-import {
-  BorderedSection,
-  Button,
-  Col,
-  RowActions,
-  Table,
-} from "@kosmeo-ui/react";
 
 interface ServiceAccessSectionProps {
   service: ServiceDetail;
@@ -93,8 +87,9 @@ export const ServiceAccessSection = ({
   ];
 
   return (
-    <BorderedSection title="Access">
+    <Card>
       <Col>
+        <h3>Access</h3>
         <p className="k-help-text">
           Roles and audiences the provisioning document grants the service,
           approved while the document lists them. Revoking takes one away and
@@ -111,6 +106,6 @@ export const ServiceAccessSection = ({
           />
         </TableScroll>
       </Col>
-    </BorderedSection>
+    </Card>
   );
 };

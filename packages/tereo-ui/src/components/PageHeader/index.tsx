@@ -10,8 +10,8 @@ interface PageHeaderAction {
 }
 
 interface PageHeaderProps {
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
   badges?: ReactNode;
   actions?: PageHeaderAction[] | ReactNode[];
 }

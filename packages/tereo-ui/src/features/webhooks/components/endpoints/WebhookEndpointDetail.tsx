@@ -83,8 +83,18 @@ export const WebhookEndpointDetail = () => {
   return (
     <Page padded fillHeight>
       <PageHeader
-        title={endpoint.description || "Webhook Endpoint"}
-        subtitle={endpoint.url}
+        title={
+          <span className="t-clamp t-clamp-2" title={endpoint.url}>
+            {endpoint.url}
+          </span>
+        }
+        subtitle={
+          endpoint.description ? (
+            <span className="t-clamp t-clamp-2" title={endpoint.description}>
+              {endpoint.description}
+            </span>
+          ) : undefined
+        }
         badges={
           <>
             <EndpointStatusBadges endpoint={endpoint} />

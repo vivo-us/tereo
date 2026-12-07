@@ -134,7 +134,7 @@ export const ConsentPage = () => {
         </Alert>
 
         {consentDetails.scopes.length === 0 ? (
-          <p>
+          <p className="t-flush-text">
             This application will be able to see your basic account information.
           </p>
         ) : (

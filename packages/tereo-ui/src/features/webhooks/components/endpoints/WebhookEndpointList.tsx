@@ -5,6 +5,7 @@ import { EndpointStatusBadges } from "@/features/webhooks/components/badges";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import { InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { WebhookEndpoint } from "@/features/webhooks/api/types";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import "@/features/webhooks/components/styles.css";
 import { Link, useNavigate } from "react-router";
@@ -134,6 +135,18 @@ export const WebhookEndpointList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.webhooks.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create endpoint"
+          >
+            No webhook endpoints found
+          </ListEmpty>
+        )}
         onRowClick={(ep) =>
           navigate({ pathname: `/webhooks/endpoints/${ep.id}`, search })
         }

@@ -1714,15 +1714,12 @@ UserGroupRoleAssignment:
 UserOrgGroupRoleAssignment:
   description: >-
     A live role the user holds through a live group of an organization, counted only within that
-    organization and only while the user is a member there.
+    organization and only while the user is a member there. `organizationId` is never null here.
   allOf:
     - $ref: "#/UserGroupRoleAssignment"
     - type: object
       required: [organizationId, organization]
       properties:
-        organizationId:
-          type: string
-          format: uuid
         organization:
           $ref: "#/GroupOrganizationRef"
 

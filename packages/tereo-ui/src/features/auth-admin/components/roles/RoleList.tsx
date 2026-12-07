@@ -2,6 +2,7 @@ import ArchiveRestoreRoleListButton from "./buttons/ArchiveRestoreRoleListButton
 import useInfiniteRoles from "@/features/auth-admin/api/roles/useInfiniteRoles";
 import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import type { Role } from "@/features/auth-admin/api/roles/types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
@@ -179,6 +180,18 @@ export const RoleList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.roles.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create role"
+          >
+            No roles found
+          </ListEmpty>
+        )}
         onRowClick={(role) => navigate(`/auth-admin/roles/${role.id}`)}
         hideSelectColumn
       />

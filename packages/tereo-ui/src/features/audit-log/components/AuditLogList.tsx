@@ -1,6 +1,7 @@
 import useInfiniteAuditLogEntries from "@/features/audit-log/api/useInfiniteAuditLogEntries";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useAuditLogFacets from "@/features/audit-log/api/useAuditLogFacets";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { adminAuditLogColumns, auditLogColumns } from "./columns";
 import type { AuditLogEntry } from "@/features/audit-log/types";
 import { InfiniteScroll, Page } from "@kosmeo-ui/react";
@@ -136,7 +137,9 @@ export const AuditLogList = () => {
         onReload={reload}
         columns={columns}
         onRowClick={openEntry}
-        emptyMessage="No audit log entries match these filters"
+        emptyMessage={asEmptyMessage(
+          <ListEmpty>No audit log entries match these filters</ListEmpty>
+        )}
         hideSelectColumn
       />
       <AuditLogDetailModal

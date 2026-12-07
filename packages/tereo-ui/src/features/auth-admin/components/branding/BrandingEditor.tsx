@@ -200,6 +200,13 @@ const EditorForm = ({
         ]
       : []
     : [
+        ...(dirty
+          ? []
+          : [
+              <span key="clean" className="k-help-text">
+                No changes to save
+              </span>,
+            ]),
         <Button
           key="discard"
           variant="secondary"

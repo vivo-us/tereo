@@ -1,4 +1,5 @@
 import { useConsoleBranding } from "@/components/branding/useConsoleBranding";
+import { useScrollFadeFallback } from "@/hooks/useScrollFadeFallback";
 import { setDocumentAppName } from "@/hooks/useDocumentTitle";
 import LoginButton from "@/components/login/LoginButton";
 import { Outlet, useMatches } from "react-router";
@@ -16,6 +17,7 @@ export const RootLayout = () => {
   );
   // Set during render so RouteTitle's first effect already uses the branded name.
   setDocumentAppName(useConsoleBranding().appName);
+  useScrollFadeFallback();
 
   // AppRouter's overlay covers the wait; the sign-in prompt would flash.
   if (!user && isLoading) return null;

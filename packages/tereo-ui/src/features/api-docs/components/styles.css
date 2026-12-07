@@ -6,6 +6,15 @@
   background-color: var(--k-background-color);
 }
 
+/* .t-main pads 0.75rem on narrow screens; bleed by the same amount, or the
+   page scrolls sideways. */
+@media (max-width: 768px) {
+  .t-api-docs {
+    height: calc(100% + 1.5rem);
+    margin: -0.75rem;
+  }
+}
+
 /* Redoc sizes its sticky menu to the viewport; the top bar (3rem) takes the
    rest, so without this the bottom of the menu is cut off. */
 .t-api-docs .menu-content {

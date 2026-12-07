@@ -1,9 +1,16 @@
-import { Button, Input, Spinner } from "@kosmeo-ui/react";
 import { useEffect, useState } from "react";
 import { usePublicAxios } from "@/lib/auth";
 import { useParams } from "react-router";
 import type { AxiosError } from "axios";
 import "./SharedPage.css";
+import {
+  AuthPage,
+  Button,
+  Centered,
+  Col,
+  Input,
+  Spinner,
+} from "@kosmeo-ui/react";
 
 type PageState =
   | { kind: "resolving" }
@@ -115,73 +122,67 @@ const SharedPage = () => {
     }
   };
 
-  return (
-    <div className="t-shared-page">
-      <div className="t-shared-card">
-        {state.kind === "resolving" && (
-          <div className="t-shared-resolving">
-            <Spinner />
-            <p>Loading shared file…</p>
-          </div>
-        )}
-        {state.kind === "password-required" && (
-          <div className="t-shared-password-form">
-            <div>
-              <h2 className="t-shared-password-heading">Enter password</h2>
-              <p className="t-shared-password-subtext">
-                This share is password-protected.
-              </p>
-            </div>
-            <Input
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") submitPassword();
-              }}
-              autoFocus
-            />
-            <Button
-              onClick={submitPassword}
-              isLoading={submitting}
-              disabled={submitting || !password}
-              fullWidth
-            >
-              Unlock
-            </Button>
-          </div>
-        )}
-        {state.kind === "downloading" && (
-          <>
-            <h2 className="t-shared-state-heading">Downloading</h2>
-            <p>Your download should start shortly.</p>
-          </>
-        )}
-        {state.kind === "not-found" && (
-          <>
-            <h2 className="t-shared-state-heading">Link unavailable</h2>
-            <p>
-              This share link is invalid, expired, revoked, or has reached its
-              download limit.
-            </p>
-          </>
-        )}
-        {state.kind === "rate-limited" && (
-          <>
-            <h2 className="t-shared-state-heading">Too many attempts</h2>
-            <p>Please wait a few minutes before trying again.</p>
-          </>
-        )}
-        {state.kind === "error" && (
-          <>
-            <h2 className="t-shared-state-heading">Something went wrong</h2>
-            <p>{state.message}</p>
-          </>
-        )}
-      </div>
-    </div>
+  const message = (title: string, text: string) => (
+    <AuthPage title={title}>
+      <p className="t-shared-message">{text}</p>
+    </AuthPage>
   );
+
+  if (state.kind === "resolving") {
+    return (
+      <AuthPage title="Shared file">
+        <Centered>
+          <Spinner />
+        </Centered>
+        <p className="t-shared-message">Loading shared file…</p>
+      </AuthPage>
+    );
+  }
+  if (state.kind === "password-required") {
+    return (
+      <AuthPage
+        title="Enter password"
+        subtitle="This share is password-protected."
+      >
+        <Col>
+          <Input
+            label="Password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") submitPassword();
+            }}
+            autoFocus
+          />
+          <Button
+            onClick={submitPassword}
+            isLoading={submitting}
+            disabled={submitting || !password}
+            fullWidth
+          >
+            Unlock
+          </Button>
+        </Col>
+      </AuthPage>
+    );
+  }
+  if (state.kind === "downloading") {
+    return message("Downloading", "Your download should start shortly.");
+  }
+  if (state.kind === "not-found") {
+    return message(
+      "Link unavailable",
+      "This share link is invalid, expired, revoked, or has reached its download limit."
+    );
+  }
+  if (state.kind === "rate-limited") {
+    return message(
+      "Too many attempts",
+      "Please wait a few minutes before trying again."
+    );
+  }
+  return message("Something went wrong", state.message);
 };
 
 export default SharedPage;

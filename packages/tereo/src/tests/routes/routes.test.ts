@@ -143,6 +143,7 @@ describe("root router", () => {
         "/login/2fa",
         "/consent",
         "/set-password",
+        "/invite",
       ]) {
         const response = await get(`${path}?client_id=x`);
         expect(response.status, path).toBe(HTTP_STATUS.OK);
@@ -384,6 +385,12 @@ describe("branding in the app shell", () => {
 
     it("gives /set-password the default's branding", async () => {
       const response = await get("/set-password");
+
+      expect(block(response.data)).toEqual(defaultBlock);
+    });
+
+    it("gives /invite the default's branding", async () => {
+      const response = await get("/invite?token=x");
 
       expect(block(response.data)).toEqual(defaultBlock);
     });

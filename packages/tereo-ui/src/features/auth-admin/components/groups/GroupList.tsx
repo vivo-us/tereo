@@ -3,6 +3,7 @@ import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import ArchiveRestoreGroupButton from "./buttons/ArchiveRestoreGroupButton";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { Group } from "@/features/auth-admin/api/groups/types";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
 import CreateGroupModal from "./modals/CreateGroupModal";
@@ -135,6 +136,14 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
         columns={columns}
         onReload={reload}
         onAddNew={mayCreate ? () => setShowCreate(true) : undefined}
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={mayCreate ? () => setShowCreate(true) : undefined}
+            createLabel="Create group"
+          >
+            No groups found
+          </ListEmpty>
+        )}
         onRowClick={(group) => navigate(`/auth-admin/groups/${group.id}`)}
         hideSelectColumn
       />

@@ -3,6 +3,7 @@ import type { IdentityProvider } from "@/features/auth-admin/api/identity-provid
 import CreateIdentityProviderModal from "./modals/CreateIdentityProviderModal";
 import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -87,7 +88,18 @@ export const IdentityProviderList = () => {
               columns={columns}
               rows={providers}
               rowKey={(p) => p.id}
-              emptyMessage="No identity providers yet"
+              emptyMessage={
+                <ListEmpty
+                  onCreate={
+                    hasPermission("tereo.identity-providers.write")
+                      ? () => setShowCreateModal(true)
+                      : undefined
+                  }
+                  createLabel="Add provider"
+                >
+                  No identity providers yet
+                </ListEmpty>
+              }
               onRowClick={(p) =>
                 navigate(`/auth-admin/identity-providers/${p.id}`)
               }

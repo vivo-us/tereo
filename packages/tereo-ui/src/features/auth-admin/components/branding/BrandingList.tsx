@@ -6,6 +6,7 @@ import { TableScroll } from "@/components/TableScroll";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -144,9 +145,13 @@ export const BrandingList = () => {
         actions={[
           ...(hasPermission("tereo.branding.admin") && !data?.default
             ? [
-                <Link key="default" to="/auth-admin/branding/default">
+                <Button
+                  key="default"
+                  variant="secondary"
+                  onClick={() => navigate("/auth-admin/branding/default")}
+                >
                   Set default branding
-                </Link>,
+                </Button>,
               ]
             : []),
           ...(hasPermission("tereo.branding.write")
@@ -163,7 +168,16 @@ export const BrandingList = () => {
         ]}
       />
       {empty ? (
-        <EmptyState layout="block">No branding yet</EmptyState>
+        <ListEmpty
+          onCreate={
+            hasPermission("tereo.branding.admin")
+              ? () => navigate("/auth-admin/branding/default")
+              : undefined
+          }
+          createLabel="Set default branding"
+        >
+          No branding yet
+        </ListEmpty>
       ) : (
         <TableScroll>
           <Table columns={columns} rows={rows} rowKey={(r) => r.key} />

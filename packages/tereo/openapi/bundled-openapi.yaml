@@ -40552,7 +40552,7 @@ components:
             - type: 'null'
             - $ref: '#/components/schemas/ReportsToUser'
     UserOrgGroupRoleAssignment:
-      description: A live role the user holds through a live group of an organization, counted only within that organization and only while the user is a member there.
+      description: A live role the user holds through a live group of an organization, counted only within that organization and only while the user is a member there. `organizationId` is never null here.
       allOf:
         - $ref: '#/components/schemas/UserGroupRoleAssignment'
         - type: object
@@ -40560,9 +40560,6 @@ components:
             - organizationId
             - organization
           properties:
-            organizationId:
-              type: string
-              format: uuid
             organization:
               $ref: '#/components/schemas/GroupOrganizationRef'
     UserIdentityInvite:

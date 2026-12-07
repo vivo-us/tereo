@@ -1,4 +1,4 @@
-import { BorderedSection, Col, Table, Tabs } from "@kosmeo-ui/react";
+import { Card, Col, Table, Tabs } from "@kosmeo-ui/react";
 import formatHours from "@/features/services/formatHours";
 import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
@@ -83,8 +83,9 @@ export const DeclaredItemsSection = ({
   const graceHours = formatHours(service.settings.retirementGraceHours);
 
   return (
-    <BorderedSection title="Declared">
+    <Card>
       <Col>
+        <h3>Declared</h3>
         <p className="k-help-text">
           What the service declared under its namespace. An item a later
           declaration stops listing is marked missing, and retires once it has
@@ -161,6 +162,6 @@ export const DeclaredItemsSection = ({
           ]}
         />
       </Col>
-    </BorderedSection>
+    </Card>
   );
 };
