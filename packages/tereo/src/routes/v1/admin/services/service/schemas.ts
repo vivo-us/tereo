@@ -5,7 +5,7 @@ export const ServiceIdParamSchema = z.object({
 });
 
 export const UpdateServiceSchema = z
-  .object({
+  .strictObject({
     name: z.string().min(1).max(100).optional(),
     isActive: z.boolean().optional(),
     rateLimitPerSecond: z
@@ -26,6 +26,6 @@ export const UpdateServiceSchema = z
     }
   );
 
-export const AccessDecisionSchema = z.object({
+export const AccessDecisionSchema = z.strictObject({
   ids: z.array(z.guid()).min(1).max(100),
 });

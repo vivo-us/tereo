@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const UpdateRoleSchema = z.object({
+export const UpdateRoleSchema = z.strictObject({
   name: z
     .string()
     .min(1)
@@ -17,7 +17,7 @@ export const UpdateRoleSchema = z.object({
   guestAssignable: z.boolean().optional(),
 });
 
-export const SetPermissionsSchema = z.object({
+export const SetPermissionsSchema = z.strictObject({
   permissionIds: z
     .array(z.guid())
     .max(500)

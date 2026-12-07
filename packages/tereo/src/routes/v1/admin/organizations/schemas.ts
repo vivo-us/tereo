@@ -1,7 +1,7 @@
 import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
-export const CreateOrganizationSchema = z.object({
+export const CreateOrganizationSchema = z.strictObject({
   name: z.string().min(1).max(255),
   slug: z
     .string()

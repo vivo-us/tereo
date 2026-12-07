@@ -12,7 +12,7 @@ import { z } from "zod";
  * next to the user's existing files.
  */
 export const createArchiveBodySchema = z
-  .object({
+  .strictObject({
     prefix: z.string().min(1).max(1024).optional(),
     keys: z.array(z.string().min(1).max(1024)).min(1).max(1000).optional(),
     format: z.enum(["zip", "tar"]).default("zip"),

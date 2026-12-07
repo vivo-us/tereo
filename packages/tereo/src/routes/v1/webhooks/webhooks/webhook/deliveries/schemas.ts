@@ -27,7 +27,7 @@ export const getWebhookDeliveriesQuerySchema = createCursorQuerySchema({
   defaultSort: "createdAt",
 });
 
-export const bulkRetrySchema = z.object({
+export const bulkRetrySchema = z.strictObject({
   createdAfter: pgDate().optional(),
   createdBefore: pgDate().optional(),
   eventType: pgText().max(100).optional(),

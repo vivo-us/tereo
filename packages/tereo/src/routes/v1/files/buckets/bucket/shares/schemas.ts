@@ -9,7 +9,7 @@ const commonShareFields = {
   note: z.string().max(500).optional(),
 };
 
-export const createObjectShareBodySchema = z.object({
+export const createObjectShareBodySchema = z.strictObject({
   kind: z.literal("OBJECT"),
   objectId: z.guid(),
   versionId: z.guid().optional(),
@@ -17,7 +17,7 @@ export const createObjectShareBodySchema = z.object({
 });
 
 export const createArchiveShareBodySchema = z
-  .object({
+  .strictObject({
     kind: z.literal("ARCHIVE"),
     prefix: z.string().min(1).max(1024).optional(),
     keys: z.array(z.string().min(1).max(1024)).min(1).max(1000).optional(),

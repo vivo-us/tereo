@@ -7,7 +7,7 @@ export const ListMembersQuerySchema = createCursorQuerySchema({
   defaultDir: "asc",
 });
 
-export const AddMemberSchema = z.object({
+export const AddMemberSchema = z.strictObject({
   userId: z.guid(),
   memberRole: z.enum(["owner", "admin", "member"]).default("member"),
 });

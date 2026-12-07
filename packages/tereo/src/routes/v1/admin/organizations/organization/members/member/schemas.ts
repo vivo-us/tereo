@@ -4,7 +4,7 @@ export const MemberUserIdParamSchema = z.object({
   userId: z.guid(),
 });
 
-export const UpdateMemberRoleSchema = z.object({
+export const UpdateMemberRoleSchema = z.strictObject({
   memberRole: z.enum(["owner", "admin", "member"]),
 });
 

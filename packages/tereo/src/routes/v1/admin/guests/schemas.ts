@@ -15,11 +15,11 @@ export const expiresAtSchema = z.iso
   .transform((s) => new Date(s));
 
 const InitialAccessSchema = z.discriminatedUnion("type", [
-  z.object({
+  z.strictObject({
     type: z.literal("password_setup_link"),
     notify: z.boolean().default(false),
   }),
-  z.object({
+  z.strictObject({
     type: z.literal("password"),
     password: passwordSchema,
     mustChange: z.boolean().default(true),
@@ -27,7 +27,7 @@ const InitialAccessSchema = z.discriminatedUnion("type", [
 ]);
 
 export const InviteGuestSchema = z
-  .object({
+  .strictObject({
     email: emailSchema,
     name: z.string().max(100).optional(),
     organizationId: z.guid().optional(),

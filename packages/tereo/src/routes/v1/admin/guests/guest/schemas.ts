@@ -7,7 +7,7 @@ export const GuestIdParamSchema = z.object({
 });
 
 // An expiry in the past is allowed: it ends the guest's access now.
-export const UpdateGuestSchema = z.object({
+export const UpdateGuestSchema = z.strictObject({
   expiresAt: expiresAtSchema.refine(
     (d) => d.getTime() <= Date.now() + env.GUEST_MAX_TTL_SECONDS * 1000,
     {

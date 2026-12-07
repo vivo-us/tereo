@@ -17,7 +17,7 @@ export const shareFilenameParamSchema = z.object({
 // Optional: a share without a password unlocks without one. A password
 // share's handler requires it.
 export const unlockBodySchema = z
-  .object({ password: z.string().min(1).max(128).optional() })
+  .strictObject({ password: z.string().min(1).max(128).optional() })
   .optional();
 
 export type TokenParams = z.infer<typeof tokenParamSchema>;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const transferOwnershipBodySchema = z.object({
+export const transferOwnershipBodySchema = z.strictObject({
   userId: z.guid(),
 });
 

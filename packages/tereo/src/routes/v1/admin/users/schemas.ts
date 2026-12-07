@@ -14,7 +14,7 @@ export const passwordSchema = z
     "Password must contain at least one special character"
   );
 
-export const CreateUserSchema = z.object({
+export const CreateUserSchema = z.strictObject({
   email: emailSchema,
   // Omitted for a user who signs in only through an identity provider.
   password: passwordSchema.optional(),

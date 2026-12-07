@@ -16,7 +16,7 @@ export const bucketNameSchema = z.object({
     ),
 });
 
-export const createBucketSchema = z.object({
+export const createBucketSchema = z.strictObject({
   name: z
     .string()
     .min(3, "Bucket name must be at least 3 characters")

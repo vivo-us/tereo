@@ -12,7 +12,7 @@ import {
 /** The largest `changes` or `metadata` one entry may carry, as JSON. */
 export const MAX_ENTRY_JSON_BYTES = 64 * 1024;
 
-const entryFieldsSchema = z.object({
+const entryFieldsSchema = z.strictObject({
   source: text().min(1).max(100),
   // Any 8-4-4-4-12 id, as Postgres' uuid type takes it (see the webhooks'
   // schemas); a well-formed id that names nothing is a 400 unknown_*.
@@ -26,7 +26,10 @@ const entryFieldsSchema = z.object({
   changes: json(
     z.record(
       z.string(),
-      z.object({ old: z.unknown().optional(), new: z.unknown().optional() })
+      z.strictObject({
+        old: z.unknown().optional(),
+        new: z.unknown().optional(),
+      })
     ),
     MAX_ENTRY_JSON_BYTES
   ).optional(),
@@ -50,9 +53,9 @@ export const createEntrySchema = entryFieldsSchema.extend({
 });
 
 /** Batch entries do not support per-entry idempotency keys — reject unknown fields. */
-const batchEntrySchema = entryFieldsSchema.strict();
+const batchEntrySchema = entryFieldsSchema;
 
-export const createBatchSchema = z.object({
+export const createBatchSchema = z.strictObject({
   entries: z.array(batchEntrySchema).min(1).max(1000),
   idempotencyKey: text().min(1).max(255).optional(),
 });

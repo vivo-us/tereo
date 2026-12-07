@@ -11,4 +11,4 @@ export const UpdateConnectionSchema = z.strictObject({
   maxPerMinute: z.number().int().min(1).max(1_000_000).nullable().optional(),
 });
 
-export const TestConnectionSchema = z.object({ to: z.email().max(320) });
+export const TestConnectionSchema = z.strictObject({ to: z.email().max(320) });

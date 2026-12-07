@@ -9,10 +9,10 @@ export const uploadIdParamsSchema = z.object({
 
 const MAX_PARTS = env.FILE_SERVICE_MAX_MULTIPART_PARTS;
 
-export const completeBodySchema = z.object({
+export const completeBodySchema = z.strictObject({
   parts: z
     .array(
-      z.object({
+      z.strictObject({
         // Bound by the same env var that gates part-upload (see
         // `parts/schemas.ts`); duplicate part numbers are rejected at the
         // array level below.

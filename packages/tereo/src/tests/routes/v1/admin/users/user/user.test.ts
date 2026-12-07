@@ -287,12 +287,12 @@ describe("PATCH /v1/admin/users/:id", () => {
     expect(entry.metadata).toMatchObject({ passwordReset: true });
   });
 
-  it("does not let a user be bound to an OAuth client", async () => {
+  it("refuses a user's binding to an OAuth client as an unknown field", async () => {
     const target = await createTestUser();
     const response = await patch(target.id, {
       oauthClientId: testClient.id,
     });
-    expect(response.status).toBe(HTTP_STATUS.OK);
+    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
 
     const row = await prisma.user.findUniqueOrThrow({
       where: { id: target.id },

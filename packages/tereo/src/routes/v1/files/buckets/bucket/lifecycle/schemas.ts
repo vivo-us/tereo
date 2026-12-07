@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const lifecyclePolicyBodySchema = z.object({
+export const lifecyclePolicyBodySchema = z.strictObject({
   expireObjectsAfterDays: z.coerce
     .number()
     .int()

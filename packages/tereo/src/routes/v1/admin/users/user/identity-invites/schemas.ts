@@ -1,7 +1,7 @@
 import { createCursorQuerySchema } from "../../../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
-export const CreateIdentityInviteSchema = z.object({
+export const CreateIdentityInviteSchema = z.strictObject({
   providerId: z.guid(),
 });
 

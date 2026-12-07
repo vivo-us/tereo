@@ -2,7 +2,7 @@ import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
 import { NAMESPACE_PATTERN } from "../../../../utils/registry.js";
 import { z } from "zod";
 
-export const CreateIntegrationSchema = z.object({
+export const CreateIntegrationSchema = z.strictObject({
   name: z.string().min(1).max(100),
   /** Defaults to the name, lowercased and hyphenated. */
   slug: z

@@ -7,7 +7,7 @@ export const webhookEndpointIdParamSchema = z.object({
   id: z.guid(),
 });
 
-export const updateWebhookEndpointSchema = z.object({
+export const updateWebhookEndpointSchema = z.strictObject({
   url: pgText().url().max(2048).optional(),
   description: pgText().max(500).nullish(),
   eventTypes: z

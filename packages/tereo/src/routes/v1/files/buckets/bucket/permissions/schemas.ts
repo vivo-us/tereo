@@ -1,7 +1,7 @@
 import { createCursorQuerySchema } from "../../../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
-export const grantPermissionSchema = z.object({
+export const grantPermissionSchema = z.strictObject({
   userId: z.guid(),
   canRead: z.boolean().default(false),
   canWrite: z.boolean().default(false),

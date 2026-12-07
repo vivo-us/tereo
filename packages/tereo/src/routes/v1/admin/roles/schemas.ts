@@ -1,7 +1,7 @@
 import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
-export const CreateRoleSchema = z.object({
+export const CreateRoleSchema = z.strictObject({
   name: z
     .string()
     .min(1)
@@ -63,7 +63,7 @@ export const listRolesExtraQuerySchema = z.object({
   includeRetired: flag,
 });
 
-export const DuplicateRoleSchema = z.object({
+export const DuplicateRoleSchema = z.strictObject({
   name: CreateRoleSchema.shape.name,
   displayName: z.string().min(1).max(255).optional(),
   description: z.string().max(500).optional(),

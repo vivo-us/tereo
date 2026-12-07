@@ -268,8 +268,8 @@ describe("GET and HEAD /v1/files/signed/archives/:id", () => {
         expect(entries["guide.txt"].toString()).toBe("guide content");
       });
 
-      it("ignores a stripPrefix field and still drops the prefix", async () => {
-        const createRes = await axios.post<CreateArchiveResponse>(
+      it("refuses a stripPrefix field as unknown", async () => {
+        const createRes = await axios.post(
           `${BASE_URL}/buckets/${testBucket.name}/archives`,
           { prefix: "docs/", stripPrefix: false },
           {
@@ -277,17 +277,7 @@ describe("GET and HEAD /v1/files/signed/archives/:id", () => {
             validateStatus: () => true,
           }
         );
-        expect(createRes.status).toBe(HTTP_STATUS.CREATED);
-
-        const dlRes = await axios.get(createRes.data.url, {
-          responseType: "stream",
-          validateStatus: () => true,
-        });
-        expect(dlRes.status).toBe(200);
-        const entries = await readArchiveEntries(dlRes.data);
-        expect(Object.keys(entries).sort()).toEqual(
-          ["guide.txt", "readme.txt"].sort()
-        );
+        expect(createRes.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
       it("keeps entries apart when the prefix is not a folder", async () => {

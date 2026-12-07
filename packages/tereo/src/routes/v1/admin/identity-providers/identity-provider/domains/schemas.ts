@@ -11,7 +11,7 @@ export const DomainNameSchema = z
   .transform((value) => value.replace(/^@/, "").toLowerCase())
   .pipe(z.string().regex(HOSTNAME, "Must be a valid domain name"));
 
-export const CreateDomainSchema = z.object({
+export const CreateDomainSchema = z.strictObject({
   domain: DomainNameSchema,
   organizationId: z.guid(),
   autoAccept: z.boolean().default(false),
@@ -20,7 +20,7 @@ export const CreateDomainSchema = z.object({
 });
 
 // No defaults: an update changes only what the request sent.
-export const UpdateDomainSchema = z.object({
+export const UpdateDomainSchema = z.strictObject({
   domain: DomainNameSchema.optional(),
   organizationId: z.guid().optional(),
   autoAccept: z.boolean().optional(),

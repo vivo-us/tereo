@@ -3,9 +3,9 @@ import { passwordSchema } from "../admin/users/schemas.js";
 import { emailSchema } from "../../../utils/email.js";
 import { z } from "zod";
 
-export const CompleteSetupSchema = z.object({
+export const CompleteSetupSchema = z.strictObject({
   token: z.string().min(1).max(64),
-  admin: z.object({
+  admin: z.strictObject({
     email: emailSchema,
     name: z.string().min(1).max(100),
     password: passwordSchema,

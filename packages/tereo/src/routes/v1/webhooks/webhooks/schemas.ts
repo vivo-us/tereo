@@ -65,7 +65,7 @@ export const customHeadersSchema = z
     "Header names must differ by more than case"
   );
 
-export const createWebhookEndpointSchema = z.object({
+export const createWebhookEndpointSchema = z.strictObject({
   url: pgText().url().max(2048),
   description: pgText().max(500).optional(),
   eventTypes: z

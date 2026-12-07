@@ -7,7 +7,7 @@ export const shareIdParamSchema = z.object({
 });
 
 export const updateShareBodySchema = z
-  .object({
+  .strictObject({
     // `password: null` clears; `password: "x"` sets; omission keeps current.
     password: z.union([z.string().min(1).max(128), z.null()]).optional(),
     // `z.null()` first: `z.coerce.date()` would turn null into the epoch.

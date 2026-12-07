@@ -3,7 +3,7 @@ import { emailSchema } from "../../../../../utils/email.js";
 import { passwordSchema } from "../schemas.js";
 import { z } from "zod";
 
-export const UpdateUserSchema = z.object({
+export const UpdateUserSchema = z.strictObject({
   email: emailSchema.optional(),
   password: passwordSchema.optional(),
   name: z.string().max(100).optional(),
@@ -21,7 +21,7 @@ export const UserIdParamSchema = z.object({
   id: z.guid(),
 });
 
-export const SetUserRolesSchema = z.object({
+export const SetUserRolesSchema = z.strictObject({
   roleIds: z.array(z.guid()).max(100),
 });
 
@@ -32,13 +32,13 @@ export const ListUserSessionsQuerySchema = createCursorQuerySchema({
   defaultDir: "desc",
 });
 
-export const RevokeSessionSchema = z.object({
+export const RevokeSessionSchema = z.strictObject({
   sessionId: z.guid(),
 });
 
 // prefault: a DELETE sent without a body leaves req.body undefined.
 export const RevokeAllSessionsSchema = z
-  .object({
+  .strictObject({
     includeCurrentSession: z.boolean().optional().default(false),
   })
   .prefault({});

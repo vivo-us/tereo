@@ -12,7 +12,7 @@ const word = (what: string) =>
       `${what} must be lowercase words joined by hyphens`
     );
 
-export const CreateServiceSchema = z.object({
+export const CreateServiceSchema = z.strictObject({
   name: z.string().min(1).max(100),
   /** Defaults to the name, lowercased and hyphenated. */
   slug: word("Slug").optional(),
