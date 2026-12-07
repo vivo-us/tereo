@@ -7,6 +7,7 @@ import { notifyOrgMembershipChangedTx } from "./realtime.js";
 import { emitTx, logAuditTx, notifyTx } from "./outbox.js";
 import { hashFlowToken, hashPassword } from "./crypto.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
+import { mapUniqueViolation } from "./prismaErrors.js";
 import { withTransaction } from "./transaction.js";
 import { isUsableAccount } from "./users.js";
 import { normalizeEmail } from "./email.js";
@@ -294,7 +295,7 @@ export const inspectInvite = async (token: string) => {
   return {
     organization: invite.organization,
     role: invite.role,
-    inviter: { name: invite.inviter.name ?? invite.inviter.email },
+    inviter: { name: invite.inviter.name ?? "Someone" },
     email: invite.email,
     expiresAt: invite.expiresAt.toISOString(),
     ssoOnly: await isSsoOnlyEmail(invite.email),
@@ -417,6 +418,9 @@ const acceptAsUser = async (
       if (!invite) throw inviteNotFound();
       const { invite: open, org } = await lockOpenInviteTx(tx, invite);
       assertMayJoin(user);
+      // The link proves the mailbox it went to, so only an account still
+      // at that address may take the verification from it.
+      if (verifyEmail && !isAddressedTo(open, user.email)) throw otherAccount();
 
       let role = open.role;
       const existing = await db.organizations.getMembership(
@@ -528,23 +532,30 @@ export const acceptInviteAsNewPerson = async ({
           "user_exists"
         );
       }
-      const user = await createUserInOrganizationTx(
-        tx,
-        SYSTEM_ACTOR,
-        {
-          email: invite.email,
-          name,
-          firstName: null,
-          lastName: null,
-          passwordHash,
-        },
-        {
-          organizationId: invite.organizationId,
-          roleIds: [],
-          memberRole: invite.role,
-        },
-        { via: "organization_invite", inviteId: invite.id },
-        { inviteId: invite.id }
+      // An account for the address made since the lookup, by an invite from
+      // another organization or any other path, hits the email's unique index.
+      const user = await mapUniqueViolation(
+        () =>
+          createUserInOrganizationTx(
+            tx,
+            SYSTEM_ACTOR,
+            {
+              email: invite.email,
+              name,
+              firstName: null,
+              lastName: null,
+              passwordHash,
+            },
+            {
+              organizationId: invite.organizationId,
+              roleIds: [],
+              memberRole: invite.role,
+            },
+            { via: "organization_invite", inviteId: invite.id },
+            { inviteId: invite.id }
+          ),
+        "An account for this address exists: sign in, then accept the invitation",
+        "user_exists"
       );
       await acceptedTx(tx, invite, user, invite.emailed);
       return {

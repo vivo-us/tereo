@@ -122,6 +122,25 @@ describe("POST /v1/organization-invites/inspect", () => {
     ]);
   });
 
+  it("never shows the inviter's address: an inviter with no name appears as Someone", async () => {
+    const org = await newOrg();
+    const nameless = await createTestUser();
+    await prisma.user.update({
+      where: { id: nameless.id },
+      data: { name: null },
+    });
+    const { token } = await insertInvite({
+      organizationId: org.id,
+      email: newEmail(),
+      invitedBy: nameless.id,
+    });
+
+    const res = await inspect(token);
+
+    expect(res.body.inviter).toEqual({ name: "Someone" });
+    expect(JSON.stringify(res.body)).not.toContain(nameless.email);
+  });
+
   it("reports ssoOnly for an address on an SSO-only domain", async () => {
     const org = await newOrg();
     const domain = `sso-${rand()}.test`;
@@ -485,6 +504,87 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
       expect((await accept(null, signUp("unknown"), ip)).status).toBe(404);
     }
     expect((await accept(null, signUp("unknown"), ip)).status).toBe(429);
+  });
+});
+
+describe("simultaneous accepts", () => {
+  it("two anonymous accepts of one token: one 200, one 409 invite_not_pending, one user and one membership", async () => {
+    const org = await newOrg();
+    const email = newEmail();
+    const { token } = await insertInvite({
+      organizationId: org.id,
+      email,
+      invitedBy: inviter.id,
+    });
+
+    const results = await Promise.all([
+      accept(null, signUp(token)),
+      accept(null, signUp(token)),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(results.find((r) => r.status === 409)?.body.error).toBe(
+      "invite_not_pending"
+    );
+    expect(await prisma.user.count({ where: { email } })).toBe(1);
+    expect(
+      await prisma.organizationMember.count({
+        where: { organizationId: org.id },
+      })
+    ).toBe(1);
+  });
+
+  it("two signed-in accepts of one token: one 200, one 409 invite_not_pending, one membership", async () => {
+    const org = await newOrg();
+    const user = await createTestUser();
+    const { token } = await insertInvite({
+      organizationId: org.id,
+      email: user.email,
+      invitedBy: inviter.id,
+    });
+    const bearer = await bearerFor(user);
+
+    const results = await Promise.all([
+      accept(bearer, { token }),
+      accept(bearer, { token }),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(results.find((r) => r.status === 409)?.body.error).toBe(
+      "invite_not_pending"
+    );
+    expect(
+      await prisma.organizationMember.count({
+        where: { organizationId: org.id, userId: user.id },
+      })
+    ).toBe(1);
+  });
+
+  it("invites to one new address from two organizations, accepted at once: one account, the other answers 409 user_exists, never 500", async () => {
+    const email = newEmail();
+    const orgA = await newOrg();
+    const orgB = await newOrg();
+    const a = await insertInvite({
+      organizationId: orgA.id,
+      email,
+      invitedBy: inviter.id,
+    });
+    const b = await insertInvite({
+      organizationId: orgB.id,
+      email,
+      invitedBy: inviter.id,
+    });
+
+    const results = await Promise.all([
+      accept(null, signUp(a.token)),
+      accept(null, signUp(b.token)),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(results.find((r) => r.status === 409)?.body.error).toBe(
+      "user_exists"
+    );
+    expect(await prisma.user.count({ where: { email } })).toBe(1);
   });
 });
 

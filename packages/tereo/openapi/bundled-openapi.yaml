@@ -39156,7 +39156,7 @@ components:
           properties:
             name:
               type: string
-              description: The inviter's name, or their address when they have none.
+              description: The inviter's name, or `Someone` when they have none; never their address.
         email:
           type: string
           description: The address the invitation is for.
