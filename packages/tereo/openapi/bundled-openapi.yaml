@@ -1827,10 +1827,12 @@ paths:
                 $ref: '#/components/schemas/UpstreamProvidersPage'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
         '429':
-          $ref: '#/components/responses/ProtocolRateLimitResponse'
+          $ref: '#/components/responses/RateLimitResponse'
         '500':
-          $ref: '#/components/responses/ProtocolServerErrorResponse'
+          $ref: '#/components/responses/ServerErrorResponse'
   /oauth/upstream/{slug}/start:
     get:
       tags:
