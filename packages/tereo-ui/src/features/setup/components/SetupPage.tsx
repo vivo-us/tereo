@@ -1,3 +1,4 @@
+import "./styles.css";
 import useCompleteSetup from "@/features/setup/api/useCompleteSetup";
 import LoginButton from "@/components/login/LoginButton";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,6 @@ import type {
 import {
   Alert,
   AuthPage,
-  BorderedSection,
   Button,
   Col,
   DetailField,
@@ -184,7 +184,8 @@ export const SetupPage = () => {
         <Col>
           {error && <Alert variant="danger">{error}</Alert>}
 
-          <BorderedSection title="Setup token" gap="sm">
+          <section className="t-setup-section">
+            <h2 className="t-setup-section-title">Setup token</h2>
             <Input
               label="Token"
               value={token}
@@ -196,17 +197,18 @@ export const SetupPage = () => {
               error={missing(token, "Enter the setup token")}
               helperText={
                 <>
-                  Core prints it to its log on start while no admin exists:{" "}
-                  <code>
-                    docker compose logs core | grep &quot;not set up&quot;
-                  </code>
-                  . It is valid for 24 hours; a restart prints a new one.
+                  Core prints it in its logs on start while no admin exists.
+                  Find the line that says &quot;not set up&quot;, for example
+                  with <code>docker compose logs core</code> or{" "}
+                  <code>kubectl logs deploy/&lt;release&gt;</code>. It is valid
+                  for 24 hours; a restart prints a new one.
                 </>
               }
             />
-          </BorderedSection>
+          </section>
 
-          <BorderedSection title="First admin" gap="sm">
+          <section className="t-setup-section">
+            <h2 className="t-setup-section-title">First admin</h2>
             <Input
               label="Name"
               value={adminName}
@@ -243,9 +245,10 @@ export const SetupPage = () => {
               required
               error={confirmError}
             />
-          </BorderedSection>
+          </section>
 
-          <BorderedSection title="Organization" gap="sm">
+          <section className="t-setup-section">
+            <h2 className="t-setup-section-title">Organization</h2>
             <Input
               label="Name"
               value={orgName}
@@ -279,7 +282,7 @@ export const SetupPage = () => {
               required
               error={missing(code, "Enter a code")}
             />
-          </BorderedSection>
+          </section>
 
           <Button
             type="submit"

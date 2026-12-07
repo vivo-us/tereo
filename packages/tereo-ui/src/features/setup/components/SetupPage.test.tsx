@@ -54,4 +54,22 @@ describe("SetupPage", () => {
     renderPage();
     expect(screen.queryByText("Enter the setup token")).toBeNull();
   });
+
+  it("says where the token is without assuming a deployment", () => {
+    renderPage();
+
+    const hint = screen.getByText(/Core prints it in its logs/);
+    expect(hint).toHaveTextContent("docker compose logs core");
+    expect(hint).toHaveTextContent("kubectl logs");
+    expect(hint).not.toHaveTextContent("grep");
+  });
+
+  it("groups the fields under headings, not in boxes within the card", () => {
+    renderPage();
+
+    for (const name of ["Setup token", "First admin", "Organization"]) {
+      expect(screen.getByRole("heading", { name })).toBeVisible();
+    }
+    expect(document.querySelector(".k-bordered-section")).toBeNull();
+  });
 });
