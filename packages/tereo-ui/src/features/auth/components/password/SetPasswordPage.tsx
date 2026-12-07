@@ -1,5 +1,6 @@
 import useInspectPasswordSetup from "@/features/auth/api/password/useInspectPasswordSetup";
 import useSetPassword from "@/features/auth/api/password/useSetPassword";
+import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
 import { Alert, Button, Col, Input, Spinner } from "@kosmeo-ui/react";
 import { errorDescriptionOf, issuesOf } from "@/utils/apiErrors";
 import { useLocation, useSearchParams } from "react-router";
@@ -105,9 +106,12 @@ export const SetPasswordPage = () => {
   if (!token || isError) {
     return (
       <BrandedAuthPage title={INVALID_LINK}>
-        <Alert variant="danger">
-          Ask whoever invited you to send a new link.
-        </Alert>
+        <Col>
+          <Alert variant="warning">
+            Ask whoever invited you to send a new link.
+          </Alert>
+          <BackToSignIn />
+        </Col>
       </BrandedAuthPage>
     );
   }

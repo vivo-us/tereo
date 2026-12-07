@@ -232,6 +232,15 @@ describe("SetPasswordPage", () => {
     expect(authMock.axios.post).not.toHaveBeenCalled();
   });
 
+  it("offers a way back to sign in from a dead link, with a softer alert", async () => {
+    renderAt("/set-password?token=abc123");
+
+    expect(
+      await screen.findByRole("button", { name: "Back to sign in" })
+    ).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveClass("k-alert-warning");
+  });
+
   it("shows the uniform message on a 404", async () => {
     authMock.axios.post.mockRejectedValue(notFound);
     renderAt("/set-password#token=gone");

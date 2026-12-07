@@ -1,4 +1,5 @@
 import useInspectOrganizationInvite from "@/features/auth/api/invite/useInspectOrganizationInvite";
+import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
 import { Alert, Button, Col, Input, Spinner } from "@kosmeo-ui/react";
 import { errorCodeOf, errorDescriptionOf } from "@/utils/apiErrors";
 import { useNavigate, useSearchParams } from "react-router";
@@ -79,7 +80,10 @@ export const InvitePage = () => {
   if (!token || isError) {
     return (
       <BrandedAuthPage title={TITLE}>
-        <Alert variant="danger">{INVALID}</Alert>
+        <Col>
+          <Alert variant="warning">{INVALID}</Alert>
+          <BackToSignIn />
+        </Col>
       </BrandedAuthPage>
     );
   }

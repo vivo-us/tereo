@@ -69,6 +69,16 @@ describe("VerifyEmailPage", () => {
     ).toBeVisible();
   });
 
+  it("a dead link offers a way back to sign in, with a softer alert", async () => {
+    authMock.axios.post.mockRejectedValue(notFound());
+    renderAt("/verify-email#token=gone");
+
+    expect(
+      await screen.findByRole("button", { name: "Back to sign in" })
+    ).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveClass("k-alert-warning");
+  });
+
   it("a 404 on confirm shows the expired-link message and disables the button", async () => {
     const user = userEvent.setup();
     authMock.axios.post.mockImplementation(async (path: string) => {

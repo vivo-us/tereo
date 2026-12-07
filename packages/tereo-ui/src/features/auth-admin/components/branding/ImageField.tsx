@@ -1,8 +1,9 @@
 import useUploadBrandingImage from "@/features/auth-admin/api/branding/useUploadBrandingImage";
 import { brandingErrorMessage } from "@/features/auth-admin/api/branding/brandingErrors";
 import { brandingImageUrl } from "@/components/branding/urls";
+import { faUpload } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@kosmeo-ui/react";
+import { Button, IconButton } from "@kosmeo-ui/react";
 import type {
   BrandingImage,
   BrandingImageSlot,
@@ -34,6 +35,7 @@ export const ImageField = ({
   onPendingChange,
 }: ImageFieldProps) => {
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const upload = useUploadBrandingImage();
   const [error, setError] = useState<string | null>(null);
 
@@ -67,9 +69,14 @@ export const ImageField = ({
       {!readOnly && (
         // Not kosmeo's FileUpload/FileDropZone: they keep a picked-file list or take
         // no disabled/id, but this uploads at once and is labelled by the field.
+        // The input stays for the label and for assistive tech; the button,
+        // styled as in the upload dialog, opens it.
         <input
+          ref={inputRef}
           id={id}
           type="file"
+          className="k-sr-only"
+          tabIndex={-1}
           accept={ACCEPT[slot]}
           disabled={upload.isPending}
           onChange={(e) => {
@@ -78,10 +85,27 @@ export const ImageField = ({
           }}
         />
       )}
-      {!readOnly && value && (
-        <Button variant="secondary" onClick={() => onChange(null)}>
-          Remove
-        </Button>
+      {!readOnly && (
+        <div className="t-image-field-actions">
+          <IconButton
+            icon={faUpload}
+            variant="secondary"
+            size="sm"
+            isLoading={upload.isPending}
+            onClick={() => inputRef.current?.click()}
+          >
+            {value ? "Replace image" : "Choose image"}
+          </IconButton>
+          {value && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onChange(null)}
+            >
+              Remove
+            </Button>
+          )}
+        </div>
       )}
       {error && (
         <p role="alert" className="t-field-error">
