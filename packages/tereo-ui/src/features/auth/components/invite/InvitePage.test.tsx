@@ -84,6 +84,16 @@ describe("InvitePage", () => {
     expect(await screen.findByText(/no longer valid/)).toBeVisible();
   });
 
+  it("offers a way back to sign in from a dead link, with a softer alert", async () => {
+    authMock.axios.post.mockRejectedValue(failed(404, "invite_not_found"));
+    renderPage();
+
+    expect(
+      await screen.findByRole("button", { name: "Back to sign in" })
+    ).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveClass("k-alert-warning");
+  });
+
   it("offers Accept and Decline to the matching signed-in user", async () => {
     const user = userEvent.setup();
     session.user = { email: "Jane@Customer.com" };

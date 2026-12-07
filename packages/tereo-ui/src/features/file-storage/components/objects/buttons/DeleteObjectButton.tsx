@@ -38,6 +38,7 @@ const DeleteObjectButton = ({
       <IconButton
         icon={faTrash}
         title="Delete"
+        aria-label="Delete"
         onClick={(e) => {
           e.stopPropagation();
           setShowConfirm(true);

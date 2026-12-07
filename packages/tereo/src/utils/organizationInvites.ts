@@ -1,4 +1,3 @@
-import { isSsoOnlyEmail, markEmailVerified, uiBase } from "./userLinks.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { UserType } from "../../prisma/generated/client/index.js";
 import { createUserInOrganizationTx } from "./userLifecycle.js";
@@ -19,6 +18,12 @@ import type {
   OrgMemberRole,
   Prisma,
 } from "../../prisma/generated/client/index.js";
+import {
+  isEmailConfigured,
+  isSsoOnlyEmail,
+  markEmailVerified,
+  uiBase,
+} from "./userLinks.js";
 
 /** 32 random bytes, base64url: shown once, in the invite's link. */
 export const newInviteToken = (): string =>
@@ -205,9 +210,7 @@ export const createInvite = async ({
     );
     if (pending) await endInviteTx(tx, auth, pending, "replaced");
 
-    const emailed = Boolean(
-      await db.notificationConnections.getDefault("email", tx)
-    );
+    const emailed = await isEmailConfigured(tx);
     const token = newInviteToken();
     const expiresAt = new Date(
       Date.now() + env.ORGANIZATION_INVITE_TTL_SECONDS * 1000

@@ -1,20 +1,26 @@
 import { useConsoleBranding } from "@/components/branding/useConsoleBranding";
 import { setDocumentAppName } from "@/hooks/useDocumentTitle";
 import LoginButton from "@/components/login/LoginButton";
+import { Outlet, useMatches } from "react-router";
+import { NotFoundPage } from "@/app/NotFoundPage";
 import { Centered, Col } from "@kosmeo-ui/react";
 import { RouteTitle } from "./RouteTitle";
-import { Outlet } from "react-router";
 import { useAuth } from "@/lib/auth";
 import { TopBar } from "./TopBar";
 import "./RootLayout.css";
 
 export const RootLayout = () => {
   const { user, isLoading } = useAuth();
+  const isNotFound = useMatches().some(
+    (m) => (m.handle as { notFound?: boolean } | undefined)?.notFound
+  );
   // Set during render so RouteTitle's first effect already uses the branded name.
   setDocumentAppName(useConsoleBranding().appName);
 
   // AppRouter's overlay covers the wait; the sign-in prompt would flash.
   if (!user && isLoading) return null;
+  // An unknown path says so, signed in or not, rather than asking to sign in.
+  if (!user && isNotFound) return <NotFoundPage />;
   if (!user) {
     return (
       <Centered>

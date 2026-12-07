@@ -3,6 +3,7 @@ import useAnswerAccountInvite from "@/features/auth-admin/api/organization-invit
 import type { AccountOrganizationInvite } from "@/features/auth-admin/api/organization-invites/types";
 import { Button, Card, Row, SectionHeader, Table } from "@kosmeo-ui/react";
 import "@/features/auth-admin/components/invite-cell.css";
+import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { formatDateTime } from "@/utils/formatDate";
 
@@ -65,11 +66,13 @@ export const MyOrganizationInvites = () => {
   return (
     <Card>
       <SectionHeader title="Organization invites" />
-      <Table<AccountOrganizationInvite>
-        rows={invites.rows}
-        columns={columns}
-        maxHeight="20rem"
-      />
+      <TableScroll>
+        <Table<AccountOrganizationInvite>
+          rows={invites.rows}
+          columns={columns}
+          maxHeight="20rem"
+        />
+      </TableScroll>
     </Card>
   );
 };

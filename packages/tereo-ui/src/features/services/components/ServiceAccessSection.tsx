@@ -1,4 +1,5 @@
 import useDecideServiceAccess from "@/features/services/api/useDecideServiceAccess";
+import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { AccessStatusBadge } from "./StatusBadges";
 import { AccessDecision } from "./AccessDecision";
@@ -101,12 +102,14 @@ export const ServiceAccessSection = ({
           token without it. A revoked item stays revoked while the document
           lists it, until re-approved here.
         </p>
-        <Table<ServiceAccess>
-          columns={columns}
-          rows={service.access}
-          rowKey={(a) => a.id}
-          emptyMessage="This service has been granted no access."
-        />
+        <TableScroll>
+          <Table<ServiceAccess>
+            columns={columns}
+            rows={service.access}
+            rowKey={(a) => a.id}
+            emptyMessage="This service has been granted no access."
+          />
+        </TableScroll>
       </Col>
     </BorderedSection>
   );

@@ -42,6 +42,7 @@ const UpdateMemberRoleButton = ({
       <IconButton
         icon={faPencil}
         title="Change role"
+        aria-label="Change role"
         size="sm"
         variant="secondary"
         onClick={handleOpen}

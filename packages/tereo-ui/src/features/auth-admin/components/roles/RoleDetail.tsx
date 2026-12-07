@@ -12,6 +12,7 @@ import useRole from "@/features/auth-admin/api/roles/useRole";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import DeleteRoleButton from "./buttons/DeleteRoleButton";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
+import { TableScroll } from "@/components/TableScroll";
 import EditRoleButton from "./buttons/EditRoleButton";
 import { PageHeader } from "@/components/PageHeader";
 import type { TableColumn } from "@kosmeo-ui/react";
@@ -319,13 +320,15 @@ export const RoleDetail = () => {
                 Users with this Role (
                 {usersQuery.total ?? usersQuery.rows.length})
               </h3>
-              <Table<RoleUser>
-                rows={usersQuery.rows}
-                columns={userColumns}
-                rowKey={(u) => u.id}
-                emptyMessage="No users assigned to this role"
-                maxHeight="25rem"
-              />
+              <TableScroll>
+                <Table<RoleUser>
+                  rows={usersQuery.rows}
+                  columns={userColumns}
+                  rowKey={(u) => u.id}
+                  emptyMessage="No users assigned to this role"
+                  maxHeight="25rem"
+                />
+              </TableScroll>
               {usersQuery.hasNextPage && (
                 <Button
                   variant="secondary"
@@ -344,13 +347,15 @@ export const RoleDetail = () => {
                 Groups with this Role (
                 {groupsQuery.total ?? groupsQuery.rows.length})
               </h3>
-              <Table<RoleGroup>
-                rows={groupsQuery.rows}
-                columns={groupColumns}
-                rowKey={(g) => g.id}
-                emptyMessage="No group holds this role"
-                maxHeight="25rem"
-              />
+              <TableScroll>
+                <Table<RoleGroup>
+                  rows={groupsQuery.rows}
+                  columns={groupColumns}
+                  rowKey={(g) => g.id}
+                  emptyMessage="No group holds this role"
+                  maxHeight="25rem"
+                />
+              </TableScroll>
               {groupsQuery.hasNextPage && (
                 <Button
                   variant="secondary"

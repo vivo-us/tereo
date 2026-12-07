@@ -50,6 +50,7 @@ const DeletedObjectsTable = ({
             <IconButton
               icon={faClockRotateLeft}
               title="Versions — restore one to undelete"
+              aria-label="Versions — restore one to undelete"
               size="sm"
               variant="light"
               onClick={() => setHistoryOf(o)}

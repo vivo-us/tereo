@@ -42,6 +42,7 @@ const ArchiveRestoreOrganizationListButton = ({
       <IconButton
         icon={isArchived ? faBoxOpen : faBoxArchive}
         title={isArchived ? "Restore" : "Archive"}
+        aria-label={isArchived ? "Restore" : "Archive"}
         variant="secondary"
         size="sm"
         onClick={() => setShowModal(true)}

@@ -2,6 +2,7 @@ import useBrandingList from "@/features/auth-admin/api/branding/useBrandingList"
 import type { BrandableClient } from "@/features/auth-admin/api/branding/types";
 import { useStockColors } from "@/components/branding/useStockColors";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
+import { TableScroll } from "@/components/TableScroll";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
@@ -164,7 +165,9 @@ export const BrandingList = () => {
       {empty ? (
         <EmptyState layout="block">No branding yet</EmptyState>
       ) : (
-        <Table columns={columns} rows={rows} rowKey={(r) => r.key} />
+        <TableScroll>
+          <Table columns={columns} rows={rows} rowKey={(r) => r.key} />
+        </TableScroll>
       )}
       <Modal
         show={picking}

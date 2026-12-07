@@ -49,6 +49,7 @@ const EditWebhookEndpointButton = ({
       <IconButton
         icon={faEdit}
         title="Edit"
+        aria-label="Edit"
         variant="secondary"
         size="sm"
         onClick={() => setShowEditModal(true)}

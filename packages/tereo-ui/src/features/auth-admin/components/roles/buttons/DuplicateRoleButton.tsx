@@ -50,6 +50,7 @@ const DuplicateRoleButton = ({ role }: DuplicateRoleButtonProps) => {
       <IconButton
         icon={faCopy}
         title="Duplicate"
+        aria-label="Duplicate"
         variant="secondary"
         size="sm"
         onClick={handleOpen}

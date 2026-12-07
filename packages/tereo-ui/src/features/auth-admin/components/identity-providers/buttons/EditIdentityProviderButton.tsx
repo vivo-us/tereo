@@ -31,6 +31,7 @@ const EditIdentityProviderButton = ({
       <IconButton
         icon={faEdit}
         title="Edit"
+        aria-label="Edit"
         variant="secondary"
         size="sm"
         onClick={() => setShowModal(true)}

@@ -84,6 +84,12 @@
   align-self: flex-start;
 }
 
+.t-image-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .t-branding-hint {
   margin: 0;
   font-size: 0.875rem;
@@ -121,6 +127,7 @@
 
 .t-branding-preview-controls [role="group"] {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 

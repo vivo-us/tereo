@@ -144,6 +144,7 @@ const EditObjectButton = ({
       <IconButton
         icon={faEdit}
         title="Edit"
+        aria-label="Edit"
         onClick={(e) => {
           e.stopPropagation();
           setShow(true);

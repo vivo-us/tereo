@@ -291,6 +291,25 @@ describe("POST /v1/admin/organizations/:id/invites", () => {
     expect(mailsTo(email)).toHaveLength(0);
   });
 
+  it("a disabled default email connection counts as no email: the response carries the link", async () => {
+    await prisma.notificationConnection.updateMany({
+      where: { channel: "email", isDefault: true },
+      data: { isEnabled: false },
+    });
+    const email = newEmail();
+
+    const res = await invite(adminToken, { email, role: "member" });
+
+    expect(res.status).toBe(201);
+    expect(res.body.emailed).toBe(false);
+    expect(res.body.link).toMatch(/\/invite\?token=[\w-]+$/);
+    const row = await prisma.organizationInvite.findUniqueOrThrow({
+      where: { id: res.body.id },
+    });
+    expect(row.emailed).toBe(false);
+    expect(mailsTo(email)).toHaveLength(0);
+  });
+
   it("an inactive organization: 409 organization_not_active", async () => {
     const other = await createTestOrganization(platformToken);
     const patched = await fetchJson(

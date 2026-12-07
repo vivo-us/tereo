@@ -336,6 +336,7 @@ export const WebhookEndpointForm = ({
               <IconButton
                 icon={faTrash}
                 title="Remove header"
+                aria-label="Remove header"
                 variant="danger"
                 size="sm"
                 onClick={() =>

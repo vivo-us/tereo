@@ -72,6 +72,8 @@ const errorMessage = (err: AxiosError<ApiErrorBody>) => {
   );
 };
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export const SetupPage = () => {
   const queryClient = useQueryClient();
   const { data: status, isLoading } = useSetupStatus();
@@ -118,9 +120,28 @@ export const SetupPage = () => {
     if (!codeEdited) setCode(toCode(value));
   };
 
-  const passwordError = submitted ? passwordProblem(password) : null;
-  const confirmError =
-    submitted && confirmPassword !== password ? "Passwords do not match" : null;
+  // The form flags an empty required field in red; this says what is wrong.
+  const missing = (value: string, message: string) =>
+    submitted && !value.trim() ? message : null;
+  const emailError = !submitted
+    ? null
+    : !email.trim()
+      ? "Enter an email address"
+      : EMAIL.test(email.trim())
+        ? null
+        : "Enter a valid email address";
+  const passwordError = !submitted
+    ? null
+    : !password
+      ? "Enter a password"
+      : passwordProblem(password);
+  const confirmError = !submitted
+    ? null
+    : !confirmPassword
+      ? "Confirm the password"
+      : confirmPassword !== password
+        ? "Passwords do not match"
+        : null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,6 +193,7 @@ export const SetupPage = () => {
               autoComplete="off"
               autoFocus
               required
+              error={missing(token, "Enter the setup token")}
               helperText={
                 <>
                   Core prints it to its log on start while no admin exists:{" "}
@@ -191,6 +213,7 @@ export const SetupPage = () => {
               onChange={(e) => setAdminName(e.target.value)}
               autoComplete="name"
               required
+              error={missing(adminName, "Enter a name")}
             />
             <Input
               label="Email"
@@ -199,6 +222,7 @@ export const SetupPage = () => {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               required
+              error={emailError}
             />
             <Input
               label="Password"
@@ -229,6 +253,7 @@ export const SetupPage = () => {
               autoComplete="organization"
               placeholder="e.g. Acme"
               required
+              error={missing(orgName, "Enter an organization name")}
             />
             <Input
               label="Slug"
@@ -240,6 +265,7 @@ export const SetupPage = () => {
               placeholder="acme"
               helperText="Lowercase letters, numbers and hyphens."
               required
+              error={missing(slug, "Enter a slug")}
             />
             <Input
               label="Code"
@@ -251,10 +277,16 @@ export const SetupPage = () => {
               placeholder="ACME"
               helperText="Up to 6 uppercase letters and numbers."
               required
+              error={missing(code, "Enter a code")}
             />
           </BorderedSection>
 
-          <Button type="submit" fullWidth isLoading={isPending}>
+          <Button
+            type="submit"
+            fullWidth
+            isLoading={isPending}
+            onClick={() => setSubmitted(true)}
+          >
             Complete Setup
           </Button>
         </Col>

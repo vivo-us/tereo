@@ -5,6 +5,7 @@ import type { NotificationConnection } from "@/features/notifications/api/types"
 import { ConnectionFormModal } from "./ConnectionFormModal";
 import { TestConnectionModal } from "./TestConnectionModal";
 import "@/features/notifications/components/styles.css";
+import { TableScroll } from "@/components/TableScroll";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
@@ -62,8 +63,15 @@ export const ConnectionList = () => {
         dataKey: "displayName",
         cellElement: (c) => (
           <div>
-            <div>{c.displayName}</div>
-            <div className="k-muted-text t-notif-mono">{c.slug}</div>
+            <span className="t-truncate" title={c.displayName}>
+              {c.displayName}
+            </span>
+            <span
+              className="k-muted-text t-notif-mono t-truncate"
+              title={c.slug}
+            >
+              {c.slug}
+            </span>
           </div>
         ),
       },
@@ -73,7 +81,9 @@ export const ConnectionList = () => {
         dataKey: "settings",
         cellElement: (c) => (
           <div>
-            <span className="t-notif-mono">{endpointOf(c)}</span>
+            <span className="t-notif-mono t-truncate" title={endpointOf(c)}>
+              {endpointOf(c)}
+            </span>
             {c.lastDeliveryError && (
               <div
                 className="t-notif-last-error"
@@ -125,12 +135,13 @@ export const ConnectionList = () => {
             {
               title: "",
               dataKey: "id",
-              width: "10rem",
+              width: "11rem",
               cellElement: (c: NotificationConnection) => (
                 <RowActions align="end">
                   <IconButton
                     icon={faPaperPlane}
                     title="Send test"
+                    aria-label="Send test"
                     variant="secondary"
                     size="sm"
                     onClick={() => setTesting(c)}
@@ -139,6 +150,7 @@ export const ConnectionList = () => {
                     <IconButton
                       icon={faCheck}
                       title="Make default"
+                      aria-label="Make default"
                       variant="secondary"
                       size="sm"
                       onClick={() => setDefault.mutate(c.id)}
@@ -147,6 +159,7 @@ export const ConnectionList = () => {
                   <IconButton
                     icon={faPen}
                     title="Edit"
+                    aria-label="Edit"
                     variant="secondary"
                     size="sm"
                     onClick={() => setEditing(c)}
@@ -154,6 +167,7 @@ export const ConnectionList = () => {
                   <IconButton
                     icon={faTrash}
                     title="Delete"
+                    aria-label="Delete"
                     variant="danger"
                     size="sm"
                     onClick={() => setDeleting(c)}
@@ -192,17 +206,19 @@ export const ConnectionList = () => {
       {isLoading ? (
         <Spinner size="lg" />
       ) : (
-        <Table<NotificationConnection>
-          columns={columns}
-          rows={data}
-          rowKey={(c) => c.id}
-          emptyMessage={
-            <EmptyState layout="block">
-              No connections yet. A connection is how core reaches a mail
-              server; sends fail until one exists.
-            </EmptyState>
-          }
-        />
+        <TableScroll>
+          <Table<NotificationConnection>
+            columns={columns}
+            rows={data}
+            rowKey={(c) => c.id}
+            emptyMessage={
+              <EmptyState layout="block">
+                No connections yet. A connection is how core reaches a mail
+                server; sends fail until one exists.
+              </EmptyState>
+            }
+          />
+        </TableScroll>
       )}
       {hasNextPage && (
         <Button

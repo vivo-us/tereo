@@ -109,8 +109,11 @@ interface FormProps {
   /** The profile changed on the server since this form loaded it. */
   stale: boolean;
   onReload: () => void;
-  /** A save was refused: the profile changed since the form loaded it. */
-  onConflict: () => void;
+  /** A save was refused: the profile changed since the form loaded it. Gets the refused draft. */
+  onConflict: (refused: BrandingDraft) => void;
+  /** The edits a refused save lost to a newer version; offered back until dismissed. */
+  lost: BrandingDraft | null;
+  onClearLost: () => void;
   onDirtyChange: (dirty: boolean) => void;
   onSaved: () => void;
 }
@@ -121,6 +124,8 @@ const EditorForm = ({
   stale,
   onReload,
   onConflict,
+  lost,
+  onClearLost,
   onDirtyChange,
   onSaved,
 }: FormProps) => {
@@ -212,7 +217,7 @@ const EditorForm = ({
               { body: toBody(draft), etag: etagOf(profile) },
               {
                 onSuccess: onSaved,
-                onError: (error) => isConflict(error) && onConflict(),
+                onError: (error) => isConflict(error) && onConflict(draft),
               }
             )
           }
@@ -276,6 +281,27 @@ const EditorForm = ({
             This branding is managed by provisioning
             {profile.provisionedFrom ? ` (${profile.provisionedFrom})` : ""} and
             is read-only here.
+          </Alert>
+        </div>
+      )}
+      {lost && (
+        <div className="t-branding-banner">
+          <Alert variant="warning">
+            Someone else changed this branding before your save, so it was not
+            saved. Their version is loaded now. Your edits are not lost:{" "}
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setDraft(lost);
+                onClearLost();
+              }}
+            >
+              Re-apply my edits
+            </Button>{" "}
+            <Button size="sm" variant="secondary" onClick={onClearLost}>
+              Dismiss
+            </Button>
           </Alert>
         </div>
       )}
@@ -471,6 +497,7 @@ export const BrandingEditor = ({ target }: { target: BrandingTarget }) => {
   const [shown, setShown] = useState<BrandingProfile | undefined>(data);
   const [generation, setGeneration] = useState(0);
   const [dirty, setDirty] = useState(false);
+  const [lost, setLost] = useState<BrandingDraft | null>(null);
   const show = (next: BrandingProfile | undefined) => {
     setShown(next);
     setGeneration((g) => g + 1);
@@ -519,10 +546,18 @@ export const BrandingEditor = ({ target }: { target: BrandingTarget }) => {
       stale={!!data && !sameVersion(data, shown)}
       onReload={() => show(data)}
       // Someone else saved first: their version replaces the form.
-      onConflict={() => void refetch().then((r) => show(r.data))}
+      onConflict={(refused) => {
+        setLost(refused);
+        void refetch().then((r) => show(r.data));
+      }}
+      lost={lost}
+      onClearLost={() => setLost(null)}
       onDirtyChange={setDirty}
       // A save replaces the profile with what was just stored.
-      onSaved={() => setDirty(false)}
+      onSaved={() => {
+        setDirty(false);
+        setLost(null);
+      }}
     />
   );
 };

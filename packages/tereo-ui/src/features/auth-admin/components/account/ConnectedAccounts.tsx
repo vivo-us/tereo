@@ -6,6 +6,7 @@ import useConnectIdentity from "@/features/auth-admin/api/account/useConnectIden
 import { isReauthRequired, restartLoginFresh } from "@/lib/upstream/reauth";
 import { upstreamErrorMessage } from "@/lib/upstream/upstreamErrors";
 import useUpstreamProviders from "@/hooks/useUpstreamProviders";
+import { TableScroll } from "@/components/TableScroll";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { useSearchParams } from "react-router";
@@ -111,12 +112,14 @@ export const ConnectedAccounts = () => {
     <Card>
       <SectionHeader title="Connected Accounts" />
       {identities?.length ? (
-        <Table
-          columns={columns}
-          rows={identities}
-          rowKey={(i) => i.id}
-          hover={false}
-        />
+        <TableScroll>
+          <Table
+            columns={columns}
+            rows={identities}
+            rowKey={(i) => i.id}
+            hover={false}
+          />
+        </TableScroll>
       ) : (
         <EmptyState>No accounts connected</EmptyState>
       )}

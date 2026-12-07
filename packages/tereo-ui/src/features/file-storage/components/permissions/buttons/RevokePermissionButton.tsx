@@ -36,6 +36,7 @@ const RevokePermissionButton = ({
       <IconButton
         icon={faTrash}
         title="Revoke"
+        aria-label="Revoke"
         onClick={() => setShowConfirm(true)}
         variant="danger"
         size="sm"
