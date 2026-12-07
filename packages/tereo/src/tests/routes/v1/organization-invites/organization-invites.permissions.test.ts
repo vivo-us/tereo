@@ -104,6 +104,20 @@ describe("an inviter who has lost authority since inviting", () => {
     await expectRevoked(invite.id, org.id, email);
   });
 
+  it("a member invite from an inviter demoted to member is 409 invite_not_pending and revoked", async () => {
+    const { org, staff, email, invite, token } = await setup("member", "admin");
+    await prisma.organizationMember.updateMany({
+      where: { organizationId: org.id, userId: staff.id },
+      data: { memberRole: "member" },
+    });
+
+    const res = await accept(null, signUp(token));
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("invite_not_pending");
+    await expectRevoked(invite.id, org.id, email);
+  });
+
   it("is refused for an existing user too, and an inviter removed from the organization loses every role", async () => {
     const { org, staff, invite, token } = await setup("member", "admin");
     const user = await createTestUser();

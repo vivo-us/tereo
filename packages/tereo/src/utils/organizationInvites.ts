@@ -396,6 +396,7 @@ const inviterMayStillGrant = async (
   return (
     inviter.userType !== UserType.guest &&
     membership !== null &&
+    ROLE_LEVEL[membership.memberRole] >= ROLE_LEVEL.admin &&
     mayInviteAs(membership.memberRole, invite.role)
   );
 };
