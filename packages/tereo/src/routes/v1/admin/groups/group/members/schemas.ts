@@ -7,8 +7,6 @@ export const ListMembersQuerySchema = createCursorQuerySchema({
   defaultDir: "asc",
 });
 
-export const AddMembersSchema = z
-  .object({
-    userIds: z.array(z.guid()).min(1).max(500),
-  })
-  .strict();
+export const AddMembersSchema = z.strictObject({
+  userIds: z.array(z.guid()).min(1).max(500),
+});

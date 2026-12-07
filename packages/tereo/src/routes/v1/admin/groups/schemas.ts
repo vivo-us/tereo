@@ -60,15 +60,13 @@ export const CreateGroupScopeSchema = z.object({
   organizationId: z.guid().optional(),
 });
 
-export const CreateGroupSchema = z
-  .object({
-    organizationId: z.guid().optional(),
-    slug: GroupSlugSchema,
-    name: GroupNameSchema,
-    description: GroupDescriptionSchema.optional(),
-    roleIds: z.array(z.guid()).max(100).optional(),
-  })
-  .strict();
+export const CreateGroupSchema = z.strictObject({
+  organizationId: z.guid().optional(),
+  slug: GroupSlugSchema,
+  name: GroupNameSchema,
+  description: GroupDescriptionSchema.optional(),
+  roleIds: z.array(z.guid()).max(100).optional(),
+});
 
 export type ListGroupsQuery = z.infer<typeof ListGroupsQuerySchema>;
 export type CreateGroupBody = z.infer<typeof CreateGroupSchema>;

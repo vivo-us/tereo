@@ -5,7 +5,10 @@
  * declare is a 400, never silently dropped. Free-form maps (`z.record`) stay
  * open. /oauth and /scim bodies keep their RFCs and are not scanned.
  */
-import { isStrictDeep } from "../support/pure/strictSchemas.js";
+import {
+  bodySchemaNames,
+  isStrictDeep,
+} from "../support/pure/strictSchemas.js";
 import { fileURLToPath, pathToFileURL } from "url";
 import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
@@ -14,14 +17,18 @@ import { z } from "zod";
 
 const V1 = fileURLToPath(new URL("../../routes/v1", import.meta.url));
 
-/** Schemas read ahead of a strict one on the same body, with the reason. */
+/**
+ * Schemas read ahead of a strict one on the same body, keyed by
+ * `<file under routes/v1>:<schema name>`, with the reason.
+ */
 const PRE_READS: Record<string, string> = {
-  CreateGroupScopeSchema:
+  "admin/groups/controllers.ts:CreateGroupScopeSchema":
     "reads organizationId to authorize, then CreateGroupSchema (strict) parses the whole body",
 };
 
-const controllerFiles = readdirSync(V1, { recursive: true, encoding: "utf8" })
-  .filter((f) => f.endsWith("controllers.ts"))
+// Handlers live in controllers.ts; route-local middleware may read a body too.
+const handlerFiles = readdirSync(V1, { recursive: true, encoding: "utf8" })
+  .filter((f) => f.endsWith("controllers.ts") || f.endsWith("middleware.ts"))
   .map((f) => path.join(V1, f));
 
 /** Maps each imported name to the relative module it comes from. */
@@ -66,6 +73,51 @@ describe("isStrictDeep", () => {
     expect(isStrictDeep(schema)).toEqual({ strict: false, path: "o" });
   });
 
+  it("accepts a strict object extended with more fields, and refuses a loose one", () => {
+    const base = z.strictObject({ a: z.string() });
+    expect(isStrictDeep(base.extend({ b: z.string() })).strict).toBe(true);
+    expect(
+      isStrictDeep(z.object({ a: z.string() }).extend({ b: z.string() })).strict
+    ).toBe(false);
+  });
+
+  it("refuses passthrough and loose objects", () => {
+    expect(isStrictDeep(z.object({}).passthrough()).strict).toBe(false);
+    expect(isStrictDeep(z.looseObject({})).strict).toBe(false);
+    expect(isStrictDeep(z.object({}).strip()).strict).toBe(false);
+  });
+
+  it("checks every member of a discriminated union, naming nothing but the failing shape", () => {
+    const strictMember = z.strictObject({ kind: z.literal("a") });
+    const looseMember = z.object({ kind: z.literal("b") });
+    expect(
+      isStrictDeep(z.discriminatedUnion("kind", [strictMember, strictMember]))
+        .strict
+    ).toBe(true);
+    expect(
+      isStrictDeep(z.discriminatedUnion("kind", [strictMember, looseMember]))
+        .strict
+    ).toBe(false);
+  });
+
+  it("checks both sides of an intersection", () => {
+    const strict = z.strictObject({ a: z.string() });
+    const loose = z.object({ b: z.string() });
+    expect(isStrictDeep(z.intersection(strict, strict)).strict).toBe(true);
+    expect(isStrictDeep(z.intersection(strict, loose)).strict).toBe(false);
+    expect(isStrictDeep(z.intersection(loose, strict)).strict).toBe(false);
+  });
+
+  it("checks both ends of a pipe", () => {
+    const strict = z.strictObject({ a: z.string() });
+    const loose = z.object({ a: z.string() });
+    expect(isStrictDeep(strict.pipe(strict)).strict).toBe(true);
+    expect(isStrictDeep(loose.pipe(strict)).strict).toBe(false);
+    expect(isStrictDeep(strict.pipe(loose)).strict).toBe(false);
+    // A transform between them is no object at all.
+    expect(isStrictDeep(strict.transform((v) => v)).strict).toBe(true);
+  });
+
   it("looks through wrappers, arrays and unions", () => {
     const schema = z.strictObject({
       list: z.array(z.union([z.strictObject({}), z.object({})])).optional(),
@@ -74,20 +126,34 @@ describe("isStrictDeep", () => {
   });
 });
 
+describe("bodySchemaNames", () => {
+  it("finds validateBody, parse and safeParse on the request body", () => {
+    const source = `
+      validateBody(AlphaSchema, req);
+      const a = BetaSchema.parse(req.body);
+      const b = GammaSchema.safeParse(req.body);
+      DeltaSchema.parse(req.query);
+    `;
+    expect([...bodySchemaNames(source)].sort()).toEqual([
+      "AlphaSchema",
+      "BetaSchema",
+      "GammaSchema",
+    ]);
+  });
+});
+
 describe("strict bodies", () => {
   it("every /v1 body schema refuses unknown fields", async () => {
     const failures: string[] = [];
     let checked = 0;
-    for (const controllers of controllerFiles) {
+    for (const controllers of handlerFiles) {
       const source = readFileSync(controllers, "utf8");
-      const idents = new Set(
-        [...source.matchAll(/validateBody\(\s*(\w+)/g)].map((m) => m[1])
-      );
+      const idents = bodySchemaNames(source);
       if (idents.size === 0) continue;
       const modules = importsOf(source);
       const rel = path.relative(V1, controllers);
       for (const ident of idents) {
-        if (ident in PRE_READS) continue;
+        if (`${rel}:${ident}` in PRE_READS) continue;
         checked++;
         const from = modules.get(ident);
         if (!from) {

@@ -53,7 +53,8 @@ const walk = (schema: Node, path: string): StrictResult => {
     case "tuple":
       return children(def.items as Node[]);
     case "pipe":
-      return walk(def.in as Node, path);
+      // Both ends: `in` reads the body, `out` may be an object of its own.
+      return children([def.in as Node, def.out as Node]);
     case "lazy":
       return walk((def.getter as () => Node)(), path);
     default:
@@ -64,3 +65,16 @@ const walk = (schema: Node, path: string): StrictResult => {
 
 export const isStrictDeep = (schema: unknown): StrictResult =>
   walk(schema as Node, "");
+
+/**
+ * The names of the schemas a source file parses a request body with:
+ * `validateBody(Schema, req)`, `Schema.parse(req.body)` and
+ * `Schema.safeParse(req.body)`.
+ */
+export const bodySchemaNames = (source: string): Set<string> =>
+  new Set([
+    ...[...source.matchAll(/validateBody\(\s*(\w+)/g)].map((m) => m[1]),
+    ...[
+      ...source.matchAll(/(\w+)\s*\.(?:safeParse|parse)\(\s*req\.body\b/g),
+    ].map((m) => m[1]),
+  ]);

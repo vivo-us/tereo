@@ -28,140 +28,130 @@ const Description = z.string().max(500);
 // Applied to the service account's user; omitted clears it.
 const RateLimit = z.number().int().min(1).max(100_000).optional();
 
-const ClientEntry = z
-  .object({
-    clientId: ClientId,
-    name: Name,
-    clientType: z.enum(["public", "confidential"]).default("public"),
-    secretFrom: EnvName.optional(),
-    redirectUris: z.array(Text).default([]),
-    postLogoutRedirectUris: z.array(Text).default([]),
-    scopes: z.array(Text).default([]),
-    grantTypes: z
-      .array(z.enum(["authorization_code", "refresh_token"]))
-      .default(["authorization_code", "refresh_token"]),
-    audience: z.array(Text).default([]),
-    consentRequired: z.boolean().default(true),
-    // Checked by load: core scopes in `scopes`, never the admin ones.
-    trustedCoreScopes: z.array(Text).default([]),
-    liveEvents: z.boolean().default(false),
-    description: Description.optional(),
-  })
-  .strict();
+const ClientEntry = z.strictObject({
+  clientId: ClientId,
+  name: Name,
+  clientType: z.enum(["public", "confidential"]).default("public"),
+  secretFrom: EnvName.optional(),
+  redirectUris: z.array(Text).default([]),
+  postLogoutRedirectUris: z.array(Text).default([]),
+  scopes: z.array(Text).default([]),
+  grantTypes: z
+    .array(z.enum(["authorization_code", "refresh_token"]))
+    .default(["authorization_code", "refresh_token"]),
+  audience: z.array(Text).default([]),
+  consentRequired: z.boolean().default(true),
+  // Checked by load: core scopes in `scopes`, never the admin ones.
+  trustedCoreScopes: z.array(Text).default([]),
+  liveEvents: z.boolean().default(false),
+  description: Description.optional(),
+});
 
-const WebhookEntry = z
-  .object({
-    key: Slug,
-    url: z.string().max(2048),
-    events: z.array(Text).min(1).max(100),
-    secretFrom: EnvName,
-    organizations: z
-      .union([z.literal("all"), z.array(z.guid()).min(1)])
-      .default("all"),
-    description: Description.optional(),
-  })
-  .strict();
+const WebhookEntry = z.strictObject({
+  key: Slug,
+  url: z.string().max(2048),
+  events: z.array(Text).min(1).max(100),
+  secretFrom: EnvName,
+  organizations: z
+    .union([z.literal("all"), z.array(z.guid()).min(1)])
+    .default("all"),
+  description: Description.optional(),
+});
 
-const ServiceEntry = z
-  .object({
-    slug: Slug,
-    name: Name,
-    namespace: Slug.optional(),
-    clientId: ClientId.optional(),
-    // Checked and normalized by load (parseInternalHost).
-    internalHost: z.string().max(253).optional(),
-    secretFrom: EnvName,
-    rateLimitPerSecond: RateLimit,
-    access: z
-      .object({
-        roles: z.array(Text).default([]),
-        audiences: z.array(Text).default([]),
-      })
-      .strict()
-      .default({ roles: [], audiences: [] }),
-    permissions: z.array(permissionItem.strict()).max(1000).default([]),
-    systemRoles: z.array(systemRoleItem.strict()).max(200).default([]),
-    buckets: z.array(bucketItem.strict()).max(100).default([]),
-    eventTypes: z.array(eventTypeItem.strict()).max(1000).default([]),
-    webhooks: z.array(WebhookEntry).default([]),
-  })
-  .strict();
+const ServiceEntry = z.strictObject({
+  slug: Slug,
+  name: Name,
+  namespace: Slug.optional(),
+  clientId: ClientId.optional(),
+  // Checked and normalized by load (parseInternalHost).
+  internalHost: z.string().max(253).optional(),
+  secretFrom: EnvName,
+  rateLimitPerSecond: RateLimit,
+  access: z
+    .strictObject({
+      roles: z.array(Text).default([]),
+      audiences: z.array(Text).default([]),
+    })
+    .default({ roles: [], audiences: [] }),
+  permissions: z
+    .array(z.strictObject(permissionItem.shape))
+    .max(1000)
+    .default([]),
+  systemRoles: z
+    .array(z.strictObject(systemRoleItem.shape))
+    .max(200)
+    .default([]),
+  buckets: z.array(z.strictObject(bucketItem.shape)).max(100).default([]),
+  eventTypes: z
+    .array(z.strictObject(eventTypeItem.shape))
+    .max(1000)
+    .default([]),
+  webhooks: z.array(WebhookEntry).default([]),
+});
 
-const IntegrationEntry = z
-  .object({
-    slug: Slug,
-    name: Name,
-    // Org-bound when set: its tokens carry this org_id. Fixed once created.
-    organizationId: z.guid().optional(),
-    secretFrom: EnvName,
-    rateLimitPerSecond: RateLimit,
-    // Role names: org-assignable custom roles of the set when org-bound;
-    // otherwise also core's roles and `<slug>/<name>` services' system roles.
-    roles: z.array(Text).default([]),
-    // Slugs of services in the set that may introspect its tokens.
-    audiences: z.array(Text).default([]),
-  })
-  .strict();
+const IntegrationEntry = z.strictObject({
+  slug: Slug,
+  name: Name,
+  // Org-bound when set: its tokens carry this org_id. Fixed once created.
+  organizationId: z.guid().optional(),
+  secretFrom: EnvName,
+  rateLimitPerSecond: RateLimit,
+  // Role names: org-assignable custom roles of the set when org-bound;
+  // otherwise also core's roles and `<slug>/<name>` services' system roles.
+  roles: z.array(Text).default([]),
+  // Slugs of services in the set that may introspect its tokens.
+  audiences: z.array(Text).default([]),
+});
 
-const CustomRoleEntry = z
-  .object({
-    name: z
-      .string()
-      .min(1)
-      .max(100)
-      .regex(/^[a-z][a-z0-9_-]*$/, "lowercase letters, digits, _ -"),
-    displayName: z.string().min(1).max(255),
-    description: Description.optional(),
-    orgAssignable: z.boolean().default(false),
-    requires2fa: z.boolean().default(false),
-    guestAssignable: z.boolean().default(false),
-    permissions: z.array(z.string().min(1).max(200)),
-  })
-  .strict();
+const CustomRoleEntry = z.strictObject({
+  name: z
+    .string()
+    .min(1)
+    .max(100)
+    .regex(/^[a-z][a-z0-9_-]*$/, "lowercase letters, digits, _ -"),
+  displayName: z.string().min(1).max(255),
+  description: Description.optional(),
+  orgAssignable: z.boolean().default(false),
+  requires2fa: z.boolean().default(false),
+  guestAssignable: z.boolean().default(false),
+  permissions: z.array(z.string().min(1).max(200)),
+});
 
 // As the admin API's group fields. Members are never declared.
-const GroupEntry = z
-  .object({
-    slug: z
-      .string()
-      .regex(
-        /^[a-z0-9-]{1,100}$/,
-        "1-100 lowercase letters, digits or hyphens"
-      ),
-    name: z.string().min(1).max(255),
-    description: Description.optional(),
-    // Absent: a global group. Fixed once created. Lower-cased, as Postgres
-    // returns ids and as the group's scope is compared.
-    organizationId: z
-      .guid()
-      .transform((id) => id.toLowerCase())
-      .optional(),
-    // Resolved as an integration's: custom roles of the set, core's roles,
-    // `<slug>/<name>` services' system roles.
-    roles: z.array(Text).default([]),
-  })
-  .strict();
+const GroupEntry = z.strictObject({
+  slug: z
+    .string()
+    .regex(/^[a-z0-9-]{1,100}$/, "1-100 lowercase letters, digits or hyphens"),
+  name: z.string().min(1).max(255),
+  description: Description.optional(),
+  // Absent: a global group. Fixed once created. Lower-cased, as Postgres
+  // returns ids and as the group's scope is compared.
+  organizationId: z
+    .guid()
+    .transform((id) => id.toLowerCase())
+    .optional(),
+  // Resolved as an integration's: custom roles of the set, core's roles,
+  // `<slug>/<name>` services' system roles.
+  roles: z.array(Text).default([]),
+});
 
-const GuestsEntry = z
-  .object({
-    defaultRoles: z.array(z.string().min(1).max(100)),
-  })
-  .strict();
+const GuestsEntry = z.strictObject({
+  defaultRoles: z.array(z.string().min(1).max(100)),
+});
 
 // Image paths are relative to the document's file.
 const BrandingEntry = z
-  .object({
+  .strictObject({
     default: ProvisionedProfileSchema.optional(),
     clients: z.record(ClientId, ProvisionedProfileSchema).default({}),
   })
-  .strict()
   // An empty block would release every provisioned profile unnoticed.
   .refine((b) => b.default || Object.keys(b.clients).length > 0, {
     message: "needs default or at least one client",
   });
 
 export const ProvisioningDocumentSchema = z
-  .object({
+  .strictObject({
     $schema: z.string().optional(),
     version: z
       .string()
@@ -178,7 +168,6 @@ export const ProvisioningDocumentSchema = z
     guests: GuestsEntry.optional(),
     branding: BrandingEntry.optional(),
   })
-  .strict()
   .refine(
     (d) =>
       d.service ||
