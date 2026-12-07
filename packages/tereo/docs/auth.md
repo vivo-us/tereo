@@ -876,26 +876,28 @@ can be invited; an account is created only when a new person accepts. An invite 
 organization (`requireOrgRole`), on `POST|GET /v1/admin/organizations/:id/invites`,
 `GET …/invites/:inviteId` and `POST …/invites/:inviteId/revoke`. The role ceiling: an owner may
 invite owners, admins and members; an admin admins and members (403 above that); the platform
-permission may invite any role. Any owner or admin of the organization may revoke, and so may the
-inviter while they still hold that role. An inactive organization refuses new invites (409
-`organization_not_active`). An address that already belongs to a member is refused with 409
+permission may invite any role. Any owner or admin of the organization may revoke. An inactive organization refuses new invites (409
+`organization_not_active`), and an archived one refuses creating and revoking them (409
+`resource_archived`). An address that already belongs to a member is refused with 409
 `already_member` (a guest visible in the organization: 409 `guest_not_allowed`); the inviter
 can already see members, so this reveals nothing new. The reserved service-account domain is a 400
 `invalid_request`.
 
 **Lifecycle.** An invite is `pending` until it becomes one of:
 
-| Status     | How                                                                                          |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `accepted` | The invitee joined (`acceptedUserId` is set)                                                 |
-| `declined` | The invitee declined                                                                         |
-| `revoked`  | An inviter revoked it                                                                        |
-| `expired`  | Its `expiresAt` passed; the worker's hourly sweep marks it, and it cannot be accepted before |
-| `replaced` | A newer invite for the same address was created, with a new token                            |
+| Status     | How                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `accepted` | The invitee joined (`acceptedUserId` is set)                                                                                    |
+| `declined` | The invitee declined                                                                                                            |
+| `revoked`  | An inviter revoked it                                                                                                           |
+| `expired`  | Its `expiresAt` passed; the worker's hourly sweep marks it, but it cannot be accepted once `expiresAt` has passed, swept or not |
+| `replaced` | A newer invite for the same address was created, with a new token (emits `invite-revoked`)                                      |
 
 There is one pending invite per organization and address. Inviting the address again replaces the
-pending one. Rows are kept; only the status changes. A response to anything but `pending` is 409
-`invite_not_pending` (accept, decline and revoke) or, by token, 404 `invite_not_found`.
+pending one. Rows are kept; only the status changes. Accept, decline and revoke on an invite that is no longer
+`pending` answer 409 `invite_not_pending`. By token, inspect answers 404 `invite_not_found` for an unknown,
+used, expired or revoked token; token accept and decline answer 404 only for an unknown token, and 409
+`invite_not_pending` otherwise.
 
 **Expiry.** `ORG_INVITE_TTL_DAYS` (default 7, 1–30) sets `expiresAt` when the invite is created; changing it
 does not move existing invites.
@@ -908,10 +910,11 @@ created, and kept on the invite as `emailed`.
   has its email marked verified, as does an existing account that was not yet verified.
 - Without email, the create response includes `link` once (the inviter delivers it) and the token
   is never shown again. A new account created through such a link is **not** marked verified: the
-  inviter could have used the link. An existing user accepts in the app instead.
+  inviter could have used the link. An existing user accepts in the app, or through the link while signed in (their address is not
+  marked verified).
 
 Creating without email returns a secret, so the route stores no response body
-([errors.md](errors.md#retries-and-concurrent-updates))
+([errors.md](errors.md#retries-and-concurrent-updates)).
 
 **Two sets of routes for the invitee.**
 
@@ -920,7 +923,8 @@ Creating without email returns a secret, so the route stores no response body
   email must equal the invite's, verified or not (users cannot change their own email). An invite
   addressed to someone else is a 404, the same as a missing one.
 - _By token_, under `/v1/organization-invites`, for the emailed link: `POST /inspect`
-  (`{ token }` → organization, role, inviter's name, email, `expiresAt`, `ssoOnly`), `POST /accept` and
+  (`{ token }` → organization, role, inviter's name, email, `expiresAt`, `ssoOnly`; an inviter
+  with no name, or a blank one, shows as `Someone`, and the inviter's address is never shown), `POST /accept` and
   `POST /decline`. Accept and decline take an **optional** bearer token, which is why the spec shows
   `security: []` for them: a signed-in caller must hold the invite's address (403
   `invite_for_other_account`), and a bad token is a 401 as anywhere. Without a bearer, accept takes `{ token, name, password }`
@@ -929,16 +933,18 @@ Creating without email returns a secret, so the route stores no response body
   already has an account (sign in, then accept) and 409 `sso_only_domain` when the address's domain
   signs in only through a provider.
 
-Accepting is also refused with 409 `organization_not_active`, `user_inactive` (a deactivated or
+Accepting signed in is also refused with 409 `organization_not_active`, `user_inactive` (a deactivated or
 archived account) and `guest_not_allowed` (guests are single-organization). A user who became a member in
-the meantime gets the invite marked `accepted` with no second membership. Membership is added
-through the same path as `POST …/members`, so `tereo.auth.organization.member-added`, the audit
-entry and the permissions-changed socket message fire as usual.
+the meantime gets the invite marked `accepted` with no second membership. Membership has the same effects as
+`POST …/members`: `tereo.auth.organization.member-added`, the audit entry and the permissions-changed
+socket message fire as usual.
 
 **Nothing reveals whether an address has an account.** Inspect has no `accountExists`; create does
 not look at accounts except to refuse `already_member`; the response and timing to the inviter do
 not depend on whether the address has one. The one exception is `user_exists` on an anonymous
-accept, which only someone holding the invite's token sees.
+accept, which only someone holding the invite's token sees; it is answered for any account on the
+address, before any check of its state (deactivated, guest). The signed-in accept gives the specific
+code.
 
 **Rate limits.** Per inviter 20 invites an hour, and per organization and address 3 an hour (both
 `429` to the inviter, staff whose own limit reveals nothing about accounts). The token routes are

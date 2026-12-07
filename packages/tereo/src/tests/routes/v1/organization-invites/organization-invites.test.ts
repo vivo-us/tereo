@@ -141,6 +141,21 @@ describe("POST /v1/organization-invites/inspect", () => {
     expect(JSON.stringify(res.body)).not.toContain(nameless.email);
   });
 
+  it("shows Someone for an inviter whose name is blank", async () => {
+    const org = await newOrg();
+    const blank = await createTestUser();
+    await prisma.user.update({ where: { id: blank.id }, data: { name: "  " } });
+    const { token } = await insertInvite({
+      organizationId: org.id,
+      email: newEmail(),
+      invitedBy: blank.id,
+    });
+
+    const res = await inspect(token);
+
+    expect(res.body.inviter).toEqual({ name: "Someone" });
+  });
+
   it("reports ssoOnly for an address on an SSO-only domain", async () => {
     const org = await newOrg();
     const domain = `sso-${rand()}.test`;
@@ -397,7 +412,7 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
     ).toBe(0);
   });
 
-  it("is 409 user_inactive for a deactivated account and guest_not_allowed for a guest", async () => {
+  it("is 409 user_exists, never user_inactive or guest_not_allowed, for a deactivated account or a guest", async () => {
     const org = await newOrg();
     const inactive = await createTestUser({ isActive: false });
     const guest = await createTestUser();
@@ -423,9 +438,9 @@ describe("POST /v1/organization-invites/accept, anonymous", () => {
     const second = await accept(null, signUp(b.token));
 
     expect(first.status).toBe(409);
-    expect(first.body.error).toBe("user_inactive");
+    expect(first.body.error).toBe("user_exists");
     expect(second.status).toBe(409);
-    expect(second.body.error).toBe("guest_not_allowed");
+    expect(second.body.error).toBe("user_exists");
   });
 
   it("is 409 sso_only_domain on an SSO-only domain, creating no account", async () => {

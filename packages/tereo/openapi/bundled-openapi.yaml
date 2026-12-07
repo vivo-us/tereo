@@ -3906,9 +3906,9 @@ paths:
         `tereo.auth.user.created`, `tereo.auth.organization.member-added` and
         `tereo.auth.organization.invite-accepted`. The address is verified only
         when the invitation was emailed. Refused with `409 user_exists` when an
-        account for the address exists (the page then asks the person to sign
-        in and accept), `409 user_inactive` or `409 guest_not_allowed` for such an
-        account that cannot join, and `409 sso_only_domain` on an SSO-only domain
+        account for the address exists, whatever its state (the page then asks
+        the person to sign in and accept; the signed-in accept gives the
+        specific refusal), and `409 sso_only_domain` on an SSO-only domain
         (sign in through the provider, then accept).
 
         Both: `409 invite_not_pending` when the invitation was answered,
@@ -3957,7 +3957,7 @@ paths:
           description: Unknown token (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, an account exists (`user_exists`, `user_inactive`, `guest_not_allowed`) or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive` and `guest_not_allowed` refuse the caller's own account
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, an account exists for the address, whatever its state (`user_exists`), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive` and `guest_not_allowed` refuse the caller's own account
         '429':
           $ref: '#/components/responses/RateLimitResponse'
         '500':

@@ -295,7 +295,7 @@ export const inspectInvite = async (token: string) => {
   return {
     organization: invite.organization,
     role: invite.role,
-    inviter: { name: invite.inviter.name ?? "Someone" },
+    inviter: { name: invite.inviter.name?.trim() || "Someone" },
     email: invite.email,
     expiresAt: invite.expiresAt.toISOString(),
     ssoOnly: await isSsoOnlyEmail(invite.email),
@@ -526,7 +526,8 @@ export const acceptInviteAsNewPerson = async ({
       }
       const existing = await db.users.getByEmail(invite.email, tx);
       if (existing) {
-        assertMayJoin(existing);
+        // Whatever the account is (inactive, a guest), the token holder only
+        // learns that one exists: the signed-in accept says why it is refused.
         throw new ConflictError(
           "An account for this address exists: sign in, then accept the invitation",
           "user_exists"
