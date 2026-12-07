@@ -241,7 +241,7 @@ describe("who may redirect an endpoint's file events", () => {
             eventType,
             data: { bucketName },
           },
-          status: "FAILED",
+          status: "failed",
           attempts: 10,
           completedAt: new Date(),
         },
@@ -359,8 +359,8 @@ describe("who may redirect an endpoint's file events", () => {
       select: { id: true, status: true },
     });
     expect(Object.fromEntries(statuses.map((d) => [d.id, d.status]))).toEqual({
-      [fileDelivery]: "FAILED",
-      [otherDelivery]: "PENDING",
+      [fileDelivery]: "failed",
+      [otherDelivery]: "pending",
     });
   });
 
@@ -424,7 +424,7 @@ describe("who may redirect an endpoint's file events", () => {
             where: { id: fileDelivery },
           })
         ).status
-      ).toBe("FAILED");
+      ).toBe("failed");
     });
   });
 });

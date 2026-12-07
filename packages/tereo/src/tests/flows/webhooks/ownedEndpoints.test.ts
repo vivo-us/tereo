@@ -189,7 +189,7 @@ const emit = async (organizationId: string) => {
 
 /** A delivery to the endpoint written directly, in `status`. */
 const storedDelivery = (
-  status: "PENDING" | "FAILED" = "PENDING",
+  status: "pending" | "failed" = "pending",
   organizationId?: string
 ) =>
   db.webhookDeliveries
@@ -199,7 +199,7 @@ const storedDelivery = (
       payload: { id: randomUUID(), organizationId, eventType, data: { n: 1 } },
     })
     .then(async (delivery) => {
-      if (status !== "PENDING")
+      if (status !== "pending")
         await prisma.webhookDelivery.updateMany({
           where: { id: delivery.id },
           data: {
@@ -399,7 +399,7 @@ describe("API", () => {
       endpointId
     );
 
-    const failed = await storedDelivery("FAILED");
+    const failed = await storedDelivery("failed");
     const deliveries = await api.get(`${url()}/deliveries`, {
       headers: auth(adminToken),
     });
@@ -466,7 +466,7 @@ describe("API", () => {
 
     try {
       const view = async (organizationId: string) => {
-        const delivery = await storedDelivery("FAILED", organizationId);
+        const delivery = await storedDelivery("failed", organizationId);
         const res = await api.get(`${url()}/deliveries/${delivery.id}`, {
           headers: auth(token),
         });
@@ -525,7 +525,7 @@ describe("API", () => {
       ),
       api.patch(
         url(),
-        { status: "PAUSED", description: "x" },
+        { status: "paused", description: "x" },
         { headers: auth(adminToken) }
       ),
       api.delete(url(), { headers: auth(adminToken) }),
@@ -554,26 +554,26 @@ describe("API", () => {
   it("lets an admin re-enable a disabled provisioned endpoint", async () => {
     await prisma.webhookEndpoint.update({
       where: { id: endpointId },
-      data: { status: "DISABLED", consecutiveFailures: 5 },
+      data: { status: "disabled", consecutiveFailures: 5 },
     });
     const res = await api.patch(
       url(),
-      { status: "ACTIVE" },
+      { status: "active" },
       { headers: auth(adminToken) }
     );
     expect(res.status, JSON.stringify(res.data)).toBe(HTTP_STATUS.OK);
-    expect(res.data.status).toBe("ACTIVE");
+    expect(res.data.status).toBe("active");
     const row = await prisma.webhookEndpoint.findUniqueOrThrow({
       where: { id: endpointId },
     });
-    expect(row.status).toBe("ACTIVE");
+    expect(row.status).toBe("active");
     expect(row.consecutiveFailures).toBe(0);
   });
 
   it("refuses to pause a provisioned endpoint with 409 managed_by_provisioning", async () => {
     const res = await api.patch(
       url(),
-      { status: "PAUSED" },
+      { status: "paused" },
       { headers: auth(adminToken) }
     );
     expect(res.status, JSON.stringify(res.data)).toBe(HTTP_STATUS.CONFLICT);
@@ -581,7 +581,7 @@ describe("API", () => {
     const row = await prisma.webhookEndpoint.findUniqueOrThrow({
       where: { id: endpointId },
     });
-    expect(row.status).toBe("ACTIVE");
+    expect(row.status).toBe("active");
   });
 });
 

@@ -15,6 +15,6 @@ export const updateWebhookEndpointSchema = z.strictObject({
     .min(1, "At least one event type is required")
     .max(100, "At most 100 event types")
     .optional(),
-  status: z.enum(["ACTIVE", "PAUSED"]).optional(),
+  status: z.enum(["active", "paused"]).optional(),
   customHeaders: customHeadersSchema.nullish(),
 });

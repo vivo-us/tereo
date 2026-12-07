@@ -23,7 +23,7 @@ export interface UpdateAttemptInput {
   httpStatus?: number | null;
   responseBody?: string | null;
   errorMessage?: string | null;
-  status?: "PENDING" | "SUCCESS" | "FAILED";
+  status?: "pending" | "success" | "failed";
   completedAt?: Date | null;
 }
 
@@ -137,7 +137,7 @@ export const updateAttempt = async (
 };
 
 /**
- * Record an attempt only while the delivery is still PENDING with the
+ * Record an attempt only while the delivery is still pending with the
  * attempts the caller read, so a stale or racing job neither reopens a
  * settled delivery nor overwrites another job's attempt. Returns whether
  * this call applied it: only then may the caller act on the outcome, e.g.
@@ -151,14 +151,14 @@ export const updateIfUnchanged = async (
 ): Promise<boolean> => {
   const db = tx ?? prisma;
   const result = await db.webhookDelivery.updateMany({
-    where: { ...whereRef(delivery), status: "PENDING", attempts: readAttempts },
+    where: { ...whereRef(delivery), status: "pending", attempts: readAttempts },
     data,
   });
   return result.count > 0;
 };
 
 const RETRY_RESET = {
-  status: "PENDING",
+  status: "pending",
   attempts: 0,
   lastAttemptAt: null,
   errorMessage: null,
@@ -168,8 +168,8 @@ const RETRY_RESET = {
 } as const;
 
 /**
- * Reset a FAILED delivery to PENDING. Returns the reset row, or null when the
- * delivery was not FAILED — conditional, so of two concurrent retries only one
+ * Reset a failed delivery to pending. Returns the reset row, or null when the
+ * delivery was not failed — conditional, so of two concurrent retries only one
  * resets it and enqueues a job.
  */
 export const resetForRetry = async (
@@ -179,7 +179,7 @@ export const resetForRetry = async (
 ) => {
   const db = tx ?? prisma;
   const result = await db.webhookDelivery.updateMany({
-    where: { ...whereRef(delivery), webhookEndpointId, status: "FAILED" },
+    where: { ...whereRef(delivery), webhookEndpointId, status: "failed" },
     data: RETRY_RESET,
   });
   if (result.count === 0) return null;
@@ -187,7 +187,7 @@ export const resetForRetry = async (
 };
 
 /**
- * Reset up to `limit` of an endpoint's FAILED deliveries, newest first, and
+ * Reset up to `limit` of an endpoint's failed deliveries, newest first, and
  * return the deliveries this call reset. Rows another retry holds are skipped,
  * so concurrent bulk retries never reset (and enqueue) the same delivery twice.
  */
@@ -199,7 +199,7 @@ export const bulkResetForRetry = async (
   const db = tx ?? prisma;
   const conditions = [
     Prisma.sql`"webhook_endpoint_id" = ${webhookEndpointId}::uuid`,
-    Prisma.sql`"status" = 'FAILED'`,
+    Prisma.sql`"status" = 'failed'`,
   ];
   if (filters.createdAfter)
     conditions.push(Prisma.sql`"created_at" >= ${filters.createdAfter}`);
@@ -214,11 +214,11 @@ export const bulkResetForRetry = async (
 
   return await db.$queryRaw<DeliveryCursor[]>`
     UPDATE "webhooks"."webhook_deliveries" d
-    SET "status" = 'PENDING', "attempts" = 0, "last_attempt_at" = NULL,
+    SET "status" = 'pending', "attempts" = 0, "last_attempt_at" = NULL,
         "error_message" = NULL,
         "http_status" = NULL, "response_body" = NULL, "completed_at" = NULL,
         "updated_at" = NOW()
-    WHERE d."status" = 'FAILED' AND d."id" IN (
+    WHERE d."status" = 'failed' AND d."id" IN (
       SELECT "id" FROM "webhooks"."webhook_deliveries"
       WHERE ${Prisma.join(conditions, " AND ")}
       ORDER BY "created_at" DESC
@@ -234,7 +234,7 @@ export interface DeliveryCursor {
 }
 
 /**
- * PENDING deliveries that look jobless, in (created_at, id) order after
+ * pending deliveries that look jobless, in (created_at, id) order after
  * `after`: never attempted and untouched since `updatedBefore`, or last
  * attempted before `attemptedBefore`.
  */
@@ -247,12 +247,12 @@ export const findStalePending = async (options: {
   const after = options.after
     ? Prisma.sql`AND ("created_at", "id") > (${options.after.createdAt}, ${options.after.id}::uuid)`
     : Prisma.empty;
-  // No bound on created_at: a retry makes a delivery of any age PENDING again.
-  // Each partition is read through its status index, and few rows are PENDING.
+  // No bound on created_at: a retry makes a delivery of any age pending again.
+  // Each partition is read through its status index, and few rows are pending.
   return await prisma.$queryRaw<DeliveryCursor[]>`
     SELECT "id"::text AS id, "created_at" AS "createdAt"
     FROM "webhooks"."webhook_deliveries"
-    WHERE "status" = 'PENDING'
+    WHERE "status" = 'pending'
       AND (
         ("last_attempt_at" IS NULL AND "updated_at" < ${options.updatedBefore})
         OR "last_attempt_at" < ${options.attemptedBefore}
@@ -280,14 +280,14 @@ const countByStatus = async (webhookEndpointId: string, since: Date) => {
   for (const row of rows) {
     const key = row.status.toLowerCase() as keyof StatusCounts;
     counts[key] = row._count._all;
-    if (row.status !== "PENDING") completedAttempts += row._sum.attempts ?? 0;
+    if (row.status !== "pending") completedAttempts += row._sum.attempts ?? 0;
   }
   return { counts, completedAttempts };
 };
 
 /**
  * Counts of the endpoint's deliveries created in the last
- * `STATS_WINDOW_DAYS` days, and in the last 24 hours. A SUCCESS or FAILED
+ * `STATS_WINDOW_DAYS` days, and in the last 24 hours. A success or failed
  * delivery is the completed one `successRate` and `averageAttempts` cover.
  */
 export const getStats = async (

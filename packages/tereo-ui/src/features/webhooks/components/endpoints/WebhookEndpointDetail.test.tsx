@@ -20,7 +20,7 @@ const endpoint: WebhookEndpoint = {
   url: "https://billing.example.com/hook",
   description: "Billing hook",
   signingSecret: "whsec_ab...",
-  status: "ACTIVE",
+  status: "active",
   customHeaders: null,
   consecutiveFailures: 0,
   archivedAt: null,
@@ -117,7 +117,7 @@ describe("WebhookEndpointDetail", () => {
   });
 
   it("lets an admin re-enable a disabled owned endpoint", async () => {
-    renderDetail({ ...owned, status: "DISABLED" });
+    renderDetail({ ...owned, status: "disabled" });
 
     expect(
       await screen.findByRole("button", { name: "Re-enable" })

@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 
 /**
  * `POST /webhooks/:id/test` — queues a `tereo.webhooks.test` delivery to an
- * ACTIVE, unarchived endpoint. Returns `202 { deliveryId }`.
+ * active, unarchived endpoint. Returns `202 { deliveryId }`.
  */
 const useTestWebhookEndpoint = () => {
   const queryClient = useQueryClient();

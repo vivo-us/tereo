@@ -44,10 +44,10 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
     });
 
     describe("POST /webhooks/:id/deliveries/:deliveryId/retry", () => {
-      it("should return 400 when retrying a PENDING delivery", async () => {
-        // Find a PENDING delivery from the setup
+      it("should return 400 when retrying a pending delivery", async () => {
+        // Find a pending delivery from the setup
         const deliveries = await prisma.webhookDelivery.findMany({
-          where: { webhookEndpointId: endpointId, status: "PENDING" },
+          where: { webhookEndpointId: endpointId, status: "pending" },
           take: 1,
         });
         const deliveryId = deliveries[0].id;
@@ -71,7 +71,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
     describe("retry guards and audit", () => {
       it("returns 400 invalid_endpoint_status for a paused or disabled endpoint", async () => {
         const { ep, ids } = await withFailedDeliveries(testToken, 1);
-        for (const status of ["PAUSED", "DISABLED"] as const) {
+        for (const status of ["paused", "disabled"] as const) {
           await prisma.webhookEndpoint.update({
             where: { id: ep.id },
             data: { status },
@@ -88,7 +88,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
         const row = await prisma.webhookDelivery.findFirstOrThrow({
           where: { id: ids[0] },
         });
-        expect(row.status).toBe("FAILED");
+        expect(row.status).toBe("failed");
       });
     });
   });
@@ -125,14 +125,14 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
           webhookEndpointId,
           eventType,
           payload: { n: 1 },
-          status: "FAILED",
+          status: "failed",
           attempts: 10,
           lastAttemptAt: new Date(),
           completedAt: new Date(),
         },
       });
 
-    it("retry one returns 202 with the delivery reset to PENDING", async () => {
+    it("retry one returns 202 with the delivery reset to pending", async () => {
       const ep = await createTestWebhookEndpoint(token);
       const delivery = await failedDelivery(ep.id, ep.eventTypes[0]);
       failEnqueue();
@@ -147,7 +147,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
       const row = await prisma.webhookDelivery.findFirstOrThrow({
         where: { id: delivery.id },
       });
-      expect(row.status).toBe("PENDING");
+      expect(row.status).toBe("pending");
       expect(row.attempts).toBe(0);
       // Counts as never attempted, so the sweep's short threshold applies.
       expect(row.lastAttemptAt).toBeNull();

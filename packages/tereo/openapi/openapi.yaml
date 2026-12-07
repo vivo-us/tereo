@@ -559,7 +559,7 @@ info:
     Use the `filter[field]` pattern to filter results, with `filter[field_op]` for the operator:
 
     ```
-    GET /v1/webhooks/webhooks?filter[status]=ACTIVE&filter[status_op]=equals
+    GET /v1/webhooks/webhooks?filter[status]=active&filter[status_op]=equals
     GET /v1/webhooks/webhooks?filter[url]=example.com&filter[url_op]=contains
     GET /v1/webhooks/event-types?filter[source]=core
     GET /v1/audit/entries?filter[source]=inventory-service&filter[source_op]=equals
@@ -675,7 +675,7 @@ info:
     - `reserved_event_type` - `tereo.webhooks.test` named in an emit or a subscription; only the test action sends it
     - `duplicate_idempotency_key` - Two events in one batch share an idempotency key, organization and event type
     - `invalid_url` / `private_url_not_allowed` - Unusable webhook URL (not a URL, not http(s) or credentials in it / localhost or a private IP)
-    - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `ACTIVE`; only a `FAILED` delivery is retried)
+    - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `active`; only a `failed` delivery is retried)
     - `unknown_organization` - An emitted event names no organization (`400`)
     - `conflict` - State conflict (delivery history blocking a delete)
     - `resource_archived` / `already_archived` / `not_archived` - Archive state conflicts, as above
@@ -782,11 +782,11 @@ info:
     address fails the attempt. Anything else — a non-2xx status, a timeout, a connection error — is
     retried, up to 10 attempts in all, with exponential backoff
     starting at 5 minutes and doubling (5, 10, 20, … minutes); redirects are not followed. After
-    the last attempt the delivery is `FAILED` (retry it with
+    the last attempt the delivery is `failed` (retry it with
     `POST /v1/webhooks/webhooks/{id}/deliveries/{deliveryId}/retry`). After five deliveries in a
-    row fail all their attempts, the endpoint is set to `DISABLED`; any success resets that count.
-    A delivery whose endpoint is no longer `ACTIVE`, or is archived, by the time it runs is marked
-    `FAILED` without being sent.
+    row fail all their attempts, the endpoint is set to `disabled`; any success resets that count.
+    A delivery whose endpoint is no longer `active`, or is archived, by the time it runs is marked
+    `failed` without being sent.
 
     The body is the envelope `{ id, organizationId, eventType, entityType, entityId, occurredAt,
     data }` (`organizationId` is absent on `tereo.webhooks.test`). It is stored with the delivery, so

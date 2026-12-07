@@ -9,7 +9,7 @@ interface TestWebhookEndpointButtonProps {
   onSent?: (deliveryId: string) => void;
 }
 
-/** Core only tests ACTIVE, unarchived endpoints. */
+/** Core only tests active, unarchived endpoints. */
 const TestWebhookEndpointButton = ({
   endpoint,
   onSent,
@@ -20,7 +20,7 @@ const TestWebhookEndpointButton = ({
   if (!hasPermission("tereo.webhooks.write") || endpoint.archivedAt)
     return null;
 
-  const isActive = endpoint.status === "ACTIVE";
+  const isActive = endpoint.status === "active";
 
   return (
     <Button

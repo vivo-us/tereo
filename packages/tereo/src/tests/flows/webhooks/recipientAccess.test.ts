@@ -316,7 +316,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       ).toBe(0);
     });
 
-    /** The one delivery of a fanned-out event, marked FAILED. */
+    /** The one delivery of a fanned-out event, marked failed. */
     const failedDelivery = async (endpointId: string) => {
       const delivery = await prisma.webhookDelivery.findFirstOrThrow({
         where: { webhookEndpointId: endpointId },
@@ -324,7 +324,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       });
       await prisma.webhookDelivery.updateMany({
         where: { id: delivery.id },
-        data: { status: "FAILED", attempts: 1, completedAt: new Date() },
+        data: { status: "failed", attempts: 1, completedAt: new Date() },
       });
       return delivery.id;
     };
@@ -354,7 +354,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
       // retry, or a retry of an earlier attempt).
       await prisma.webhookDelivery.updateMany({
         where: { id: deliveryId },
-        data: { status: "PENDING", attempts: 0, completedAt: null },
+        data: { status: "pending", attempts: 0, completedAt: null },
       });
       await processWebhookDelivery({ data: { deliveryId } });
       expect(
@@ -362,7 +362,7 @@ describe("webhook recipients act as the endpoint's creator", () => {
           where: { id: deliveryId },
         })
       ).toMatchObject({
-        status: "FAILED",
+        status: "failed",
         errorMessage: "The endpoint's creator may no longer receive this event",
       });
 

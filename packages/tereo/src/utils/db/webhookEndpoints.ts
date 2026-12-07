@@ -26,7 +26,7 @@ export interface UpdateWebhookEndpointInput {
   url?: string;
   description?: string | null;
   eventTypes?: string[];
-  status?: "ACTIVE" | "PAUSED";
+  status?: "active" | "paused";
   customHeaders?: Record<string, string> | null;
 }
 
@@ -175,9 +175,9 @@ export const update = async (
 
   // Re-activating starts the failure count over; otherwise the next exhausted
   // delivery would disable the endpoint again at once.
-  if (rest.status === "ACTIVE") {
+  if (rest.status === "active") {
     await db.webhookEndpoint.updateMany({
-      where: { id, status: { not: "ACTIVE" } },
+      where: { id, status: { not: "active" } },
       data: { consecutiveFailures: 0 },
     });
   }
@@ -191,8 +191,8 @@ export const update = async (
   );
 };
 
-// Auto-disable path (repeated delivery failures). DISABLED stays a real
-// operational status, independent of the archive lifecycle. Only an ACTIVE
+// Auto-disable path (repeated delivery failures). disabled stays a real
+// operational status, independent of the archive lifecycle. Only an active
 // endpoint is disabled, so one an admin paused or re-enabled meanwhile is left
 // alone; returns whether this call disabled it.
 export const deactivate = async (
@@ -201,8 +201,8 @@ export const deactivate = async (
 ): Promise<boolean> => {
   const db = tx ?? prisma;
   const result = await db.webhookEndpoint.updateMany({
-    where: { id, status: "ACTIVE" },
-    data: { status: "DISABLED" },
+    where: { id, status: "active" },
+    data: { status: "disabled" },
   });
   return result.count > 0;
 };
@@ -341,7 +341,7 @@ export const findActiveByOrgAndEvent = async (
       ...(recipientServiceIds && {
         ownerServiceId: { in: recipientServiceIds },
       }),
-      status: "ACTIVE",
+      status: "active",
       archivedAt: null,
       subscriptions: { some: { eventType } },
     },

@@ -559,7 +559,7 @@ info:
     Use the `filter[field]` pattern to filter results, with `filter[field_op]` for the operator:
 
     ```
-    GET /v1/webhooks/webhooks?filter[status]=ACTIVE&filter[status_op]=equals
+    GET /v1/webhooks/webhooks?filter[status]=active&filter[status_op]=equals
     GET /v1/webhooks/webhooks?filter[url]=example.com&filter[url_op]=contains
     GET /v1/webhooks/event-types?filter[source]=core
     GET /v1/audit/entries?filter[source]=inventory-service&filter[source_op]=equals
@@ -675,7 +675,7 @@ info:
     - `reserved_event_type` - `tereo.webhooks.test` named in an emit or a subscription; only the test action sends it
     - `duplicate_idempotency_key` - Two events in one batch share an idempotency key, organization and event type
     - `invalid_url` / `private_url_not_allowed` - Unusable webhook URL (not a URL, not http(s) or credentials in it / localhost or a private IP)
-    - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `ACTIVE`; only a `FAILED` delivery is retried)
+    - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `active`; only a `failed` delivery is retried)
     - `unknown_organization` - An emitted event names no organization (`400`)
     - `conflict` - State conflict (delivery history blocking a delete)
     - `resource_archived` / `already_archived` / `not_archived` - Archive state conflicts, as above
@@ -782,11 +782,11 @@ info:
     address fails the attempt. Anything else — a non-2xx status, a timeout, a connection error — is
     retried, up to 10 attempts in all, with exponential backoff
     starting at 5 minutes and doubling (5, 10, 20, … minutes); redirects are not followed. After
-    the last attempt the delivery is `FAILED` (retry it with
+    the last attempt the delivery is `failed` (retry it with
     `POST /v1/webhooks/webhooks/{id}/deliveries/{deliveryId}/retry`). After five deliveries in a
-    row fail all their attempts, the endpoint is set to `DISABLED`; any success resets that count.
-    A delivery whose endpoint is no longer `ACTIVE`, or is archived, by the time it runs is marked
-    `FAILED` without being sent.
+    row fail all their attempts, the endpoint is set to `disabled`; any success resets that count.
+    A delivery whose endpoint is no longer `active`, or is archived, by the time it runs is marked
+    `failed` without being sent.
 
     The body is the envelope `{ id, organizationId, eventType, entityType, entityId, occurredAt,
     data }` (`organizationId` is absent on `tereo.webhooks.test`). It is stored with the delivery, so
@@ -18748,8 +18748,8 @@ paths:
         **Sort fields:** `createdAt`, `updatedAt`
 
         **Examples:**
-        - `?filter[status]=ACTIVE`
-        - `?filter[status]=ACTIVE,PAUSED&filter[status_op]=in`
+        - `?filter[status]=active`
+        - `?filter[status]=active,paused&filter[status_op]=in`
         - `?filter[url]=example.com&filter[url_op]=contains`
         - `?filter[description]=billing&filter[description_op]=contains`
         - `?filter[eventType]=tereo.auth.user.created`
@@ -18773,9 +18773,9 @@ paths:
           schema:
             type: string
             enum:
-              - ACTIVE
-              - PAUSED
-              - DISABLED
+              - active
+              - paused
+              - disabled
           x-generated: filters
         - name: filter[status_op]
           in: query
@@ -18984,7 +18984,7 @@ paths:
       summary: Update a webhook endpoint
       description: |
         Updates an existing webhook endpoint. All fields are optional.
-        Status can only be set to `ACTIVE` or `PAUSED` via this endpoint.
+        Status can only be set to `active` or `paused` via this endpoint.
         The signing secret and custom header values are masked in the response.
         A custom header sent with the mask `********` as its value keeps its
         stored value; the mask for a header with no stored value is refused
@@ -18997,7 +18997,7 @@ paths:
         organization's admins and owners.
         Archived endpoints are rejected (`409 resource_archived`). A provisioned
         endpoint refuses every change except a body carrying only
-        `status: ACTIVE` (to re-enable it): `409 managed_by_provisioning`,
+        `status: active` (to re-enable it): `409 managed_by_provisioning`,
         pausing it included.
 
         File events are sent by the endpoint creator's bucket access, so only
@@ -19168,7 +19168,7 @@ paths:
       summary: Restore an archived webhook endpoint
       description: |
         Clears `archivedAt` on a previously archived endpoint. The endpoint's
-        `status` is left untouched, so it resumes delivering only if it was `ACTIVE`
+        `status` is left untouched, so it resumes delivering only if it was `active`
         when archived. Returns `409 not_archived` if the endpoint is not archived.
 
         **Required permissions:**
@@ -19340,7 +19340,7 @@ paths:
         Generates a synthetic `tereo.webhooks.test` event and enqueues a delivery to the
         webhook endpoint. This is the only way `tereo.webhooks.test` is sent: it cannot
         be emitted or subscribed to (`400 reserved_event_type`). Only
-        endpoints with `ACTIVE` status can be tested
+        endpoints with `active` status can be tested
         (`400 invalid_endpoint_status`), and archived endpoints cannot be tested
         (`409 resource_archived`).
 
@@ -19464,9 +19464,9 @@ paths:
         **Sort fields:** `createdAt`
 
         **Examples:**
-        - `?filter[status]=FAILED`
+        - `?filter[status]=failed`
         - `?filter[createdAt_gte]=2026-01-01T00:00:00Z&filter[createdAt_lte]=2026-01-31T23:59:59Z`
-        - `?filter[status]=PENDING,FAILED&filter[status_op]=in`
+        - `?filter[status]=pending,failed&filter[status_op]=in`
         - `?filter[eventType]=order.created`
         - `?sort=createdAt&sortDir=desc`
       operationId: listWebhookDeliveries
@@ -19487,9 +19487,9 @@ paths:
           schema:
             type: string
             enum:
-              - PENDING
-              - SUCCESS
-              - FAILED
+              - pending
+              - success
+              - failed
           x-generated: filters
         - name: filter[status_op]
           in: query
@@ -19557,12 +19557,12 @@ paths:
         - Webhook Deliveries
       summary: Bulk retry failed deliveries
       description: |
-        Resets failed deliveries for a specific webhook endpoint back to `PENDING`
+        Resets failed deliveries for a specific webhook endpoint back to `pending`
         status with zero attempts (and `lastAttemptAt`, the response fields and
         `errorMessage` cleared) and re-queues them for delivery, newest first.
-        Only deliveries with `FAILED` status are eligible for retry. Archived
+        Only deliveries with `failed` status are eligible for retry. Archived
         endpoints are rejected (`409 resource_archived`), and so is an endpoint
-        that is not `ACTIVE` (`400 invalid_endpoint_status`; re-enable it first).
+        that is not `active` (`400 invalid_endpoint_status`; re-enable it first).
         A delivery being reset by a concurrent retry is skipped, so it is never
         queued twice.
 
@@ -19677,13 +19677,13 @@ paths:
         - Webhook Deliveries
       summary: Retry a failed webhook delivery
       description: |
-        Resets a single failed delivery back to `PENDING` status with zero
+        Resets a single failed delivery back to `pending` status with zero
         attempts (and `lastAttemptAt`, the response fields and `errorMessage`
-        cleared) and re-queues it for delivery. Only deliveries with `FAILED`
+        cleared) and re-queues it for delivery. Only deliveries with `failed`
         status are eligible for retry (`400 invalid_delivery_status` otherwise,
         including when a concurrent retry reset it first). Archived endpoints are
         rejected (`409 resource_archived`), and so is an endpoint that is not
-        `ACTIVE` (`400 invalid_endpoint_status`; re-enable it first). A
+        `active` (`400 invalid_endpoint_status`; re-enable it first). A
         `file-service.*` delivery of an endpoint that is not provisioned is
         retried only by the endpoint's creator or a `tereo.webhooks.admin` holder
         (`403` otherwise). A delivery whose event the endpoint's creator may no
@@ -19879,7 +19879,7 @@ paths:
         - Events
       summary: Emit an event
       description: |
-        Emits an event to the organization's ACTIVE, unarchived webhook endpoints
+        Emits an event to the organization's active, unarchived webhook endpoints
         subscribed to the given event type. For each matching endpoint, a delivery record
         is created and queued for asynchronous delivery via BullMQ (up to 10 attempts
         with exponential backoff).
@@ -36096,16 +36096,16 @@ components:
     WebhookEndpointStatus:
       type: string
       enum:
-        - ACTIVE
-        - PAUSED
-        - DISABLED
+        - active
+        - paused
+        - disabled
       description: Status of a webhook endpoint
     WebhookDeliveryStatus:
       type: string
       enum:
-        - PENDING
-        - SUCCESS
-        - FAILED
+        - pending
+        - success
+        - failed
       description: Status of a webhook delivery attempt
     WebhookEndpoint:
       type: object
@@ -36226,8 +36226,8 @@ components:
           minimum: 0
           description: |
             Deliveries in a row that failed all their attempts; reset by any
-            successful delivery, and when a non-`ACTIVE` endpoint is set back to
-            `ACTIVE`. At 5 an `ACTIVE` endpoint is set to `DISABLED`.
+            successful delivery, and when a non-`active` endpoint is set back to
+            `active`. At 5 an `active` endpoint is set to `disabled`.
           examples:
             - 0
         createdBy:
@@ -36414,11 +36414,11 @@ components:
         status:
           type: string
           enum:
-            - ACTIVE
-            - PAUSED
+            - active
+            - paused
           description: |
-            New status (only ACTIVE or PAUSED allowed via update). Setting `ACTIVE`
-            re-enables a `DISABLED` (or `PAUSED`) endpoint and resets its
+            New status (only active or paused allowed via update). Setting `active`
+            re-enables a `disabled` (or `paused`) endpoint and resets its
             `consecutiveFailures` to 0.
         customHeaders:
           type:
@@ -36834,7 +36834,7 @@ components:
             maxLength: 64
           description: |
             Addresses the event: slugs of services or integrations. It is then
-            sent only to ACTIVE endpoints these recipients own (in the event's
+            sent only to active endpoints these recipients own (in the event's
             organization, or of all organizations), each still subject to its
             owner's read permission, and to no other subscriber. An unknown slug
             is `400 unknown_recipient`. The delivered payload carries it.

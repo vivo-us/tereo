@@ -13,8 +13,8 @@ import {
 } from "./webhookQueues.js";
 
 // A delivery is written in the database and queued in Redis after the commit;
-// one written while Redis was down was never queued and would stay PENDING.
-// This sweep queues a PENDING delivery that was never attempted and has been
+// one written while Redis was down was never queued and would stay pending.
+// This sweep queues a pending delivery that was never attempted and has been
 // untouched for longer than WEBHOOK_STALE_DELIVERY_SECONDS. One that has been
 // attempted had a job, which is waiting out its backoff; it is looked at only
 // once its last attempt is older than any backoff, in case Redis lost the job.

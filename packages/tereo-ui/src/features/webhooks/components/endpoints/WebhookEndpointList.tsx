@@ -88,9 +88,9 @@ export const WebhookEndpointList = () => {
           dataKey: "status",
           multiSelect: true,
           options: [
-            { id: "ACTIVE", name: "Active", selected: false },
-            { id: "PAUSED", name: "Paused", selected: false },
-            { id: "DISABLED", name: "Disabled", selected: false },
+            { id: "active", name: "Active", selected: false },
+            { id: "paused", name: "Paused", selected: false },
+            { id: "disabled", name: "Disabled", selected: false },
           ],
         },
         {

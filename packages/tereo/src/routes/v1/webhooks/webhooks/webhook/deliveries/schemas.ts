@@ -10,7 +10,7 @@ export const getWebhookDeliveriesQuerySchema = createCursorQuerySchema({
   filters: {
     status: {
       operators: ["equals", "in"],
-      schema: z.enum(["PENDING", "SUCCESS", "FAILED"]),
+      schema: z.enum(["pending", "success", "failed"]),
     },
     eventType: {
       operators: ["equals"],

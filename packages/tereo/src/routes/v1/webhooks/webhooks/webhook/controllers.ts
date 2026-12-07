@@ -87,13 +87,13 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
 
   const existing = await getVisibleEndpoint(id, auth, scope);
   // Archived-endpoint rejection is enforced by guardArchived on the PATCH route.
-  // A provisioned endpoint takes only a status change to ACTIVE: re-enabling
+  // A provisioned endpoint takes only a status change to active: re-enabling
   // one that was disabled, which the file cannot do. Pausing it would stop a
   // service's events, and no apply would start them again.
   const statusOnly = Object.entries(body).every(
     ([key, value]) => key === "status" || value === undefined
   );
-  if (!statusOnly || body.status === "PAUSED") assertNotProvisioned(existing);
+  if (!statusOnly || body.status === "paused") assertNotProvisioned(existing);
   if (!statusOnly) assertNotManagedByIntegration(existing, scope);
   // An admin pausing an integration's endpoint changes nothing it is sent.
   const adminPause =
@@ -366,10 +366,10 @@ export const testWebhookEndpoint = async (req: Request, res: Response) => {
   assertNotManagedByIntegration(endpoint, scope);
   // Archived-endpoint rejection is enforced by guardArchived on the test route.
 
-  if (endpoint.status !== "ACTIVE") {
+  if (endpoint.status !== "active") {
     throw new BadRequestError(
       "invalid_endpoint_status",
-      "Only ACTIVE endpoints can be tested"
+      "Only active endpoints can be tested"
     );
   }
 

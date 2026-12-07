@@ -17,7 +17,7 @@ const endpoint: WebhookEndpoint = {
   url: "https://billing.example.com/hook",
   description: null,
   signingSecret: "whsec_ab...",
-  status: "ACTIVE",
+  status: "active",
   customHeaders: { "X-Api-Key": "********" },
   consecutiveFailures: 0,
   archivedAt: null,

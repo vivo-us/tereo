@@ -106,20 +106,20 @@ describe("POST /v1/webhooks/webhooks/:id/archive, /restore, /rotate-secret, /rev
         expect(restoreResponse.data.archivedAt).toBeNull();
       });
 
-      it("excludes an archived-but-ACTIVE endpoint from event fan-out", async () => {
+      it("excludes an archived-but-active endpoint from event fan-out", async () => {
         const et = await createTestEventType(testToken);
         const ep = await createTestWebhookEndpoint(testToken, {
           eventTypes: [et.eventType],
         });
-        expect(ep.status).toBe("ACTIVE");
+        expect(ep.status).toBe("active");
 
-        // Baseline: the ACTIVE endpoint receives the event.
+        // Baseline: the active endpoint receives the event.
         const before = await emitTestEvent(testToken, {
           eventType: et.eventType,
         });
         expect(before.deliveriesCreated).toBe(1);
 
-        // Archive (status stays ACTIVE) — fan-out must now skip it.
+        // Archive (status stays active) — fan-out must now skip it.
         await axios.post(
           `${BASE_URL}/webhooks/${ep.id}/archive`,
           {},

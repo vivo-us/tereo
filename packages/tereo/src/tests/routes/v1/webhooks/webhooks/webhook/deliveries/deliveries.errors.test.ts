@@ -54,7 +54,7 @@ describe("POST /v1/webhooks/webhooks/:id/deliveries/retry", () => {
           webhookEndpointId,
           eventType,
           payload: { n: 1 },
-          status: "FAILED",
+          status: "failed",
           attempts: 10,
           lastAttemptAt: new Date(),
           completedAt: new Date(),
@@ -76,7 +76,7 @@ describe("POST /v1/webhooks/webhooks/:id/deliveries/retry", () => {
       expect(res.statusCode).toBe(202);
       expect(res.body).toEqual({ retriedCount: 2 });
       const pending = await prisma.webhookDelivery.count({
-        where: { webhookEndpointId: ep.id, status: "PENDING" },
+        where: { webhookEndpointId: ep.id, status: "pending" },
       });
       expect(pending).toBe(2);
     });

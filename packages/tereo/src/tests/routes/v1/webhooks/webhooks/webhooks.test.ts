@@ -76,7 +76,7 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
           `https://example.com/webhook/${uniqueId}`
         );
         expect(response.data.description).toBe("A test webhook endpoint");
-        expect(response.data.status).toBe("ACTIVE");
+        expect(response.data.status).toBe("active");
         expect(response.data.eventTypes).toContain(et.eventType);
         expect(response.data.organizationId).toBe(getTestOrgId());
         expect(response.data.createdAt).toBeDefined();
@@ -174,14 +174,14 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
 
         const response = await axios.get<
           PaginatedResponse<WebhookEndpointResponse>
-        >(`${BASE_URL}/webhooks?filter[status]=ACTIVE`, {
+        >(`${BASE_URL}/webhooks?filter[status]=active`, {
           headers: { Authorization: `Bearer ${testToken}` },
           validateStatus: () => true,
         });
 
         expect(response.status).toBe(HTTP_STATUS.OK);
         for (const ep of response.data.data) {
-          expect(ep.status).toBe("ACTIVE");
+          expect(ep.status).toBe("active");
         }
       });
 
@@ -358,6 +358,21 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
         );
         expect(res.status).toBe(HTTP_STATUS.OK);
         expect(ids(res).sort()).toEqual([subscribed.id, other.id].sort());
+      });
+
+      it("lists endpoints by lowercase status", async () => {
+        const res = await listEndpoints(
+          `filter[status]=active&filter[description]=${tag}&filter[description_op]=contains`,
+          token
+        );
+        expect(res.status).toBe(HTTP_STATUS.OK);
+        expect(ids(res).sort()).toEqual([subscribed.id, other.id].sort());
+        for (const row of res.data.data) expect(row.status).toBe("active");
+      });
+
+      it("rejects an uppercase status filter", async () => {
+        const res = await listEndpoints(`filter[status]=ACTIVE`, token);
+        expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
       });
 
       it("still honours includeArchived", async () => {

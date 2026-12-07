@@ -1613,18 +1613,18 @@ model EventType {
 // ============================================
 
 enum WebhookEndpointStatus {
-  ACTIVE
-  PAUSED
-  DISABLED
+  active
+  paused
+  disabled
 
   @@map("webhook_endpoint_status")
   @@schema("webhooks")
 }
 
 enum WebhookDeliveryStatus {
-  PENDING
-  SUCCESS
-  FAILED
+  pending
+  success
+  failed
 
   @@map("webhook_delivery_status")
   @@schema("webhooks")
@@ -1648,7 +1648,7 @@ model WebhookEndpoint {
   // signed with it as well until previousSecretExpiresAt.
   previousSigningSecret   String?               @map("previous_signing_secret")
   previousSecretExpiresAt DateTime?             @map("previous_secret_expires_at")
-  status                  WebhookEndpointStatus @default(ACTIVE)
+  status                  WebhookEndpointStatus @default(active)
   customHeaders           Json?                 @map("custom_headers")
   consecutiveFailures     Int                   @default(0) @map("consecutive_failures")
   archivedAt              DateTime?             @map("archived_at")
@@ -1690,7 +1690,7 @@ model WebhookDelivery {
   webhookEndpointId String                @map("webhook_endpoint_id") @db.Uuid
   eventType         String                @map("event_type") @db.VarChar(100)
   payload           Json
-  status            WebhookDeliveryStatus @default(PENDING)
+  status            WebhookDeliveryStatus @default(pending)
   attempts          Int                   @default(0)
   lastAttemptAt     DateTime?             @map("last_attempt_at")
   httpStatus        Int?                  @map("http_status")

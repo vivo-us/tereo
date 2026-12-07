@@ -68,8 +68,8 @@ const isReservedHeader = (name: string) => {
 };
 
 const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "Active" },
-  { value: "PAUSED", label: "Paused" },
+  { value: "active", label: "Active" },
+  { value: "paused", label: "Paused" },
 ];
 
 let rowSeq = 0;
@@ -151,7 +151,7 @@ export const WebhookEndpointForm = ({
   const [url, setUrl] = useState(endpoint?.url ?? "");
   const [description, setDescription] = useState(endpoint?.description ?? "");
   const [selected, setSelected] = useState<string[]>(liveSubscriptions);
-  const [status, setStatus] = useState(endpoint?.status ?? "ACTIVE");
+  const [status, setStatus] = useState(endpoint?.status ?? "active");
   const [headers, setHeaders] = useState<HeaderRow[]>(() =>
     Object.entries(endpoint?.customHeaders ?? {}).map(([n, v]) => newRow(n, v))
   );
@@ -162,9 +162,9 @@ export const WebhookEndpointForm = ({
   );
 
   const statusOptions =
-    endpoint?.status === "DISABLED"
+    endpoint?.status === "disabled"
       ? [
-          { value: "DISABLED", label: "Disabled (after repeated failures)" },
+          { value: "disabled", label: "Disabled (after repeated failures)" },
           ...STATUS_OPTIONS,
         ]
       : STATUS_OPTIONS;
@@ -233,8 +233,8 @@ export const WebhookEndpointForm = ({
     if (description.trim() !== (endpoint.description ?? ""))
       updates.description = description.trim() || null;
     if (!sameSet(selected, liveSubscriptions)) updates.eventTypes = selected;
-    if (status !== endpoint.status && status !== "DISABLED")
-      updates.status = status as "ACTIVE" | "PAUSED";
+    if (status !== endpoint.status && status !== "disabled")
+      updates.status = status as "active" | "paused";
     if (
       originMoved ||
       JSON.stringify(customHeaders) !==

@@ -141,7 +141,7 @@ describe("delivery payloads are shown only to who could read the event", () => {
     it("is hidden in a retry's response from a caller without tereo.users.read", async () => {
       await prisma.webhookDelivery.updateMany({
         where: { id: deliveryId },
-        data: { status: "FAILED", completedAt: new Date() },
+        data: { status: "failed", completedAt: new Date() },
       });
       const { token } = await orgScopedViewer(DEFAULT_ORGANIZATION_ID, [
         "tereo.webhooks.write",

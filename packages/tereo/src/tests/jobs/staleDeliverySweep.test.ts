@@ -105,7 +105,7 @@ describe("processStaleDeliveries", () => {
       await db.webhookDeliveries.updateAttempt(delivery, {
         attempts: 1,
         lastAttemptAt: new Date(),
-        status: "SUCCESS",
+        status: "success",
         completedAt: new Date(),
       });
       await prisma.$executeRaw`
@@ -157,7 +157,7 @@ describe("processStaleDeliveries", () => {
       await ensureDailyPartitions("webhooks", -30, -30);
       const delivery = await pendingDelivery();
       const createdAt = new Date(Date.now() - 30 * DAY_MS);
-      // A retry resets a FAILED delivery to PENDING and clears its attempts.
+      // A retry resets a failed delivery to pending and clears its attempts.
       await prisma.$executeRaw`
       UPDATE "webhooks"."webhook_deliveries"
       SET "created_at" = ${createdAt}, "attempts" = 0, "last_attempt_at" = NULL,

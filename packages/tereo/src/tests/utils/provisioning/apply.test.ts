@@ -1050,7 +1050,7 @@ describe("applyProvisioning", () => {
       expect(row.ownerServiceId).toBe(s.id);
       expect(row.createdBy).toBe(s.client!.serviceAccountUser!.id);
       expect(row.provisioned).toBe(true);
-      expect(row.status).toBe("ACTIVE");
+      expect(row.status).toBe("active");
       expect(row.url).toBe(w.url);
       expect(row.description).toBe("Organization events");
       expect(eventsOf(row)).toEqual([ORG_CREATED]);
@@ -1167,11 +1167,11 @@ describe("applyProvisioning", () => {
       const key = `${d.service.slug}:org-events`;
       await prisma.webhookEndpoint.update({
         where: { provisioningKey: key },
-        data: { status: "DISABLED" },
+        data: { status: "disabled" },
       });
 
       await apply(d);
-      expect((await endpointRow(key)).status).toBe("DISABLED");
+      expect((await endpointRow(key)).status).toBe("disabled");
     });
   });
 

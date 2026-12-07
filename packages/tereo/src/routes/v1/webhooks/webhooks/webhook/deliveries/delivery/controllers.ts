@@ -72,7 +72,7 @@ export const retryDelivery = async (req: Request, res: Response) => {
     if (!reset) {
       throw new BadRequestError(
         "invalid_delivery_status",
-        "Only FAILED deliveries can be retried"
+        "Only failed deliveries can be retried"
       );
     }
     await logAuditTx(tx, {

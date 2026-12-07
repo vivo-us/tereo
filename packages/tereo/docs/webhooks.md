@@ -13,7 +13,7 @@ retention (`WEBHOOK_DELIVERY_RETENTION_DAYS`, 90 days by default). Every route n
 | `tereo.webhooks.event-types.read`                | Reading event types. They are declared by their services ([registry.md](registry.md)); there is no write API                                                                                                                                                                                                                                                            |
 | `tereo.webhooks.events.write`                    | Event emission. Core's `webhook_publisher` role grants it; a service may emit only the event types it declares, and none that are retired. Any other caller also needs `tereo.webhooks.admin`, and core's own event types (`tereo.auth.*`, `tereo.files.*`, `tereo.service.*`, `tereo.webhooks.endpoint.*`, …) are never emitted over HTTP — core emits them in-process |
 
-`archivedAt` is an additive lifecycle marker, **independent of `status`** (ACTIVE/PAUSED/DISABLED
+`archivedAt` is an additive lifecycle marker, **independent of `status`** (active/paused/disabled
 all stay operational). Archive (`POST /v1/webhooks/webhooks/:id/archive`, `tereo.webhooks.archive`) retires an
 endpoint from any status; archived endpoints never receive deliveries and are hidden from the default
 list (`filter[archived]=true` shows only them, `?includeArchived=true` shows both). Restore (`POST /v1/webhooks/webhooks/:id/restore`) clears
@@ -42,7 +42,7 @@ Paths are under `/v1/webhooks`.
 | Emit                 | `/v1/webhooks/events`                                    | POST                      | `tereo.webhooks.events.write`                                            |
 | Emit batch           | `/v1/webhooks/events/batch`                              | POST (max 100 events)     | `tereo.webhooks.events.write`                                            |
 
-- **Test send** — only for an `ACTIVE` endpoint. Creates a `tereo.webhooks.test` delivery to that endpoint
+- **Test send** — only for an `active` endpoint. Creates a `tereo.webhooks.test` delivery to that endpoint
   alone and returns `202 { deliveryId }`. This is the only way `tereo.webhooks.test` is sent: it is
   reserved (`RESERVED_EVENT_TYPES` in `definitions/eventTypes.ts`), so emitting it, or subscribing an
   endpoint to it on create or update, is `400 reserved_event_type`. It stays registered because a
@@ -53,11 +53,11 @@ Paths are under `/v1/webhooks`.
   hours, `successRate` over completed deliveries and `averageAttempts`, all over the deliveries
   created in the last 30 days (`windowDays`, `STATS_WINDOW_DAYS`) so the query reads a bounded
   range of partitions.
-- **Retry one** — only a `FAILED` delivery (otherwise `400 invalid_delivery_status`) of an
-  `ACTIVE` endpoint (otherwise `400 invalid_endpoint_status`); it is reset to `PENDING` with zero
+- **Retry one** — only a `failed` delivery (otherwise `400 invalid_delivery_status`) of an
+  `active` endpoint (otherwise `400 invalid_endpoint_status`); it is reset to `pending` with zero
   attempts, no `lastAttemptAt`, response or error, and re-enqueued. The reset is conditional on
-  `FAILED`, so of two concurrent retries one gets the 400. Returns `202` with the delivery.
-- **Bulk retry** — the same for up to `limit` (default 100, max 1000) of the endpoint's `FAILED`
+  `failed`, so of two concurrent retries one gets the 400. Returns `202` with the delivery.
+- **Bulk retry** — the same for up to `limit` (default 100, max 1000) of the endpoint's `failed`
   deliveries, newest first, optionally narrowed by `createdAfter`, `createdBefore` and `eventType`.
   Rows a concurrent retry holds are skipped (`FOR UPDATE SKIP LOCKED`). Returns
   `202 { retriedCount }`.
@@ -103,7 +103,7 @@ check the caller the same way, against every event type the endpoint will be sub
 `403` if they could not read one. The bucket is checked per event, when it is sent. An endpoint
 whose creator is deactivated or loses access is simply sent nothing; it is not paused.
 The check runs again before every send attempt, retries included: a delivery whose creator may no
-longer receive its event is settled `FAILED` ("The endpoint's creator may no longer receive this
+longer receive its event is settled `failed` ("The endpoint's creator may no longer receive this
 event") without counting toward auto-disable, and retry one of it is `403`. For another
 organization's events, the creator's permissions there are capped by the caller's token scopes.
 Delivery views (`GET …/deliveries`, `GET …/deliveries/:deliveryId` and the retry responses) apply
@@ -164,7 +164,7 @@ events to the service. They are ordinary endpoints with an owner:
   only the service's own provisioned endpoints get the exception: endpoints made through the API, or
   owned by another service or an integration, never do.
 - Provisioned endpoints answer `409 managed_by_provisioning` to `PATCH` (except one carrying only
-  `status: "ACTIVE"`, to re-enable; `PAUSED` is refused, since no apply would start the service's
+  `status: "active"`, to re-enable; `paused` is refused, since no apply would start the service's
   events again), `DELETE`, archive, restore, rotate-secret and revoke-previous-secret.
   Delivery views, retries and test sends work. An endpoint a document drops is archived at once.
 
@@ -266,7 +266,7 @@ same `/v1/webhooks/webhooks` routes, with its own client-credentials token:
 
 `POST /v1/webhooks/events` (and each event of a batch), `emitTx` and the SDK's `core.outbox.emit`
 take an optional `recipients`: up to 50 slugs of services or integrations. An addressed event is
-sent only to ACTIVE endpoints those recipients own, in the event's organization or of all
+sent only to active endpoints those recipients own, in the event's organization or of all
 organizations, each still subject to its owner's read permission; no other subscriber gets it.
 Slugs are de-duplicated and sorted before the event is stored and hashed. An
 unknown slug is `400 unknown_recipient` on emit, and dead-letters an outbox row. The delivery's
@@ -287,7 +287,7 @@ so a burst cannot take the database pool from API requests. A claim older than a
 database's clock, may be taken by another worker; the first worker's late result then leaves the
 row alone. `POST /v1/webhooks/events` takes the same path directly:
 
-validate the event type (registered, not retired) → find ACTIVE, unarchived endpoints of the
+validate the event type (registered, not retired) → find active, unarchived endpoints of the
 organization subscribed to it → create a `WebhookDelivery` per endpoint in one transaction → enqueue
 a BullMQ job per delivery → `202 { deliveriesCreated: N }`. Over HTTP an event's `entityId` is at
 most 500 characters and its `data` at most 256 KiB as JSON (`400` otherwise); core's own events,
@@ -377,19 +377,19 @@ not deduplicate.
 Run by the worker (`ROLE=worker` or `all`):
 
 - **webhook-delivery** — loads delivery + endpoint, signs, POSTs (30s timeout covering the
-  connection and reading the response). A delivery that is no longer `PENDING` (a duplicate job)
-  is skipped. 2xx → `SUCCESS`; otherwise BullMQ retries with exponential backoff from 5 minutes,
-  and the 10th failure marks the delivery `FAILED`. The 10 are counted on the delivery
+  connection and reading the response). A delivery that is no longer `pending` (a duplicate job)
+  is skipped. 2xx → `success`; otherwise BullMQ retries with exponential backoff from 5 minutes,
+  and the 10th failure marks the delivery `failed`. The 10 are counted on the delivery
   (`attempts`), not the job, so a job the stale sweep re-queues continues the count rather than
-  starting a fresh budget; its backoff does start again at 5 minutes. Five consecutive `FAILED` deliveries set an
-  ACTIVE endpoint to `DISABLED` (only if it is still ACTIVE; an audit entry records it); a
-  success, or setting the endpoint back to `ACTIVE`, resets the count. Only the first 4096 bytes
+  starting a fresh budget; its backoff does start again at 5 minutes. Five consecutive `failed` deliveries set an
+  active endpoint to `disabled` (only if it is still active; an audit entry records it); a
+  success, or setting the endpoint back to `active`, resets the count. Only the first 4096 bytes
   of the response body are read and kept (NUL characters dropped). A signing secret that cannot
   be opened (sealed under a KEK the process does not have, or corrupt) is logged and counted as a
   failed attempt with the error `Signing secret cannot be opened`; nothing is sent. Such a delivery
-  still ends `FAILED` after the 10th attempt, but since the fault is core's, it does not count
+  still ends `failed` after the 10th attempt, but since the fault is core's, it does not count
   toward the endpoint's consecutive failures. Every write of an attempt is conditional on the
-  delivery still being `PENDING` with the attempt count the job read
+  delivery still being `pending` with the attempt count the job read
   (`webhookDeliveries.updateIfUnchanged`), so a stale or duplicate job can neither reopen nor
   overwrite a settled delivery, and only the job whose write applied resets or counts the
   endpoint's failures.
@@ -410,9 +410,9 @@ private or reserved address`, `Target host could not be resolved`, `Request time
   finished job kept for inspection is replaced, so a retried delivery runs again.
 
 - **stale-delivery-sweep** (every minute, `jobs/staleDeliverySweep.ts`) — a delivery is queued
-  after its transaction commits, so one written while Redis was down stays `PENDING` with no job.
-  The sweep looks at `PENDING` deliveries of any age, in every partition through its `status`
-  index, since a retry makes a delivery up to `WEBHOOK_DELIVERY_RETENTION_DAYS` old `PENDING` again. One never attempted
+  after its transaction commits, so one written while Redis was down stays `pending` with no job.
+  The sweep looks at `pending` deliveries of any age, in every partition through its `status`
+  index, since a retry makes a delivery up to `WEBHOOK_DELIVERY_RETENTION_DAYS` old `pending` again. One never attempted
   (`lastAttemptAt` null) is queued once untouched for `WEBHOOK_STALE_DELIVERY_SECONDS` (300). One
   that has been attempted had a job, which is waiting out its backoff, so it is skipped until its
   last attempt is 24 hours old — longer than the longest backoff (21h20m, before the 10th
@@ -449,7 +449,7 @@ miss there falls back to the id alone.
 `DELETE /v1/webhooks/webhooks/:id` is a **hard delete** (internal maintenance only) — 409s while delivery
 history still references the endpoint (`ON DELETE RESTRICT`), deletable once retention purges those
 rows. For routine retirement use `POST /v1/webhooks/webhooks/:id/archive` (sets `archivedAt`, reversible).
-The auto-disable path still sets `status = DISABLED` — an operational state distinct from the
+The auto-disable path still sets `status = disabled` — an operational state distinct from the
 archive lifecycle.
 
 ## Pagination
@@ -472,7 +472,7 @@ a count over a great many deliveries is slow: ask on the first page only.
 Besides core's shared ones in `src/env.ts` (`DATABASE_URL`, `REDIS_URL`, the cursor keys), the
 webhooks area has two: `WEBHOOK_SECRET_OVERLAP_HOURS` (default 24), how long a rotated-out signing
 secret keeps signing deliveries, and `WEBHOOK_STALE_DELIVERY_SECONDS` (default 300), how long a
-`PENDING` delivery that was never attempted may go untouched before the stale-delivery sweep
+`pending` delivery that was never attempted may go untouched before the stale-delivery sweep
 queues it again. The outbox that feeds it has `OUTBOX_DEAD_LETTER_RETENTION_DAYS` (default 30),
 how long a dead letter is kept for replay.
 

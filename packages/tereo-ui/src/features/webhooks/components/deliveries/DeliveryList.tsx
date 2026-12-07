@@ -31,7 +31,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
   const canRetry =
     hasPermission("tereo.webhooks.write") &&
     !endpoint.archivedAt &&
-    endpoint.status === "ACTIVE";
+    endpoint.status === "active";
 
   const columns: TableColumn<WebhookDelivery>[] = useMemo(
     () => [
@@ -106,9 +106,9 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
           dataKey: "status",
           multiSelect: true,
           options: [
-            { id: "PENDING", name: "Pending", selected: false },
-            { id: "SUCCESS", name: "Success", selected: false },
-            { id: "FAILED", name: "Failed", selected: false },
+            { id: "pending", name: "Pending", selected: false },
+            { id: "success", name: "Success", selected: false },
+            { id: "failed", name: "Failed", selected: false },
           ],
         },
         {

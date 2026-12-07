@@ -79,7 +79,7 @@ export const getWebhookEndpointsQuerySchema = createCursorQuerySchema({
   filters: {
     status: {
       operators: ["equals", "in"],
-      schema: z.enum(["ACTIVE", "PAUSED", "DISABLED"]),
+      schema: z.enum(["active", "paused", "disabled"]),
     },
     url: {
       operators: ["contains"],

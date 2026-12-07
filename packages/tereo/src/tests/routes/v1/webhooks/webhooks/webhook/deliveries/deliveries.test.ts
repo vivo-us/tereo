@@ -120,7 +120,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         const response = await axios.get<
           PaginatedResponse<WebhookDeliveryResponse>
         >(
-          `${BASE_URL}/webhooks/${endpointId}/deliveries?filter[status]=PENDING`,
+          `${BASE_URL}/webhooks/${endpointId}/deliveries?filter[status]=pending`,
           {
             headers: { Authorization: `Bearer ${testToken}` },
             validateStatus: () => true,
@@ -129,7 +129,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
 
         expect(response.status).toBe(HTTP_STATUS.OK);
         for (const delivery of response.data.data) {
-          expect(delivery.status).toBe("PENDING");
+          expect(delivery.status).toBe("pending");
         }
       });
 
@@ -146,7 +146,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         );
         expect(next.data.total).toBe(2);
         const failed = await get<{ total?: number }>(
-          `${path}&includeTotal=true&filter[status]=FAILED`,
+          `${path}&includeTotal=true&filter[status]=failed`,
           testToken
         );
         expect(failed.data.total).toBe(0);
@@ -173,13 +173,13 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
     });
 
     describe("POST /webhooks/:id/deliveries/retry (Bulk Retry)", () => {
-      it("should bulk retry FAILED deliveries and return count", async () => {
+      it("should bulk retry failed deliveries and return count", async () => {
         const et = await createTestEventType(testToken);
         const ep = await createTestWebhookEndpoint(testToken, {
           eventTypes: [et.eventType],
         });
 
-        // Emit multiple events and mark them as FAILED
+        // Emit multiple events and mark them as failed
         await emitTestEvent(testToken, { eventType: et.eventType });
         await emitTestEvent(testToken, { eventType: et.eventType });
         await emitTestEvent(testToken, { eventType: et.eventType });
@@ -187,7 +187,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         await prisma.webhookDelivery.updateMany({
           where: { webhookEndpointId: ep.id },
           data: {
-            status: "FAILED",
+            status: "failed",
             attempts: 10,
             errorMessage: "HTTP 500",
             completedAt: new Date(),
@@ -214,7 +214,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
           where: { webhookEndpointId: ep.id },
         });
         for (const d of deliveries) {
-          expect(d.status).toBe("PENDING");
+          expect(d.status).toBe("pending");
           expect(d.attempts).toBe(0);
           expect(d.errorMessage).toBeNull();
         }
@@ -233,7 +233,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         await prisma.webhookDelivery.updateMany({
           where: { webhookEndpointId: ep.id },
           data: {
-            status: "FAILED",
+            status: "failed",
             attempts: 10,
             errorMessage: "HTTP 500",
             completedAt: new Date(),
@@ -256,13 +256,13 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         expect(response.data.retriedCount).toBe(1);
       });
 
-      it("should skip non-FAILED deliveries", async () => {
+      it("should skip non-failed deliveries", async () => {
         const et = await createTestEventType(testToken);
         const ep = await createTestWebhookEndpoint(testToken, {
           eventTypes: [et.eventType],
         });
 
-        // Create deliveries that are PENDING (not FAILED)
+        // Create deliveries that are pending (not failed)
         await emitTestEvent(testToken, { eventType: et.eventType });
         await emitTestEvent(testToken, { eventType: et.eventType });
 
@@ -293,7 +293,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         await prisma.webhookDelivery.updateMany({
           where: { webhookEndpointId: ep.id },
           data: {
-            status: "FAILED",
+            status: "failed",
             attempts: 10,
             errorMessage: "HTTP 500",
             completedAt: new Date(),

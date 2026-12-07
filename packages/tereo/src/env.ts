@@ -586,7 +586,7 @@ const EnvFields = z
       .min(0)
       .max(8760)
       .default(24),
-    // How long a PENDING delivery may go untouched before the sweep queues it
+    // How long a pending delivery may go untouched before the sweep queues it
     // again: one written while Redis was down was never queued.
     WEBHOOK_STALE_DELIVERY_SECONDS: int(1, DAY, 300),
     // How long a delivery row is kept before its daily partition is dropped.

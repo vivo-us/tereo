@@ -128,7 +128,7 @@ export interface WebhookEndpointResponse {
   url: string;
   description: string | null;
   signingSecret: string;
-  status: "ACTIVE" | "PAUSED" | "DISABLED";
+  status: "active" | "paused" | "disabled";
   eventTypes: string[];
   customHeaders: Record<string, string> | null;
   archivedAt: string | null;
@@ -241,7 +241,7 @@ export interface WebhookDeliveryResponse {
   webhookEndpointId: string;
   eventType: string;
   payload: Record<string, unknown>;
-  status: "PENDING" | "SUCCESS" | "FAILED";
+  status: "pending" | "success" | "failed";
   attempts: number;
   lastAttemptAt: string | null;
   httpStatus: number | null;
@@ -383,7 +383,7 @@ export const postAs = (token: string, path: string, data: unknown = {}) =>
     validateStatus: () => true,
   });
 
-/** An endpoint with `count` FAILED deliveries. */
+/** An endpoint with `count` failed deliveries. */
 export const withFailedDeliveries = async (token: string, count: number) => {
   const ep = await createTestWebhookEndpoint(token);
   const ids: string[] = [];
@@ -393,7 +393,7 @@ export const withFailedDeliveries = async (token: string, count: number) => {
         webhookEndpointId: ep.id,
         eventType: ep.eventTypes[0],
         payload: { n: i },
-        status: "FAILED",
+        status: "failed",
         attempts: 10,
         completedAt: new Date(),
       },

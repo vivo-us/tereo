@@ -34,7 +34,7 @@ const DELIVERY_TIMEOUT_MS = 30_000;
 /** How much of a receiver's response body is kept (`response_body` is 4096). */
 
 export const MAX_RESPONSE_BODY_BYTES = 4096;
-/** Exhausted deliveries in a row that disable an ACTIVE endpoint. */
+/** Exhausted deliveries in a row that disable an active endpoint. */
 export const AUTO_DISABLE_THRESHOLD = 5;
 
 /** The attempt's error when the endpoint's signing secret cannot be opened. */
@@ -170,7 +170,7 @@ async function attemptDelivery(
 
 /**
  * One delivery attempt. Throws to have BullMQ retry; returns once the delivery
- * is settled (SUCCESS, or FAILED on the last attempt or an inactive endpoint).
+ * is settled (success, or failed on the last attempt or an inactive endpoint).
  * The last attempt is counted on the delivery, not the job: a job the stale
  * sweep re-queues starts a fresh BullMQ budget, but the delivery's total stays
  * within WEBHOOK_DELIVERY_ATTEMPTS.
@@ -190,7 +190,7 @@ export async function processWebhookDelivery(
   );
   // Gone with its partition, or settled already: a second job for the same
   // delivery (a retry racing a pending job) must not send it again.
-  if (!delivery || delivery.status !== "PENDING") {
+  if (!delivery || delivery.status !== "pending") {
     logger.debug(
       { deliveryId, status: delivery?.status ?? null },
       "Skipping webhook delivery that is not pending"
@@ -216,12 +216,12 @@ export async function processWebhookDelivery(
     const settled = await write({
       attempts: delivery.attempts,
       lastAttemptAt: delivery.lastAttemptAt ?? new Date(),
-      status: "FAILED",
+      status: "failed",
       completedAt: new Date(),
     });
     if (
       settled &&
-      endpoint.status === "ACTIVE" &&
+      endpoint.status === "active" &&
       !endpoint.archivedAt &&
       delivery.errorMessage !== SECRET_UNAVAILABLE
     ) {
@@ -232,11 +232,11 @@ export async function processWebhookDelivery(
 
   // A delivery may have been enqueued before the endpoint was paused,
   // disabled or archived.
-  if (endpoint.status !== "ACTIVE" || endpoint.archivedAt) {
+  if (endpoint.status !== "active" || endpoint.archivedAt) {
     await write({
       attempts: delivery.attempts + 1,
       lastAttemptAt: new Date(),
-      status: "FAILED",
+      status: "failed",
       errorMessage: endpoint.archivedAt
         ? "Endpoint is archived"
         : `Endpoint status is ${endpoint.status}`,
@@ -251,7 +251,7 @@ export async function processWebhookDelivery(
     await write({
       attempts: delivery.attempts + 1,
       lastAttemptAt: new Date(),
-      status: "FAILED",
+      status: "failed",
       errorMessage: "The endpoint's creator may no longer receive this event",
       completedAt: new Date(),
     });
@@ -319,7 +319,7 @@ export async function processWebhookDelivery(
       httpStatus: outcome.httpStatus,
       responseBody: outcome.responseBody,
       errorMessage: null,
-      status: "SUCCESS",
+      status: "success",
       completedAt: new Date(),
     });
     if (applied) {
@@ -338,7 +338,7 @@ export async function processWebhookDelivery(
   if (isLastDeliveryAttempt(delivery.attempts)) {
     const settled = await write({
       ...attempt,
-      status: "FAILED",
+      status: "failed",
       completedAt: new Date(),
     });
     // A secret core cannot open is core's fault, not the receiver's: the
@@ -350,7 +350,7 @@ export async function processWebhookDelivery(
   }
   const recorded = await write({
     ...attempt,
-    status: "PENDING",
+    status: "pending",
     completedAt: null,
   });
   if (!recorded) {
@@ -376,7 +376,7 @@ async function handleFinalFailure(endpointId: string): Promise<void> {
       action: "UPDATE",
       entityType: "WebhookEndpoint",
       entityId: endpointId,
-      changes: { status: { old: "ACTIVE", new: "DISABLED" } },
+      changes: { status: { old: "active", new: "disabled" } },
       metadata: {
         actor: "webhook-delivery-worker",
         reason: "auto-disabled",

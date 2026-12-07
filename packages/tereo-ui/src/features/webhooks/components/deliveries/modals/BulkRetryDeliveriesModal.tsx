@@ -23,7 +23,7 @@ interface BulkRetryDeliveriesModalProps {
 const ALL = "__all__";
 
 /**
- * Requeues the endpoint's FAILED deliveries, optionally narrowed by creation
+ * Requeues the endpoint's failed deliveries, optionally narrowed by creation
  * window and event type, up to a limit (core: default 100, max 1000).
  */
 const BulkRetryDeliveriesModal = ({
