@@ -206,7 +206,7 @@ let lastRefresh = 0;
 
 /** How long a retired key keeps verifying and stays in the JWKS. */
 const retentionMs = () =>
-  (env.JWT_ACCESS_TOKEN_TTL + ID_TOKEN_HINT_GRACE_SECONDS) * 1000;
+  (env.JWT_ACCESS_TOKEN_TTL_SECONDS + ID_TOKEN_HINT_GRACE_SECONDS) * 1000;
 
 const isUsable = (key: SigningKey, now: number) =>
   key.retiredAt === null || key.retiredAt.getTime() + retentionMs() > now;

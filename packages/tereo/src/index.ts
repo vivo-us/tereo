@@ -14,10 +14,10 @@ import { announceSetupIfPending } from "./utils/setup.js";
 import { disconnectDatabase } from "./utils/db/index.js";
 import { blobStore } from "./utils/blobStore/index.js";
 import { shutdownOtel } from "./telemetry/index.js";
-import env, { stalePathWarnings } from "./env.js";
 import { logger } from "./utils/logger.js";
 import { createServer } from "http";
 import type { Server } from "http";
+import env from "./env.js";
 import {
   closeCacheBroadcast,
   startCacheSubscriber,
@@ -76,7 +76,6 @@ export function createAppServer(port: number = env.PORT): ServerInstance {
       if (running) throw new Error("Server is already running");
       running = true;
       setDraining(false);
-      for (const warning of stalePathWarnings(env)) logger.warn(warning);
 
       // Before anything signs, verifies or decrypts.
       await loadKeys();

@@ -405,7 +405,7 @@ describe("requireAllowedOriginForCookies", () => {
         .find((c) => c.startsWith(`trt_${client.clientId}=`));
       const maxAge = Number(/Max-Age=(\d+)/i.exec(cookie ?? "")?.[1]);
       expect(maxAge).toBeGreaterThan(0);
-      expect(maxAge).toBeLessThanOrEqual(env.JWT_REFRESH_TOKEN_TTL);
+      expect(maxAge).toBeLessThanOrEqual(env.JWT_REFRESH_TOKEN_TTL_SECONDS);
     });
 
     it("answers a cookie cookie-parser reads as JSON like a missing one", async () => {

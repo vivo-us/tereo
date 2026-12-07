@@ -59,7 +59,7 @@ export const initiateSetup = async (req: Request, res: Response) => {
 
   const secret = generateTotpSecret();
   const setupToken = generateTotpSetupToken();
-  const expiresAt = new Date(Date.now() + env.TOTP_SETUP_TTL * 1000);
+  const expiresAt = new Date(Date.now() + env.TOTP_SETUP_TTL_SECONDS * 1000);
 
   const encryptedSecret = encryptTotpSecret(secret);
   await withTransaction(async (tx) => {

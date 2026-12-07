@@ -175,7 +175,7 @@ describe("guest expiry", () => {
   });
 
   it("access token and refresh lifetime are capped at expiry", async () => {
-    expect(env.JWT_ACCESS_TOKEN_TTL).toBeGreaterThan(120);
+    expect(env.JWT_ACCESS_TOKEN_TTL_SECONDS).toBeGreaterThan(120);
     const g = await guest(new Date(Date.now() + 120_000));
     const tokens = await signInGuest(g);
 

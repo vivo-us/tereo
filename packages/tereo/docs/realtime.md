@@ -33,7 +33,7 @@ the database is unreachable, the close can't be written either, and the sockets 
 - A deactivated user's sockets close at the first re-check after the database answers again, at
   most `WEBSOCKET_REVALIDATE_INTERVAL_SECONDS` later.
 - A removed member's sockets in that organization close when their token expires
-  (`JWT_ACCESS_TOKEN_TTL`, an hour by default): their tokens were not revoked, so the re-check
+  (`JWT_ACCESS_TOKEN_TTL_SECONDS`, an hour by default): their tokens were not revoked, so the re-check
   still finds them active. The `auth:organization:changed` message was written with the removal
   itself, so a client that acts on it refetches and finds its access gone.
 

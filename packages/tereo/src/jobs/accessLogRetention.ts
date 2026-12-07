@@ -19,7 +19,7 @@ let queue: Queue | null = null;
 let worker: Worker | null = null;
 
 /**
- * Deletes `files.access_logs` rows older than `ACCESS_LOG_RETENTION_DAYS`, a
+ * Deletes `files.access_logs` rows older than `FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS`, a
  * batch at a time so no one statement holds locks or bloats WAL for long.
  * Returns how many it deleted.
  */
@@ -27,7 +27,7 @@ export async function runAccessLogRetention(
   now: Date = new Date()
 ): Promise<number> {
   const cutoff = new Date(
-    now.getTime() - env.ACCESS_LOG_RETENTION_DAYS * MS_PER_DAY
+    now.getTime() - env.FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS * MS_PER_DAY
   );
   let deleted = 0;
   while (!isShuttingDown()) {
@@ -70,7 +70,7 @@ export async function startAccessLogRetentionWorker(): Promise<void> {
   logger.info(
     {
       intervalMs: JOB_INTERVAL_MS,
-      retentionDays: env.ACCESS_LOG_RETENTION_DAYS,
+      retentionDays: env.FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS,
     },
     "Access log retention worker started"
   );
