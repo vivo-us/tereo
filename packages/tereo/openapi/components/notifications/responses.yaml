@@ -2,7 +2,9 @@ NotificationsInvalidConfigResponse:
   description: |
     Validation error. `invalid_settings` and `invalid_secrets` mean the channel's adapter refused
     the connection's settings or secrets; `issues` lists each field. An email connection with
-    `security: "none"` is refused unless core runs with `ALLOW_PLAINTEXT_SMTP=true`.
+    `security: "none"` is refused unless core runs with `ALLOW_PLAINTEXT_SMTP=true`. An update that
+    changes a secret-bound setting (such as a host) without sending the secrets again is
+    `secrets_required`.
   headers:
     X-RateLimit-Limit:
       $ref: "../headers.yaml#/X-RateLimit-Limit"
@@ -18,7 +20,13 @@ NotificationsInvalidConfigResponse:
         properties:
           error:
             type: string
-            enum: [invalid_request, invalid_settings, invalid_secrets]
+            enum:
+              [
+                invalid_request,
+                invalid_settings,
+                invalid_secrets,
+                secrets_required,
+              ]
           error_description:
             type: string
           issues:

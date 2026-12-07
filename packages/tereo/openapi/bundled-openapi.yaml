@@ -10427,6 +10427,7 @@ paths:
                     type: string
                     enum:
                       - conflict
+                      - slug_taken
                       - resource_archived
                   error_description:
                     type: string
@@ -28537,11 +28538,8 @@ components:
             type: object
             properties:
               error:
-                description: Unauthorized error code
+                description: Unauthorized error code, such as `unauthorized` or `invalid_token`. The codes each operation returns are listed in packages/tereo/docs/errors.md.
                 type: string
-                enum:
-                  - unauthorized
-                  - invalid_token
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -28567,11 +28565,8 @@ components:
             type: object
             properties:
               error:
-                description: Forbidden error code
+                description: Forbidden error code, such as `forbidden` or `insufficient_scope`. The codes each operation returns are listed in packages/tereo/docs/errors.md.
                 type: string
-                enum:
-                  - forbidden
-                  - insufficient_scope
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -28597,10 +28592,8 @@ components:
             type: object
             properties:
               error:
-                description: Not found error code
+                description: Not found error code, such as `not_found`. The codes each operation returns are listed in packages/tereo/docs/errors.md.
                 type: string
-                enum:
-                  - not_found
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -28820,10 +28813,8 @@ components:
             type: object
             properties:
               error:
-                description: Conflict error code
+                description: Conflict error code, such as `conflict`, or a code specific to the operation. The codes each operation returns are listed in packages/tereo/docs/errors.md.
                 type: string
-                enum:
-                  - conflict
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -28835,7 +28826,7 @@ components:
               - error_description
               - request_id
     NotArchivedResponse:
-      description: Conflict - the resource is not archived, so there is nothing to restore
+      description: Conflict - the resource is not archived, so there is nothing to restore, or it is provisioned
       headers:
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
@@ -28852,6 +28843,7 @@ components:
                 type: string
                 enum:
                   - not_archived
+                  - managed_by_provisioning
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -29016,6 +29008,8 @@ components:
                   - version_conflict
                   - share_revoked
                   - too_many_multipart_uploads
+                  - multipart_staged_bytes_exceeded
+                  - multipart_complete_in_progress
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -29419,7 +29413,9 @@ components:
       description: |
         Validation error. `invalid_settings` and `invalid_secrets` mean the channel's adapter refused
         the connection's settings or secrets; `issues` lists each field. An email connection with
-        `security: "none"` is refused unless core runs with `ALLOW_PLAINTEXT_SMTP=true`.
+        `security: "none"` is refused unless core runs with `ALLOW_PLAINTEXT_SMTP=true`. An update that
+        changes a secret-bound setting (such as a host) without sending the secrets again is
+        `secrets_required`.
       headers:
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
@@ -29442,6 +29438,7 @@ components:
                   - invalid_request
                   - invalid_settings
                   - invalid_secrets
+                  - secrets_required
               error_description:
                 type: string
               issues:

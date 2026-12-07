@@ -19,11 +19,8 @@ UnauthorizedResponse:
         type: object
         properties:
           error:
-            description: Unauthorized error code
+            description: "Unauthorized error code, such as `unauthorized` or `invalid_token`. The codes each operation returns are listed in packages/tereo/docs/errors.md."
             type: string
-            enum:
-              - unauthorized
-              - invalid_token
           error_description:
             description: A human-readable explanation of the error
             type: string
@@ -50,11 +47,8 @@ ForbiddenResponse:
         type: object
         properties:
           error:
-            description: Forbidden error code
+            description: "Forbidden error code, such as `forbidden` or `insufficient_scope`. The codes each operation returns are listed in packages/tereo/docs/errors.md."
             type: string
-            enum:
-              - forbidden
-              - insufficient_scope
           error_description:
             description: A human-readable explanation of the error
             type: string
@@ -81,10 +75,8 @@ NotFoundResponse:
         type: object
         properties:
           error:
-            description: Not found error code
+            description: "Not found error code, such as `not_found`. The codes each operation returns are listed in packages/tereo/docs/errors.md."
             type: string
-            enum:
-              - not_found
           error_description:
             description: A human-readable explanation of the error
             type: string
@@ -256,10 +248,8 @@ ConflictResponse:
         type: object
         properties:
           error:
-            description: Conflict error code
+            description: "Conflict error code, such as `conflict`, or a code specific to the operation. The codes each operation returns are listed in packages/tereo/docs/errors.md."
             type: string
-            enum:
-              - conflict
           error_description:
             description: A human-readable explanation of the error
             type: string
@@ -272,7 +262,7 @@ ConflictResponse:
           - request_id
 
 NotArchivedResponse:
-  description: Conflict - the resource is not archived, so there is nothing to restore
+  description: Conflict - the resource is not archived, so there is nothing to restore, or it is provisioned
   headers:
     X-RateLimit-Limit:
       $ref: "./headers.yaml#/X-RateLimit-Limit"
@@ -289,6 +279,7 @@ NotArchivedResponse:
             type: string
             enum:
               - not_archived
+              - managed_by_provisioning
           error_description:
             description: A human-readable explanation of the error
             type: string

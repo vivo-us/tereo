@@ -105,6 +105,8 @@ FilesConflictResponse:
               - version_conflict
               - share_revoked
               - too_many_multipart_uploads
+              - multipart_staged_bytes_exceeded
+              - multipart_complete_in_progress
           error_description:
             description: A human-readable explanation of the error
             type: string

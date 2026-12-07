@@ -352,7 +352,7 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, resource_archived]
+                  enum: [conflict, slug_taken, resource_archived]
                 error_description:
                   type: string
       "429":
