@@ -104,4 +104,58 @@ describe("ConnectionList", () => {
     // Only the non-default connection can be made the default.
     expect(screen.getAllByTitle("Make default")).toHaveLength(1);
   });
+
+  it("explains a default connection that is disabled", async () => {
+    authMock.permissions = ["tereo.notifications.deliveries.read"];
+    authMock.axios.get.mockImplementation(async (url: string) =>
+      url.endsWith("/channels")
+        ? { data: { data: [] } }
+        : {
+            data: {
+              data: [connection({ isDefault: true, isEnabled: false })],
+            },
+          }
+    );
+    renderWithProviders(<ConnectionList />);
+
+    expect(
+      await screen.findAllByText(/Not used while disabled/)
+    ).not.toHaveLength(0);
+  });
+
+  it("says nothing of it for an enabled default", async () => {
+    authMock.permissions = ["tereo.notifications.deliveries.read"];
+    renderWithProviders(<ConnectionList />);
+    await screen.findByText("Main SMTP");
+    expect(screen.queryByText(/Not used while disabled/)).toBeNull();
+  });
+
+  describe("with no connections", () => {
+    beforeEach(() => {
+      authMock.axios.get.mockImplementation(async (url: string) => ({
+        data: { data: url.endsWith("/channels") ? [] : [] },
+      }));
+    });
+
+    it("offers an admin a button to create one", async () => {
+      authMock.permissions = [
+        "tereo.notifications.deliveries.read",
+        "tereo.notifications.admin",
+      ];
+      renderWithProviders(<ConnectionList />);
+      await screen.findByText(/No connections yet/);
+      expect(
+        screen.getAllByRole("button", { name: /New connection/ })
+      ).toHaveLength(2);
+    });
+
+    it("offers a reader no button", async () => {
+      authMock.permissions = ["tereo.notifications.deliveries.read"];
+      renderWithProviders(<ConnectionList />);
+      await screen.findByText(/No connections yet/);
+      expect(
+        screen.queryByRole("button", { name: /New connection/ })
+      ).toBeNull();
+    });
+  });
 });

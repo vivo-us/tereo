@@ -3,6 +3,7 @@ import ArchiveRestoreOrganizationListButton from "./buttons/ArchiveRestoreOrgani
 import type { Organization } from "@/features/auth-admin/api/organizations/types";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import CreateOrganizationModal from "./modals/CreateOrganizationModal";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
@@ -162,6 +163,18 @@ export const OrganizationList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.organizations.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create organization"
+          >
+            No organizations found
+          </ListEmpty>
+        )}
         onRowClick={(org) => navigate(`/auth-admin/organizations/${org.id}`)}
         hideSelectColumn
       />

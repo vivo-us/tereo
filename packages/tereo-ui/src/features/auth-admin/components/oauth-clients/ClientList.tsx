@@ -4,6 +4,7 @@ import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import DeleteClientListButton from "./buttons/DeleteClientListButton";
 import { faLock, faUnlock } from "@fortawesome/free-solid-svg-icons";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import CreateClientModal from "./modals/CreateClientModal";
@@ -157,6 +158,18 @@ export const ClientList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.clients.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create client"
+          >
+            No clients found
+          </ListEmpty>
+        )}
         onRowClick={(client) =>
           navigate(`/auth-admin/oauth-clients/${client.id}`)
         }

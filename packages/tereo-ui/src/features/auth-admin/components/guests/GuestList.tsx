@@ -6,6 +6,7 @@ import useInfiniteGuests from "@/features/auth-admin/api/guests/useInfiniteGuest
 import type { GuestRow } from "@/features/auth-admin/api/guests/useInfiniteGuests";
 import { InfiniteScroll, Page, Row, TableCellLink } from "@kosmeo-ui/react";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
@@ -155,6 +156,14 @@ export const GuestList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={canInvite ? () => setShowInvite(true) : undefined}
+        emptyMessage={asEmptyMessage(
+          <ListEmpty
+            onCreate={canInvite ? () => setShowInvite(true) : undefined}
+            createLabel="Invite guest"
+          >
+            No guests found
+          </ListEmpty>
+        )}
         onRowClick={
           canReadUsers
             ? (u) => navigate(`/auth-admin/users/${u.id}`)

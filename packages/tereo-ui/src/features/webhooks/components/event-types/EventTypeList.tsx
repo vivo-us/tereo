@@ -1,5 +1,6 @@
 import useInfiniteEventTypes from "@/features/webhooks/api/event-types/useInfiniteEventTypes";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
+import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import type { EventTypeRow } from "@/features/webhooks/api/types";
 import { formatDate, formatDateTime } from "@/utils/formatDate";
 import { Badge, InfiniteScroll, Page } from "@kosmeo-ui/react";
@@ -110,6 +111,9 @@ export const EventTypeList = () => {
         onQueryChange={onQueryChange}
         columns={columns}
         onReload={reload}
+        emptyMessage={asEmptyMessage(
+          <ListEmpty>No event types found</ListEmpty>
+        )}
         hideSelectColumn
       />
     </Page>

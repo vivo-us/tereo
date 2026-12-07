@@ -119,4 +119,17 @@ describe("BrandingList", () => {
       .click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("Web App")).toBeVisible();
   });
+
+  it("offers Set default branding as a button, in the empty state too", async () => {
+    authMock.permissions = ["tereo.branding.read", "tereo.branding.admin"];
+    renderList({ default: null, clients: [] });
+
+    await screen.findByText("No branding yet");
+    expect(
+      screen.getAllByRole("button", { name: "Set default branding" })
+    ).toHaveLength(2);
+    expect(
+      screen.queryByRole("link", { name: "Set default branding" })
+    ).toBeNull();
+  });
 });
