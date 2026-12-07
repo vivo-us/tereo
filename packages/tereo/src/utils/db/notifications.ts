@@ -34,6 +34,15 @@ export const get = (id: string, createdAt?: Date) =>
     where: { id, ...(createdAt && { createdAt }) },
   });
 
+/** The status of each of the notifications that still exist (retention drops the rest). */
+export const statusesByIds = (ids: string[]) =>
+  ids.length === 0
+    ? Promise.resolve([])
+    : prisma.notification.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, status: true },
+      });
+
 export const getWithDeliveries = (id: string) =>
   prisma.notification.findFirst({
     where: { id },

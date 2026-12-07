@@ -114,3 +114,20 @@ export const revokeOrganizationInvite = async (
   );
   return res.data;
 };
+
+export const resendOrganizationInvite = async (
+  organizationId: string,
+  inviteId: string
+): Promise<OrganizationInvite> => {
+  const res = await tryHandleRequest<OrganizationInvite>(
+    {
+      clientName: CORE_CLIENT,
+      requestName: "core.organizations.invites.resend",
+      method: "POST",
+      url: urlPath`/v1/admin/organizations/${organizationId}/invites/${inviteId}/resend`,
+    },
+    "AS_0127",
+    `Failed to resend invite ${inviteId}`
+  );
+  return res.data;
+};

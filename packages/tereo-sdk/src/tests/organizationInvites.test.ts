@@ -15,6 +15,7 @@ const invite = {
   role: "member",
   status: "pending",
   emailed: false,
+  emailStatus: null,
   invitedBy: "00000000-0000-7000-8000-0000000000c1",
   expiresAt: "2026-12-14T00:00:00.000Z",
   createdAt: "2026-12-07T00:00:00.000Z",
@@ -145,6 +146,15 @@ describe("core.organizations.invites", () => {
     expect(send.mock.calls[0][0]).toMatchObject({
       method: "POST",
       url: `/v1/admin/organizations/${ORG}/invites/${INVITE}/revoke`,
+    });
+  });
+
+  it("resend posts to /resend", async () => {
+    send.mockResolvedValue({ data: { ...invite, emailStatus: "pending" } });
+    expect((await invites.resend(ORG, INVITE)).emailStatus).toBe("pending");
+    expect(send.mock.calls[0][0]).toMatchObject({
+      method: "POST",
+      url: `/v1/admin/organizations/${ORG}/invites/${INVITE}/resend`,
     });
   });
 });

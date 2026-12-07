@@ -899,7 +899,7 @@ tags:
   - name: Admin - Organization Member Roles
     description: Admin endpoints for managing org-scoped role assignments
   - name: Admin - Organization Invites
-    description: Owners and admins invite people to an organization, list invites and revoke them
+    description: Owners and admins invite people to an organization, list invites, revoke them and resend their email
   - name: Admin - Identity Providers
     description: Admin endpoints for upstream identity providers and their lifecycle events
   - name: Admin - Identity Provider Domains
@@ -1298,6 +1298,8 @@ paths:
     $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}"
   /v1/admin/organizations/{id}/invites/{inviteId}/revoke:
     $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}~1revoke"
+  /v1/admin/organizations/{id}/invites/{inviteId}/resend:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}~1resend"
   /v1/admin/permissions:
     $ref: "./paths/auth/admin/permissions.yaml#/~1admin~1permissions"
   /v1/admin/permissions/{id}:

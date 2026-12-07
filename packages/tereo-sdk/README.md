@@ -126,7 +126,8 @@ other than 401, 403, 408, 409 or 429 dead-letters it.
 (`owner`, `admin` or `member`). The invitee accepts before becoming a member, and the account the
 service acts as needs `tereo.organizations.write` or an `admin`/`owner` role in that organization.
 When core cannot email the invite (`emailed` is false) the response carries a one-time `link` for
-you to hand over; it is never returned again.
+you to hand over; it is never returned again. An emailed invite's `emailStatus` is `pending`, `sent` or
+`failed` (`null` when not emailed); when it reads `failed`, `resend` sends it again with a new link.
 
 ```ts
 import type { CoreClient } from "@tereo-io/sdk";
@@ -146,6 +147,10 @@ export const inviteTeammate = async (
     status: "pending",
   });
   console.log(pending.data.length);
+
+  for (const stuck of pending.data.filter((i) => i.emailStatus === "failed")) {
+    await core.organizations.invites.resend(organizationId, stuck.id);
+  }
 
   await core.organizations.invites.revoke(organizationId, invite.id);
 };

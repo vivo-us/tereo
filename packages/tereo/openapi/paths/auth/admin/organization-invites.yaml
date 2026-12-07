@@ -286,6 +286,66 @@
       "500":
         $ref: "../../../components/responses.yaml#/ServerErrorResponse"
 
+/admin/organizations/{id}/invites/{inviteId}/resend:
+  post:
+    tags:
+      - Admin - Organization Invites
+    summary: Resend a pending invite's email
+    description: |
+      Sends the email of a pending, unexpired, emailed invite again. The token is
+      replaced, so the link in the earlier email stops working, and the new
+      notification is linked to the invite (`emailStatus` reads `pending` again).
+      `expiresAt` is kept. Use it when `emailStatus` is `failed`, or the
+      invitee lost the email. The response never carries the link.
+
+      An invite that is not `pending`, or whose `expiresAt` has passed, is
+      `409 invite_not_pending`. An invite that was not emailed (`emailed` is
+      `false`; the inviter holds its link) is `409 invite_not_emailed`. An
+      unknown id or another organization's is `404 invite_not_found`. The
+      answers do not depend on whether the address has an account.
+
+      Limited with the create route: 20 sends per hour per inviter and 3 per
+      hour per organization and address (`429`), shared with creating.
+
+      An audit log entry is created (`UPDATE`, `metadata.resend`). No event is
+      emitted: the invite's state does not change.
+
+      **Required permissions:**
+
+      - `tereo.organizations.write`, or the organization role `admin` (or higher) in `{id}`
+    operationId: postAdminOrganizationInviteResend
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
+      - $ref: "../../../components/auth/parameters.yaml#/OrganizationInviteIdParam"
+      - $ref: ../../../components/parameters.yaml#/IdempotencyKeyHeader
+    responses:
+      "200":
+        description: The invite, with a new email pending
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/schemas.yaml#/OrganizationInvite"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: Another organization's invite or an unknown id (`invite_not_found`)
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: The invite is no longer pending (`invite_not_pending`), was not emailed (`invite_not_emailed`), or the organization is inactive (`organization_not_active`) or archived (`resource_archived`)
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+
 tereo.auth.organization.invite-created:
   post:
     tags:

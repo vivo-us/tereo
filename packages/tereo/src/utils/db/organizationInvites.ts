@@ -44,6 +44,30 @@ export const lockAddress = async (
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`organization-invite:${organizationId}:${normalizeEmail(email)}`}, 0))`;
 };
 
+/** Records the notification that carries the invite's email. */
+export const linkEmail = (
+  id: string,
+  emailNotificationId: string,
+  tx: Tx = prisma
+) =>
+  tx.organizationInvite.update({
+    where: { id },
+    data: { emailNotificationId },
+  });
+
+/**
+ * Replaces a pending, unexpired invite's token hash.
+ * Null when it was no longer open: another request answered, revoked or
+ * replaced it first.
+ */
+export const rotateToken = async (id: string, tokenHash: string, tx: Tx) => {
+  const rows = await tx.organizationInvite.updateManyAndReturn({
+    where: { id, status: "pending", expiresAt: { gt: new Date() } },
+    data: { tokenHash },
+  });
+  return rows[0] ?? null;
+};
+
 export const findById = (id: string, tx: Tx = prisma) =>
   tx.organizationInvite.findUnique({ where: { id } });
 

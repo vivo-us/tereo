@@ -874,7 +874,7 @@ can be invited; an account is created only when a new person accepts. An invite 
 
 **Who may invite.** `tereo.organizations.write`, or an `owner` or `admin` of an **active**
 organization (`requireOrgRole`), on `POST|GET /v1/admin/organizations/:id/invites`,
-`GET …/invites/:inviteId` and `POST …/invites/:inviteId/revoke`. The role ceiling: an owner may
+`GET …/invites/:inviteId`, `POST …/invites/:inviteId/revoke` and `POST …/invites/:inviteId/resend`. The role ceiling: an owner may
 invite owners, admins and members; an admin admins and members (403 above that); the platform
 permission may invite any role. Any owner or admin of the organization may revoke. An inactive organization refuses new invites (409
 `organization_not_active`), and an archived one refuses creating and revoking them (409
@@ -928,6 +928,20 @@ created, and kept on the invite as `emailed`.
   not marked verified). Inspect shows `emailed`, a property of the invite, so the `/invite` page offers a
   signed-out visitor only "Sign in to accept". Whether a new person may be invited at all therefore depends
   on email being configured.
+
+**Seeing and recovering a failed email.** An emailed invite records the notification that carries its
+email (`email_notification_id`). Every invite response has `emailStatus`, read from that notification:
+`pending` until it is delivered, `sent` once it is, `failed` once every attempt has settled without a
+send, and `null` when the invite was not emailed. A notification that retention has dropped reads `sent`
+(an invite that old has long ended). The status says nothing about the address's account.
+`POST …/invites/:inviteId/resend` (same authorization as revoke) sends again: only for an invite that is
+`pending`, unexpired and emailed (409 `invite_not_pending` otherwise, 409 `invite_not_emailed` when no email
+carried it, 409 `organization_not_active` for an inactive organization). It replaces the token, so the earlier
+link stops working, queues a new email and links its notification (`emailStatus` is `pending` again), and
+keeps `expiresAt`. It spends the same limits as creating (20 per hour per inviter, 3 per hour per
+organization and address; 429), is audited (`UPDATE`, `metadata.resend`) and emits no event, since the
+invite's state does not change. It takes no body or query, and its response never holds the link, so it is
+stored for idempotent replay.
 
 Creating without email returns a secret, so the route stores no response body
 ([errors.md](errors.md#retries-and-concurrent-updates)).

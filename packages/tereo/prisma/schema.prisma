@@ -2202,18 +2202,21 @@ enum OrganizationInviteStatus {
 }
 
 model OrganizationInvite {
-  id             String                   @id @default(uuid(7)) @db.Uuid
-  organizationId String                   @map("organization_id") @db.Uuid
-  email          String                   @db.VarChar(255)
-  role           OrgMemberRole
-  emailed        Boolean
-  invitedBy      String                   @map("invited_by") @db.Uuid
-  tokenHash      String                   @unique @map("token_hash") @db.Char(64)
-  status         OrganizationInviteStatus @default(pending)
-  expiresAt      DateTime                 @map("expires_at")
-  createdAt      DateTime                 @default(now()) @map("created_at")
-  respondedAt    DateTime?                @map("responded_at")
-  acceptedUserId String?                  @map("accepted_user_id") @db.Uuid
+  id                  String                   @id @default(uuid(7)) @db.Uuid
+  organizationId      String                   @map("organization_id") @db.Uuid
+  email               String                   @db.VarChar(255)
+  role                OrgMemberRole
+  emailed             Boolean
+  invitedBy           String                   @map("invited_by") @db.Uuid
+  tokenHash           String                   @unique @map("token_hash") @db.Char(64)
+  status              OrganizationInviteStatus @default(pending)
+  expiresAt           DateTime                 @map("expires_at")
+  createdAt           DateTime                 @default(now()) @map("created_at")
+  respondedAt         DateTime?                @map("responded_at")
+  acceptedUserId      String?                  @map("accepted_user_id") @db.Uuid
+  // The notification that carries the invite's email (set when `emailed`). No
+  // foreign key: notifications are partitioned and dropped after retention.
+  emailNotificationId String?                  @map("email_notification_id") @db.Uuid
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   inviter      User         @relation("OrganizationInviteInviter", fields: [invitedBy], references: [id], onDelete: Restrict)
