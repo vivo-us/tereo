@@ -1,5 +1,6 @@
 import { resolveUploadOptions } from "./utils/multipartUpload.js";
 import { NotificationsClient } from "./clients/notifications.js";
+import { OrganizationsClient } from "./clients/organizations.js";
 import type { FileServiceClientConfig } from "./types/files.js";
 import type { AuthServiceClientConfig } from "./types/auth.js";
 import { assertTestModeAllowed } from "./utils/testTokens.js";
@@ -84,6 +85,8 @@ export interface CoreClient {
   notifications: NotificationsClient;
   /** Invite and manage guests. Needs the `guest_inviter` role. */
   guests: GuestsClient;
+  /** Invite people to organizations. Needs `tereo.organizations.write` or an owner/admin account. */
+  organizations: OrganizationsClient;
   /**
    * Write audit entries, webhook events and notifications in your own transaction; they reach
    * core after it commits. Requires the `outbox` option.
@@ -154,6 +157,7 @@ export const createCoreClient = (options: CoreClientOptions): CoreClient => {
   const webhooks = new WebhookServiceClient({ eventTypes: options.eventTypes });
   const notifications = new NotificationsClient();
   const guests = new GuestsClient();
+  const organizations = new OrganizationsClient();
   const outbox = options.outbox
     ? new OutboxClient(options.outbox, {
         audit,
@@ -174,6 +178,7 @@ export const createCoreClient = (options: CoreClientOptions): CoreClient => {
     audit,
     notifications,
     guests,
+    organizations,
     get outbox(): OutboxClient {
       if (!outbox) {
         throw new Error(

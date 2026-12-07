@@ -1,0 +1,61 @@
+import type { ListPage, ListQuery } from "../../../../utils/pages.js";
+
+export type OrganizationInviteRole = "owner" | "admin" | "member";
+
+export type OrganizationInviteStatus =
+  "pending" | "accepted" | "declined" | "revoked" | "expired" | "replaced";
+
+/** An invitation to join an organization, as the organization's staff see it. */
+export interface OrganizationInvite {
+  id: string;
+  organizationId: string;
+  /** Normalised: trimmed and lower-cased. */
+  email: string;
+  role: OrganizationInviteRole;
+  /**
+   * A pending invite past `expiresAt` still reads `pending` until the hourly
+   * sweep marks it `expired`, but can no longer be accepted.
+   */
+  status: OrganizationInviteStatus;
+  /** Whether core emailed the invite; decided once, at creation. */
+  emailed: boolean;
+  /** The user who invited (a service's account for a client). */
+  invitedBy: string;
+  /** ISO-8601 timestamp. */
+  expiresAt: string;
+  /** ISO-8601 timestamp. */
+  createdAt: string;
+  /** ISO-8601 timestamp; null until the invitee or staff responded. */
+  respondedAt: string | null;
+  /** Set exactly when `status` is `accepted`. */
+  acceptedUserId: string | null;
+}
+
+/** The invite as created. */
+export interface CreatedOrganizationInvite extends OrganizationInvite {
+  /**
+   * The one-time link to hand to the invitee. Present only when no email
+   * carried it (`emailed` is false), and only in this response.
+   */
+  link?: string;
+}
+
+export interface CreateOrganizationInviteBody {
+  email: string;
+  /** At most the caller's own organization role; `tereo.organizations.write` may offer any. */
+  role: OrganizationInviteRole;
+}
+
+export interface ListOrganizationInvitesQuery extends ListQuery {
+  sort?: "createdAt" | "email";
+  /** One status, or several (any matches). */
+  status?: OrganizationInviteStatus | OrganizationInviteStatus[];
+  /** The address, exactly. */
+  email?: string;
+  /** Part of the address, ignoring case. */
+  emailContains?: string;
+  /** One role, or several (any matches). */
+  role?: OrganizationInviteRole | OrganizationInviteRole[];
+}
+
+export type PaginatedOrganizationInvites = ListPage<OrganizationInvite>;

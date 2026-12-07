@@ -181,6 +181,22 @@ export type {
   UserReportsTo,
 } from "./requests/auth/users/types.js";
 
+// --- Organization invites ----------------------------------------------------
+
+export {
+  OrganizationInvitesClient,
+  OrganizationsClient,
+} from "./clients/organizations.js";
+export type {
+  CreateOrganizationInviteBody,
+  CreatedOrganizationInvite,
+  ListOrganizationInvitesQuery,
+  OrganizationInvite,
+  OrganizationInviteRole,
+  OrganizationInviteStatus,
+  PaginatedOrganizationInvites,
+} from "./requests/auth/organizations/invites/types.js";
+
 // --- Groups ------------------------------------------------------------------
 
 export type {

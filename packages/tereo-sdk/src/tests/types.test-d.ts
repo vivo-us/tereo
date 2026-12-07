@@ -1,5 +1,7 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type {
+  CreateOrganizationInviteBody,
+  CreatedOrganizationInvite,
   InvalidAuditEntryError,
   InvalidRequestInputError,
   ListPage,
@@ -73,5 +75,23 @@ describe("public types", () => {
     expectTypeOf<ListPrefixesOptions>().not.toHaveProperty("sortDir");
     expectTypeOf<ListPrefixesOptions>().not.toHaveProperty("sort");
     expectTypeOf<ListPrefixesOptions>().toHaveProperty("includeTotal");
+  });
+});
+
+describe("organization invites", () => {
+  it("CreateOrganizationInviteBody is an email and an org role", () => {
+    expectTypeOf<CreateOrganizationInviteBody>().toEqualTypeOf<{
+      email: string;
+      role: "owner" | "admin" | "member";
+    }>();
+  });
+
+  it("core.organizations.invites.create returns the invite with an optional link", () => {
+    expectTypeOf<
+      CoreClient["organizations"]["invites"]["create"]
+    >().returns.resolves.toEqualTypeOf<CreatedOrganizationInvite>();
+    expectTypeOf<CreatedOrganizationInvite["link"]>().toEqualTypeOf<
+      string | undefined
+    >();
   });
 });
