@@ -206,11 +206,22 @@ describe("wrapDek, unwrapDek and the encrypt and decrypt streams", () => {
       }
     });
 
-    it("createMultipartPartDecryptStream requires an AAD", () => {
+    it("createMultipartPartDecryptStream fails on data when given no AAD", async () => {
       const dek = Buffer.alloc(32);
-      // @ts-expect-error the AAD is required
-      const stream = createMultipartPartDecryptStream(dek, null);
-      expect(stream).toBeDefined();
+      const uploadId = crypto.randomUUID();
+      const cipher = await collectStream(
+        Readable.from([crypto.randomBytes(1024)]).pipe(
+          createMultipartPartEncryptStream(dek, aadForPart(uploadId, 1))
+        )
+      );
+      await expect(
+        collectStream(
+          Readable.from([cipher]).pipe(
+            // @ts-expect-error the AAD is required
+            createMultipartPartDecryptStream(dek, null)
+          )
+        )
+      ).rejects.toThrow();
     });
 
     it("staging DEK unwrap fails with wrong upload id (AAD mismatch)", () => {
