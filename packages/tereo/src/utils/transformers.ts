@@ -386,7 +386,7 @@ export const formatWebhookEndpoint = <T extends WebhookEndpointRow>(
       name: ownerService.name,
       kind: ownerService.kind,
     },
-    signingSecret: options.revealSecret ?? `${signingSecretHint ?? ""}...`,
+    signingSecret: options.revealSecret ?? `${signingSecretHint}...`,
     creator: toUserRef(endpoint.creator),
     customHeaders: maskCustomHeaders(endpoint.customHeaders),
     previousSecretExpiresAt: previousSecretExpiry(endpoint),

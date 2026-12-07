@@ -375,7 +375,7 @@ export const resealSigningSecret = (
   prisma.$executeRaw`
           UPDATE "webhooks"."webhook_endpoints"
           SET "signing_secret" = ${resealed},
-              "signing_secret_hint" = COALESCE("signing_secret_hint", ${hint})
+              "signing_secret_hint" = CASE WHEN "signing_secret_hint" = '' THEN ${hint} ELSE "signing_secret_hint" END
           WHERE "id" = ${id}::uuid AND "signing_secret" = ${stored}`;
 
 /** `resealSigningSecret` for the previous secret. */

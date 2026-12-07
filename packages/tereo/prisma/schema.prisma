@@ -1643,7 +1643,7 @@ model WebhookEndpoint {
   // before sealing is sealed on start or on first use.
   signingSecret           String                @map("signing_secret")
   // The first characters of the plaintext secret, shown in place of it.
-  signingSecretHint       String?               @map("signing_secret_hint") @db.VarChar(8)
+  signingSecretHint       String                @map("signing_secret_hint") @db.VarChar(8)
   // The secret a rotation replaced, sealed like signingSecret; deliveries are
   // signed with it as well until previousSecretExpiresAt.
   previousSigningSecret   String?               @map("previous_signing_secret")
