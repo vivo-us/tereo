@@ -1452,14 +1452,14 @@ model ArchiveRequest {
   objectCount     Int       @map("object_count")
   totalSizeBytes  BigInt    @map("total_size_bytes")
   expiresAt       DateTime  @map("expires_at")
-  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
   createdAt       DateTime  @default(now()) @map("created_at")
   downloadedAt    DateTime? @map("downloaded_at")
 
   bucket  Bucket                 @relation(fields: [bucketId], references: [id], onDelete: Cascade)
   shares  Share[]
   objects ArchiveRequestObject[]
-  creator User?                  @relation("ArchiveRequestCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  creator User                   @relation("ArchiveRequestCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
 
   @@index([bucketId])
   @@index([expiresAt])

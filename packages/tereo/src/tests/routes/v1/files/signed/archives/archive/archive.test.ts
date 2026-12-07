@@ -1,7 +1,9 @@
 // @module-tag int
 // @module-tag files
+import { getTestPrincipalToken } from "../../../../../../support/principals.js";
 import { withoutRequestId } from "../../../../../../support/http.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { prisma } from "../../../../../../../utils/db/prisma.js";
 import type { Readable } from "stream";
 import { randomUUID } from "crypto";
 import axios from "axios";
@@ -12,6 +14,7 @@ import {
   createTestBucket,
   createTestFile,
   getTestAccessToken,
+  grantTestPermission,
   uploadTestObject,
   uploadTestObjectAndGetId,
   waitForAccessLog,
@@ -111,6 +114,45 @@ describe("GET and HEAD /v1/files/signed/archives/:id", () => {
         expect(withoutRequestId(missing.data)).toEqual(
           withoutRequestId(existing.data)
         );
+      });
+    });
+
+    describe("creator access", () => {
+      it("a plain signed archive URL is refused once its creator loses bucket access", async () => {
+        const creatorId = randomUUID();
+        const creatorToken = await getTestPrincipalToken({
+          userId: creatorId,
+          permissions: ["tereo.files.objects.read"],
+        });
+        await grantTestPermission(admin, bucket.name, creatorId, {
+          canRead: true,
+        });
+        const archive = await createArchive(creatorToken);
+
+        const before = await axios.get(archive.url, anyStatus);
+        expect(before.status).toBe(HTTP_STATUS.OK);
+
+        const revoke = await axios.delete(
+          `${BASE_URL}/buckets/${bucket.name}/permissions/${creatorId}`,
+          auth(admin)
+        );
+        expect(revoke.status).toBe(HTTP_STATUS.NO_CONTENT);
+
+        const after = await axios.get(archive.url, anyStatus);
+        expect(after.status).toBe(HTTP_STATUS.FORBIDDEN);
+      });
+    });
+
+    describe("creator is required", () => {
+      it("the database refuses an archive request with no creator", async () => {
+        await expect(
+          prisma.$executeRawUnsafe(
+            `INSERT INTO "files"."archive_requests"
+               (id, bucket_id, format, filename, object_count, total_size_bytes, expires_at)
+             VALUES (gen_random_uuid(), $1, 'zip', 'x.zip', 0, 0, now())`,
+            bucket.id
+          )
+        ).rejects.toThrow(/created_by_user_id|null value/);
       });
     });
 
