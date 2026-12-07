@@ -19,9 +19,9 @@ let queue: Queue | null = null;
 let worker: Worker | null = null;
 
 /**
- * Deletes `files.access_logs` rows older than `FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS`, a
- * batch at a time so no one statement holds locks or bloats WAL for long.
- * Returns how many it deleted.
+ * Deletes `files.access_logs` rows older than
+ * `FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS`, a batch at a time so no one
+ * statement holds locks or bloats WAL for long. Returns how many it deleted.
  */
 export async function runAccessLogRetention(
   now: Date = new Date()

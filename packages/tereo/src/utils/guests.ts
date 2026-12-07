@@ -387,8 +387,8 @@ const refuseEmail = (
  * Moves the account's expiry to `next` (null: never) and its live refresh
  * tokens with it. A token is capped at the account's expiry when issued, so
  * moving it later raises the capped ones to what they would have had: their
- * family's start plus JWT_REFRESH_TOKEN_TTL_SECONDS, still capped at `next`. Moving it
- * earlier lowers every token past `next`.
+ * family's start plus JWT_REFRESH_TOKEN_TTL_SECONDS, still capped at `next`.
+ * Moving it earlier lowers every token past `next`.
  */
 export const setAccountExpiry = async (
   tx: Tx,

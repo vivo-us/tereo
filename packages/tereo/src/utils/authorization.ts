@@ -184,8 +184,8 @@ export const issueAuthorizationCode = async (
     ) {
       return null;
     }
-    // USER_SESSION_TTL_SECONDS is absolute: a session continued without a password
-    // keeps the expiry of the one it came from.
+    // USER_SESSION_TTL_SECONDS is absolute: a session continued without a
+    // password keeps the expiry of the one it came from.
     const userSessionExpiresAt = new Date(
       Math.min(
         Date.now() + env.USER_SESSION_TTL_SECONDS * 1000,

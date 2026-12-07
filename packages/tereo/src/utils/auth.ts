@@ -795,9 +795,10 @@ const createRefreshToken = async (
   // Only for a user, and only to a client allowed to use one.
   if (!userId || !client.grantTypes.includes("refresh_token")) return {};
   const refreshToken = generateRefreshToken();
-  // A rotated token inherits its family's expiry: JWT_REFRESH_TOKEN_TTL_SECONDS is an
-  // absolute lifetime from the authorization-code exchange, not a sliding one.
-  // Never past the account's own expiry.
+  // A rotated token inherits its family's expiry:
+  // JWT_REFRESH_TOKEN_TTL_SECONDS is an absolute lifetime from the
+  // authorization-code exchange, not a sliding one. Never past the account's
+  // own expiry.
   const familyEnd =
     familyExpiresAt ??
     new Date(Date.now() + env.JWT_REFRESH_TOKEN_TTL_SECONDS * 1000);
