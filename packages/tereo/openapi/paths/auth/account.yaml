@@ -30,6 +30,8 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -96,6 +98,8 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -167,6 +171,10 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -227,6 +235,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: No active session of the user has this id
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -269,6 +279,8 @@
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -390,6 +402,10 @@
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -526,6 +542,8 @@
               error_description: "File too large. Maximum size: 5MB"
       "409":
         $ref: "../../components/responses.yaml#/IdempotencyConflictResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -564,6 +582,8 @@
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -600,6 +620,8 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -714,6 +736,10 @@
             example:
               error: "totp_required"
               error_description: "Two-factor authentication is required for your account and cannot be disabled."
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |
@@ -821,6 +847,8 @@
             example:
               error: "totp_disabled"
               error_description: "Two-factor authentication is disabled by the system administrator."
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -946,6 +974,10 @@
                 value:
                   error: "forbidden"
                   error_description: "This setup token does not belong to you."
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |
@@ -1055,6 +1087,10 @@
             example:
               error: "reauth_required"
               error_description: "Sign in again to change how you sign in"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |
@@ -1318,6 +1354,8 @@ tereo.auth.user.recovery-codes-regenerated:
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/AccountForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":

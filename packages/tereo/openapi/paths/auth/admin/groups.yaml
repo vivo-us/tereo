@@ -108,6 +108,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: "Neither `tereo.groups.read`, nor `admin`/`owner` of the organization named, nor `tereo.organizations.write`"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -171,6 +173,10 @@
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`group_slug_taken`"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -225,6 +231,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -292,6 +300,10 @@
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`group_slug_taken`, `managed_by_provisioning`, `managed_by_scim` (a name change on a pushed group) or `resource_archived`"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -360,6 +372,8 @@
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`already_archived`, `managed_by_provisioning`, or the last administrator would lose admin"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -426,6 +440,8 @@
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`not_archived` or `managed_by_provisioning`"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -493,6 +509,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -568,6 +586,10 @@
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`not_org_member` (an organization's group, for any id outside the organization), `guest_not_allowed`, `service_account_not_allowed`, `system_user_not_allowed`, `managed_by_scim` (a pushed group), or `resource_archived` (restore the group first)"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -619,6 +641,8 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: "The last administrator would lose admin, or `managed_by_scim` (a pushed group)"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -662,6 +686,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "Group not found, or not pushed by SCIM"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -724,6 +750,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "Group not found, or not pushed by SCIM"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -797,6 +825,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "Group not found (to a caller holding the route's `tereo.groups.*` permission; anyone else gets `403`)"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -871,6 +901,10 @@
       "409":
         $ref: "../../../components/auth/responses.yaml#/GroupConflictResponse"
         description: "`managed_by_provisioning`, `resource_archived`, or the last administrator would lose admin"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

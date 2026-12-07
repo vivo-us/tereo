@@ -106,6 +106,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.clients.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -170,6 +172,10 @@
       "422":
         $ref: "../../../components/auth/responses.yaml#/UnprocessableEntityResponse"
         description: An `audience` slug that names core or no service (`invalid_audience`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -222,6 +228,8 @@
         description: Forbidden - missing tereo.clients.read permission, or the caller is neither the client's owner nor holds `tereo.clients.admin`
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -310,6 +318,10 @@
       "422":
         $ref: "../../../components/auth/responses.yaml#/UnprocessableEntityResponse"
         description: An `audience` slug that names core or no service (`invalid_audience`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -369,6 +381,8 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The client belongs to a service (its `service` is set; manage it under /v1/admin/services), it is declared in the provisioning documents (`managed_by_provisioning`), or it is the admin UI's login client
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -432,6 +446,8 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The client belongs to a service (its `service` is set); manage it under /v1/admin/services — or it is declared in the provisioning documents (`provisioned`, code `managed_by_provisioning`)
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

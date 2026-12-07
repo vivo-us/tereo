@@ -118,7 +118,7 @@ FilesConflictResponse:
           - error_description
           - request_id
 
-PayloadTooLargeResponse:
+FilesPayloadTooLargeResponse:
   description: |
     Payload too large - the upload exceeds the maximum size, a multipart
     upload carries more than 10 parts besides the file or a field over 1 KB,

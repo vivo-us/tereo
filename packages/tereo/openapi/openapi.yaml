@@ -1644,6 +1644,10 @@ components:
       $ref: "./components/responses.yaml#/RateLimitResponse"
     ServiceUnavailableResponse:
       $ref: "./components/responses.yaml#/ServiceUnavailableResponse"
+    PayloadTooLargeResponse:
+      $ref: "./components/responses.yaml#/PayloadTooLargeResponse"
+    UriTooLongResponse:
+      $ref: "./components/responses.yaml#/UriTooLongResponse"
     NoContentResponse:
       $ref: "./components/responses.yaml#/NoContentResponse"
     BadRequestResponse:
@@ -1666,8 +1670,8 @@ components:
       $ref: "./components/files/responses.yaml#/FilesConflictResponse"
     FilesRateLimitResponse:
       $ref: "./components/files/responses.yaml#/FilesRateLimitResponse"
-    PayloadTooLargeResponse:
-      $ref: "./components/files/responses.yaml#/PayloadTooLargeResponse"
+    FilesPayloadTooLargeResponse:
+      $ref: "./components/files/responses.yaml#/FilesPayloadTooLargeResponse"
     InsufficientStorageResponse:
       $ref: "./components/files/responses.yaml#/InsufficientStorageResponse"
     PartialContentResponse:

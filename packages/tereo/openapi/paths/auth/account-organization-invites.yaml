@@ -45,6 +45,8 @@
         $ref: "../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -95,6 +97,8 @@
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`) or inactive (`user_inactive`)
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -138,6 +142,8 @@
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: The invitation is no longer pending (`invite_not_pending`)
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":

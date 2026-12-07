@@ -146,6 +146,8 @@
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.files.buckets.read permission
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -213,6 +215,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: Conflict - a bucket with this name already exists, or the name is in a reserved namespace
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -264,6 +270,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -334,6 +342,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_declared` - the description of a declared bucket is set by its service; `version_conflict` - concurrent update; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -383,6 +395,8 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_declared` - a bucket its active service still declares cannot be deleted; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -455,6 +469,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_declared` - a declared bucket belongs to its service; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -524,6 +542,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Bucket not found — only for a `tereo.files.admin` holder; anyone else gets `403` for a missing bucket
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":

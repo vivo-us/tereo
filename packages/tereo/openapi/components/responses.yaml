@@ -367,6 +367,66 @@ PreconditionRequiredResponse:
           - error_description
           - request_id
 
+PayloadTooLargeResponse:
+  description: Payload too large - the request body exceeds the limit for its content type (`payload_too_large`)
+  headers:
+    X-RateLimit-Limit:
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
+    X-RateLimit-Remaining:
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
+    X-RateLimit-Reset:
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            description: Error code
+            type: string
+            enum:
+              - payload_too_large
+          error_description:
+            description: A human-readable explanation of the error
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
+
+UriTooLongResponse:
+  description: URI too long - the path or query string exceeds the limit (`uri_too_long`)
+  headers:
+    X-RateLimit-Limit:
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
+    X-RateLimit-Remaining:
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
+    X-RateLimit-Reset:
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            description: Error code
+            type: string
+            enum:
+              - uri_too_long
+          error_description:
+            description: A human-readable explanation of the error
+            type: string
+          request_id:
+            description: The request's ID, as in its `X-Request-Id` response header
+            type: string
+        required:
+          - error
+          - error_description
+          - request_id
+
 ProtocolRateLimitResponse:
   description: Too many requests
   headers:

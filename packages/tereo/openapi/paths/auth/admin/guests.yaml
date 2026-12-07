@@ -114,6 +114,10 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: The organization does not exist
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -234,6 +238,8 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -275,6 +281,8 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -327,6 +335,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "`not_a_guest` (also an unknown id or a guest outside the caller's organizations, without `tereo.organizations.write`), or no such user"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -390,6 +400,10 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: "`not_a_guest` (also an unknown id or a guest outside the caller's organizations, without `tereo.organizations.write`), or no such user"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -473,6 +487,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: "`email_not_configured`, `guest_not_usable` or `sso_only_domain`"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

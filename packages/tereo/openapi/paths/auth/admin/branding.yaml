@@ -36,6 +36,8 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
@@ -76,6 +78,8 @@
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
   put:
@@ -127,6 +131,10 @@
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
       "409":
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "412":
@@ -169,6 +177,8 @@
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
@@ -220,6 +230,8 @@
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
   put:
@@ -276,6 +288,10 @@
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "412":
@@ -318,6 +334,8 @@
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
@@ -381,6 +399,8 @@
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
   post:
@@ -430,6 +450,10 @@
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../../components/auth/responses.yaml#/BrandingConflictResponse"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
     parameters:
@@ -471,6 +495,11 @@
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "`invalid_request` - the client or user id is not a valid id"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
 
@@ -544,6 +573,8 @@
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
       "413":
         $ref: "../../../components/auth/responses.yaml#/BrandingPayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "409":

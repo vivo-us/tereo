@@ -123,6 +123,10 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "409":
         $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -262,6 +266,10 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "409":
         $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":

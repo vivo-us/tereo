@@ -51,6 +51,10 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Unknown, revoked, answered or expired token (`invite_not_found`)
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -133,6 +137,10 @@
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, an account exists for the address, whatever its state (`user_exists`), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive` and `guest_not_allowed` refuse the caller's own account
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -195,6 +203,10 @@
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: The invitation is no longer pending (`invite_not_pending`)
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":

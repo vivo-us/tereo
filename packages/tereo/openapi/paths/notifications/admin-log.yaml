@@ -111,6 +111,8 @@
       "403":
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.notifications.deliveries.read permission
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -162,6 +164,8 @@
         description: Forbidden - missing tereo.notifications.deliveries.read permission
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -217,6 +221,8 @@
         $ref: "../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../components/notifications/responses.yaml#/NotificationsNothingToRetryResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
