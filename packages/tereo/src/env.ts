@@ -125,7 +125,8 @@ const RENAMED_ENV: Record<string, string> = {
 const refuseRenamedEnv = (input: unknown, ctx: z.RefinementCtx) => {
   if (typeof input !== "object" || input === null) return;
   for (const [oldName, newName] of Object.entries(RENAMED_ENV)) {
-    if ((input as Record<string, unknown>)[oldName] === undefined) continue;
+    const value = (input as Record<string, unknown>)[oldName];
+    if (value === undefined || value === "") continue;
     ctx.addIssue({
       code: "custom",
       path: [oldName],

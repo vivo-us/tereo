@@ -501,4 +501,15 @@ describe("duration variables name their unit", () => {
     expect(message).toContain(oldName);
     expect(message).toContain(newName);
   });
+
+  it("treats an empty old name as unset, as the rest of env does", () => {
+    const res = EnvSchema.safeParse({
+      NODE_ENV: "test",
+      DATABASE_URL: "postgresql://core:core@localhost:5432/core",
+      REDIS_URL: "redis://localhost:6379",
+      USER_SESSION_TTL: "",
+      PROVISIONING_FILE: "",
+    });
+    expect(res.error?.issues ?? []).toEqual([]);
+  });
 });
