@@ -1,3 +1,4 @@
+import type { OrgMemberRole } from "../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { recordSessionsRevoked } from "./sessionEvents.js";
 import { assertAdminRemains } from "./adminGuard.js";
@@ -233,12 +234,19 @@ export const createUserInOrganizationTx = async (
     firstName: string | null;
     lastName: string | null;
     isActive?: boolean;
+    /** Already hashed: a person who chose their own password at sign-up. */
+    passwordHash?: string;
   },
-  placement: { organizationId: string; roleIds: string[] },
+  placement: {
+    organizationId: string;
+    roleIds: string[];
+    /** Defaults to `member`. */
+    memberRole?: OrgMemberRole;
+  },
   auditMetadata: Record<string, unknown>,
   memberAuditMetadata: Record<string, unknown> = {}
 ): Promise<UserRow> => {
-  const { organizationId: orgId, roleIds } = placement;
+  const { organizationId: orgId, roleIds, memberRole } = placement;
   const user = await db.users.createWithoutPassword(input, tx);
   await logAuditTx(tx, {
     auth: actor,
@@ -261,7 +269,12 @@ export const createUserInOrganizationTx = async (
     data: formatUser(user) as unknown as Record<string, unknown>,
   });
 
-  const member = await db.organizations.addMember(orgId, user.id, "member", tx);
+  const member = await db.organizations.addMember(
+    orgId,
+    user.id,
+    memberRole ?? "member",
+    tx
+  );
   await logAuditTx(tx, {
     auth: actor,
     organizationId: orgId,

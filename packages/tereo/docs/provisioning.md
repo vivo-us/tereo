@@ -579,7 +579,7 @@ is allowed on a provisioned service, since the file cannot express it.
 
 Rotating a secret, or ending its overlap, stops the old secret minting tokens; it does not revoke
 the access tokens already minted with it, which stay valid until they expire
-(`JWT_ACCESS_TOKEN_TTL`, an hour by default). Deactivating the service
+(`JWT_ACCESS_TOKEN_TTL_SECONDS`, an hour by default). Deactivating the service
 (`PATCH /v1/admin/services/:id` with `isActive: false`) revokes them at once.
 
 Core refuses to start if the new value is the previous secret, which is what happens when a deploy
@@ -725,7 +725,7 @@ kubectl patch secret tereo-secrets --type merge \
 From `PROVISIONING_FILE` (YAML, 0.2.0):
 
 1. Rename the variable to `PROVISIONING_PATH`; point it at a folder (or one file) of JSON. Core
-   warns at start when `PROVISIONING_FILE` is still set without it.
+   no longer reads `PROVISIONING_FILE`.
 2. Convert each `services[]` entry to a document `{ "version": "…", "service": { … } }` and the
    `clients[]` entries to `clients`. The fields are unchanged. Quote nothing as a number: write
    versions as strings.

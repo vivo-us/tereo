@@ -41,6 +41,7 @@ model Organization {
   archivedAt DateTime? @map("archived_at")
 
   members                 OrganizationMember[]
+  invites                 OrganizationInvite[]
   clients                 OAuthClient[]
   userRoles               UserRole[]
   consentSessions         ConsentSession[]
@@ -114,24 +115,26 @@ model User {
   reportsTo User?  @relation("UserReportsTo", fields: [reportsToId], references: [id], onDelete: Restrict)
   reports   User[] @relation("UserReportsTo")
 
-  authCodes               AuthorizationCode[]
-  refreshTokens           RefreshToken[]
-  userRoles               UserRole[]
-  recoveryCodes           RecoveryCode[]
-  totpVerifications       TotpVerification[]
-  consentSessions         ConsentSession[]
-  userSessions            UserSession[]
-  organizationMembers     OrganizationMember[]
-  orgSelectionSessions    OrgSelectionSession[]
-  accessTokens            AccessToken[]
-  totpSetupSessions       TotpSetupSession[]
-  totpSetupGrants         TotpSetupGrant[]
-  passwordChangeGrants    PasswordChangeGrant[]
-  webhookEndpointsCreated WebhookEndpoint[]     @relation("WebhookEndpointCreator")
-  ownedClients            OAuthClient[]         @relation("ClientOwner")
-  oauthClient             OAuthClient?          @relation("ServiceAccountClient", fields: [oauthClientId], references: [id], onDelete: SetNull)
-  userLinkTokens          UserLinkToken[]       @relation("UserLinkTokenUser")
-  userLinkTokensCreated   UserLinkToken[]       @relation("UserLinkTokenCreator")
+  authCodes                   AuthorizationCode[]
+  refreshTokens               RefreshToken[]
+  userRoles                   UserRole[]
+  recoveryCodes               RecoveryCode[]
+  totpVerifications           TotpVerification[]
+  consentSessions             ConsentSession[]
+  userSessions                UserSession[]
+  organizationMembers         OrganizationMember[]
+  orgSelectionSessions        OrgSelectionSession[]
+  accessTokens                AccessToken[]
+  totpSetupSessions           TotpSetupSession[]
+  totpSetupGrants             TotpSetupGrant[]
+  passwordChangeGrants        PasswordChangeGrant[]
+  webhookEndpointsCreated     WebhookEndpoint[]     @relation("WebhookEndpointCreator")
+  ownedClients                OAuthClient[]         @relation("ClientOwner")
+  oauthClient                 OAuthClient?          @relation("ServiceAccountClient", fields: [oauthClientId], references: [id], onDelete: SetNull)
+  userLinkTokens              UserLinkToken[]       @relation("UserLinkTokenUser")
+  userLinkTokensCreated       UserLinkToken[]       @relation("UserLinkTokenCreator")
+  organizationInvitesSent     OrganizationInvite[]  @relation("OrganizationInviteInviter")
+  organizationInvitesAccepted OrganizationInvite[]  @relation("OrganizationInviteAcceptor")
 
   // Actor columns in files and audit. Users are deactivated, never deleted.
   bucketsCreated            Bucket[]            @relation("BucketCreator")
@@ -768,7 +771,7 @@ model UserSession {
   authMethods    String[] @default([]) @map("auth_methods")
   acrValue       String?  @map("acr_value") @db.VarChar(100)
   expiresAt      DateTime @map("expires_at")
-  // When it last issued a code; USER_SESSION_IDLE_TTL counts from here.
+  // When it last issued a code; USER_SESSION_IDLE_TTL_SECONDS counts from here.
   lastUsedAt     DateTime @default(now()) @map("last_used_at")
   createdAt      DateTime @default(now()) @map("created_at")
 
@@ -1357,9 +1360,6 @@ model MultipartPart {
   etag       String   @db.VarChar(64)
   fsPath     String   @map("fs_path") @db.VarChar(1024)
   uploadedAt DateTime @default(now()) @map("uploaded_at")
-  // Encrypted with AAD `${uploadId}|${partNumber}`; false for parts staged
-  // before parts were bound, which decrypt without AAD.
-  aadBound   Boolean  @default(false) @map("aad_bound")
 
   upload MultipartUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
 
@@ -1452,14 +1452,14 @@ model ArchiveRequest {
   objectCount     Int       @map("object_count")
   totalSizeBytes  BigInt    @map("total_size_bytes")
   expiresAt       DateTime  @map("expires_at")
-  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
   createdAt       DateTime  @default(now()) @map("created_at")
   downloadedAt    DateTime? @map("downloaded_at")
 
   bucket  Bucket                 @relation(fields: [bucketId], references: [id], onDelete: Cascade)
   shares  Share[]
   objects ArchiveRequestObject[]
-  creator User?                  @relation("ArchiveRequestCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  creator User                   @relation("ArchiveRequestCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
 
   @@index([bucketId])
   @@index([expiresAt])
@@ -1643,7 +1643,7 @@ model WebhookEndpoint {
   // before sealing is sealed on start or on first use.
   signingSecret           String                @map("signing_secret")
   // The first characters of the plaintext secret, shown in place of it.
-  signingSecretHint       String?               @map("signing_secret_hint") @db.VarChar(8)
+  signingSecretHint       String                @map("signing_secret_hint") @db.VarChar(8)
   // The secret a rotation replaced, sealed like signingSecret; deliveries are
   // signed with it as well until previousSecretExpiresAt.
   previousSigningSecret   String?               @map("previous_signing_secret")
@@ -1752,7 +1752,7 @@ model AuditLogEntry {
   // entity_id is polymorphic — references PKs across many services and types
   // (some Int autoincrement, some UUID, some compound). Stays TEXT.
   entityId       String        @map("entity_id")
-  entityName     String?       @map("entity_name") @db.VarChar(500)
+  entityName     String?       @map("entity_name") @db.VarChar(1024)
   changes        Json?
   metadata       Json?
   ipAddress      String?       @map("ip_address") @db.VarChar(45)
@@ -2186,5 +2186,41 @@ model BrandingGrant {
   @@index([clientId])
   @@index([userId])
   @@map("branding_grants")
+  @@schema("auth")
+}
+
+enum OrganizationInviteStatus {
+  pending
+  accepted
+  declined
+  revoked
+  expired
+  replaced
+
+  @@map("organization_invite_status")
+  @@schema("auth")
+}
+
+model OrganizationInvite {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  email          String                   @db.VarChar(255)
+  role           OrgMemberRole
+  emailed        Boolean
+  invitedBy      String                   @map("invited_by") @db.Uuid
+  tokenHash      String                   @unique @map("token_hash") @db.Char(64)
+  status         OrganizationInviteStatus @default(pending)
+  expiresAt      DateTime                 @map("expires_at")
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  respondedAt    DateTime?                @map("responded_at")
+  acceptedUserId String?                  @map("accepted_user_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inviter      User         @relation("OrganizationInviteInviter", fields: [invitedBy], references: [id], onDelete: Restrict)
+  acceptedUser User?        @relation("OrganizationInviteAcceptor", fields: [acceptedUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
+  @@map("organization_invites")
   @@schema("auth")
 }

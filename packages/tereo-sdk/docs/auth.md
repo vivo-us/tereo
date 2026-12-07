@@ -44,9 +44,7 @@ client_credentials token its client's service-account user), `email`, `name`, `u
 when the token was issued for a user — its `sub` is not its `client_id` — and `service_account` for
 a client_credentials token), `permissions`, `currentSessionId`, `clientId` (the token's
 `client_id`), `scope` (its scopes, as a list), `audience` (its `aud`, as a list; empty when it has
-none), `organizationId`, `organizationName`, and the deprecated `oauthClientId` — the token's
-`client_id` again, or null. Core's own `AuthContext.oauthClientId` is something else (a
-service-account user's own client, not the token's), so read `clientId`.
+none), `organizationId`, `organizationName`.
 
 **`req.auth` beside the MCP SDK.** `@modelcontextprotocol/express` declares `req.auth` too, as its
 own `AuthInfo` (`token`, `clientId`, `scopes`, …), by augmenting `express-serve-static-core`'s

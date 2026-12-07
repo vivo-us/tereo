@@ -19,41 +19,51 @@ describe("EnvSchema", () => {
 
   it.each([
     ["PORT", "65536"],
-    ["JWT_ACCESS_TOKEN_TTL", String(24 * 3600 + 1)],
-    ["JWT_REFRESH_TOKEN_TTL", String(366 * 86400)],
-    ["USER_SESSION_TTL", String(366 * 86400)],
-    ["AUTHORIZATION_CODE_TTL", "601"],
-    ["LOGIN_FLOW_TTL", "3601"],
-    ["TOTP_VERIFICATION_TTL", "3601"],
-    ["TOTP_SETUP_TTL", "3601"],
+    ["JWT_ACCESS_TOKEN_TTL_SECONDS", String(24 * 3600 + 1)],
+    ["JWT_REFRESH_TOKEN_TTL_SECONDS", String(366 * 86400)],
+    ["USER_SESSION_TTL_SECONDS", String(366 * 86400)],
+    ["AUTHORIZATION_CODE_TTL_SECONDS", "601"],
+    ["LOGIN_FLOW_TTL_SECONDS", "3601"],
+    ["TOTP_VERIFICATION_TTL_SECONDS", "3601"],
+    ["TOTP_SETUP_TTL_SECONDS", "3601"],
     ["AUDIT_RETENTION_DAYS", "3651"],
     ["OUTBOX_DEAD_LETTER_RETENTION_DAYS", "3651"],
     ["WEBHOOK_STALE_DELIVERY_SECONDS", "86401"],
     ["DB_POOL_MAX", "1001"],
     ["DB_POOL_CONNECTION_TIMEOUT_MS", "600001"],
+    ["ORG_INVITE_TTL_DAYS", "31"],
   ])("rejects %s above its maximum (%s)", (name, value) => {
     expect(parse({ [name]: value }).success).toBe(false);
   });
 
   it.each([
     "PORT",
-    "JWT_ACCESS_TOKEN_TTL",
-    "JWT_REFRESH_TOKEN_TTL",
-    "USER_SESSION_TTL",
-    "AUTHORIZATION_CODE_TTL",
-    "LOGIN_FLOW_TTL",
-    "TOTP_VERIFICATION_TTL",
-    "TOTP_SETUP_TTL",
+    "JWT_ACCESS_TOKEN_TTL_SECONDS",
+    "JWT_REFRESH_TOKEN_TTL_SECONDS",
+    "USER_SESSION_TTL_SECONDS",
+    "AUTHORIZATION_CODE_TTL_SECONDS",
+    "LOGIN_FLOW_TTL_SECONDS",
+    "TOTP_VERIFICATION_TTL_SECONDS",
+    "TOTP_SETUP_TTL_SECONDS",
     "PROFILE_PHOTO_MAX_SIZE_MB",
     "FILE_SERVICE_MAX_UPLOAD_SIZE_MB",
     "OUTBOX_DEAD_LETTER_RETENTION_DAYS",
     "DB_POOL_MAX",
+    "ORG_INVITE_TTL_DAYS",
   ])("rejects %s of 0, negative or fractional", (name) => {
     for (const value of ["0", "-1"]) {
       expect(parse({ [name]: value }).success).toBe(false);
     }
     if (name.endsWith("_MB")) return;
     expect(parse({ [name]: "1.5" }).success).toBe(false);
+  });
+
+  it("defaults ORG_INVITE_TTL_DAYS to 7 and accepts 1 and 30", () => {
+    const result = parse({});
+    expect(result.success && result.data.ORG_INVITE_TTL_DAYS).toBe(7);
+    for (const value of ["1", "30"]) {
+      expect(parse({ ORG_INVITE_TTL_DAYS: value }).success).toBe(true);
+    }
   });
 
   it("rejects a SETUP_TOKEN shorter than 24 characters", () => {
@@ -69,11 +79,11 @@ describe("EnvSchema", () => {
     expect(
       parse({
         PORT: "65535",
-        JWT_ACCESS_TOKEN_TTL: "86400",
-        JWT_REFRESH_TOKEN_TTL: String(365 * 86400),
-        USER_SESSION_TTL: String(365 * 86400),
-        AUTHORIZATION_CODE_TTL: "600",
-        LOGIN_FLOW_TTL: "3600",
+        JWT_ACCESS_TOKEN_TTL_SECONDS: "86400",
+        JWT_REFRESH_TOKEN_TTL_SECONDS: String(365 * 86400),
+        USER_SESSION_TTL_SECONDS: String(365 * 86400),
+        AUTHORIZATION_CODE_TTL_SECONDS: "600",
+        LOGIN_FLOW_TTL_SECONDS: "3600",
         DB_POOL_MAX: "1000",
         DB_POOL_MIN: "1000",
       }).success

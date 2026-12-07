@@ -490,10 +490,10 @@ describe("/oauth/authorize", () => {
   });
 
   describe("password hash upgrade at login", () => {
-    const legacyHash = (password: string) => {
+    const lowCostHash = (password: string) => {
       const salt = randomBytes(32);
       const key = scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 });
-      return `${salt.toString("hex")}:${key.toString("hex")}`;
+      return `scrypt$16384$8$1$${salt.toString("hex")}$${key.toString("hex")}`;
     };
 
     let client: Awaited<ReturnType<typeof createTestClient>>;
@@ -505,9 +505,9 @@ describe("/oauth/authorize", () => {
     const storedHash = async (id: string) =>
       (await prisma.user.findUniqueOrThrow({ where: { id } })).passwordHash;
 
-    it("rehashes a legacy hash at the current parameters on a correct login", async () => {
+    it("rehashes a lower-cost hash at the current parameters on a correct login", async () => {
       const user = await createTestUser();
-      const legacy = legacyHash(user.plainPassword);
+      const legacy = lowCostHash(user.plainPassword);
       await prisma.user.update({
         where: { id: user.id },
         data: { passwordHash: legacy },

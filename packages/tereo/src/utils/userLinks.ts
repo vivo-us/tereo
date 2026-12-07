@@ -40,7 +40,7 @@ export interface IssuedPasswordLink {
   expiresAt: Date;
 }
 
-const uiBase = () => env.UI_BASE_URL.replace(/\/$/, "");
+export const uiBase = () => env.UI_BASE_URL.replace(/\/$/, "");
 
 export const lockUser = (tx: Prisma.TransactionClient, userId: string) =>
   // Two issues for one user serialise here: the second would otherwise hit

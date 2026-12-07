@@ -490,7 +490,7 @@ describe("validateSet", () => {
     ]);
   });
 
-  it("names the replacement of a core event type that was renamed", () => {
+  it("refuses a pre-0.9 core event name like any other undeclared event", () => {
     expect(
       validate(
         doc("a.json", {
@@ -501,7 +501,7 @@ describe("validateSet", () => {
         })
       )
     ).toEqual([
-      'a.json: services[alpha-service]: webhooks[k]: event "file-service.object.created" was renamed to "tereo.files.object.created" in tereo 0.9.0',
+      'a.json: services[alpha-service]: webhooks[k]: event "file-service.object.created" is declared by no service in the set nor by core',
     ]);
   });
 

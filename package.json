@@ -15,7 +15,7 @@
     "@types/node": "^26.6.6",
     "eslint": "^10.12.0",
     "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-import-x": "^4.19.0",
     "nx": "24.1.0",
     "prettier": "^3.9.10",
     "typescript": "^6.0.3",
@@ -48,9 +48,6 @@
     "minimatch": "^11.0.10",
     "@redocly/openapi-core": {
       "minimatch": "5.1.9"
-    },
-    "eslint-plugin-import-x": {
-      "minimatch": "^10.2.6"
     },
     "eslint": {
       "minimatch": "^11.0.10"

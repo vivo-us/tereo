@@ -199,7 +199,7 @@ Event types carry `serviceName`, the declaring service's name, beside `source` (
 - **At rest**: both secrets are sealed with the key-encryption key (`sealRowSecret`, the same
   envelope as `core.secrets`), under one name per endpoint, `webhook-endpoint:<id>`, so a rotation
   moves the current ciphertext to `previous_signing_secret` unchanged (`utils/webhookSecrets.ts`).
-  The masked value comes from `signing_secret_hint`, the first 8 characters kept beside it. The
+  The masked value comes from `signing_secret_hint`, the first 8 characters kept beside it; an empty hint means not yet known and shows as "...". The
   delivery job opens them to sign. A secret under the previous KEK (or, outside production, a plaintext
   one or one under the dev KEK) still signs, and is written back sealed under the current KEK when opened; on start
   every process also seals the ones left that it can open (`sealWebhookSecrets`, paged, each write conditional on

@@ -1,15 +1,9 @@
-import { RENAMED_EVENT_TYPES } from "../../definitions/renamedEventTypes.js";
 import { Prisma } from "../../../prisma/generated/client/index.js";
 import type { GetPaginatedOptions } from "./types.js";
 import { findPage, type PageArgs } from "./page.js";
 import { runPartitionDdl } from "./partitionDdl.js";
 import { NotFoundError } from "../errors.js";
 import { prisma } from "./prisma.js";
-
-// Core's file event types before the rename: delivery history keeps them.
-const OLD_FILE_EVENT_TYPES = Object.entries(RENAMED_EVENT_TYPES)
-  .filter(([, now]) => now.startsWith("tereo.files."))
-  .map(([old]) => old);
 
 export interface CreateWebhookDeliveryInput {
   webhookEndpointId: string;
@@ -208,9 +202,7 @@ export const bulkResetForRetry = async (
   if (filters.eventType)
     conditions.push(Prisma.sql`"event_type" = ${filters.eventType}`);
   if (filters.excludeFileEvents)
-    conditions.push(
-      Prisma.sql`"event_type" NOT LIKE 'tereo.files.%' AND "event_type" <> ALL(${OLD_FILE_EVENT_TYPES}::text[])`
-    );
+    conditions.push(Prisma.sql`"event_type" NOT LIKE 'tereo.files.%'`);
 
   return await db.$queryRaw<DeliveryCursor[]>`
     UPDATE "webhooks"."webhook_deliveries" d

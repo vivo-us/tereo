@@ -23,7 +23,6 @@ export const authContextFromIntrospection = (
   clientId: res.client_id,
   scope: res.scope ? res.scope.split(" ").filter(Boolean) : [],
   audience: res.aud === undefined ? [] : [res.aud].flat(),
-  oauthClientId: res.client_id || null,
   organizationId: res.org_id || null,
   organizationName: res.org_name || null,
 });

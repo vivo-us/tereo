@@ -39,16 +39,16 @@ POST /v1/admin/services
 - A hand-made service has no permissions, roles, buckets or event types of its own, and no access
   until an admin approves some (below).
 
-| Route                                                  | Permission                                                               | Does                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /v1/admin/services`                               | `tereo.services.read`                                                    | List                                                                                                                                                                                                                                                    |
-| `GET /v1/admin/services/access`                        | `tereo.services.read`                                                    | Access rows across every service, each with its `service` (`id`, `slug`, `name`). Filter `status`, `kind`, `serviceId`, `target` (`?filter[status]=approved`); sort `requestedAt` (default, newest first) or `id`                                       |
-| `GET /v1/admin/services/:id`                           | `tereo.services.read`                                                    | One service with everything it declared (retired included), its access, and `settings`                                                                                                                                                                  |
-| `PATCH /v1/admin/services/:id` `{ name?, isActive? }`  | `tereo.services.write`                                                   | Rename; deactivate (its tokens are revoked in the same transaction, counted in the audit entry's `accessTokensRevoked`) or reactivate                                                                                                                   |
-| `POST /v1/admin/services/:id/regenerate-secret`        | `tereo.services.write`, and every permission the service's account holds | New secret, shown once. The old one keeps working for `SERVICE_SECRET_OVERLAP_HOURS` (24). Access tokens already minted with either secret are not revoked                                                                                              |
-| `POST /v1/admin/services/:id/revoke-previous-secret`   | `tereo.services.write`, and every permission the service's account holds | End that overlap now. The secret is retired: provisioning never accepts it again. It mints no more tokens, but those it already minted stay valid until they expire (`JWT_ACCESS_TOKEN_TTL`, an hour by default); deactivating the service revokes them |
-| `POST /v1/admin/services/:id/access/approve` `{ ids }` | `tereo.services.access.write`                                            | Grant access rows, such as one an admin revoked                                                                                                                                                                                                         |
-| `POST /v1/admin/services/:id/access/revoke` `{ ids }`  | `tereo.services.access.write`                                            | Take them away; the service's tokens are revoked in the same transaction (`accessTokensRevoked` in the audit entry)                                                                                                                                     |
+| Route                                                  | Permission                                                               | Does                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/admin/services`                               | `tereo.services.read`                                                    | List                                                                                                                                                                                                                                                            |
+| `GET /v1/admin/services/access`                        | `tereo.services.read`                                                    | Access rows across every service, each with its `service` (`id`, `slug`, `name`). Filter `status`, `kind`, `serviceId`, `target` (`?filter[status]=approved`); sort `requestedAt` (default, newest first) or `id`                                               |
+| `GET /v1/admin/services/:id`                           | `tereo.services.read`                                                    | One service with everything it declared (retired included), its access, and `settings`                                                                                                                                                                          |
+| `PATCH /v1/admin/services/:id` `{ name?, isActive? }`  | `tereo.services.write`                                                   | Rename; deactivate (its tokens are revoked in the same transaction, counted in the audit entry's `accessTokensRevoked`) or reactivate                                                                                                                           |
+| `POST /v1/admin/services/:id/regenerate-secret`        | `tereo.services.write`, and every permission the service's account holds | New secret, shown once. The old one keeps working for `SERVICE_SECRET_OVERLAP_HOURS` (24). Access tokens already minted with either secret are not revoked                                                                                                      |
+| `POST /v1/admin/services/:id/revoke-previous-secret`   | `tereo.services.write`, and every permission the service's account holds | End that overlap now. The secret is retired: provisioning never accepts it again. It mints no more tokens, but those it already minted stay valid until they expire (`JWT_ACCESS_TOKEN_TTL_SECONDS`, an hour by default); deactivating the service revokes them |
+| `POST /v1/admin/services/:id/access/approve` `{ ids }` | `tereo.services.access.write`                                            | Grant access rows, such as one an admin revoked                                                                                                                                                                                                                 |
+| `POST /v1/admin/services/:id/access/revoke` `{ ids }`  | `tereo.services.access.write`                                            | Take them away; the service's tokens are revoked in the same transaction (`accessTokensRevoked` in the audit entry)                                                                                                                                             |
 
 Services are never deleted. Core's own row is not managed through this API.
 
@@ -195,93 +195,9 @@ deleted or archived.
 
 Core's declaration is `CORE_DECLARATION` (`definitions/declaration.ts`), versioned with core's
 `package.json`, registered on every start by `registerCore()` before the server listens, as the
-system user. Its permissions are `tereo.<area>.<level>` (see [Renamed permissions](#renamed-permissions));
-its event types are `tereo.<area>.…` and its buckets `tereo-…` (see
-[Renamed event types and buckets](#renamed-event-types-and-buckets)). `tereo` and `admin` are reserved for
-it, and its roles are exempt from the `<namespace>_` rule. To add a permission, role, bucket or event type to core, add it under
+system user. Its permissions are `tereo.<area>.<level>`, its event types `tereo.<area>.…` and its buckets
+`tereo-…`. `tereo` and `admin` are reserved for it, and its roles are exempt from the `<namespace>_` rule. To add a permission, role, bucket or event type to core, add it under
 `definitions/`; to remove one, delete it there and it retires a day after the deploy.
-
-### Renamed permissions
-
-Tereo 0.9.0 renamed core's permissions to `tereo.<area>.<level>`. Its migration renames the rows in
-place, so every role keeps its grants; no old name is accepted after it. A provisioning document
-that still grants an old name fails validation with the new one named. An action that had no level
-(`services.approve`, `webhooks.emit`, `notifications.send`, `organizations.support-access`) became a
-sub-area of its own, so exactly the same holders have it. `permissions` and `audit-logs` are no longer
-reserved namespaces. The table is `RENAMED_PERMISSIONS` in `definitions/renamedPermissions.ts`.
-
-Rolling back past 0.9.0 needs the names renamed back by hand: the older core knows only the old ones.
-
-| Before 0.9.0                      | From 0.9.0                            |
-| --------------------------------- | ------------------------------------- |
-| `admin`                           | `tereo.admin`                         |
-| `users.read`                      | `tereo.users.read`                    |
-| `users.write`                     | `tereo.users.write`                   |
-| `users.delete`                    | `tereo.users.delete`                  |
-| `users.guests.read`               | `tereo.users.guests.read`             |
-| `users.guests.write`              | `tereo.users.guests.write`            |
-| `users.reports.write`             | `tereo.users.reports.write`           |
-| `roles.read`                      | `tereo.roles.read`                    |
-| `roles.write`                     | `tereo.roles.write`                   |
-| `roles.archive`                   | `tereo.roles.archive`                 |
-| `roles.delete`                    | `tereo.roles.delete`                  |
-| `permissions.read`                | `tereo.permissions.read`              |
-| `clients.read`                    | `tereo.clients.read`                  |
-| `clients.write`                   | `tereo.clients.write`                 |
-| `clients.delete`                  | `tereo.clients.delete`                |
-| `clients.admin`                   | `tereo.clients.admin`                 |
-| `settings.read`                   | `tereo.settings.read`                 |
-| `settings.write`                  | `tereo.settings.write`                |
-| `organizations.read`              | `tereo.organizations.read`            |
-| `organizations.write`             | `tereo.organizations.write`           |
-| `organizations.archive`           | `tereo.organizations.archive`         |
-| `organizations.support-access`    | `tereo.organizations.support.write`   |
-| `identity-providers.read`         | `tereo.identity-providers.read`       |
-| `identity-providers.write`        | `tereo.identity-providers.write`      |
-| `groups.read`                     | `tereo.groups.read`                   |
-| `groups.write`                    | `tereo.groups.write`                  |
-| `groups.archive`                  | `tereo.groups.archive`                |
-| `groups.admin`                    | `tereo.groups.admin`                  |
-| `services.read`                   | `tereo.services.read`                 |
-| `services.write`                  | `tereo.services.write`                |
-| `services.approve`                | `tereo.services.access.write`         |
-| `integrations.read`               | `tereo.integrations.read`             |
-| `integrations.write`              | `tereo.integrations.write`            |
-| `integrations.admin`              | `tereo.integrations.admin`            |
-| `branding.read`                   | `tereo.branding.read`                 |
-| `branding.write`                  | `tereo.branding.write`                |
-| `branding.admin`                  | `tereo.branding.admin`                |
-| `file-service.admin`              | `tereo.files.admin`                   |
-| `file-service.buckets.read`       | `tereo.files.buckets.read`            |
-| `file-service.buckets.write`      | `tereo.files.buckets.write`           |
-| `file-service.buckets.delete`     | `tereo.files.buckets.delete`          |
-| `file-service.buckets.admin`      | `tereo.files.buckets.admin`           |
-| `file-service.objects.read`       | `tereo.files.objects.read`            |
-| `file-service.objects.write`      | `tereo.files.objects.write`           |
-| `file-service.objects.delete`     | `tereo.files.objects.delete`          |
-| `file-service.objects.admin`      | `tereo.files.objects.admin`           |
-| `file-service.permissions.read`   | `tereo.files.permissions.read`        |
-| `file-service.permissions.write`  | `tereo.files.permissions.write`       |
-| `file-service.permissions.delete` | `tereo.files.permissions.delete`      |
-| `file-service.permissions.admin`  | `tereo.files.permissions.admin`       |
-| `file-service.shares.read`        | `tereo.files.shares.read`             |
-| `file-service.shares.write`       | `tereo.files.shares.write`            |
-| `file-service.shares.delete`      | `tereo.files.shares.delete`           |
-| `file-service.shares.admin`       | `tereo.files.shares.admin`            |
-| `webhooks.admin`                  | `tereo.webhooks.admin`                |
-| `webhooks.read`                   | `tereo.webhooks.read`                 |
-| `webhooks.write`                  | `tereo.webhooks.write`                |
-| `webhooks.archive`                | `tereo.webhooks.archive`              |
-| `webhooks.delete`                 | `tereo.webhooks.delete`               |
-| `webhooks.emit`                   | `tereo.webhooks.events.write`         |
-| `webhooks.event-types.read`       | `tereo.webhooks.event-types.read`     |
-| `audit-logs.admin`                | `tereo.audit.admin`                   |
-| `audit-logs.read`                 | `tereo.audit.read`                    |
-| `audit-logs.write`                | `tereo.audit.write`                   |
-| `audit-logs.delete`               | `tereo.audit.delete`                  |
-| `notifications.send`              | `tereo.notifications.write`           |
-| `notifications.read`              | `tereo.notifications.deliveries.read` |
-| `notifications.admin`             | `tereo.notifications.admin`           |
 
 ### Rolling core back
 
@@ -317,26 +233,3 @@ declaration is recorded. It needs core's environment, as `provision` does.
 
 App services need none of this: a provisioning document with a lower `version` is applied as a
 deliberate rollback ([provisioning](provisioning.md#applying)).
-
-### Renamed event types and buckets
-
-The same release moved core's 113 event types under `tereo` (`auth.` → `tereo.auth.`,
-`file-service.` → `tereo.files.`, `webhook.` → `tereo.webhooks.`, `core.` → `tereo.`,
-`notification.` → `tereo.notifications.`; the rest of each name is unchanged) and renamed its buckets
-`auth-service-user-photos` → `tereo-user-photos` and `auth-service-branding` → `tereo-branding`. The
-full event table is in [renamed-event-types.md](renamed-event-types.md); the code's copy is
-`RENAMED_EVENT_TYPES` in `definitions/renamedEventTypes.ts`.
-
-- Each event type is copied to its new name and the old one retired, because delivery history
-  references it: past deliveries keep the name they were sent under.
-- Subscriptions, pending deliveries and events waiting in the outbox move to the new names. From the
-  upgrade on, the payload's `eventType` and the `X-Webhook-Event` header carry them.
-- Buckets are renamed in place; objects keep their ids and nothing moves on disk. Presigned URLs
-  minted for those two buckets before the upgrade stop working.
-- An old name is refused when subscribing, emitting or provisioning, with the new one named, unless
-  an app service now declares it.
-- Every other prefix core used (`auth`, `file-service`, `webhook`, `users`, …) is free for app
-  services; only `tereo` and `admin` are reserved.
-- During a rolling upgrade, events that pods still running the older release emit under old names
-  are not delivered, and such a pod may recreate an `auth-service-*` bucket, which then retires a day
-  later.

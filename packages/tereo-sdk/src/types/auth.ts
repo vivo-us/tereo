@@ -27,15 +27,6 @@ export interface AuthContext {
   scope: string[];
   /** The token's audience (`aud`), always as a list; empty when it has none. */
   audience: string[];
-  /**
-   * The token's `client_id`, the same value as `clientId`, or null when
-   * introspection has none. Kept for compatibility: core's own
-   * `AuthContext.oauthClientId` is a different thing (the user's own client
-   * when the user is a service account), so use `clientId` instead.
-   *
-   * @deprecated Use `clientId`.
-   */
-  oauthClientId: string | null;
   organizationId: string | null;
   organizationName: string | null;
 }

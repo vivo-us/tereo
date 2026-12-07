@@ -90,10 +90,6 @@ async function recordLifecycleBatchTx(
       processed: entities.length,
       entityType,
       entityIds: entities.map((e) => e.id),
-      // Written before the orphan-cleanup enqueues, which run after commit,
-      // so it can't report their failure (the hourly backstop covers it).
-      // Kept, always false, for subscribers that require it.
-      pendingCleanup: false,
     },
   });
 }

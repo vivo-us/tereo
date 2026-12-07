@@ -140,7 +140,7 @@ export const create = async (
   });
 };
 
-/** A person who signs in only through an identity provider. */
+/** A person who signs in only through an identity provider, or with the password hash given. */
 export const createWithoutPassword = async (
   data: {
     email: string;
@@ -148,11 +148,17 @@ export const createWithoutPassword = async (
     firstName: string | null;
     lastName: string | null;
     isActive?: boolean;
+    /** Already hashed: a person who chose their own password at sign-up. */
+    passwordHash?: string;
   },
   tx?: Prisma.TransactionClient
 ) => {
   return await (tx ?? prisma).user.create({
-    data: { ...data, email: normalizeEmail(data.email), passwordHash: null },
+    data: {
+      passwordHash: null,
+      ...data,
+      email: normalizeEmail(data.email),
+    },
   });
 };
 

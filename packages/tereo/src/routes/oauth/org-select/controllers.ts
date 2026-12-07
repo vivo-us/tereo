@@ -161,7 +161,7 @@ export const orgSelectSubmitHandler = async (req: Request, res: Response) => {
         codeChallengeMethod: session.codeChallengeMethod,
         nonce: session.nonce,
         authTime: session.authTime,
-        expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL * 1000),
+        expiresAt: new Date(Date.now() + env.LOGIN_FLOW_TTL_SECONDS * 1000),
         maxAge: session.maxAge,
         acrValues: session.acrValues,
         prompt: session.prompt,

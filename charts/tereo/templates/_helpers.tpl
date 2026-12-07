@@ -89,14 +89,6 @@ files: blobs live on the volume, so every core pod must share it.
 {{- if and .Values.networkPolicy.enabled (not .Values.networkPolicy.ingressFrom) }}
 {{- fail "networkPolicy.ingressFrom is required when networkPolicy.enabled: with no peer listed, nothing could reach core, the ingress included" }}
 {{- end }}
-{{- range $old, $new := dict "replicaCount" "api.replicaCount" "resources" "api.resources" "preStopSleepSeconds" "api.preStopSleepSeconds" }}
-{{- if hasKey $.Values $old }}
-{{- fail (printf "%s moved to %s: the chart now runs separate api and worker Deployments (see the README's upgrade notes)" $old $new) }}
-{{- end }}
-{{- end }}
-{{- if hasKey .Values.worker "enabled" }}
-{{- fail "worker.enabled was removed: the chart always runs a worker Deployment (worker.replicaCount, default 2)" }}
-{{- end }}
 {{- if or (lt (int .Values.api.replicaCount) 1) (lt (int .Values.worker.replicaCount) 1) }}
 {{- fail "api.replicaCount and worker.replicaCount must each be at least 1: without a worker pod no job, webhook or websocket message runs" }}
 {{- end }}

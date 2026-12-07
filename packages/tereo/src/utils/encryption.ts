@@ -366,12 +366,12 @@ export function createMultipartPartEncryptStream(
 /**
  * Decrypt a multipart part stream produced by
  * `createMultipartPartEncryptStream`. Reads the leading 12-byte IV and
- * trailing 16-byte tag. `aad` is null for a part staged before parts were
- * bound to their position (`aad_bound = false`), which still decrypts.
+ * trailing 16-byte tag. `aad` is the part's `aadForPart`, which binds it to
+ * its upload and position.
  */
 export function createMultipartPartDecryptStream(
   stagingDek: Buffer,
-  aad: Buffer | null
+  aad: Buffer
 ): Transform {
   let ivRemaining = IV_BYTES;
   let ivBuf = Buffer.alloc(0);
@@ -393,7 +393,7 @@ export function createMultipartPartDecryptStream(
             stagingDek,
             iv
           ) as crypto.DecipherGCM;
-          if (aad) decipher.setAAD(aad);
+          decipher.setAAD(aad);
           body = ivBuf.subarray(IV_BYTES);
           ivRemaining = 0;
           ivBuf = Buffer.alloc(0);

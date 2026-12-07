@@ -70,7 +70,7 @@ export interface NotificationDelivery {
   attempts: number;
   lastError: string | null;
   /** When it was sent (ISO 8601); null until then. */
-  sentAt?: string | null;
+  sentAt: string | null;
   [key: string]: unknown;
 }
 
@@ -79,7 +79,7 @@ export interface Notification {
   channel: NotificationChannel;
   status: string;
   /** One line for the log from the channel (email: the subject). */
-  summary?: string | null;
+  summary: string | null;
   deliveries: NotificationDelivery[];
   [key: string]: unknown;
 }

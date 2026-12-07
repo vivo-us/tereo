@@ -60,6 +60,15 @@ const rejectedWith = (status: number) =>
     status,
   } as never);
 
+const lostRace = () =>
+  new AxiosError("failed", "ERR", undefined, undefined, {
+    status: 400,
+    data: {
+      error: "invalid_grant",
+      error_description: "refresh_token is being processed",
+    },
+  } as never);
+
 const logError = vi.spyOn(console, "error");
 
 beforeEach(() => {
@@ -149,6 +158,72 @@ describe("refreshTokens", () => {
 
     expect(readTokens()).toBeNull();
     expect(localStorage.getItem(config.keys.signedIn)).toBeNull();
+  });
+
+  it("retries once after 300 ms when another origin is refreshing", async () => {
+    vi.useFakeTimers();
+    // The storage-lock fallback runs on timers; take the lock out of play.
+    vi.stubGlobal("navigator", {
+      locks: { request: (_n: string, run: () => unknown) => run() },
+    });
+    try {
+      setStored(stored("user-1"));
+      markSignedIn();
+      post.mockRejectedValueOnce(lostRace());
+      answerWith("user-1");
+
+      const done = refreshTokens();
+      await vi.advanceTimersByTimeAsync(299);
+      expect(post).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      await done;
+
+      expect(post).toHaveBeenCalledTimes(2);
+      expect(readTokens()?.access_token).toBe(
+        accessTokenFor("user-1", "fresh")
+      );
+      expect(localStorage.getItem(config.keys.signedIn)).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("signs out when the retry is rejected too", async () => {
+    vi.useFakeTimers();
+    // The storage-lock fallback runs on timers; take the lock out of play.
+    vi.stubGlobal("navigator", {
+      locks: { request: (_n: string, run: () => unknown) => run() },
+    });
+    try {
+      setStored(stored("user-1"));
+      markSignedIn();
+      post.mockRejectedValue(lostRace());
+
+      const done = expect(refreshTokens()).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(300);
+      await done;
+
+      expect(post).toHaveBeenCalledTimes(2);
+      expect(readTokens()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("signs out at once on a plain invalid_grant", async () => {
+    setStored(stored("user-1"));
+    markSignedIn();
+    post.mockRejectedValue(
+      new AxiosError("failed", "ERR", undefined, undefined, {
+        status: 400,
+        data: { error: "invalid_grant", error_description: "expired" },
+      } as never)
+    );
+
+    await expect(refreshTokens()).rejects.toThrow();
+
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(readTokens()).toBeNull();
   });
 
   it("logs a failed refresh", async () => {

@@ -1,0 +1,203 @@
+/organization-invites/inspect:
+  post:
+    tags:
+      - Organization Invites
+    summary: Inspect an organization invitation link
+    description: |
+      What the invitation page shows: the organization, the role offered, who
+      invited, the address it is for, when it expires, and whether the address
+      is on an SSO-only domain (`ssoOnly`: the person signs in through their
+      provider, then accepts). Public: the token from the link is the
+      credential. Consumes nothing.
+
+      The answer does not say whether the address has an account: whoever holds
+      a link the inviter saw must not learn that. Every miss, whether the token
+      is unknown, revoked, answered or expired, is `404 invite_not_found`.
+      Limited to 60 requests per hour per IP (`429`).
+
+      **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+      no key scope (stored results are kept per caller), and the body holds a one-time token.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token
+    operationId: inspectOrganizationInvite
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/auth/schemas.yaml#/OrganizationInviteTokenRequest"
+    responses:
+      "200":
+        description: The invitation
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/schemas.yaml#/OrganizationInviteInspectResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: A browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`. Refused before any limit is counted; a request with no `Origin` header is not checked
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: Unknown, revoked, answered or expired token (`invite_not_found`)
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/organization-invites/accept:
+  post:
+    tags:
+      - Organization Invites
+    summary: Accept an organization invitation from its link
+    description: |
+      Joins the organization at the role offered. One route serves both kinds
+      of invitee, told apart by whether a bearer token is sent (the operation
+      takes no *required* credential: the invitation's token is the credential
+      for someone with no account).
+
+      **Signed in** (a core access token is sent) with `{ token }`: the
+      caller's email must equal the invitation's, else `403 invite_for_other_account`.
+      If the invitation was emailed, accepting marks the caller's address verified,
+      since the link proved the mailbox.
+
+      **Not signed in** with `{ token, name, password }`: creates the account
+      (the same defaults and password rules as `POST /v1/admin/users`, with
+      the password marked as the person's own), adds the membership and
+      answers the invitation, in one transaction, emitting
+      `tereo.auth.user.created`, `tereo.auth.organization.member-added` and
+      `tereo.auth.organization.invite-accepted`. The address is verified only
+      when the invitation was emailed. Refused with `409 user_exists` when an
+      account for the address exists, whatever its state (the page then asks
+      the person to sign in and accept; the signed-in accept gives the
+      specific refusal), and `409 sso_only_domain` on an SSO-only domain
+      (sign in through the provider, then accept).
+
+      Both: `409 invite_not_pending` when the invitation was answered,
+      revoked or expired, `409 organization_not_active`, and `404
+      invite_not_found` for an unknown token. A membership the user gained
+      meanwhile is kept as it is. Limited to 20 requests per hour per IP (`429`).
+
+      **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+      no key scope (stored results are kept per caller), and the body holds a one-time token.
+
+      **Required permissions:**
+
+      - None: a bearer token is optional; without one the body creates the account
+    operationId: acceptOrganizationInvite
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/auth/schemas.yaml#/OrganizationInviteAcceptRequest"
+    responses:
+      "200":
+        description: The organization joined and the role held
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/schemas.yaml#/OrganizationInviteAcceptResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+        description: A bearer token was sent and is not valid
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: The invitation is for another account (`invite_for_other_account`), or a browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: Unknown token (`invite_not_found`)
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, an account exists for the address, whatever its state (`user_exists`), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive` and `guest_not_allowed` refuse the caller's own account
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/organization-invites/decline:
+  post:
+    tags:
+      - Organization Invites
+    summary: Decline an organization invitation from its link
+    description: |
+      Turns the invitation down: `declined`, with an audit log entry and a
+      `tereo.auth.organization.invite-declined` event. The token is the
+      credential; a bearer token is optional, and when sent the caller's email
+      must equal the invitation's (`403 invite_for_other_account`). Answered,
+      revoked or expired is `409 invite_not_pending`; an unknown token is
+      `404 invite_not_found`. Limited to 60 requests per hour per IP (`429`).
+
+      **Idempotency-Key:** not honoured (the header is ignored). This is a deliberate exception: an anonymous caller has
+      no key scope (stored results are kept per caller), and the body holds a one-time token.
+
+      **Required permissions:**
+
+      - None: a bearer token is optional
+    operationId: declineOrganizationInvite
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/auth/schemas.yaml#/OrganizationInviteTokenRequest"
+    responses:
+      "200":
+        description: The declined invite
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/schemas.yaml#/OrganizationInvite"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+        description: A bearer token was sent and is not valid
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: The invitation is for another account (`invite_for_other_account`), or a browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: Unknown token (`invite_not_found`)
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The invitation is no longer pending (`invite_not_pending`)
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

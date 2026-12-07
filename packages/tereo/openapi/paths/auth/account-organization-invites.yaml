@@ -1,0 +1,144 @@
+/account/organization-invites:
+  get:
+    tags:
+      - Account - Organization Invites
+    summary: List the caller's pending organization invitations
+    description: |
+      A page of the pending, unexpired invitations addressed to the email on the
+      caller's account (verified or not), newest first (`createdAt`). The tokens
+      are not shown; accept or decline by `id`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
+    operationId: getAccountOrganizationInvites
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [createdAt]
+          default: createdAt
+      - name: sortDir
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: desc
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
+    responses:
+      "200":
+        description: A page of invitations
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/schemas.yaml#/AccountOrganizationInvitesResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/account/organization-invites/{inviteId}/accept:
+  post:
+    tags:
+      - Account - Organization Invites
+    summary: Accept an invitation addressed to the caller
+    description: |
+      Joins the organization at the role offered, through the same steps as
+      adding a member: an audit log entry, `tereo.auth.organization.member-added`
+      and `tereo.auth.organization.invite-accepted`, and a permissions update to
+      the user's open sockets. The caller's email must equal the invitation's;
+      another's invitation and an unknown id are both `404`. Unlike the emailed
+      link, this does not verify the address. A membership the caller gained
+      meanwhile is kept as it is.
+
+      Refused with `409 invite_not_pending` (answered, revoked or expired),
+      `409 organization_not_active`, and `409 guest_not_allowed` (guests belong
+      to one organization only).
+
+      **Required permissions:**
+
+      - None: any signed-in user
+    operationId: postAccountOrganizationInviteAccept
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../components/auth/parameters.yaml#/OrganizationInviteIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
+    responses:
+      "200":
+        description: The organization joined and the role held
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/schemas.yaml#/OrganizationInviteAcceptResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`) or inactive (`user_inactive`)
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/account/organization-invites/{inviteId}/decline:
+  post:
+    tags:
+      - Account - Organization Invites
+    summary: Decline an invitation addressed to the caller
+    description: |
+      Sets the invitation `declined`, with an audit log entry and a
+      `tereo.auth.organization.invite-declined` event. Another's invitation and an
+      unknown id are both `404`; one already answered, revoked or expired is
+      `409 invite_not_pending`.
+
+      **Required permissions:**
+
+      - None: any signed-in user
+    operationId: postAccountOrganizationInviteDecline
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../components/auth/parameters.yaml#/OrganizationInviteIdParam"
+      - $ref: ../../components/parameters.yaml#/IdempotencyKeyHeader
+    responses:
+      "200":
+        description: The declined invite
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/schemas.yaml#/OrganizationInvite"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The invitation is no longer pending (`invite_not_pending`)
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"

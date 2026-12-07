@@ -129,12 +129,11 @@ describe("listObjects params", () => {
 });
 
 describe("multipart parts", () => {
-  it("are sent as octet-stream whatever contentType says, so core's body parsers leave them alone", async () => {
+  it("are sent as octet-stream, so core's body parsers leave them alone", async () => {
     tryHandleRequest.mockReset();
     tryHandleRequest.mockResolvedValue({ data: {} });
     await uploadPart("b", "u", 1, {
       body: Buffer.from("{}"),
-      contentType: "application/json",
     });
     expect(tryHandleRequest.mock.calls[0][0]).toMatchObject({
       headers: { "Content-Type": "application/octet-stream" },

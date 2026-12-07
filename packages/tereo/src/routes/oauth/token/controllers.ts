@@ -153,7 +153,7 @@ export const tokenHandler = async (req: Request, res: Response) => {
       response.refresh_token,
       client.clientId,
       stored?.expiresAt ??
-        new Date(Date.now() + env.JWT_REFRESH_TOKEN_TTL * 1000)
+        new Date(Date.now() + env.JWT_REFRESH_TOKEN_TTL_SECONDS * 1000)
     );
     res.json({
       access_token: response.access_token,
