@@ -231,7 +231,8 @@ Run it again with each new release's migrate image before starting that release.
 
 Upgrading from 0.x: go to 0.10.0 first. The 1.0 migrate image moves a 0.10.0 database onto the
 single 1.0 baseline migration before it migrates (`adopt-baseline`, which checks the schema first
-and refuses a database that is not what 0.10.0 leaves; `--dry-run` shows what it would do).
+and refuses a database that is not what 0.10.0 leaves; `--dry-run` shows what it would do; to run it by
+hand, see [Upgrading to 1.0](docs/stability.md#upgrading-to-10)).
 Moving a database back to 0.x is not supported.
 
 The first start logs a setup token, as JSON from the `api` or `all` process; complete setup at
