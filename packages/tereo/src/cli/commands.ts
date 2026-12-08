@@ -21,10 +21,6 @@ export const COMMANDS = [
     help: "Print the JSON Schema provisioning documents validate against",
   },
   {
-    name: "adopt-baseline",
-    help: "Move a 0.x database onto the 1.0 migration baseline [--dry-run]",
-  },
-  {
     name: "register-core",
     help: "Register this release's own declaration [--accept-older, after a rollback]",
   },

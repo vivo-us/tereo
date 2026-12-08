@@ -1,6 +1,5 @@
 {
   "commands": [
-    "adopt-baseline",
     "generate-secret",
     "outbox-replay",
     "provision",

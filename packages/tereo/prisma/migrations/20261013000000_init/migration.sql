@@ -10,7 +10,7 @@ CREATE SCHEMA notifications;
 
 CREATE SCHEMA webhooks;
 
-CREATE TYPE audit.action AS ENUM (
+CREATE TYPE audit."Action" AS ENUM (
     'CREATE',
     'UPDATE',
     'DELETE',
@@ -21,25 +21,9 @@ CREATE TYPE audit.action AS ENUM (
     'LOGOUT'
 );
 
-CREATE TYPE auth.branding_layout AS ENUM (
-    'centered',
-    'split'
-);
-
 CREATE TYPE auth.client_type AS ENUM (
     'confidential',
     'public'
-);
-
-CREATE TYPE auth.group_definition_source AS ENUM (
-    'local',
-    'provisioned',
-    'scim'
-);
-
-CREATE TYPE auth.group_membership_source AS ENUM (
-    'local',
-    'scim'
 );
 
 CREATE TYPE auth.identity_provider_kind AS ENUM (
@@ -52,41 +36,15 @@ CREATE TYPE auth.org_member_role AS ENUM (
     'member'
 );
 
-CREATE TYPE auth.organization_invite_status AS ENUM (
-    'pending',
-    'accepted',
-    'declined',
-    'revoked',
-    'expired',
-    'replaced'
-);
-
-CREATE TYPE auth.scim_group_skip_reason AS ENUM (
-    'not_org_member'
-);
-
-CREATE TYPE auth.scim_groups_target AS ENUM (
-    'none',
-    'global',
-    'organization'
-);
-
 CREATE TYPE auth.upstream_auth_purpose AS ENUM (
     'login',
     'link',
     'forced_link'
 );
 
-CREATE TYPE auth.user_link_purpose AS ENUM (
-    'setup',
-    'reset',
-    'verify'
-);
-
 CREATE TYPE auth.user_type AS ENUM (
     'human',
-    'service_account',
-    'guest'
+    'service_account'
 );
 
 CREATE TYPE core.service_access_kind AS ENUM (
@@ -100,12 +58,7 @@ CREATE TYPE core.service_access_status AS ENUM (
     'revoked'
 );
 
-CREATE TYPE core.service_kind AS ENUM (
-    'service',
-    'integration'
-);
-
-CREATE TYPE files.bucket_policy AS ENUM (
+CREATE TYPE files."BucketPolicy" AS ENUM (
     'public',
     'private'
 );
@@ -115,37 +68,35 @@ CREATE TYPE files.share_kind AS ENUM (
     'ARCHIVE'
 );
 
-CREATE TYPE notifications.notification_channel AS ENUM (
+CREATE TYPE notifications."NotificationChannel" AS ENUM (
     'email'
 );
 
-CREATE TYPE notifications.notification_delivery_status AS ENUM (
+CREATE TYPE notifications."NotificationDeliveryStatus" AS ENUM (
     'pending',
     'sending',
     'sent',
     'failed'
 );
 
-CREATE TYPE notifications.notification_status AS ENUM (
+CREATE TYPE notifications."NotificationStatus" AS ENUM (
     'pending',
     'sent',
     'partial',
     'failed'
 );
 
-CREATE TYPE webhooks.webhook_delivery_status AS ENUM (
-    'pending',
-    'success',
-    'failed'
+CREATE TYPE webhooks."WebhookDeliveryStatus" AS ENUM (
+    'PENDING',
+    'SUCCESS',
+    'FAILED'
 );
 
-CREATE TYPE webhooks.webhook_endpoint_status AS ENUM (
-    'active',
-    'paused',
-    'disabled'
+CREATE TYPE webhooks."WebhookEndpointStatus" AS ENUM (
+    'ACTIVE',
+    'PAUSED',
+    'DISABLED'
 );
-
-SET default_tablespace = '';
 
 CREATE TABLE audit.audit_log_entries (
     id uuid NOT NULL,
@@ -153,10 +104,10 @@ CREATE TABLE audit.audit_log_entries (
     organization_id uuid,
     user_id uuid NOT NULL,
     user_email text,
-    action audit.action NOT NULL,
+    action audit."Action" NOT NULL,
     entity_type character varying(100) NOT NULL,
     entity_id text NOT NULL,
-    entity_name character varying(1024),
+    entity_name character varying(500),
     changes jsonb,
     metadata jsonb,
     ip_address character varying(45),
@@ -165,8 +116,6 @@ CREATE TABLE audit.audit_log_entries (
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 )
 PARTITION BY RANGE (created_at);
-
-SET default_table_access_method = heap;
 
 CREATE TABLE auth.access_tokens (
     id uuid NOT NULL,
@@ -203,41 +152,6 @@ CREATE TABLE auth.authorization_codes (
     user_session_id uuid
 );
 
-CREATE TABLE auth.branding_grants (
-    id uuid NOT NULL,
-    client_id uuid NOT NULL,
-    user_id uuid NOT NULL,
-    granted_by uuid NOT NULL,
-    granted_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    revoked_by uuid,
-    revoked_at timestamp(3) without time zone
-);
-
-CREATE TABLE auth.branding_profiles (
-    id uuid NOT NULL,
-    client_id uuid,
-    app_name character varying(60),
-    headline character varying(80),
-    subtitle character varying(160),
-    sign_in_label character varying(30),
-    notice character varying(280),
-    layout auth.branding_layout,
-    footer_links jsonb,
-    colors_light jsonb DEFAULT '{}'::jsonb NOT NULL,
-    colors_dark jsonb DEFAULT '{}'::jsonb NOT NULL,
-    logo_object_id uuid,
-    logo_dark_object_id uuid,
-    favicon_object_id uuid,
-    background_object_id uuid,
-    apply_to_console boolean DEFAULT false NOT NULL,
-    provisioned boolean DEFAULT false NOT NULL,
-    provisioned_from character varying(255),
-    updated_by uuid NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at timestamp(3) without time zone NOT NULL,
-    CONSTRAINT branding_profiles_provisioned_from CHECK ((provisioned = (provisioned_from IS NOT NULL)))
-);
-
 CREATE TABLE auth.consent_sessions (
     id uuid NOT NULL,
     user_id uuid NOT NULL,
@@ -257,41 +171,7 @@ CREATE TABLE auth.consent_sessions (
     expires_at timestamp(3) without time zone NOT NULL,
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     token_hash character varying(64) NOT NULL,
-    user_session_id uuid,
-    provider character varying(50)
-);
-
-CREATE TABLE auth.group_members (
-    id uuid NOT NULL,
-    group_id uuid NOT NULL,
-    user_id uuid NOT NULL,
-    added_by uuid NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-
-CREATE TABLE auth.group_roles (
-    id uuid NOT NULL,
-    group_id uuid NOT NULL,
-    role_id uuid NOT NULL,
-    added_by uuid NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-
-CREATE TABLE auth.groups (
-    id uuid NOT NULL,
-    organization_id uuid,
-    slug character varying(100) NOT NULL,
-    name character varying(255) NOT NULL,
-    description character varying(500),
-    definition_source auth.group_definition_source NOT NULL,
-    membership_source auth.group_membership_source DEFAULT 'local'::auth.group_membership_source NOT NULL,
-    unprovisioned_at timestamp(3) without time zone,
-    created_by uuid NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at timestamp(3) without time zone NOT NULL,
-    archived_at timestamp(3) without time zone,
-    CONSTRAINT groups_slug_format CHECK (((slug)::text ~ '^[a-z0-9-]{1,100}$'::text)),
-    CONSTRAINT groups_unprovisioned_provisioned CHECK (((unprovisioned_at IS NULL) OR (definition_source = 'provisioned'::auth.group_definition_source)))
+    user_session_id uuid
 );
 
 CREATE TABLE auth.identity_invites (
@@ -372,13 +252,7 @@ CREATE TABLE auth.oauth_clients (
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp(3) without time zone NOT NULL,
     previous_secret_expires_at timestamp(3) without time zone,
-    previous_secret_hash character varying(255),
-    consent_required boolean DEFAULT true NOT NULL,
-    provisioned boolean DEFAULT false NOT NULL,
-    unprovisioned_at timestamp(3) without time zone,
-    trusted_core_scopes text[] DEFAULT ARRAY[]::text[],
-    retired_secret_hashes text[] DEFAULT ARRAY[]::text[],
-    live_events boolean DEFAULT false NOT NULL
+    previous_secret_hash character varying(255)
 );
 
 CREATE TABLE auth.org_selection_sessions (
@@ -398,25 +272,7 @@ CREATE TABLE auth.org_selection_sessions (
     auth_methods text[] DEFAULT ARRAY[]::text[],
     expires_at timestamp(3) without time zone NOT NULL,
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    token_hash character varying(64) NOT NULL,
-    provider character varying(50)
-);
-
-CREATE TABLE auth.organization_invites (
-    id uuid NOT NULL,
-    organization_id uuid NOT NULL,
-    email character varying(255) NOT NULL,
-    role auth.org_member_role NOT NULL,
-    emailed boolean NOT NULL,
-    invited_by uuid NOT NULL,
-    token_hash character(64) NOT NULL,
-    status auth.organization_invite_status DEFAULT 'pending'::auth.organization_invite_status NOT NULL,
-    expires_at timestamp(3) without time zone NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    responded_at timestamp(3) without time zone,
-    accepted_user_id uuid,
-    email_notification_id uuid,
-    CONSTRAINT organization_invites_accepted_user_check CHECK (((status = 'accepted'::auth.organization_invite_status) = (accepted_user_id IS NOT NULL)))
+    token_hash character varying(64) NOT NULL
 );
 
 CREATE TABLE auth.organization_members (
@@ -437,35 +293,6 @@ CREATE TABLE auth.organizations (
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp(3) without time zone NOT NULL,
     archived_at timestamp(3) without time zone
-);
-
-CREATE TABLE auth.password_change_grants (
-    id uuid NOT NULL,
-    token_hash character varying(64) NOT NULL,
-    cookie_secret_hash character varying(64) NOT NULL,
-    user_id uuid NOT NULL,
-    client_id uuid NOT NULL,
-    redirect_uri character varying(2048) NOT NULL,
-    scopes text[],
-    state character varying(512),
-    code_challenge character varying(128) NOT NULL,
-    code_challenge_method character varying(10) NOT NULL,
-    nonce character varying(512),
-    max_age integer,
-    acr_values character varying(512),
-    prompt character varying(50),
-    first_factor text[] DEFAULT ARRAY['pwd'::text],
-    expires_at timestamp(3) without time zone NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-
-CREATE TABLE auth.pending_identity_links (
-    id uuid NOT NULL,
-    link_grant_id uuid NOT NULL,
-    provider_id uuid NOT NULL,
-    subject character varying(255) NOT NULL,
-    email character varying(255),
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 CREATE TABLE auth.permissions (
@@ -492,6 +319,7 @@ CREATE TABLE auth.recovery_codes (
 CREATE TABLE auth.refresh_tokens (
     id uuid NOT NULL,
     token_hash character varying(255) NOT NULL,
+    token_prefix character varying(16) NOT NULL,
     client_id uuid NOT NULL,
     user_id uuid NOT NULL,
     organization_id uuid,
@@ -522,68 +350,7 @@ CREATE TABLE auth.roles (
     archived_at timestamp(3) without time zone,
     missing_since timestamp(3) without time zone,
     retired_at timestamp(3) without time zone,
-    service_id uuid,
-    provisioned boolean DEFAULT false NOT NULL,
-    unprovisioned_at timestamp(3) without time zone,
-    guest_assignable boolean DEFAULT false NOT NULL,
-    CONSTRAINT roles_guest_assignable_custom_check CHECK (((NOT guest_assignable) OR (service_id IS NULL)))
-);
-
-CREATE TABLE auth.scim_connections (
-    id uuid NOT NULL,
-    provider_id uuid NOT NULL,
-    is_active boolean DEFAULT true NOT NULL,
-    created_by uuid NOT NULL,
-    last_used_at timestamp(3) without time zone,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at timestamp(3) without time zone NOT NULL,
-    groups_organization_id uuid,
-    groups_target auth.scim_groups_target DEFAULT 'none'::auth.scim_groups_target NOT NULL,
-    CONSTRAINT scim_connections_groups_target_org CHECK (((groups_target = 'organization'::auth.scim_groups_target) = (groups_organization_id IS NOT NULL)))
-);
-
-CREATE TABLE auth.scim_group_skipped_members (
-    id uuid NOT NULL,
-    scim_group_id uuid NOT NULL,
-    user_id uuid NOT NULL,
-    reason auth.scim_group_skip_reason NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-
-CREATE TABLE auth.scim_groups (
-    id uuid NOT NULL,
-    connection_id uuid NOT NULL,
-    group_id uuid NOT NULL,
-    external_id character varying(255),
-    display_name character varying(255) NOT NULL,
-    display_name_key character varying(255) NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at timestamp(3) without time zone NOT NULL
-);
-
-CREATE TABLE auth.scim_tokens (
-    id uuid NOT NULL,
-    connection_id uuid NOT NULL,
-    hash text NOT NULL,
-    created_by uuid NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    last_used_at timestamp(3) without time zone,
-    revoked_at timestamp(3) without time zone
-);
-
-CREATE TABLE auth.scim_users (
-    id uuid NOT NULL,
-    connection_id uuid NOT NULL,
-    user_id uuid NOT NULL,
-    external_id character varying(255),
-    user_name character varying(255) NOT NULL,
-    user_name_key character varying(255) NOT NULL,
-    idp_active boolean NOT NULL,
-    admin_hold boolean DEFAULT false NOT NULL,
-    deleted_at timestamp(3) without time zone,
-    unlinked_at timestamp(3) without time zone,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at timestamp(3) without time zone NOT NULL
+    service_id uuid
 );
 
 CREATE TABLE auth.scopes (
@@ -654,9 +421,7 @@ CREATE TABLE auth.totp_verifications (
     expires_at timestamp(3) without time zone NOT NULL,
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     token_hash character varying(64) NOT NULL,
-    first_factor text[] DEFAULT ARRAY['pwd'::text],
-    pending_link_id uuid,
-    provider character varying(50)
+    first_factor text[] DEFAULT ARRAY['pwd'::text]
 );
 
 CREATE TABLE auth.upstream_auth_sessions (
@@ -692,19 +457,6 @@ CREATE TABLE auth.user_identities (
     last_login_at timestamp(3) without time zone
 );
 
-CREATE TABLE auth.user_link_tokens (
-    id uuid CONSTRAINT password_setup_tokens_id_not_null NOT NULL,
-    user_id uuid CONSTRAINT password_setup_tokens_user_id_not_null NOT NULL,
-    token_hash character varying(64) CONSTRAINT password_setup_tokens_token_hash_not_null NOT NULL,
-    created_by uuid CONSTRAINT password_setup_tokens_created_by_not_null NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP CONSTRAINT password_setup_tokens_created_at_not_null NOT NULL,
-    expires_at timestamp(3) without time zone CONSTRAINT password_setup_tokens_expires_at_not_null NOT NULL,
-    used_at timestamp(3) without time zone,
-    purpose auth.user_link_purpose NOT NULL,
-    email character varying(255),
-    CONSTRAINT user_link_tokens_email_purpose_check CHECK (((purpose = 'verify'::auth.user_link_purpose) = (email IS NOT NULL)))
-);
-
 CREATE TABLE auth.user_roles (
     id uuid NOT NULL,
     user_id uuid NOT NULL,
@@ -724,8 +476,7 @@ CREATE TABLE auth.user_sessions (
     auth_methods text[] DEFAULT ARRAY[]::text[],
     acr_value character varying(100),
     expires_at timestamp(3) without time zone NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    last_used_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 CREATE TABLE auth.users (
@@ -745,38 +496,8 @@ CREATE TABLE auth.users (
     totp_enabled_at timestamp(3) without time zone,
     photo_object_id uuid,
     totp_last_window integer,
-    rate_limit_per_second integer,
-    expires_at timestamp(3) without time zone,
-    password_change_required boolean DEFAULT false NOT NULL,
-    password_set_by_user boolean DEFAULT true NOT NULL,
-    email_verified_at timestamp(3) without time zone,
-    reports_to_id uuid,
-    CONSTRAINT users_email_lowercase CHECK (((email)::text = lower((email)::text))),
-    CONSTRAINT users_guest_expiry_check CHECK (((user_type = 'guest'::auth.user_type) = (expires_at IS NOT NULL))),
-    CONSTRAINT users_rate_limit_per_second_check CHECK (((rate_limit_per_second >= 1) AND (rate_limit_per_second <= 100000))),
-    CONSTRAINT users_reports_to_not_self CHECK (((reports_to_id IS NULL) OR (reports_to_id <> id)))
+    CONSTRAINT users_email_lowercase CHECK (((email)::text = lower((email)::text)))
 );
-
-CREATE TABLE core.idempotency_records (
-    id bigint NOT NULL,
-    scope character varying(128) NOT NULL,
-    key character varying(255) NOT NULL,
-    request_hash character varying(64) NOT NULL,
-    response_status integer NOT NULL,
-    response_body jsonb,
-    created_by uuid NOT NULL,
-    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    expires_at timestamp(3) without time zone NOT NULL
-);
-
-CREATE SEQUENCE core.idempotency_records_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE core.idempotency_records_id_seq OWNED BY core.idempotency_records.id;
 
 CREATE TABLE core.instance (
     id smallint DEFAULT 1 NOT NULL,
@@ -822,7 +543,7 @@ CREATE TABLE core.services (
     id uuid NOT NULL,
     slug character varying(64) NOT NULL,
     name character varying(100) NOT NULL,
-    namespace character varying(64),
+    namespace character varying(64) NOT NULL,
     client_id uuid,
     is_active boolean DEFAULT true NOT NULL,
     declaration_hash character(64),
@@ -830,14 +551,7 @@ CREATE TABLE core.services (
     created_by uuid NOT NULL,
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp(3) without time zone NOT NULL,
-    declaration_version character varying(64),
-    provisioned boolean DEFAULT false NOT NULL,
-    unprovisioned_at timestamp(3) without time zone,
-    internal_host character varying(253),
-    kind core.service_kind DEFAULT 'service'::core.service_kind NOT NULL,
-    organization_id uuid,
-    CONSTRAINT services_namespace_kind_check CHECK (((kind = 'service'::core.service_kind) = (namespace IS NOT NULL))),
-    CONSTRAINT services_organization_kind_check CHECK (((kind = 'integration'::core.service_kind) OR (organization_id IS NULL)))
+    declaration_version character varying(64)
 );
 
 CREATE TABLE core.setup_tokens (
@@ -884,7 +598,7 @@ CREATE TABLE files.archive_requests (
     object_count integer NOT NULL,
     total_size_bytes bigint NOT NULL,
     expires_at timestamp(3) without time zone NOT NULL,
-    created_by_user_id uuid NOT NULL,
+    created_by_user_id uuid,
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     downloaded_at timestamp(3) without time zone
 );
@@ -937,7 +651,7 @@ CREATE TABLE files.buckets (
     id integer NOT NULL,
     name character varying(255) NOT NULL,
     description character varying(500),
-    policy files.bucket_policy DEFAULT 'private'::files.bucket_policy NOT NULL,
+    policy files."BucketPolicy" DEFAULT 'private'::files."BucketPolicy" NOT NULL,
     storage_quota_bytes bigint,
     current_usage_bytes bigint DEFAULT 0 NOT NULL,
     versioning_enabled boolean DEFAULT false NOT NULL,
@@ -952,8 +666,7 @@ CREATE TABLE files.buckets (
     organization_id uuid,
     missing_since timestamp(3) without time zone,
     retired_at timestamp(3) without time zone,
-    service_id uuid,
-    owner_id uuid NOT NULL
+    service_id uuid
 );
 
 CREATE SEQUENCE files.buckets_id_seq
@@ -975,9 +688,29 @@ CREATE TABLE files.content_blobs (
     iv bytea NOT NULL,
     master_key_version integer NOT NULL,
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    orphaned_at timestamp(3) without time zone,
-    CONSTRAINT content_blobs_ref_count_nonnegative CHECK ((ref_count >= 0))
+    orphaned_at timestamp(3) without time zone
 );
+
+CREATE TABLE files.idempotency_records (
+    id bigint NOT NULL,
+    scope character varying(128) NOT NULL,
+    key character varying(255) NOT NULL,
+    request_hash character varying(64) NOT NULL,
+    response_status integer NOT NULL,
+    response_body jsonb NOT NULL,
+    created_by uuid NOT NULL,
+    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    expires_at timestamp(3) without time zone NOT NULL
+);
+
+CREATE SEQUENCE files.idempotency_records_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE files.idempotency_records_id_seq OWNED BY files.idempotency_records.id;
 
 CREATE TABLE files.multipart_parts (
     id integer NOT NULL,
@@ -1030,8 +763,7 @@ CREATE TABLE files.object_versions (
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     created_by uuid NOT NULL,
     deleted_at timestamp(3) without time zone,
-    deleted_by uuid,
-    noncurrent_since timestamp(3) without time zone
+    deleted_by uuid
 );
 
 CREATE TABLE files.objects (
@@ -1072,7 +804,7 @@ CREATE TABLE files.shares (
 
 CREATE TABLE notifications.connections (
     id uuid NOT NULL,
-    channel notifications.notification_channel NOT NULL,
+    channel notifications."NotificationChannel" NOT NULL,
     slug character varying(50) NOT NULL,
     display_name character varying(100) NOT NULL,
     is_default boolean DEFAULT false NOT NULL,
@@ -1092,7 +824,7 @@ CREATE TABLE notifications.deliveries (
     notification_created_at timestamp(3) without time zone NOT NULL,
     connection_id uuid,
     recipients jsonb NOT NULL,
-    status notifications.notification_delivery_status DEFAULT 'pending'::notifications.notification_delivery_status NOT NULL,
+    status notifications."NotificationDeliveryStatus" DEFAULT 'pending'::notifications."NotificationDeliveryStatus" NOT NULL,
     attempts integer DEFAULT 0 NOT NULL,
     last_error character varying(2048),
     provider_message_id character varying(255),
@@ -1105,7 +837,7 @@ PARTITION BY RANGE (notification_created_at);
 
 CREATE TABLE notifications.notifications (
     id uuid NOT NULL,
-    channel notifications.notification_channel NOT NULL,
+    channel notifications."NotificationChannel" NOT NULL,
     connection_id uuid,
     sender_user_id uuid NOT NULL,
     organization_id uuid,
@@ -1113,11 +845,10 @@ CREATE TABLE notifications.notifications (
     content jsonb,
     summary character varying(998),
     attachments jsonb NOT NULL,
-    status notifications.notification_status DEFAULT 'pending'::notifications.notification_status NOT NULL,
+    status notifications."NotificationStatus" DEFAULT 'pending'::notifications."NotificationStatus" NOT NULL,
     created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp(3) without time zone NOT NULL,
-    sender_access jsonb,
-    sensitive boolean DEFAULT false NOT NULL
+    sender_access jsonb
 )
 PARTITION BY RANGE (created_at);
 
@@ -1142,7 +873,7 @@ CREATE TABLE webhooks.webhook_deliveries (
     webhook_endpoint_id uuid NOT NULL,
     event_type character varying(100) NOT NULL,
     payload jsonb NOT NULL,
-    status webhooks.webhook_delivery_status DEFAULT 'pending'::webhooks.webhook_delivery_status NOT NULL,
+    status webhooks."WebhookDeliveryStatus" DEFAULT 'PENDING'::webhooks."WebhookDeliveryStatus" NOT NULL,
     attempts integer DEFAULT 0 NOT NULL,
     last_attempt_at timestamp(3) without time zone,
     http_status integer,
@@ -1162,11 +893,11 @@ CREATE TABLE webhooks.webhook_endpoint_event_types (
 
 CREATE TABLE webhooks.webhook_endpoints (
     id uuid NOT NULL,
-    organization_id uuid,
+    organization_id uuid NOT NULL,
     url character varying(2048) NOT NULL,
     description text,
     signing_secret text NOT NULL,
-    status webhooks.webhook_endpoint_status DEFAULT 'active'::webhooks.webhook_endpoint_status NOT NULL,
+    status webhooks."WebhookEndpointStatus" DEFAULT 'ACTIVE'::webhooks."WebhookEndpointStatus" NOT NULL,
     custom_headers jsonb,
     consecutive_failures integer DEFAULT 0 NOT NULL,
     archived_at timestamp(3) without time zone,
@@ -1175,14 +906,8 @@ CREATE TABLE webhooks.webhook_endpoints (
     created_by uuid NOT NULL,
     previous_secret_expires_at timestamp(3) without time zone,
     previous_signing_secret text,
-    signing_secret_hint character varying(8) NOT NULL,
-    owner_service_id uuid,
-    provisioned boolean DEFAULT false NOT NULL,
-    provisioning_key character varying(300),
-    CONSTRAINT webhook_endpoints_org_or_owner CHECK (((organization_id IS NOT NULL) OR (owner_service_id IS NOT NULL)))
+    signing_secret_hint character varying(8)
 );
-
-ALTER TABLE ONLY core.idempotency_records ALTER COLUMN id SET DEFAULT nextval('core.idempotency_records_id_seq'::regclass);
 
 ALTER TABLE ONLY files.access_logs ALTER COLUMN id SET DEFAULT nextval('files.access_logs_id_seq'::regclass);
 
@@ -1191,6 +916,8 @@ ALTER TABLE ONLY files.bucket_lifecycle_policies ALTER COLUMN id SET DEFAULT nex
 ALTER TABLE ONLY files.bucket_permissions ALTER COLUMN id SET DEFAULT nextval('files.bucket_permissions_id_seq'::regclass);
 
 ALTER TABLE ONLY files.buckets ALTER COLUMN id SET DEFAULT nextval('files.buckets_id_seq'::regclass);
+
+ALTER TABLE ONLY files.idempotency_records ALTER COLUMN id SET DEFAULT nextval('files.idempotency_records_id_seq'::regclass);
 
 ALTER TABLE ONLY files.multipart_parts ALTER COLUMN id SET DEFAULT nextval('files.multipart_parts_id_seq'::regclass);
 
@@ -1203,23 +930,8 @@ ALTER TABLE ONLY auth.access_tokens
 ALTER TABLE ONLY auth.authorization_codes
     ADD CONSTRAINT authorization_codes_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY auth.branding_grants
-    ADD CONSTRAINT branding_grants_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.branding_profiles
-    ADD CONSTRAINT branding_profiles_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY auth.consent_sessions
     ADD CONSTRAINT consent_sessions_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.group_members
-    ADD CONSTRAINT group_members_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.group_roles
-    ADD CONSTRAINT group_roles_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.groups
-    ADD CONSTRAINT groups_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY auth.identity_invites
     ADD CONSTRAINT identity_invites_pkey PRIMARY KEY (id);
@@ -1242,20 +954,11 @@ ALTER TABLE ONLY auth.oauth_clients
 ALTER TABLE ONLY auth.org_selection_sessions
     ADD CONSTRAINT org_selection_sessions_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY auth.organization_invites
-    ADD CONSTRAINT organization_invites_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY auth.organization_members
     ADD CONSTRAINT organization_members_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY auth.organizations
     ADD CONSTRAINT organizations_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.password_change_grants
-    ADD CONSTRAINT password_change_grants_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.pending_identity_links
-    ADD CONSTRAINT pending_identity_links_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY auth.permissions
     ADD CONSTRAINT permissions_pkey PRIMARY KEY (id);
@@ -1271,21 +974,6 @@ ALTER TABLE ONLY auth.role_permissions
 
 ALTER TABLE ONLY auth.roles
     ADD CONSTRAINT roles_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.scim_connections
-    ADD CONSTRAINT scim_connections_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.scim_group_skipped_members
-    ADD CONSTRAINT scim_group_skipped_members_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.scim_groups
-    ADD CONSTRAINT scim_groups_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.scim_tokens
-    ADD CONSTRAINT scim_tokens_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY auth.scim_users
-    ADD CONSTRAINT scim_users_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY auth.scopes
     ADD CONSTRAINT scopes_pkey PRIMARY KEY (id);
@@ -1308,9 +996,6 @@ ALTER TABLE ONLY auth.upstream_auth_sessions
 ALTER TABLE ONLY auth.user_identities
     ADD CONSTRAINT user_identities_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY auth.user_link_tokens
-    ADD CONSTRAINT user_link_tokens_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY auth.user_roles
     ADD CONSTRAINT user_roles_pkey PRIMARY KEY (id);
 
@@ -1319,9 +1004,6 @@ ALTER TABLE ONLY auth.user_sessions
 
 ALTER TABLE ONLY auth.users
     ADD CONSTRAINT users_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY core.idempotency_records
-    ADD CONSTRAINT idempotency_records_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY core.instance
     ADD CONSTRAINT instance_pkey PRIMARY KEY (id);
@@ -1361,6 +1043,9 @@ ALTER TABLE ONLY files.buckets
 
 ALTER TABLE ONLY files.content_blobs
     ADD CONSTRAINT content_blobs_pkey PRIMARY KEY (hash);
+
+ALTER TABLE ONLY files.idempotency_records
+    ADD CONSTRAINT idempotency_records_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY files.multipart_parts
     ADD CONSTRAINT multipart_parts_pkey PRIMARY KEY (id);
@@ -1443,24 +1128,6 @@ CREATE INDEX authorization_codes_user_id_idx ON auth.authorization_codes USING b
 
 CREATE INDEX authorization_codes_user_session_id_idx ON auth.authorization_codes USING btree (user_session_id);
 
-CREATE INDEX branding_grants_client_id_idx ON auth.branding_grants USING btree (client_id);
-
-CREATE UNIQUE INDEX branding_grants_one_active ON auth.branding_grants USING btree (client_id, user_id) WHERE (revoked_at IS NULL);
-
-CREATE INDEX branding_grants_user_id_idx ON auth.branding_grants USING btree (user_id);
-
-CREATE INDEX branding_profiles_background_object_id_idx ON auth.branding_profiles USING btree (background_object_id);
-
-CREATE UNIQUE INDEX branding_profiles_client_id_key ON auth.branding_profiles USING btree (client_id);
-
-CREATE INDEX branding_profiles_favicon_object_id_idx ON auth.branding_profiles USING btree (favicon_object_id);
-
-CREATE INDEX branding_profiles_logo_dark_object_id_idx ON auth.branding_profiles USING btree (logo_dark_object_id);
-
-CREATE INDEX branding_profiles_logo_object_id_idx ON auth.branding_profiles USING btree (logo_object_id);
-
-CREATE UNIQUE INDEX branding_profiles_one_default ON auth.branding_profiles USING btree ((true)) WHERE (client_id IS NULL);
-
 CREATE INDEX consent_sessions_client_id_idx ON auth.consent_sessions USING btree (client_id);
 
 CREATE INDEX consent_sessions_expires_at_idx ON auth.consent_sessions USING btree (expires_at);
@@ -1472,24 +1139,6 @@ CREATE UNIQUE INDEX consent_sessions_token_hash_key ON auth.consent_sessions USI
 CREATE INDEX consent_sessions_user_id_client_id_expires_at_idx ON auth.consent_sessions USING btree (user_id, client_id, expires_at);
 
 CREATE INDEX consent_sessions_user_session_id_idx ON auth.consent_sessions USING btree (user_session_id);
-
-CREATE INDEX group_members_group_id_id_idx ON auth.group_members USING btree (group_id, id);
-
-CREATE UNIQUE INDEX group_members_group_id_user_id_key ON auth.group_members USING btree (group_id, user_id);
-
-CREATE INDEX group_members_user_id_idx ON auth.group_members USING btree (user_id);
-
-CREATE UNIQUE INDEX group_roles_group_id_role_id_key ON auth.group_roles USING btree (group_id, role_id);
-
-CREATE INDEX group_roles_role_id_idx ON auth.group_roles USING btree (role_id);
-
-CREATE INDEX groups_archived_at_idx ON auth.groups USING btree (archived_at);
-
-CREATE UNIQUE INDEX groups_global_slug_key ON auth.groups USING btree (slug) WHERE (organization_id IS NULL);
-
-CREATE UNIQUE INDEX groups_org_slug_key ON auth.groups USING btree (organization_id, slug) WHERE (organization_id IS NOT NULL);
-
-CREATE INDEX groups_organization_id_idx ON auth.groups USING btree (organization_id);
 
 CREATE INDEX identity_invites_expires_at_idx ON auth.identity_invites USING btree (expires_at);
 
@@ -1517,8 +1166,6 @@ CREATE UNIQUE INDEX identity_providers_slug_key ON auth.identity_providers USING
 
 CREATE UNIQUE INDEX oauth_clients_client_id_key ON auth.oauth_clients USING btree (client_id);
 
-CREATE UNIQUE INDEX oauth_clients_client_secret_key ON auth.oauth_clients USING btree (client_secret);
-
 CREATE INDEX oauth_clients_organization_id_idx ON auth.oauth_clients USING btree (organization_id);
 
 CREATE INDEX oauth_clients_owner_id_idx ON auth.oauth_clients USING btree (owner_id);
@@ -1528,16 +1175,6 @@ CREATE INDEX org_selection_sessions_expires_at_idx ON auth.org_selection_session
 CREATE UNIQUE INDEX org_selection_sessions_token_hash_key ON auth.org_selection_sessions USING btree (token_hash);
 
 CREATE INDEX org_selection_sessions_user_id_idx ON auth.org_selection_sessions USING btree (user_id);
-
-CREATE INDEX organization_invites_organization_id_created_at_idx ON auth.organization_invites USING btree (organization_id, created_at DESC);
-
-CREATE INDEX organization_invites_pending_email_idx ON auth.organization_invites USING btree (email) WHERE (status = 'pending'::auth.organization_invite_status);
-
-CREATE UNIQUE INDEX organization_invites_pending_email_key ON auth.organization_invites USING btree (organization_id, lower((email)::text)) WHERE (status = 'pending'::auth.organization_invite_status);
-
-CREATE INDEX organization_invites_status_expires_at_idx ON auth.organization_invites USING btree (status, expires_at);
-
-CREATE UNIQUE INDEX organization_invites_token_hash_key ON auth.organization_invites USING btree (token_hash);
 
 CREATE UNIQUE INDEX organization_members_organization_id_user_id_key ON auth.organization_members USING btree (organization_id, user_id);
 
@@ -1550,16 +1187,6 @@ CREATE UNIQUE INDEX organizations_code_key ON auth.organizations USING btree (co
 CREATE INDEX organizations_is_active_idx ON auth.organizations USING btree (is_active);
 
 CREATE UNIQUE INDEX organizations_slug_key ON auth.organizations USING btree (slug);
-
-CREATE INDEX password_change_grants_expires_at_idx ON auth.password_change_grants USING btree (expires_at);
-
-CREATE UNIQUE INDEX password_change_grants_token_hash_key ON auth.password_change_grants USING btree (token_hash);
-
-CREATE INDEX password_change_grants_user_id_idx ON auth.password_change_grants USING btree (user_id);
-
-CREATE INDEX pending_identity_links_link_grant_id_idx ON auth.pending_identity_links USING btree (link_grant_id);
-
-CREATE INDEX pending_identity_links_provider_id_idx ON auth.pending_identity_links USING btree (provider_id);
 
 CREATE UNIQUE INDEX permissions_name_key ON auth.permissions USING btree (name);
 
@@ -1579,6 +1206,8 @@ CREATE INDEX refresh_tokens_revoked_at_idx ON auth.refresh_tokens USING btree (r
 
 CREATE UNIQUE INDEX refresh_tokens_token_hash_key ON auth.refresh_tokens USING btree (token_hash);
 
+CREATE INDEX refresh_tokens_token_prefix_idx ON auth.refresh_tokens USING btree (token_prefix);
+
 CREATE INDEX refresh_tokens_user_id_revoked_at_expires_at_idx ON auth.refresh_tokens USING btree (user_id, revoked_at, expires_at);
 
 CREATE INDEX role_permissions_permission_id_idx ON auth.role_permissions USING btree (permission_id);
@@ -1592,28 +1221,6 @@ CREATE UNIQUE INDEX roles_custom_name_key ON auth.roles USING btree (name) WHERE
 CREATE INDEX roles_name_idx ON auth.roles USING btree (name);
 
 CREATE UNIQUE INDEX roles_service_id_name_key ON auth.roles USING btree (service_id, name);
-
-CREATE UNIQUE INDEX scim_connections_provider_id_key ON auth.scim_connections USING btree (provider_id);
-
-CREATE UNIQUE INDEX scim_group_skipped_members_scim_group_id_user_id_key ON auth.scim_group_skipped_members USING btree (scim_group_id, user_id);
-
-CREATE INDEX scim_groups_connection_id_display_name_key_idx ON auth.scim_groups USING btree (connection_id, display_name_key);
-
-CREATE INDEX scim_groups_connection_id_external_id_idx ON auth.scim_groups USING btree (connection_id, external_id);
-
-CREATE UNIQUE INDEX scim_groups_group_id_key ON auth.scim_groups USING btree (group_id);
-
-CREATE INDEX scim_tokens_connection_id_idx ON auth.scim_tokens USING btree (connection_id);
-
-CREATE UNIQUE INDEX scim_tokens_hash_key ON auth.scim_tokens USING btree (hash);
-
-CREATE UNIQUE INDEX scim_users_connection_external_id_key ON auth.scim_users USING btree (connection_id, external_id) WHERE (external_id IS NOT NULL);
-
-CREATE INDEX scim_users_connection_id_idx ON auth.scim_users USING btree (connection_id);
-
-CREATE UNIQUE INDEX scim_users_connection_user_name_key ON auth.scim_users USING btree (connection_id, user_name_key);
-
-CREATE UNIQUE INDEX scim_users_user_id_key ON auth.scim_users USING btree (user_id);
 
 CREATE UNIQUE INDEX scopes_name_key ON auth.scopes USING btree (name);
 
@@ -1633,8 +1240,6 @@ CREATE INDEX totp_setup_sessions_user_id_expires_at_idx ON auth.totp_setup_sessi
 
 CREATE INDEX totp_verifications_expires_at_idx ON auth.totp_verifications USING btree (expires_at);
 
-CREATE INDEX totp_verifications_pending_link_id_idx ON auth.totp_verifications USING btree (pending_link_id);
-
 CREATE UNIQUE INDEX totp_verifications_token_hash_key ON auth.totp_verifications USING btree (token_hash);
 
 CREATE INDEX totp_verifications_user_id_idx ON auth.totp_verifications USING btree (user_id);
@@ -1651,14 +1256,6 @@ CREATE UNIQUE INDEX user_identities_provider_id_subject_key ON auth.user_identit
 
 CREATE UNIQUE INDEX user_identities_user_id_provider_id_key ON auth.user_identities USING btree (user_id, provider_id);
 
-CREATE INDEX user_link_tokens_expires_at_idx ON auth.user_link_tokens USING btree (expires_at);
-
-CREATE UNIQUE INDEX user_link_tokens_token_hash_key ON auth.user_link_tokens USING btree (token_hash);
-
-CREATE UNIQUE INDEX user_link_tokens_user_id_live_password_key ON auth.user_link_tokens USING btree (user_id) WHERE ((used_at IS NULL) AND (purpose = ANY (ARRAY['setup'::auth.user_link_purpose, 'reset'::auth.user_link_purpose])));
-
-CREATE UNIQUE INDEX user_link_tokens_user_id_live_verify_key ON auth.user_link_tokens USING btree (user_id) WHERE ((used_at IS NULL) AND (purpose = 'verify'::auth.user_link_purpose));
-
 CREATE INDEX user_roles_organization_id_idx ON auth.user_roles USING btree (organization_id);
 
 CREATE INDEX user_roles_role_id_idx ON auth.user_roles USING btree (role_id);
@@ -1672,8 +1269,6 @@ CREATE UNIQUE INDEX user_roles_user_id_role_id_global_key ON auth.user_roles USI
 CREATE UNIQUE INDEX user_roles_user_id_role_id_org_id_key ON auth.user_roles USING btree (user_id, role_id, organization_id) WHERE (organization_id IS NOT NULL);
 
 CREATE INDEX user_sessions_expires_at_idx ON auth.user_sessions USING btree (expires_at);
-
-CREATE INDEX user_sessions_last_used_at_idx ON auth.user_sessions USING btree (last_used_at);
 
 CREATE INDEX user_sessions_organization_id_idx ON auth.user_sessions USING btree (organization_id);
 
@@ -1689,13 +1284,7 @@ CREATE INDEX users_is_active_idx ON auth.users USING btree (is_active);
 
 CREATE UNIQUE INDEX users_oauth_client_id_key ON auth.users USING btree (oauth_client_id);
 
-CREATE INDEX users_reports_to_id_idx ON auth.users USING btree (reports_to_id);
-
 CREATE INDEX users_user_type_idx ON auth.users USING btree (user_type);
-
-CREATE INDEX idempotency_records_expires_at_idx ON core.idempotency_records USING btree (expires_at);
-
-CREATE UNIQUE INDEX idempotency_records_scope_key_key ON core.idempotency_records USING btree (scope, key);
 
 CREATE INDEX outbox_dead_lettered_at_idx ON core.outbox USING btree (dead_lettered_at);
 
@@ -1710,8 +1299,6 @@ CREATE INDEX service_access_status_idx ON core.service_access USING btree (statu
 CREATE UNIQUE INDEX services_client_id_key ON core.services USING btree (client_id);
 
 CREATE UNIQUE INDEX services_namespace_key ON core.services USING btree (namespace);
-
-CREATE INDEX services_organization_id_idx ON core.services USING btree (organization_id);
 
 CREATE UNIQUE INDEX services_slug_key ON core.services USING btree (slug);
 
@@ -1749,13 +1336,15 @@ CREATE UNIQUE INDEX buckets_live_name_key ON files.buckets USING btree (name) WH
 
 CREATE INDEX buckets_organization_id_idx ON files.buckets USING btree (organization_id);
 
-CREATE INDEX buckets_owner_id_idx ON files.buckets USING btree (owner_id);
-
 CREATE INDEX buckets_policy_idx ON files.buckets USING btree (policy);
 
 CREATE INDEX buckets_service_id_idx ON files.buckets USING btree (service_id);
 
 CREATE INDEX content_blobs_orphaned_at_idx ON files.content_blobs USING btree (orphaned_at);
+
+CREATE INDEX idempotency_records_expires_at_idx ON files.idempotency_records USING btree (expires_at);
+
+CREATE UNIQUE INDEX idempotency_records_scope_key_key ON files.idempotency_records USING btree (scope, key);
 
 CREATE UNIQUE INDEX multipart_parts_upload_id_part_number_key ON files.multipart_parts USING btree (upload_id, part_number);
 
@@ -1766,8 +1355,6 @@ CREATE INDEX multipart_uploads_expires_at_idx ON files.multipart_uploads USING b
 CREATE INDEX object_versions_content_blob_hash_idx ON files.object_versions USING btree (content_blob_hash);
 
 CREATE INDEX object_versions_expiration_scan ON files.object_versions USING btree (is_current, created_at) WHERE (deleted_at IS NULL);
-
-CREATE INDEX object_versions_noncurrent_scan ON files.object_versions USING btree (noncurrent_since) WHERE ((deleted_at IS NULL) AND (is_current = false));
 
 CREATE INDEX object_versions_object_id_created_at_idx ON files.object_versions USING btree (object_id, created_at);
 
@@ -1839,10 +1426,6 @@ CREATE INDEX webhook_endpoints_archived_at_idx ON webhooks.webhook_endpoints USI
 
 CREATE INDEX webhook_endpoints_organization_id_status_idx ON webhooks.webhook_endpoints USING btree (organization_id, status);
 
-CREATE INDEX webhook_endpoints_owner_service_id_idx ON webhooks.webhook_endpoints USING btree (owner_service_id);
-
-CREATE UNIQUE INDEX webhook_endpoints_provisioning_key_key ON webhooks.webhook_endpoints USING btree (provisioning_key);
-
 ALTER TABLE audit.audit_log_entries
     ADD CONSTRAINT audit_log_entries_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
@@ -1879,36 +1462,6 @@ ALTER TABLE ONLY auth.authorization_codes
 ALTER TABLE ONLY auth.authorization_codes
     ADD CONSTRAINT authorization_codes_user_session_id_fkey FOREIGN KEY (user_session_id) REFERENCES auth.user_sessions(id) ON UPDATE CASCADE ON DELETE SET NULL;
 
-ALTER TABLE ONLY auth.branding_grants
-    ADD CONSTRAINT branding_grants_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.branding_grants
-    ADD CONSTRAINT branding_grants_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.branding_grants
-    ADD CONSTRAINT branding_grants_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.branding_grants
-    ADD CONSTRAINT branding_grants_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.branding_profiles
-    ADD CONSTRAINT branding_profiles_background_object_id_fkey FOREIGN KEY (background_object_id) REFERENCES files.objects(id) ON UPDATE CASCADE ON DELETE SET NULL;
-
-ALTER TABLE ONLY auth.branding_profiles
-    ADD CONSTRAINT branding_profiles_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.branding_profiles
-    ADD CONSTRAINT branding_profiles_favicon_object_id_fkey FOREIGN KEY (favicon_object_id) REFERENCES files.objects(id) ON UPDATE CASCADE ON DELETE SET NULL;
-
-ALTER TABLE ONLY auth.branding_profiles
-    ADD CONSTRAINT branding_profiles_logo_dark_object_id_fkey FOREIGN KEY (logo_dark_object_id) REFERENCES files.objects(id) ON UPDATE CASCADE ON DELETE SET NULL;
-
-ALTER TABLE ONLY auth.branding_profiles
-    ADD CONSTRAINT branding_profiles_logo_object_id_fkey FOREIGN KEY (logo_object_id) REFERENCES files.objects(id) ON UPDATE CASCADE ON DELETE SET NULL;
-
-ALTER TABLE ONLY auth.branding_profiles
-    ADD CONSTRAINT branding_profiles_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
 ALTER TABLE ONLY auth.consent_sessions
     ADD CONSTRAINT consent_sessions_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON UPDATE CASCADE ON DELETE CASCADE;
 
@@ -1920,30 +1473,6 @@ ALTER TABLE ONLY auth.consent_sessions
 
 ALTER TABLE ONLY auth.consent_sessions
     ADD CONSTRAINT consent_sessions_user_session_id_fkey FOREIGN KEY (user_session_id) REFERENCES auth.user_sessions(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.group_members
-    ADD CONSTRAINT group_members_added_by_fkey FOREIGN KEY (added_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.group_members
-    ADD CONSTRAINT group_members_group_id_fkey FOREIGN KEY (group_id) REFERENCES auth.groups(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.group_members
-    ADD CONSTRAINT group_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.group_roles
-    ADD CONSTRAINT group_roles_added_by_fkey FOREIGN KEY (added_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.group_roles
-    ADD CONSTRAINT group_roles_group_id_fkey FOREIGN KEY (group_id) REFERENCES auth.groups(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.group_roles
-    ADD CONSTRAINT group_roles_role_id_fkey FOREIGN KEY (role_id) REFERENCES auth.roles(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.groups
-    ADD CONSTRAINT groups_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.groups
-    ADD CONSTRAINT groups_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
 ALTER TABLE ONLY auth.identity_invites
     ADD CONSTRAINT identity_invites_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
@@ -1990,32 +1519,11 @@ ALTER TABLE ONLY auth.org_selection_sessions
 ALTER TABLE ONLY auth.org_selection_sessions
     ADD CONSTRAINT org_selection_sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
-ALTER TABLE ONLY auth.organization_invites
-    ADD CONSTRAINT organization_invites_accepted_user_id_fkey FOREIGN KEY (accepted_user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.organization_invites
-    ADD CONSTRAINT organization_invites_invited_by_fkey FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.organization_invites
-    ADD CONSTRAINT organization_invites_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
 ALTER TABLE ONLY auth.organization_members
     ADD CONSTRAINT organization_members_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
 ALTER TABLE ONLY auth.organization_members
     ADD CONSTRAINT organization_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.password_change_grants
-    ADD CONSTRAINT password_change_grants_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.password_change_grants
-    ADD CONSTRAINT password_change_grants_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.pending_identity_links
-    ADD CONSTRAINT pending_identity_links_link_grant_id_fkey FOREIGN KEY (link_grant_id) REFERENCES auth.identity_link_grants(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.pending_identity_links
-    ADD CONSTRAINT pending_identity_links_provider_id_fkey FOREIGN KEY (provider_id) REFERENCES auth.identity_providers(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
 ALTER TABLE ONLY auth.permissions
     ADD CONSTRAINT permissions_service_id_fkey FOREIGN KEY (service_id) REFERENCES core.services(id) ON UPDATE CASCADE ON DELETE RESTRICT;
@@ -2044,39 +1552,6 @@ ALTER TABLE ONLY auth.role_permissions
 ALTER TABLE ONLY auth.roles
     ADD CONSTRAINT roles_service_id_fkey FOREIGN KEY (service_id) REFERENCES core.services(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
-ALTER TABLE ONLY auth.scim_connections
-    ADD CONSTRAINT scim_connections_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_connections
-    ADD CONSTRAINT scim_connections_groups_organization_id_fkey FOREIGN KEY (groups_organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_connections
-    ADD CONSTRAINT scim_connections_provider_id_fkey FOREIGN KEY (provider_id) REFERENCES auth.identity_providers(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_group_skipped_members
-    ADD CONSTRAINT scim_group_skipped_members_scim_group_id_fkey FOREIGN KEY (scim_group_id) REFERENCES auth.scim_groups(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.scim_group_skipped_members
-    ADD CONSTRAINT scim_group_skipped_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_groups
-    ADD CONSTRAINT scim_groups_connection_id_fkey FOREIGN KEY (connection_id) REFERENCES auth.scim_connections(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_groups
-    ADD CONSTRAINT scim_groups_group_id_fkey FOREIGN KEY (group_id) REFERENCES auth.groups(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_tokens
-    ADD CONSTRAINT scim_tokens_connection_id_fkey FOREIGN KEY (connection_id) REFERENCES auth.scim_connections(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.scim_tokens
-    ADD CONSTRAINT scim_tokens_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_users
-    ADD CONSTRAINT scim_users_connection_id_fkey FOREIGN KEY (connection_id) REFERENCES auth.scim_connections(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.scim_users
-    ADD CONSTRAINT scim_users_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
 ALTER TABLE ONLY auth.totp_setup_grants
     ADD CONSTRAINT totp_setup_grants_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON UPDATE CASCADE ON DELETE CASCADE;
 
@@ -2091,9 +1566,6 @@ ALTER TABLE ONLY auth.totp_setup_sessions
 
 ALTER TABLE ONLY auth.totp_verifications
     ADD CONSTRAINT totp_verifications_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY auth.totp_verifications
-    ADD CONSTRAINT totp_verifications_pending_link_id_fkey FOREIGN KEY (pending_link_id) REFERENCES auth.pending_identity_links(id) ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE ONLY auth.totp_verifications
     ADD CONSTRAINT totp_verifications_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
@@ -2116,12 +1588,6 @@ ALTER TABLE ONLY auth.user_identities
 ALTER TABLE ONLY auth.user_identities
     ADD CONSTRAINT user_identities_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
-ALTER TABLE ONLY auth.user_link_tokens
-    ADD CONSTRAINT user_link_tokens_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY auth.user_link_tokens
-    ADD CONSTRAINT user_link_tokens_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
 ALTER TABLE ONLY auth.user_roles
     ADD CONSTRAINT user_roles_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
@@ -2143,12 +1609,6 @@ ALTER TABLE ONLY auth.user_sessions
 ALTER TABLE ONLY auth.users
     ADD CONSTRAINT users_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES auth.oauth_clients(id) ON UPDATE CASCADE ON DELETE SET NULL;
 
-ALTER TABLE ONLY auth.users
-    ADD CONSTRAINT users_reports_to_id_fkey FOREIGN KEY (reports_to_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY core.idempotency_records
-    ADD CONSTRAINT idempotency_records_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
 ALTER TABLE ONLY core.instance
     ADD CONSTRAINT instance_setup_completed_by_fkey FOREIGN KEY (setup_completed_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
@@ -2163,9 +1623,6 @@ ALTER TABLE ONLY core.services
 
 ALTER TABLE ONLY core.services
     ADD CONSTRAINT services_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY core.services
-    ADD CONSTRAINT services_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
 ALTER TABLE ONLY files.access_logs
     ADD CONSTRAINT access_logs_bucket_id_fkey FOREIGN KEY (bucket_id) REFERENCES files.buckets(id) ON UPDATE CASCADE ON DELETE SET NULL;
@@ -2213,10 +1670,10 @@ ALTER TABLE ONLY files.buckets
     ADD CONSTRAINT buckets_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
 ALTER TABLE ONLY files.buckets
-    ADD CONSTRAINT buckets_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
-ALTER TABLE ONLY files.buckets
     ADD CONSTRAINT buckets_service_id_fkey FOREIGN KEY (service_id) REFERENCES core.services(id) ON UPDATE CASCADE ON DELETE RESTRICT;
+
+ALTER TABLE ONLY files.idempotency_records
+    ADD CONSTRAINT idempotency_records_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
 ALTER TABLE ONLY files.multipart_parts
     ADD CONSTRAINT multipart_parts_upload_id_fkey FOREIGN KEY (upload_id) REFERENCES files.multipart_uploads(id) ON UPDATE CASCADE ON DELETE CASCADE;
@@ -2314,15 +1771,12 @@ ALTER TABLE ONLY webhooks.webhook_endpoints
 ALTER TABLE ONLY webhooks.webhook_endpoints
     ADD CONSTRAINT webhook_endpoints_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES auth.organizations(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
-ALTER TABLE ONLY webhooks.webhook_endpoints
-    ADD CONSTRAINT webhook_endpoints_owner_service_id_fkey FOREIGN KEY (owner_service_id) REFERENCES core.services(id) ON UPDATE CASCADE ON DELETE RESTRICT;
-
 -- Rows core needs before its first start: the system user every actor column can
 -- name, core's own service and the instance singleton. The seed adds the rest.
 INSERT INTO "auth"."users" ("id", "email", "password_hash", "name", "user_type", "is_active", "updated_at")
 VALUES ('00000000-0000-7000-8000-000000000001', 'system@tereo.internal', '!', 'tereo', 'service_account', true, now());
 
 INSERT INTO "core"."services" ("id", "slug", "name", "namespace", "created_by", "updated_at")
-VALUES ('00000000-0000-7000-8000-000000000002', 'core', 'tereo', 'tereo', '00000000-0000-7000-8000-000000000001', now());
+VALUES ('00000000-0000-7000-8000-000000000002', 'core', 'tereo', 'core', '00000000-0000-7000-8000-000000000001', now());
 
 INSERT INTO "core"."instance" ("id") VALUES (1);

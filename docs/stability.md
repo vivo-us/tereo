@@ -124,24 +124,7 @@ snapshot lists `values.yaml` keys, not their use), and the exported API of the S
 
 ## Upgrading to 1.0
 
-Only a 0.10.0 database can upgrade to 1.0; go to 0.10.0 first. The 1.0 baseline is the schema 0.10.0
-leaves, and the 36 migrations of 0.x are replaced by one, `20261208000000_baseline_1_0`. The migrate
-step (compose `migrate`, the Helm hook) runs the adopt step itself, before `prisma migrate deploy`
-(`docker/migrate-and-seed.sh`): it rewrites the migration bookkeeping to the baseline and touches no
-table or data. It refuses unless every old migration is recorded and the schema is what 0.10.0
-leaves (NOT NULL is compared by column, so the server's version does not matter). On a fresh or
-already-adopted database it does nothing. Moving a database back to 0.x is not supported.
-
-To run or dry-run it by hand against an install, use the migrate image, which needs only
-`DATABASE_URL` (its working directory is the package, so the path is relative):
-
-```sh
-docker run --rm -e DATABASE_URL=postgresql://... \
-  ghcr.io/vivo-us/tereo-migrate:<version> node dist/scripts/adoptBaseline.js --dry-run
-```
-
-Drop `--dry-run` to apply it. In a source checkout with core's env, the same step is
-`npm run cli -- adopt-baseline [--dry-run]`.
-
-`adopt-baseline` is removed in 2.0. A future major may squash migrations again; if it does, it
-will ship a one-time script like this one and say so in its upgrade notes.
+The database schema and its migrations stay private (see above). The migrate step (compose
+`migrate`, the Helm hook) runs the migrations as it does for any release; there is nothing extra to
+run for 1.0. Upgrade from 0.10.0; coming from an older release, read the upgrade checklist in 0.10.0's
+release notes first. Moving a database back to 0.x is not supported.
