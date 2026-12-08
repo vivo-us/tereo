@@ -1,7 +1,7 @@
 // @module-tag unit
 // @module-tag platform
 /**
- * The report-only check that responses the int suite triggers match the
+ * The check that responses the int suite triggers match the
  * bundled OpenAPI: operation matching, schema validation and recording, over
  * a small inline spec and a loopback app the test opens and closes.
  */
@@ -15,6 +15,8 @@ import { tmpdir } from "os";
 import path from "path";
 import {
   checkResponses,
+  conformanceFailure,
+  defaultConformanceLog,
   installResponseRecorder,
   matchOperation,
   startConformanceLog,
@@ -276,5 +278,49 @@ describe("installResponseRecorder", () => {
       204
     );
     expect(existsSync(file)).toBe(false);
+  });
+});
+
+describe("conformanceFailure", () => {
+  it("returns null without findings", () => {
+    expect(conformanceFailure([])).toBeNull();
+  });
+
+  it("lists each finding with its first errors", () => {
+    const message = conformanceFailure([
+      {
+        method: "get",
+        path: "/v1/users/{id}",
+        status: 200,
+        kind: "schema-mismatch",
+        errors: ["/id must be string", "/a x", "/b x", "/c dropped"],
+        count: 2,
+      },
+      {
+        method: "post",
+        path: "/v1/x",
+        status: 418,
+        kind: "undocumented-status",
+        count: 1,
+      },
+    ]);
+    expect(message).toContain("2 response(s)");
+    expect(message).toContain(
+      "GET /v1/users/{id} 200 schema-mismatch (x2): /id must be string; /a x; /b x"
+    );
+    expect(message).not.toContain("dropped");
+    expect(message).toContain("POST /v1/x 418 undocumented-status (x1)");
+  });
+});
+
+describe("defaultConformanceLog", () => {
+  it("is per process, under the package's .openapi-conformance", () => {
+    expect(defaultConformanceLog("/pkg")).toBe(
+      path.join(
+        "/pkg",
+        ".openapi-conformance",
+        `responses-${process.pid}.jsonl`
+      )
+    );
   });
 });

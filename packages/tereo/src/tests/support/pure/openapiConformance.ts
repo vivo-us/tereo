@@ -1,8 +1,8 @@
 /**
- * Report-only check that the JSON responses the int suite triggers match the
- * bundled OpenAPI. `globalSetup` records every `res.json` of the test server
- * (`installResponseRecorder`) when `OPENAPI_CONFORMANCE_LOG` is set, and writes
- * the findings at teardown (`writeConformanceReport`). Nothing here fails a run.
+ * Check that the JSON responses the int suite triggers match the bundled
+ * OpenAPI. `globalSetup` records every `res.json` of the test server
+ * (`installResponseRecorder`) and, at teardown, writes the findings
+ * (`writeConformanceReport`) and fails the run on any (`conformanceFailure`).
  */
 import type { Express, Response } from "express";
 import type { ValidateFunction } from "ajv";
@@ -257,3 +257,23 @@ export const writeConformanceReport = async (
 
 export const conformanceReportPath = (packageRoot: string) =>
   path.join(packageRoot, ".openapi-conformance", "report.json");
+
+/** The log of recorded responses, one per process so parallel runs and shards never share a file. */
+export const defaultConformanceLog = (packageRoot: string) =>
+  path.join(
+    packageRoot,
+    ".openapi-conformance",
+    `responses-${process.pid}.jsonl`
+  );
+
+/** The failure message for a run with findings, or null when it has none. */
+export const conformanceFailure = (
+  findings: ConformanceFinding[]
+): string | null => {
+  if (findings.length === 0) return null;
+  const lines = findings.map((f) => {
+    const errors = f.errors?.slice(0, 3).join("; ");
+    return `  ${f.method.toUpperCase()} ${f.path} ${f.status} ${f.kind} (x${f.count})${errors ? `: ${errors}` : ""}`;
+  });
+  return `${findings.length} response(s) do not match the OpenAPI:\n${lines.join("\n")}`;
+};
