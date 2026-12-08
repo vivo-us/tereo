@@ -1,6 +1,6 @@
 {
   "name": "@tereo-io/mcp",
-  "version": "0.4.0",
+  "version": "1.0.0-rc.0",
   "type": "module",
   "description": "Expose a Tereo app service's tools over the Model Context Protocol, authenticated by Tereo",
   "keywords": [
@@ -59,7 +59,7 @@
   },
   "peerDependencies": {
     "@modelcontextprotocol/client": "^2.4.0",
-    "@tereo-io/sdk": "^0.7.0",
+    "@tereo-io/sdk": "^1.0.0-rc.0",
     "express": "^5",
     "ioredis": "^6.0.0",
     "zod": "^4.2.0",

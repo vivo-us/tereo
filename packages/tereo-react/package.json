@@ -1,6 +1,6 @@
 {
   "name": "@tereo-io/react",
-  "version": "0.3.0",
+  "version": "1.0.0-rc.0",
   "type": "module",
   "description": "Sign a React app in through Tereo: OAuth with PKCE, a session shared by tabs, token-renewing API clients, permission checks and live updates",
   "keywords": [
@@ -50,7 +50,7 @@
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5",
-    "@tereo-io/sdk": "^0.7.0",
+    "@tereo-io/sdk": "^1.0.0-rc.0",
     "axios": "^1",
     "react": "^19",
     "socket.io-client": "^4",
