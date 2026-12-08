@@ -16,6 +16,7 @@ import {
   checkMajorDirs,
   compareContracts,
   gate,
+  latestTag,
   majorOf,
   nextMajor,
   parsePlan,
@@ -25,6 +26,24 @@ import {
 const plan = (bumps: Record<string, string>, name = "p.md") => ({
   name,
   bumps,
+});
+
+describe("the base tag", () => {
+  it("takes a release over its prereleases, and the highest prerelease", () => {
+    expect(
+      latestTag([
+        "tereo@1.0.0-rc.1",
+        "tereo@1.0.0",
+        "tereo@0.10.0",
+        "tereo@1.0.0-rc.10",
+      ])
+    ).toBe("tereo@1.0.0");
+    expect(
+      latestTag(["tereo@1.0.0-rc.2", "tereo@1.0.0-rc.10", "tereo@0.10.0"])
+    ).toBe("tereo@1.0.0-rc.10");
+    expect(latestTag(["tereo@0.9.3", "tereo@0.10.0"])).toBe("tereo@0.10.0");
+    expect(latestTag([])).toBeUndefined();
+  });
 });
 
 describe("next major", () => {

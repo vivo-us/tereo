@@ -21,6 +21,39 @@ const MAJOR_BUMPS = ["major", "premajor"];
 
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/;
 
+/**
+ * Semver precedence of two versions: a prerelease sorts before its release,
+ * which git's `--sort=v:refname` does not guarantee.
+ */
+export function compareVersions(a: string, b: string): number {
+  const [x, y] = [VERSION.exec(a), VERSION.exec(b)];
+  if (!x || !y) throw new Error(`Not a version: ${x ? b : a}`);
+  for (const i of [1, 2, 3]) {
+    const d = Number(x[i]) - Number(y[i]);
+    if (d !== 0) return d;
+  }
+  if (!x[4] || !y[4]) return (x[4] ? -1 : 0) - (y[4] ? -1 : 0);
+  const [p, q] = [x[4].split("."), y[4].split(".")];
+  for (let i = 0; i < Math.max(p.length, q.length); i++) {
+    if (p[i] === undefined) return -1;
+    if (q[i] === undefined) return 1;
+    const [m, n] = [/^\d+$/.test(p[i]), /^\d+$/.test(q[i])];
+    if (m && n && p[i] !== q[i]) return Number(p[i]) - Number(q[i]);
+    if (m !== n) return m ? -1 : 1;
+    if (p[i] !== q[i]) return p[i] < q[i] ? -1 : 1;
+  }
+  return 0;
+}
+
+/** The newest of `tereo@<version>` tags by semver precedence. */
+export function latestTag(tags: readonly string[]): string | undefined {
+  return tags
+    .filter((t) => VERSION.test(t.replace(/^tereo@/, "")))
+    .sort((a, b) =>
+      compareVersions(b.replace(/^tereo@/, ""), a.replace(/^tereo@/, ""))
+    )[0];
+}
+
 /** Parses the front matter of a version plan file. */
 export function parsePlan(name: string, text: string): VersionPlan {
   const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);

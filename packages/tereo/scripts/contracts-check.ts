@@ -19,6 +19,7 @@ import {
   checkMajorDirs,
   compareContracts,
   gate,
+  latestTag,
   majorOf,
   type Contracts,
 } from "../src/tests/support/pure/contractGate.js";
@@ -37,7 +38,7 @@ const git = (...a: string[]) => run("git", a);
 
 const tag =
   baseArg ??
-  git("tag", "-l", "tereo@*", "--sort=-v:refname").stdout.split("\n")[0];
+  latestTag(git("tag", "-l", "tereo@*").stdout.split("\n").filter(Boolean));
 if (!tag) {
   out("No tereo@* tag to compare with; nothing to check.");
   process.exit(0);
