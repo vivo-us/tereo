@@ -40,21 +40,20 @@ describe("the 409 of an operation taking Idempotency-Key", () => {
   });
 
   it("accepts every idempotency conflict code", () => {
-    const findings = operations.flatMap(({ path, method }) =>
-      CODES.flatMap((error) =>
-        checkResponses(spec as never, [
-          {
-            method,
-            route: path,
-            status: 409,
-            body: {
-              error,
-              error_description: "x",
-              request_id: "r",
-            },
-          },
-        ]).map((f) => `${method.toUpperCase()} ${path} ${error}: ${f.kind}`)
+    // One call, so the spec's validators compile once.
+    const findings = checkResponses(
+      spec as never,
+      operations.flatMap(({ path, method }) =>
+        CODES.map((error) => ({
+          method,
+          route: path,
+          status: 409,
+          body: { error, error_description: "x", request_id: "r" },
+        }))
       )
+    ).map(
+      (f) =>
+        `${f.method.toUpperCase()} ${f.path}: ${f.kind} ${f.errors?.join("; ") ?? ""}`
     );
     expect(findings).toEqual([]);
   });
