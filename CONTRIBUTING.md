@@ -26,9 +26,9 @@ part of core works, and [CLAUDE.md](CLAUDE.md) lists the conventions the code fo
   added only for what Prisma cannot express.
 - **Public contract**: the API, events, env vars, Helm values, CLI, provisioning schema and
   packages are frozen except for additions ([docs/stability.md](docs/stability.md)). CI compares
-  the API and the provisioning schema with the last release (`npm run openapi:breaking`, oasdiff) and
-  the rest with the snapshots in `packages/tereo/contracts/v1/`; update a snapshot
-  (`npm run contracts:freeze -w tereo`) only for a reviewed addition.
+  all of them with the last release (`npm run contracts:check`) and fails on a break unless a version
+  plan bumps `core` by a major; then `packages/tereo/contracts/v<N>/` must be regenerated
+  (`npm run contracts:generate -w tereo`, never by hand).
 - **Version plans**: a change to `tereo` or `tereo-ui` (the `core` group, which versions the image
   and chart), `@tereo-io/sdk`, `@tereo-io/mcp` or `@tereo-io/react` needs one. Run
   `npm run version-plan` and commit the file it writes. A breaking change is `major`. CI's version-plan check says when one is missing ([Releases](docs/code-style.md#releases)).

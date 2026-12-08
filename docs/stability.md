@@ -95,35 +95,44 @@ and the release notes say so.
 
 ## How CI enforces it
 
-- **`/v1` API and provisioning schema, against the last release.** `npm run openapi:breaking`
-  (`scripts/openapi-breaking.ts`) reads `openapi/bundled-openapi.yaml` and `provisioning.schema.json`
-  from the newest `tereo@*` tag and compares them with the working tree using
-  [oasdiff](https://github.com/oasdiff/oasdiff) (a pinned release, checksum-verified), failing on any
-  breaking change: a removed path, operation, response status or response field, a changed type, a new
-  required request field or parameter, a removed enum value, a tightened input limit. Additions pass,
-  and so do new enum values in responses (a warning). The provisioning schema is compared as the request
-  body of one operation. oasdiff does not look at webhooks, so the script turns each webhook into a
-  path whose response is the payload, and a removed or retyped payload property is caught like a
-  response property. `openapi/oasdiff-severity.txt` sets which changes are errors. The same command
-  checks it locally; pass another tag to compare with it.
+- **Against the last release: `npm run contracts:check`.** One command, run by CI (and locally), compares
+  the working tree with the newest `tereo@*` tag (`-- --base <tag>` picks another). `/v1` API and
+  provisioning schema: it reads `openapi/bundled-openapi.yaml` and `provisioning.schema.json` from the tag and
+  compares them using [oasdiff](https://github.com/oasdiff/oasdiff) (a pinned release, checksum-verified),
+  failing on any breaking change: a removed path, operation, response status or response field, a changed
+  type, a new required request field or parameter, a removed enum value, a tightened input limit.
+  Additions pass, and so do new enum values in responses (a warning; `-- --verbose` lists the warnings).
+  The provisioning schema is compared as the request body of one operation. oasdiff does not look at
+  webhooks, so the script turns each webhook into a path whose response is the payload, and a removed or
+  retyped payload property is caught like a response property. `openapi/oasdiff-severity.txt` sets which
+  changes are errors.
 - **Responses match the spec.** The int suite records every JSON response and checks it against the
   bundled OpenAPI at teardown (`src/tests/support/pure/openapiConformance.ts`), so the compared spec
   is true as well as stable.
-- **Other contracts.** `contracts/v1/` holds snapshots of the env vars (names and whether each is
-  required), event type names, CLI command names and Helm values keys (`env.json`, `events.json`,
-  `cli.json`, `helm-values.json`).
-  `src/tests/conventions/frozenContracts.unit.test.ts` compares them: additions pass, removals fail.
-- **Updating a snapshot.** After an addition to one of those lists has been reviewed, run
-  `npm run contracts:freeze -w tereo` and commit the diff, so later changes are held to the larger
-  contract. Never run it to make a removal or a tightening pass.
+- **Other contracts.** `contracts/v<N>/` holds generated files for the major the core ships as: env vars
+  (names and whether each is required), event type names and socket refusal codes, CLI command names and
+  Helm values keys (`env.json`, `events.json`, `cli.json`, `helm-values.json`). The check compares
+  the current ones with the newest `contracts/v<M>/` at the tag: a removed env var, a new required one, an
+  optional one made required, a removed event type, refusal, command or Helm key is a break. A tag with no
+  `contracts/` (0.10.0) has nothing to compare, so those four are skipped.
+- **How a major is declared.** A break fails CI unless an unreleased version plan in `.nx/version-plans/`
+  bumps `core` (or `tereo`) by `major` or `premajor`, and that plan makes a later major than the base tag's;
+  the breaks are then printed as warnings naming the plan. The next major is the current `packages/tereo`
+  version's major plus one when such a plan exists (`major` from `1.0.0-rc.0` finishes 1.0.0), else the
+  current major.
+- **Generated files.** `npm run contracts:generate -w tereo` writes `contracts/v<next>/`; nobody edits
+  them. CI regenerates them into a temporary directory and fails on a difference or a missing directory,
+  so a pending major plan needs its `contracts/v<N>/` committed. Older majors are immutable: every
+  `contracts/v<k>/` below the next must equal the tag's copy, and a `contracts/v<k>` above the next (left
+  from a dropped major plan) fails.
 - **Packages.** The SDK, mcp and react are held by their type tests and semver review, with a
   version plan on every change.
 
 **Review only.** No test catches these, so a reviewer must: changing the status code or error
 `code` of an existing condition, changing what a field or route means, changing a default, making
-an env var effectively required through a production-only refinement (the snapshot records
+an env var effectively required through a production-only refinement (the generated file records
 required-ness only as the schema states it), a Helm key that a template stops reading (the
-snapshot lists `values.yaml` keys, not their use), and the exported API of the SDK, mcp and react
+generated file lists `values.yaml` keys, not their use), and the exported API of the SDK, mcp and react
 (type tests catch some of it; semver review does the rest).
 
 ## Upgrading to 1.0

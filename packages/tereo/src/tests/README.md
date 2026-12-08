@@ -132,14 +132,13 @@ printed and written to `.openapi-conformance/report.json`, and the run fails if 
 recording is `.openapi-conformance/responses-<pid>.jsonl`, one per process; `OPENAPI_CONFORMANCE_LOG`
 overrides the path. A finding means the spec or the route is wrong: fix one of them.
 
-## Frozen contracts
+## Public contracts
 
-One unit convention test holds the 1.0 contract's lists ([docs/stability.md](../../../../docs/stability.md)):
-`conventions/frozenContracts.unit.test.ts` compares env vars, event types, CLI commands and Helm values
-with `contracts/v1/`. The HTTP API and the provisioning schema are not tests: CI runs oasdiff against the
-last release (`npm run openapi:breaking` at the repo root). Additions pass; removals and tightening fail.
-What they do not check (status and error-code changes, meaning, defaults, exports) is review-only, listed in
-the doc. After a reviewed addition, `npm run contracts:freeze -w tereo` rewrites the snapshots.
+The contracts are not compared by a test: CI runs `npm run contracts:check` at the repo root, against the
+last release ([docs/stability.md](../../../../docs/stability.md)). `conventions/contractGate.unit.test.ts`
+holds that command's rules (which major is next, what counts as a break, when a major plan allows it, the
+`contracts/v<N>/` directory rules) over inline inputs. What the check does not cover (status and error-code
+changes, meaning, defaults, exports) is review-only, listed in the doc.
 
 ## Conventions inside a file
 

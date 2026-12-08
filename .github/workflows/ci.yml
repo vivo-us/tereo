@@ -92,10 +92,12 @@ jobs:
       - name: Lint and bundle OpenAPI spec
         run: npm run openapi:check
 
-      # The API and the provisioning schema against the newest tereo@* tag
-      # (checkout fetched every tag), with a pinned, checksum-verified oasdiff.
-      - name: Check the API for breaking changes
-        run: npm run openapi:breaking
+      # The API, provisioning schema, env vars, events, CLI and Helm values
+      # against the newest tereo@* tag (checkout fetched every tag), with a
+      # pinned, checksum-verified oasdiff. A break passes only with a pending
+      # core major version plan, which also needs contracts/v<next>/ generated.
+      - name: Check the contracts against the last release
+        run: npm run contracts:check
 
       - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
         with:

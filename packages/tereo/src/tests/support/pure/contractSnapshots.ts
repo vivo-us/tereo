@@ -1,7 +1,7 @@
 /**
- * The current state of each frozen contract, in the shape its snapshot under
- * `contracts/v1/` records. `scripts/contracts-freeze.ts` writes these; the
- * frozen-contracts test compares them with what is committed.
+ * The current state of each public contract, in the shape of its file under
+ * `contracts/v<N>/`. `scripts/contracts-generate.ts` writes these and
+ * `scripts/contracts-check.ts` compares them with what is committed.
  */
 import { CONNECT_REFUSALS } from "@tereo-io/sdk/realtime";
 import { COMMAND_NAMES } from "../../../cli/commands.js";

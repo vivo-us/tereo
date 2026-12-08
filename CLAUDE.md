@@ -78,11 +78,12 @@ Read [README.md](README.md) first; its _Current state_ section lists what is don
 - **Public contracts are frozen** ([docs/stability.md](docs/stability.md)): from 1.0 the `/v1` API, OAuth/SCIM,
   events, token claims, env vars, Helm values, CLI commands, provisioning schema and the packages' exports
   change by addition only; removing or tightening needs `/v2` or a major, after a deprecation window of 6+
-  months. The `/v1` API (webhook payloads included) and the provisioning schema are compared with
-  the last `tereo@*` release tag by oasdiff (`npm run openapi:breaking`, run by CI); env vars, event types, CLI
-  commands and Helm values with the snapshots in `packages/tereo/contracts/v1/*.json`, by the `frozenContracts`
-  convention test. Run `npm run contracts:freeze -w tereo` only to record a reviewed addition, never to make a
-  failing compare pass. Status or error-code changes,
+  months. `npm run contracts:check` (run by CI) compares
+  the `/v1` API (webhook payloads included) and the provisioning schema by oasdiff, and env vars, event types, CLI
+  commands and Helm values by the generated `packages/tereo/contracts/v<N>/*.json`, with the last `tereo@*` release
+  tag. A break fails unless an unreleased version plan bumps `core` by a major, which then also needs the next
+  major's files (`npm run contracts:generate -w tereo`; generated, never hand-edited; older majors are immutable).
+  Status or error-code changes,
   changed meaning, default changes, production-only env refinements, unread Helm keys and the packages'
   exports are review-only (the doc lists them).
 - **ESM only.** Every package is `"type": "module"` with `.js` extensions on all relative imports,

@@ -26,7 +26,7 @@ A change to `tereo` (the `core` group, which versions the image and chart) or to
 The API, events, env vars, Helm values, CLI, provisioning schema and package exports are frozen
 except for additions ([docs/stability.md](docs/stability.md)).
 
-- [ ] This change touches a public contract (an addition only, with the snapshot updated where there is one; `npm run openapi:breaking` checks the API), or it does not
+- [ ] This change touches a public contract: `npm run contracts:check` passes, or the PR carries a `core` major version plan (and the generated `contracts/v<N>/` files); or it does not
 
 ## Testing
 
