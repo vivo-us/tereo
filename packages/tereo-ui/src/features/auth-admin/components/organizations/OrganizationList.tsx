@@ -3,18 +3,13 @@ import ArchiveRestoreOrganizationListButton from "./buttons/ArchiveRestoreOrgani
 import type { Organization } from "@/features/auth-admin/api/organizations/types";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import CreateOrganizationModal from "./modals/CreateOrganizationModal";
-import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
+import { Badge, Page, Row, TableCellLink } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import {
-  Badge,
-  InfiniteScroll,
-  Page,
-  Row,
-  TableCellLink,
-} from "@kosmeo-ui/react";
 
 /**
  * Whether any row offers an action: archiving is offered only for an
@@ -150,7 +145,7 @@ export const OrganizationList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<Organization>
+      <InfiniteList<Organization>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -163,7 +158,7 @@ export const OrganizationList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
-        emptyMessage={asEmptyMessage(
+        emptyMessage={
           <ListEmpty
             onCreate={
               hasPermission("tereo.organizations.write")
@@ -174,7 +169,7 @@ export const OrganizationList = () => {
           >
             No organizations found
           </ListEmpty>
-        )}
+        }
         onRowClick={(org) => navigate(`/auth-admin/organizations/${org.id}`)}
         hideSelectColumn
       />

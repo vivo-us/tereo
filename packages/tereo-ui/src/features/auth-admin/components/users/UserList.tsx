@@ -1,10 +1,11 @@
 import useInfiniteUsers from "@/features/auth-admin/api/users/useInfiniteUsers";
-import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import { UserStatusBadge, userTypeLabel } from "./UserStatusBadge";
-import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import type { User } from "@/features/auth-admin/api/users/types";
+import { Badge, Page, TableCellLink } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
 import CreateUserModal from "./modals/CreateUserModal";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
@@ -122,7 +123,7 @@ export const UserList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<User>
+      <InfiniteList<User>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -135,7 +136,7 @@ export const UserList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
-        emptyMessage={asEmptyMessage(
+        emptyMessage={
           <ListEmpty
             onCreate={
               hasPermission("tereo.users.write")
@@ -146,7 +147,7 @@ export const UserList = () => {
           >
             No users found
           </ListEmpty>
-        )}
+        }
         onRowClick={(u) => navigate(`/auth-admin/users/${u.id}`)}
         hideSelectColumn
       />

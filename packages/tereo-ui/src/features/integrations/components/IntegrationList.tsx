@@ -1,11 +1,12 @@
 import useInfiniteIntegrations from "@/features/integrations/api/useInfiniteIntegrations";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
-import { InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import CreateIntegrationModal from "./modals/CreateIntegrationModal";
 import type { Integration } from "@/features/integrations/api/types";
 import { IntegrationStatusBadge, ScopeBadge } from "./StatusBadges";
-import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
+import { InfiniteList } from "@/components/InfiniteList";
+import { Page, TableCellLink } from "@kosmeo-ui/react";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -86,7 +87,7 @@ export const IntegrationList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<Integration>
+      <InfiniteList<Integration>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -99,7 +100,7 @@ export const IntegrationList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
-        emptyMessage={asEmptyMessage(
+        emptyMessage={
           <ListEmpty
             onCreate={
               hasPermission("tereo.integrations.write")
@@ -110,7 +111,7 @@ export const IntegrationList = () => {
           >
             No integrations found
           </ListEmpty>
-        )}
+        }
         onRowClick={(i) => navigate(`/integrations/${i.id}`)}
         hideSelectColumn
       />

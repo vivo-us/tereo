@@ -68,6 +68,7 @@ describe("PendingInvites", () => {
           invite("sending", { emailStatus: "pending" }),
           invite("failed", { emailStatus: "failed" }),
           invite("plain", { emailed: false, emailStatus: null }),
+          invite("mystery", { emailStatus: "unknown" }),
         ],
         hasMore: false,
         nextCursor: null,
@@ -78,8 +79,9 @@ describe("PendingInvites", () => {
     expect(await screen.findByText("Sent")).toBeInTheDocument();
     expect(screen.getByText("Sending")).toBeInTheDocument();
     expect(screen.getByText("Failed")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Resend" })).toHaveLength(3);
-    expect(screen.getAllByRole("button", { name: "Revoke" })).toHaveLength(4);
+    expect(screen.getByText("Unknown")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Resend" })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: "Revoke" })).toHaveLength(5);
   });
 
   it("Resend posts to the invite's resend route", async () => {

@@ -1,13 +1,14 @@
 import useInfiniteServices from "@/features/services/api/useInfiniteServices";
-import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import type { ServiceListItem } from "@/features/services/api/types";
-import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
+import { Badge, Page, TableCellLink } from "@kosmeo-ui/react";
 import CreateServiceModal from "./modals/CreateServiceModal";
+import { InfiniteList } from "@/components/InfiniteList";
 import { CORE_SERVICE_ID } from "@/lib/coreService";
 import { formatDateTime } from "@/utils/formatDate";
 import { ServiceStatusBadge } from "./StatusBadges";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -99,7 +100,7 @@ export const ServiceList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<ServiceListItem>
+      <InfiniteList<ServiceListItem>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -112,7 +113,7 @@ export const ServiceList = () => {
             ? () => setShowCreateModal(true)
             : undefined
         }
-        emptyMessage={asEmptyMessage(
+        emptyMessage={
           <ListEmpty
             onCreate={
               hasPermission("tereo.services.write")
@@ -123,7 +124,7 @@ export const ServiceList = () => {
           >
             No services found
           </ListEmpty>
-        )}
+        }
         onRowClick={(s) => navigate(`/services/${s.id}`)}
         hideSelectColumn
       />

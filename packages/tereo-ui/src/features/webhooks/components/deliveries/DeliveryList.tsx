@@ -1,12 +1,13 @@
 import useInfiniteDeliveries from "@/features/webhooks/api/deliveries/useInfiniteDeliveries";
 import { DeliveryStatusBadge } from "@/features/webhooks/components/badges";
-import { Button, InfiniteScroll, TableCellButton } from "@kosmeo-ui/react";
 import BulkRetryDeliveriesModal from "./modals/BulkRetryDeliveriesModal";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
-import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
 import RetryDeliveryButton from "./buttons/RetryDeliveryButton";
 import DeliveryDetailModal from "./modals/DeliveryDetailModal";
+import { Button, TableCellButton } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
 import { formatDateTime } from "@/utils/formatDate";
+import { ListEmpty } from "@/components/ListEmpty";
 import "@/features/webhooks/components/styles.css";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -156,7 +157,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
           </Button>
         </div>
       )}
-      <InfiniteScroll<WebhookDelivery>
+      <InfiniteList<WebhookDelivery>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -165,9 +166,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
         columns={columns}
         onReload={reload}
         onRowClick={(d) => setOpenDeliveryId(d.id)}
-        emptyMessage={asEmptyMessage(
-          <ListEmpty>No deliveries found</ListEmpty>
-        )}
+        emptyMessage={<ListEmpty>No deliveries found</ListEmpty>}
         hideSelectColumn
       />
       <DeliveryDetailModal

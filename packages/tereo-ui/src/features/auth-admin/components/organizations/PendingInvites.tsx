@@ -32,6 +32,7 @@ const EMAIL_STATUS: Record<
   sent: { label: "Sent", variant: "success" },
   pending: { label: "Sending", variant: "secondary" },
   failed: { label: "Failed", variant: "danger" },
+  unknown: { label: "Unknown", variant: "secondary" },
 };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

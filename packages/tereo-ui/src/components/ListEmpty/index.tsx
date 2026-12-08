@@ -1,5 +1,5 @@
 import { Button, EmptyState } from "@kosmeo-ui/react";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface ListEmptyProps {
   /** What is missing, in sentence case: "No users found". */
@@ -28,10 +28,3 @@ export const ListEmpty = ({
     {children}
   </EmptyState>
 );
-
-/**
- * InfiniteScroll renders `emptyMessage` as children but types it as a string,
- * so a ListEmpty has to be passed through this.
- */
-export const asEmptyMessage = (node: ReactElement): string =>
-  node as unknown as string;

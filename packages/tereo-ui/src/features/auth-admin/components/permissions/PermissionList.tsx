@@ -1,8 +1,9 @@
 import useInfinitePermissions from "@/features/auth-admin/api/permissions/useInfinitePermissions";
 import type { Permission } from "@/features/auth-admin/api/permissions/types";
-import { InfiniteScroll, Page, TableCellButton } from "@kosmeo-ui/react";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
-import { ListEmpty, asEmptyMessage } from "@/components/ListEmpty";
+import { Page, TableCellButton } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
+import { ListEmpty } from "@/components/ListEmpty";
 import useServices from "@/hooks/useServices";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -121,7 +122,7 @@ export const PermissionList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<Permission>
+      <InfiniteList<Permission>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -130,9 +131,7 @@ export const PermissionList = () => {
         columns={columns}
         onReload={reload}
         onRowClick={setPermission}
-        emptyMessage={asEmptyMessage(
-          <ListEmpty>No permissions found</ListEmpty>
-        )}
+        emptyMessage={<ListEmpty>No permissions found</ListEmpty>}
         hideSelectColumn
       />
       <PermissionDetailModal
