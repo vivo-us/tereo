@@ -1,0 +1,10 @@
+{
+  "commands": [
+    "generate-secret",
+    "outbox-replay",
+    "provision",
+    "provisioning-schema",
+    "register-core",
+    "rewrap-master-key"
+  ]
+}

@@ -225,7 +225,7 @@ type Spec = {
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch"];
 
 /** A resolver for `#/...` references into one spec document. */
-const resolverFor =
+export const resolverFor =
   (spec: Spec): Resolve =>
   (node) => {
     let value = node as Schema | undefined;

@@ -5,6 +5,7 @@ import { runOutboxReplayCli } from "./outboxReplay/index.js";
 import { runRegisterCoreCli } from "./registerCore/index.js";
 import { disconnectDatabase } from "../utils/db/index.js";
 import { runRewrapCli } from "./rewrapMasterKey/index.js";
+import { COMMANDS, helpLine } from "./commands.js";
 import {
   runProvisionCli,
   runProvisioningSchemaCli,
@@ -18,24 +19,7 @@ async function main() {
     console.error("Usage: npm run cli -- <command> [options]");
     console.error("");
     console.error("Commands:");
-    console.error(
-      "  rewrap-master-key    Re-wrap every wrapped DEK under the active master key"
-    );
-    console.error(
-      "  outbox-replay        Return dead-lettered outbox rows to the reaper"
-    );
-    console.error(
-      "  generate-secret      Print a new client secret in the tereo_sk_ format"
-    );
-    console.error(
-      "  provision            Apply the provisioning documents [--path <path>] [--dry-run]"
-    );
-    console.error(
-      "  provisioning-schema  Print the JSON Schema provisioning documents validate against"
-    );
-    console.error(
-      "  register-core        Register this release's own declaration [--accept-older, after a rollback]"
-    );
+    for (const c of COMMANDS) console.error(helpLine(c));
     process.exit(command ? 0 : 1);
   }
 
