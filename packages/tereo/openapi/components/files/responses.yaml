@@ -107,6 +107,9 @@ FilesConflictResponse:
               - too_many_multipart_uploads
               - multipart_staged_bytes_exceeded
               - multipart_complete_in_progress
+              - idempotency_key_reused
+              - idempotency_key_in_progress
+              - idempotency_response_not_stored
           error_description:
             description: A human-readable explanation of the error
             type: string

@@ -1778,6 +1778,8 @@ paths:
                   provider:
                     type: string
                     description: With `sso_required`, the slug of the provider to sign in with
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -2274,6 +2276,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -2398,6 +2402,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -2538,6 +2544,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -2605,6 +2613,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -2683,6 +2693,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3026,6 +3038,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3144,6 +3158,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3209,6 +3225,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CheckPermissionForbiddenResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3254,6 +3272,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CheckPermissionForbiddenResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3345,6 +3365,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3410,6 +3432,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/CrossOriginRefusedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3463,6 +3487,8 @@ paths:
         '400':
           $ref: '#/components/responses/ProtocolBadRequestResponse'
           description: '`invalid_request` (with `issues`, e.g. the password rules), `password_unchanged`, `invalid_change_grant` or `change_expired`'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3521,6 +3547,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/LoginTotpSetupForbiddenResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -3577,6 +3605,8 @@ paths:
           $ref: '#/components/responses/OAuth2ErrorResponse'
         '403':
           $ref: '#/components/responses/LoginTotpSetupForbiddenResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
         '429':
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
@@ -4804,6 +4834,9 @@ paths:
                     type: string
                     enum:
                       - sso_required
+                      - idempotency_key_reused
+                      - idempotency_key_in_progress
+                      - idempotency_response_not_stored
                   error_description:
                     type: string
         '413':
@@ -30027,6 +30060,9 @@ components:
                 enum:
                   - not_archived
                   - managed_by_provisioning
+                  - idempotency_key_reused
+                  - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -30093,6 +30129,9 @@ components:
                   - system_user_not_allowed
                   - managed_by_scim
                   - conflict
+                  - idempotency_key_reused
+                  - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -30193,6 +30232,9 @@ components:
                   - too_many_multipart_uploads
                   - multipart_staged_bytes_exceeded
                   - multipart_complete_in_progress
+                  - idempotency_key_reused
+                  - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -30422,6 +30464,7 @@ components:
                   - idempotency_key_reused
                   - managed_by_provisioning
                   - managed_by_integration
+                  - idempotency_response_not_stored
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -30515,6 +30558,7 @@ components:
                 enum:
                   - idempotency_key_in_progress
                   - idempotency_key_reused
+                  - idempotency_response_not_stored
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -30664,6 +30708,9 @@ components:
                 enum:
                   - nothing_to_retry
                   - content_redacted
+                  - idempotency_key_reused
+                  - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 type: string
               request_id:
@@ -30697,6 +30744,9 @@ components:
                   - slug_taken
                   - connection_in_use
                   - connection_is_default
+                  - idempotency_key_reused
+                  - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 type: string
               request_id:
@@ -30806,6 +30856,7 @@ components:
                   - connection_disabled
                   - idempotency_key_in_progress
                   - idempotency_key_reused
+                  - idempotency_response_not_stored
               error_description:
                 type: string
               request_id:
@@ -30938,6 +30989,34 @@ components:
                 type: string
                 enum:
                   - not_found
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+            required:
+              - error
+              - error_description
+    ProtocolPayloadTooLargeResponse:
+      description: |
+        Payload too large (`payload_too_large`): the request body exceeds the
+        10 kB limit of the OAuth routes. The body has no `request_id`; the ID is
+        in the `X-Request-Id` response header.
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: Error code
+                type: string
+                enum:
+                  - payload_too_large
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -31394,6 +31473,9 @@ components:
                   - scim_token_limit
                   - scim_connection_exists
                   - scim_groups_exist
+                  - idempotency_key_reused
+                  - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 type: string
               request_id:
@@ -31581,6 +31663,9 @@ components:
                 enum:
                   - managed_by_provisioning
                   - conflict
+                  - idempotency_key_reused
+                  - idempotency_key_in_progress
+                  - idempotency_response_not_stored
               error_description:
                 type: string
               provisionedFrom:

@@ -280,6 +280,9 @@ NotArchivedResponse:
             enum:
               - not_archived
               - managed_by_provisioning
+              - idempotency_key_reused
+              - idempotency_key_in_progress
+              - idempotency_response_not_stored
           error_description:
             description: A human-readable explanation of the error
             type: string
@@ -457,6 +460,35 @@ ProtocolRateLimitResponse:
             type: integer
             minimum: 0
             example: 1
+        required:
+          - error
+          - error_description
+
+ProtocolPayloadTooLargeResponse:
+  description: |
+    Payload too large (`payload_too_large`): the request body exceeds the
+    10 kB limit of the OAuth routes. The body has no `request_id`; the ID is
+    in the `X-Request-Id` response header.
+  headers:
+    X-RateLimit-Limit:
+      $ref: "./headers.yaml#/X-RateLimit-Limit"
+    X-RateLimit-Remaining:
+      $ref: "./headers.yaml#/X-RateLimit-Remaining"
+    X-RateLimit-Reset:
+      $ref: "./headers.yaml#/X-RateLimit-Reset"
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          error:
+            description: Error code
+            type: string
+            enum:
+              - payload_too_large
+          error_description:
+            description: A human-readable explanation of the error
+            type: string
         required:
           - error
           - error_description

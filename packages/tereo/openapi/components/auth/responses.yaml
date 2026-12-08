@@ -386,6 +386,9 @@ BrandingConflictResponse:
             enum:
               - managed_by_provisioning
               - conflict
+              - idempotency_key_reused
+              - idempotency_key_in_progress
+              - idempotency_response_not_stored
           error_description:
             type: string
           provisionedFrom:
@@ -459,6 +462,9 @@ GroupConflictResponse:
               - system_user_not_allowed
               - managed_by_scim
               - conflict
+              - idempotency_key_reused
+              - idempotency_key_in_progress
+              - idempotency_response_not_stored
           error_description:
             description: A human-readable explanation of the error
             type: string
@@ -495,6 +501,9 @@ ScimConflictResponse:
               - scim_token_limit
               - scim_connection_exists
               - scim_groups_exist
+              - idempotency_key_reused
+              - idempotency_key_in_progress
+              - idempotency_response_not_stored
           error_description:
             type: string
           request_id:

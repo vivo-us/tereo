@@ -119,6 +119,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
