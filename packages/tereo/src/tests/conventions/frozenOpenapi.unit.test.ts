@@ -287,6 +287,204 @@ describe("rule A over inline specs", () => {
   });
 });
 
+describe("rule A: unions, webhooks, limits, allOf, templates", () => {
+  const nullableUnion = (inner: Json) => ({ oneOf: [inner, { type: "null" }] });
+  const u = obj({ a: str, b: str });
+  const field = (schema: Json) => obj({ f: schema });
+
+  it("fails a nullable union rewritten as a type list that drops a property", () => {
+    const out = compare(
+      withResponse(field(nullableUnion(ref("U"))), { U: u }),
+      withResponse(field({ ...obj({ a: str }), type: ["object", "null"] }))
+    );
+    expect(out.join()).toContain(".b: property removed");
+  });
+
+  it("passes an equivalent rewrite between a union and a type list", () => {
+    const flat = { ...obj({ a: str, b: str }), type: ["object", "null"] };
+    const frozen = withResponse(field(nullableUnion(ref("U"))), { U: u });
+    const current = withResponse(field(flat));
+    expect(compare(frozen, current)).toEqual([]);
+    expect(compare(current, frozen)).toEqual([]);
+    const req = (s: Json) => withRequest(field(s), [], { U: u });
+    expect(compare(req(nullableUnion(ref("U"))), req(flat))).toEqual([]);
+  });
+
+  it("fails a type list rewritten as a union whose branch drops a property", () => {
+    const out = compare(
+      withResponse(field({ ...u, type: ["object", "null"] })),
+      withResponse(field(nullableUnion(obj({ a: str }))))
+    );
+    expect(out.join()).toContain(".b: property removed");
+  });
+
+  it("fails a response that starts to return null through a union", () => {
+    const out = compare(
+      withResponse(field(u)),
+      withResponse(field(nullableUnion(u)))
+    );
+    expect(out.join()).toContain('type "null" is new in the response');
+  });
+
+  it("fails a request that stops accepting null when a union is flattened", () => {
+    const out = compare(
+      withRequest(field(nullableUnion(u))),
+      withRequest(field(u))
+    );
+    expect(out.join()).toContain('type "null" no longer accepted');
+  });
+
+  it("fails a removed webhook and a webhook body that loses a property", () => {
+    const hook = (schema: Json) => ({
+      post: {
+        requestBody: { content: { "application/json": { schema } } },
+      },
+    });
+    const frozen = {
+      paths: {},
+      webhooks: { thing: hook(obj({ a: str, b: str })) },
+    };
+    expect(compare(frozen, { paths: {} }).join()).toContain("thing");
+    expect(
+      compare(frozen, {
+        paths: {},
+        webhooks: { thing: hook(obj({ a: str })) },
+      }).join()
+    ).toContain(".b: property removed");
+    expect(
+      compare(frozen, {
+        paths: {},
+        webhooks: {
+          thing: hook(obj({ a: str, b: str, c: str }, { required: ["c"] })),
+        },
+      })
+    ).toEqual([]);
+  });
+
+  describe("tighter input limits", () => {
+    const cases: [string, Json, Json][] = [
+      ["maxLength decreased", { maxLength: 10 }, { maxLength: 5 }],
+      ["maxLength added", {}, { maxLength: 5 }],
+      ["maxItems added", { type: "array" }, { type: "array", maxItems: 3 }],
+      ["maximum decreased", { maximum: 10 }, { maximum: 9 }],
+      ["exclusiveMaximum added", {}, { exclusiveMaximum: 9 }],
+      ["minLength increased", { minLength: 1 }, { minLength: 2 }],
+      ["minItems added", { type: "array" }, { type: "array", minItems: 1 }],
+      ["minimum added", {}, { minimum: 0 }],
+      [
+        "exclusiveMinimum increased",
+        { exclusiveMinimum: 0 },
+        { exclusiveMinimum: 1 },
+      ],
+      ["pattern changed", { pattern: "^a" }, { pattern: "^b" }],
+      ["pattern added", {}, { pattern: "^a" }],
+      ["format changed", { format: "uuid" }, { format: "date" }],
+      ["format added", {}, { format: "uuid" }],
+    ];
+    it.each(cases)("fails %s", (_name, before, after) => {
+      const out = compare(
+        withRequest(field({ ...before })),
+        withRequest(field({ ...after }))
+      );
+      expect(out.length).toBeGreaterThan(0);
+    });
+
+    it("passes loosened or removed limits and ignores them in a response", () => {
+      const tight = {
+        maxLength: 5,
+        minLength: 2,
+        pattern: "^a",
+        format: "uuid",
+      };
+      expect(
+        compare(
+          withRequest(field({ ...tight })),
+          withRequest(field({ maxLength: 9, minLength: 1 }))
+        )
+      ).toEqual([]);
+      expect(
+        compare(withResponse(field({})), withResponse(field({ maxLength: 1 })))
+      ).toEqual([]);
+    });
+  });
+
+  it("fails a response property whose type is changed by a later allOf part", () => {
+    const out = compare(
+      withResponse({ allOf: [ref("A")] }, { A: obj({ a: str }) }),
+      withResponse(
+        { allOf: [ref("A"), obj({ a: { type: "integer" } })] },
+        { A: obj({ a: str }) }
+      )
+    );
+    expect(out.join()).toContain("is new in the response");
+  });
+
+  it("matches a renamed path template and its parameters by position", () => {
+    const spec = (name: string): Json => ({
+      paths: {
+        [`/v1/x/{${name}}`]: {
+          get: {
+            parameters: [{ name, in: "path", required: true, schema: str }],
+            responses: { "200": { description: "ok" } },
+          },
+        },
+      },
+    });
+    expect(compare(spec("id"), spec("xId"))).toEqual([]);
+  });
+
+  it("matches oneOf branches by $ref name, not position", () => {
+    const comps = { A: obj({ a: str }), B: obj({ b: str }) };
+    expect(
+      compare(
+        withResponse({ oneOf: [ref("A"), ref("B")] }, comps),
+        withResponse({ oneOf: [ref("B"), ref("A")] }, comps)
+      )
+    ).toEqual([]);
+    const out = compare(
+      withResponse({ oneOf: [ref("A"), ref("B")] }, comps),
+      withResponse({ oneOf: [ref("B"), ref("A")] }, { ...comps, A: obj({}) })
+    );
+    expect(out.join()).toContain(".a: property removed");
+  });
+
+  it("matches oneOf branches by discriminator value", () => {
+    const kind = (v: string, extra: Json = {}) =>
+      obj({ kind: { type: "string", enum: [v] }, ...extra });
+    const wrap = (branches: Json[]) => ({
+      oneOf: branches,
+      discriminator: { propertyName: "kind" },
+    });
+    expect(
+      compare(
+        withResponse(wrap([kind("a", { x: str }), kind("b")])),
+        withResponse(wrap([kind("b"), kind("a", { x: str })]))
+      )
+    ).toEqual([]);
+  });
+
+  it("fails a changed or removed format or const in a response", () => {
+    expect(
+      compare(
+        withResponse(field({ ...str, format: "uuid" })),
+        withResponse(field({ ...str, format: "date" }))
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      compare(
+        withResponse(field({ ...str, const: "a" })),
+        withResponse(field({ ...str, const: "b" }))
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      compare(
+        withResponse(field(str)),
+        withResponse(field({ ...str, format: "uuid" }))
+      )
+    ).toEqual([]);
+  });
+});
+
 describe("compareSchemas", () => {
   const same = (node: unknown) => node as Json;
   const ctx = (direction: "request" | "response") => ({
