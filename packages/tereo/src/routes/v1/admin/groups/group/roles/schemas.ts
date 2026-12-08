@@ -7,8 +7,6 @@ export const ListGroupRolesQuerySchema = createCursorQuerySchema({
   defaultDir: "asc",
 });
 
-export const SetGroupRolesSchema = z
-  .object({
-    roleIds: z.array(z.guid()).max(100),
-  })
-  .strict();
+export const SetGroupRolesSchema = z.strictObject({
+  roleIds: z.array(z.guid()).max(100),
+});

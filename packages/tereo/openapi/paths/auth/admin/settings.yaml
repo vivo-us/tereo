@@ -34,6 +34,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.settings.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -92,6 +94,10 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.settings.write permission, or a relaxed totpPolicy without a global admin
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

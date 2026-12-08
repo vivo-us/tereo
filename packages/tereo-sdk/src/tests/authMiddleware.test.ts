@@ -65,7 +65,7 @@ describe("requireAuth userId", () => {
     const { req } = await authenticate("service-user-id");
     expect(req.auth).toMatchObject({
       userId: "account-1",
-      oauthClientId: "client-1",
+      clientId: "client-1",
     });
   });
 });
@@ -107,7 +107,6 @@ describe("requireAuth client, scope and audience", () => {
     const { req } = await authenticate("third-party");
     expect(req.auth).toMatchObject({
       clientId: "login-client",
-      oauthClientId: "login-client",
       scope: ["openid", "profile", "product:read"],
       audience: ["product-service"],
     });

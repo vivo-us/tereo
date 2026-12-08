@@ -1,7 +1,9 @@
 // @module-tag unit
 // @module-tag auth
+import { validateBody } from "../../../../../utils/validateReq.js";
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
+import type { Request } from "express";
 import {
   CreateUserSchema,
   ListUsersQuerySchema,
@@ -38,19 +40,27 @@ describe("POST /v1/admin/users", () => {
         },
         ["email"],
       ],
-      [
-        "userType service_account",
-        {
-          email: "svc@test.local",
-          password: "Password123!@#",
-          userType: "service_account",
-        },
-        ["userType"],
-      ],
     ])("rejects %s", (_label, body, path) => {
       const result = CreateUserSchema.safeParse(body);
       expect(result.success).toBe(false);
       expect(result.error?.issues[0].path).toEqual(path);
     });
+
+    it.each(["human", "service_account"])(
+      "refuses userType %s as an unknown field",
+      (userType) => {
+        expect(() =>
+          validateBody(CreateUserSchema, {
+            body: { email: "svc@test.local", userType },
+          } as unknown as Request)
+        ).toThrow(
+          expect.objectContaining({
+            details: {
+              issues: [{ path: "userType", message: "Unknown field" }],
+            },
+          })
+        );
+      }
+    );
   });
 });

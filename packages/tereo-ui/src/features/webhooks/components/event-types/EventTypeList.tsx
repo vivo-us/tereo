@@ -2,8 +2,10 @@ import useInfiniteEventTypes from "@/features/webhooks/api/event-types/useInfini
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import type { EventTypeRow } from "@/features/webhooks/api/types";
 import { formatDate, formatDateTime } from "@/utils/formatDate";
-import { Badge, InfiniteScroll, Page } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
+import { ListEmpty } from "@/components/ListEmpty";
 import "@/features/webhooks/components/styles.css";
+import { Badge, Page } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import { useMemo } from "react";
 
@@ -102,7 +104,7 @@ export const EventTypeList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<EventTypeRow>
+      <InfiniteList<EventTypeRow>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -110,6 +112,7 @@ export const EventTypeList = () => {
         onQueryChange={onQueryChange}
         columns={columns}
         onReload={reload}
+        emptyMessage={<ListEmpty>No event types found</ListEmpty>}
         hideSelectColumn
       />
     </Page>

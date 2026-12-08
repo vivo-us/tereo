@@ -25,6 +25,8 @@
           application/json:
             schema:
               $ref: "../../components/auth/schemas.yaml#/HealthStatus"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -58,6 +60,8 @@
           application/json:
             schema:
               $ref: "../../components/auth/schemas.yaml#/ReadinessStatus"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -85,5 +89,7 @@
           application/json:
             schema:
               $ref: "../../components/auth/schemas.yaml#/ReadinessStatus"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"

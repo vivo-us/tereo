@@ -1,5 +1,4 @@
 import { assertSafeWebhookUrlForRegistration } from "../../../../../utils/ssrfGuard.js";
-import { describeEventTypes } from "../../../../../definitions/renamedEventTypes.js";
 import { rethrowRestrictedAsConflict } from "../../../../../utils/prismaErrors.js";
 import { assertNoReservedEventTypes } from "../../../../../utils/processEvent.js";
 import { enqueueCommittedDelivery } from "../../../../../jobs/webhookQueues.js";
@@ -32,6 +31,8 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../utils/validateReq.js";
 import {
   AlreadyArchivedError,
@@ -69,6 +70,7 @@ const withoutSecrets = ({
 > => rest;
 
 export const getWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { id } = validateParams(webhookEndpointIdParamSchema, req);
@@ -79,6 +81,7 @@ export const getWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const updateWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -87,13 +90,13 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
 
   const existing = await getVisibleEndpoint(id, auth, scope);
   // Archived-endpoint rejection is enforced by guardArchived on the PATCH route.
-  // A provisioned endpoint takes only a status change to ACTIVE: re-enabling
+  // A provisioned endpoint takes only a status change to active: re-enabling
   // one that was disabled, which the file cannot do. Pausing it would stop a
   // service's events, and no apply would start them again.
   const statusOnly = Object.entries(body).every(
     ([key, value]) => key === "status" || value === undefined
   );
-  if (!statusOnly || body.status === "PAUSED") assertNotProvisioned(existing);
+  if (!statusOnly || body.status === "paused") assertNotProvisioned(existing);
   if (!statusOnly) assertNotManagedByIntegration(existing, scope);
   // An admin pausing an integration's endpoint changes nothing it is sent.
   const adminPause =
@@ -112,7 +115,7 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
     if (invalid.length > 0) {
       throw new BadRequestError(
         "invalid_event_type",
-        `The following event types are not registered or are retired: ${describeEventTypes(invalid)}`
+        `The following event types are not registered or are retired: ${invalid.join(", ")}`
       );
     }
   }
@@ -195,6 +198,8 @@ export const updateWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const archiveWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -224,6 +229,8 @@ export const archiveWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const restoreWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -253,6 +260,8 @@ export const restoreWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const deleteWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -288,6 +297,8 @@ export const deleteWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const rotateSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -330,6 +341,8 @@ export const rotateSecret = async (req: Request, res: Response) => {
 };
 
 export const revokePreviousSecret = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -357,6 +370,8 @@ export const revokePreviousSecret = async (req: Request, res: Response) => {
 };
 
 export const testWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;
@@ -366,10 +381,10 @@ export const testWebhookEndpoint = async (req: Request, res: Response) => {
   assertNotManagedByIntegration(endpoint, scope);
   // Archived-endpoint rejection is enforced by guardArchived on the test route.
 
-  if (endpoint.status !== "ACTIVE") {
+  if (endpoint.status !== "active") {
     throw new BadRequestError(
       "invalid_endpoint_status",
-      "Only ACTIVE endpoints can be tested"
+      "Only active endpoints can be tested"
     );
   }
 
@@ -411,6 +426,7 @@ export const testWebhookEndpoint = async (req: Request, res: Response) => {
 };
 
 export const getEndpointStats = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { id } = validateParams(webhookEndpointIdParamSchema, req);

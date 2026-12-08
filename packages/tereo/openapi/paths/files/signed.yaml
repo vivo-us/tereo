@@ -55,6 +55,8 @@
         description: As for `GET`. No body (HEAD).
       "404":
         description: As for `GET`. No body (HEAD).
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         description: Rate limit exceeded. No body (HEAD).
 
@@ -166,6 +168,14 @@
               $ref: "../../components/files/schemas.yaml#/ErrorResponse"
       "416":
         $ref: "../../components/files/responses.yaml#/RangeNotSatisfiableResponse"
+      "412":
+        description: The `If-Match` precondition failed; the object does not have the ETag given
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -265,7 +275,9 @@
             schema:
               $ref: "../../components/files/schemas.yaml#/ErrorResponse"
       "413":
-        $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
+        $ref: "../../components/files/responses.yaml#/FilesPayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -372,6 +384,8 @@
           application/json:
             schema:
               $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -417,5 +431,7 @@
         description: The `id` is not a UUID. No body (HEAD).
       "410":
         description: As for `GET`. No body (HEAD).
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         description: Rate limit exceeded. No body (HEAD).

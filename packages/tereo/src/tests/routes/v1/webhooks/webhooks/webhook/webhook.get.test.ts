@@ -146,28 +146,28 @@ describe("GET /v1/webhooks/webhooks/:id and GET /v1/webhooks/webhooks/:id/stats"
           orderBy: { createdAt: "desc" },
         });
 
-        // Mark first as SUCCESS
+        // Mark first as success
         await prisma.webhookDelivery.update({
           where: { id: deliveries[0].id },
           data: {
-            status: "SUCCESS",
+            status: "success",
             attempts: 1,
             completedAt: new Date(),
           },
         });
 
-        // Mark second as FAILED
+        // Mark second as failed
         await prisma.webhookDelivery.update({
           where: { id: deliveries[1].id },
           data: {
-            status: "FAILED",
+            status: "failed",
             attempts: 10,
             errorMessage: "HTTP 500",
             completedAt: new Date(),
           },
         });
 
-        // Third stays PENDING
+        // Third stays pending
 
         const response = await axios.get(
           `${BASE_URL}/webhooks/${ep.id}/stats`,
@@ -230,7 +230,7 @@ describe("GET /v1/webhooks/webhooks/:id and GET /v1/webhooks/webhooks/:id/stats"
       endpointId: string,
       eventType: string,
       daysAgo: number,
-      status: "PENDING" | "SUCCESS" | "FAILED" = "SUCCESS"
+      status: "pending" | "success" | "failed" = "success"
     ) => {
       const createdAt = new Date(Date.now() - daysAgo * DAY_MS);
       const name = partitionName(createdAt);
@@ -250,8 +250,8 @@ describe("GET /v1/webhooks/webhooks/:id and GET /v1/webhooks/webhooks/:id/stats"
           eventType,
           payload: { daysAgo },
           status,
-          attempts: status === "PENDING" ? 0 : 1,
-          completedAt: status === "PENDING" ? null : createdAt,
+          attempts: status === "pending" ? 0 : 1,
+          completedAt: status === "pending" ? null : createdAt,
           createdAt,
         },
       });
@@ -261,9 +261,9 @@ describe("GET /v1/webhooks/webhooks/:id and GET /v1/webhooks/webhooks/:id/stats"
       it("count only the deliveries of the last 30 days", async () => {
         const ep = await createTestWebhookEndpoint(token);
         const [eventType] = ep.eventTypes;
-        await deliveryCreated(ep.id, eventType, 0, "SUCCESS");
-        await deliveryCreated(ep.id, eventType, 10, "FAILED");
-        const old = await deliveryCreated(ep.id, eventType, 40, "FAILED");
+        await deliveryCreated(ep.id, eventType, 0, "success");
+        await deliveryCreated(ep.id, eventType, 10, "failed");
+        const old = await deliveryCreated(ep.id, eventType, 40, "failed");
 
         const response = await axios.get(
           `${BASE_URL}/webhooks/${ep.id}/stats`,

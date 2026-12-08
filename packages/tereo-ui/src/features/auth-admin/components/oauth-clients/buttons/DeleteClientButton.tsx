@@ -26,6 +26,7 @@ const DeleteClientButton = ({ client }: DeleteClientButtonProps) => {
       <IconButton
         icon={faTrash}
         title="Delete"
+        aria-label="Delete"
         variant="danger"
         size="sm"
         onClick={() => setShowDeleteModal(true)}

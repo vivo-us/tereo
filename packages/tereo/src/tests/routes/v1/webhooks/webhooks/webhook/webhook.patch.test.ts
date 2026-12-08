@@ -95,7 +95,7 @@ describe("PATCH /v1/webhooks/webhooks/:id", () => {
 
         const response = await axios.patch<WebhookEndpointResponse>(
           `${BASE_URL}/webhooks/${ep.id}`,
-          { status: "PAUSED" },
+          { status: "paused" },
           {
             headers: {
               Authorization: `Bearer ${testToken}`,
@@ -106,7 +106,7 @@ describe("PATCH /v1/webhooks/webhooks/:id", () => {
         );
 
         expect(response.status).toBe(HTTP_STATUS.OK);
-        expect(response.data.status).toBe("PAUSED");
+        expect(response.data.status).toBe("paused");
       });
 
       it("should return masked secret in update response", async () => {
@@ -374,16 +374,16 @@ describe("PATCH /v1/webhooks/webhooks/:id", () => {
           }
         );
 
-      it("resets consecutive failures when a DISABLED endpoint is set ACTIVE", async () => {
+      it("resets consecutive failures when a disabled endpoint is set active", async () => {
         const ep = await createTestWebhookEndpoint(testToken);
         await prisma.webhookEndpoint.update({
           where: { id: ep.id },
-          data: { status: "DISABLED", consecutiveFailures: 5 },
+          data: { status: "disabled", consecutiveFailures: 5 },
         });
 
-        const response = await patchStatus(ep.id, "ACTIVE");
+        const response = await patchStatus(ep.id, "active");
         expect(response.status).toBe(HTTP_STATUS.OK);
-        expect(response.data.status).toBe("ACTIVE");
+        expect(response.data.status).toBe("active");
 
         const row = await prisma.webhookEndpoint.findUnique({
           where: { id: ep.id },
@@ -397,14 +397,14 @@ describe("PATCH /v1/webhooks/webhooks/:id", () => {
         expect(next.consecutiveFailures).toBe(1);
       });
 
-      it("keeps the count when an already ACTIVE endpoint is set ACTIVE", async () => {
+      it("keeps the count when an already active endpoint is set active", async () => {
         const ep = await createTestWebhookEndpoint(testToken);
         await prisma.webhookEndpoint.update({
           where: { id: ep.id },
           data: { consecutiveFailures: 3 },
         });
 
-        const response = await patchStatus(ep.id, "ACTIVE");
+        const response = await patchStatus(ep.id, "active");
         expect(response.status).toBe(HTTP_STATUS.OK);
 
         const row = await prisma.webhookEndpoint.findUnique({

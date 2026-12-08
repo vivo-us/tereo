@@ -28,7 +28,7 @@ export const PUBLIC_CLIENT_ALLOWED_GRANTS = [
 ];
 
 export const CreateClientSchema = z
-  .object({
+  .strictObject({
     name: z.string().min(1).max(100),
     clientType: ClientTypeEnum.default("confidential"),
     redirectUris: z.array(UriSchema).max(50).default([]),

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const RESERVED_SLUGS = ["providers"];
 
-export const CreateIdentityProviderSchema = z.object({
+export const CreateIdentityProviderSchema = z.strictObject({
   slug: SlugSchema,
   displayName: z.string().min(1).max(100),
   kind: z.literal("oidc"),

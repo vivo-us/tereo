@@ -1,7 +1,7 @@
 import { emailVerificationFailure } from "../../../middleware/rateLimit.js";
 import { lockUser, markEmailVerified } from "../../../utils/userLinks.js";
+import { validateBody, refuseQuery } from "../../../utils/validateReq.js";
 import { withTransaction } from "../../../utils/transaction.js";
-import { validateBody } from "../../../utils/validateReq.js";
 import { EmailVerificationTokenSchema } from "./schemas.js";
 import { isUsableAccount } from "../../../utils/users.js";
 import { hashFlowToken } from "../../../utils/crypto.js";
@@ -35,6 +35,7 @@ export const findUsableVerifyToken = async (req: Request, token: string) => {
  * two concurrent requests with one token exactly one wins.
  */
 export const verifyEmail = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { token } = validateBody(EmailVerificationTokenSchema, req);
   await emailVerificationFailure.assertUnderLimit(req);
   const { id: tokenId, user } = await findUsableVerifyToken(req, token);

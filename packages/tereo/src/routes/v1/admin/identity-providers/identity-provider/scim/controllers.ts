@@ -16,6 +16,8 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../utils/validateReq.js";
 import {
   BadRequestError,
@@ -87,6 +89,7 @@ export const scimConnectionVersion = (representation: unknown): unknown => {
 };
 
 export const getScimConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id } = validateParams(IdentityProviderIdParamSchema, req);
   const connection = await db.scim.getConnectionByProvider(id);
   if (!connection) throw new NotFoundError("SCIM connection not found");
@@ -132,6 +135,7 @@ const checkTarget = async (
 };
 
 export const putScimConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id: providerId } = validateParams(IdentityProviderIdParamSchema, req);
   const { isActive, groupsTarget } = validateBody(PutScimConnectionSchema, req);
@@ -228,6 +232,8 @@ export const putScimConnection = async (req: Request, res: Response) => {
 };
 
 export const deleteScimConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id: providerId } = validateParams(IdentityProviderIdParamSchema, req);
 

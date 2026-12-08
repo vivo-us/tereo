@@ -66,8 +66,8 @@ export interface ListGroupsQuery extends ListQuery {
 export type PaginatedGroups = ListPage<Group>;
 
 export interface CreateGroupBody {
-  /** Omit or null for a global group. Fixed once created. */
-  organizationId?: string | null;
+  /** Omit for a global group. Fixed once created. */
+  organizationId?: string;
   slug: string;
   name: string;
   description?: string | null;

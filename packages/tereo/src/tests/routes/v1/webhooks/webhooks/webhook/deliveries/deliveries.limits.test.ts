@@ -39,7 +39,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries and POST /v1/webhooks/webhook
         await prisma.webhookDelivery.updateMany({
           where: { webhookEndpointId: ep.id },
           data: {
-            status: "FAILED",
+            status: "failed",
             attempts: 10,
             errorMessage: "HTTP 500",
             completedAt: new Date(),

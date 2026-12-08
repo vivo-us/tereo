@@ -21,6 +21,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   bucketEventScope,
@@ -208,6 +209,7 @@ export function validateShareTtl(expiresAt: Date | null | undefined): Date {
  * POST /buckets/:name/shares
  */
 export const createShare = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const body = validateBody(createShareBodySchema, req);

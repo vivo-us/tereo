@@ -1,12 +1,14 @@
 import useInfiniteClients from "@/features/auth-admin/api/oauth-clients/useInfiniteClients";
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
-import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import DeleteClientListButton from "./buttons/DeleteClientListButton";
 import { faLock, faUnlock } from "@fortawesome/free-solid-svg-icons";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Badge, Page, TableCellLink } from "@kosmeo-ui/react";
 import CreateClientModal from "./modals/CreateClientModal";
+import { InfiniteList } from "@/components/InfiniteList";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -144,7 +146,7 @@ export const ClientList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<OAuthClient>
+      <InfiniteList<OAuthClient>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -156,6 +158,18 @@ export const ClientList = () => {
           hasPermission("tereo.clients.write")
             ? () => setShowCreateModal(true)
             : undefined
+        }
+        emptyMessage={
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.clients.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create client"
+          >
+            No clients found
+          </ListEmpty>
         }
         onRowClick={(client) =>
           navigate(`/auth-admin/oauth-clients/${client.id}`)

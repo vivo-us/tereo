@@ -1,15 +1,15 @@
 import { z } from "zod";
 
-export const VerifySetupSchema = z.object({
+export const VerifySetupSchema = z.strictObject({
   setupToken: z.string().min(1),
   totpCode: z.string().regex(/^\d{6}$/, "TOTP code must be 6 digits"),
 });
 
-export const DisableTotpSchema = z.object({
+export const DisableTotpSchema = z.strictObject({
   totpCode: z.string().regex(/^\d{6}$/, "TOTP code must be 6 digits"),
 });
 
-export const RegenerateRecoveryCodesSchema = z.object({
+export const RegenerateRecoveryCodesSchema = z.strictObject({
   totpCode: z.string().regex(/^\d{6}$/, "TOTP code must be 6 digits"),
 });
 

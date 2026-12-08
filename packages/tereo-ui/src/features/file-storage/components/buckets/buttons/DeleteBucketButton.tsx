@@ -28,6 +28,7 @@ const DeleteBucketButton = ({ bucket, onDelete }: DeleteBucketButtonProps) => {
       <IconButton
         icon={faTrash}
         title="Delete"
+        aria-label="Delete"
         onClick={(e) => {
           e.stopPropagation();
           setShowConfirm(true);

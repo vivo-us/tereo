@@ -3,11 +3,15 @@ import type { UpstreamRoundTrip } from "../../../../utils/identityProviders/begi
 import { ssoProviderElsewhere } from "../../../../utils/identityProviders/resolve.js";
 import { UpstreamAuthError } from "../../../../utils/identityProviders/errors.js";
 import { beginUpstreamAuth } from "../../../../utils/identityProviders/begin.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { validateUser } from "../../../../utils/auth.js";
 import { logger } from "../../../../utils/logger.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   UPSTREAM_AUTH_TTL_SECONDS,
   setUpstreamAuthCookie,
@@ -42,6 +46,7 @@ export const listIdentities = async (req: Request, res: Response) => {
 };
 
 export const startLink = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(StartLinkSchema, req);
   if (auth.userType !== "human") {

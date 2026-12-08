@@ -184,11 +184,11 @@ export const issueAuthorizationCode = async (
     ) {
       return null;
     }
-    // USER_SESSION_TTL is absolute: a session continued without a password
-    // keeps the expiry of the one it came from.
+    // USER_SESSION_TTL_SECONDS is absolute: a session continued without a
+    // password keeps the expiry of the one it came from.
     const userSessionExpiresAt = new Date(
       Math.min(
-        Date.now() + env.USER_SESSION_TTL * 1000,
+        Date.now() + env.USER_SESSION_TTL_SECONDS * 1000,
         continued?.expiresAt.getTime() ?? Infinity
       )
     );
@@ -263,7 +263,9 @@ export const issueAuthorizationCode = async (
         codeChallengeMethod: grant.codeChallengeMethod as "S256",
         nonce: grant.nonce ?? undefined,
         authTime: grant.authTime,
-        expiresAt: new Date(Date.now() + env.AUTHORIZATION_CODE_TTL * 1000),
+        expiresAt: new Date(
+          Date.now() + env.AUTHORIZATION_CODE_TTL_SECONDS * 1000
+        ),
         maxAge: grant.maxAge ?? undefined,
         acrValues: grant.acrValues ?? undefined,
         authMethods,

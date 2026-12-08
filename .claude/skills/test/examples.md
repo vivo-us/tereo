@@ -55,7 +55,7 @@ describe("Webhook Endpoint Management", () => {
       );
 
       expect(response.status).toBe(HTTP_STATUS.CREATED);
-      expect(response.data.status).toBe("ACTIVE");
+      expect(response.data.status).toBe("active");
       expect(response.data.eventTypes).toContain(et.eventType);
       // The organization comes from the token, not the body.
       expect(response.data.organizationId).toBe(getTestOrgId());

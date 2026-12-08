@@ -8,8 +8,8 @@ import { toast } from "react-toastify";
 
 /**
  * `POST /webhooks/:id/deliveries/:deliveryId/retry` (`tereo.webhooks.write`) —
- * FAILED deliveries only, and not while the endpoint is archived. Resets the
- * delivery to PENDING and requeues it.
+ * failed deliveries only, and not while the endpoint is archived. Resets the
+ * delivery to pending and requeues it.
  */
 const useRetryDelivery = () => {
   const queryClient = useQueryClient();

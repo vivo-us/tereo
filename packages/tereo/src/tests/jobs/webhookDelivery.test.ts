@@ -116,7 +116,7 @@ describe("processWebhookDelivery", () => {
     const deliveryRow = (id: string) =>
       prisma.webhookDelivery.findFirstOrThrow({ where: { id } });
 
-    it("sends the signed payload and marks the delivery SUCCESS", async () => {
+    it("sends the signed payload and marks the delivery success", async () => {
       const { delivery, signingSecret } = await setup();
 
       await run(delivery.id);
@@ -135,7 +135,7 @@ describe("processWebhookDelivery", () => {
       expect(JSON.parse(body)).toEqual(delivery.payload);
 
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("SUCCESS");
+      expect(row.status).toBe("success");
       expect(row.attempts).toBe(1);
       expect(row.httpStatus).toBe(200);
       expect(row.responseBody).toBe("ok");
@@ -188,18 +188,18 @@ describe("processWebhookDelivery", () => {
       await run(delivery.id);
 
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("SUCCESS");
+      expect(row.status).toBe("success");
       expect(row.responseBody).toBe("x".repeat(MAX_RESPONSE_BODY_BYTES - 1));
     });
 
-    it("leaves a non-2xx delivery PENDING and throws so BullMQ retries", async () => {
+    it("leaves a non-2xx delivery pending and throws so BullMQ retries", async () => {
       const { endpoint, delivery } = await setup();
       handler = (_req, res) => res.writeHead(503).end("busy");
 
       await expect(run(delivery.id)).rejects.toThrow(/HTTP 503/);
 
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("PENDING");
+      expect(row.status).toBe("pending");
       expect(row.attempts).toBe(1);
       expect(row.httpStatus).toBe(503);
       expect(row.responseBody).toBe("busy");
@@ -223,20 +223,20 @@ describe("processWebhookDelivery", () => {
       expect((await deliveryRow(delivery.id)).httpStatus).toBe(302);
     });
 
-    it("marks the last failed attempt FAILED and counts it against the endpoint", async () => {
+    it("marks the last failed attempt failed and counts it against the endpoint", async () => {
       const { endpoint, delivery } = await setup();
       handler = (_req, res) => res.writeHead(500).end();
 
       await run(delivery.id, LAST_ATTEMPT);
 
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("FAILED");
+      expect(row.status).toBe("failed");
       expect(row.completedAt).not.toBeNull();
       const ep = await prisma.webhookEndpoint.findUniqueOrThrow({
         where: { id: endpoint.id },
       });
       expect(ep.consecutiveFailures).toBe(1);
-      expect(ep.status).toBe("ACTIVE");
+      expect(ep.status).toBe("active");
     });
 
     describe("when the signing secret cannot be opened", () => {
@@ -246,7 +246,7 @@ describe("processWebhookDelivery", () => {
           data: { signingSecret: `${currentSealPrefix()}not-a-sealed-value` },
         });
 
-      it("records a failed attempt, leaves it PENDING and throws", async () => {
+      it("records a failed attempt, leaves it pending and throws", async () => {
         const { endpoint, delivery } = await setup();
         await breakSecret(endpoint.id);
 
@@ -254,7 +254,7 @@ describe("processWebhookDelivery", () => {
 
         expect(received).toHaveLength(0);
         const row = await deliveryRow(delivery.id);
-        expect(row.status).toBe("PENDING");
+        expect(row.status).toBe("pending");
         expect(row.attempts).toBe(1);
         expect(row.errorMessage).toBe(SECRET_UNAVAILABLE);
         expect(row.lastAttemptAt).not.toBeNull();
@@ -267,7 +267,7 @@ describe("processWebhookDelivery", () => {
         await run(delivery.id, LAST_ATTEMPT);
 
         const row = await deliveryRow(delivery.id);
-        expect(row.status).toBe("FAILED");
+        expect(row.status).toBe("failed");
         expect(row.attempts).toBe(WEBHOOK_DELIVERY_ATTEMPTS);
         expect(row.errorMessage).toBe(SECRET_UNAVAILABLE);
         // Core's fault, not the receiver's: not counted toward auto-disable.
@@ -287,7 +287,7 @@ describe("processWebhookDelivery", () => {
       await run(delivery.id, LAST_ATTEMPT);
 
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("FAILED");
+      expect(row.status).toBe("failed");
       expect(row.attempts).toBe(WEBHOOK_DELIVERY_ATTEMPTS);
       expect(received).toHaveLength(1);
     });
@@ -299,7 +299,7 @@ describe("processWebhookDelivery", () => {
 
       expect(received).toHaveLength(0);
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("FAILED");
+      expect(row.status).toBe("failed");
       expect(row.attempts).toBe(WEBHOOK_DELIVERY_ATTEMPTS);
       expect(row.completedAt).not.toBeNull();
       const ep = await prisma.webhookEndpoint.findUniqueOrThrow({
@@ -319,7 +319,7 @@ describe("processWebhookDelivery", () => {
             lastAttemptAt: new Date(),
           },
         });
-        // Concurrent, so every job reads the delivery PENDING and reaches the
+        // Concurrent, so every job reads the delivery pending and reaches the
         // write; only the one whose write applies counts the failure.
         await Promise.all(Array.from({ length: 4 }, () => run(delivery.id)));
 
@@ -329,14 +329,14 @@ describe("processWebhookDelivery", () => {
         expect(ep.consecutiveFailures).toBe(1);
       });
 
-      /** A receiver that, mid-attempt, has another job settle the delivery FAILED. */
+      /** A receiver that, mid-attempt, has another job settle the delivery failed. */
       const settledMeanwhile = (deliveryId: string, status: number) => {
         handler = (_req, res) => {
           void prisma.webhookDelivery
             .updateMany({
               where: { id: deliveryId },
               data: {
-                status: "FAILED",
+                status: "failed",
                 attempts: WEBHOOK_DELIVERY_ATTEMPTS,
                 completedAt: new Date(),
               },
@@ -345,7 +345,7 @@ describe("processWebhookDelivery", () => {
         };
       };
 
-      it("does not overwrite a delivery another job settled during the attempt with SUCCESS", async () => {
+      it("does not overwrite a delivery another job settled during the attempt with success", async () => {
         const { endpoint, delivery } = await setup();
         await prisma.webhookEndpoint.update({
           where: { id: endpoint.id },
@@ -357,7 +357,7 @@ describe("processWebhookDelivery", () => {
 
         expect(received).toHaveLength(1);
         const row = await deliveryRow(delivery.id);
-        expect(row.status).toBe("FAILED");
+        expect(row.status).toBe("failed");
         const ep = await prisma.webhookEndpoint.findUniqueOrThrow({
           where: { id: endpoint.id },
         });
@@ -371,7 +371,7 @@ describe("processWebhookDelivery", () => {
         await run(delivery.id);
 
         const row = await deliveryRow(delivery.id);
-        expect(row.status).toBe("FAILED");
+        expect(row.status).toBe("failed");
         expect(row.attempts).toBe(WEBHOOK_DELIVERY_ATTEMPTS);
       });
     });
@@ -389,7 +389,7 @@ describe("processWebhookDelivery", () => {
       const ep = await prisma.webhookEndpoint.findUniqueOrThrow({
         where: { id: endpoint.id },
       });
-      expect(ep.status).toBe("DISABLED");
+      expect(ep.status).toBe("disabled");
       const audit = await prisma.auditLogEntry.findFirst({
         where: { entityId: endpoint.id, action: "UPDATE" },
         orderBy: { createdAt: "desc" },
@@ -422,7 +422,7 @@ describe("processWebhookDelivery", () => {
         return !!row;
       }, 10_000);
       expect(payload?.data).toMatchObject({
-        status: "DISABLED",
+        status: "disabled",
         changedFields: ["status"],
         reason: "auto-disabled",
       });
@@ -441,7 +441,7 @@ describe("processWebhookDelivery", () => {
       const ep = await prisma.webhookEndpoint.findUniqueOrThrow({
         where: { id: endpoint.id },
       });
-      expect(ep.status).toBe("DISABLED");
+      expect(ep.status).toBe("disabled");
       const audit = await prisma.auditLogEntry.findFirst({
         where: { entityId: endpoint.id, action: "UPDATE" },
         orderBy: { createdAt: "desc" },
@@ -449,18 +449,18 @@ describe("processWebhookDelivery", () => {
       expect(audit?.metadata).toMatchObject({ reason: "auto-disabled" });
     });
 
-    it("leaves an endpoint an admin paused meanwhile PAUSED", async () => {
+    it("leaves an endpoint an admin paused meanwhile paused", async () => {
       const { endpoint } = await setup();
       await prisma.webhookEndpoint.update({
         where: { id: endpoint.id },
-        data: { status: "PAUSED" },
+        data: { status: "paused" },
       });
 
       expect(await db.webhookEndpoints.deactivate(endpoint.id)).toBe(false);
       const ep = await prisma.webhookEndpoint.findUniqueOrThrow({
         where: { id: endpoint.id },
       });
-      expect(ep.status).toBe("PAUSED");
+      expect(ep.status).toBe("paused");
     });
 
     it("resets the failure count on a success", async () => {
@@ -482,18 +482,18 @@ describe("processWebhookDelivery", () => {
       const { endpoint, delivery } = await setup();
       await prisma.webhookEndpoint.update({
         where: { id: endpoint.id },
-        data: { status: "PAUSED" },
+        data: { status: "paused" },
       });
 
       await run(delivery.id);
 
       expect(received).toHaveLength(0);
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("FAILED");
-      expect(row.errorMessage).toBe("Endpoint status is PAUSED");
+      expect(row.status).toBe("failed");
+      expect(row.errorMessage).toBe("Endpoint status is paused");
     });
 
-    it("does not send a delivery that is no longer PENDING", async () => {
+    it("does not send a delivery that is no longer pending", async () => {
       const { delivery } = await setup();
       await run(delivery.id);
       expect(received).toHaveLength(1);
@@ -512,7 +512,7 @@ describe("processWebhookDelivery", () => {
 
       expect(received).toHaveLength(0);
       const row = await deliveryRow(delivery.id);
-      expect(row.status).toBe("PENDING");
+      expect(row.status).toBe("pending");
       // Generic: the stored message must not reveal what a host resolved to.
       expect(row.errorMessage).toBe(
         "Target resolves to a private or reserved address"

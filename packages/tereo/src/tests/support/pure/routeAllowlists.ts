@@ -242,6 +242,21 @@ export const PUBLIC: Allowlist = [
     "Shows who a password setup link is for; the link's token is the credential (404 when unusable)",
   ],
   [
+    "post",
+    "/v1/organization-invites/inspect",
+    "Shows what an invitation link is for; the link's token is the credential (404 when unusable)",
+  ],
+  [
+    "post",
+    "/v1/organization-invites/accept",
+    "Accepts from an invitation link: signed in (a bearer token is optional) or creating the account; the link's token is the credential",
+  ],
+  [
+    "post",
+    "/v1/organization-invites/decline",
+    "Declines from an invitation link; the link's token is the credential, a bearer token is optional",
+  ],
+  [
     "get",
     "/v1/password-reset/status",
     "Tells the sign-in page whether reset emails can be sent; before any sign-in",
@@ -343,6 +358,21 @@ export const SIGNED_IN_ONLY: Allowlist = [
     "Emails the caller a link confirming their own address",
   ],
   ["get", "/v1/account/organizations", "Organizations the caller belongs to"],
+  [
+    "get",
+    "/v1/account/organization-invites",
+    "Invitations addressed to the caller's own email",
+  ],
+  [
+    "post",
+    "/v1/account/organization-invites/:inviteId/accept",
+    "Accepts an invitation addressed to the caller's own email",
+  ],
+  [
+    "post",
+    "/v1/account/organization-invites/:inviteId/decline",
+    "Declines an invitation addressed to the caller's own email",
+  ],
   ["get", "/v1/account/totp", "The caller's own TOTP status"],
   [
     "delete",
@@ -573,6 +603,31 @@ export const RESOURCE_SCOPED: Allowlist = [
     "/v1/admin/organizations/:id/members/:userId/roles",
     "requireOrgMember: tereo.organizations.read bypasses it, otherwise the caller must be a member of :id",
   ],
+  [
+    "get",
+    "/v1/admin/organizations/:id/invites",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
+  [
+    "post",
+    "/v1/admin/organizations/:id/invites",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
+  [
+    "get",
+    "/v1/admin/organizations/:id/invites/:inviteId",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
+  [
+    "post",
+    "/v1/admin/organizations/:id/invites/:inviteId/revoke",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
+  [
+    "post",
+    "/v1/admin/organizations/:id/invites/:inviteId/resend",
+    "requireOrgRole: tereo.organizations.write bypasses it, otherwise the caller must be an owner or admin of an active :id",
+  ],
 ];
 
 /**
@@ -643,6 +698,22 @@ export const UNAUTHENTICATED_POSTS: Allowlist = [
     "Reads a one-time token; changes nothing",
   ],
   ["post", "/v1/email-verification", `${ANONYMOUS_KEY} (one-time token)`],
+  [
+    "post",
+    "/v1/organization-invites/inspect",
+    "Reads a one-time token; changes nothing",
+  ],
+  [
+    "post",
+    "/v1/organization-invites/accept",
+    `${ANONYMOUS_KEY}; a bearer token is optional, and the invitation answers once (a repeat is 409 invite_not_pending)`,
+  ],
+  [
+    "post",
+    "/v1/organization-invites/decline",
+    `${ANONYMOUS_KEY}; a bearer token is optional, and the invitation answers once`,
+  ],
+
   ...[
     "/oauth/consent",
     "/oauth/end-session/confirm",

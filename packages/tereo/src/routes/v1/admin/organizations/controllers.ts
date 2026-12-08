@@ -1,5 +1,4 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { ConflictError, NotFoundError } from "../../../../utils/errors.js";
 import { formatOrganization } from "../../../../utils/transformers.js";
 import { withTransaction } from "../../../../utils/transaction.js";
@@ -7,6 +6,11 @@ import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   pageWindow,
   buildCursorPageResponse,
@@ -18,6 +22,7 @@ import {
 } from "./schemas.js";
 
 export const createOrganization = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateOrganizationSchema, req);
 
@@ -65,13 +70,18 @@ export const createOrganization = async (req: Request, res: Response) => {
 };
 
 export const listOrganizations = async (req: Request, res: Response) => {
-  const query = validateQuery(ListOrganizationsQuerySchema, req);
+  const query = validateQuery(ListOrganizationsQuerySchema, req, {
+    siblings: [listOrganizationsExtraQuerySchema],
+  });
 
   const { where, orderBy, direction, countWhere } = pageWindow(query);
 
   const { includeArchived } = validateQuery(
     listOrganizationsExtraQuerySchema,
-    req
+    req,
+    {
+      siblings: [ListOrganizationsQuerySchema],
+    }
   );
 
   const result = await db.organizations.getPaginated({
@@ -86,7 +96,8 @@ export const listOrganizations = async (req: Request, res: Response) => {
   res.json({ ...page, data: page.data.map(formatOrganization) });
 };
 
-export const getDefaultOrganization = async (_req: Request, res: Response) => {
+export const getDefaultOrganization = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const org = await db.organizations.getDefault();
   if (!org) throw new NotFoundError("No default organization configured");
   res.json(formatOrganization(org));

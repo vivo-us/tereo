@@ -1,8 +1,7 @@
 import { randomBytes, scrypt, timingSafeEqual } from "crypto";
 
 // The one scrypt hash, for low-entropy secrets: user passwords, recovery
-// codes and share passwords. Format `scrypt$N$r$p$saltHex$keyHex`; hashes
-// from before it are `saltHex:keyHex` at LEGACY_PARAMS and still verify.
+// codes and share passwords. Format `scrypt$N$r$p$saltHex$keyHex`.
 // High-entropy random tokens use hashFlowToken (utils/crypto.ts) instead.
 
 export interface ScryptParams {
@@ -17,8 +16,6 @@ export const PASSWORD_PARAMS: ScryptParams = { N: 16384, r: 8, p: 5 };
 // A recovery code is 60 random bits, so the password cost buys it nothing,
 // while a login with one may check every code the user has left.
 export const RECOVERY_CODE_PARAMS: ScryptParams = { N: 16384, r: 8, p: 1 };
-
-const LEGACY_PARAMS: ScryptParams = { N: 16384, r: 8, p: 1 };
 
 const SALT_LENGTH = 32;
 const KEY_LENGTH = 64;
@@ -39,7 +36,6 @@ interface ParsedHash {
   params: ScryptParams;
   salt: Buffer;
   key: Buffer;
-  legacy: boolean;
 }
 
 const HEX = /^(?:[0-9a-f]{2})+$/;
@@ -70,18 +66,9 @@ const parseHash = (hash: string): ParsedHash | null => {
       params,
       salt: Buffer.from(saltHex, "hex"),
       key: Buffer.from(keyHex, "hex"),
-      legacy: false,
     };
   }
-  const [saltHex, keyHex, ...rest] = hash.split(":");
-  if (rest.length > 0 || !saltHex || !keyHex) return null;
-  if (!HEX.test(saltHex) || !HEX.test(keyHex)) return null;
-  return {
-    params: LEGACY_PARAMS,
-    salt: Buffer.from(saltHex, "hex"),
-    key: Buffer.from(keyHex, "hex"),
-    legacy: true,
-  };
+  return null;
 };
 
 const sameParams = (a: ScryptParams, b: ScryptParams) =>
@@ -125,5 +112,5 @@ export const needsRehash = (
   params: ScryptParams = PASSWORD_PARAMS
 ): boolean => {
   const parsed = parseHash(hash);
-  return !parsed || parsed.legacy || !sameParams(parsed.params, params);
+  return !parsed || !sameParams(parsed.params, params);
 };

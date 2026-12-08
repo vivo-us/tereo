@@ -135,7 +135,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
         expect(await writesFor(noEndpoint.eventType)).toBe(0);
       });
 
-      it("names the replacement of a renamed core event type", async () => {
+      it("refuses a pre-0.9 core event type as not registered", async () => {
         const response = await axios.post(
           `${BASE_URL}/events`,
           event("auth.user.created"),
@@ -145,7 +145,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
         expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
         expect(response.data.error).toBe("invalid_event_type");
         expect(response.data.error_description).toContain(
-          'was renamed to "tereo.auth.user.created"'
+          'Event type "auth.user.created" is not registered'
         );
       });
 

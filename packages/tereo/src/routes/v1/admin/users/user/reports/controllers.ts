@@ -20,8 +20,12 @@ import {
  */
 export const listUserReports = async (req: Request, res: Response) => {
   const { id } = validateParams(UserIdParamSchema, req);
-  const query = validateQuery(UserReportsQuerySchema, req);
-  const { transitive } = validateQuery(UserReportsFiltersSchema, req);
+  const query = validateQuery(UserReportsQuerySchema, req, {
+    siblings: [UserReportsFiltersSchema],
+  });
+  const { transitive } = validateQuery(UserReportsFiltersSchema, req, {
+    siblings: [UserReportsQuerySchema],
+  });
   await db.users.get(id);
 
   const window = pageWindow(query);

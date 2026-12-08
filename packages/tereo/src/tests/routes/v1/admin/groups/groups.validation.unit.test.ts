@@ -2,7 +2,9 @@
 // @module-tag auth
 import { SetGroupRolesSchema } from "../../../../../routes/v1/admin/groups/group/roles/schemas.js";
 import { UpdateGroupSchema } from "../../../../../routes/v1/admin/groups/group/schemas.js";
+import { validateQuery } from "../../../../../utils/validateReq.js";
 import { describe, expect, it } from "vitest";
+import type { Request } from "express";
 import {
   AddMembersSchema,
   ListMembersQuerySchema,
@@ -26,7 +28,6 @@ describe("group schemas", () => {
     it.each([
       ["a minimal global group", valid],
       ["an org group", { ...valid, organizationId: ID }],
-      ["a null organizationId", { ...valid, organizationId: null }],
       ["a 100-character slug", { ...valid, slug: "a".repeat(100) }],
       ["a null description", { ...valid, description: null }],
       [
@@ -54,6 +55,11 @@ describe("group schemas", () => {
       [
         "a non-uuid organizationId",
         { ...valid, organizationId: "org" },
+        ["organizationId"],
+      ],
+      [
+        "a null organizationId",
+        { ...valid, organizationId: null },
         ["organizationId"],
       ],
       ["101 role ids", { ...valid, roleIds: ids(101) }, ["roleIds"]],
@@ -146,17 +152,32 @@ describe("group schemas", () => {
 
     it.each([
       ["includeArchived yes", { includeArchived: "yes" }, ["includeArchived"]],
-      ["the bare organizationId", { organizationId: ID }, ["organizationId"]],
-      [
-        "the bare definitionSource",
-        { definitionSource: "scim" },
-        ["definitionSource"],
-      ],
-      ["the bare q", { q: "x" }, ["q"]],
     ])("rejects %s", (_label, query, path) => {
       const result = ListGroupsFiltersSchema.safeParse(query);
       expect(result.success).toBe(false);
       expect(result.error?.issues[0].path).toEqual(path);
+    });
+
+    it.each([
+      ["the bare organizationId", { organizationId: ID }, "organizationId"],
+      [
+        "the bare definitionSource",
+        { definitionSource: "scim" },
+        "definitionSource",
+      ],
+      ["the bare q", { q: "x" }, "q"],
+    ])("refuses %s as an unknown query parameter", (_label, query, key) => {
+      expect(() =>
+        validateQuery(ListGroupsQuerySchema, { query } as unknown as Request, {
+          siblings: [ListGroupsFiltersSchema],
+        })
+      ).toThrow(
+        expect.objectContaining({
+          details: {
+            issues: [{ path: key, message: "Unknown query parameter" }],
+          },
+        })
+      );
     });
 
     it("defaults includeArchived to false and parses includeArchived=true", () => {

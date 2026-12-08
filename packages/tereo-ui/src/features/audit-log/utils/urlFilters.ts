@@ -130,7 +130,8 @@ const metadataFilters = (
       title: "Metadata Match",
       dataKey: METADATA_FILTER.op,
       options: [
-        { id: "equals", name: "Equals", selected: op === "equals" },
+        // Equals is the default, so it starts unselected rather than as an active chip.
+        { id: "equals", name: "Equals", selected: false },
         { id: "contains", name: "Contains", selected: op === "contains" },
       ],
     },

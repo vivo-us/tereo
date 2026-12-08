@@ -1,11 +1,13 @@
 import useInfiniteDeliveries from "@/features/webhooks/api/deliveries/useInfiniteDeliveries";
 import { DeliveryStatusBadge } from "@/features/webhooks/components/badges";
-import { Button, InfiniteScroll, TableCellButton } from "@kosmeo-ui/react";
 import BulkRetryDeliveriesModal from "./modals/BulkRetryDeliveriesModal";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import RetryDeliveryButton from "./buttons/RetryDeliveryButton";
 import DeliveryDetailModal from "./modals/DeliveryDetailModal";
+import { Button, TableCellButton } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
 import { formatDateTime } from "@/utils/formatDate";
+import { ListEmpty } from "@/components/ListEmpty";
 import "@/features/webhooks/components/styles.css";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -31,7 +33,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
   const canRetry =
     hasPermission("tereo.webhooks.write") &&
     !endpoint.archivedAt &&
-    endpoint.status === "ACTIVE";
+    endpoint.status === "active";
 
   const columns: TableColumn<WebhookDelivery>[] = useMemo(
     () => [
@@ -106,9 +108,9 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
           dataKey: "status",
           multiSelect: true,
           options: [
-            { id: "PENDING", name: "Pending", selected: false },
-            { id: "SUCCESS", name: "Success", selected: false },
-            { id: "FAILED", name: "Failed", selected: false },
+            { id: "pending", name: "Pending", selected: false },
+            { id: "success", name: "Success", selected: false },
+            { id: "failed", name: "Failed", selected: false },
           ],
         },
         {
@@ -155,7 +157,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
           </Button>
         </div>
       )}
-      <InfiniteScroll<WebhookDelivery>
+      <InfiniteList<WebhookDelivery>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -164,6 +166,7 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
         columns={columns}
         onReload={reload}
         onRowClick={(d) => setOpenDeliveryId(d.id)}
+        emptyMessage={<ListEmpty>No deliveries found</ListEmpty>}
         hideSelectColumn
       />
       <DeliveryDetailModal

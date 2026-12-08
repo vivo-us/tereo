@@ -153,3 +153,55 @@ describe("OrganizationDetail groups", () => {
     expect(screen.queryByRole("tab", { name: "Groups" })).toBeNull();
   });
 });
+
+describe("OrganizationDetail member invites", () => {
+  const openInvite = async (permissions: string[], role?: string) => {
+    authMock.permissions = permissions;
+    authMock.organizations = role
+      ? [{ ...membership("o1"), memberRole: role }]
+      : [];
+    authMock.axios.get.mockImplementation(async (url: string) => {
+      if (url === "/v1/admin/organizations/o1") return { data: organization };
+      if (url.startsWith("/v1/admin/organizations/o1/")) {
+        return { data: { data: [], hasMore: false, nextCursor: null } };
+      }
+      throw new Error(`unexpected GET ${url}`);
+    });
+    renderDetail();
+    fireEvent.click(await screen.findByRole("button", { name: "Invite" }));
+    return [
+      ...(screen.getByLabelText("Role") as HTMLSelectElement).options,
+    ].map((o) => o.textContent);
+  };
+
+  it("an organization admin may not invite an owner", async () => {
+    expect(await openInvite(["tereo.organizations.read"], "admin")).toEqual([
+      "Admin",
+      "Member",
+    ]);
+  });
+
+  it("an organization owner may invite any role", async () => {
+    expect(await openInvite(["tereo.organizations.read"], "owner")).toEqual([
+      "Owner",
+      "Admin",
+      "Member",
+    ]);
+  });
+
+  it("a platform writer may invite any role", async () => {
+    expect(await openInvite(["tereo.organizations.write"])).toEqual([
+      "Owner",
+      "Admin",
+      "Member",
+    ]);
+  });
+
+  it("a plain member has no Invite button", async () => {
+    authMock.permissions = ["tereo.organizations.read"];
+    authMock.organizations = [{ ...membership("o1"), memberRole: "member" }];
+    renderDetail();
+    await screen.findByText("Members (0)");
+    expect(screen.queryByRole("button", { name: "Invite" })).toBeNull();
+  });
+});

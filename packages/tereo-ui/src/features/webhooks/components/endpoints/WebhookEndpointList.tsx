@@ -3,9 +3,11 @@ import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrgani
 import CreateWebhookEndpointModal from "./modals/CreateWebhookEndpointModal";
 import { EndpointStatusBadges } from "@/features/webhooks/components/badges";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
-import { InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { WebhookEndpoint } from "@/features/webhooks/api/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
+import { InfiniteList } from "@/components/InfiniteList";
+import { Page, TableCellLink } from "@kosmeo-ui/react";
+import { ListEmpty } from "@/components/ListEmpty";
 import "@/features/webhooks/components/styles.css";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
@@ -47,7 +49,13 @@ export const WebhookEndpointList = () => {
         title: "Description",
         dataKey: "description",
         cellElement: (ep) =>
-          ep.description || <span className="k-muted-text">—</span>,
+          ep.description ? (
+            <span className="t-clamp t-clamp-2" title={ep.description}>
+              {ep.description}
+            </span>
+          ) : (
+            <span className="k-muted-text">—</span>
+          ),
       },
       {
         title: "Event Types",
@@ -88,19 +96,16 @@ export const WebhookEndpointList = () => {
           dataKey: "status",
           multiSelect: true,
           options: [
-            { id: "ACTIVE", name: "Active", selected: false },
-            { id: "PAUSED", name: "Paused", selected: false },
-            { id: "DISABLED", name: "Disabled", selected: false },
+            { id: "active", name: "Active", selected: false },
+            { id: "paused", name: "Paused", selected: false },
+            { id: "disabled", name: "Disabled", selected: false },
           ],
         },
         {
           type: "SELECT",
           title: "Archived",
-          dataKey: "archived",
-          options: [
-            { id: "false", name: "Not archived", selected: false },
-            { id: "true", name: "Archived", selected: false },
-          ],
+          dataKey: "includeArchived",
+          options: [{ id: "true", name: "Include archived", selected: false }],
         },
       ],
       sort: {
@@ -118,7 +123,7 @@ export const WebhookEndpointList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<WebhookEndpoint>
+      <InfiniteList<WebhookEndpoint>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -130,6 +135,18 @@ export const WebhookEndpointList = () => {
           hasPermission("tereo.webhooks.write")
             ? () => setShowCreateModal(true)
             : undefined
+        }
+        emptyMessage={
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.webhooks.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create endpoint"
+          >
+            No webhook endpoints found
+          </ListEmpty>
         }
         onRowClick={(ep) =>
           navigate({ pathname: `/webhooks/endpoints/${ep.id}`, search })

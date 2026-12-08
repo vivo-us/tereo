@@ -9,7 +9,7 @@ import env from "../../env.js";
 
 describe("runAccessLogRetention", () => {
   const DAY_MS = 24 * 60 * 60 * 1000;
-  it("deletes rows older than ACCESS_LOG_RETENTION_DAYS and keeps the rest", async () => {
+  it("deletes rows older than FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS and keeps the rest", async () => {
     const now = new Date();
     const at = (daysAgo: number) => new Date(now.getTime() - daysAgo * DAY_MS);
     const row = (requestId: string, timestamp: Date) => ({
@@ -23,8 +23,8 @@ describe("runAccessLogRetention", () => {
     const kept = randomUUID();
     await prisma.accessLog.createMany({
       data: [
-        row(expired, at(env.ACCESS_LOG_RETENTION_DAYS + 1)),
-        row(kept, at(env.ACCESS_LOG_RETENTION_DAYS - 1)),
+        row(expired, at(env.FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS + 1)),
+        row(kept, at(env.FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS - 1)),
       ],
     });
 

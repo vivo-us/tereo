@@ -3,10 +3,10 @@
 
 import type { UserRef } from "@/lib/refs";
 
-/** ACTIVE/PAUSED are set by admins; DISABLED is set by core after repeated failures. */
-export type WebhookEndpointStatus = "ACTIVE" | "PAUSED" | "DISABLED";
+/** active/paused are set by admins; disabled is set by core after repeated failures. */
+export type WebhookEndpointStatus = "active" | "paused" | "disabled";
 
-export type WebhookDeliveryStatus = "PENDING" | "SUCCESS" | "FAILED";
+export type WebhookDeliveryStatus = "pending" | "success" | "failed";
 
 export interface WebhookEndpoint {
   id: string;
@@ -24,7 +24,7 @@ export interface WebhookEndpoint {
   previousSecretExpiresAt: string | null;
   /** Core 409s a hard delete while delivery history references the endpoint. */
   hasDeliveries: boolean;
-  /** Declared in the provisioning file: only a DISABLED one's status can change here. */
+  /** Declared in the provisioning file: only a disabled one's status can change here. */
   provisioned: boolean;
   /** The service whose provisioning document declares it; null for a hand-made endpoint. */
   ownerService: {
@@ -56,7 +56,7 @@ export interface UpdateWebhookEndpointInput {
   url?: string;
   description?: string | null;
   eventTypes?: string[];
-  status?: "ACTIVE" | "PAUSED";
+  status?: "active" | "paused";
   customHeaders?: Record<string, string> | null;
 }
 

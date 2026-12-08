@@ -54,16 +54,16 @@ beforeAll(async () => {
 
 describe("Session lifecycle", () => {
   describe("token lifetimes", () => {
-    it("issues access and ID tokens for JWT_ACCESS_TOKEN_TTL", async () => {
+    it("issues access and ID tokens for JWT_ACCESS_TOKEN_TTL_SECONDS", async () => {
       const { tokens } = await login(await createUser());
       const access = decodeJwt(tokens.access_token);
       const id = decodeJwt(tokens.id_token!);
-      expect(tokens.expires_in).toBe(env.JWT_ACCESS_TOKEN_TTL);
-      expect(access.exp - access.iat).toBe(env.JWT_ACCESS_TOKEN_TTL);
-      expect(id.exp - id.iat).toBe(env.JWT_ACCESS_TOKEN_TTL);
+      expect(tokens.expires_in).toBe(env.JWT_ACCESS_TOKEN_TTL_SECONDS);
+      expect(access.exp - access.iat).toBe(env.JWT_ACCESS_TOKEN_TTL_SECONDS);
+      expect(id.exp - id.iat).toBe(env.JWT_ACCESS_TOKEN_TTL_SECONDS);
     });
 
-    it("stores refresh tokens for JWT_REFRESH_TOKEN_TTL and SSO sessions for 7 days", async () => {
+    it("stores refresh tokens for JWT_REFRESH_TOKEN_TTL_SECONDS and SSO sessions for 7 days", async () => {
       const user = await createUser();
       await login(user);
       const [rt] = await prisma.refreshToken.findMany({
@@ -71,7 +71,7 @@ describe("Session lifecycle", () => {
       });
       const lifetime = rt.expiresAt.getTime() - rt.createdAt.getTime();
       expect(
-        Math.abs(lifetime - env.JWT_REFRESH_TOKEN_TTL * 1000)
+        Math.abs(lifetime - env.JWT_REFRESH_TOKEN_TTL_SECONDS * 1000)
       ).toBeLessThan(5000);
 
       const [session] = await userSessionRows(user.id);
@@ -82,7 +82,7 @@ describe("Session lifecycle", () => {
       ).toBeLessThan(5000);
     });
 
-    it("stores authorization codes for AUTHORIZATION_CODE_TTL", async () => {
+    it("stores authorization codes for AUTHORIZATION_CODE_TTL_SECONDS", async () => {
       const user = await createUser();
       await loginToCode(user, new Map());
       const [code] = await prisma.authorizationCode.findMany({
@@ -90,7 +90,7 @@ describe("Session lifecycle", () => {
       });
       const lifetime = code.expiresAt.getTime() - code.createdAt.getTime();
       expect(
-        Math.abs(lifetime - env.AUTHORIZATION_CODE_TTL * 1000)
+        Math.abs(lifetime - env.AUTHORIZATION_CODE_TTL_SECONDS * 1000)
       ).toBeLessThan(5000);
     });
   });
@@ -103,8 +103,10 @@ describe("Session lifecycle", () => {
       return Number(/Max-Age=(\d+)/i.exec(cookie ?? "")?.[1]);
     };
 
-    it("keeps the login and consent steps for LOGIN_FLOW_TTL, the code for AUTHORIZATION_CODE_TTL", async () => {
-      expect(env.LOGIN_FLOW_TTL).toBeGreaterThan(env.AUTHORIZATION_CODE_TTL);
+    it("keeps the login and consent steps for LOGIN_FLOW_TTL_SECONDS, the code for AUTHORIZATION_CODE_TTL_SECONDS", async () => {
+      expect(env.LOGIN_FLOW_TTL_SECONDS).toBeGreaterThan(
+        env.AUTHORIZATION_CODE_TTL_SECONDS
+      );
       const user = await createUser();
       const jar: Jar = new Map();
       const pkce = newPkce();
@@ -114,7 +116,9 @@ describe("Session lifecycle", () => {
         headers: { Cookie: cookieHeader(jar) },
       });
       absorb(jar, start);
-      expect(maxAgeOf(start, "tereo_session_")).toBe(env.LOGIN_FLOW_TTL);
+      expect(maxAgeOf(start, "tereo_session_")).toBe(
+        env.LOGIN_FLOW_TTL_SECONDS
+      );
 
       const submit = await fetch(`${BASE_URL}/oauth/authorize`, {
         method: "POST",
@@ -136,16 +140,16 @@ describe("Session lifecycle", () => {
       absorb(jar, submit);
       expect(submit.status).toBe(200);
       expect(maxAgeOf(submit, "tereo_consent_session_")).toBe(
-        env.LOGIN_FLOW_TTL
+        env.LOGIN_FLOW_TTL_SECONDS
       );
       const consent = await prisma.consentSession.findFirstOrThrow({
         where: { userId: user.id },
       });
       const flowLifetime =
         consent.expiresAt.getTime() - consent.createdAt.getTime();
-      expect(Math.abs(flowLifetime - env.LOGIN_FLOW_TTL * 1000)).toBeLessThan(
-        5000
-      );
+      expect(
+        Math.abs(flowLifetime - env.LOGIN_FLOW_TTL_SECONDS * 1000)
+      ).toBeLessThan(5000);
 
       const { redirect_url } = (await submit.json()) as {
         redirect_url: string;
@@ -156,7 +160,7 @@ describe("Session lifecycle", () => {
       });
       const codeLifetime = code.expiresAt.getTime() - code.createdAt.getTime();
       expect(
-        Math.abs(codeLifetime - env.AUTHORIZATION_CODE_TTL * 1000)
+        Math.abs(codeLifetime - env.AUTHORIZATION_CODE_TTL_SECONDS * 1000)
       ).toBeLessThan(5000);
     });
   });
@@ -237,10 +241,10 @@ describe("Session lifecycle", () => {
         data: { lastUsedAt: new Date(Date.now() - seconds * 1000) },
       });
 
-    it("forces a fresh login once the SSO session has been idle for USER_SESSION_IDLE_TTL", async () => {
+    it("forces a fresh login once the SSO session has been idle for USER_SESSION_IDLE_TTL_SECONDS", async () => {
       const user = await createUser();
       const { jar } = await login(user);
-      await idleFor(user.id, env.USER_SESSION_IDLE_TTL + 1);
+      await idleFor(user.id, env.USER_SESSION_IDLE_TTL_SECONDS + 1);
 
       const idle = jar.get(userSessionCookieName())!;
       expect((await silentLogin(jar)).loggedOut).toBe(true);
@@ -253,7 +257,7 @@ describe("Session lifecycle", () => {
     it("keeps an SSO session in use alive, counting idleness from its last code", async () => {
       const user = await createUser();
       const { jar } = await login(user);
-      await idleFor(user.id, env.USER_SESSION_IDLE_TTL - 60);
+      await idleFor(user.id, env.USER_SESSION_IDLE_TTL_SECONDS - 60);
 
       const result = await silentLogin(jar);
       expect(result.loggedOut).toBe(false);
@@ -264,7 +268,7 @@ describe("Session lifecycle", () => {
     it("still logs out an idle SSO session, revoking what it issued", async () => {
       const user = await createUser();
       const { jar, tokens } = await login(user);
-      await idleFor(user.id, env.USER_SESSION_IDLE_TTL + 1);
+      await idleFor(user.id, env.USER_SESSION_IDLE_TTL_SECONDS + 1);
 
       const url = new URL(`${BASE_URL}/oauth/end-session`);
       url.searchParams.set("id_token_hint", tokens.id_token!);
@@ -282,7 +286,7 @@ describe("Session lifecycle", () => {
       const user = await createUser();
       const { jar } = await login(user);
       const [before] = await userSessionRows(user.id);
-      await idleFor(user.id, env.USER_SESSION_IDLE_TTL + 1);
+      await idleFor(user.id, env.USER_SESSION_IDLE_TTL_SECONDS + 1);
 
       await login(user, jar);
       const rows = await userSessionRows(user.id);

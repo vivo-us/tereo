@@ -4,7 +4,7 @@
       - Events
     summary: Emit an event
     description: |
-      Emits an event to the organization's ACTIVE, unarchived webhook endpoints
+      Emits an event to the organization's active, unarchived webhook endpoints
       subscribed to the given event type. For each matching endpoint, a delivery record
       is created and queued for asynchronous delivery via BullMQ (up to 10 attempts
       with exponential backoff).
@@ -123,6 +123,10 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "409":
         $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -262,6 +266,10 @@
         $ref: "../../components/responses.yaml#/ForbiddenResponse"
       "409":
         $ref: "../../components/webhooks/responses.yaml#/WebhooksConflictResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":

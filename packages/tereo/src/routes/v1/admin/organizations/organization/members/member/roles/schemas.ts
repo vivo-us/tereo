@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SetMemberRolesSchema = z.object({
+export const SetMemberRolesSchema = z.strictObject({
   roleIds: z.array(z.guid()).max(100),
 });
 

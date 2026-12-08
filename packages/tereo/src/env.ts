@@ -104,6 +104,37 @@ const prepareEnv = (input: unknown): unknown => {
   };
 };
 
+/**
+ * Names removed in 0.10. Core refuses to start while one is set, because
+ * ignoring it would silently fall back to the default (a longer session, a
+ * longer log retention) in a deploy that meant a tighter limit.
+ */
+const RENAMED_ENV: Record<string, string> = {
+  JWT_ACCESS_TOKEN_TTL: "JWT_ACCESS_TOKEN_TTL_SECONDS",
+  JWT_REFRESH_TOKEN_TTL: "JWT_REFRESH_TOKEN_TTL_SECONDS",
+  USER_SESSION_TTL: "USER_SESSION_TTL_SECONDS",
+  USER_SESSION_IDLE_TTL: "USER_SESSION_IDLE_TTL_SECONDS",
+  AUTHORIZATION_CODE_TTL: "AUTHORIZATION_CODE_TTL_SECONDS",
+  LOGIN_FLOW_TTL: "LOGIN_FLOW_TTL_SECONDS",
+  TOTP_VERIFICATION_TTL: "TOTP_VERIFICATION_TTL_SECONDS",
+  TOTP_SETUP_TTL: "TOTP_SETUP_TTL_SECONDS",
+  ACCESS_LOG_RETENTION_DAYS: "FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS",
+  PROVISIONING_FILE: "PROVISIONING_PATH",
+};
+
+const refuseRenamedEnv = (input: unknown, ctx: z.RefinementCtx) => {
+  if (typeof input !== "object" || input === null) return;
+  for (const [oldName, newName] of Object.entries(RENAMED_ENV)) {
+    const value = (input as Record<string, unknown>)[oldName];
+    if (value === undefined || value === "") continue;
+    ctx.addIssue({
+      code: "custom",
+      path: [oldName],
+      message: `${oldName} is no longer read; rename it to ${newName}`,
+    });
+  }
+};
+
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 
@@ -111,11 +142,12 @@ const DAY = 24 * HOUR;
 const int = (min: number, max: number, fallback: number) =>
   z.coerce.number().int().min(min).max(max).default(fallback);
 
+/** A flag: exactly `true` or `false`. */
 const bool = (fallback: "true" | "false") =>
   z
-    .string()
+    .enum(["true", "false"])
     .default(fallback)
-    .transform((val) => val === "true" || val === "1");
+    .transform((val) => val === "true");
 
 /**
  * `COOKIE_SECURE` as set, or else on in production and off elsewhere (plain
@@ -127,7 +159,7 @@ export const resolveCookieSecure = (
 ): boolean =>
   value === undefined || value === ""
     ? nodeEnv === "production"
-    : value === "true" || value === "1";
+    : value === "true";
 
 const DEV_PUBLIC_URL = "http://localhost:4001";
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -244,46 +276,6 @@ export const checkCorsOrigins = (
     : undefined;
 };
 
-/**
- * Settings that still point at the paths core served before its API moved
- * under `/v1` and the admin UI to `/`, or use a variable since renamed.
- * None has an alias, so they break quietly: file links 404, UI redirects land
- * on the app shell, and a provisioning file is never read.
- */
-export const stalePathWarnings = (source: {
-  FILE_SERVICE_PUBLIC_BASE_URL?: string;
-  UI_BASE_URL?: string;
-  PROVISIONING_FILE?: string;
-  PROVISIONING_PATH?: string;
-}): string[] => {
-  const pathOf = (url: string | undefined) => {
-    if (!url) return undefined;
-    try {
-      return new URL(url).pathname.replace(/\/+$/, "");
-    } catch {
-      return undefined;
-    }
-  };
-  const warnings: string[] = [];
-  const filesPath = pathOf(source.FILE_SERVICE_PUBLIC_BASE_URL);
-  if (filesPath?.endsWith("/files") && !filesPath.endsWith("/v1/files")) {
-    warnings.push(
-      "FILE_SERVICE_PUBLIC_BASE_URL ends in /files; core serves files at /v1/files (the default is ${PUBLIC_URL}/v1/files)"
-    );
-  }
-  if (pathOf(source.UI_BASE_URL)?.endsWith("/ui")) {
-    warnings.push(
-      "UI_BASE_URL ends in /ui; core serves the admin UI at / (the default is PUBLIC_URL in production)"
-    );
-  }
-  if (source.PROVISIONING_FILE && !source.PROVISIONING_PATH) {
-    warnings.push(
-      "PROVISIONING_FILE is no longer read; set PROVISIONING_PATH to a JSON provisioning document or a folder of them"
-    );
-  }
-  return warnings;
-};
-
 const DEFAULT_TRUST_PROXY = "loopback";
 
 /**
@@ -395,7 +387,7 @@ const EnvFields = z
     JWT_PUBLIC_KEY: z.string().min(32).optional(),
     // Defaults to the public key's JWK thumbprint.
     JWT_KEY_ID: z.string().optional(),
-    JWT_ACCESS_TOKEN_TTL: int(1, DAY, 3600),
+    JWT_ACCESS_TOKEN_TTL_SECONDS: int(1, DAY, 3600),
     // Longest a guest's access may run from now, in seconds.
     GUEST_MAX_TTL_SECONDS: int(1, 10 * 365 * DAY, 90 * DAY),
     // Lifetime of a password setup link, in seconds.
@@ -413,24 +405,24 @@ const EnvFields = z
     WEBSOCKET_MAX_CONNECTIONS: int(1, 1_000_000, 10_000),
     // Absolute lifetime of a refresh-token family, from the code exchange;
     // rotation keeps the family's original expiry.
-    JWT_REFRESH_TOKEN_TTL: int(1, 365 * DAY, 30 * DAY),
+    JWT_REFRESH_TOKEN_TTL_SECONDS: int(1, 365 * DAY, 30 * DAY),
     // Absolute lifetime of the SSO session (prompt=none and org switching
     // without a password), from the login that started it.
-    USER_SESSION_TTL: int(1, 365 * DAY, 7 * DAY),
+    USER_SESSION_TTL_SECONDS: int(1, 365 * DAY, 7 * DAY),
     // An SSO session that has issued no code for this long is treated as
-    // expired. At most USER_SESSION_TTL; defaults to 3 days, or
-    // USER_SESSION_TTL when that is shorter.
-    USER_SESSION_IDLE_TTL: z.coerce
+    // expired. At most USER_SESSION_TTL_SECONDS; defaults to 3 days, or
+    // USER_SESSION_TTL_SECONDS when that is shorter.
+    USER_SESSION_IDLE_TTL_SECONDS: z.coerce
       .number()
       .int()
       .min(1)
       .max(365 * DAY)
       .optional(),
-    AUTHORIZATION_CODE_TTL: int(1, 600, 120),
+    AUTHORIZATION_CODE_TTL_SECONDS: int(1, 600, 120),
     // Seconds a login flow (the login, consent and org-select steps, their
     // cookies and sessions) stays usable: a person reads and types, so it
     // is longer than an authorization code, which a client redeems at once.
-    LOGIN_FLOW_TTL: int(1, HOUR, 900),
+    LOGIN_FLOW_TTL_SECONDS: int(1, HOUR, 900),
     // Changing the issuer invalidates every outstanding token (`iss` claim).
     // Defaults to PUBLIC_URL; a trailing slash is dropped (checkIssuer).
     ISSUER: z.string().optional(),
@@ -446,22 +438,19 @@ const EnvFields = z
     // A JSON provisioning document, or a folder of them, declaring the
     // services, login clients and custom roles core applies at start.
     PROVISIONING_PATH: z.string().optional(),
-    // Retired for PROVISIONING_PATH; read only to warn that it is ignored
-    // (`stalePathWarnings`).
-    PROVISIONING_FILE: z.string().optional(),
     // The admin UI's build, served at the root when present (the Docker image has
     // it). Missing, core serves the API alone.
     UI_DIST_PATH: z.string().default(DEFAULT_UI_DIST_PATH),
     COOKIE_DOMAIN: z.string().optional(),
     // Defaults to true when NODE_ENV=production, false otherwise. Refused
     // when off in production.
-    COOKIE_SECURE: z.string().optional(),
+    COOKIE_SECURE: z.enum(["true", "false"]).optional(),
     TOTP_ENCRYPTION_KEY: z.string().length(64).optional(),
     // HMAC for the known-device login cookie (base64, 32 bytes).
     KNOWN_DEVICE_KEY: z.string().optional(),
     TOTP_ISSUER: z.string().default("Tereo"),
-    TOTP_VERIFICATION_TTL: int(1, HOUR, 300),
-    TOTP_SETUP_TTL: int(1, HOUR, 600),
+    TOTP_VERIFICATION_TTL_SECONDS: int(1, HOUR, 300),
+    TOTP_SETUP_TTL_SECONDS: int(1, HOUR, 600),
     PROFILE_PHOTO_MAX_SIZE_MB: z.coerce.number().positive().max(100).default(5),
     // Sign-in page branding images: logo, dark logo and favicon / background.
     BRANDING_IMAGE_MAX_SIZE_KB: int(1, 10240, 512),
@@ -568,7 +557,9 @@ const EnvFields = z
     FILE_SERVICE_SHARE_RETENTION_DAYS: int(0, 3650, 30),
     // How long a `files.access_logs` row is kept before the daily sweep
     // deletes it.
-    ACCESS_LOG_RETENTION_DAYS: int(1, 3650, 90),
+    FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS: int(1, 3650, 90),
+    // How long an organization invite stays acceptable after it is created.
+    ORGANIZATION_INVITE_TTL_SECONDS: int(DAY, 30 * DAY, 7 * DAY),
     FILE_SERVICE_SWEEP_TIME_BOX_SECONDS: int(1, HOUR, 60),
     FILE_SERVICE_SWEEP_HEARTBEAT_SECONDS: int(1, HOUR, 5),
     FILE_SERVICE_DISK_RECONCILIATION_MAX_FILES_PER_SHARD: int(
@@ -586,7 +577,7 @@ const EnvFields = z
       .min(0)
       .max(8760)
       .default(24),
-    // How long a PENDING delivery may go untouched before the sweep queues it
+    // How long a pending delivery may go untouched before the sweep queues it
     // again: one written while Redis was down was never queued.
     WEBHOOK_STALE_DELIVERY_SECONDS: int(1, DAY, 300),
     // How long a delivery row is kept before its daily partition is dropped.
@@ -681,13 +672,14 @@ const EnvFields = z
       }
     }
     if (
-      val.USER_SESSION_IDLE_TTL !== undefined &&
-      val.USER_SESSION_IDLE_TTL > val.USER_SESSION_TTL
+      val.USER_SESSION_IDLE_TTL_SECONDS !== undefined &&
+      val.USER_SESSION_IDLE_TTL_SECONDS > val.USER_SESSION_TTL_SECONDS
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["USER_SESSION_IDLE_TTL"],
-        message: "USER_SESSION_IDLE_TTL must not exceed USER_SESSION_TTL",
+        path: ["USER_SESSION_IDLE_TTL_SECONDS"],
+        message:
+          "USER_SESSION_IDLE_TTL_SECONDS must not exceed USER_SESSION_TTL_SECONDS",
       });
     }
     if (val.NODE_ENV === "production" && !val.CORS_ALLOWED_ORIGINS) {
@@ -775,8 +767,9 @@ const EnvFields = z
       TOTP_ENCRYPTION_KEY: val.TOTP_ENCRYPTION_KEY as string,
       KNOWN_DEVICE_KEY: val.KNOWN_DEVICE_KEY as string,
       TRUST_PROXY: val.TRUST_PROXY || DEFAULT_TRUST_PROXY,
-      USER_SESSION_IDLE_TTL:
-        val.USER_SESSION_IDLE_TTL ?? Math.min(3 * DAY, val.USER_SESSION_TTL),
+      USER_SESSION_IDLE_TTL_SECONDS:
+        val.USER_SESSION_IDLE_TTL_SECONDS ??
+        Math.min(3 * DAY, val.USER_SESSION_TTL_SECONDS),
       COOKIE_SECURE: resolveCookieSecure(val.COOKIE_SECURE, val.NODE_ENV),
       UI_BASE_URL: uiBaseUrl,
       UI_DIST_PATH: path.resolve(val.UI_DIST_PATH),
@@ -806,7 +799,10 @@ const EnvFields = z
 /** Every variable the schema reads, before cross-field checks and derived defaults. */
 export const EnvShape = EnvFields.in;
 
-export const EnvSchema = z.preprocess(prepareEnv, EnvFields);
+export const EnvSchema = z
+  .unknown()
+  .superRefine(refuseRenamedEnv)
+  .pipe(z.preprocess(prepareEnv, EnvFields));
 
 export type Env = z.infer<typeof EnvSchema>;
 

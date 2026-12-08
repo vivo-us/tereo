@@ -14,6 +14,7 @@ import {
 import {
   validateBody,
   validateQuery,
+  refuseQuery,
 } from "../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -21,13 +22,11 @@ import {
 } from "../../../../../utils/cursor.js";
 import {
   CreateConnectionSchema,
-  ListConnectionsFiltersSchema,
   ListConnectionsQuerySchema,
 } from "./schemas.js";
 
 export const listConnections = async (req: Request, res: Response) => {
   const query = validateQuery(ListConnectionsQuerySchema, req);
-  validateQuery(ListConnectionsFiltersSchema, req);
   const { where, orderBy, direction, countWhere } = pageWindow(query);
   const page = buildCursorPageResponse(
     await db.notificationConnections.listPage({
@@ -57,6 +56,7 @@ export const listConnections = async (req: Request, res: Response) => {
 };
 
 export const createConnection = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(CreateConnectionSchema, req);
   const adapter = getAdapter(body.channel);

@@ -54,6 +54,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: No lifecycle policy is configured for this bucket, or (for a `tereo.files.admin` holder only) no such bucket; anyone else gets `403` for a missing bucket.
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -115,6 +117,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -163,6 +169,8 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":

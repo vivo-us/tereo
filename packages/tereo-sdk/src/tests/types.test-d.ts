@@ -1,5 +1,11 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type {
+  AuthContext,
+  NotificationDelivery,
+  Notification,
+  UploadPartInput,
+  CreateOrganizationInviteBody,
+  CreatedOrganizationInvite,
   InvalidAuditEntryError,
   InvalidRequestInputError,
   ListPage,
@@ -73,5 +79,36 @@ describe("public types", () => {
     expectTypeOf<ListPrefixesOptions>().not.toHaveProperty("sortDir");
     expectTypeOf<ListPrefixesOptions>().not.toHaveProperty("sort");
     expectTypeOf<ListPrefixesOptions>().toHaveProperty("includeTotal");
+  });
+});
+
+describe("0.10 removals and required notification fields", () => {
+  it("drops the deprecated fields", () => {
+    expectTypeOf<AuthContext>().not.toHaveProperty("oauthClientId");
+    expectTypeOf<UploadPartInput>().not.toHaveProperty("contentType");
+  });
+  it("requires the notification fields core always sends", () => {
+    expectTypeOf<NotificationDelivery["sentAt"]>().toEqualTypeOf<
+      string | null
+    >();
+    expectTypeOf<Notification["summary"]>().toEqualTypeOf<string | null>();
+  });
+});
+
+describe("organization invites", () => {
+  it("CreateOrganizationInviteBody is an email and an org role", () => {
+    expectTypeOf<CreateOrganizationInviteBody>().toEqualTypeOf<{
+      email: string;
+      role: "owner" | "admin" | "member";
+    }>();
+  });
+
+  it("core.organizations.invites.create returns the invite with an optional link", () => {
+    expectTypeOf<
+      CoreClient["organizations"]["invites"]["create"]
+    >().returns.resolves.toEqualTypeOf<CreatedOrganizationInvite>();
+    expectTypeOf<CreatedOrganizationInvite["link"]>().toEqualTypeOf<
+      string | undefined
+    >();
   });
 });

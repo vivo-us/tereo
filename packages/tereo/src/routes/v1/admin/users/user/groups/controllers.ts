@@ -18,8 +18,12 @@ import {
  */
 export const listUserGroups = async (req: Request, res: Response) => {
   const { id } = validateParams(UserIdParamSchema, req);
-  const query = validateQuery(UserGroupsQuerySchema, req);
-  const { includeArchived } = validateQuery(UserGroupsFiltersSchema, req);
+  const query = validateQuery(UserGroupsQuerySchema, req, {
+    siblings: [UserGroupsFiltersSchema],
+  });
+  const { includeArchived } = validateQuery(UserGroupsFiltersSchema, req, {
+    siblings: [UserGroupsQuerySchema],
+  });
   await db.users.get(id);
 
   const { where, orderBy, direction, countWhere } = pageWindow(query);

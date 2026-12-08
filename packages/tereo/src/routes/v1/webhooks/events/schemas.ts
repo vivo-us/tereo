@@ -4,7 +4,7 @@ import { z } from "zod";
 /** The largest `data` one event may carry, as JSON. */
 export const MAX_EVENT_DATA_BYTES = 256 * 1024;
 
-export const emitEventSchema = z.object({
+export const emitEventSchema = z.strictObject({
   // Any 8-4-4-4-12 id, as Postgres' uuid type takes it; z.uuid() would also
   // reject ids whose variant nibble is outside 8-b.
   organizationId: z.guid(),
@@ -26,6 +26,6 @@ export const emitEventSchema = z.object({
     .optional(),
 });
 
-export const batchEmitEventSchema = z.object({
+export const batchEmitEventSchema = z.strictObject({
   events: z.array(emitEventSchema).min(1).max(100),
 });

@@ -110,6 +110,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.roles.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -169,6 +171,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: A custom role with this name already exists, archived ones included (`name_taken`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -218,6 +224,8 @@
         description: Forbidden - missing tereo.roles.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -316,9 +324,19 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, resource_archived]
+                  enum:
+                    [
+                      conflict,
+                      name_taken,
+                      managed_by_provisioning,
+                      resource_archived,
+                    ]
                 error_description:
                   type: string
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -381,6 +399,8 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The deletion would leave no active administrator (`conflict`), or the role is declared in the provisioning documents (`managed_by_provisioning`; change it there)
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -458,9 +478,21 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, resource_archived]
+                  enum:
+                    [
+                      conflict,
+                      name_taken,
+                      resource_archived,
+                      idempotency_key_reused,
+                      idempotency_key_in_progress,
+                      idempotency_response_not_stored,
+                    ]
                 error_description:
                   type: string
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -532,9 +564,19 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, already_archived]
+                  enum:
+                    [
+                      conflict,
+                      already_archived,
+                      managed_by_provisioning,
+                      idempotency_key_reused,
+                      idempotency_key_in_progress,
+                      idempotency_response_not_stored,
+                    ]
                 error_description:
                   type: string
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -590,6 +632,8 @@
       "409":
         $ref: "../../../components/responses.yaml#/NotArchivedResponse"
         description: The role is not archived (`not_archived`), or it is declared in the provisioning documents (`managed_by_provisioning`; change it there)
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -683,9 +727,19 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, resource_archived, role_assigned_in_org]
+                  enum:
+                    [
+                      conflict,
+                      resource_archived,
+                      role_assigned_in_org,
+                      managed_by_provisioning,
+                    ]
                 error_description:
                   type: string
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -757,6 +811,8 @@
         description: Forbidden - missing tereo.roles.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -821,6 +877,8 @@
         description: Forbidden - missing tereo.roles.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -920,6 +978,8 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

@@ -1,6 +1,4 @@
 import { assertSafeWebhookUrlForRegistration } from "../../../../utils/ssrfGuard.js";
-import { describeEventTypes } from "../../../../definitions/renamedEventTypes.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { assertNoReservedEventTypes } from "../../../../utils/processEvent.js";
 import { resolveMaskedHeaders } from "../../../../utils/webhookHeaders.js";
 import { formatWebhookEndpoint } from "../../../../utils/transformers.js";
@@ -19,6 +17,11 @@ import {
   redactWebhookUrl,
 } from "../../../../utils/webhookEndpointEvents.js";
 import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
+import {
   pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
@@ -32,10 +35,15 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
   const auth = validateUser(req);
   const { organizationId, owner } = webhookScope(req);
 
-  const query = validateQuery(getWebhookEndpointsQuerySchema, req);
-  const { includeArchived, archivedFiltered } = validateQuery(
+  const query = validateQuery(getWebhookEndpointsQuerySchema, req, {
+    siblings: [listWebhookEndpointsExtraQuerySchema],
+  });
+  const { includeArchived } = validateQuery(
     listWebhookEndpointsExtraQuerySchema,
-    req
+    req,
+    {
+      siblings: [getWebhookEndpointsQuerySchema],
+    }
   );
 
   // As getVisibleEndpoint shows them: an integration's own; otherwise the
@@ -54,7 +62,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
         };
   const { where, orderBy, direction, countWhere } = pageWindow(query, {
     ...visible,
-    ...(includeArchived || archivedFiltered ? {} : { archivedAt: null }),
+    ...(includeArchived ? {} : { archivedAt: null }),
   });
 
   const result = await db.webhookEndpoints.getPaginated({
@@ -79,6 +87,7 @@ export const listWebhookEndpoints = async (req: Request, res: Response) => {
 };
 
 export const createWebhookEndpoint = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { organizationId, owner } = webhookScope(req);
 
@@ -99,7 +108,7 @@ export const createWebhookEndpoint = async (req: Request, res: Response) => {
   if (invalid.length > 0) {
     throw new BadRequestError(
       "invalid_event_type",
-      `The following event types are not registered or are retired: ${describeEventTypes(invalid)}`
+      `The following event types are not registered or are retired: ${invalid.join(", ")}`
     );
   }
   await assertMaySubscribe(auth, organizationId, registered);

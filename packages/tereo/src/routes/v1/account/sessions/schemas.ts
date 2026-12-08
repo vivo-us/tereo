@@ -3,7 +3,7 @@ import { z } from "zod";
 
 // The body is optional; Express leaves `req.body` undefined without one.
 export const RevokeAllSessionsSchema = z
-  .object({ includeCurrentSession: z.boolean().default(false) })
+  .strictObject({ includeCurrentSession: z.boolean().default(false) })
   .default({ includeCurrentSession: false });
 
 /** The caller's live sessions, newest first by default, as they were listed. */

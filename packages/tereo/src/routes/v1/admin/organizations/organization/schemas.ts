@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const UpdateOrganizationSchema = z.object({
+export const UpdateOrganizationSchema = z.strictObject({
   name: z.string().min(1).max(255).optional(),
   slug: z
     .string()

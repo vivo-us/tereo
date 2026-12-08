@@ -1,3 +1,4 @@
+import "./styles.css";
 import useCompleteSetup from "@/features/setup/api/useCompleteSetup";
 import LoginButton from "@/components/login/LoginButton";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,6 @@ import type {
 import {
   Alert,
   AuthPage,
-  BorderedSection,
   Button,
   Col,
   DetailField,
@@ -72,6 +72,8 @@ const errorMessage = (err: AxiosError<ApiErrorBody>) => {
   );
 };
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export const SetupPage = () => {
   const queryClient = useQueryClient();
   const { data: status, isLoading } = useSetupStatus();
@@ -118,9 +120,28 @@ export const SetupPage = () => {
     if (!codeEdited) setCode(toCode(value));
   };
 
-  const passwordError = submitted ? passwordProblem(password) : null;
-  const confirmError =
-    submitted && confirmPassword !== password ? "Passwords do not match" : null;
+  // The form flags an empty required field in red; this says what is wrong.
+  const missing = (value: string, message: string) =>
+    submitted && !value.trim() ? message : null;
+  const emailError = !submitted
+    ? null
+    : !email.trim()
+      ? "Enter an email address"
+      : EMAIL.test(email.trim())
+        ? null
+        : "Enter a valid email address";
+  const passwordError = !submitted
+    ? null
+    : !password
+      ? "Enter a password"
+      : passwordProblem(password);
+  const confirmError = !submitted
+    ? null
+    : !confirmPassword
+      ? "Confirm the password"
+      : confirmPassword !== password
+        ? "Passwords do not match"
+        : null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,7 +184,8 @@ export const SetupPage = () => {
         <Col>
           {error && <Alert variant="danger">{error}</Alert>}
 
-          <BorderedSection title="Setup token" gap="sm">
+          <section className="t-setup-section">
+            <h2 className="t-setup-section-title">Setup token</h2>
             <Input
               label="Token"
               value={token}
@@ -172,25 +194,28 @@ export const SetupPage = () => {
               autoComplete="off"
               autoFocus
               required
+              error={missing(token, "Enter the setup token")}
               helperText={
                 <>
-                  Core prints it to its log on start while no admin exists:{" "}
-                  <code>
-                    docker compose logs core | grep &quot;not set up&quot;
-                  </code>
-                  . It is valid for 24 hours; a restart prints a new one.
+                  Core prints it in its logs on start while no admin exists.
+                  Find the line that says &quot;not set up&quot;, for example
+                  with <code>docker compose logs core</code> or{" "}
+                  <code>kubectl logs deploy/&lt;release&gt;</code>. It is valid
+                  for 24 hours; a restart prints a new one.
                 </>
               }
             />
-          </BorderedSection>
+          </section>
 
-          <BorderedSection title="First admin" gap="sm">
+          <section className="t-setup-section">
+            <h2 className="t-setup-section-title">First admin</h2>
             <Input
               label="Name"
               value={adminName}
               onChange={(e) => setAdminName(e.target.value)}
               autoComplete="name"
               required
+              error={missing(adminName, "Enter a name")}
             />
             <Input
               label="Email"
@@ -199,6 +224,7 @@ export const SetupPage = () => {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               required
+              error={emailError}
             />
             <Input
               label="Password"
@@ -219,9 +245,10 @@ export const SetupPage = () => {
               required
               error={confirmError}
             />
-          </BorderedSection>
+          </section>
 
-          <BorderedSection title="Organization" gap="sm">
+          <section className="t-setup-section">
+            <h2 className="t-setup-section-title">Organization</h2>
             <Input
               label="Name"
               value={orgName}
@@ -229,6 +256,7 @@ export const SetupPage = () => {
               autoComplete="organization"
               placeholder="e.g. Acme"
               required
+              error={missing(orgName, "Enter an organization name")}
             />
             <Input
               label="Slug"
@@ -240,6 +268,7 @@ export const SetupPage = () => {
               placeholder="acme"
               helperText="Lowercase letters, numbers and hyphens."
               required
+              error={missing(slug, "Enter a slug")}
             />
             <Input
               label="Code"
@@ -251,10 +280,16 @@ export const SetupPage = () => {
               placeholder="ACME"
               helperText="Up to 6 uppercase letters and numbers."
               required
+              error={missing(code, "Enter a code")}
             />
-          </BorderedSection>
+          </section>
 
-          <Button type="submit" fullWidth isLoading={isPending}>
+          <Button
+            type="submit"
+            fullWidth
+            isLoading={isPending}
+            onClick={() => setSubmitted(true)}
+          >
             Complete Setup
           </Button>
         </Col>

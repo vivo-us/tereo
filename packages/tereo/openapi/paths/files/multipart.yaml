@@ -100,8 +100,10 @@
             schema:
               $ref: "../../components/files/schemas.yaml#/ErrorResponse"
       "413":
-        $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
+        $ref: "../../components/files/responses.yaml#/FilesPayloadTooLargeResponse"
         description: "`object_too_large` - `expectedSize` is larger than an object can be"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -158,6 +160,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: Upload not found or in another bucket; a missing bucket only for a `tereo.files.admin` holder
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -205,6 +209,8 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -292,8 +298,10 @@
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_retired` - the bucket is read-only; `bucket_managed_by_core` - the bucket is core's own and read-only through this API; `multipart_staged_bytes_exceeded` - the uploader's parts in progress would total more than `FILE_SERVICE_MAX_STAGED_MULTIPART_BYTES_PER_USER` (or the service-account setting)"
       "413":
-        $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
+        $ref: "../../components/files/responses.yaml#/FilesPayloadTooLargeResponse"
         description: "`payload_too_large` - the part is over `FILE_SERVICE_MAX_UPLOAD_SIZE_MB`; `exceeds_expected_size` - the upload's parts would total more than its `expectedSize`; `object_too_large` - they would total more than an object can be"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -450,8 +458,16 @@
             schema:
               $ref: "../../components/files/schemas.yaml#/ErrorResponse"
       "413":
-        $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
+        $ref: "../../components/files/responses.yaml#/FilesPayloadTooLargeResponse"
         description: "`object_too_large` - the parts total more than an object can be (68,719,476,704 bytes)"
+      "422":
+        description: "`part_integrity_mismatch` - a part does not match what was uploaded for it; upload it again"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/files/schemas.yaml#/ErrorResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":

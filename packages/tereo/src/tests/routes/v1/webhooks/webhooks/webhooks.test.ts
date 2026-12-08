@@ -76,7 +76,7 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
           `https://example.com/webhook/${uniqueId}`
         );
         expect(response.data.description).toBe("A test webhook endpoint");
-        expect(response.data.status).toBe("ACTIVE");
+        expect(response.data.status).toBe("active");
         expect(response.data.eventTypes).toContain(et.eventType);
         expect(response.data.organizationId).toBe(getTestOrgId());
         expect(response.data.createdAt).toBeDefined();
@@ -174,14 +174,14 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
 
         const response = await axios.get<
           PaginatedResponse<WebhookEndpointResponse>
-        >(`${BASE_URL}/webhooks?filter[status]=ACTIVE`, {
+        >(`${BASE_URL}/webhooks?filter[status]=active`, {
           headers: { Authorization: `Bearer ${testToken}` },
           validateStatus: () => true,
         });
 
         expect(response.status).toBe(HTTP_STATUS.OK);
         for (const ep of response.data.data) {
-          expect(ep.status).toBe("ACTIVE");
+          expect(ep.status).toBe("active");
         }
       });
 
@@ -342,25 +342,32 @@ describe("GET /v1/webhooks/webhooks and POST /v1/webhooks/webhooks", () => {
         expect(ids(res)).not.toContain(other.id);
       });
 
-      it("filter[archived]=true lists only archived endpoints", async () => {
-        const res = await listEndpoints(
-          `filter[archived]=true&filter[description]=${tag}&filter[description_op]=contains`,
-          token
-        );
-        expect(res.status).toBe(HTTP_STATUS.OK);
-        expect(ids(res)).toEqual([archived.id]);
+      it("refuses filter[archived]", async () => {
+        const res = await listEndpoints(`filter[archived]=true`, token);
+        expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        const body = res.data as unknown as {
+          error: string;
+          issues: { path: string; message: string }[];
+        };
+        expect(body.error).toBe("invalid_request");
+        expect(body.issues).toEqual([
+          {
+            path: "filter[archived]",
+            message: expect.stringContaining("archived"),
+          },
+        ]);
       });
 
-      it("filter[archived]=false lists only unarchived endpoints, even with includeArchived", async () => {
+      it("hides archived endpoints by default", async () => {
         const res = await listEndpoints(
-          `filter[archived]=false&includeArchived=true&filter[description]=${tag}&filter[description_op]=contains`,
+          `filter[description]=${tag}&filter[description_op]=contains`,
           token
         );
         expect(res.status).toBe(HTTP_STATUS.OK);
         expect(ids(res).sort()).toEqual([subscribed.id, other.id].sort());
       });
 
-      it("still honours includeArchived", async () => {
+      it("includeArchived=true shows archived and unarchived endpoints", async () => {
         const without = await listEndpoints(
           `filter[description]=${tag}&filter[description_op]=contains`,
           token

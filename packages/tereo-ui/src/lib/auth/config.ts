@@ -37,6 +37,7 @@ const isPublicPath = (path: string): boolean =>
   path === "/set-password" ||
   path === "/forgot-password" ||
   path === "/verify-email" ||
+  path === "/invite" ||
   // Public share-unlock page — recipients of a password-protected share link
   // are typically external users with no account.
   path.startsWith("/shared/");

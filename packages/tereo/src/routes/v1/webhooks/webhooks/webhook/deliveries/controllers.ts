@@ -16,6 +16,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   ArchivedError,
@@ -56,19 +57,20 @@ export const listDeliveries = async (req: Request, res: Response) => {
 };
 
 /**
- * 400 `invalid_endpoint_status` unless the endpoint is ACTIVE: the worker
- * fails a delivery to a PAUSED or DISABLED endpoint without sending it.
+ * 400 `invalid_endpoint_status` unless the endpoint is active: the worker
+ * fails a delivery to a paused or disabled endpoint without sending it.
  */
 export const assertRetryableEndpoint = (status: string): void => {
-  if (status !== "ACTIVE") {
+  if (status !== "active") {
     throw new BadRequestError(
       "invalid_endpoint_status",
-      "Deliveries can be retried only for an ACTIVE endpoint; re-enable it first"
+      "Deliveries can be retried only for an active endpoint; re-enable it first"
     );
   }
 };
 
 export const bulkRetryDeliveries = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const scope = webhookScope(req);
   const { organizationId } = scope;

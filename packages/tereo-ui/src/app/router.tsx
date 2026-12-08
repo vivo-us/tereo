@@ -4,6 +4,7 @@ import { LoadingOverlay } from "@kosmeo-ui/react";
 import { RootLayout } from "./layouts/RootLayout";
 import { RouterProvider } from "react-router/dom";
 import { accountRoute } from "./routes/account";
+import { NotFoundPage } from "./NotFoundPage";
 import { SetupGate } from "@/features/setup";
 import { setupRoute } from "./routes/setup";
 import { authRoutes } from "./routes/auth";
@@ -39,7 +40,11 @@ const router = createBrowserRouter(
             ...SECTIONS.map((s) => s.route),
             accountRoute,
             docsRoute,
-            { path: "*", element: <DefaultSection /> },
+            {
+              path: "*",
+              element: <NotFoundPage />,
+              handle: { title: "Page not found", notFound: true },
+            },
           ],
         },
         ...authRoutes,

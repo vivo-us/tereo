@@ -17,6 +17,7 @@ export const ORPHAN_BLOB_BACKSTOP_QUEUE = "file-service-orphan-blob-backstop";
 export const THUMBNAIL_GENERATION_QUEUE = "file-service-thumbnail-generation";
 export const IDEMPOTENCY_SWEEP_QUEUE = "file-service-idempotency-sweep";
 export const SHARE_SWEEP_QUEUE = "file-service-share-sweep";
+export const ORG_INVITE_EXPIRY_QUEUE = "core-organization-invite-expiry";
 export const ARCHIVE_SWEEP_QUEUE = "file-service-archive-sweep";
 
 // --- Fan-out queues ---------------------------------------------------------
@@ -43,6 +44,7 @@ let orphanBackstopQueue: Queue | null = null;
 let thumbnailGenerationQueue: Queue | null = null;
 let idempotencySweepQueue: Queue | null = null;
 let shareSweepQueue: Queue | null = null;
+let orgInviteExpiryQueue: Queue | null = null;
 let archiveSweepQueue: Queue | null = null;
 
 let lifecycleOrchestratorQueue: Queue | null = null;
@@ -130,6 +132,15 @@ export function getShareSweepQueue(): Queue {
   return shareSweepQueue;
 }
 
+export function getOrgInviteExpiryQueue(): Queue {
+  if (!orgInviteExpiryQueue) {
+    orgInviteExpiryQueue = createQueue(ORG_INVITE_EXPIRY_QUEUE, {
+      defaultJobOptions: SWEEP_JOB_OPTIONS,
+    });
+  }
+  return orgInviteExpiryQueue;
+}
+
 export function getArchiveSweepQueue(): Queue {
   if (!archiveSweepQueue) {
     archiveSweepQueue = createQueue(ARCHIVE_SWEEP_QUEUE, {
@@ -210,6 +221,7 @@ export async function closeQueues(): Promise<void> {
     thumbnailGenerationQueue,
     idempotencySweepQueue,
     shareSweepQueue,
+    orgInviteExpiryQueue,
     archiveSweepQueue,
     lifecycleOrchestratorQueue,
     lifecyclePolicyQueue,
@@ -224,6 +236,7 @@ export async function closeQueues(): Promise<void> {
   thumbnailGenerationQueue = null;
   idempotencySweepQueue = null;
   shareSweepQueue = null;
+  orgInviteExpiryQueue = null;
   archiveSweepQueue = null;
   lifecycleOrchestratorQueue = null;
   lifecyclePolicyQueue = null;

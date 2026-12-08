@@ -24,6 +24,7 @@ import {
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../../../../utils/validateReq.js";
 import {
   disconnectTokenSocketsTx,
@@ -59,6 +60,7 @@ const visibleGroupRoles = async (
 };
 
 export const getMemberOrgRoles = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { id: orgId } = validateParams(OrgIdParamSchema, req);
   const { userId } = validateParams(MemberUserIdParamSchema, req);
 
@@ -87,6 +89,7 @@ export const getMemberOrgRoles = async (req: Request, res: Response) => {
 };
 
 export const setMemberOrgRoles = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id: orgId } = validateParams(OrgIdParamSchema, req);
   const { userId } = validateParams(MemberUserIdParamSchema, req);

@@ -16,6 +16,8 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../utils/validateReq.js";
 import {
   bucketEventScope,
@@ -55,8 +57,12 @@ export const listObjects = async (req: Request, res: Response) => {
 
   setAccessLog(res, { bucketId: bucket.id, operation: "LIST_OBJECTS" });
 
-  const query = validateQuery(listObjectsQuerySchema, req);
-  const { deleted } = validateQuery(listObjectsExtraQuerySchema, req);
+  const query = validateQuery(listObjectsQuerySchema, req, {
+    siblings: [listObjectsExtraQuerySchema],
+  });
+  const { deleted } = validateQuery(listObjectsExtraQuerySchema, req, {
+    siblings: [listObjectsQuerySchema],
+  });
 
   if (deleted) {
     if (!(await seesBucketHistory(req, bucket))) {
@@ -225,6 +231,7 @@ export const listObjectPrefixes = async (req: Request, res: Response) => {
  * so SDK consumers drop their cached rows promptly.
  */
 export const bulkDeleteObjects = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
   const body = validateBody(bulkDeleteBodySchema, req);
@@ -322,6 +329,8 @@ export const bulkDeleteObjects = async (req: Request, res: Response) => {
  * `tereo.files.admin` may purge.
  */
 export const purgeNonCurrentVersions = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { name } = validateParams(bucketNameSchema, req);
 

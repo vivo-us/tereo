@@ -1,9 +1,13 @@
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { recordSessionsRevoked } from "../../../../utils/sessionEvents.js";
 import { endUserSessions } from "../../../../utils/sessions.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
   pageWindow,
@@ -16,8 +20,12 @@ import {
 
 export const getSessions = async (req: Request, res: Response) => {
   const user = validateUser(req);
-  const query = validateQuery(ListSessionsQuerySchema, req);
-  const { excludeCurrent } = validateQuery(ListSessionsFiltersSchema, req);
+  const query = validateQuery(ListSessionsQuerySchema, req, {
+    siblings: [ListSessionsFiltersSchema],
+  });
+  const { excludeCurrent } = validateQuery(ListSessionsFiltersSchema, req, {
+    siblings: [ListSessionsQuerySchema],
+  });
 
   const { where, orderBy, direction, countWhere } = pageWindow(
     query,
@@ -50,6 +58,7 @@ export const getSessions = async (req: Request, res: Response) => {
   });
 };
 export const revokeAllSessions = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const body = validateBody(RevokeAllSessionsSchema, req);
 

@@ -1,6 +1,6 @@
+import { validateBody, refuseQuery } from "../../../utils/validateReq.js";
 import { requestPasswordReset } from "../../../utils/passwordReset.js";
 import { TooManyRequestsError } from "../../../utils/errors.js";
-import { validateBody } from "../../../utils/validateReq.js";
 import { RequestPasswordResetSchema } from "./schemas.js";
 import { logger } from "../../../utils/logger.js";
 import type { Request, Response } from "express";
@@ -32,6 +32,7 @@ const underResetLimits = async (req: Request, email: string) => {
  * be reset, so the route cannot be used to find out which addresses do.
  */
 export const postPasswordReset = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { email, client_id } = validateBody(RequestPasswordResetSchema, req);
   if (!(await underResetLimits(req, email))) {
     // Silent: a refusal would tell the caller the address was asked for before.

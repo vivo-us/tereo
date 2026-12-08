@@ -16,7 +16,9 @@ import {
 } from "../../../../utils/scim/groups.js";
 
 export const listGroups = async (req: Request, res: Response) => {
-  const query = validateQuery(scimListQuerySchema, req);
+  const query = validateQuery(scimListQuerySchema, req, {
+    unknownKeys: "ignore",
+  });
   const filter = parseFilter(query.filter, "Group");
   const { views, total } = await listScimGroups(scimContext(req), {
     filter,

@@ -1714,15 +1714,12 @@ UserGroupRoleAssignment:
 UserOrgGroupRoleAssignment:
   description: >-
     A live role the user holds through a live group of an organization, counted only within that
-    organization and only while the user is a member there.
+    organization and only while the user is a member there. `organizationId` is never null here.
   allOf:
     - $ref: "#/UserGroupRoleAssignment"
     - type: object
       required: [organizationId, organization]
       properties:
-        organizationId:
-          type: string
-          format: uuid
         organization:
           $ref: "#/GroupOrganizationRef"
 
@@ -5202,9 +5199,9 @@ CreateGroupRequest:
   required: [slug, name]
   properties:
     organizationId:
-      type: [string, "null"]
+      type: string
       format: uuid
-      description: The organization the group belongs to; omit or null for a global group. Fixed once created.
+      description: The organization the group belongs to; omit for a global group. Fixed once created.
     slug:
       type: string
       pattern: "^[a-z0-9-]{1,100}$"
@@ -5627,3 +5624,234 @@ CreatedScimToken:
     createdAt:
       type: string
       format: date-time
+
+CreateOrganizationInviteRequest:
+  type: object
+  additionalProperties: false
+  required: [email, role]
+  properties:
+    email:
+      type: string
+      format: email
+      maxLength: 255
+      description: The address to invite, normalised (trimmed, lower-cased). `@services.tereo.internal` is reserved.
+    role:
+      type: string
+      enum: [owner, admin, member]
+      description: The organization role offered; at most the caller's own (the platform permission may offer any).
+
+OrganizationInviteForInvitee:
+  type: object
+  description: |
+    An invite as its invitee sees it. The admin API's `OrganizationInvite` adds `emailStatus`, which
+    is the inviter's to know and is not shown here.
+  required:
+    - id
+    - organizationId
+    - email
+    - role
+    - status
+    - emailed
+    - invitedBy
+    - expiresAt
+    - createdAt
+    - respondedAt
+    - acceptedUserId
+  properties:
+    id:
+      type: string
+      format: uuid
+    organizationId:
+      type: string
+      format: uuid
+    email:
+      type: string
+    role:
+      type: string
+      enum: [owner, admin, member]
+    status:
+      type: string
+      enum: [pending, accepted, declined, revoked, expired, replaced]
+    emailed:
+      type: boolean
+      description: Whether core emailed the invite. Decided once, when it was created.
+    invitedBy:
+      type: string
+      format: uuid
+      description: The user who invited (a service's account for a client).
+    expiresAt:
+      type: string
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    respondedAt:
+      type: [string, "null"]
+      format: date-time
+    acceptedUserId:
+      type: [string, "null"]
+      format: uuid
+
+OrganizationInvite:
+  description: An invite as the organization's admins see it, with the state of its email.
+  allOf:
+    - $ref: "#/OrganizationInviteForInvitee"
+    - type: object
+      required: [emailStatus]
+      properties:
+        emailStatus:
+          type: [string, "null"]
+          enum: [pending, sent, failed, unknown, null]
+          description: |
+            How the invite's email is doing, from the notification that carries it: `pending` until
+            delivered, `sent`, or `failed` once core gave up (resend it). `unknown` when an emailed
+            invite has no notification to read it from: it predates the link between the two, or
+            the notification was removed by retention. `null` when the invite was not emailed.
+
+CreatedOrganizationInvite:
+  description: The invite as created. `link` is only here, and only when no email carried it (`emailed` false).
+  allOf:
+    - $ref: "#/OrganizationInvite"
+    - type: object
+      properties:
+        link:
+          type: string
+          description: The one-time link to hand to the invitee.
+          x-secret: true
+
+OrganizationInvitesResponse:
+  type: object
+  description: Cursor-paginated list of an organization's invites
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/OrganizationInvite"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
+OrganizationInviteOrganization:
+  type: object
+  description: The organization an invitation is to; the same shape wherever one is shown.
+  required: [id, name, slug]
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    slug:
+      type: string
+
+AccountOrganizationInvite:
+  description: An invitation addressed to the caller, with the organization's name.
+  allOf:
+    - $ref: "#/OrganizationInviteForInvitee"
+    - type: object
+      required: [organization]
+      properties:
+        organization:
+          $ref: "#/OrganizationInviteOrganization"
+
+AccountOrganizationInvitesResponse:
+  type: object
+  description: Cursor-paginated list of the caller's pending invitations
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/AccountOrganizationInvite"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      $ref: "../schemas.yaml#/ListTotal"
+
+OrganizationInviteTokenRequest:
+  type: object
+  additionalProperties: false
+  required: [token]
+  properties:
+    token:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: The token from the invitation link.
+
+OrganizationInviteInspectResponse:
+  type: object
+  required: [organization, role, inviter, email, expiresAt, ssoOnly, emailed]
+  properties:
+    organization:
+      $ref: "#/OrganizationInviteOrganization"
+    role:
+      type: string
+      enum: [owner, admin, member]
+    inviter:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          description: The inviter's name, or `Someone` when they have none; never their address.
+    email:
+      type: string
+      description: The address the invitation is for.
+    expiresAt:
+      type: string
+      format: date-time
+    ssoOnly:
+      type: boolean
+      description: Whether the address's domain signs in only through an identity provider, so the person signs in that way and then accepts.
+    emailed:
+      type: boolean
+      description: Whether the invitation was sent by email. Only an emailed invitation lets someone with no account create one from it; otherwise they must sign in to an existing account (`invite_requires_account`). A property of the invitation, not of the address, so it says nothing about whether an account exists.
+
+OrganizationInviteAcceptRequest:
+  type: object
+  additionalProperties: false
+  required: [token]
+  description: |
+    Signed in, `token` alone. Not signed in, `name` and `password` too: they
+    create the account.
+  properties:
+    token:
+      type: string
+      minLength: 1
+      maxLength: 128
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: Required when not signed in.
+    password:
+      type: string
+      minLength: 12
+      maxLength: 256
+      description: Required when not signed in; follows the password rules.
+
+OrganizationInviteAcceptResponse:
+  type: object
+  required: [organization, role]
+  properties:
+    organization:
+      $ref: "#/OrganizationInviteOrganization"
+    role:
+      type: string
+      enum: [owner, admin, member]
+      description: The role held in the organization.

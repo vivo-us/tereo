@@ -79,6 +79,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "Token collision (retry); `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -216,6 +220,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -266,6 +272,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -342,6 +350,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`share_revoked` - the share is revoked and can no longer be edited; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -387,6 +399,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -475,6 +489,8 @@
           password to `/v1/files/shared/{token}/unlock`.
       "404":
         description: Not serveable. Same answer for every state; no body (HEAD).
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         description: Rate limit exceeded. No body (HEAD).
   get:
@@ -569,6 +585,8 @@
         description: Malformed token
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "503":
@@ -620,6 +638,8 @@
         description: Password required. No body (HEAD).
       "404":
         description: Not serveable. No body (HEAD).
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         description: Rate limit exceeded. No body (HEAD).
   get:
@@ -670,6 +690,8 @@
         description: Malformed token
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "503":
@@ -756,6 +778,10 @@
               $ref: "../../components/files/schemas.yaml#/ErrorResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: |

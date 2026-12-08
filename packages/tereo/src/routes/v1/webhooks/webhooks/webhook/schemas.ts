@@ -7,7 +7,7 @@ export const webhookEndpointIdParamSchema = z.object({
   id: z.guid(),
 });
 
-export const updateWebhookEndpointSchema = z.object({
+export const updateWebhookEndpointSchema = z.strictObject({
   url: pgText().url().max(2048).optional(),
   description: pgText().max(500).nullish(),
   eventTypes: z
@@ -15,6 +15,6 @@ export const updateWebhookEndpointSchema = z.object({
     .min(1, "At least one event type is required")
     .max(100, "At most 100 event types")
     .optional(),
-  status: z.enum(["ACTIVE", "PAUSED"]).optional(),
+  status: z.enum(["active", "paused"]).optional(),
   customHeaders: customHeadersSchema.nullish(),
 });

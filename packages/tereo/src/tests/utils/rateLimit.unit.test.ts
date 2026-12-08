@@ -1,7 +1,8 @@
 // @module-tag unit
 // @module-tag platform
+import { ipRateLimitKey, refundOrLog } from "../../utils/rateLimit.js";
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { ipRateLimitKey } from "../../utils/rateLimit.js";
+import type { Request } from "express";
 
 describe("ipRateLimitKey", () => {
   it("counts every address of an IPv6 /64 as one", () => {
@@ -204,5 +205,23 @@ describe("per-user override in the limiters", () => {
     expect(new Set(overrides.map((c) => c.keyPrefix))).toEqual(
       new Set(["t:ratelimit"])
     );
+  });
+});
+
+describe("refundOrLog", () => {
+  const req = {} as Request;
+
+  it("refunds through the limiter", async () => {
+    const refund = vi.fn().mockResolvedValue(undefined);
+
+    await refundOrLog({ refund }, req, "subject");
+
+    expect(refund).toHaveBeenCalledWith(req, "subject");
+  });
+
+  it("swallows a refund that fails, so the caller's own error stands", async () => {
+    const refund = vi.fn().mockRejectedValue(new Error("redis is down"));
+
+    await expect(refundOrLog({ refund }, req)).resolves.toBeUndefined();
   });
 });

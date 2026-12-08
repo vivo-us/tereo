@@ -10,12 +10,11 @@ export const GroupIdParamSchema = z.object({
 });
 
 export const UpdateGroupSchema = z
-  .object({
+  .strictObject({
     slug: GroupSlugSchema.optional(),
     name: GroupNameSchema.optional(),
     description: GroupDescriptionSchema.optional(),
   })
-  .strict()
   .refine(
     (body) =>
       body.slug !== undefined ||

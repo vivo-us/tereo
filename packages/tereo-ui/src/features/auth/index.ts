@@ -28,6 +28,12 @@ export const ForgotPasswordPage = lazy(() =>
   }))
 );
 
+export const InvitePage = lazy(() =>
+  import("./components/invite/InvitePage").then((m) => ({
+    default: m.InvitePage,
+  }))
+);
+
 export const LinkRequiredPage = lazy(() =>
   import("./components/login/LinkRequiredPage").then((m) => ({
     default: m.LinkRequiredPage,

@@ -86,6 +86,7 @@
     "@types/nodemailer": "8.0.2",
     "@types/pg": "^8.23.1",
     "@types/smtp-server": "3.5.13",
+    "ajv": "^8.20.0",
     "axios": "^1.20.0",
     "form-data": "^4.0.6",
     "mailparser": "3.14.1",

@@ -380,6 +380,23 @@ describe("GET and HEAD /v1/files/shared/:token, POST /v1/files/shared/:token/unl
     });
 
     describe("ranges", () => {
+      it("ignores tracking parameters a site appended to the link", async () => {
+        const share = await createShare({ kind: "OBJECT", objectId });
+        const tracked = `${share.url}?utm_source=x&fbclid=y`;
+
+        const probe = await axios.head(tracked, {
+          maxRedirects: 0,
+          validateStatus: () => true,
+        });
+        expect(probe.status).toBe(HTTP_STATUS.OK);
+
+        const dl = await axios.get(tracked, {
+          maxRedirects: 0,
+          validateStatus: () => true,
+        });
+        expect(dl.status).toBe(302);
+      });
+
       it("serves ranges through a share", async () => {
         const content = Buffer.from(
           `${randomUUID()}${randomUUID()}${randomUUID()}`.slice(0, 100)

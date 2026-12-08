@@ -24,6 +24,7 @@ const RemoveMemberButton = ({ orgId, member }: RemoveMemberButtonProps) => {
       <IconButton
         icon={faTrash}
         title="Remove"
+        aria-label="Remove"
         onClick={() => setShowConfirm(true)}
         variant="danger"
         size="sm"

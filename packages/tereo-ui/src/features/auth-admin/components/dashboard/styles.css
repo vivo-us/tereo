@@ -17,6 +17,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   padding: 0.75rem 0;
   text-decoration: none;
   color: inherit;
@@ -31,6 +32,10 @@
 }
 
 .t-recent-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 500;
   color: var(--k-text-color);
 }
@@ -48,4 +53,30 @@
 
 .t-view-all:hover {
   text-decoration: underline;
+}
+
+.t-recent-list .k-help-text {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Recent cards side by side match in height, with "View all" at the bottom. */
+.k-card:has(.t-view-all) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.k-card:has(.t-view-all) > .k-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.k-card:has(.t-view-all) .t-view-all {
+  margin-top: auto;
+}
+
+.t-recent-list {
+  margin-bottom: 1rem;
 }

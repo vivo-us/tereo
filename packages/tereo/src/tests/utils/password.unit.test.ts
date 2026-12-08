@@ -29,11 +29,8 @@ describe("verifyPassword", () => {
     expect(needsRehash(hash)).toBe(false);
   });
 
-  it("verifies a legacy salt:key hash and marks it for rehashing", async () => {
-    const hash = legacyHash("Correct-horse-1");
-    expect(await verifyPassword(hash, "Correct-horse-1")).toBe(true);
-    expect(await verifyPassword(hash, "Wrong-horse-1")).toBe(false);
-    expect(needsRehash(hash)).toBe(true);
+  it("refuses a legacy salt:key hash", async () => {
+    expect(await verifyPassword(legacyHash("pw"), "pw")).toBe(false);
   });
 
   it("verifies at the parameters the hash names", async () => {
@@ -60,5 +57,9 @@ describe("verifyPassword", () => {
     );
     expect(await verifyPassword("not-a-hash", "x")).toBe(false);
     expect(needsRehash("not-a-hash")).toBe(true);
+    // The pre-0.10 `saltHex:keyHex` format neither verifies nor parses.
+    const legacy = `${"ab".repeat(16)}:${"cd".repeat(64)}`;
+    expect(await verifyPassword(legacy, "x")).toBe(false);
+    expect(needsRehash(legacy)).toBe(true);
   });
 });

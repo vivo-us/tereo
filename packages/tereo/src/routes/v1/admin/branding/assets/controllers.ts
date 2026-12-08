@@ -1,5 +1,5 @@
+import { validateBody, refuseQuery } from "../../../../../utils/validateReq.js";
 import { storeBrandingImage } from "../../../../../utils/branding/storage.js";
-import { validateBody } from "../../../../../utils/validateReq.js";
 import { BadRequestError } from "../../../../../utils/errors.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import { uploadAssetBodySchema } from "./schemas.js";
@@ -10,6 +10,7 @@ import {
 } from "../../../../../utils/branding/images.js";
 
 export const uploadAsset = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const { userId } = validateUser(req);
   const { slot } = validateBody(uploadAssetBodySchema, req);
 

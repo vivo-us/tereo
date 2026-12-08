@@ -126,6 +126,14 @@ describe("GET /oauth/upstream/providers", () => {
     expect(resorted.status).toBe(400);
     expect(resorted.body.error).toBe("invalid_cursor");
   });
+
+  it("carries request_id on its errors: it is Tereo's own JSON route, not an RFC endpoint", async () => {
+    const res = await fetch(`${CORE_URL}/oauth/upstream/providers?limit=201`);
+    const body = (await res.json()) as { error: string; request_id?: string };
+    expect(res.status).toBe(400);
+    expect(body.error).toBe("invalid_request");
+    expect(body.request_id).toBe(res.headers.get("x-request-id"));
+  });
 });
 
 interface Summary {

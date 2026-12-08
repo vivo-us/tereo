@@ -1,5 +1,6 @@
 import useInspectEmailVerification from "@/features/auth/api/email/useInspectEmailVerification";
 import useConfirmEmail from "@/features/auth/api/email/useConfirmEmail";
+import { BackToSignIn } from "@/features/auth/components/BackToSignIn";
 import { Alert, Button, Col, Spinner } from "@kosmeo-ui/react";
 import { BrandedAuthPage } from "@/components/branding";
 import { useLocation } from "react-router";
@@ -56,7 +57,10 @@ export const VerifyEmailPage = () => {
   if (!token || isError) {
     return (
       <BrandedAuthPage title={TITLE}>
-        <Alert variant="danger">{EXPIRED}</Alert>
+        <Col>
+          <Alert variant="warning">{EXPIRED}</Alert>
+          <BackToSignIn />
+        </Col>
       </BrandedAuthPage>
     );
   }

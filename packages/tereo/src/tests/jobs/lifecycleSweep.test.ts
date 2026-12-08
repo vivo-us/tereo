@@ -307,16 +307,21 @@ describe("processLifecycleSweepOrchestrator, processLifecycleSweepPerObjectTtl a
       ).catch(() => {});
       vi.restoreAllMocks();
 
+      let sent: unknown;
       await webhookHelpers.waitFor(async () => {
         const deliveries = await prisma.webhookDelivery.findMany({
           where: { webhookEndpointId: endpoint.id },
         });
-        return deliveries.some(
+        sent = deliveries.find(
           (d) =>
             (d.payload as { data?: { entityIds?: string[] } }).data
               ?.entityIds?.[0] === uploaded.id
-        );
+        )?.payload;
+        return sent !== undefined;
       }, 15_000);
+      expect((sent as { data: object }).data).not.toHaveProperty(
+        "pendingCleanup"
+      );
     });
   });
 

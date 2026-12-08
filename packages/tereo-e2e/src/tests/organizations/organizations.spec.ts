@@ -122,7 +122,7 @@ test("an organization is deactivated, archived and restored from its page", asyn
 
   await page.goto("/auth-admin/organizations");
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(org.name);
-  await expect(page.getByText("No results found")).toBeVisible();
+  await expect(page.getByText("No results match your filters")).toBeVisible();
 
   await page.goto(`/auth-admin/organizations/${org.id}`);
   await page.getByRole("button", { name: "Restore" }).click();

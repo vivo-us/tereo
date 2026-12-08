@@ -1,11 +1,13 @@
 import useInfiniteBuckets from "@/features/file-storage/api/buckets/useInfiniteBuckets";
 import { canDeleteBucket } from "@/features/file-storage/api/buckets/bucketOwnership";
-import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { Bucket } from "@/features/file-storage/api/buckets/types";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
+import { Badge, Page, TableCellLink } from "@kosmeo-ui/react";
 import DeleteBucketButton from "./buttons/DeleteBucketButton";
 import CreateBucketModal from "./modals/CreateBucketModal";
+import { InfiniteList } from "@/components/InfiniteList";
 import BucketOriginBadges from "./BucketOriginBadges";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import formatBytes from "@/utils/formatBytes";
 import { useMemo, useState } from "react";
@@ -125,7 +127,7 @@ export const BucketList = () => {
   if (!hasPermission("tereo.files.buckets.read")) return null;
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<Bucket>
+      <InfiniteList<Bucket>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -137,6 +139,18 @@ export const BucketList = () => {
           hasPermission("tereo.files.buckets.write")
             ? () => setShowCreateModal(true)
             : undefined
+        }
+        emptyMessage={
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.files.buckets.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create bucket"
+          >
+            No buckets found
+          </ListEmpty>
         }
         onRowClick={(b) => navigate(`/file-storage/buckets/${b.name}`)}
         hideSelectColumn

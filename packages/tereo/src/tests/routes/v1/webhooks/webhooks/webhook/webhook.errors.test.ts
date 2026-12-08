@@ -121,13 +121,13 @@ describe("/v1/webhooks/webhooks/:id", () => {
     });
 
     describe("POST /webhooks/:id/test", () => {
-      it("should return 400 for PAUSED endpoint", async () => {
+      it("should return 400 for paused endpoint", async () => {
         const ep = await createTestWebhookEndpoint(testToken);
 
         // Pause the endpoint first
         await axios.patch(
           `${BASE_URL}/webhooks/${ep.id}`,
-          { status: "PAUSED" },
+          { status: "paused" },
           {
             headers: {
               Authorization: `Bearer ${testToken}`,
@@ -234,7 +234,7 @@ describe("/v1/webhooks/webhooks/:id", () => {
         where: { webhookEndpointId: ep.id },
       });
       expect(rows.map((r) => r.id)).toEqual([deliveryId]);
-      expect(rows[0].status).toBe("PENDING");
+      expect(rows[0].status).toBe("pending");
     });
   });
 });

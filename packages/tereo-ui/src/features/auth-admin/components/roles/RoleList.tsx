@@ -1,12 +1,14 @@
 import ArchiveRestoreRoleListButton from "./buttons/ArchiveRestoreRoleListButton";
 import useInfiniteRoles from "@/features/auth-admin/api/roles/useInfiniteRoles";
-import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { Role } from "@/features/auth-admin/api/roles/types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
+import { Badge, Page, TableCellLink } from "@kosmeo-ui/react";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
+import { InfiniteList } from "@/components/InfiniteList";
 import CreateRoleModal from "./modals/CreateRoleModal";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import useServices from "@/hooks/useServices";
 import { useMemo, useState } from "react";
@@ -166,7 +168,7 @@ export const RoleList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<Role>
+      <InfiniteList<Role>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -178,6 +180,18 @@ export const RoleList = () => {
           hasPermission("tereo.roles.write")
             ? () => setShowCreateModal(true)
             : undefined
+        }
+        emptyMessage={
+          <ListEmpty
+            onCreate={
+              hasPermission("tereo.roles.write")
+                ? () => setShowCreateModal(true)
+                : undefined
+            }
+            createLabel="Create role"
+          >
+            No roles found
+          </ListEmpty>
         }
         onRowClick={(role) => navigate(`/auth-admin/roles/${role.id}`)}
         hideSelectColumn

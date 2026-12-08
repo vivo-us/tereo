@@ -82,6 +82,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.services.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -149,6 +151,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: Slug, namespace or service-account email already taken
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -279,6 +285,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.services.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -332,6 +340,8 @@
         description: Forbidden - missing tereo.services.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -400,6 +410,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The service is declared in the provisioning documents (`provisioned`, code `managed_by_provisioning`); change it there. Its access can still be approved or revoked.
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -469,6 +483,8 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The service is declared in the provisioning documents (`provisioned`, code `managed_by_provisioning`); change it there. Its access can still be approved or revoked.
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -524,6 +540,8 @@
         description: Forbidden - missing tereo.services.write permission, or the service is core
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -601,6 +619,10 @@
       "422":
         $ref: "../../../components/auth/responses.yaml#/UnprocessableEntityResponse"
         description: A role no longer exists or is retired (`role_unavailable`), or is a core role services may not hold (`role_not_requestable`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -666,6 +688,10 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Service not found, or an access id is not this service's
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

@@ -119,6 +119,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -175,6 +177,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "No live object at this key in the bucket (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -252,6 +256,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -351,6 +357,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -429,6 +439,8 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own, and only a `tereo.files.admin` holder may purge it"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -653,7 +665,9 @@
                 error_description:
                   type: string
       "413":
-        $ref: "../../components/files/responses.yaml#/PayloadTooLargeResponse"
+        $ref: "../../components/files/responses.yaml#/FilesPayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -816,6 +830,8 @@
                   type: string
       "416":
         $ref: "../../components/files/responses.yaml#/RangeNotSatisfiableResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -914,6 +930,8 @@
         description: "Bucket, object, version or thumbnail not found, no body (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403` — or `401` without a token)"
       "412":
         description: Precondition failed (`If-Match` or `If-Unmodified-Since`)
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -970,6 +988,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1052,6 +1072,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "Conflict - rename target already exists as a live key in the bucket (`conflict`), or the bucket is retired (`bucket_retired`); `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1099,6 +1123,8 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1173,6 +1199,10 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_retired` - the bucket is read-only; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1239,6 +1269,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1298,6 +1330,8 @@
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
         description: "Not found (a missing bucket is `404` only for a `tereo.files.admin` holder; anyone else gets `403`, as for a bucket they cannot access)"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1345,6 +1379,8 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1453,6 +1489,8 @@
         description: Precondition failed (`If-Match` or `If-Unmodified-Since`)
       "416":
         $ref: "../../components/files/responses.yaml#/RangeNotSatisfiableResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":
@@ -1529,6 +1567,8 @@
       "409":
         $ref: "../../components/files/responses.yaml#/FilesConflictResponse"
         description: "`conflict` - undeleting an object whose key another object has taken since; `bucket_retired` - the bucket is read-only; `bucket_managed_by_core` - the bucket is core's own and read-only through this API"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/files/responses.yaml#/FilesRateLimitResponse"
       "500":

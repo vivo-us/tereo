@@ -157,6 +157,7 @@ const ObjectVersionsModal = ({
               <IconButton
                 icon={faTrash}
                 title="Delete"
+                aria-label="Delete"
                 size="sm"
                 variant="danger"
                 onClick={() => setVersionPendingDelete(v)}

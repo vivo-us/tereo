@@ -110,7 +110,6 @@ export interface CreateUserInput {
   /** Omit for a user who signs in through an identity provider only. */
   password?: string;
   name?: string;
-  userType: "human";
 }
 
 export interface UpdateUserInput {

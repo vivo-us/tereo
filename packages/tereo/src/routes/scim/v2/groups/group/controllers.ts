@@ -27,7 +27,9 @@ const excludesMembers = (excluded: string | undefined): boolean =>
     .some((attr) => attr.trim().toLowerCase() === "members");
 
 export const getGroup = async (req: Request, res: Response) => {
-  const query = validateQuery(groupGetQuerySchema, req);
+  const query = validateQuery(groupGetQuerySchema, req, {
+    unknownKeys: "ignore",
+  });
   const view = await getScimGroup(
     scimContext(req),
     validateParams(groupIdParamSchema, req).id,

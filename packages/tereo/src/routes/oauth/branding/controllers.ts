@@ -5,7 +5,9 @@ import type { Request, Response } from "express";
 
 /** The same value the sign-in page's injected block carries, `null` when nothing resolves. */
 export const getBranding = async (req: Request, res: Response) => {
-  const { client_id } = validateQuery(BrandingQuerySchema, req);
+  const { client_id } = validateQuery(BrandingQuerySchema, req, {
+    unknownKeys: "ignore",
+  });
   const branding = await resolveBranding(client_id);
   res.json(branding && { ...branding, scope: "auth" });
 };

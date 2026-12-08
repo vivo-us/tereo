@@ -1,12 +1,14 @@
 import useInfiniteGroups from "@/features/auth-admin/api/groups/useInfiniteGroups";
-import { Badge, InfiniteScroll, Page, TableCellLink } from "@kosmeo-ui/react";
 import ArchiveRestoreGroupButton from "./buttons/ArchiveRestoreGroupButton";
 import type { TableColumn, InfiniteScrollMenu } from "@kosmeo-ui/react";
 import type { Group } from "@/features/auth-admin/api/groups/types";
 import { ProvisionedBadge } from "@/components/ProvisionedBadge";
+import { Badge, Page, TableCellLink } from "@kosmeo-ui/react";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
+import { InfiniteList } from "@/components/InfiniteList";
 import CreateGroupModal from "./modals/CreateGroupModal";
 import { useCallback, useMemo, useState } from "react";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/lib/auth";
 import "./styles.css";
@@ -126,7 +128,7 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
 
   return (
     <Page fillHeight maxWidth="none" padded={false}>
-      <InfiniteScroll<Group>
+      <InfiniteList<Group>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -135,6 +137,14 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
         columns={columns}
         onReload={reload}
         onAddNew={mayCreate ? () => setShowCreate(true) : undefined}
+        emptyMessage={
+          <ListEmpty
+            onCreate={mayCreate ? () => setShowCreate(true) : undefined}
+            createLabel="Create group"
+          >
+            No groups found
+          </ListEmpty>
+        }
         onRowClick={(group) => navigate(`/auth-admin/groups/${group.id}`)}
         hideSelectColumn
       />

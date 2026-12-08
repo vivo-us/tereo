@@ -1,0 +1,192 @@
+/*
+ * Layout fixes on top of @kosmeo-ui/react. Long names, emails and URLs must
+ * wrap or truncate; they must never widen the page past the viewport.
+ */
+
+/* A flex child keeps its content's width as a minimum unless told otherwise,
+   which is what pushed long values past the page edge. */
+.k-row > *,
+.k-col > * {
+  min-width: 0;
+}
+
+.k-list-card dt {
+  max-width: 50%;
+  overflow-wrap: anywhere;
+}
+
+.k-list-card dd {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Icon buttons in a table cell shrank to their padding and lost the icon. */
+.k-button {
+  flex-shrink: 0;
+}
+
+/* Chips wrap their text instead of running out of the card. */
+.t-role-chips .k-badge {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* A link in a chip takes the chip's colour, which the chip makes legible. */
+.t-role-chips .k-badge a.k-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* One line with an ellipsis; set the full text as the title. */
+.t-truncate {
+  display: block;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A few lines of a long text, with an ellipsis. */
+.t-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* A table wider than its card scrolls sideways. Its right edge fades out
+   while there is more to scroll to, so the cut is not mistaken for the end. */
+.t-table-scroll,
+.k-table-scroll-container,
+.k-infinite-scroll-table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@property --t-scroll-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .t-table-scroll,
+  .k-table-scroll-container,
+  .k-infinite-scroll-table-container {
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - var(--t-scroll-fade)),
+      transparent
+    );
+    animation: t-scroll-more linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  @keyframes t-scroll-more {
+    from,
+    92% {
+      --t-scroll-fade: 2rem;
+    }
+    to {
+      --t-scroll-fade: 0px;
+    }
+  }
+}
+
+.t-nowrap {
+  white-space: nowrap;
+}
+
+.t-truncate-wide {
+  max-width: 18rem;
+}
+
+/* The audit log has a dozen filters; keep them compact. */
+.k-menu-filters .k-search-filter {
+  width: 11rem;
+}
+
+.k-menu-filters .k-button,
+.k-menu-filters .k-dropdown-label-container {
+  max-width: 100%;
+}
+
+.k-section-header-title,
+.k-section-header-subtitle {
+  overflow-wrap: anywhere;
+}
+
+.t-clamp-2 {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.t-not-found-icon {
+  color: var(--k-text-color-secondary);
+}
+
+.t-not-found-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.t-not-found-path {
+  margin: 0;
+  max-width: 100%;
+  color: var(--k-text-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* A value longer than the field ends in an ellipsis rather than a cut letter. */
+.k-input,
+.k-select {
+  text-overflow: ellipsis;
+}
+
+/* A details card beside a wide table keeps a readable width; the table takes the rest. */
+@media (min-width: 640px) {
+  .k-row > .k-col:first-child:has(> .k-list-card:only-child) {
+    max-width: 26rem;
+  }
+}
+
+/* On narrow screens the section menu is a second bar under the top bar. It
+   sits in the page's own background with no rule, so it reads as a menu row
+   of the page rather than a second navigation bar, and costs less height. */
+.k-section-layout-narrow > .k-section-layout-bar {
+  padding: 0.25rem 0.75rem 0;
+  border-bottom: none;
+  background-color: var(--k-background-color);
+}
+
+.k-section-layout-narrow .k-section-layout-bar-toggle {
+  padding: 0.25rem 0.5rem;
+  border-color: transparent;
+  color: var(--k-primary-color);
+}
+
+.k-section-layout-narrow .k-section-layout-bar-toggle:hover {
+  border-color: var(--k-border-color);
+}
+
+/* A bare paragraph in a column already has the column's gap around it; the
+   browser's own paragraph margin would double it. */
+.t-flush-text {
+  margin: 0;
+}
+
+/* Without scroll-driven animations (Firefox) the fade cannot follow the scroll
+   position, so useScrollFadeFallback marks the containers that have more to
+   the right, and they are faded statically. */
+@supports not (animation-timeline: scroll()) {
+  .t-table-scroll[data-more],
+  .k-table-scroll-container[data-more],
+  .k-infinite-scroll-table-container[data-more] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+}

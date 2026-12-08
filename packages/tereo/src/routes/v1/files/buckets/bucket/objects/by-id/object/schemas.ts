@@ -17,7 +17,7 @@ export const byIdParamsSchema = z.object({
 // Ignored on non-versioning buckets. Rename (`objectKey`) does not create a
 // version either way — renames are a property of the identity row.
 export const patchObjectBodySchema = z
-  .object({
+  .strictObject({
     objectKey: z
       .string()
       .min(1, "Object key is required")

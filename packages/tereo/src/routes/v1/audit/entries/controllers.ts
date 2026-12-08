@@ -1,5 +1,3 @@
-import { assertAuditWriteScope } from "../../../../middleware/organizationId.js";
-import { validateBody, validateQuery } from "../../../../utils/validateReq.js";
 import { withAuditIdempotency } from "../../../../utils/auditIdempotency.js";
 import { CORE_SERVICE, CORE_SOURCE } from "../../../../definitions/index.js";
 import { callerService } from "../../../../utils/callerService.js";
@@ -7,6 +5,15 @@ import { validateUser } from "../../../../middleware/auth.js";
 import { escapeLike } from "../../../../utils/db/like.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
+import {
+  assertAuditWriteScope,
+  auditOrganizationQuerySchema,
+} from "../../../../middleware/organizationId.js";
+import {
+  validateBody,
+  validateQuery,
+  refuseQuery,
+} from "../../../../utils/validateReq.js";
 import {
   BadRequestError,
   UnprocessableEntityError,
@@ -107,6 +114,7 @@ const assertSourceAllowed = async (
 };
 
 export const createEntry = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { idempotencyKey, ...entryData } = validateBody(createEntrySchema, req);
   await assertAuditWriteScope(auth, [entryData.organizationId]);
@@ -127,6 +135,7 @@ export const createEntry = async (req: Request, res: Response) => {
 };
 
 export const createBatch = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { idempotencyKey, entries } = validateBody(createBatchSchema, req);
   await assertAuditWriteScope(
@@ -154,17 +163,21 @@ export const createBatch = async (req: Request, res: Response) => {
 };
 
 export const list = async (req: Request, res: Response) => {
-  validateQuery(listSearchQuerySchema, req);
-  const query = validateQuery(listQuerySchema, req);
-  const metadataConditions = validateQuery(metadataFiltersQuerySchema, req).map(
-    ({ key, operator, value }) => ({
-      // Prisma's string_contains is a LIKE that leaves `_` and `%` as wildcards.
-      metadata:
-        operator === "contains"
-          ? { path: [key], string_contains: escapeLike(value) }
-          : { path: [key], equals: value },
-    })
-  );
+  validateQuery(listSearchQuerySchema, req, {
+    siblings: [listQuerySchema, metadataFiltersQuerySchema],
+  });
+  const query = validateQuery(listQuerySchema, req, {
+    siblings: [listSearchQuerySchema, metadataFiltersQuerySchema],
+  });
+  const metadataConditions = validateQuery(metadataFiltersQuerySchema, req, {
+    siblings: [listSearchQuerySchema, listQuerySchema],
+  }).map(({ key, operator, value }) => ({
+    // Prisma's string_contains is a LIKE that leaves `_` and `%` as wildcards.
+    metadata:
+      operator === "contains"
+        ? { path: [key], string_contains: escapeLike(value) }
+        : { path: [key], equals: value },
+  }));
 
   // filter[organizationId] was already applied by resolveAuditOrganizationId.
   const {
@@ -249,7 +262,9 @@ const searchWindow = (
  * before its end, so the scan stays on recent partitions.
  */
 export const facets = async (req: Request, res: Response) => {
-  const query = validateQuery(facetsQuerySchema, req);
+  const query = validateQuery(facetsQuerySchema, req, {
+    siblings: [auditOrganizationQuerySchema],
+  });
   const lte = query["filter[createdAt_lte]"];
   const end = lte ?? new Date();
   const gte =

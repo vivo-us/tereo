@@ -233,10 +233,10 @@ info:
 
     ### Token Lifetimes
 
-    - **Access Tokens**: 1 hour (`JWT_ACCESS_TOKEN_TTL`, 3600 seconds)
-    - **Refresh Tokens**: 30 days (`JWT_REFRESH_TOKEN_TTL`), absolute from the code exchange;
+    - **Access Tokens**: 1 hour (`JWT_ACCESS_TOKEN_TTL_SECONDS`, 3600 seconds)
+    - **Refresh Tokens**: 30 days (`JWT_REFRESH_TOKEN_TTL_SECONDS`), absolute from the code exchange;
       issued only to clients with the `refresh_token` grant type
-    - **Authorization Codes**: 2 minutes (`AUTHORIZATION_CODE_TTL`, 120 seconds)
+    - **Authorization Codes**: 2 minutes (`AUTHORIZATION_CODE_TTL_SECONDS`, 120 seconds)
     - **ID Tokens**: Same as access tokens
 
     ### Security Best Practices
@@ -559,7 +559,7 @@ info:
     Use the `filter[field]` pattern to filter results, with `filter[field_op]` for the operator:
 
     ```
-    GET /v1/webhooks/webhooks?filter[status]=ACTIVE&filter[status_op]=equals
+    GET /v1/webhooks/webhooks?filter[status]=active&filter[status_op]=equals
     GET /v1/webhooks/webhooks?filter[url]=example.com&filter[url_op]=contains
     GET /v1/webhooks/event-types?filter[source]=core
     GET /v1/audit/entries?filter[source]=inventory-service&filter[source_op]=equals
@@ -624,7 +624,13 @@ info:
     Common error codes:
     - `invalid_request` - Malformed request or validation error (`400`; other `400` codes are
       operation-specific, e.g. `invalid_cursor`). A request body that isn't valid JSON (or
-      urlencoded form) is `400 invalid_request` on every route
+      urlencoded form) is `400 invalid_request` on every route. On every `/v1` route, a query
+      parameter or body field the operation does not list is also `400 invalid_request`, with one
+      entry in `issues` per name ("Unknown query parameter", "Unknown field"; the path is dotted);
+      a route that reads no body accepts none, though an absent body or `{}` passes. Exceptions:
+      unknown text fields in a multipart upload, a non-JSON body on a POST that takes no body, the
+      query of the public share link (`/v1/files/shared/{token}`, so appended tracking parameters
+      such as `fbclid` are ignored), and the protocol routes (`/oauth`, `/.well-known`, `/scim`)
     - `payload_too_large` - A JSON or form body over the body parser's limit (`413`, every route):
       10 MB under `/v1/files`, `/v1/webhooks` and `/v1/audit`, 10 KB for the auth routes
     - `uri_too_long` - The URL's path is over 8 KiB or its query string over 64 KiB, in bytes as sent
@@ -675,7 +681,7 @@ info:
     - `reserved_event_type` - `tereo.webhooks.test` named in an emit or a subscription; only the test action sends it
     - `duplicate_idempotency_key` - Two events in one batch share an idempotency key, organization and event type
     - `invalid_url` / `private_url_not_allowed` - Unusable webhook URL (not a URL, not http(s) or credentials in it / localhost or a private IP)
-    - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `ACTIVE`; only a `FAILED` delivery is retried)
+    - `invalid_endpoint_status` / `invalid_delivery_status` - Test or retry not allowed in the current status (the endpoint must be `active`; only a `failed` delivery is retried)
     - `unknown_organization` - An emitted event names no organization (`400`)
     - `conflict` - State conflict (delivery history blocking a delete)
     - `resource_archived` / `already_archived` / `not_archived` - Archive state conflicts, as above
@@ -782,11 +788,11 @@ info:
     address fails the attempt. Anything else — a non-2xx status, a timeout, a connection error — is
     retried, up to 10 attempts in all, with exponential backoff
     starting at 5 minutes and doubling (5, 10, 20, … minutes); redirects are not followed. After
-    the last attempt the delivery is `FAILED` (retry it with
+    the last attempt the delivery is `failed` (retry it with
     `POST /v1/webhooks/webhooks/{id}/deliveries/{deliveryId}/retry`). After five deliveries in a
-    row fail all their attempts, the endpoint is set to `DISABLED`; any success resets that count.
-    A delivery whose endpoint is no longer `ACTIVE`, or is archived, by the time it runs is marked
-    `FAILED` without being sent.
+    row fail all their attempts, the endpoint is set to `disabled`; any success resets that count.
+    A delivery whose endpoint is no longer `active`, or is archived, by the time it runs is marked
+    `failed` without being sent.
 
     The body is the envelope `{ id, organizationId, eventType, entityType, entityId, occurredAt,
     data }` (`organizationId` is absent on `tereo.webhooks.test`). It is stored with the delivery, so
@@ -856,6 +862,8 @@ tags:
     description: User profile, password, and photo management
   - name: Account - Organizations
     description: The organizations the caller belongs to, and, for support staff, any active one
+  - name: Account - Organization Invites
+    description: The organization invitations addressed to the signed-in user, to accept or decline in the app
   - name: Account - Sessions
     description: Session management and revocation
   - name: Account - TOTP
@@ -890,6 +898,8 @@ tags:
     description: Admin endpoints for managing organization memberships
   - name: Admin - Organization Member Roles
     description: Admin endpoints for managing org-scoped role assignments
+  - name: Admin - Organization Invites
+    description: Owners and admins invite people to an organization, list invites, revoke them and resend their email
   - name: Admin - Identity Providers
     description: Admin endpoints for upstream identity providers and their lifecycle events
   - name: Admin - Identity Provider Domains
@@ -904,6 +914,8 @@ tags:
     description: An identity provider pushes groups and their members (RFC 7644 §3, RFC 7643 §4.2). See `docs/scim.md`
   - name: Admin - Guests
     description: Admin endpoints for guest users — temporary single-organization logins that invite, extend, expire and promote
+  - name: Organization Invites
+    description: Public pages behind an organization invitation link — inspect it, accept it (signed in, or creating an account) or decline it; the invitation's token is the credential
   - name: Password Setup
     description: Public pages behind a password setup link — inspect the link and set the first password (the one-time token is the credential)
   - name: Password Reset
@@ -1003,11 +1015,13 @@ x-tagGroups:
       - OAuth2/OIDC - Permissions
       - Account - Profile
       - Account - Organizations
+      - Account - Organization Invites
       - Account - Sessions
       - Account - TOTP
       - Account - Sign-in Methods
       - Admin - Users
       - Admin - Guests
+      - Organization Invites
       - Password Setup
       - Password Reset
       - Email Verification
@@ -1024,6 +1038,7 @@ x-tagGroups:
       - Admin - Organizations
       - Admin - Organization Members
       - Admin - Organization Member Roles
+      - Admin - Organization Invites
       - Admin - Identity Providers
       - Admin - Identity Provider Domains
       - Admin - Identity Provider SCIM
@@ -1129,6 +1144,18 @@ paths:
     $ref: "./paths/auth/account.yaml#/~1account~1me"
   /v1/account/organizations:
     $ref: "./paths/auth/account.yaml#/~1account~1organizations"
+  /v1/account/organization-invites:
+    $ref: "./paths/auth/account-organization-invites.yaml#/~1account~1organization-invites"
+  /v1/account/organization-invites/{inviteId}/accept:
+    $ref: "./paths/auth/account-organization-invites.yaml#/~1account~1organization-invites~1{inviteId}~1accept"
+  /v1/account/organization-invites/{inviteId}/decline:
+    $ref: "./paths/auth/account-organization-invites.yaml#/~1account~1organization-invites~1{inviteId}~1decline"
+  /v1/organization-invites/inspect:
+    $ref: "./paths/auth/organization-invites.yaml#/~1organization-invites~1inspect"
+  /v1/organization-invites/accept:
+    $ref: "./paths/auth/organization-invites.yaml#/~1organization-invites~1accept"
+  /v1/organization-invites/decline:
+    $ref: "./paths/auth/organization-invites.yaml#/~1organization-invites~1decline"
   /v1/account/sessions:
     $ref: "./paths/auth/account.yaml#/~1account~1sessions"
   /v1/account/sessions/{sessionId}:
@@ -1265,6 +1292,14 @@ paths:
     $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}"
   /v1/admin/organizations/{id}/members/{userId}/roles:
     $ref: "./paths/auth/admin/organizations.yaml#/~1admin~1organizations~1{id}~1members~1{userId}~1roles"
+  /v1/admin/organizations/{id}/invites:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites"
+  /v1/admin/organizations/{id}/invites/{inviteId}:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}"
+  /v1/admin/organizations/{id}/invites/{inviteId}/revoke:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}~1revoke"
+  /v1/admin/organizations/{id}/invites/{inviteId}/resend:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/~1admin~1organizations~1{id}~1invites~1{inviteId}~1resend"
   /v1/admin/permissions:
     $ref: "./paths/auth/admin/permissions.yaml#/~1admin~1permissions"
   /v1/admin/permissions/{id}:
@@ -1617,6 +1652,10 @@ components:
       $ref: "./components/responses.yaml#/RateLimitResponse"
     ServiceUnavailableResponse:
       $ref: "./components/responses.yaml#/ServiceUnavailableResponse"
+    PayloadTooLargeResponse:
+      $ref: "./components/responses.yaml#/PayloadTooLargeResponse"
+    UriTooLongResponse:
+      $ref: "./components/responses.yaml#/UriTooLongResponse"
     NoContentResponse:
       $ref: "./components/responses.yaml#/NoContentResponse"
     BadRequestResponse:
@@ -1639,8 +1678,8 @@ components:
       $ref: "./components/files/responses.yaml#/FilesConflictResponse"
     FilesRateLimitResponse:
       $ref: "./components/files/responses.yaml#/FilesRateLimitResponse"
-    PayloadTooLargeResponse:
-      $ref: "./components/files/responses.yaml#/PayloadTooLargeResponse"
+    FilesPayloadTooLargeResponse:
+      $ref: "./components/files/responses.yaml#/FilesPayloadTooLargeResponse"
     InsufficientStorageResponse:
       $ref: "./components/files/responses.yaml#/InsufficientStorageResponse"
     PartialContentResponse:
@@ -2223,6 +2262,16 @@ webhooks:
     $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-removed"
   tereo.auth.organization.member-roles-changed:
     $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.member-roles-changed"
+  tereo.auth.organization.invite-created:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-created"
+  tereo.auth.organization.invite-accepted:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-accepted"
+  tereo.auth.organization.invite-declined:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-declined"
+  tereo.auth.organization.invite-revoked:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-revoked"
+  tereo.auth.organization.invite-expired:
+    $ref: "./paths/auth/admin/organization-invites.yaml#/tereo.auth.organization.invite-expired"
   tereo.auth.organization.support-access:
     $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.support-access"
   tereo.auth.user.created:

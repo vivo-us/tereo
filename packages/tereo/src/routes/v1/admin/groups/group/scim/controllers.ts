@@ -4,6 +4,10 @@ import { validateUser } from "../../../../../../middleware/auth.js";
 import { loadAuthorizedGroup } from "../middleware.js";
 import db from "../../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
+import {
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../utils/validateReq.js";
 
 /**
  * Hands a pushed group back to local management. The link is read again
@@ -11,6 +15,8 @@ import type { Request, Response } from "express";
  * while this request waited leaves it gone, which is the 404.
  */
 export const unlinkGroup = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { group } = await loadAuthorizedGroup(req, "write");
 

@@ -15,6 +15,7 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   buildCursorPageResponse,
@@ -43,6 +44,7 @@ export const listDomains = async (req: Request, res: Response) => {
 };
 
 export const createDomain = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id: providerId } = validateParams(IdentityProviderIdParamSchema, req);
   const body = validateBody(CreateDomainSchema, req);

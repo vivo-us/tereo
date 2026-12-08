@@ -55,6 +55,7 @@ const DeleteRoleButton = ({
       <IconButton
         icon={faTrash}
         title="Delete"
+        aria-label="Delete"
         variant="danger"
         size="sm"
         onClick={() => setShowModal(true)}

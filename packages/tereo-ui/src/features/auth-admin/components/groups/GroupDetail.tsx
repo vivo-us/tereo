@@ -11,6 +11,7 @@ import { formatDate, formatDateTime } from "@/utils/formatDate";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { useGroupAuthority } from "./useGroupAuthority";
+import { TableScroll } from "@/components/TableScroll";
 import { errorDescriptionOf } from "@/utils/apiErrors";
 import GroupRolesModal from "./modals/GroupRolesModal";
 import AddMembersModal from "./modals/AddMembersModal";
@@ -277,7 +278,16 @@ export const GroupDetail = () => {
             items={[
               { label: "Name", value: group.name },
               { label: "Slug", value: group.slug },
-              { label: "Description", value: group.description || "-" },
+              {
+                label: "Description",
+                value: group.description ? (
+                  <span className="t-clamp" title={group.description}>
+                    {group.description}
+                  </span>
+                ) : (
+                  "-"
+                ),
+              },
               {
                 label: "Scope",
                 value: !group.organizationId ? (
@@ -356,13 +366,15 @@ export const GroupDetail = () => {
                           )}
                         </Alert>
                       ) : (
-                        <Table<GroupMember>
-                          rows={members}
-                          columns={memberColumns}
-                          rowKey={(m) => m.userId}
-                          emptyMessage="No members in this group"
-                          maxHeight="30rem"
-                        />
+                        <TableScroll>
+                          <Table<GroupMember>
+                            rows={members}
+                            columns={memberColumns}
+                            rowKey={(m) => m.userId}
+                            emptyMessage="No members in this group"
+                            maxHeight="30rem"
+                          />
+                        </TableScroll>
                       )}
                       {membersQuery.hasNextPage && (
                         <Button
@@ -390,12 +402,14 @@ export const GroupDetail = () => {
                               )}
                             </Alert>
                           ) : (
-                            <Table<GroupSkippedMember>
-                              rows={skippedMembers}
-                              columns={skippedColumns}
-                              rowKey={(m) => m.userId}
-                              maxHeight="20rem"
-                            />
+                            <TableScroll>
+                              <Table<GroupSkippedMember>
+                                rows={skippedMembers}
+                                columns={skippedColumns}
+                                rowKey={(m) => m.userId}
+                                maxHeight="20rem"
+                              />
+                            </TableScroll>
                           )}
                           {skippedQuery.hasNextPage && (
                             <Button
@@ -440,13 +454,15 @@ export const GroupDetail = () => {
                           )}
                         </Alert>
                       ) : (
-                        <Table<GroupRole>
-                          rows={roles ?? []}
-                          columns={roleColumns}
-                          rowKey={(r) => r.id}
-                          emptyMessage="This group holds no roles"
-                          maxHeight="30rem"
-                        />
+                        <TableScroll>
+                          <Table<GroupRole>
+                            rows={roles ?? []}
+                            columns={roleColumns}
+                            rowKey={(r) => r.id}
+                            emptyMessage="This group holds no roles"
+                            maxHeight="30rem"
+                          />
+                        </TableScroll>
                       )}
                     </Col>
                   ),

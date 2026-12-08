@@ -1,6 +1,7 @@
 import type { ServerInstance } from "../../index.js";
 import { execFileSync } from "child_process";
 import { fileURLToPath } from "url";
+import { mkdirSync } from "fs";
 import path from "path";
 
 let server: ServerInstance | null = null;
@@ -72,6 +73,18 @@ export async function setup() {
   const { createAppServer } = await import("../../index.js");
   server = createAppServer(Number(process.env.PORT ?? 4001));
   await server.start();
+
+  // Report-only: records every JSON response for the OpenAPI conformance
+  // report written at teardown. After start, which loads the app once Redis
+  // is up; Express reads `app.response` on every request.
+  const conformanceLog = process.env.OPENAPI_CONFORMANCE_LOG;
+  if (conformanceLog) {
+    const { installResponseRecorder, startConformanceLog } =
+      await import("../support/pure/openapiConformance.js");
+    const { default: app } = await import("../../app.js");
+    startConformanceLog(conformanceLog);
+    installResponseRecorder(app, conformanceLog);
+  }
   delete process.env.NOTIFICATIONS_ALLOW_PRIVATE_HOSTS;
 }
 
@@ -91,6 +104,25 @@ export async function teardown() {
 
   await server?.stop();
   server = null;
+
+  const conformanceLog = process.env.OPENAPI_CONFORMANCE_LOG;
+  if (conformanceLog) {
+    const { conformanceReportPath, writeConformanceReport } =
+      await import("../support/pure/openapiConformance.js");
+    const out = conformanceReportPath(packageRoot);
+    mkdirSync(path.dirname(out), { recursive: true });
+    const findings = await writeConformanceReport(conformanceLog, out).catch(
+      (err: unknown) => {
+        console.error("OpenAPI conformance report failed", err);
+        return [];
+      }
+    );
+    const byKind = findings.reduce<Record<string, number>>(
+      (acc, f) => ({ ...acc, [f.kind]: (acc[f.kind] ?? 0) + 1 }),
+      {}
+    );
+    console.log(`OpenAPI conformance report: ${out}`, byKind);
+  }
   // A lingering ioredis socket can keep the process alive. Force the exit
   // if so, keeping the exit code vitest sets — an unconditional exit(0)
   // would report a failing run as passing.

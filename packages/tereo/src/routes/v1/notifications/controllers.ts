@@ -1,5 +1,5 @@
+import { validateBody, refuseQuery } from "../../../utils/validateReq.js";
 import { withTransaction } from "../../../utils/transaction.js";
-import { validateBody } from "../../../utils/validateReq.js";
 import { validateUser } from "../../../middleware/auth.js";
 import { SendNotificationSchema } from "./schemas.js";
 import type { Request, Response } from "express";
@@ -14,6 +14,7 @@ import {
 } from "../../../utils/auditIdempotency.js";
 
 export const sendNotification = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { idempotencyKey, ...input } = validateBody(
     SendNotificationSchema,

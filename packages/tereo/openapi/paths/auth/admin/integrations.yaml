@@ -104,6 +104,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.integrations.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -176,6 +178,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The slug is taken
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -227,6 +233,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -293,6 +301,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The integration is provisioned (`managed_by_provisioning`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -360,6 +372,8 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The integration is provisioned (`managed_by_provisioning`)
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -415,6 +429,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No integration with this id
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -485,6 +501,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The integration is provisioned (`managed_by_provisioning`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -557,6 +577,10 @@
       "422":
         $ref: "../../../components/auth/responses.yaml#/UnprocessableEntityResponse"
         description: A slug that names core, an integration or no service (`invalid_audience`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

@@ -273,7 +273,7 @@ returned; a client secret is shown once, when it is created or regenerated.
 **What a change does to tokens already issued.** Editing a client changes what it can obtain from
 then on, not what it holds. Regenerating a client's secret
 (`POST /v1/admin/clients/:id/regenerate-secret`) revokes no access token: those minted with the old
-secret stay valid until they expire (`JWT_ACCESS_TOKEN_TTL`, an hour by default), as they do for a
+secret stay valid until they expire (`JWT_ACCESS_TOKEN_TTL_SECONDS`, an hour by default), as they do for a
 service's or an integration's `regenerate-secret` and `revoke-previous-secret`. Removing a scope or
 an audience (`PATCH /v1/admin/clients/:id`) applies to the next authorization and the next refresh,
 which narrows the token to the client's current scopes; an access token already issued keeps the
@@ -601,7 +601,7 @@ account exists: an unknown email and a wrong password both answer 401 `Invalid c
 password for a user who has linked the domain's provider is refused with 403 `sso_required` and
 `provider: <slug>`, so the UI sends the user to its button; so is any correct password while that
 provider is inactive. A correct password for a user with no link issues a single-use **link grant**
-(valid `TOTP_VERIFICATION_TTL` seconds, bound to the browser by a cookie) and answers `redirect_url`
+(valid `TOTP_VERIFICATION_TTL_SECONDS` seconds, bound to the browser by a cookie) and answers `redirect_url`
 to the UI's `/login/link-required?grant=…&provider=<slug>&<authorize params>`.
 
 That page's button opens `/oauth/upstream/<slug>/start?grant=…`, which needs the grant's cookie and
@@ -847,7 +847,7 @@ caller has the platform permission, so owners and org admins cannot rename it, r
 change member tiers, or assign roles. Members can still read it.
 
 **Members.** `POST /v1/admin/organizations/:id/members` needs the platform permission
-`tereo.organizations.write`; an organization's owners and admins cannot add anyone (403), though they
+`tereo.organizations.write`; an organization's owners and admins cannot add anyone directly (403; they [invite](#organization-invites) instead), though they
 still change members' tiers and roles and remove them. It adds only an active person: core's system
 user, a service account or an inactive user is refused with 400 `user_not_addable`, as is a guest
 who already belongs to an organization; a guest joins only as `member` (400 `guest_tier`). An org admin
@@ -863,6 +863,155 @@ organization. Userinfo also carries a `groups` claim (`id`, `slug`, `name`, `org
 user's active global groups plus the token's organization's while it is active and the user still a
 member, for the callers that get `roles`, except that a `delegated` token gets `groups` (only with
 the `account` or `admin` area, an empty list otherwise) and an empty `roles`. For a guest, inert roles are left out ([Guest users](#guest-users)).
+
+## Organization invites
+
+An organization's owners and admins bring people in by inviting an email address with an org role.
+The invitee accepts before they become a member. Both people with an account and people without one
+can be invited; an account is created only when a new person accepts. An invite grants the org role
+(`member`, `admin` or `owner`) and nothing else: give Tereo roles afterwards through
+`PUT …/members/:userId/roles`. Guests and the platform's direct `POST …/members` are unchanged.
+
+**Who may invite.** `tereo.organizations.write`, or an `owner` or `admin` of an **active**
+organization (`requireOrgRole`), on `POST|GET /v1/admin/organizations/:id/invites`,
+`GET …/invites/:inviteId`, `POST …/invites/:inviteId/revoke` and `POST …/invites/:inviteId/resend`. The role ceiling: an owner may
+invite owners, admins and members; an admin admins and members (403 above that); the platform
+permission may invite any role. Any owner or admin of the organization may revoke. An inactive organization refuses new invites (409
+`organization_not_active`), and an archived one refuses creating and revoking them (409
+`resource_archived`). An address that already belongs to a member is refused with 409
+`already_member` (a guest visible in the organization: 409 `guest_not_allowed`); the inviter
+can already see members, so this reveals nothing new. The reserved service-account domain is a 400
+`invalid_request`.
+
+**Lifecycle.** An invite is `pending` until it becomes one of:
+
+| Status     | How                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `accepted` | The invitee joined (`acceptedUserId` is set)                                                                                    |
+| `declined` | The invitee declined                                                                                                            |
+| `revoked`  | An inviter revoked it                                                                                                           |
+| `expired`  | Its `expiresAt` passed; the worker's hourly sweep marks it, but it cannot be accepted once `expiresAt` has passed, swept or not |
+| `replaced` | A newer invite for the same address was created, with a new token (emits `invite-revoked`)                                      |
+
+There is one pending invite per organization and address. Inviting the address again replaces the
+pending one. Rows are kept; only the status changes. Accept, decline and revoke on an invite that is no longer
+`pending` answer 409 `invite_not_pending`. By token, inspect answers 404 `invite_not_found` for an unknown,
+used, expired or revoked token; token accept and decline answer 404 only for an unknown token, and 409
+`invite_not_pending` otherwise. An invite id that is unknown, another organization's (admin get and revoke) or
+addressed to someone else (in-app accept and decline) is likewise 404 `invite_not_found`, never the generic
+`not_found`. The organization in an inspect, accept or account-list answer is `{ id, name, slug }` everywhere.
+
+**The inviter's authority is re-checked at accept.** An invite grants its role only while its inviter could
+still grant it: a holder of `tereo.organizations.write`, or an active member of the organization whose role is
+at or above the invite's. If the inviter was removed, deactivated or demoted below the role when someone
+accepts, nothing is granted: the invite becomes `revoked` (`invite-revoked` with `reason:
+"inviter_authority_lost"`, audit entry by the system user, whose `metadata.failed` is `deactivated`,
+`removed` (left the organization, or is a guest) or `demoted`) and the accept answers 409
+`invite_not_pending`.
+An inviter who is demoted to `member` keeps no authority over any pending invite, member invites included,
+since inviting needs `admin`.
+
+**Expiry.** `ORGANIZATION_INVITE_TTL_SECONDS` (default 604800, 86400–2592000: 1 to 30 days) sets `expiresAt` when the invite is created; changing it
+does not move existing invites.
+
+**Email and no-email deploys.** Whether core can send email is decided once, when the invite is
+created, and kept on the invite as `emailed`.
+
+- With email configured, core mails the invitee a link, `${UI_BASE_URL}/invite?token=…`, and the
+  response carries no token. Accepting through that link proves the mailbox, so a new account
+  has its email marked verified, as does an existing account that was not yet verified.
+- Without email, the create response includes `link` once (the inviter delivers it) and the token
+  is never shown again. The inviter holds that link, so it **cannot create an account**: an anonymous
+  accept of it is refused 409 `invite_requires_account`, the same answer whether or not the address has an
+  account (so it cannot probe for one, and an org admin cannot squat an address by inviting it). Only an
+  existing user accepts such an invite, in the app, or through the link while signed in (their address is
+  not marked verified). Inspect shows `emailed`, a property of the invite, so the `/invite` page offers a
+  signed-out visitor only "Sign in to accept". Whether a new person may be invited at all therefore depends
+  on email being configured.
+
+**Seeing and recovering a failed email.** An emailed invite records the notification that carries its
+email (`email_notification_id`). Every invite response has `emailStatus`, read from that notification:
+`pending` until it is delivered, `sent` once it is, `failed` once every attempt has settled without a
+send, `unknown` when an emailed invite has no notification to read (it predates the link, or retention
+dropped the notification), and `null` when the invite was not emailed. The status says nothing about the
+address's account, and only the organization's staff see it: the invitee's own routes (the account list
+and both declines) leave `emailStatus` out. The notification is looked up with a lower bound on its
+creation time (the oldest invite's `createdAt`), so Postgres reads only the recent partitions.
+`POST …/invites/:inviteId/resend` (same authorization as revoke) sends again: only for an invite that is
+`pending`, unexpired and emailed (409 `invite_not_pending` otherwise, 409 `invite_not_emailed` when no email
+carried it, 409 `organization_not_active` for an inactive organization). The caller must be able to grant
+the invite's role now, the ceiling creating applies (403 otherwise: an admin cannot resend an owner's
+invite), and the inviter must still hold the authority the accept re-checks: an invite whose inviter lost
+it is revoked (`inviter_authority_lost`, as on accept) and the resend is 409 `invite_not_pending`. It
+replaces the token, so the earlier link stops working, queues a new email and links its notification
+(`emailStatus` is `pending` again), and keeps `expiresAt`. It spends the same limits as creating (20 per
+hour per inviter, 3 per hour per organization and address; 429), but only once every refusal above has
+passed, so a resend of a revoked or expired invite spends nothing. It is audited (`UPDATE`,
+`metadata.resend`) and emits no event, since the invite's state does not change. It takes no body or
+query, and its response never holds the link, so it is stored for idempotent replay.
+
+Creating without email returns a secret, so the route stores no response body
+([errors.md](errors.md#retries-and-concurrent-updates)).
+
+**A replaced token ends the old link at once.** Accept and decline by link look the invite up by its
+token, then take the address lock and read it again; they proceed only if it still carries that token.
+A resend that landed in between leaves the invite open but replaces the token, and the old link then
+answers `404 invite_not_found`, as for an unknown token (no account is created). Accepting by id in the
+app is not by token and is unaffected.
+
+**Two sets of routes for the invitee.**
+
+- _In-app_, signed in, under `/v1/account/organization-invites`: `GET` lists the pending, unexpired
+  invites addressed to the caller's email; `POST /:inviteId/accept` and `…/decline`. The email on the account **now** (read
+  from the account, not the token, which an admin's change of address leaves stale) must equal the invite's,
+  verified or not (users cannot change their own email). An invite
+  addressed to someone else is a 404, the same as a missing one.
+- _By token_, under `/v1/organization-invites`, for the emailed link: `POST /inspect`
+  (`{ token }` → organization, role, inviter's name, email, `expiresAt`, `ssoOnly`, `emailed`; an inviter
+  with no name, or a blank one, shows as `Someone`, and the inviter's address is never shown), `POST /accept` and
+  `POST /decline`. Accept and decline take an **optional** bearer token, which is why the spec shows
+  `security: []` for them: a signed-in caller must hold the invite's address (403
+  `invite_for_other_account`), and a bad token is a 401 as anywhere. Without a bearer, accept takes `{ token, name, password }`
+  and creates the account in one transaction (same defaults, default organization and password
+  rules as `POST /v1/admin/users`, `passwordSetByUser: true`), for an **emailed** invite only (409
+  `invite_requires_account` otherwise); 409 `user_exists` when the address
+  already has an account (sign in, then accept) and 409 `sso_only_domain` when the address's domain
+  signs in only through a provider.
+
+Accepting signed in is also refused with 409 `organization_not_active`, `user_inactive` (a deactivated or
+archived account), `service_account_not_allowed` (a service account) and `guest_not_allowed` (guests are
+single-organization). Every accept re-checks, inside its transaction, that the account's current address is
+the invite's. A user who became a member in
+the meantime gets the invite marked `accepted` with no second membership. Membership has the same effects as
+`POST …/members`: `tereo.auth.organization.member-added`, the audit entry and the permissions-changed
+socket message fire as usual.
+
+**Nothing reveals whether an address has an account.** Inspect has no `accountExists`; create does
+not look at accounts except to refuse `already_member`; the response and timing to the inviter do
+not depend on whether the address has one, and an anonymous accept of an invite that was not emailed
+(the only kind the inviter holds) is refused alike either way. The one exception is `user_exists` on an
+anonymous accept of an emailed invite, which only the mailbox holder sees; it is answered for any account on the
+address, before any check of its state (deactivated, guest). The signed-in accept gives the specific
+code.
+
+**Rate limits.** Per inviter 20 invites an hour, and per organization and address 3 an hour (both
+`429` to the inviter, staff whose own limit reveals nothing about accounts). The inviter's limit is
+spent first and the address limit second; when the address limit refuses, the inviter's point is
+refunded, so an invite that sent nothing does not count against the inviter's 20 (a refund that fails
+is logged and the 429 stands). The same holds for a resend, which also spends nothing when it is refused
+for its state. The token routes are
+per IP: 20 an hour for accept, 60 for inspect and decline, on top of the pre-auth limiter. Every
+request spends one, whatever it answers. See [Rate limits](#rate-limits).
+
+**Events and audit.** In the mutation's transaction, with the audit entity type `organizationInvite`:
+`tereo.auth.organization.invite-created`, `invite-accepted`, `invite-declined`, `invite-revoked` and
+`invite-expired`. A `replaced` invite emits `invite-revoked` with `reason: "replaced"`. The payload is
+`{ inviteId, organizationId, email, role, invitedBy, status }`, with `userId` on accepted and `reason` on a
+`replaced` or authority-lost revoke; all five are in the spec's `webhooks:` section. The email names the
+inviter as `Someone` when they have no name, and clips the inviter's and organization's names to 100
+characters on one line; it is plain text, so markup in a name is not rendered. A new
+account also emits `tereo.auth.user.created`. The admin UI's members page invites and revokes, and
+its `/invite` page serves the link.
 
 ## Reporting lines
 
@@ -1079,13 +1228,13 @@ in the future, no further than `GUEST_MAX_TTL_SECONDS` from now), and `initialAc
 The email is normalized, and a per-email advisory lock serializes concurrent invites. What happens
 depends on who holds the email:
 
-| Existing account                                            | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| none                                                        | Creates the guest, membership and roles (the default roles when `roles` is omitted), sets up initial access: `201 { user, created: true, passwordSetupUrl? }` (`user` carries `organizationId`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| a guest in the same organization or in none, expired or not | Extends (a guest in no organization first joins this one as a `member`, which needs `tereo.organizations.write`: otherwise `409 guest_unassigned`): `expiresAt` becomes the later value, and refresh tokens capped at the old expiry are lifted (each to its family's start plus `JWT_REFRESH_TOKEN_TTL`, capped at the new expiry). Roles named are added, none removed; omitted `roles` adds nothing (defaults apply only on create). Name and password are untouched; `initialAccess` applies only if they have no password and, on an SSO-only domain, no linked identity (the domain's forced link removes the password): `200 { user, created: false, passwordSetupUrl? }` |
-| a guest in another organization                             | `409 guest_in_other_organization`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| a human                                                     | `409 user_exists` with `userId`; the app grants that user directly                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| a service account, the system user or a deactivated user    | `409 user_not_invitable`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Existing account                                            | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| none                                                        | Creates the guest, membership and roles (the default roles when `roles` is omitted), sets up initial access: `201 { user, created: true, passwordSetupUrl? }` (`user` carries `organizationId`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| a guest in the same organization or in none, expired or not | Extends (a guest in no organization first joins this one as a `member`, which needs `tereo.organizations.write`: otherwise `409 guest_unassigned`): `expiresAt` becomes the later value, and refresh tokens capped at the old expiry are lifted (each to its family's start plus `JWT_REFRESH_TOKEN_TTL_SECONDS`, capped at the new expiry). Roles named are added, none removed; omitted `roles` adds nothing (defaults apply only on create). Name and password are untouched; `initialAccess` applies only if they have no password and, on an SSO-only domain, no linked identity (the domain's forced link removes the password): `200 { user, created: false, passwordSetupUrl? }` |
+| a guest in another organization                             | `409 guest_in_other_organization`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| a human                                                     | `409 user_exists` with `userId`; the app grants that user directly                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| a service account, the system user or a deactivated user    | `409 user_not_invitable`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 The refusals above say whether the email has an account, so only a caller holding `tereo.users.read`
 (which lists every user anyway) gets them. Any other caller gets one `409 email_unavailable` for all
@@ -1353,7 +1502,7 @@ Enrolling during login is bound to the password check. When `POST /oauth/authori
 password of a user who must enrol, it stores a setup grant in `auth.totp_setup_grants` — a random
 256-bit token kept only as its SHA-256, bound to the user and the OAuth request (client, redirect
 URI, scopes, state, PKCE challenge, nonce, `max_age`, `acr_values`, `prompt`), valid for
-`TOTP_VERIFICATION_TTL` — and redirects to `/login/2fa/setup?setup_grant=…`, setting the same value
+`TOTP_VERIFICATION_TTL_SECONDS` — and redirects to `/login/2fa/setup?setup_grant=…`, setting the same value
 in the `tereo_2fa_setup_grant_{client_id}` cookie. `POST /oauth/totp/setup` takes only
 `setup_grant`; it must match the cookie, it is consumed on use, and the user and OAuth request come
 from it. The setup session it starts is then completed with `POST /oauth/totp/setup/verify`, after
@@ -1427,7 +1576,7 @@ gain permissions while the check runs.
 ## Session lifetimes
 
 Every lifetime is absolute — using a session never extends it. The SSO session also has an idle
-limit, `USER_SESSION_IDLE_TTL` (3 days by default, at most `USER_SESSION_TTL`): its `last_used_at` is
+limit, `USER_SESSION_IDLE_TTL_SECONDS` (3 days by default, at most `USER_SESSION_TTL_SECONDS`): its `last_used_at` is
 set whenever it issues a code, and one idle longer counts as expired wherever it would be continued
 without a password (`prompt=none`, an `org_id` switch, the code issue that ends either). A refresh
 does not count as use: an app refreshing its tokens keeps its own family alive, not the browser's
@@ -1435,14 +1584,14 @@ SSO session. An idle session's row stays until its absolute expiry, so a logout 
 revokes the token families issued under it, and the browser's next password login takes the row over
 (`includeIdle` on the lookups in `utils/db/userSessions.ts`).
 
-| Setting                  | Default        | What it bounds                                                                                                                                     |
-| ------------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JWT_ACCESS_TOKEN_TTL`   | 3600 (1 h)     | Access and ID tokens                                                                                                                               |
-| `JWT_REFRESH_TOKEN_TTL`  | 2592000 (30 d) | A refresh-token family, from the code exchange. A rotated token keeps the family's original expiry                                                 |
-| `USER_SESSION_TTL`       | 604800 (7 d)   | The SSO session behind `prompt=none` and org switching (`org_id`). A session continued without a password keeps the expiry of the one it came from |
-| `USER_SESSION_IDLE_TTL`  | 259200 (3 d)   | The same SSO session, since it last issued a code                                                                                                  |
-| `AUTHORIZATION_CODE_TTL` | 120            | Authorization codes                                                                                                                                |
-| `LOGIN_FLOW_TTL`         | 900 (15 min)   | The login, consent and org-select steps: their cookies and sessions, since a person fills them in                                                  |
+| Setting                          | Default        | What it bounds                                                                                                                                     |
+| -------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JWT_ACCESS_TOKEN_TTL_SECONDS`   | 3600 (1 h)     | Access and ID tokens                                                                                                                               |
+| `JWT_REFRESH_TOKEN_TTL_SECONDS`  | 2592000 (30 d) | A refresh-token family, from the code exchange. A rotated token keeps the family's original expiry                                                 |
+| `USER_SESSION_TTL_SECONDS`       | 604800 (7 d)   | The SSO session behind `prompt=none` and org switching (`org_id`). A session continued without a password keeps the expiry of the one it came from |
+| `USER_SESSION_IDLE_TTL_SECONDS`  | 259200 (3 d)   | The same SSO session, since it last issued a code                                                                                                  |
+| `AUTHORIZATION_CODE_TTL_SECONDS` | 120            | Authorization codes                                                                                                                                |
+| `LOGIN_FLOW_TTL_SECONDS`         | 900 (15 min)   | The login, consent and org-select steps: their cookies and sessions, since a person fills them in                                                  |
 
 Every redirect to a client's `redirect_uri` — the code, or an error from `/oauth/authorize`, the
 login step or the consent screen — carries `iss`, the issuer (RFC 9207, built by
@@ -1497,7 +1646,8 @@ slow hash to make core compute. scrypt (`utils/password.ts`) is kept for the low
 passwords, recovery codes and share passwords, stored as `scrypt$N$r$p$salt$key` so each hash names
 its own cost. Passwords (login and share) use N=2^14, r=8, p=5 (OWASP's equivalent of 16 MiB at
 p=1, with five times the CPU); recovery codes, 60 random bits each and all checked at a recovery
-login, stay at p=1. Hashes from before the format (`salt:key`, N=2^14, r=8, p=1) still verify, topped
+login, stay at p=1. Hashes from before the format (`salt:key`) no longer verify: passwords must be reset, **recovery codes regenerated** (an unused code in the old format
+never matches) and share passwords set again. A hash at a lower p is topped
 up to the current cost so an account on an old hash answers as slowly as an unknown email, and a
 correct login password is stored again at the current parameters — conditionally on the hash read,
 so a concurrent password change wins. Since the known-device cookie covers the password hash, that
@@ -1592,7 +1742,7 @@ them; `/v1` authenticates by bearer token alone. The session indicator `tsi_{cli
 carries nothing, is set beside the refresh cookie and cleared with it for any page of the site that
 wants to know a session exists without a request; core's UI does not read it (it keeps its own
 marker in storage). It is never prefixed. The refresh cookie lives as long as its
-token family, not a fresh `JWT_REFRESH_TOKEN_TTL`. A cookie whose value is not a string (cookie-parser
+token family, not a fresh `JWT_REFRESH_TOKEN_TTL_SECONDS`. A cookie whose value is not a string (cookie-parser
 turns a `j:` value into JSON) counts as missing.
 
 **Origin binding.** SameSite=Lax keeps the cookies off cross-site posts, not off same-site ones from

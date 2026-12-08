@@ -1,13 +1,19 @@
 import { recordSessionsRevoked } from "../../../../../utils/sessionEvents.js";
-import { validateParams } from "../../../../../utils/validateReq.js";
 import { NotFoundError } from "../../../../../utils/errors.js";
 import { endSession } from "../../../../../utils/sessions.js";
 import { validateUser } from "../../../../../utils/auth.js";
 import { RevokeSessionSchema } from "./schemas.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
+import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../utils/validateReq.js";
 
 export const revokeSession = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { sessionId } = validateParams(RevokeSessionSchema, req);
 

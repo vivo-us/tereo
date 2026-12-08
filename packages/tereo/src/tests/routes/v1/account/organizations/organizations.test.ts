@@ -295,4 +295,19 @@ describe("GET /v1/account/organizations", () => {
     expect(error.error).toBe("invalid_request");
     expect(error.error_description).toMatch(/filter\[q\]/);
   });
+
+  it("refuses a bare search parameter: only filter[q] searches", async () => {
+    const user = await createTestUser();
+    const token = await loginToken(user, "openid core:organizations");
+    const res = await call(token, "/v1/account/organizations?search=acme");
+    expect(res.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    const error = (await res.json()) as {
+      error?: string;
+      issues?: { path: string; message: string }[];
+    };
+    expect(error.error).toBe("invalid_request");
+    expect(error.issues).toEqual([
+      { path: "search", message: "Unknown query parameter" },
+    ]);
+  });
 });

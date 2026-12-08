@@ -1,4 +1,5 @@
 import { issuesOf, ValidationError } from "./errors.js";
+import type { ValidationIssue } from "./errors.js";
 import type { ZodSchema, z } from "zod";
 import type { Request } from "express";
 
@@ -9,6 +10,75 @@ type SchemaDef = {
   element?: ZodSchema;
   shape?: Record<string, ZodSchema>;
   options?: ZodSchema[];
+  in?: ZodSchema;
+  left?: ZodSchema;
+  right?: ZodSchema;
+};
+
+type QueryDeclaration = { keys?: string[]; prefixes?: string[] };
+
+const declarations = new WeakMap<object, QueryDeclaration>();
+
+/**
+ * Accepts query keys (and key prefixes such as `filter[`) beyond a schema's
+ * own shape, for schemas that read the whole query themselves.
+ */
+export const declareQueryKeys = <T extends ZodSchema>(
+  schema: T,
+  decl: QueryDeclaration
+): T => {
+  declarations.set(schema, decl);
+  return schema;
+};
+
+const collectDeclared = (
+  schema: ZodSchema,
+  into: { keys: Set<string>; prefixes: string[] }
+): void => {
+  const decl = declarations.get(schema);
+  if (decl) {
+    for (const key of decl.keys ?? []) into.keys.add(key);
+    into.prefixes.push(...(decl.prefixes ?? []));
+  }
+  const def = schema._zod.def as SchemaDef;
+  if (def.type === "object" && def.shape) {
+    for (const key of Object.keys(def.shape)) into.keys.add(key);
+  } else if (def.type === "pipe" && def.in) {
+    collectDeclared(def.in, into);
+  } else if (WRAPPERS.has(def.type) && def.innerType) {
+    collectDeclared(def.innerType, into);
+  } else if (def.type === "union" && def.options) {
+    for (const option of def.options) collectDeclared(option, into);
+  } else if (def.type === "intersection" && def.left && def.right) {
+    collectDeclared(def.left, into);
+    collectDeclared(def.right, into);
+  }
+};
+
+type ValidateQueryOptions = {
+  /** Other schemas that read the same query: their keys are declared too. */
+  siblings?: ZodSchema[];
+  /** `"ignore"` for protocol routes whose RFC lets clients send extra parameters. */
+  unknownKeys?: "reject" | "ignore";
+};
+
+const refuseUnknownQueryKeys = (query: unknown, schemas: ZodSchema[]): void => {
+  if (query === null || typeof query !== "object") return;
+  const declared = { keys: new Set<string>(), prefixes: [] as string[] };
+  for (const schema of schemas) collectDeclared(schema, declared);
+  const issues: ValidationIssue[] = Object.keys(query)
+    .filter(
+      (key) =>
+        !declared.keys.has(key) &&
+        !declared.prefixes.some((prefix) => key.startsWith(prefix))
+    )
+    .map((key) => ({ path: key, message: "Unknown query parameter" }));
+  if (issues.length > 0) {
+    throw new ValidationError(
+      `Invalid request query. ${issues.map((i) => `${i.path}: ${i.message}`).join(", ")}`,
+      issues
+    );
+  }
 };
 
 const WRAPPERS = new Set([
@@ -80,8 +150,12 @@ export const validateParams = <T extends ZodSchema>(
 
 export const validateQuery = <T extends ZodSchema>(
   schema: T,
-  req: Request
+  req: Request,
+  opts: ValidateQueryOptions = {}
 ): z.infer<T> => {
+  if (opts.unknownKeys !== "ignore") {
+    refuseUnknownQueryKeys(req.query, [schema, ...(opts.siblings ?? [])]);
+  }
   const result = schema.safeParse(req.query);
   if (!result.success) {
     const message = result.error.issues
@@ -93,6 +167,36 @@ export const validateQuery = <T extends ZodSchema>(
     );
   }
   return lowerCaseUuids(schema, result.data) as z.infer<T>;
+};
+
+/**
+ * For a handler that takes no query: any key is a 400 `invalid_request`.
+ * `allow` names schemas whose keys an earlier middleware reads from the query.
+ */
+export const refuseQuery = (req: Request, ...allow: ZodSchema[]): void => {
+  refuseUnknownQueryKeys(req.query, allow);
+};
+
+/**
+ * For a handler that reads no body: an absent body or `{}` passes, anything
+ * else is a 400 `invalid_request` with one issue per field.
+ */
+export const refuseBody = (req: Request): void => {
+  const body: unknown = req.body;
+  if (body === undefined || body === null) return;
+  const issues: ValidationIssue[] =
+    typeof body === "object" && !Array.isArray(body)
+      ? Object.keys(body).map((key) => ({
+          path: key,
+          message: "Unknown field",
+        }))
+      : [{ path: "", message: "Request body must be empty" }];
+  if (issues.length > 0) {
+    throw new ValidationError(
+      `Invalid request body. ${issues.map((i) => `${i.path}: ${i.message}`).join(", ")}`,
+      issues
+    );
+  }
 };
 
 export const validateBody = <T extends ZodSchema>(

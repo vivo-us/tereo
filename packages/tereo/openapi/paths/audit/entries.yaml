@@ -78,6 +78,10 @@
         $ref: "../../components/audit/responses.yaml#/AuditConflictResponse"
       "422":
         $ref: "../../components/audit/responses.yaml#/AuditWriteUnprocessableResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -359,6 +363,8 @@
         $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
       "403":
         $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -429,6 +435,10 @@
         $ref: "../../components/audit/responses.yaml#/AuditConflictResponse"
       "422":
         $ref: "../../components/audit/responses.yaml#/AuditWriteUnprocessableResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -516,6 +526,8 @@
         $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
       "403":
         $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -570,6 +582,8 @@
         $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -736,6 +750,8 @@
         $ref: "../../components/audit/responses.yaml#/AuditUnauthorizedResponse"
       "403":
         $ref: "../../components/audit/responses.yaml#/AuditForbiddenResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":

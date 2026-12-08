@@ -94,6 +94,7 @@ const EditBucketButton = ({ bucket, onUpdate }: EditBucketButtonProps) => {
       <IconButton
         icon={faEdit}
         title="Edit"
+        aria-label="Edit"
         onClick={() => setShow(true)}
         variant="primary"
         size="sm"

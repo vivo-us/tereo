@@ -1,6 +1,6 @@
 import { BRANDING_IMAGE_SLOTS } from "../../../../../utils/branding/schema.js";
 import { z } from "zod";
 
-export const uploadAssetBodySchema = z.object({
+export const uploadAssetBodySchema = z.strictObject({
   slot: z.enum(BRANDING_IMAGE_SLOTS),
 });

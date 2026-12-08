@@ -44,10 +44,12 @@
               $ref: "../../components/auth/schemas.yaml#/UpstreamProvidersPage"
       "400":
         $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
-        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
-        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
 
 /oauth/upstream/{slug}/start:
   get:

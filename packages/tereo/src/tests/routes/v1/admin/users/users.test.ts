@@ -224,7 +224,6 @@ describe("POST /v1/admin/users", () => {
       email: `new-user-${uniqueId}@test.local`,
       password: "NewPassword123!",
       name: `New User ${uniqueId}`,
-      userType: "human" as const,
     };
 
     const response = await fetch(`${BASE_URL}/v1/admin/users`, {
@@ -269,7 +268,6 @@ describe("POST /v1/admin/users", () => {
         email: regularUser.email,
         password: "Password123!@#",
         name: "Duplicate User",
-        userType: "human",
       }),
     });
 
@@ -289,7 +287,7 @@ describe("POST /v1/admin/users", () => {
       body: JSON.stringify(body),
     });
 
-  it("stores the email trimmed and lower-cased, and defaults userType to human", async () => {
+  it("stores the email trimmed and lower-cased and returns userType human", async () => {
     const writer = await getTestPrincipalToken({
       permissions: ["tereo.users.write"],
     });
@@ -311,7 +309,6 @@ describe("POST /v1/admin/users", () => {
     const response = await postUser(writer, {
       email: regularUser.email.toUpperCase(),
       password: "Password123!@#",
-      userType: "human",
     });
     expect(response.status).toBe(HTTP_STATUS.CONFLICT);
   });
@@ -354,7 +351,6 @@ describe("POST /v1/admin/users events", () => {
       body: JSON.stringify({
         email,
         password: "Str0ng-Passw0rd!x",
-        userType: "human",
       }),
     });
     expect(response.status).toBe(HTTP_STATUS.CREATED);

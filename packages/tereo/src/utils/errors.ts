@@ -40,7 +40,14 @@ export interface ValidationIssue {
 }
 
 export const issuesOf = (error: ZodError): ValidationIssue[] =>
-  error.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
+  error.issues.flatMap((i) =>
+    i.code === "unrecognized_keys"
+      ? i.keys.map((key) => ({
+          path: [...i.path, key].join("."),
+          message: "Unknown field",
+        }))
+      : [{ path: i.path.join("."), message: i.message }]
+  );
 
 export class ValidationError extends AppError {
   constructor(message: string, issues?: ValidationIssue[]) {
@@ -528,8 +535,12 @@ const writeError = (
 // their own error bodies; their clients get the id from `X-Request-ID` only.
 const PROTOCOL_PREFIXES = ["/oauth", "/.well-known", "/scim"];
 
+// The sign-in page's provider list is Tereo's own JSON route under /oauth.
+const NON_PROTOCOL_PATHS = ["/oauth/upstream/providers"];
+
 const isProtocolPath = (path: string | undefined): boolean =>
   path !== undefined &&
+  !NON_PROTOCOL_PATHS.includes(path) &&
   PROTOCOL_PREFIXES.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );

@@ -10,7 +10,7 @@ export const getWebhookDeliveriesQuerySchema = createCursorQuerySchema({
   filters: {
     status: {
       operators: ["equals", "in"],
-      schema: z.enum(["PENDING", "SUCCESS", "FAILED"]),
+      schema: z.enum(["pending", "success", "failed"]),
     },
     eventType: {
       operators: ["equals"],
@@ -27,7 +27,7 @@ export const getWebhookDeliveriesQuerySchema = createCursorQuerySchema({
   defaultSort: "createdAt",
 });
 
-export const bulkRetrySchema = z.object({
+export const bulkRetrySchema = z.strictObject({
   createdAfter: pgDate().optional(),
   createdBefore: pgDate().optional(),
   eventType: pgText().max(100).optional(),

@@ -30,7 +30,7 @@ cross-cutting area), `configuration.md` and `errors.md`.
 
 <!-- project: tereo's area pages in `packages/tereo/docs/`: `auth.md`, `groups.md`, `scim.md`,
 `branding.md`, `integrations.md`, `files.md`, `webhooks.md`, `notifications.md`, `audit.md`, plus
-`provisioning.md`, `registry.md`, `realtime.md`, `renamed-event-types.md`, `configuration.md`, `errors.md` and `telemetry.md`. Repo-wide:
+`provisioning.md`, `registry.md`, `realtime.md`, `configuration.md`, `errors.md` and `telemetry.md`. Repo-wide:
 `docs/code-style.md`. Each published package has its README (`packages/tereo-sdk`, `tereo-mcp`,
 `tereo-react`); the chart has `charts/tereo/README.md`. OAuth/OIDC and SCIM pages document the RFC
 shapes those endpoints keep. -->

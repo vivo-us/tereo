@@ -89,7 +89,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
     });
 
     describe("POST /webhooks/:id/deliveries/:deliveryId/retry", () => {
-      it("should retry a FAILED delivery and return 202", async () => {
+      it("should retry a failed delivery and return 202", async () => {
         // Create a delivery via event emission
         const et = await createTestEventType(testToken);
         const ep = await createTestWebhookEndpoint(testToken, {
@@ -100,7 +100,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
           eventType: et.eventType,
         });
 
-        // Find the delivery and manually mark it as FAILED
+        // Find the delivery and manually mark it as failed
         const deliveries = await prisma.webhookDelivery.findMany({
           where: { webhookEndpointId: ep.id },
           take: 1,
@@ -110,7 +110,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
         await prisma.webhookDelivery.update({
           where: { id: deliveryId },
           data: {
-            status: "FAILED",
+            status: "failed",
             attempts: 10,
             errorMessage: "HTTP 500",
             completedAt: new Date(),
@@ -130,7 +130,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
         );
 
         expect(response.status).toBe(HTTP_STATUS.ACCEPTED);
-        expect(response.data.status).toBe("PENDING");
+        expect(response.data.status).toBe("pending");
         expect(response.data.attempts).toBe(0);
         expect(response.data.errorMessage).toBeNull();
         expect(response.data.httpStatus).toBeNull();
@@ -164,7 +164,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
       endpointId: string,
       eventType: string,
       daysAgo: number,
-      status: "PENDING" | "SUCCESS" | "FAILED" = "SUCCESS"
+      status: "pending" | "success" | "failed" = "success"
     ) => {
       const createdAt = new Date(Date.now() - daysAgo * DAY_MS);
       const name = partitionName(createdAt);
@@ -184,8 +184,8 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
           eventType,
           payload: { daysAgo },
           status,
-          attempts: status === "PENDING" ? 0 : 1,
-          completedAt: status === "PENDING" ? null : createdAt,
+          attempts: status === "pending" ? 0 : 1,
+          completedAt: status === "pending" ? null : createdAt,
           createdAt,
         },
       });
@@ -221,7 +221,7 @@ describe("GET /v1/webhooks/webhooks/:id/deliveries/:deliveryId and POST /v1/webh
           ep.id,
           ep.eventTypes[0],
           2,
-          "FAILED"
+          "failed"
         );
 
         const [reset] = await db.webhookDeliveries.bulkResetForRetry(ep.id, {

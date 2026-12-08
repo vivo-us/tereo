@@ -118,6 +118,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.organizations.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -171,6 +173,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: An organization with this slug (`slug_taken`) or code (`code_taken`) already exists (possibly archived)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -219,6 +225,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: No default organization configured
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -269,6 +277,8 @@
         description: Forbidden - neither tereo.organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -352,9 +362,13 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, resource_archived]
+                  enum: [conflict, slug_taken, resource_archived]
                 error_description:
                   type: string
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -434,9 +448,18 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, already_archived]
+                  enum:
+                    [
+                      conflict,
+                      already_archived,
+                      idempotency_key_reused,
+                      idempotency_key_in_progress,
+                      idempotency_response_not_stored,
+                    ]
                 error_description:
                   type: string
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -501,6 +524,8 @@
         description: Organization not found
       "409":
         $ref: "../../../components/responses.yaml#/NotArchivedResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -567,6 +592,8 @@
         description: Forbidden - neither tereo.organizations.read nor membership of the organization, or the caller is a guest (a guest's membership gives no access here)
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -652,9 +679,20 @@
               properties:
                 error:
                   type: string
-                  enum: [conflict, resource_archived]
+                  enum:
+                    [
+                      conflict,
+                      resource_archived,
+                      idempotency_key_reused,
+                      idempotency_key_in_progress,
+                      idempotency_response_not_stored,
+                    ]
                 error_description:
                   type: string
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -745,6 +783,10 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -833,6 +875,8 @@
                   enum: [conflict, resource_archived]
                 error_description:
                   type: string
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -900,6 +944,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: Organization not found, or the user is not a member of it
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -994,6 +1040,10 @@
       "409":
         $ref: "../../../components/auth/responses.yaml#/ArchivedResponse"
         description: The organization is archived (`resource_archived`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

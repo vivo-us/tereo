@@ -3,9 +3,11 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useAuditLogFacets from "@/features/audit-log/api/useAuditLogFacets";
 import { adminAuditLogColumns, auditLogColumns } from "./columns";
 import type { AuditLogEntry } from "@/features/audit-log/types";
-import { InfiniteScroll, Page } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
 import AuditLogDetailModal from "./AuditLogDetailModal";
+import { ListEmpty } from "@/components/ListEmpty";
 import { useSearchParams } from "react-router";
+import { Page } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import {
   filterKey,
@@ -127,7 +129,7 @@ export const AuditLogList = () => {
   if (!hasPermission("tereo.audit.read")) return null;
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<AuditLogEntry>
+      <InfiniteList<AuditLogEntry>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -136,7 +138,9 @@ export const AuditLogList = () => {
         onReload={reload}
         columns={columns}
         onRowClick={openEntry}
-        emptyMessage="No audit log entries match these filters"
+        emptyMessage={
+          <ListEmpty>No audit log entries match these filters</ListEmpty>
+        }
         hideSelectColumn
       />
       <AuditLogDetailModal

@@ -1,14 +1,20 @@
 import { getDefaultOrganizationId } from "../../../../../../../../utils/defaultOrganization.js";
 import { withTransaction } from "../../../../../../../../utils/transaction.js";
-import { validateParams } from "../../../../../../../../utils/validateReq.js";
 import { NotFoundError } from "../../../../../../../../utils/errors.js";
 import { logAuditTx } from "../../../../../../../../utils/outbox.js";
 import { validateUser } from "../../../../../../../../utils/auth.js";
 import db from "../../../../../../../../utils/db/index.js";
 import { ScimTokenParamsSchema } from "./schemas.js";
 import type { Request, Response } from "express";
+import {
+  validateParams,
+  refuseQuery,
+  refuseBody,
+} from "../../../../../../../../utils/validateReq.js";
 
 export const revokeScimToken = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id: providerId, tokenId } = validateParams(
     ScimTokenParamsSchema,

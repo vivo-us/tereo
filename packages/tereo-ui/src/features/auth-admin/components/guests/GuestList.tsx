@@ -4,9 +4,11 @@ import ExtendGuestButton from "@/features/auth-admin/components/users/buttons/Ex
 import { UserStatusBadge } from "@/features/auth-admin/components/users/UserStatusBadge";
 import useInfiniteGuests from "@/features/auth-admin/api/guests/useInfiniteGuests";
 import type { GuestRow } from "@/features/auth-admin/api/guests/useInfiniteGuests";
-import { InfiniteScroll, Page, Row, TableCellLink } from "@kosmeo-ui/react";
 import type { InfiniteScrollMenu, TableColumn } from "@kosmeo-ui/react";
 import useAllOrganizations from "@/hooks/useAllOrganizations";
+import { Page, Row, TableCellLink } from "@kosmeo-ui/react";
+import { InfiniteList } from "@/components/InfiniteList";
+import { ListEmpty } from "@/components/ListEmpty";
 import { Link, useNavigate } from "react-router";
 import { formatDate } from "@/utils/formatDate";
 import { useMemo, useState } from "react";
@@ -146,7 +148,7 @@ export const GuestList = () => {
 
   return (
     <Page fillHeight maxWidth="none">
-      <InfiniteScroll<GuestRow>
+      <InfiniteList<GuestRow>
         menu={menu}
         data={data}
         hasMore={hasMore}
@@ -155,6 +157,14 @@ export const GuestList = () => {
         columns={columns}
         onReload={reload}
         onAddNew={canInvite ? () => setShowInvite(true) : undefined}
+        emptyMessage={
+          <ListEmpty
+            onCreate={canInvite ? () => setShowInvite(true) : undefined}
+            createLabel="Invite guest"
+          >
+            No guests found
+          </ListEmpty>
+        }
         onRowClick={
           canReadUsers
             ? (u) => navigate(`/auth-admin/users/${u.id}`)

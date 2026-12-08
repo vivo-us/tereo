@@ -202,6 +202,7 @@ export const ServiceDetail = () => {
               ]}
             />
             <Card>
+              <h3>Rate limit</h3>
               <RateLimitField
                 value={service.rateLimitPerSecond}
                 readOnly={!canWrite}

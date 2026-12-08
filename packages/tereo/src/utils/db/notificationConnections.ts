@@ -78,6 +78,15 @@ export const getBySlug = (
 export const getDefault = (channel: NotificationChannel, tx: Tx = prisma) =>
   tx.notificationConnection.findFirst({ where: { channel, isDefault: true } });
 
+/** The channel's default connection when it can send; a disabled one cannot. */
+export const getUsableDefault = (
+  channel: NotificationChannel,
+  tx: Tx = prisma
+) =>
+  tx.notificationConnection.findFirst({
+    where: { channel, isDefault: true, isEnabled: true },
+  });
+
 export const create = (
   data: Prisma.NotificationConnectionUncheckedCreateInput,
   tx: Tx = prisma

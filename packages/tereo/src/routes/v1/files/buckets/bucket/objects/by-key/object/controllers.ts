@@ -1,10 +1,13 @@
 import { getReadableBucket } from "../../../../../../../../utils/bucketAccess.js";
 import { setAccessLog } from "../../../../../../../../middleware/accessLog.js";
-import { validateParams } from "../../../../../../../../utils/validateReq.js";
 import { serializeObject, standardizeObjectKey } from "../../utils.js";
 import { objectParamsSchema } from "../../object/schemas.js";
 import db from "../../../../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
+import {
+  validateParams,
+  refuseQuery,
+} from "../../../../../../../../utils/validateReq.js";
 
 /**
  * Resolve a (bucket, objectKey) pair to its stable UUID id + full metadata.
@@ -15,6 +18,7 @@ import type { Request, Response } from "express";
  * GET /buckets/:name/objects/by-key/*objectKey
  */
 export const getObjectByKey = async (req: Request, res: Response) => {
+  refuseQuery(req);
   standardizeObjectKey(req);
   const params = validateParams(objectParamsSchema, req);
 

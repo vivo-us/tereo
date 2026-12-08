@@ -582,7 +582,7 @@ model WebhookEndpoint {
   organizationId String    @map("organization_id") @db.Uuid
   url            String    @db.VarChar(2048)
   description    String?
-  status         WebhookEndpointStatus @default(ACTIVE)
+  status         WebhookEndpointStatus @default(active)
   archivedAt     DateTime? @map("archived_at")
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")

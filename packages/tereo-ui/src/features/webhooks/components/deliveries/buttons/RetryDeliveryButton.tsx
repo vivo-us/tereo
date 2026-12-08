@@ -15,7 +15,7 @@ interface RetryDeliveryButtonProps {
   onRetried?: () => void;
 }
 
-/** Core retries FAILED deliveries only, and only on ACTIVE endpoints. */
+/** Core retries failed deliveries only, and only on active endpoints. */
 const RetryDeliveryButton = ({
   endpoint,
   delivery,
@@ -28,8 +28,8 @@ const RetryDeliveryButton = ({
   if (
     !hasPermission("tereo.webhooks.write") ||
     endpoint.archivedAt ||
-    endpoint.status !== "ACTIVE" ||
-    delivery.status !== "FAILED"
+    endpoint.status !== "active" ||
+    delivery.status !== "failed"
   )
     return null;
 
@@ -43,6 +43,7 @@ const RetryDeliveryButton = ({
     <IconButton
       icon={faRotateRight}
       title="Retry"
+      aria-label="Retry"
       variant="secondary"
       size="sm"
       isLoading={retryMutation.isPending}

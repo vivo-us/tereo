@@ -91,7 +91,7 @@ export class CoreApi {
   }): Promise<CreatedUser> {
     const body = await json<{ user?: CreatedUser } & CreatedUser>(
       await this.request.post("admin/users", {
-        data: { userType: "human", password: TEST_PASSWORD, ...input },
+        data: { password: TEST_PASSWORD, ...input },
       })
     );
     return body.user ?? body;

@@ -147,6 +147,20 @@ describe("BrandingEditor", () => {
     );
   });
 
+  it("styles each image input as a button that opens the file picker", async () => {
+    const user = userEvent.setup();
+    renderEditor(profile());
+    const input = (await screen.findByLabelText("Logo")) as HTMLInputElement;
+    const click = vi.spyOn(input, "click");
+
+    expect(input).toHaveClass("k-sr-only");
+    const buttons = screen.getAllByRole("button", { name: "Choose image" });
+    expect(buttons).toHaveLength(4);
+    await user.click(buttons[0]);
+
+    expect(click).toHaveBeenCalled();
+  });
+
   it("shows the server message on the image field when an upload is rejected", async () => {
     const user = userEvent.setup();
     authMock.axios.post.mockRejectedValue({
@@ -161,6 +175,41 @@ describe("BrandingEditor", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "File too large"
     );
+  });
+
+  it("keeps an alert after a refused save and offers the typed edits back", async () => {
+    const user = userEvent.setup();
+    const theirs = profile({
+      own: { ...own, appName: "Theirs" },
+      updatedAt: "2026-11-02T00:00:00Z",
+    });
+    authMock.axios.get
+      .mockResolvedValueOnce({ data: profile() })
+      .mockResolvedValue({ data: theirs });
+    authMock.axios.put.mockRejectedValue(
+      new AxiosError("412", undefined, undefined, undefined, {
+        status: 412,
+        data: { error: "precondition_failed" },
+      } as never)
+    );
+    mountEditor({ kind: "client", id: "c1" });
+
+    const name = await screen.findByLabelText("App name");
+    await user.clear(name);
+    await user.type(name, "Mine");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    // Their version loads, and the alert stays until it is dismissed.
+    await waitFor(() =>
+      expect(screen.getByLabelText("App name")).toHaveValue("Theirs")
+    );
+    expect(
+      screen.getByText(/Someone else changed this branding before your save/)
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Re-apply my edits" }));
+    expect(screen.getByLabelText("App name")).toHaveValue("Mine");
+    expect(screen.queryByText(/Someone else changed this branding/)).toBeNull();
   });
 
   it("saves the full body with PUT and Discard restores the loaded values", async () => {

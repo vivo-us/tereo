@@ -120,6 +120,42 @@ the log. With `notify`, the content also sits in the app's own outbox table unti
 validates the rest (allowed senders, users, attachments) when the reaper relays the row; a 4xx
 other than 401, 403, 408, 409 or 429 dead-letters it.
 
+## Inviting people to an organization
+
+`core.organizations.invites` invites an email address to an organization with an organization role
+(`owner`, `admin` or `member`). The invitee accepts before becoming a member, and the account the
+service acts as needs `tereo.organizations.write` or an `admin`/`owner` role in that organization.
+When core cannot email the invite (`emailed` is false) the response carries a one-time `link` for
+you to hand over; it is never returned again. An emailed invite's `emailStatus` is `pending`, `sent` or
+`failed` (`null` when not emailed); when it reads `failed`, `resend` sends it again with a new link.
+
+```ts
+import type { CoreClient } from "@tereo-io/sdk";
+
+export const inviteTeammate = async (
+  core: CoreClient,
+  organizationId: string,
+  email: string
+) => {
+  const invite = await core.organizations.invites.create(organizationId, {
+    email,
+    role: "member",
+  });
+  if (!invite.emailed) console.log(`Send this link: ${invite.link}`);
+
+  const pending = await core.organizations.invites.list(organizationId, {
+    status: "pending",
+  });
+  console.log(pending.data.length);
+
+  for (const stuck of pending.data.filter((i) => i.emailStatus === "failed")) {
+    await core.organizations.invites.resend(organizationId, stuck.id);
+  }
+
+  await core.organizations.invites.revoke(organizationId, invite.id);
+};
+```
+
 ## Updating a resource
 
 Every update names the version it changes: core refuses one without `If-Match` (`428`) and one

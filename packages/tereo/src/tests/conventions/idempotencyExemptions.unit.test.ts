@@ -130,6 +130,7 @@ describe("routes whose response holds a secret", () => {
         "POST /v1/admin/identity-providers/:id/scim/tokens",
         "POST /v1/admin/integrations",
         "POST /v1/admin/integrations/:id/regenerate-secret",
+        "POST /v1/admin/organizations/:id/invites",
         "POST /v1/admin/services",
         "POST /v1/admin/services/:id/regenerate-secret",
         "POST /v1/files/buckets/:name/archives",

@@ -41,6 +41,29 @@ const authEvents: EventTypeDefinition[] = [
     description:
       "A user entered the organization through support access, without a membership",
   },
+  {
+    eventType: "tereo.auth.organization.invite-created",
+    description:
+      "Organization invite created (or sent again: the earlier one is revoked with reason replaced)",
+  },
+  {
+    eventType: "tereo.auth.organization.invite-accepted",
+    description:
+      "Organization invite accepted; the person joined the organization",
+  },
+  {
+    eventType: "tereo.auth.organization.invite-declined",
+    description: "Organization invite declined by the invitee",
+  },
+  {
+    eventType: "tereo.auth.organization.invite-revoked",
+    description:
+      "Organization invite revoked, or replaced by a newer one (reason replaced)",
+  },
+  {
+    eventType: "tereo.auth.organization.invite-expired",
+    description: "Organization invite passed its expiry without an answer",
+  },
   { eventType: "tereo.auth.user.created", description: "User created" },
   { eventType: "tereo.auth.user.updated", description: "User profile updated" },
   {

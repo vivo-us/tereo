@@ -52,10 +52,10 @@
       held from before it no longer works; `prompt=none` and `org_id`
       continuations keep it.
 
-      A user session never outlives its original expiry (`USER_SESSION_TTL`,
+      A user session never outlives its original expiry (`USER_SESSION_TTL_SECONDS`,
       7 days by default, from the password login): continuing it with
       `prompt=none` or `org_id` does not extend it. One that has issued no
-      code for `USER_SESSION_IDLE_TTL` (3 days by default) counts as expired
+      code for `USER_SESSION_IDLE_TTL_SECONDS` (3 days by default) counts as expired
       here too: `prompt=none` answers `login_required` and `org_id` falls
       through to the login page.
 
@@ -249,7 +249,7 @@
         (plus the other OAuth request parameters) when 2FA is required — by
         policy, a role, or `acr_values` demanding `urn:auth-service:mfa` — but
         the user has not enrolled. `setup_grant` is an opaque, single-use grant,
-        valid for `TOTP_VERIFICATION_TTL` (5 minutes by default) and bound to
+        valid for `TOTP_VERIFICATION_TTL_SECONDS` (5 minutes by default) and bound to
         the user and this OAuth request; it is also set in the
         `tereo_2fa_setup_grant_{client_id}` cookie. The UI passes it to
         `POST /oauth/totp/setup`. The OAuth parameters in the URL are only for
@@ -261,7 +261,7 @@
       - `{UI}/login/link-required?grant=…&provider=<slug>` (plus the OAuth
         request parameters) when the email's domain is SSO-only and the user
         has not linked its provider. `grant` is an opaque, single-use link
-        grant, valid for `TOTP_VERIFICATION_TTL` and also set in the
+        grant, valid for `TOTP_VERIFICATION_TTL_SECONDS` and also set in the
         `tereo_identity_link_grant_{client_id}` cookie (path `/oauth`);
         it allows nothing but `GET /oauth/upstream/{slug}/start?grant=…`, which
         links the provider, clears the password and completes the login
@@ -563,7 +563,7 @@
       was revoked, a `tereo.auth.user.sessions-revoked` webhook event.
 
       Refresh tokens rotate on every use, but a token family has an absolute
-      lifetime: `JWT_REFRESH_TOKEN_TTL` from the authorization-code exchange. A
+      lifetime: `JWT_REFRESH_TOKEN_TTL_SECONDS` from the authorization-code exchange. A
       rotated refresh token keeps the family's original expiry. A refresh may
       narrow the access token's scopes (`scope`) but not widen them; the
       rotated refresh token keeps the whole grant (RFC 6749 §6), so a later

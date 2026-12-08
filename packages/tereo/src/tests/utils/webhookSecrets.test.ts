@@ -119,7 +119,7 @@ describe("sealWebhookSecrets and openEndpointSecrets", () => {
       const plaintext = "c".repeat(64);
       await prisma.webhookEndpoint.update({
         where: { id: ep.id },
-        data: { signingSecret: plaintext, signingSecretHint: null },
+        data: { signingSecret: plaintext, signingSecretHint: "" },
       });
 
       const { signatures, sign } = await deliverOnce(ep);

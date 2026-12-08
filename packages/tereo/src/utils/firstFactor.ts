@@ -132,7 +132,9 @@ export const passwordChangeStepIfDue = async (
         acrValues: request.acrValues,
         prompt: request.prompt,
         firstFactor: authMethods,
-        expiresAt: new Date(Date.now() + env.TOTP_VERIFICATION_TTL * 1000),
+        expiresAt: new Date(
+          Date.now() + env.TOTP_VERIFICATION_TTL_SECONDS * 1000
+        ),
       },
       tx
     )
@@ -222,7 +224,7 @@ export const continueAfterFirstFactor = async (
               prompt: request.prompt,
               firstFactor: authMethods,
               expiresAt: new Date(
-                Date.now() + env.TOTP_VERIFICATION_TTL * 1000
+                Date.now() + env.TOTP_VERIFICATION_TTL_SECONDS * 1000
               ),
             },
             tx
@@ -265,7 +267,9 @@ export const continueAfterFirstFactor = async (
             codeChallenge: request.codeChallenge,
             codeChallengeMethod: request.codeChallengeMethod,
             nonce: request.nonce,
-            expiresAt: new Date(Date.now() + env.TOTP_VERIFICATION_TTL * 1000),
+            expiresAt: new Date(
+              Date.now() + env.TOTP_VERIFICATION_TTL_SECONDS * 1000
+            ),
             maxAge: request.maxAge,
             acrValues: request.acrValues,
             prompt: request.prompt,

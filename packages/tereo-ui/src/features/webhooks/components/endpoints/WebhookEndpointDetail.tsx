@@ -83,8 +83,18 @@ export const WebhookEndpointDetail = () => {
   return (
     <Page padded fillHeight>
       <PageHeader
-        title={endpoint.description || "Webhook Endpoint"}
-        subtitle={endpoint.url}
+        title={
+          <span className="t-clamp t-clamp-2" title={endpoint.url}>
+            {endpoint.url}
+          </span>
+        }
+        subtitle={
+          endpoint.description ? (
+            <span className="t-clamp t-clamp-2" title={endpoint.description}>
+              {endpoint.description}
+            </span>
+          ) : undefined
+        }
         badges={
           <>
             <EndpointStatusBadges endpoint={endpoint} />
@@ -98,7 +108,7 @@ export const WebhookEndpointDetail = () => {
             onSent={() => setActiveTab("deliveries")}
           />,
           ...(endpoint.provisioned
-            ? endpoint.status === "DISABLED" &&
+            ? endpoint.status === "disabled" &&
               !endpoint.archivedAt &&
               hasPermission("tereo.webhooks.write")
               ? [
@@ -111,7 +121,7 @@ export const WebhookEndpointDetail = () => {
                       updateMutation.mutate({
                         id: endpoint.id,
                         etag: etagOf(endpoint),
-                        updateData: { status: "ACTIVE" },
+                        updateData: { status: "active" },
                       })
                     }
                   >
@@ -160,7 +170,7 @@ export const WebhookEndpointDetail = () => {
           {formatDateTime(endpoint.previousSecretExpiresAt)}.
         </Alert>
       )}
-      {!endpoint.archivedAt && endpoint.status === "DISABLED" && (
+      {!endpoint.archivedAt && endpoint.status === "disabled" && (
         <Alert variant="danger">
           Core disabled this endpoint after repeated delivery failures. Fix the
           receiver, then set its status back to Active.

@@ -38,7 +38,6 @@ export const UserForm = ({ user, onSubmit, formId }: UserFormProps) => {
     } else {
       // Create mode
       onSubmit({
-        userType: "human",
         email,
         password: password || undefined,
         name: name || undefined,

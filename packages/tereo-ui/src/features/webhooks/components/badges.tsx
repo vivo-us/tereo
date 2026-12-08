@@ -5,9 +5,9 @@ import type {
 } from "@/features/webhooks/api/types";
 
 const ENDPOINT_STATUS = {
-  ACTIVE: { variant: "success", label: "Active" },
-  PAUSED: { variant: "warning", label: "Paused" },
-  DISABLED: { variant: "danger", label: "Disabled" },
+  active: { variant: "success", label: "Active" },
+  paused: { variant: "warning", label: "Paused" },
+  disabled: { variant: "danger", label: "Disabled" },
 } as const;
 
 /** Operational status plus the (independent) archived marker. */
@@ -32,9 +32,9 @@ export const EndpointStatusBadges = ({
 };
 
 const DELIVERY_STATUS = {
-  PENDING: "warning",
-  SUCCESS: "success",
-  FAILED: "danger",
+  pending: "warning",
+  success: "success",
+  failed: "danger",
 } as const;
 
 export const DeliveryStatusBadge = ({

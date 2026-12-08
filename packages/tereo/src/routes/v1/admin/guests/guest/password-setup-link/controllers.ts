@@ -12,6 +12,7 @@ import type { Request, Response } from "express";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
 } from "../../../../../../utils/validateReq.js";
 import {
   assertSetupLinkAllowed,
@@ -29,6 +30,7 @@ export const issueGuestPasswordSetupLink = async (
   req: Request,
   res: Response
 ) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(GuestIdParamSchema, req);
   const { notify } = validateBody(IssuePasswordSetupLinkSchema, req);

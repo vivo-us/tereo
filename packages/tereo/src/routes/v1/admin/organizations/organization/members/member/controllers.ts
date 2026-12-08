@@ -22,6 +22,8 @@ import {
   validateBody,
   validateParams,
   validateQuery,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../../utils/validateReq.js";
 import {
   notifyBucketAccessChangedTx,
@@ -57,6 +59,7 @@ const assertOwnerRemains = async (
 };
 
 export const removeMember = async (req: Request, res: Response) => {
+  refuseBody(req);
   const auth = validateUser(req);
   const { id: orgId } = validateParams(OrgIdParamSchema, req);
   const { userId } = validateParams(MemberUserIdParamSchema, req);
@@ -144,6 +147,7 @@ export const removeMember = async (req: Request, res: Response) => {
 };
 
 export const updateMemberRole = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id: orgId } = validateParams(OrgIdParamSchema, req);
   const { userId } = validateParams(MemberUserIdParamSchema, req);

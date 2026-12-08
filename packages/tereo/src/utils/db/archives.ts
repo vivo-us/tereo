@@ -11,7 +11,7 @@ export interface CreateInput {
   filename: string;
   totalSizeBytes: bigint;
   expiresAt: Date;
-  createdByUserId: string | null;
+  createdByUserId: string;
 }
 
 /** The snapshot as `archive_request_objects` rows, in download order. */

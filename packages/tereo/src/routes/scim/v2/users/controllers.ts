@@ -13,7 +13,9 @@ import {
 } from "../../../../utils/scim/mapping.js";
 
 export const listUsers = async (req: Request, res: Response) => {
-  const query = validateQuery(scimListQuerySchema, req);
+  const query = validateQuery(scimListQuerySchema, req, {
+    unknownKeys: "ignore",
+  });
   const filter = parseFilter(query.filter);
   const { items, total } = await listVisible(scimContext(req), filter, query);
   const baseUrl = scimBaseUrl();

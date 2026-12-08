@@ -153,6 +153,8 @@
       "403":
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
         description: Forbidden - missing tereo.users.read permission
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -162,9 +164,9 @@
       - Admin - Users
     summary: Create user
     description: |
-      Creates a new person user. `userType` may be omitted; only `human` is
-      accepted — a service account comes with its service, from
-      `POST /v1/admin/services`, and `service_account` here is a `400`.
+      Creates a new person user. There is no `userType`: a body that names
+      one is a `400`. A service account comes with its service, from
+      `POST /v1/admin/services`.
 
       The email is trimmed and lower-cased before it is stored, and
       uniqueness ignores case: an email differing from an existing one only
@@ -220,6 +222,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: A user with this email already exists
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -269,6 +275,8 @@
         description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -372,6 +380,10 @@
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../../components/auth/responses.yaml#/AdminUserConflictResponse"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -441,6 +453,8 @@
         description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -529,6 +543,8 @@
                   const: reports_limit_exceeded
                 error_description:
                   type: string
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -612,6 +628,10 @@
                   const: reports_limit_exceeded
                 error_description:
                   type: string
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -657,6 +677,8 @@
         description: Forbidden - missing tereo.users.reports.write permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -716,6 +738,8 @@
         description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -797,6 +821,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The change would leave no active administrator
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -846,6 +874,8 @@
         description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -910,6 +940,8 @@
         description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -970,6 +1002,10 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: User not found, or no active session with this id for the user
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -1049,6 +1085,10 @@
         description: Forbidden - missing tereo.users.delete permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -1094,6 +1134,8 @@
         description: Forbidden - missing tereo.users.read permission
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -1166,6 +1208,8 @@
         description: Forbidden - missing tereo.users.write permission, the user is a service's service account, or the user holds a permission the caller does not
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -1507,6 +1551,8 @@ tereo.auth.user.created:
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: "`password_not_user_set`"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

@@ -69,6 +69,8 @@
         $ref: "../../components/notifications/responses.yaml#/NotificationsSendConflictResponse"
       "413":
         $ref: "../../components/notifications/responses.yaml#/NotificationsPayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -139,6 +141,8 @@
         description: Forbidden - neither tereo.notifications.write nor tereo.notifications.deliveries.read
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":

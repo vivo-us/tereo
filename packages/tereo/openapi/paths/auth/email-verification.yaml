@@ -45,6 +45,10 @@
         description: A browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`. Refused before any limit is counted; a request with no `Origin` header is not checked
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -94,6 +98,10 @@
         description: A browser request whose `Origin` is not core's own, the admin UI's or one listed in `CORS_ALLOWED_ORIGINS`. Refused before any limit is counted; a request with no `Origin` header is not checked
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -136,6 +144,8 @@
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: "`already_verified`, `user_not_verifiable` or `email_not_configured`"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":
@@ -192,6 +202,8 @@
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: "`already_verified`, `user_not_verifiable` or `email_not_configured`"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "503":

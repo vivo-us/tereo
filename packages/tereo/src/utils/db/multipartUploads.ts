@@ -300,13 +300,11 @@ const recordPart = async (
       sizeBytes: input.sizeBytes,
       etag: input.etag,
       fsPath: input.fsPath,
-      aadBound: true,
     },
     update: {
       sizeBytes: input.sizeBytes,
       etag: input.etag,
       fsPath: input.fsPath,
-      aadBound: true,
       uploadedAt: new Date(),
     },
   });

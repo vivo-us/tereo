@@ -75,6 +75,8 @@ describe("isBrandedAuthPath", () => {
     "/set-password/",
     "/forgot-password",
     "/verify-email",
+    "/invite",
+    "/invite/",
     "/LOGIN",
     "/Consent",
   ])("brands %s", (path) => expect(isBrandedAuthPath(path)).toBe(true));
@@ -84,6 +86,8 @@ describe("isBrandedAuthPath", () => {
     "/loginx",
     "/login-help",
     "/consents",
+    "/invites",
+    "/invite-help",
     "/auth-admin/users",
     "/account/profile",
     "/callback",

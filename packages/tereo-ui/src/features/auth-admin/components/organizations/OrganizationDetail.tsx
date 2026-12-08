@@ -1,5 +1,6 @@
 import useOrganizationMembers from "@/features/auth-admin/api/organizations/useOrganizationMembers";
 import ArchiveRestoreOrganizationButton from "./buttons/ArchiveRestoreOrganizationButton";
+import { inviteRoles } from "@/features/auth-admin/api/organization-invites/inviteRoles";
 import type { OrganizationMember } from "@/features/auth-admin/api/organizations/types";
 import useOrganization from "@/features/auth-admin/api/organizations/useOrganization";
 import ManageMemberOrgRolesButton from "./buttons/ManageMemberOrgRolesButton";
@@ -7,12 +8,15 @@ import { GroupList } from "@/features/auth-admin/components/groups/GroupList";
 import EditOrganizationButton from "./buttons/EditOrganizationButton";
 import UpdateMemberRoleButton from "./buttons/UpdateMemberRoleButton";
 import RemoveMemberButton from "./buttons/RemoveMemberButton";
+import InviteMemberModal from "./modals/InviteMemberModal";
 import InviteGuestModal from "./modals/InviteGuestModal";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
+import { TableScroll } from "@/components/TableScroll";
 import AddMemberModal from "./modals/AddMemberModal";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
+import { PendingInvites } from "./PendingInvites";
 import { useParams, Link } from "react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -40,6 +44,7 @@ export const OrganizationDetail = () => {
   const membersQuery = useOrganizationMembers(id);
   const [showAddMember, setShowAddMember] = useState(false);
   const [showInviteGuest, setShowInviteGuest] = useState(false);
+  const [showInviteMember, setShowInviteMember] = useState(false);
   const [tab, setTab] = useState("members");
   const { hasPermission, organizations } = useAuth();
 
@@ -56,9 +61,12 @@ export const OrganizationDetail = () => {
   const canInviteGuests =
     hasPermission("tereo.users.guests.write") &&
     (canWrite || myRole !== undefined);
+  // Inviting follows member management; the roles offered stop at the caller's own.
+  const invitableRoles = inviteRoles(canWrite, myRole);
   const canEdit = canWrite || myRole === "owner";
   const canManageMembers = canWrite || myRole === "owner" || myRole === "admin";
   // Core lists an organization's groups to tereo.groups.read, or to its admins.
+  const canInvite = invitableRoles.length > 0;
   const canSeeGroups = hasPermission("tereo.groups.read") || canManageMembers;
 
   const memberColumns: TableColumn<OrganizationMember>[] = useMemo(
@@ -67,15 +75,21 @@ export const OrganizationDetail = () => {
         title: "Email",
         dataKey: "user",
         cellElement: (member) => (
-          <Link to={`/auth-admin/users/${member.user.id}`} className="k-link">
-            {member.user.email}
-          </Link>
+          <span className="t-truncate" title={member.user.email}>
+            <Link to={`/auth-admin/users/${member.user.id}`} className="k-link">
+              {member.user.email}
+            </Link>
+          </span>
         ),
       },
       {
         title: "Name",
         dataKey: "user",
-        cellElement: (member) => member.user.name || "-",
+        cellElement: (member) => (
+          <span className="t-truncate" title={member.user.name ?? undefined}>
+            {member.user.name || "-"}
+          </span>
+        ),
       },
       {
         title: "Role",
@@ -228,8 +242,21 @@ export const OrganizationDetail = () => {
                         title={`Members (${membersQuery.total ?? membersQuery.rows.length})`}
                         actions={
                           isArchived ||
-                          !(canWrite || canInviteGuests) ? undefined : (
+                          !(
+                            canWrite ||
+                            canInviteGuests ||
+                            canInvite
+                          ) ? undefined : (
                             <>
+                              {canInvite && (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => setShowInviteMember(true)}
+                                >
+                                  Invite
+                                </Button>
+                              )}
                               {canInviteGuests && (
                                 <Button
                                   size="sm"
@@ -251,12 +278,14 @@ export const OrganizationDetail = () => {
                           )
                         }
                       />
-                      <Table<OrganizationMember>
-                        rows={membersQuery.rows}
-                        columns={memberColumns}
-                        emptyMessage="No members in this organization"
-                        maxHeight="30rem"
-                      />
+                      <TableScroll>
+                        <Table<OrganizationMember>
+                          rows={membersQuery.rows}
+                          columns={memberColumns}
+                          emptyMessage="No members in this organization"
+                          maxHeight="30rem"
+                        />
+                      </TableScroll>
                       {membersQuery.hasNextPage && (
                         <Button
                           variant="secondary"
@@ -266,6 +295,9 @@ export const OrganizationDetail = () => {
                         >
                           Load more
                         </Button>
+                      )}
+                      {canInvite && (
+                        <PendingInvites orgId={id} canRevoke={!isArchived} />
                       )}
                     </Col>
                   </Card>
@@ -293,6 +325,14 @@ export const OrganizationDetail = () => {
                 : []),
             ]}
           />
+          {canInvite && (
+            <InviteMemberModal
+              orgId={id}
+              roles={invitableRoles}
+              show={showInviteMember}
+              onClose={() => setShowInviteMember(false)}
+            />
+          )}
           <InviteGuestModal
             orgId={id}
             show={showInviteGuest}

@@ -26,6 +26,8 @@
           application/json:
             schema:
               $ref: "../../components/auth/schemas.yaml#/SetupStatusResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -94,6 +96,10 @@
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
         description: A user with this email, or an organization with this slug or code, already exists
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../components/responses.yaml#/RateLimitResponse"
         description: Rate limit exceeded, or too many failed setup attempts

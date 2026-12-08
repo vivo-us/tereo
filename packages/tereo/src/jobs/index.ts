@@ -11,6 +11,10 @@ import {
   stopProviderDeactivationSessionSweep,
 } from "./providerDeactivationSessionSweep.js";
 import {
+  startOrganizationInviteExpiry,
+  stopOrganizationInviteExpiry,
+} from "./organizationInviteExpiry.js";
+import {
   startDiskBlobReconciliation,
   stopDiskBlobReconciliation,
 } from "./diskBlobReconciliation.js";
@@ -63,6 +67,7 @@ export async function startBackgroundJobs(): Promise<void> {
     await startBucketCleanup();
     await startIdempotencySweep();
     await startShareSweep();
+    await startOrganizationInviteExpiry();
     await startArchiveSweep();
     await startRegistryRetirement();
     await startBrandingReconcile();
@@ -98,6 +103,7 @@ export async function stopBackgroundJobs(): Promise<void> {
     stopBucketCleanup(),
     stopIdempotencySweep(),
     stopShareSweep(),
+    stopOrganizationInviteExpiry(),
     stopArchiveSweep(),
     stopRegistryRetirement(),
     stopBrandingReconcile(),

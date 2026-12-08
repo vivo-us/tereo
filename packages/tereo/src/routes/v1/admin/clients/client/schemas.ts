@@ -7,7 +7,7 @@ import {
   UriSchema,
 } from "../schemas.js";
 
-export const UpdateClientSchema = z.object({
+export const UpdateClientSchema = z.strictObject({
   name: z.string().min(1).max(100).optional(),
   clientType: ClientTypeEnum.optional(),
   redirectUris: z.array(UriSchema).max(50).optional(),

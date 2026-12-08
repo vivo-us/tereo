@@ -106,7 +106,7 @@ describe("POST /v1/webhooks/events and /v1/webhooks/events/batch", () => {
 
         expect(deliveries.length).toBeGreaterThanOrEqual(1);
         expect(deliveries[0].eventType).toBe(et.eventType);
-        expect(deliveries[0].status).toBe("PENDING");
+        expect(deliveries[0].status).toBe("pending");
       });
 
       it("should create deliveries for multiple endpoints", async () => {

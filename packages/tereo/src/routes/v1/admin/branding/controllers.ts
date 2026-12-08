@@ -1,5 +1,6 @@
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
 import { hasPermission } from "../../../../utils/permissions.js";
+import { refuseQuery } from "../../../../utils/validateReq.js";
 import { validateUser } from "../../../../utils/auth.js";
 import type { Request, Response } from "express";
 import db from "../../../../utils/db/index.js";
@@ -13,6 +14,7 @@ import {
  * and `brandable`: the clients without a profile the caller may start one on.
  */
 export const listBranding = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const user = validateUser(req);
   const admin = isBrandingAdmin(user);
   const mayWrite = hasPermission(user.permissions, PERMISSIONS.BRANDING.WRITE);

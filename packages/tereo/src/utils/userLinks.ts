@@ -40,7 +40,7 @@ export interface IssuedPasswordLink {
   expiresAt: Date;
 }
 
-const uiBase = () => env.UI_BASE_URL.replace(/\/$/, "");
+export const uiBase = () => env.UI_BASE_URL.replace(/\/$/, "");
 
 export const lockUser = (tx: Prisma.TransactionClient, userId: string) =>
   // Two issues for one user serialise here: the second would otherwise hit
@@ -48,8 +48,11 @@ export const lockUser = (tx: Prisma.TransactionClient, userId: string) =>
   db.users.lockForLinkIssue(userId, tx);
 
 // Without a connection, a send is queued and never leaves.
+export const isEmailConfigured = async (tx?: Prisma.TransactionClient) =>
+  Boolean(await db.notificationConnections.getUsableDefault("email", tx));
+
 export const assertEmailConfigured = async (tx?: Prisma.TransactionClient) => {
-  if (!(await db.notificationConnections.getDefault("email", tx))) {
+  if (!(await isEmailConfigured(tx))) {
     throw new ConflictError(
       "No default email connection is configured",
       "email_not_configured"

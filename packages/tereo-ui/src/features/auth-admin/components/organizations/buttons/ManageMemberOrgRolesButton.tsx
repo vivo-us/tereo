@@ -88,6 +88,7 @@ const ManageMemberOrgRolesButton = ({
       <IconButton
         icon={faUserShield}
         title="Organization roles"
+        aria-label="Organization roles"
         size="sm"
         variant="secondary"
         onClick={() => setShowModal(true)}

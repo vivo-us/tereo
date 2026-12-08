@@ -1,3 +1,3 @@
 import { z } from "zod";
 
-export const SetReportsToSchema = z.object({ userId: z.guid() });
+export const SetReportsToSchema = z.strictObject({ userId: z.guid() });

@@ -7,6 +7,7 @@
 
 .t-webhook-tabs-header {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   border-bottom: 2px solid var(--k-border-color);
   margin-bottom: 1rem;
@@ -34,7 +35,7 @@
 
 .t-webhook-header-row {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 0.5rem;
   align-items: end;
 }
@@ -54,7 +55,7 @@
 
 .t-webhook-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: 1rem;
   margin-bottom: 1rem;
 }
@@ -85,4 +86,19 @@
 .t-webhook-org-bar .k-alert {
   flex: 1;
   margin: 0;
+}
+
+/* A long URL stays on one line in the list; its title holds the whole URL. */
+.t-webhook-url .k-table-cell-link {
+  display: inline-block;
+  max-width: 24rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/* "0 ok / 0 failed" must not wrap and make its tile taller than the rest. */
+.t-webhook-stats .k-stat-card-value {
+  white-space: nowrap;
 }

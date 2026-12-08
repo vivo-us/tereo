@@ -4,12 +4,14 @@ import { createRequestIdMiddleware } from "../../utils/requestId.js";
 import type { NextFunction, Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { logger } from "../../utils/logger.js";
+import { z } from "zod";
 import {
   AppError,
   NotFoundError,
   ServiceUnavailableError,
   TooManyRequestsError,
   errorHandler,
+  issuesOf,
   sendError,
 } from "../../utils/errors.js";
 
@@ -393,5 +395,39 @@ describe("request_id in error bodies", () => {
 
   it("adds nothing outside a request", () => {
     expect(sent(new NotFoundError())).not.toHaveProperty("request_id");
+  });
+});
+
+describe("issuesOf", () => {
+  it("maps an unrecognized_keys issue to one entry per key", () => {
+    const result = z
+      .strictObject({ a: z.number() })
+      .safeParse({ a: 1, b: 2, c: 3 });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(issuesOf(result.error)).toEqual([
+      { path: "b", message: "Unknown field" },
+      { path: "c", message: "Unknown field" },
+    ]);
+  });
+
+  it("puts the parent path in front of a nested unknown key", () => {
+    const result = z
+      .strictObject({ o: z.strictObject({}) })
+      .safeParse({ o: { x: 1 } });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(issuesOf(result.error)).toEqual([
+      { path: "o.x", message: "Unknown field" },
+    ]);
+  });
+
+  it("keeps other issues as they were", () => {
+    const result = z.strictObject({ a: z.number() }).safeParse({ a: "x" });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(issuesOf(result.error)).toEqual([
+      { path: "a", message: result.error.issues[0].message },
+    ]);
   });
 });

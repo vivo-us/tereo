@@ -2,6 +2,7 @@ import useDeleteProviderDomain from "@/features/auth-admin/api/identity-provider
 import useProviderDomains from "@/features/auth-admin/api/identity-providers/useProviderDomains";
 import type { ProviderDomain } from "@/features/auth-admin/api/identity-providers/types";
 import { faEdit, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
 import DomainModal from "./modals/DomainModal";
 import { useAuth } from "@/lib/auth";
@@ -84,6 +85,7 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
           <IconButton
             icon={faEdit}
             title="Edit"
+            aria-label="Edit"
             variant="secondary"
             size="sm"
             onClick={() => setEditing(d)}
@@ -91,6 +93,7 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
           <IconButton
             icon={faTrash}
             title="Remove"
+            aria-label="Remove"
             variant="danger"
             size="sm"
             onClick={() => setRemoving(d)}
@@ -117,13 +120,15 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
         <Spinner size="md" />
       ) : (
         <>
-          <Table
-            columns={columns}
-            rows={domains}
-            rowKey={(d) => d.id}
-            hover={false}
-            emptyMessage="No domains. Only invited people can sign in through this provider."
-          />
+          <TableScroll>
+            <Table
+              columns={columns}
+              rows={domains}
+              rowKey={(d) => d.id}
+              hover={false}
+              emptyMessage="No domains. Only invited people can sign in through this provider."
+            />
+          </TableScroll>
           {domainsQuery.hasNextPage && (
             <Button
               variant="secondary"

@@ -57,6 +57,8 @@
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -133,6 +135,8 @@
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../../components/auth/responses.yaml#/IdentityConflictResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -197,6 +201,8 @@
         $ref: "../../../components/responses.yaml#/ForbiddenResponse"
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -276,6 +282,10 @@
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
         description: The user is already linked to the provider (`already_linked`), or their domain is SSO-only for another provider (`sso_required`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":
@@ -326,6 +336,8 @@
       "404":
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
         description: The user has no invite for this provider
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
       "429":
         $ref: "../../../components/responses.yaml#/RateLimitResponse"
       "500":

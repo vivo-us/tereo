@@ -2,9 +2,11 @@ import useInfiniteNotificationLog from "@/features/notifications/api/log/useInfi
 import { NotificationDetailModal } from "./NotificationDetailModal";
 import { NotificationStatusBadge, STATUS_LABEL } from "./badges";
 import "@/features/notifications/components/styles.css";
+import { TableScroll } from "@/components/TableScroll";
 import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import type { TableColumn } from "@kosmeo-ui/react";
+import { ListEmpty } from "@/components/ListEmpty";
 import { recipientsText } from "./recipients";
 import { useMemo, useState } from "react";
 import { userLabel } from "@/lib/refs";
@@ -19,7 +21,6 @@ import {
   Alert,
   Button,
   DateTimeInput,
-  EmptyState,
   Input,
   Page,
   Select,
@@ -178,13 +179,15 @@ export const NotificationLog = () => {
         <Alert variant="danger">Failed to load the notification log.</Alert>
       ) : (
         <>
-          <Table<NotificationLogListItem>
-            columns={columns}
-            rows={rows}
-            rowKey={(n) => n.id}
-            onRowClick={(n) => setOpenId(n.id)}
-            emptyMessage={<EmptyState>No notifications found</EmptyState>}
-          />
+          <TableScroll>
+            <Table<NotificationLogListItem>
+              columns={columns}
+              rows={rows}
+              rowKey={(n) => n.id}
+              onRowClick={(n) => setOpenId(n.id)}
+              emptyMessage={<ListEmpty>No notifications found</ListEmpty>}
+            />
+          </TableScroll>
           {log.hasNextPage && (
             <div className="t-notif-more">
               <Button

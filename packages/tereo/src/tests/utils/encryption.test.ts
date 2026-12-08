@@ -195,7 +195,6 @@ describe("wrapDek, unwrapDek and the encrypt and decrypt streams", () => {
       for (const aad of [
         aadForPart(uploadId, 2),
         aadForPart(crypto.randomUUID(), 1),
-        null,
       ]) {
         await expect(
           collectStream(
@@ -207,27 +206,22 @@ describe("wrapDek, unwrapDek and the encrypt and decrypt streams", () => {
       }
     });
 
-    it("a part staged before parts were bound decrypts without AAD", async () => {
+    it("createMultipartPartDecryptStream fails on data when given no AAD", async () => {
+      const dek = Buffer.alloc(32);
       const uploadId = crypto.randomUUID();
-      const { wrapped, masterKeyVersion } = generateStagingDek(uploadId);
-      const dek = unwrapDek(
-        wrapped,
-        masterKeyVersion,
-        aadForUploadId(uploadId)
-      );
-      const plain = crypto.randomBytes(1024);
-      // An empty AAD is what GCM authenticates when none is set.
       const cipher = await collectStream(
-        Readable.from([plain]).pipe(
-          createMultipartPartEncryptStream(dek, Buffer.alloc(0))
+        Readable.from([crypto.randomBytes(1024)]).pipe(
+          createMultipartPartEncryptStream(dek, aadForPart(uploadId, 1))
         )
       );
-      const out = await collectStream(
-        Readable.from([cipher]).pipe(
-          createMultipartPartDecryptStream(dek, null)
+      await expect(
+        collectStream(
+          Readable.from([cipher]).pipe(
+            // @ts-expect-error the AAD is required
+            createMultipartPartDecryptStream(dek, null)
+          )
         )
-      );
-      expect(out.equals(plain)).toBe(true);
+      ).rejects.toThrow();
     });
 
     it("staging DEK unwrap fails with wrong upload id (AAD mismatch)", () => {

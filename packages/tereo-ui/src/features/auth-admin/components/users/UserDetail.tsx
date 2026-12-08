@@ -292,6 +292,7 @@ export const UserDetail = () => {
             ]}
           />
           <Card>
+            <h3>Rate limit</h3>
             <RateLimitField
               value={user.rateLimitPerSecond}
               readOnly={!editable}

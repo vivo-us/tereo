@@ -35,14 +35,15 @@ const toRow = ({ sessionToken, ...data }: UserSessionInput) => ({
 });
 
 const idleCutoff = () =>
-  new Date(Date.now() - env.USER_SESSION_IDLE_TTL * 1000);
+  new Date(Date.now() - env.USER_SESSION_IDLE_TTL_SECONDS * 1000);
 
 export interface SessionLookup {
   /**
-   * Find a session idle past USER_SESSION_IDLE_TTL too: for a logout, which
-   * must still reach the token families issued under it, and for a password
-   * login, which takes the browser's row over. Every other lookup treats such
-   * a session as gone; the row stays until its absolute expiry.
+   * Find a session idle past USER_SESSION_IDLE_TTL_SECONDS too: for a
+   * logout, which must still reach the token families issued under it, and
+   * for a password login, which takes the browser's row over. Every other
+   * lookup treats such a session as gone; the row stays until its absolute
+   * expiry.
    */
   includeIdle?: boolean;
 }

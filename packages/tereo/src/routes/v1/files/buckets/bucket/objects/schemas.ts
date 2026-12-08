@@ -129,7 +129,7 @@ export type ListPrefixesQuery = z.infer<typeof listPrefixesQuerySchema>;
  * right tool for that.
  */
 export const bulkDeleteBodySchema = z
-  .object({
+  .strictObject({
     prefix: pgText().min(1).max(1024).optional(),
     ids: z.array(z.guid()).min(1).max(1000).optional(),
   })

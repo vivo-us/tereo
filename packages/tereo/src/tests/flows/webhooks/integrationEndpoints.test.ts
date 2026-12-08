@@ -61,14 +61,14 @@ const createEndpoint = async (token: string, eventTypes: string[]) => {
 /** A delivery to `endpointId` written directly; its id. */
 const storedDelivery = async (
   endpointId: string,
-  status: "PENDING" | "FAILED" = "PENDING"
+  status: "pending" | "failed" = "pending"
 ) => {
   const delivery = await db.webhookDeliveries.create({
     webhookEndpointId: endpointId,
     eventType: readable.eventType,
     payload: { id: randomUUID(), organizationId: orgA, data: {} },
   });
-  if (status !== "PENDING") {
+  if (status !== "pending") {
     await prisma.webhookDelivery.updateMany({
       where: { id: delivery.id },
       data: { status, attempts: 1, completedAt: new Date() },
@@ -273,7 +273,7 @@ describe("isolation", () => {
       const attempts: [string, string, unknown?][] = [
         ["GET", `/${own.id}`],
         ["PATCH", `/${own.id}`, { url: "https://example.com/stolen" }],
-        ["PATCH", `/${own.id}`, { status: "PAUSED" }],
+        ["PATCH", `/${own.id}`, { status: "paused" }],
         ["GET", `/${own.id}/stats`],
         ["GET", `/${own.id}/deliveries`],
         ["POST", `/${own.id}/test`],
@@ -290,13 +290,13 @@ describe("isolation", () => {
     const untouched = await prisma.webhookEndpoint.findUniqueOrThrow({
       where: { id: own.id },
     });
-    expect(untouched).toMatchObject({ url: own.url, status: "ACTIVE" });
+    expect(untouched).toMatchObject({ url: own.url, status: "active" });
   });
 
   it("lets tereo.webhooks.admin see, pause, archive and delete it, but not change it", async () => {
     const own = await createEndpoint(aToken, [readable.eventType]);
     const id = own.id;
-    const delivery = await storedDelivery(id, "FAILED");
+    const delivery = await storedDelivery(id, "failed");
     const admin = await getTestPrincipalToken({
       organizationId: orgA,
       permissions: ["tereo.webhooks.admin"],
@@ -313,7 +313,7 @@ describe("isolation", () => {
 
     const refused: [string, string, unknown?][] = [
       ["PATCH", `/${id}`, { url: "https://example.com/stolen" }],
-      ["PATCH", `/${id}`, { status: "PAUSED", description: "x" }],
+      ["PATCH", `/${id}`, { status: "paused", description: "x" }],
       ["POST", `/${id}/rotate-secret`],
       ["POST", `/${id}/revoke-previous-secret`],
       ["POST", `/${id}/test`],
@@ -326,9 +326,9 @@ describe("isolation", () => {
       expect(res.body.error).toBe("managed_by_integration");
     }
 
-    const paused = await call("PATCH", `/${id}`, admin, { status: "PAUSED" });
+    const paused = await call("PATCH", `/${id}`, admin, { status: "paused" });
     expect(paused.status).toBe(200);
-    expect(paused.body).toMatchObject({ status: "PAUSED", url: own.url });
+    expect(paused.body).toMatchObject({ status: "paused", url: own.url });
     expect((await call("POST", `/${id}/archive`, admin)).status).toBe(200);
     expect((await call("POST", `/${id}/restore`, admin)).status).toBe(200);
     await prisma.webhookDelivery.deleteMany({

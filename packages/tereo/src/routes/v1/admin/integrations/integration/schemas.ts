@@ -5,7 +5,7 @@ export const IntegrationIdParamSchema = z.object({
 });
 
 export const UpdateIntegrationSchema = z
-  .object({
+  .strictObject({
     name: z.string().min(1).max(100).optional(),
     isActive: z.boolean().optional(),
     rateLimitPerSecond: z
@@ -26,10 +26,10 @@ export const UpdateIntegrationSchema = z
     }
   );
 
-export const SetIntegrationRolesSchema = z.object({
+export const SetIntegrationRolesSchema = z.strictObject({
   roleIds: z.array(z.guid()).max(100),
 });
 
-export const SetIntegrationAudiencesSchema = z.object({
+export const SetIntegrationAudiencesSchema = z.strictObject({
   slugs: z.array(z.string().min(1).max(64)).max(100),
 });

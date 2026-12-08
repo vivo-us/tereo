@@ -11,7 +11,7 @@ export const initiateParamsSchema = z.object({
 // so `objectKey` travels in the body rather than the URL. Keeping it out of the
 // path eliminates the splat-vs-literal collision that key-addressed routes have
 // to work around elsewhere, and puts every multipart route under one namespace.
-export const initiateBodySchema = z.object({
+export const initiateBodySchema = z.strictObject({
   objectKey: objectParamsSchema.shape.objectKey,
   contentType: contentTypeSchema,
   expectedSize: z.coerce.bigint().positive().optional(),

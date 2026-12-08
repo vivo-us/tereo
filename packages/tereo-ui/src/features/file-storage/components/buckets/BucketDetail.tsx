@@ -7,6 +7,7 @@ import useBucket from "@/features/file-storage/api/buckets/useBucket";
 import { useParams, useSearchParams } from "react-router";
 import EditBucketButton from "./buttons/EditBucketButton";
 import BucketOriginBadges from "./BucketOriginBadges";
+import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import LifecycleTab from "./tabs/LifecycleTab";
 import formatBytes from "@/utils/formatBytes";
@@ -139,6 +140,7 @@ export const BucketDetail = () => {
 
   return (
     <Page padded fillHeight>
+      <PageHeader title={bucket.name} subtitle="Bucket" />
       <div className="t-bucket-detail-tabs-header">
         {hasPermission("tereo.files.objects.read") && permissions?.canRead && (
           <TabButton
@@ -185,7 +187,7 @@ export const BucketDetail = () => {
         <Row>
           <Col>
             <ListCard
-              listTitle={`Bucket: ${bucket.name}`}
+              listTitle="Bucket details"
               items={[
                 ...(bucket.serviceId || bucket.retiredAt
                   ? [

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Renders the chart and checks its Deployments, PodDisruptionBudgets, probes
-# and the refusals of values written for the old single-Deployment layout.
+# and the refusals of unsafe values.
 # Run from the repository root.
 set -eu
 
@@ -52,14 +52,6 @@ if helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
   fail 'rendered with no worker pod'
 fi
 has "$out" 'must each be at least 1' 'no message for worker.replicaCount 0'
-
-for old in replicaCount=3 resources.limits.memory=1Gi preStopSleepSeconds=5 worker.enabled=true; do
-  if helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
-    --set "$old" >"$out" 2>&1; then
-    fail "rendered with the removed key $old"
-  fi
-  grep -qE 'moved to|was removed' "$out" || fail "no upgrade hint for $old"
-done
 
 if helm template t "$chart" -f "$chart/ci/minimal-values.yaml" \
   --set 'persistence.accessModes={ReadWriteOnce}' >"$out" 2>&1; then

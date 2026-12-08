@@ -10,6 +10,8 @@ import { getUser } from "../controllers.js";
 import {
   validateBody,
   validateParams,
+  refuseQuery,
+  refuseBody,
 } from "../../../../../../utils/validateReq.js";
 import {
   clearReportsTo,
@@ -22,7 +24,9 @@ import {
  * `tereo.users.reports.write` there is no version to match, and the change is
  * checked by the rest of its guard alone.
  */
+/** Runs under `PUT`, so it reads the request's body no more than `getUser` does. */
 export const getUserIfReadable = async (req: Request, res: Response) => {
+  refuseQuery(req);
   if (!hasPermission(validateUser(req).permissions, "tereo.users.read")) {
     throw new ForbiddenError();
   }
@@ -30,6 +34,7 @@ export const getUserIfReadable = async (req: Request, res: Response) => {
 };
 
 export const putReportsTo = async (req: Request, res: Response) => {
+  refuseQuery(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   const { userId } = validateBody(SetReportsToSchema, req);
@@ -41,6 +46,8 @@ export const putReportsTo = async (req: Request, res: Response) => {
 };
 
 export const deleteReportsTo = async (req: Request, res: Response) => {
+  refuseQuery(req);
+  refuseBody(req);
   const auth = validateUser(req);
   const { id } = validateParams(UserIdParamSchema, req);
   await clearReportsTo(auth, id);

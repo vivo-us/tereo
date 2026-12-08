@@ -40,10 +40,13 @@ test("an admin creates a webhook endpoint for an event type", async ({
   await expect(row).toContainText("User sign-ups");
   await row.click();
 
+  // The endpoint's URL is the page title; its description sits under it.
   await expect(
-    page.getByRole("heading", { name: "User sign-ups", level: 1 })
+    page.getByRole("heading", { name: url, level: 1 })
   ).toBeVisible();
-  await expect(page.getByRole("main").getByText(url).first()).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("User sign-ups").first()
+  ).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: "tereo.auth.user.created" })
   ).toBeVisible();

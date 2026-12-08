@@ -21,7 +21,7 @@ const headerNameSchema = z
   .regex(TOKEN, "Must be a header name (RFC 9110 token)");
 
 const corsConfigSchema = z
-  .object({
+  .strictObject({
     allowedOrigins: z.array(originSchema).min(1).max(50),
     allowedMethods: z
       .array(z.enum(["GET", "HEAD", "PUT", "POST", "DELETE", "PATCH"]))
@@ -51,7 +51,7 @@ const corsConfigSchema = z
   );
 
 const rateLimitConfigSchema = z
-  .object({
+  .strictObject({
     tokensPerSecond: z.coerce.number().positive().max(10_000),
     maxTokens: z.coerce.number().int().positive().max(100_000),
     requestCost: z.coerce.number().positive().default(1),
@@ -63,7 +63,7 @@ const rateLimitConfigSchema = z
     message: "requestCost cannot exceed maxTokens",
   });
 
-export const updateBucketSchema = z.object({
+export const updateBucketSchema = z.strictObject({
   description: z.string().max(500).optional(),
   policy: z.enum(["public", "private"]).optional(),
   // Null clears the quota, as on create.
