@@ -304,8 +304,16 @@
       unknown id or another organization's is `404 invite_not_found`. The
       answers do not depend on whether the address has an account.
 
+      The caller must be able to grant the invite's role now, as when creating
+      it: an `admin` cannot resend an invite for an `owner` (`403`). An invite
+      whose inviter can no longer grant its role (removed from the organization,
+      demoted or deactivated) is revoked, as an accept would, and the resend is
+      `409 invite_not_pending`.
+
       Limited with the create route: 20 sends per hour per inviter and 3 per
-      hour per organization and address (`429`), shared with creating.
+      hour per organization and address (`429`), shared with creating. A
+      refused resend (every `409` and `403` above) spends nothing; only one that
+      sends does.
 
       An audit log entry is created (`UPDATE`, `metadata.resend`). No event is
       emitted: the invite's state does not change.

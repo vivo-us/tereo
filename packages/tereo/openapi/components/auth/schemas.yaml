@@ -5640,8 +5640,11 @@ CreateOrganizationInviteRequest:
       enum: [owner, admin, member]
       description: The organization role offered; at most the caller's own (the platform permission may offer any).
 
-OrganizationInvite:
+OrganizationInviteForInvitee:
   type: object
+  description: |
+    An invite as its invitee sees it. The admin API's `OrganizationInvite` adds `emailStatus`, which
+    is the inviter's to know and is not shown here.
   required:
     - id
     - organizationId
@@ -5649,7 +5652,6 @@ OrganizationInvite:
     - role
     - status
     - emailed
-    - emailStatus
     - invitedBy
     - expiresAt
     - createdAt
@@ -5673,13 +5675,6 @@ OrganizationInvite:
     emailed:
       type: boolean
       description: Whether core emailed the invite. Decided once, when it was created.
-    emailStatus:
-      type: [string, "null"]
-      enum: [pending, sent, failed, null]
-      description: |
-        How the invite's email is doing, from the notification that carries it: `pending` until
-        delivered, `sent`, or `failed` once core gave up (resend it). `null` when the invite was
-        not emailed.
     invitedBy:
       type: string
       format: uuid
@@ -5696,6 +5691,22 @@ OrganizationInvite:
     acceptedUserId:
       type: [string, "null"]
       format: uuid
+
+OrganizationInvite:
+  description: An invite as the organization's admins see it, with the state of its email.
+  allOf:
+    - $ref: "#/OrganizationInviteForInvitee"
+    - type: object
+      required: [emailStatus]
+      properties:
+        emailStatus:
+          type: [string, "null"]
+          enum: [pending, sent, failed, unknown, null]
+          description: |
+            How the invite's email is doing, from the notification that carries it: `pending` until
+            delivered, `sent`, or `failed` once core gave up (resend it). `unknown` when an emailed
+            invite has no notification to read it from: it predates the link between the two, or
+            the notification was removed by retention. `null` when the invite was not emailed.
 
 CreatedOrganizationInvite:
   description: The invite as created. `link` is only here, and only when no email carried it (`emailed` false).
@@ -5744,7 +5755,7 @@ OrganizationInviteOrganization:
 AccountOrganizationInvite:
   description: An invitation addressed to the caller, with the organization's name.
   allOf:
-    - $ref: "#/OrganizationInvite"
+    - $ref: "#/OrganizationInviteForInvitee"
     - type: object
       required: [organization]
       properties:

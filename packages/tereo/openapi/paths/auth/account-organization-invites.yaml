@@ -135,7 +135,7 @@
         content:
           application/json:
             schema:
-              $ref: "../../components/auth/schemas.yaml#/OrganizationInvite"
+              $ref: "../../components/auth/schemas.yaml#/OrganizationInviteForInvitee"
       "400":
         $ref: "../../components/responses.yaml#/BadRequestResponse"
       "401":

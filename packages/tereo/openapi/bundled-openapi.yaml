@@ -3841,7 +3841,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrganizationInvite'
+                $ref: '#/components/schemas/OrganizationInviteForInvitee'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
         '401':
@@ -4058,7 +4058,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrganizationInvite'
+                $ref: '#/components/schemas/OrganizationInviteForInvitee'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
         '401':
@@ -11721,8 +11721,16 @@ paths:
         unknown id or another organization's is `404 invite_not_found`. The
         answers do not depend on whether the address has an account.
 
+        The caller must be able to grant the invite's role now, as when creating
+        it: an `admin` cannot resend an invite for an `owner` (`403`). An invite
+        whose inviter can no longer grant its role (removed from the organization,
+        demoted or deactivated) is revoked, as an accept would, and the resend is
+        `409 invite_not_pending`.
+
         Limited with the create route: 20 sends per hour per inviter and 3 per
-        hour per organization and address (`429`), shared with creating.
+        hour per organization and address (`429`), shared with creating. A
+        refused resend (every `409` and `403` above) spends nothing; only one that
+        sends does.
 
         An audit log entry is created (`UPDATE`, `metadata.resend`). No event is
         emitted: the invite's state does not change.
@@ -40127,8 +40135,11 @@ components:
             - 'null'
         total:
           $ref: '#/components/schemas/ListTotal'
-    OrganizationInvite:
+    OrganizationInviteForInvitee:
       type: object
+      description: |
+        An invite as its invitee sees it. The admin API's `OrganizationInvite` adds `emailStatus`, which
+        is the inviter's to know and is not shown here.
       required:
         - id
         - organizationId
@@ -40136,7 +40147,6 @@ components:
         - role
         - status
         - emailed
-        - emailStatus
         - invitedBy
         - expiresAt
         - createdAt
@@ -40169,19 +40179,6 @@ components:
         emailed:
           type: boolean
           description: Whether core emailed the invite. Decided once, when it was created.
-        emailStatus:
-          type:
-            - string
-            - 'null'
-          enum:
-            - pending
-            - sent
-            - failed
-            - null
-          description: |
-            How the invite's email is doing, from the notification that carries it: `pending` until
-            delivered, `sent`, or `failed` once core gave up (resend it). `null` when the invite was
-            not emailed.
         invitedBy:
           type: string
           format: uuid
@@ -40220,7 +40217,7 @@ components:
     AccountOrganizationInvite:
       description: An invitation addressed to the caller, with the organization's name.
       allOf:
-        - $ref: '#/components/schemas/OrganizationInvite'
+        - $ref: '#/components/schemas/OrganizationInviteForInvitee'
         - type: object
           required:
             - organization
@@ -41058,6 +41055,29 @@ components:
           description: Cursor for the previous page; pass it as `cursor` to read the rows before this page. Null on the first page.
         total:
           $ref: '#/components/schemas/ListTotal'
+    OrganizationInvite:
+      description: An invite as the organization's admins see it, with the state of its email.
+      allOf:
+        - $ref: '#/components/schemas/OrganizationInviteForInvitee'
+        - type: object
+          required:
+            - emailStatus
+          properties:
+            emailStatus:
+              type:
+                - string
+                - 'null'
+              enum:
+                - pending
+                - sent
+                - failed
+                - unknown
+                - null
+              description: |
+                How the invite's email is doing, from the notification that carries it: `pending` until
+                delivered, `sent`, or `failed` once core gave up (resend it). `unknown` when an emailed
+                invite has no notification to read it from: it predates the link between the two, or
+                the notification was removed by retention. `null` when the invite was not emailed.
     OrganizationInvitesResponse:
       type: object
       description: Cursor-paginated list of an organization's invites

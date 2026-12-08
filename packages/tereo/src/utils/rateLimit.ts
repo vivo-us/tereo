@@ -726,6 +726,23 @@ export function createWindowedBackoffLimiter(
 }
 
 /** A key part that doesn't put the identifier itself (e.g. an email) in Redis. */
+/**
+ * Gives a spent point back after a refusal. A refund that fails (Redis went
+ * away) is logged, never thrown: it would replace the refusal the caller is
+ * about to rethrow, and the point only stays spent.
+ */
+export const refundOrLog = async (
+  limiter: Pick<PeekableFailureLimiter, "refund">,
+  req: Request,
+  subject?: string
+): Promise<void> => {
+  try {
+    await limiter.refund(req, subject);
+  } catch (err) {
+    logger.warn({ err }, "Could not refund a rate-limit point");
+  }
+};
+
 export const hashKeyPart = (value: string): string =>
   createHash("sha256").update(value).digest("hex");
 

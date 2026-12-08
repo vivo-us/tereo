@@ -7,9 +7,13 @@ export type OrganizationInviteStatus =
 
 /**
  * How an emailed invite's email is doing: `pending` until delivered, `sent`,
- * or `failed` once core gave up (use `resend`). `null` when it was not emailed.
+ * or `failed` once core gave up (use `resend`). `unknown` when an emailed
+ * invite has no notification to read it from (it predates the link between
+ * the two, or retention removed the notification). `null` when it was not
+ * emailed.
  */
-export type OrganizationInviteEmailStatus = "pending" | "sent" | "failed";
+export type OrganizationInviteEmailStatus =
+  "pending" | "sent" | "failed" | "unknown";
 
 /** An invitation to join an organization, as the organization's staff see it. */
 export interface OrganizationInvite {

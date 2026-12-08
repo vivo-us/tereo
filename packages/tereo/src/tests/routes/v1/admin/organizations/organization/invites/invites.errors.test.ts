@@ -2,15 +2,19 @@
 // @module-tag auth
 
 import { ensureDefaultOrganization } from "../../../../../../../utils/defaultOrganization.js";
-import { hashInviteToken } from "../../../../../../../utils/organizationInvites.js";
 import { insertInvite } from "../../../../../../support/organizationInvites.js";
 import { getAccessTokenForUser } from "../../../../../../support/auth/login.js";
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import { createTestClient } from "../../../../../../support/auth/clients.js";
+import { withTransaction } from "../../../../../../../utils/transaction.js";
 import { prisma } from "../../../../../../../utils/db/prisma.js";
 import { waitFor } from "../../../../../../support/webhooks.js";
 import { fetchJson } from "../../../../../../support/http.js";
 import env from "../../../../../../../env.js";
+import {
+  hashInviteToken,
+  lockOpenInviteTx,
+} from "../../../../../../../utils/organizationInvites.js";
 import {
   startNotificationDeliveryWorker,
   stopNotificationDeliveryWorker,
@@ -206,6 +210,110 @@ describe("emailStatus on /v1/admin/organizations/:id/invites", () => {
   });
 });
 
+describe("emailStatus unknown", () => {
+  it("an emailed invite with no notification id reads unknown, not sent", async () => {
+    const mail = await emailedInvite();
+    await prisma.organizationInvite.update({
+      where: { id: mail.id },
+      data: { emailNotificationId: null },
+    });
+
+    const got = await fetchJson(
+      "GET",
+      `${invitesUrl()}/${mail.id}`,
+      adminToken
+    );
+
+    expect(got.body.emailed).toBe(true);
+    expect(got.body.emailStatus).toBe("unknown");
+  });
+
+  it("an emailed invite whose notification is gone reads unknown, not sent", async () => {
+    const mail = await emailedInvite();
+    const row = await prisma.organizationInvite.findUniqueOrThrow({
+      where: { id: mail.id },
+    });
+    await prisma.notificationDelivery.deleteMany({
+      where: { notificationId: row.emailNotificationId! },
+    });
+    await prisma.notification.deleteMany({
+      where: { id: row.emailNotificationId! },
+    });
+
+    const got = await fetchJson(
+      "GET",
+      `${invitesUrl()}/${mail.id}`,
+      adminToken
+    );
+    const list = await fetchJson("GET", invitesUrl(), adminToken);
+
+    expect(got.body.emailStatus).toBe("unknown");
+    expect(
+      list.body.data.find((i: { id: string }) => i.id === mail.id).emailStatus
+    ).toBe("unknown");
+  });
+});
+
+describe("the invitee's view of an invite", () => {
+  it("the account list does not show emailStatus, which is the inviter's", async () => {
+    const invitee = await createTestUser();
+    await insertInvite({
+      organizationId: org.id,
+      email: invitee.email,
+      invitedBy: member.id,
+      emailed: true,
+    });
+    const client = await createTestClient();
+    const token = await getAccessTokenForUser(invitee, client);
+
+    const res = await fetchJson(
+      "GET",
+      `${BASE_URL}/v1/account/organization-invites`,
+      token
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0]).not.toHaveProperty("emailStatus");
+    expect(res.body.data[0].emailed).toBe(true);
+  });
+
+  it("declining in the app or by link does not show it either", async () => {
+    const invitee = await createTestUser();
+    const client = await createTestClient();
+    const token = await getAccessTokenForUser(invitee, client);
+    const first = await insertInvite({
+      organizationId: org.id,
+      email: invitee.email,
+      invitedBy: member.id,
+      emailed: true,
+    });
+
+    const inApp = await fetchJson(
+      "POST",
+      `${BASE_URL}/v1/account/organization-invites/${first.invite.id}/decline`,
+      token
+    );
+    expect(inApp.status).toBe(200);
+    expect(inApp.body).not.toHaveProperty("emailStatus");
+
+    const second = await insertInvite({
+      organizationId: org.id,
+      email: invitee.email,
+      invitedBy: member.id,
+      emailed: true,
+    });
+    const byLink = await fetchJson(
+      "POST",
+      `${BASE_URL}/v1/organization-invites/decline`,
+      null,
+      { token: second.token }
+    );
+    expect(byLink.status).toBe(200);
+    expect(byLink.body).not.toHaveProperty("emailStatus");
+  });
+});
+
 describe("POST /v1/admin/organizations/:id/invites/:inviteId/resend", () => {
   it("rotates the token, emails the new link, keeps expiresAt, links the new notification", async () => {
     const first = await emailedInvite();
@@ -349,6 +457,152 @@ describe("POST /v1/admin/organizations/:id/invites/:inviteId/resend", () => {
     expect(forbidden.status).toBe(403);
   });
 
+  it("an inactive organization is 409 organization_not_active and nothing is spent", async () => {
+    const other = await createTestOrganization(platformToken);
+    const email = newEmail();
+    const { invite: row } = await insertInvite({
+      organizationId: other.id,
+      email,
+      invitedBy: member.id,
+      emailed: true,
+    });
+    await fetchJson(
+      "PATCH",
+      `${BASE_URL}/v1/admin/organizations/${other.id}`,
+      platformToken,
+      { isActive: false }
+    );
+
+    const res = await fetchJson(
+      "POST",
+      resendUrl(row.id, other.id),
+      platformToken
+    );
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("organization_not_active");
+    expect(mailsTo(email)).toHaveLength(0);
+  });
+
+  it("an inviter who lost authority: the invite is revoked and the resend is 409 invite_not_pending", async () => {
+    const other = await createTestOrganization(platformToken);
+    const inviter = await createTestUser();
+    await addTestOrgMember(platformToken, other.id, inviter.id, "admin");
+    const email = newEmail();
+    const { invite: row } = await insertInvite({
+      organizationId: other.id,
+      email,
+      invitedBy: inviter.id,
+      emailed: true,
+    });
+    await prisma.organizationMember.deleteMany({
+      where: { organizationId: other.id, userId: inviter.id },
+    });
+
+    const res = await fetchJson(
+      "POST",
+      resendUrl(row.id, other.id),
+      platformToken
+    );
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("invite_not_pending");
+    expect(
+      (
+        await prisma.organizationInvite.findUniqueOrThrow({
+          where: { id: row.id },
+        })
+      ).status
+    ).toBe("revoked");
+    expect(mailsTo(email)).toHaveLength(0);
+  });
+
+  it("a caller who cannot grant the invite's role now is 403", async () => {
+    const { invite: row, token } = await insertInvite({
+      organizationId: org.id,
+      email: newEmail(),
+      invitedBy: (await staff("owner")).id,
+      role: "owner",
+      emailed: true,
+    });
+
+    const refused = await fetchJson("POST", resendUrl(row.id), adminToken);
+
+    expect(refused.status).toBe(403);
+    expect((await inspect(token)).status).toBe(200);
+    // The invite's own ceiling is met by an owner, who may send it again.
+    expect(
+      (await fetchJson("POST", resendUrl(row.id), ownerToken)).status
+    ).toBe(200);
+  });
+
+  it("an Idempotency-Key replay returns the first answer, sends one email and spends one point", async () => {
+    const first = await emailedInvite();
+    const headers = { "Idempotency-Key": `resend-${rand()}` };
+
+    const a = await fetchJson(
+      "POST",
+      resendUrl(first.id),
+      adminToken,
+      undefined,
+      headers
+    );
+    const b = await fetchJson(
+      "POST",
+      resendUrl(first.id),
+      adminToken,
+      undefined,
+      headers
+    );
+
+    expect(a.status).toBe(200);
+    expect(b.status).toBe(200);
+    expect(b.body).toEqual(a.body);
+    await waitFor(async () => mailsTo(first.email).length >= 2, 10_000, 50);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(mailsTo(first.email)).toHaveLength(2);
+    // create + one resend = 2 of the address's 3; one more send is allowed.
+    expect(
+      (await fetchJson("POST", resendUrl(first.id), adminToken)).status
+    ).toBe(200);
+    expect(
+      (await fetchJson("POST", resendUrl(first.id), adminToken)).status
+    ).toBe(429);
+  });
+
+  it.each([
+    ["revoked", "revoked" as const, undefined],
+    ["expired", "pending" as const, new Date(Date.now() - 1000)],
+  ])(
+    "a resend of a %s invite is refused before it spends the address's allowance",
+    async (_, status, expiresAt) => {
+      const email = newEmail();
+      const { invite: row } = await insertInvite({
+        organizationId: org.id,
+        email,
+        invitedBy: member.id,
+        emailed: true,
+        status,
+        expiresAt,
+      });
+      for (let i = 0; i < 5; i++) {
+        expect(
+          (await fetchJson("POST", resendUrl(row.id), adminToken)).status
+        ).toBe(409);
+      }
+
+      // None of those spent a point: three creates for the address still go.
+      for (let i = 0; i < 3; i++) {
+        expect(
+          (await invite(adminToken, { email, role: "member" })).status
+        ).toBe(201);
+      }
+      expect((await invite(adminToken, { email, role: "member" })).status).toBe(
+        429
+      );
+    }
+  );
+
   it("refuses a query and a body", async () => {
     const first = await emailedInvite();
 
@@ -426,18 +680,19 @@ describe("the per-address limit and the inviter's quota", () => {
     expect(over.status).toBe(429);
   });
 
-  it("a resend the address limit refuses does not spend it either", async () => {
+  it("a resend the address limit refuses does not spend the inviter's quota", async () => {
     const inviter = await staff("admin");
-    const email = newEmail();
-    const first = await invite(inviter.token, { email, role: "member" });
-    expect(first.status).toBe(201);
-    const resend = () =>
-      fetchJson("POST", resendUrl(first.body.id), inviter.token);
-    expect((await resend()).status).toBe(200);
-    expect((await resend()).status).toBe(200);
+    const { invite: row } = await insertInvite({
+      organizationId: org.id,
+      email: newEmail(),
+      invitedBy: inviter.id,
+      emailed: true,
+    });
+    const resend = () => fetchJson("POST", resendUrl(row.id), inviter.token);
+    for (let i = 0; i < 3; i++) expect((await resend()).status).toBe(200);
     for (let i = 0; i < 5; i++) expect((await resend()).status).toBe(429);
 
-    // 3 spent on that address; 17 remain.
+    // 3 of the inviter's 20 went to sends; refused attempts took nothing.
     for (let i = 0; i < 17; i++) {
       expect(
         (await invite(inviter.token, { email: newEmail(), role: "member" }))
@@ -448,5 +703,70 @@ describe("the per-address limit and the inviter's quota", () => {
       (await invite(inviter.token, { email: newEmail(), role: "member" }))
         .status
     ).toBe(429);
+  });
+
+  it("a create followed by resends shares the address's three points", async () => {
+    const email = newEmail();
+    const first = await invite(adminToken, { email, role: "member" });
+    expect(first.status).toBe(201);
+
+    expect(
+      (await fetchJson("POST", resendUrl(first.body.id), adminToken)).status
+    ).toBe(200);
+    expect(
+      (await fetchJson("POST", resendUrl(first.body.id), adminToken)).status
+    ).toBe(200);
+    expect(
+      (await fetchJson("POST", resendUrl(first.body.id), adminToken)).status
+    ).toBe(429);
+    expect((await invite(adminToken, { email, role: "member" })).status).toBe(
+      429
+    );
+  });
+});
+
+describe("a token replaced between its lookup and the lock", () => {
+  const lookup = (token: string) =>
+    prisma.organizationInvite.findFirstOrThrow({
+      where: { tokenHash: hashInviteToken(token) },
+    });
+
+  it("is refused as an unknown token once a resend replaced it; the current one passes", async () => {
+    const first = await emailedInvite();
+    const found = await lookup(first.token);
+    expect(
+      (await fetchJson("POST", resendUrl(first.id), adminToken)).status
+    ).toBe(200);
+    await waitFor(async () => mailsTo(first.email).length >= 2, 10_000, 50);
+    const second = tokenIn(mailsTo(first.email)[1]);
+
+    await expect(
+      withTransaction((tx) =>
+        lockOpenInviteTx(tx, found, hashInviteToken(first.token))
+      )
+    ).rejects.toMatchObject({ statusCode: 404, code: "invite_not_found" });
+    await expect(
+      withTransaction((tx) =>
+        lockOpenInviteTx(tx, found, hashInviteToken(second))
+      )
+    ).resolves.toMatchObject({ invite: { id: first.id } });
+  });
+
+  it("an accept by the replaced link answers 404 and creates no account", async () => {
+    const first = await emailedInvite();
+    expect(
+      (await fetchJson("POST", resendUrl(first.id), adminToken)).status
+    ).toBe(200);
+
+    const res = await fetchJson(
+      "POST",
+      `${BASE_URL}/v1/organization-invites/accept`,
+      null,
+      { token: first.token, name: "Late", password: "Sup3r-secret-pass!" }
+    );
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe("invite_not_found");
+    expect(await prisma.user.count({ where: { email: first.email } })).toBe(0);
   });
 });

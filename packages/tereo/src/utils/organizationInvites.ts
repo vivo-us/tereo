@@ -1,3 +1,4 @@
+import { AppError, ConflictError, ForbiddenError } from "./errors.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { UserType } from "../../prisma/generated/client/index.js";
 import { createUserInOrganizationTx } from "./userLifecycle.js";
@@ -6,7 +7,6 @@ import { emitTx, logAuditTx, notifyTx } from "./outbox.js";
 import { hashFlowToken, hashPassword } from "./crypto.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { mapUniqueViolation } from "./prismaErrors.js";
-import { AppError, ConflictError } from "./errors.js";
 import { withTransaction } from "./transaction.js";
 import { hasPermission } from "./permissions.js";
 import { isUsableAccount } from "./users.js";
@@ -48,23 +48,35 @@ type InviteRow = NonNullable<
   Awaited<ReturnType<typeof db.organizationInvites.findById>>
 >;
 
+const CLOCK_SKEW_MS = 60_000;
+
 /** How the invite's email is doing: `null` when the invite was not emailed. */
-export type EmailStatus = "pending" | "sent" | "failed" | null;
+export type EmailStatus = "pending" | "sent" | "failed" | "unknown" | null;
 
 /**
  * The delivery state of each invite's email, from its linked notification:
  * `sent` once delivered, `failed` once every attempt is settled and none
- * went, else `pending`. An emailed invite whose notification is gone
- * (retention dropped it, long after the invite itself ended) reads `sent`.
+ * went, else `pending`. `unknown` when an emailed invite has nothing to read
+ * it from: no notification id (an invite made before the id was kept) or a
+ * notification retention has dropped.
+ *
+ * The lookup is bounded by the oldest invite's `createdAt` (less a minute for
+ * the two rows' clocks), since a notification is never older than the invite
+ * it carries: the table is partitioned by day, so that keeps Postgres to the
+ * partitions since then.
  */
 export const emailStatusesOf = async (
-  invites: Array<Pick<InviteRow, "id" | "emailed" | "emailNotificationId">>
+  invites: Array<
+    Pick<InviteRow, "id" | "emailed" | "emailNotificationId" | "createdAt">
+  >
 ): Promise<Map<string, EmailStatus>> => {
+  const linked = invites.filter((i) => i.emailNotificationId);
   const found = new Map(
     (
       await db.notifications.statusesByIds(
-        invites.flatMap((i) =>
-          i.emailNotificationId ? [i.emailNotificationId] : []
+        linked.map((i) => i.emailNotificationId!),
+        new Date(
+          Math.min(...linked.map((i) => i.createdAt.getTime())) - CLOCK_SKEW_MS
         )
       )
     ).map((n) => [n.id, n.status])
@@ -75,7 +87,7 @@ export const emailStatusesOf = async (
       const status = i.emailNotificationId
         ? found.get(i.emailNotificationId)
         : undefined;
-      if (status === undefined) return [i.id, "sent"];
+      if (status === undefined) return [i.id, "unknown"];
       return [
         i.id,
         status === "pending"
@@ -88,32 +100,40 @@ export const emailStatusesOf = async (
   );
 };
 
-/** The invites as the API shows them, each with its email status. */
+/** The invites as the admin API shows them, each with its email status. */
 export const formatInvites = async (invites: InviteRow[]) => {
   const statuses = await emailStatusesOf(invites);
   return invites.map((i) => formatInvite(i, statuses.get(i.id) ?? null));
 };
 
-/** The invite as the API shows it. `link` is the one place a token leaves core, and only when no email carried it. */
-export const formatInvite = (
-  invite: InviteRow,
-  emailStatus: EmailStatus,
-  link?: string
-) => ({
+/** What every view of an invite shows. */
+const formatInviteBase = (invite: InviteRow) => ({
   id: invite.id,
   organizationId: invite.organizationId,
   email: invite.email,
   role: invite.role,
   status: invite.status,
   emailed: invite.emailed,
-  emailStatus,
   invitedBy: invite.invitedBy,
   expiresAt: invite.expiresAt.toISOString(),
   createdAt: invite.createdAt.toISOString(),
   respondedAt: invite.respondedAt?.toISOString() ?? null,
   acceptedUserId: invite.acceptedUserId,
+});
+
+/** The invite as the admin API shows it. `link` is the one place a token leaves core, and only when no email carried it. */
+export const formatInvite = (
+  invite: InviteRow,
+  emailStatus: EmailStatus,
+  link?: string
+) => ({
+  ...formatInviteBase(invite),
+  emailStatus,
   ...(link !== undefined && { link }),
 });
+
+/** The invite as the invitee sees it: without `emailStatus`, which is the inviter's to know. */
+export const formatInviteeInvite = formatInviteBase;
 
 const eventData = (
   invite: InviteRow,
@@ -381,25 +401,42 @@ export const revokeInvite = async ({
 /**
  * Sends a pending, unexpired, emailed invite again: the token is replaced (the
  * link in the first email stops working), the email is queued anew and linked,
- * and `expiresAt` stays. Refuses what is not an open invite (409
- * `invite_not_pending`), one that no email carried (409 `invite_not_emailed`:
- * the inviter holds its link) and an inactive organization. Nothing here looks
- * at the address's account. Audited; no event, since the invite's state does
- * not change.
+ * and `expiresAt` stays. The caller must be able to grant the invite's role
+ * now (403, the ceiling create applies), and the inviter still must be able
+ * to: one who lost that authority has the invite revoked, as an accept would,
+ * and the resend is 409 `invite_not_pending`. Refuses what is not an open
+ * invite (409 `invite_not_pending`), one that no email carried (409
+ * `invite_not_emailed`: the inviter holds its link) and an inactive
+ * organization. Nothing here looks at the address's account. Audited; no
+ * event, since the invite's state does not change.
+ *
+ * `spend` runs once every one of those refusals has passed and before
+ * anything is written, so only a resend that sends uses up the limiters; what
+ * it throws (a 429) leaves the invite as it was.
  */
 export const resendInvite = async ({
   auth,
   organizationId,
   inviteId,
+  callerRole,
+  spend,
 }: {
   auth: Actor;
   organizationId: string;
   inviteId: string;
+  /** The caller's role in the organization; null is the platform. */
+  callerRole: OrgMemberRole | null;
+  spend?: (invite: InviteRow) => Promise<void>;
 }) =>
   withTransaction(async (tx) => {
     const found = await db.organizationInvites.findById(inviteId, tx);
     if (!found || found.organizationId !== organizationId) {
       throw inviteNotFound();
+    }
+    if (!mayInviteAs(callerRole, found.role)) {
+      throw new ForbiddenError(
+        `You cannot send an invitation as ${found.role}: that is above your own role`
+      );
     }
     await db.organizationInvites.lockAddress(organizationId, found.email, tx);
     const current = await db.organizationInvites.findById(inviteId, tx);
@@ -417,7 +454,9 @@ export const resendInvite = async ({
         "organization_not_active"
       );
     }
+    if (await revokeIfInviterLostAuthorityTx(tx, current)) return null;
 
+    await spend?.(current);
     const token = newInviteToken();
     const link = `${uiBase()}/invite?token=${token}`;
     const rotated = await db.organizationInvites.rotateToken(
@@ -442,6 +481,10 @@ export const resendInvite = async ({
       metadata: { resend: true },
     });
     return formatInvite(invite, "pending");
+  }).then((sent) => {
+    // The revocation is committed; the answer follows it.
+    if (sent === null) throw invitePending();
+    return sent;
   });
 
 type UserRow = Awaited<ReturnType<typeof db.users.get>>;
@@ -591,20 +634,37 @@ const revokeIfInviterLostAuthorityTx = async (
 
 /**
  * Re-reads the invite with the address locked (so two accepts of one invite
- * run one after the other) and refuses one no longer pending or an
- * organization no longer active.
+ * run one after the other) and refuses one no longer pending (409
+ * `invite_not_pending`). With `tokenHash`, the invite must still carry that
+ * token: a resend that replaced it since the lookup leaves the invite open,
+ * but the old link no longer opens it, so it answers as an unknown token (404
+ * `invite_not_found`). Without one the caller came by the invite's id.
  */
-const lockOpenInviteTx = async (
+export const lockCurrentInviteTx = async (
   tx: Prisma.TransactionClient,
-  invite: InviteRow
-) => {
+  invite: Pick<InviteRow, "id" | "organizationId" | "email">,
+  tokenHash?: string
+): Promise<InviteRow> => {
   await db.organizationInvites.lockAddress(
     invite.organizationId,
     invite.email,
     tx
   );
   const current = await db.organizationInvites.findById(invite.id, tx);
+  if (tokenHash !== undefined && current?.tokenHash !== tokenHash) {
+    throw inviteNotFound();
+  }
   if (!current || !isOpen(current)) throw invitePending();
+  return current;
+};
+
+/** `lockCurrentInviteTx`, and refuses an organization no longer active. */
+export const lockOpenInviteTx = async (
+  tx: Prisma.TransactionClient,
+  invite: Pick<InviteRow, "id" | "organizationId" | "email">,
+  tokenHash?: string
+) => {
+  const current = await lockCurrentInviteTx(tx, invite, tokenHash);
   const org = await db.organizations.getAny(current.organizationId, tx);
   if (!org.isActive) {
     throw new ConflictError(
@@ -688,7 +748,7 @@ const acceptedTx = async (
 const acceptAsUser = async (
   inviteId: string,
   userId: string,
-  { verifyEmail }: { verifyEmail: boolean }
+  { verifyEmail, tokenHash }: { verifyEmail: boolean; tokenHash?: string }
 ) =>
   withTransaction(
     async (tx) => {
@@ -696,7 +756,11 @@ const acceptAsUser = async (
       const user = await db.users.get(userId, tx);
       const invite = await db.organizationInvites.findById(inviteId, tx);
       if (!invite) throw inviteNotFound();
-      const { invite: open, org } = await lockOpenInviteTx(tx, invite);
+      const { invite: open, org } = await lockOpenInviteTx(
+        tx,
+        invite,
+        tokenHash
+      );
       assertMayJoin(user);
       // Whoever answers must be at the invite's address now, whatever address
       // their token was issued for.
@@ -778,6 +842,7 @@ export const acceptInviteWithToken = async (
   }
   return acceptAsUser(invite.id, auth.userId, {
     verifyEmail: invite.emailed,
+    tokenHash: hashInviteToken(token),
   });
 };
 
@@ -815,7 +880,11 @@ export const acceptInviteAsNewPerson = async ({
 
   return withTransaction(
     async (tx) => {
-      const { invite, org } = await lockOpenInviteTx(tx, first);
+      const { invite, org } = await lockOpenInviteTx(
+        tx,
+        first,
+        hashInviteToken(token)
+      );
       if (await revokeIfInviterLostAuthorityTx(tx, invite)) return null;
       if (await isSsoOnlyEmail(invite.email, tx)) {
         throw new ConflictError(
@@ -874,10 +943,14 @@ export const acceptInviteAsNewPerson = async ({
 /** Ends the invite as declined. `by` is the signed-in user; without one the token itself is the credential. */
 const declineTx = async (
   invite: InviteRow,
-  by: { userId: string; email: string } | null
+  by: { userId: string; email: string } | null,
+  tokenHash?: string
 ) => {
   if (!isOpen(invite)) throw invitePending();
   return withTransaction(async (tx) => {
+    // A link a resend replaced since its lookup is no credential any more.
+    if (tokenHash !== undefined)
+      await lockCurrentInviteTx(tx, invite, tokenHash);
     const declined = await db.organizationInvites.setStatus(
       invite.id,
       "pending",
@@ -903,10 +976,7 @@ const declineTx = async (
       entityId: declined.id,
       data: eventData(declined),
     });
-    return formatInvite(
-      declined,
-      (await emailStatusesOf([declined])).get(declined.id) ?? null
-    );
+    return formatInviteeInvite(declined);
   });
 };
 
@@ -925,5 +995,5 @@ export const declineInviteWithToken = async (
   if (auth && !isAddressedTo(invite, await currentEmailOf(auth.userId))) {
     throw otherAccount();
   }
-  return declineTx(invite, auth);
+  return declineTx(invite, auth, hashInviteToken(token));
 };

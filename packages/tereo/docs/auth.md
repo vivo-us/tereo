@@ -932,19 +932,32 @@ created, and kept on the invite as `emailed`.
 **Seeing and recovering a failed email.** An emailed invite records the notification that carries its
 email (`email_notification_id`). Every invite response has `emailStatus`, read from that notification:
 `pending` until it is delivered, `sent` once it is, `failed` once every attempt has settled without a
-send, and `null` when the invite was not emailed. A notification that retention has dropped reads `sent`
-(an invite that old has long ended). The status says nothing about the address's account.
+send, `unknown` when an emailed invite has no notification to read (it predates the link, or retention
+dropped the notification), and `null` when the invite was not emailed. The status says nothing about the
+address's account, and only the organization's staff see it: the invitee's own routes (the account list
+and both declines) leave `emailStatus` out. The notification is looked up with a lower bound on its
+creation time (the oldest invite's `createdAt`), so Postgres reads only the recent partitions.
 `POST …/invites/:inviteId/resend` (same authorization as revoke) sends again: only for an invite that is
 `pending`, unexpired and emailed (409 `invite_not_pending` otherwise, 409 `invite_not_emailed` when no email
-carried it, 409 `organization_not_active` for an inactive organization). It replaces the token, so the earlier
-link stops working, queues a new email and links its notification (`emailStatus` is `pending` again), and
-keeps `expiresAt`. It spends the same limits as creating (20 per hour per inviter, 3 per hour per
-organization and address; 429), is audited (`UPDATE`, `metadata.resend`) and emits no event, since the
-invite's state does not change. It takes no body or query, and its response never holds the link, so it is
-stored for idempotent replay.
+carried it, 409 `organization_not_active` for an inactive organization). The caller must be able to grant
+the invite's role now, the ceiling creating applies (403 otherwise: an admin cannot resend an owner's
+invite), and the inviter must still hold the authority the accept re-checks: an invite whose inviter lost
+it is revoked (`inviter_authority_lost`, as on accept) and the resend is 409 `invite_not_pending`. It
+replaces the token, so the earlier link stops working, queues a new email and links its notification
+(`emailStatus` is `pending` again), and keeps `expiresAt`. It spends the same limits as creating (20 per
+hour per inviter, 3 per hour per organization and address; 429), but only once every refusal above has
+passed, so a resend of a revoked or expired invite spends nothing. It is audited (`UPDATE`,
+`metadata.resend`) and emits no event, since the invite's state does not change. It takes no body or
+query, and its response never holds the link, so it is stored for idempotent replay.
 
 Creating without email returns a secret, so the route stores no response body
 ([errors.md](errors.md#retries-and-concurrent-updates)).
+
+**A replaced token ends the old link at once.** Accept and decline by link look the invite up by its
+token, then take the address lock and read it again; they proceed only if it still carries that token.
+A resend that landed in between leaves the invite open but replaces the token, and the old link then
+answers `404 invite_not_found`, as for an unknown token (no account is created). Accepting by id in the
+app is not by token and is unaffected.
 
 **Two sets of routes for the invitee.**
 
@@ -984,8 +997,9 @@ code.
 **Rate limits.** Per inviter 20 invites an hour, and per organization and address 3 an hour (both
 `429` to the inviter, staff whose own limit reveals nothing about accounts). The inviter's limit is
 spent first and the address limit second; when the address limit refuses, the inviter's point is
-refunded, so an invite that sent nothing does not count against the inviter's 20. The same holds for
-a resend. The token routes are
+refunded, so an invite that sent nothing does not count against the inviter's 20 (a refund that fails
+is logged and the 429 stands). The same holds for a resend, which also spends nothing when it is refused
+for its state. The token routes are
 per IP: 20 an hour for accept, 60 for inspect and decline, on top of the pre-auth limiter. Every
 request spends one, whatever it answers. See [Rate limits](#rate-limits).
 

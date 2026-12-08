@@ -34,12 +34,16 @@ export const get = (id: string, createdAt?: Date) =>
     where: { id, ...(createdAt && { createdAt }) },
   });
 
-/** The status of each of the notifications that still exist (retention drops the rest). */
-export const statusesByIds = (ids: string[]) =>
+/**
+ * The status of each of the notifications that still exist (retention drops
+ * the rest). `since` is a lower bound on their `createdAt`, which lets
+ * Postgres skip the partitions before it.
+ */
+export const statusesByIds = (ids: string[], since: Date) =>
   ids.length === 0
     ? Promise.resolve([])
     : prisma.notification.findMany({
-        where: { id: { in: ids } },
+        where: { id: { in: ids }, createdAt: { gte: since } },
         select: { id: true, status: true },
       });
 

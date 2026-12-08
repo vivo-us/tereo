@@ -1,6 +1,7 @@
 import { CreateInviteSchema, ListInvitesQuerySchema } from "./schemas.js";
 import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { ForbiddenError } from "../../../../../../utils/errors.js";
+import { refundOrLog } from "../../../../../../utils/rateLimit.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
 import { OrgIdParamSchema } from "../../schemas.js";
@@ -42,7 +43,7 @@ export const postInvite = async (req: Request, res: Response) => {
     await organizationInviteAddress.check(req, `${params.id}:${body.email}`);
   } catch (err) {
     // Nothing was sent, so the inviter keeps the point the check above spent.
-    await organizationInviteInviter.refund(req);
+    await refundOrLog(organizationInviteInviter, req);
     throw err;
   }
 
