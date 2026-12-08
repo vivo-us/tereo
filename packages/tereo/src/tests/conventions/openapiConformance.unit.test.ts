@@ -226,6 +226,15 @@ describe("installResponseRecorder", () => {
       throw new Error("boom");
     });
     app.use("/health", nested);
+    const protocol = express.Router();
+    protocol.post("/token", (_req, res) => {
+      res.status(413).json({ error: "payload_too_large" });
+    });
+    app.use("/oauth", protocol);
+    // Answers outside any route, as app.ts's not-found and refusal handlers do.
+    app.use("/v1/refused", (_req, res) => {
+      res.status(401).json({ error: "invalid_token" });
+    });
     app.get("/text", (_req, res) => {
       res.send("x");
     });
@@ -269,6 +278,27 @@ describe("installResponseRecorder", () => {
     expect((await fetch(`${base}/health?x=1`)).status).toBe(500);
     const [line] = readFileSync(file, "utf8").trim().split("\n");
     expect(JSON.parse(line)).toMatchObject({ route: "/health", status: 500 });
+  });
+
+  it("records a response from a route of a router mounted with app.use", async () => {
+    const { base, file } = await start();
+    expect(
+      (await fetch(`${base}/oauth/token`, { method: "POST" })).status
+    ).toBe(413);
+    const [line] = readFileSync(file, "utf8").trim().split("\n");
+    expect(JSON.parse(line)).toMatchObject({
+      method: "post",
+      route: "/oauth/token",
+      status: 413,
+    });
+  });
+
+  it("records nothing when no route handled the request", async () => {
+    const { base, file } = await start();
+    expect((await fetch(`${base}/no-such-route`)).status).toBe(404);
+    expect((await fetch(`${base}/v1/refused`)).status).toBe(401);
+    expect((await fetch(`${base}/oauth/nope`)).status).toBe(404);
+    expect(existsSync(file)).toBe(false);
   });
 
   it("records nothing for text and empty responses", async () => {

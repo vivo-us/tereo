@@ -192,12 +192,15 @@ export const checkResponses = (
   return [...findings.values()];
 };
 
-/** Appends one `RecordedResponse` line to `file` for every `res.json` the app sends. */
+/** Appends one `RecordedResponse` line to `file` for every `res.json` an Express route handler's request sends. */
 export const installResponseRecorder = (app: Express, file: string): void => {
   const original = app.response.json;
   app.response.json = function (this: Response, body?: unknown) {
     try {
       const req = this.req;
+      // Without a matched route no operation produced the response: an
+      // unknown path, a CORS preflight, a refusal before routing.
+      if (!req.route) return original.call(this, body);
       const concrete = req.originalUrl.split("?")[0];
       const routePath = req.route?.path;
       const template =
