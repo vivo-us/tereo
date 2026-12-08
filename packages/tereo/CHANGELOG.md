@@ -1,3 +1,13 @@
+## 1.0.0-rc.1 (2026-12-08)
+
+### 🩹 Fixes
+
+- The API docs in the admin UI (`/docs`, and the downloadable `/openapi/tereo.yaml` and `/openapi/tereo.json`) now show the release they describe as the spec's `info.version`, instead of a fixed `0.1.0`. ([#116](https://github.com/vivo-us/tereo/pull/116))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 1.0.0-rc.0 (2026-12-08)
 
 ### ⚠️  Breaking Changes
