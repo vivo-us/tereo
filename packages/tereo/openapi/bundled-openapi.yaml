@@ -11634,6 +11634,9 @@ paths:
       responses:
         '200':
           description: The invite
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
           content:
             application/json:
               schema:
