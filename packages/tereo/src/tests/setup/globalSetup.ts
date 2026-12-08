@@ -117,11 +117,15 @@ export async function teardown() {
     } = await import("../support/pure/openapiConformance.js");
     const out = conformanceReportPath(packageRoot);
     mkdirSync(path.dirname(out), { recursive: true });
-    const findings = await writeConformanceReport(conformanceLog, out);
-    failure = conformanceFailure(findings);
-    console.log(
-      `OpenAPI conformance report: ${out} (${findings.length} finding(s))`
-    );
+    try {
+      const findings = await writeConformanceReport(conformanceLog, out);
+      failure = conformanceFailure(findings);
+      console.log(
+        `OpenAPI conformance report: ${out} (${findings.length} finding(s))`
+      );
+    } catch (err) {
+      failure = `OpenAPI conformance report failed: ${String(err)}`;
+    }
   }
   // A lingering ioredis socket can keep the process alive. Force the exit
   // if so, keeping the exit code vitest sets — an unconditional exit(0)
