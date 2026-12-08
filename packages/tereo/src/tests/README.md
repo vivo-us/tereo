@@ -124,6 +124,22 @@ requires (`AREA_BY_PATH` in `tags.ts`, longest prefix wins). Detail tags are opt
 - **Duplicates**: the more expensive tier's copy goes. List each removal in the commit message as
   `removed: <old file> > <test name> -> covered by <new file> > <test name>`.
 
+## OpenAPI conformance
+
+Every int run records each JSON response the test server sends. At teardown they are checked against
+`openapi/bundled-openapi.yaml` (operation, documented status, response schema), the findings are
+printed and written to `.openapi-conformance/report.json`, and the run fails if there is any. The
+recording is `.openapi-conformance/responses-<pid>.jsonl`, one per process; `OPENAPI_CONFORMANCE_LOG`
+overrides the path. A finding means the spec or the route is wrong: fix one of them.
+
+## Public contracts
+
+The contracts are not compared by a test: CI runs `npm run contracts:check` at the repo root, against the
+last release ([docs/stability.md](../../../../docs/stability.md)). `conventions/contractGate.unit.test.ts`
+holds that command's rules (which major is next, what counts as a break, when a major plan allows it, the
+`contracts/v<N>/` directory rules) over inline inputs. What the check does not cover (status and error-code
+changes, meaning, defaults, exports) is review-only, listed in the doc.
+
 ## Conventions inside a file
 
 - The top-level `describe` names the route (`"PATCH /v1/admin/users/:id"`) or the exported function

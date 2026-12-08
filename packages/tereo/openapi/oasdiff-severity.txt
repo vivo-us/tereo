@@ -1,0 +1,8 @@
+response-property-enum-value-added warn
+response-mediatype-enum-value-added warn
+response-property-enum-value-removed err
+response-mediatype-enum-value-removed err
+response-optional-property-removed err
+response-non-success-status-removed err
+request-property-removed err
+request-parameter-removed err

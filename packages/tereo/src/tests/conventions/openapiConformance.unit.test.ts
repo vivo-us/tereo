@@ -1,7 +1,7 @@
 // @module-tag unit
 // @module-tag platform
 /**
- * The report-only check that responses the int suite triggers match the
+ * The check that responses the int suite triggers match the
  * bundled OpenAPI: operation matching, schema validation and recording, over
  * a small inline spec and a loopback app the test opens and closes.
  */
@@ -15,6 +15,8 @@ import { tmpdir } from "os";
 import path from "path";
 import {
   checkResponses,
+  conformanceFailure,
+  defaultConformanceLog,
   installResponseRecorder,
   matchOperation,
   startConformanceLog,
@@ -103,6 +105,12 @@ describe("matchOperation", () => {
   it("prefers an exact-length match over a final parameter taking more", () => {
     expect(matchOperation(spec, "get", "/v1/buckets/b1/objects")?.path).toBe(
       "/v1/buckets/{name}/objects"
+    );
+  });
+
+  it("ignores case and a trailing slash, as Express routes do", () => {
+    expect(matchOperation(spec, "get", "/V1/Users/ME/")?.path).toBe(
+      "/v1/users/me"
     );
   });
 
@@ -224,6 +232,18 @@ describe("installResponseRecorder", () => {
       throw new Error("boom");
     });
     app.use("/health", nested);
+    const protocol = express.Router();
+    protocol.post("/token", (_req, res) => {
+      res.status(413).json({ error: "payload_too_large" });
+    });
+    app.use("/oauth", protocol);
+    // Answers outside any route, as app.ts's not-found and refusal handlers do.
+    app.use("/v1/refused", (_req, res) => {
+      res.status(401).json({ error: "invalid_token" });
+    });
+    app.options("/v1/users/:userId", (_req, res) => {
+      res.status(429).json({ error: "rate_limited" });
+    });
     app.get("/text", (_req, res) => {
       res.send("x");
     });
@@ -269,6 +289,35 @@ describe("installResponseRecorder", () => {
     expect(JSON.parse(line)).toMatchObject({ route: "/health", status: 500 });
   });
 
+  it("records a response from a route of a router mounted with app.use", async () => {
+    const { base, file } = await start();
+    expect(
+      (await fetch(`${base}/oauth/token`, { method: "POST" })).status
+    ).toBe(413);
+    const [line] = readFileSync(file, "utf8").trim().split("\n");
+    expect(JSON.parse(line)).toMatchObject({
+      method: "post",
+      route: "/oauth/token",
+      status: 413,
+    });
+  });
+
+  it("records nothing when no route handled the request", async () => {
+    const { base, file } = await start();
+    expect((await fetch(`${base}/no-such-route`)).status).toBe(404);
+    expect((await fetch(`${base}/v1/refused`)).status).toBe(401);
+    expect((await fetch(`${base}/oauth/nope`)).status).toBe(404);
+    expect(existsSync(file)).toBe(false);
+  });
+
+  it("records nothing for a CORS preflight, even one a route answers", async () => {
+    const { base, file } = await start();
+    expect(
+      (await fetch(`${base}/v1/users/abc`, { method: "OPTIONS" })).status
+    ).toBe(429);
+    expect(existsSync(file)).toBe(false);
+  });
+
   it("records nothing for text and empty responses", async () => {
     const { base, file } = await start();
     expect(await (await fetch(`${base}/text`)).text()).toBe("x");
@@ -276,5 +325,49 @@ describe("installResponseRecorder", () => {
       204
     );
     expect(existsSync(file)).toBe(false);
+  });
+});
+
+describe("conformanceFailure", () => {
+  it("returns null without findings", () => {
+    expect(conformanceFailure([])).toBeNull();
+  });
+
+  it("lists each finding with its first errors", () => {
+    const message = conformanceFailure([
+      {
+        method: "get",
+        path: "/v1/users/{id}",
+        status: 200,
+        kind: "schema-mismatch",
+        errors: ["/id must be string", "/a x", "/b x", "/c dropped"],
+        count: 2,
+      },
+      {
+        method: "post",
+        path: "/v1/x",
+        status: 418,
+        kind: "undocumented-status",
+        count: 1,
+      },
+    ]);
+    expect(message).toContain("2 response(s)");
+    expect(message).toContain(
+      "GET /v1/users/{id} 200 schema-mismatch (x2): /id must be string; /a x; /b x"
+    );
+    expect(message).not.toContain("dropped");
+    expect(message).toContain("POST /v1/x 418 undocumented-status (x1)");
+  });
+});
+
+describe("defaultConformanceLog", () => {
+  it("is per process, under the package's .openapi-conformance", () => {
+    expect(defaultConformanceLog("/pkg")).toBe(
+      path.join(
+        "/pkg",
+        ".openapi-conformance",
+        `responses-${process.pid}.jsonl`
+      )
+    );
   });
 });

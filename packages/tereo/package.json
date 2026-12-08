@@ -28,6 +28,8 @@
     "cli": "tsx src/cli/index.ts",
     "provisioning:schema": "tsx scripts/provisioningSchema.ts",
     "openapi:filters": "tsx scripts/openapi-filters.ts",
+    "contracts:generate": "tsx scripts/contracts-generate.ts",
+    "contracts:check": "tsx scripts/contracts-check.ts",
     "openapi:lint": "redocly lint",
     "openapi:build": "redocly lint && redocly bundle"
   },

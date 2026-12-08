@@ -372,6 +372,8 @@
                 provider:
                   type: string
                   description: With `sso_required`, the slug of the provider to sign in with
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "503":
@@ -486,6 +488,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -626,6 +630,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -693,6 +699,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -771,6 +779,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -1114,6 +1124,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -1232,6 +1244,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -1297,6 +1311,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CheckPermissionForbiddenResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -1342,6 +1358,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CheckPermissionForbiddenResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -1433,6 +1451,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "503":
@@ -1498,6 +1518,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/CrossOriginRefusedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "503":
@@ -1556,6 +1578,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/LoginTotpSetupForbiddenResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
@@ -1607,6 +1631,8 @@
       "400":
         $ref: "../../components/responses.yaml#/ProtocolBadRequestResponse"
         description: "`invalid_request` (with `issues`, e.g. the password rules), `password_unchanged`, `invalid_change_grant` or `change_expired`"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "503":
@@ -1666,6 +1692,8 @@
         $ref: "../../components/auth/responses.yaml#/OAuth2ErrorResponse"
       "403":
         $ref: "../../components/auth/responses.yaml#/LoginTotpSetupForbiddenResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
       "429":
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "503":

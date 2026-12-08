@@ -82,7 +82,7 @@ jobs:
 
       - name: Run Nx Release
         if: steps.check-plans.outputs.has_plans == 'true'
-        run: npx nx release --skip-publish
+        run: npx nx release --skip-publish --preid rc
 
       - name: Sync lockfile to bumped versions
         if: steps.check-plans.outputs.has_plans == 'true'

@@ -66,7 +66,15 @@ NotificationsConflictResponse:
         properties:
           error:
             type: string
-            enum: [slug_taken, connection_in_use, connection_is_default]
+            enum:
+              [
+                slug_taken,
+                connection_in_use,
+                connection_is_default,
+                idempotency_key_reused,
+                idempotency_key_in_progress,
+                idempotency_response_not_stored,
+              ]
           error_description:
             type: string
           request_id:
@@ -168,6 +176,7 @@ NotificationsSendConflictResponse:
                 connection_disabled,
                 idempotency_key_in_progress,
                 idempotency_key_reused,
+                idempotency_response_not_stored,
               ]
           error_description:
             type: string
@@ -236,7 +245,14 @@ NotificationsNothingToRetryResponse:
         properties:
           error:
             type: string
-            enum: [nothing_to_retry, content_redacted]
+            enum:
+              [
+                nothing_to_retry,
+                content_redacted,
+                idempotency_key_reused,
+                idempotency_key_in_progress,
+                idempotency_response_not_stored,
+              ]
           error_description:
             type: string
           request_id:

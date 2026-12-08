@@ -31,5 +31,5 @@ packages/tereo-sdk/provisioning.schema.json
 
 .claude/settings.local.json
 
-# OpenAPI conformance report from an int run (OPENAPI_CONFORMANCE_LOG)
+# OpenAPI conformance report from an int run
 packages/tereo/.openapi-conformance/

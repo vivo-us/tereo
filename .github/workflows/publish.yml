@@ -94,7 +94,11 @@ jobs:
             if npm view "$name@$version" version >/dev/null 2>&1; then
               echo "$name@$version is already on npm"
             else
-              npm publish -w "$name" "$PROVENANCE"
+              # A prerelease goes under `next`, so `latest` stays on the last stable version.
+              case "$version" in
+                *-*) npm publish -w "$name" "$PROVENANCE" --tag next ;;
+                *) npm publish -w "$name" "$PROVENANCE" ;;
+              esac
             fi
             # A version published by hand, or by a run that failed to tag it,
             # still gets its tag.
@@ -161,8 +165,8 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=semver,pattern={{version}},value=${{ steps.version.outputs.version }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }}
-            type=raw,value=latest
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }},enable=${{ !contains(steps.version.outputs.version, '-') }}
+            type=raw,value=latest,enable=${{ !contains(steps.version.outputs.version, '-') }}
           labels: |
             org.opencontainers.image.title=tereo
             org.opencontainers.image.description=Tereo: auth, file storage, webhooks, notifications and audit logging for one app
@@ -184,7 +188,9 @@ jobs:
           # job and skip the chart push and tag.
           cache-to: type=gha,mode=max,ignore-error=true
 
-      # The migrate image the chart's hook Job and compose run: same tags.
+      # The migrate image the chart's hook Job and compose run: same tags. A
+      # prerelease gets only its full version: no `latest`, and no
+      # major.minor tag (the semver tags skip prereleases anyway).
       - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         if: steps.version.outputs.release == 'true'
         id: meta-migrate
@@ -193,8 +199,8 @@ jobs:
           images: ghcr.io/${{ github.repository }}-migrate
           tags: |
             type=semver,pattern={{version}},value=${{ steps.version.outputs.version }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }}
-            type=raw,value=latest
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }},enable=${{ !contains(steps.version.outputs.version, '-') }}
+            type=raw,value=latest,enable=${{ !contains(steps.version.outputs.version, '-') }}
           labels: |
             org.opencontainers.image.title=tereo-migrate
             org.opencontainers.image.description=Tereo's database migrations and seed, run once per deploy

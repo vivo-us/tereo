@@ -97,6 +97,7 @@ WebhooksConflictResponse:
               - idempotency_key_reused
               - managed_by_provisioning
               - managed_by_integration
+              - idempotency_response_not_stored
           error_description:
             description: A human-readable explanation of the error
             type: string

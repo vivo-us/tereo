@@ -21,14 +21,15 @@ would rather not be named.
 
 ## Supported versions
 
-Tereo is before 1.0, so only the latest release gets security fixes:
+Only the latest minor release of 1.x gets security fixes, and while a deprecated item still exists
+the fix covers it ([stability](docs/stability.md)):
 
 | Package                                                                  | Supported                |
 | ------------------------------------------------------------------------ | ------------------------ |
-| `tereo` (`ghcr.io/vivo-us/tereo`, with the admin UI, and the Helm chart) | The latest `0.x` release |
-| `@tereo-io/sdk`                                                          | The latest `0.x` release |
-| `@tereo-io/mcp`                                                          | The latest `0.x` release |
-| `@tereo-io/react`                                                        | The latest `0.x` release |
+| `tereo` (`ghcr.io/vivo-us/tereo`, with the admin UI, and the Helm chart) | The latest `1.x` release |
+| `@tereo-io/sdk`                                                          | The latest `1.x` release |
+| `@tereo-io/mcp`                                                          | The latest `1.x` release |
+| `@tereo-io/react`                                                        | The latest `1.x` release |
 
 ## Not vulnerabilities
 

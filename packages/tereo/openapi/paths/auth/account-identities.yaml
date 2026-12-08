@@ -155,7 +155,11 @@
               properties:
                 error:
                   type: string
-                  enum: [sso_required]
+                  enum:
+                    - sso_required
+                    - idempotency_key_reused
+                    - idempotency_key_in_progress
+                    - idempotency_response_not_stored
                 error_description:
                   type: string
       "413":

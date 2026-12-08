@@ -1,8 +1,8 @@
 /**
- * Report-only check that the JSON responses the int suite triggers match the
- * bundled OpenAPI. `globalSetup` records every `res.json` of the test server
- * (`installResponseRecorder`) when `OPENAPI_CONFORMANCE_LOG` is set, and writes
- * the findings at teardown (`writeConformanceReport`). Nothing here fails a run.
+ * Check that the JSON responses the int suite triggers match the bundled
+ * OpenAPI. `globalSetup` records every `res.json` of the test server
+ * (`installResponseRecorder`) and, at teardown, writes the findings
+ * (`writeConformanceReport`) and fails the run on any (`conformanceFailure`).
  */
 import type { Express, Response } from "express";
 import type { ValidateFunction } from "ajv";
@@ -42,7 +42,8 @@ const segments = (p: string) => p.split("/").filter(Boolean);
 const isParam = (segment: string) => /^(\{.+\}|:.+|\*.+)$/.test(segment);
 
 /**
- * Whether a spec path matches a route, segment by segment: a route param
+ * Whether a spec path matches a route, segment by segment and ignoring case,
+ * as Express routes do: a route param
  * matches only a spec param, and a spec param matches any concrete segment.
  * With `rest`, a final spec param also takes every remaining segment, as an
  * object key with slashes does.
@@ -56,7 +57,11 @@ const matches = (specPath: string, route: string, rest = false) => {
     (rest && last >= 0 && isParam(a[last]) && b.length > a.length);
   return (
     lengthFits &&
-    a.every((s, i) => (isParam(b[i]) ? isParam(s) : isParam(s) || s === b[i]))
+    a.every((s, i) =>
+      isParam(b[i])
+        ? isParam(s)
+        : isParam(s) || s.toLowerCase() === b[i].toLowerCase()
+    )
   );
 };
 
@@ -192,12 +197,17 @@ export const checkResponses = (
   return [...findings.values()];
 };
 
-/** Appends one `RecordedResponse` line to `file` for every `res.json` the app sends. */
+/** Appends one `RecordedResponse` line to `file` for every `res.json` an Express route handler's request sends. */
 export const installResponseRecorder = (app: Express, file: string): void => {
   const original = app.response.json;
   app.response.json = function (this: Response, body?: unknown) {
     try {
       const req = this.req;
+      // Without a matched route no operation produced the response: an
+      // unknown path, a refusal before routing. A CORS preflight is not an
+      // operation either, even where a route answers it.
+      if (!req.route || req.method === "OPTIONS")
+        return original.call(this, body);
       const concrete = req.originalUrl.split("?")[0];
       const routePath = req.route?.path;
       const template =
@@ -257,3 +267,23 @@ export const writeConformanceReport = async (
 
 export const conformanceReportPath = (packageRoot: string) =>
   path.join(packageRoot, ".openapi-conformance", "report.json");
+
+/** The log of recorded responses, one per process so parallel runs and shards never share a file. */
+export const defaultConformanceLog = (packageRoot: string) =>
+  path.join(
+    packageRoot,
+    ".openapi-conformance",
+    `responses-${process.pid}.jsonl`
+  );
+
+/** The failure message for a run with findings, or null when it has none. */
+export const conformanceFailure = (
+  findings: ConformanceFinding[]
+): string | null => {
+  if (findings.length === 0) return null;
+  const lines = findings.map((f) => {
+    const errors = f.errors?.slice(0, 3).join("; ");
+    return `  ${f.method.toUpperCase()} ${f.path} ${f.status} ${f.kind} (x${f.count})${errors ? `: ${errors}` : ""}`;
+  });
+  return `${findings.length} response(s) do not match the OpenAPI:\n${lines.join("\n")}`;
+};
