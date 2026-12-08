@@ -1,3 +1,17 @@
+## 0.3.0 (2026-12-08)
+
+### 🩹 Fixes
+
+- A refresh that loses a race to another app sharing the same core (core answers `invalid_grant`, "refresh_token is being processed") is retried once after 300 ms instead of signing the tab out. ([#109](https://github.com/vivo-us/tereo/pull/109), [#68](https://github.com/vivo-us/tereo/issues/68), [#69](https://github.com/vivo-us/tereo/issues/69), [#71](https://github.com/vivo-us/tereo/issues/71), [#72](https://github.com/vivo-us/tereo/issues/72), [#73](https://github.com/vivo-us/tereo/issues/73), [#74](https://github.com/vivo-us/tereo/issues/74), [#104](https://github.com/vivo-us/tereo/issues/104))
+
+### ⚠️  Breaking Changes
+
+- Breaking: the package requires `@tereo-io/sdk` `^0.7.0`. ([#109](https://github.com/vivo-us/tereo/pull/109), [#68](https://github.com/vivo-us/tereo/issues/68), [#69](https://github.com/vivo-us/tereo/issues/69), [#71](https://github.com/vivo-us/tereo/issues/71), [#72](https://github.com/vivo-us/tereo/issues/72), [#73](https://github.com/vivo-us/tereo/issues/73), [#74](https://github.com/vivo-us/tereo/issues/74), [#104](https://github.com/vivo-us/tereo/issues/104))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.2.2 (2026-12-04)
 
 This was a version bump only for @tereo-io/react to align it with other projects, there were no code changes.

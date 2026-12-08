@@ -1,3 +1,18 @@
+## 0.7.0 (2026-12-08)
+
+### 🚀 Features
+
+- `core.organizations.invites` creates, lists, reads and revokes an organization's invites (`create`, `list`, `get`, `revoke`, `resend`). Invites carry `emailStatus` (`pending`, `sent`, `failed`, `unknown` when an emailed invite has no notification to read, or `null` when not emailed); `resend` sends a pending, emailed invite again with a new link. ([#109](https://github.com/vivo-us/tereo/pull/109), [#68](https://github.com/vivo-us/tereo/issues/68), [#69](https://github.com/vivo-us/tereo/issues/69), [#71](https://github.com/vivo-us/tereo/issues/71), [#72](https://github.com/vivo-us/tereo/issues/72), [#73](https://github.com/vivo-us/tereo/issues/73), [#74](https://github.com/vivo-us/tereo/issues/74), [#104](https://github.com/vivo-us/tereo/issues/104))
+
+### ⚠️  Breaking Changes
+
+- `CreateGroupBody.organizationId` is `string` and no longer accepts `null`; omit it for a global group. ([#109](https://github.com/vivo-us/tereo/pull/109), [#68](https://github.com/vivo-us/tereo/issues/68), [#69](https://github.com/vivo-us/tereo/issues/69), [#71](https://github.com/vivo-us/tereo/issues/71), [#72](https://github.com/vivo-us/tereo/issues/72), [#73](https://github.com/vivo-us/tereo/issues/73), [#74](https://github.com/vivo-us/tereo/issues/74), [#104](https://github.com/vivo-us/tereo/issues/104))
+- Removes the deprecated `AuthContext.oauthClientId` (read `clientId`; the `tereo.oauth.client_id` span attribute now comes from it) and the ignored `UploadPartInput.contentType` (parts are always sent as `application/octet-stream`). Core refuses unknown query parameters with `400 invalid_request`, so the open-ended parameter types of `ListEntriesParams` (audit entries) and `listGuests` pass any key through, so a misspelled or bare filter name now gets a `400` instead of being ignored; use the documented `filter[field]` form. `NotificationDelivery.sentAt` and `Notification.summary` are now required, still nullable, because core always sends them. ([#109](https://github.com/vivo-us/tereo/pull/109), [#68](https://github.com/vivo-us/tereo/issues/68), [#69](https://github.com/vivo-us/tereo/issues/69), [#71](https://github.com/vivo-us/tereo/issues/71), [#72](https://github.com/vivo-us/tereo/issues/72), [#73](https://github.com/vivo-us/tereo/issues/73), [#74](https://github.com/vivo-us/tereo/issues/74), [#104](https://github.com/vivo-us/tereo/issues/104))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.6.1 (2026-12-04)
 
 ### 🩹 Fixes
