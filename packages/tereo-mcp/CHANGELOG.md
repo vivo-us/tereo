@@ -1,3 +1,13 @@
+## 0.4.0 (2026-12-08)
+
+### ⚠️  Breaking Changes
+
+- Breaking: the package requires `@tereo-io/sdk` `^0.7.0`. The SDK's `AuthContext`, which tool handlers read as `ctx.auth` (`ToolContext` and `InstructionsContext`), no longer has `oauthClientId`; read `clientId`. ([#109](https://github.com/vivo-us/tereo/pull/109), [#68](https://github.com/vivo-us/tereo/issues/68), [#69](https://github.com/vivo-us/tereo/issues/69), [#71](https://github.com/vivo-us/tereo/issues/71), [#72](https://github.com/vivo-us/tereo/issues/72), [#73](https://github.com/vivo-us/tereo/issues/73), [#74](https://github.com/vivo-us/tereo/issues/74), [#104](https://github.com/vivo-us/tereo/issues/104))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 ## 0.3.1 (2026-12-04)
 
 ### 🩹 Fixes
