@@ -1,5 +1,11 @@
 import "./openapi-env.js";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
 import {
@@ -23,9 +29,13 @@ export const CONTRACT_FILES = [
 export const contractsDir = (major?: number) =>
   here(major === undefined ? "contracts" : `contracts/v${major}`);
 
-/** The unreleased version plans, read from the working tree. */
+/**
+ * The unreleased version plans, read from the working tree. None once a
+ * release consumes the last one, when git drops the empty directory.
+ */
 export const readPlans = () => {
   const dir = repo(".nx/version-plans");
+  if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
     .map((f) => parsePlan(f, readFileSync(path.join(dir, f), "utf8")));
