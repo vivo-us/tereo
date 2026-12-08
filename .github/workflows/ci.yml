@@ -92,13 +92,6 @@ jobs:
       - name: Lint and bundle OpenAPI spec
         run: npm run openapi:check
 
-      # The API, provisioning schema, env vars, events, CLI and Helm values
-      # against the newest tereo@* tag (checkout fetched every tag), with a
-      # pinned, checksum-verified oasdiff. A break passes only with a pending
-      # core major version plan, which also needs contracts/v<next>/ generated.
-      - name: Check the contracts against the last release
-        run: npm run contracts:check
-
       - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
         with:
           version: v4.2.0
@@ -117,6 +110,14 @@ jobs:
 
       - name: Build
         run: npx nx run-many -t build --parallel=4
+
+      # The API, provisioning schema, env vars, events, CLI and Helm values
+      # against the newest tereo@* tag (checkout fetched every tag), with a
+      # pinned, checksum-verified oasdiff. A break passes only with a pending
+      # core major version plan, which also needs contracts/v<next>/ generated.
+      # After the build: the realtime refusal codes come from the SDK's dist.
+      - name: Check the contracts against the last release
+        run: npm run contracts:check
 
       # Reads every published package's dist, affected or not.
       - name: Check package contents, exports and dependencies
