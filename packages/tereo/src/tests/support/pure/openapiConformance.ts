@@ -42,7 +42,8 @@ const segments = (p: string) => p.split("/").filter(Boolean);
 const isParam = (segment: string) => /^(\{.+\}|:.+|\*.+)$/.test(segment);
 
 /**
- * Whether a spec path matches a route, segment by segment: a route param
+ * Whether a spec path matches a route, segment by segment and ignoring case,
+ * as Express routes do: a route param
  * matches only a spec param, and a spec param matches any concrete segment.
  * With `rest`, a final spec param also takes every remaining segment, as an
  * object key with slashes does.
@@ -56,7 +57,11 @@ const matches = (specPath: string, route: string, rest = false) => {
     (rest && last >= 0 && isParam(a[last]) && b.length > a.length);
   return (
     lengthFits &&
-    a.every((s, i) => (isParam(b[i]) ? isParam(s) : isParam(s) || s === b[i]))
+    a.every((s, i) =>
+      isParam(b[i])
+        ? isParam(s)
+        : isParam(s) || s.toLowerCase() === b[i].toLowerCase()
+    )
   );
 };
 
@@ -199,8 +204,10 @@ export const installResponseRecorder = (app: Express, file: string): void => {
     try {
       const req = this.req;
       // Without a matched route no operation produced the response: an
-      // unknown path, a CORS preflight, a refusal before routing.
-      if (!req.route) return original.call(this, body);
+      // unknown path, a refusal before routing. A CORS preflight is not an
+      // operation either, even where a route answers it.
+      if (!req.route || req.method === "OPTIONS")
+        return original.call(this, body);
       const concrete = req.originalUrl.split("?")[0];
       const routePath = req.route?.path;
       const template =

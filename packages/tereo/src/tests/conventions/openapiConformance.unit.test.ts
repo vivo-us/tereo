@@ -108,6 +108,12 @@ describe("matchOperation", () => {
     );
   });
 
+  it("ignores case and a trailing slash, as Express routes do", () => {
+    expect(matchOperation(spec, "get", "/V1/Users/ME/")?.path).toBe(
+      "/v1/users/me"
+    );
+  });
+
   it("returns null for a route the spec does not document", () => {
     expect(matchOperation(spec, "get", "/v1/nothing")).toBeNull();
   });
@@ -235,6 +241,9 @@ describe("installResponseRecorder", () => {
     app.use("/v1/refused", (_req, res) => {
       res.status(401).json({ error: "invalid_token" });
     });
+    app.options("/v1/users/:userId", (_req, res) => {
+      res.status(429).json({ error: "rate_limited" });
+    });
     app.get("/text", (_req, res) => {
       res.send("x");
     });
@@ -298,6 +307,14 @@ describe("installResponseRecorder", () => {
     expect((await fetch(`${base}/no-such-route`)).status).toBe(404);
     expect((await fetch(`${base}/v1/refused`)).status).toBe(401);
     expect((await fetch(`${base}/oauth/nope`)).status).toBe(404);
+    expect(existsSync(file)).toBe(false);
+  });
+
+  it("records nothing for a CORS preflight, even one a route answers", async () => {
+    const { base, file } = await start();
+    expect(
+      (await fetch(`${base}/v1/users/abc`, { method: "OPTIONS" })).status
+    ).toBe(429);
     expect(existsSync(file)).toBe(false);
   });
 
