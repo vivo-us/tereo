@@ -75,6 +75,12 @@ Read [README.md](README.md) first; its _Current state_ section lists what is don
   `npm run format && npm run sort-imports && npm run lint` before committing. A change to `@tereo-io/sdk`, `@tereo-io/mcp`, `@tereo-io/react`, or
   to `tereo` or `tereo-ui` (one release group, `core`, whose version tags the image), needs a
   version plan (`npm run version-plan`).
+- **Public contracts are frozen** ([docs/stability.md](docs/stability.md)): from 1.0 the `/v1` API, OAuth/SCIM,
+  events, token claims, env vars, Helm values, CLI commands, provisioning schema and the packages' exports
+  change by addition only; removing or tightening needs `/v2` or a major, after a deprecation window of 6+
+  months. Snapshots: `packages/tereo/openapi/frozen/v1.yaml` and `packages/tereo/contracts/v1/*.json`,
+  compared by `frozenOpenapi` and `frozenContracts` convention tests. Run `npm run contracts:freeze -w tereo`
+  only to record a reviewed addition, never to make a failing compare pass.
 - **ESM only.** Every package is `"type": "module"` with `.js` extensions on all relative imports,
   including directory imports (`./oauth/index.js`, not `./oauth`).
 - **Route layout** (`routes` skill; `tests/conventions/routeLayout.unit.test.ts`): folders mirror the URL; each

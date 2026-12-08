@@ -132,6 +132,14 @@ printed and written to `.openapi-conformance/report.json`, and the run fails if 
 recording is `.openapi-conformance/responses-<pid>.jsonl`, one per process; `OPENAPI_CONFORMANCE_LOG`
 overrides the path. A finding means the spec or the route is wrong: fix one of them.
 
+## Frozen contracts
+
+Two unit convention tests hold the 1.0 contract ([docs/stability.md](../../../../docs/stability.md)):
+`conventions/frozenOpenapi.unit.test.ts` compares the bundled OpenAPI with `openapi/frozen/v1.yaml`, and
+`conventions/frozenContracts.unit.test.ts` compares env vars, event types, CLI commands, Helm values and
+the provisioning schema with `contracts/v1/`. Additions pass; removals and tightening fail. After a
+reviewed addition, `npm run contracts:freeze -w tereo` rewrites the snapshots.
+
 ## Conventions inside a file
 
 - The top-level `describe` names the route (`"PATCH /v1/admin/users/:id"`) or the exported function

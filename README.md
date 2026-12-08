@@ -314,9 +314,9 @@ CI checks formatting, import order, lint and types, runs the suite in Docker wit
 tokens, and starts the release image against a fresh database.
 
 **Releases.** Core's image is published as `ghcr.io/vivo-us/tereo` and the SDK as `@tereo-io/sdk`,
-each with its own version (see [Releases](docs/code-style.md#releases)). Before 1.0, a minor
-release (0.1 → 0.2) may change the API, the SDK or the configuration; each package's
-`CHANGELOG.md` says what changed.
+each with its own version (see [Releases](docs/code-style.md#releases)). From 1.0 the public contract is frozen except for additions, with a deprecation window of at
+least 6 months before anything is removed in a major; see [docs/stability.md](docs/stability.md). Each
+package's `CHANGELOG.md` says what changed.
 
 **What is not done yet**, in order:
 
