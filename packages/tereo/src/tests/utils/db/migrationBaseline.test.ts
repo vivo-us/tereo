@@ -220,6 +220,21 @@ describe("adoptBaseline", () => {
     expect(await adoptBaseline(db.client)).toEqual({ action: "adopted" });
   });
 
+  it("is not refused over a renamed NOT NULL constraint", async () => {
+    const db = await legacyDatabase();
+    const { rows } = await db.client.query(
+      `SELECT conname FROM pg_constraint
+       WHERE conrelid = 'auth.user_link_tokens'::regclass AND contype = 'n' LIMIT 1`
+    );
+    // PostgreSQL before 18 keeps no such rows; the column's NOT NULL is the same.
+    if (rows[0]) {
+      await db.client.query(
+        `ALTER TABLE "auth"."user_link_tokens" RENAME CONSTRAINT "${rows[0].conname}" TO "renamed_not_null"`
+      );
+    }
+    expect(await adoptBaseline(db.client)).toEqual({ action: "adopted" });
+  });
+
   describe("refuses", () => {
     const refusal = async (db: { client: pg.Client }) => {
       const before = await migrationRows(db.client);
@@ -287,6 +302,17 @@ describe("adoptBaseline", () => {
         [randomUUID(), BASELINE_NAME]
       );
       expect(await refusal(db)).toContain(BASELINE_NAME);
+    });
+
+    it("a stray table, with a hint about detached partitions", async () => {
+      const db = await legacyDatabase();
+      await db.client.query(
+        `CREATE TABLE "audit"."audit_log_entries_p2020_01" (id int)`
+      );
+      const message = await refusal(db);
+      expect(message).toContain("audit.audit_log_entries_p2020_01");
+      expect(message).toContain("detached partition");
+      expect(message).toContain("--dry-run");
     });
 
     it("a schema that drifted (a dropped index)", async () => {

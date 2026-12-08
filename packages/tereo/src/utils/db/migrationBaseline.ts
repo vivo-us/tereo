@@ -73,7 +73,9 @@ const sortedObject = <T>(entries: Array<[string, T]>): Record<string, T> =>
 // and so are the constraints Postgres clones onto a foreign key when a
 // partition of the table it references is attached (`conparentid`): the
 // partition job creates partitions at run time, so two healthy databases
-// differ in them.
+// differ in them. NOT NULL constraints (`contype = 'n'`, PostgreSQL 18 and
+// later) are left out too: an older server has no such rows, and their names
+// depend on the history, so the columns' `notNull` is what is compared.
 const TABLES_SQL = `
   SELECT c.oid, n.nspname AS schema, c.relname AS name,
          CASE WHEN c.relkind = 'p' THEN pg_get_partkeydef(c.oid) END AS partition_key
@@ -153,7 +155,7 @@ export async function describeSchema(
     await client.query(
       `SELECT conrelid AS oid, conname AS name, pg_get_constraintdef(oid) AS def
        FROM pg_constraint WHERE conrelid = ANY($1)
-         AND conparentid = 0`,
+         AND conparentid = 0 AND contype <> 'n'`,
       [oids]
     )
   ).rows as Array<{ oid: number; name: string; def: string }>;
@@ -371,8 +373,13 @@ export async function adoptBaseline(
       expectedSchema
     );
     if (drift.length > 0) {
+      const strayTable = drift.some(
+        (d) => d.startsWith("table ") && d.endsWith("not in the 1.0 schema")
+      )
+        ? "\nA table that is not in the 1.0 schema may be a detached partition (a `*_pYYYY_MM` table left after `DETACH PARTITION`). Review it, then drop or reattach it. Run with --dry-run to review without writing."
+        : "";
       refuse(
-        `the database schema differs from what 0.10.0 leaves:\n  ${drift.join("\n  ")}`
+        `the database schema differs from what 0.10.0 leaves:\n  ${drift.join("\n  ")}${strayTable}`
       );
     }
 
