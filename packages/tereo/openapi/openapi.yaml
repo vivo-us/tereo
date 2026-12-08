@@ -1,6 +1,7 @@
 openapi: 3.1.0
 info:
   title: Tereo API
+  # Set to the release version when the admin UI is built (tereo-ui scripts/openapi-sync.mjs).
   version: 0.1.0
   description: |
     Tereo is a reusable application core — auth, file storage, webhooks and audit logging —
