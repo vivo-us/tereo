@@ -28,6 +28,7 @@
     "cli": "tsx src/cli/index.ts",
     "provisioning:schema": "tsx scripts/provisioningSchema.ts",
     "openapi:filters": "tsx scripts/openapi-filters.ts",
+    "contracts:freeze": "tsx scripts/contracts-freeze.ts",
     "openapi:lint": "redocly lint",
     "openapi:build": "redocly lint && redocly bundle"
   },
