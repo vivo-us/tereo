@@ -725,7 +725,6 @@ export function createWindowedBackoffLimiter(
   };
 }
 
-/** A key part that doesn't put the identifier itself (e.g. an email) in Redis. */
 /**
  * Gives a spent point back after a refusal. A refund that fails (Redis went
  * away) is logged, never thrown: it would replace the refusal the caller is
@@ -743,6 +742,7 @@ export const refundOrLog = async (
   }
 };
 
+/** A key part that doesn't put the identifier itself (e.g. an email) in Redis. */
 export const hashKeyPart = (value: string): string =>
   createHash("sha256").update(value).digest("hex");
 
