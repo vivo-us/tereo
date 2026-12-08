@@ -229,6 +229,11 @@ docker run --rm --env-file core.env ghcr.io/vivo-us/tereo-migrate:<version>
 
 Run it again with each new release's migrate image before starting that release.
 
+Upgrading from 0.x: go to 0.10.0 first. The 1.0 migrate image moves a 0.10.0 database onto the
+single 1.0 baseline migration before it migrates (`adopt-baseline`, which checks the schema first
+and refuses a database that is not what 0.10.0 leaves; `--dry-run` shows what it would do).
+Moving a database back to 0.x is not supported.
+
 The first start logs a setup token, as JSON from the `api` or `all` process; complete setup at
 `${PUBLIC_URL}/setup` as in [Getting started, step 2](#2-create-the-first-admin). In production, set `SETUP_TOKEN` instead (24+
 characters, from your secret manager): core accepts that value and never logs a token, so none

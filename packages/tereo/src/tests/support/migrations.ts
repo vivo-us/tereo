@@ -78,3 +78,33 @@ export const scratchDatabaseBefore = async (migration: string) => {
     },
   };
 };
+
+/**
+ * An empty scratch database, or a copy of `template` (a scratch database made
+ * here, with no open connection). `close` drops it.
+ */
+export const createScratchDatabase = async (template?: string) => {
+  const name = `${new URL(process.env.DATABASE_URL!).pathname.slice(1)}_baseline_${randomUUID().slice(0, 8)}`;
+  const url = new URL(process.env.DATABASE_URL!);
+  url.pathname = `/${name}`;
+  const admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await admin.connect();
+  await admin.query(
+    `CREATE DATABASE "${name}"${template ? ` TEMPLATE "${template}"` : ""}`
+  );
+  const client = new pg.Client({ connectionString: url.toString() });
+  await client.connect();
+  let closed = false;
+  return {
+    name,
+    url: url.toString(),
+    client,
+    close: async () => {
+      if (closed) return;
+      closed = true;
+      await client.end();
+      await admin.query(`DROP DATABASE IF EXISTS "${name}"`);
+      await admin.end();
+    },
+  };
+};

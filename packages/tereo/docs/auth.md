@@ -1304,29 +1304,8 @@ Issuing emits `tereo.auth.user.password-setup-link-issued`. The hourly auth clea
 
 #### Rolling deploys and rollback
 
-The migration `20261108120000_user_links` renames `auth.password_setup_tokens` to
-`auth.user_link_tokens`. During a rolling deploy, pods still on the older image fail on their
-setup-link routes (`/v1/password-setup`, the guest invite's link) and in the hourly auth cleanup
-until they are replaced. Rolling the image back past the migration needs the schema reversed first,
-which drops reset and verify links and every verification timestamp:
-
-```sql
-DELETE FROM "auth"."user_link_tokens" WHERE "purpose" <> 'setup';
-DROP INDEX "auth"."user_link_tokens_user_id_live_password_key";
-DROP INDEX "auth"."user_link_tokens_user_id_live_verify_key";
-ALTER TABLE "auth"."user_link_tokens" DROP CONSTRAINT "user_link_tokens_email_purpose_check";
-ALTER TABLE "auth"."user_link_tokens" DROP COLUMN "email", DROP COLUMN "purpose";
-ALTER INDEX "auth"."user_link_tokens_expires_at_idx" RENAME TO "password_setup_tokens_expires_at_idx";
-ALTER INDEX "auth"."user_link_tokens_token_hash_key" RENAME TO "password_setup_tokens_token_hash_key";
-ALTER TABLE "auth"."user_link_tokens" RENAME CONSTRAINT "user_link_tokens_created_by_fkey" TO "password_setup_tokens_created_by_fkey";
-ALTER TABLE "auth"."user_link_tokens" RENAME CONSTRAINT "user_link_tokens_user_id_fkey" TO "password_setup_tokens_user_id_fkey";
-ALTER TABLE "auth"."user_link_tokens" RENAME CONSTRAINT "user_link_tokens_pkey" TO "password_setup_tokens_pkey";
-ALTER TABLE "auth"."user_link_tokens" RENAME TO "password_setup_tokens";
-CREATE UNIQUE INDEX "password_setup_tokens_user_id_live_key" ON "auth"."password_setup_tokens" ("user_id") WHERE "used_at" IS NULL;
-ALTER TABLE "auth"."users" DROP COLUMN "email_verified_at";
-DROP TYPE "auth"."user_link_purpose";
-DELETE FROM "public"."_prisma_migrations" WHERE "migration_name" = '20261108120000_user_links';
-```
+The 0.9 migration that renamed `auth.password_setup_tokens` to `auth.user_link_tokens` is part of
+the 1.0 baseline. A database moved onto the baseline cannot be rolled back to a 0.x image.
 
 ### Password reset
 

@@ -1,6 +1,7 @@
 import "../preload.js";
 import { closeRedisEmitter } from "../websocket/emitters/redisEmitter.js";
 import { runGenerateSecretCli } from "./generateSecret/index.js";
+import { runAdoptBaselineCli } from "./adoptBaseline/index.js";
 import { runOutboxReplayCli } from "./outboxReplay/index.js";
 import { runRegisterCoreCli } from "./registerCore/index.js";
 import { disconnectDatabase } from "../utils/db/index.js";
@@ -33,6 +34,8 @@ async function main() {
     await runProvisionCli(args.slice(1));
   } else if (command === "provisioning-schema") {
     runProvisioningSchemaCli();
+  } else if (command === "adopt-baseline") {
+    await runAdoptBaselineCli(args.slice(1));
   } else if (command === "register-core") {
     await runRegisterCoreCli(args.slice(1));
   } else {

@@ -18,6 +18,8 @@ const ALLOWED: Record<string, string> = {
   "env.ts": "declares the two path settings",
   "telemetry/index.ts": "reads the package version",
   "utils/version.ts": "reads the package version",
+  "utils/db/migrationBaseline.ts":
+    "reads the baseline migration to checksum it",
   "utils/provisioning/load.ts": "reads provisioning documents",
   "utils/provisioning/branding.ts": "reads branding images a document names",
   "routes/controllers.ts": "serves the admin UI's build",
