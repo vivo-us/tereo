@@ -1,8 +1,7 @@
 // @module-tag unit
 // @module-tag platform
 /**
- * The env vars, event types, CLI commands, Helm values and provisioning
- * document are frozen with the /v1 API (rule A): each may grow but not lose
+ * The env vars, event types, CLI commands and Helm values are frozen with the /v1 API (rule A): each may grow but not lose
  * or tighten what `contracts/v1/` records. The compares are proven over small
  * inline pairs, then run on the real snapshots.
  */
@@ -14,13 +13,7 @@ import {
   currentEnv,
   currentEvents,
   currentHelmValues,
-  currentProvisioningSchema,
 } from "../support/pure/contractSnapshots.js";
-import {
-  compareSchemas,
-  resolverFor,
-  type Schema,
-} from "../support/pure/contractCompare.js";
 import {
   compareEnv,
   keyPaths,
@@ -82,35 +75,6 @@ describe("rule A over inline contracts", () => {
       "Helm key removed: tag",
     ]);
   });
-
-  it("fails a provisioning schema that loses or tightens a property", () => {
-    const ctx = {
-      direction: "request" as const,
-      path: "provisioning",
-      resolveFrozen: (n: unknown) => n as Schema,
-      resolveCurrent: (n: unknown) => n as Schema,
-    };
-    const doc = (props: Schema, required: string[] = []): Schema => ({
-      type: "object",
-      properties: props,
-      required,
-    });
-    const str = { type: "string" };
-    const old = doc({ version: str, service: str });
-    expect(
-      compareSchemas(old, doc({ version: str, service: str, x: str }), ctx)
-    ).toEqual([]);
-    expect(compareSchemas(old, doc({ version: str }), ctx).join()).toContain(
-      "service: property removed"
-    );
-    expect(
-      compareSchemas(
-        old,
-        doc({ version: str, service: str }, ["service"]),
-        ctx
-      ).join()
-    ).toContain("service: now required");
-  });
 });
 
 describe("the frozen contracts", () => {
@@ -152,20 +116,6 @@ describe("the frozen contracts", () => {
         "Helm key"
       ),
       message("Helm values")
-    ).toEqual([]);
-  });
-
-  it("still hold for the provisioning document schema", () => {
-    const old = frozen("provisioning.schema.json") as Schema;
-    const now = currentProvisioningSchema() as Schema;
-    expect(
-      compareSchemas(old, now, {
-        direction: "request",
-        path: "provisioning",
-        resolveFrozen: resolverFor(old),
-        resolveCurrent: resolverFor(now),
-      }),
-      message("provisioning")
     ).toEqual([]);
   });
 });

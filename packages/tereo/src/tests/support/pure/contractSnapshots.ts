@@ -3,7 +3,6 @@
  * `contracts/v1/` records. `scripts/contracts-freeze.ts` writes these; the
  * frozen-contracts test compares them with what is committed.
  */
-import { provisioningJsonSchema } from "../../../cli/provision/index.js";
 import { CONNECT_REFUSALS } from "@tereo-io/sdk/realtime";
 import { COMMAND_NAMES } from "../../../cli/commands.js";
 import type { EnvContract } from "./contractLists.js";
@@ -44,5 +43,3 @@ export const currentHelmValues = () => {
   );
   return { keys: sorted(keyPaths(parse(readFileSync(file, "utf8")))) };
 };
-
-export const currentProvisioningSchema = () => provisioningJsonSchema();

@@ -95,21 +95,25 @@ and the release notes say so.
 
 ## How CI enforces it
 
-No outside tool; these are plain tests in `packages/tereo`:
-
-- **`/v1` API.** `openapi/frozen/v1.yaml` is a snapshot of the bundled OpenAPI.
-  `src/tests/conventions/frozenOpenapi.unit.test.ts` fails on a removed path, operation, response
-  status or response property, a changed property type, a new required request property or
-  parameter, a removed enum value, a tightened input limit, and a removed or retyped webhook
-  payload property. Additions pass.
+- **`/v1` API and provisioning schema, against the last release.** `npm run openapi:breaking`
+  (`scripts/openapi-breaking.ts`) reads `openapi/bundled-openapi.yaml` and `provisioning.schema.json`
+  from the newest `tereo@*` tag and compares them with the working tree using
+  [oasdiff](https://github.com/oasdiff/oasdiff) (a pinned release, checksum-verified), failing on any
+  breaking change: a removed path, operation, response status or response field, a changed type, a new
+  required request field or parameter, a removed enum value, a tightened input limit. Additions pass,
+  and so do new enum values in responses (a warning). The provisioning schema is compared as the request
+  body of one operation. oasdiff does not look at webhooks, so the script turns each webhook into a
+  path whose response is the payload, and a removed or retyped payload property is caught like a
+  response property. `openapi/oasdiff-severity.txt` sets which changes are errors. The same command
+  checks it locally; pass another tag to compare with it.
 - **Responses match the spec.** The int suite records every JSON response and checks it against the
-  bundled OpenAPI at teardown (`src/tests/support/pure/openapiConformance.ts`), so the frozen spec
+  bundled OpenAPI at teardown (`src/tests/support/pure/openapiConformance.ts`), so the compared spec
   is true as well as stable.
 - **Other contracts.** `contracts/v1/` holds snapshots of the env vars (names and whether each is
-  required), event type names, CLI command names, Helm values keys and the provisioning schema
-  (`env.json`, `events.json`, `cli.json`, `helm-values.json`, `provisioning.schema.json`).
-  `src/tests/conventions/frozenContracts.unit.test.ts` compares them the same way.
-- **Updating a snapshot.** After an addition has been reviewed, run
+  required), event type names, CLI command names and Helm values keys (`env.json`, `events.json`,
+  `cli.json`, `helm-values.json`).
+  `src/tests/conventions/frozenContracts.unit.test.ts` compares them: additions pass, removals fail.
+- **Updating a snapshot.** After an addition to one of those lists has been reviewed, run
   `npm run contracts:freeze -w tereo` and commit the diff, so later changes are held to the larger
   contract. Never run it to make a removal or a tightening pass.
 - **Packages.** The SDK, mcp and react are held by their type tests and semver review, with a

@@ -89,6 +89,7 @@
     "test:e2e": "node scripts/ci/test-e2e.ts",
     "e2e:browsers": "npm run e2e:browsers -w tereo-e2e",
     "openapi:check": "npm run openapi:build -w tereo && git diff --exit-code packages/tereo/openapi/bundled-openapi.yaml",
+    "openapi:breaking": "node scripts/openapi-breaking.ts",
     "helm:lint": "node scripts/ci/helm-lint.ts",
     "docker:smoke": "node scripts/ci/docker-smoke.ts",
     "prisma:generate": "nx run-many -t generate"

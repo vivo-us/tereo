@@ -2,7 +2,7 @@
 // the one deliberate way to change them. A snapshot moves only when the
 // contract is meant to: the compare tests name this script in their failures.
 import "./openapi-env.js";
-import { copyFileSync, mkdirSync, writeFileSync } from "fs";
+import { mkdirSync, writeFileSync } from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -13,13 +13,6 @@ interface Writer {
   name: string;
   write: () => string;
 }
-
-/** A byte copy: the snapshot is exactly what the build produced. */
-const copy = (from: string, to: string) => {
-  mkdirSync(path.dirname(root(to)), { recursive: true });
-  copyFileSync(root(from), root(to));
-  return to;
-};
 
 /** A JSON snapshot of the current state, one trailing newline. */
 const json = (to: string, value: unknown) => {
@@ -33,10 +26,6 @@ const snapshots =
   await import("../src/tests/support/pure/contractSnapshots.js");
 
 const WRITERS: Writer[] = [
-  {
-    name: "OpenAPI",
-    write: () => copy("openapi/bundled-openapi.yaml", "openapi/frozen/v1.yaml"),
-  },
   {
     name: "env vars",
     write: () => json("contracts/v1/env.json", snapshots.currentEnv()),
@@ -53,14 +42,6 @@ const WRITERS: Writer[] = [
     name: "Helm values",
     write: () =>
       json("contracts/v1/helm-values.json", snapshots.currentHelmValues()),
-  },
-  {
-    name: "provisioning schema",
-    write: () =>
-      json(
-        "contracts/v1/provisioning.schema.json",
-        snapshots.currentProvisioningSchema()
-      ),
   },
 ];
 

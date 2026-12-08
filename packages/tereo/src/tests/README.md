@@ -134,12 +134,12 @@ overrides the path. A finding means the spec or the route is wrong: fix one of t
 
 ## Frozen contracts
 
-Two unit convention tests hold the 1.0 contract ([docs/stability.md](../../../../docs/stability.md)):
-`conventions/frozenOpenapi.unit.test.ts` compares the bundled OpenAPI with `openapi/frozen/v1.yaml`, and
-`conventions/frozenContracts.unit.test.ts` compares env vars, event types, CLI commands, Helm values and
-the provisioning schema with `contracts/v1/`. Additions pass; removals and tightening fail. What they
-do not check (status and error-code changes, meaning, defaults, exports) is review-only, listed in the doc. After a
-reviewed addition, `npm run contracts:freeze -w tereo` rewrites the snapshots.
+One unit convention test holds the 1.0 contract's lists ([docs/stability.md](../../../../docs/stability.md)):
+`conventions/frozenContracts.unit.test.ts` compares env vars, event types, CLI commands and Helm values
+with `contracts/v1/`. The HTTP API and the provisioning schema are not tests: CI runs oasdiff against the
+last release (`npm run openapi:breaking` at the repo root). Additions pass; removals and tightening fail.
+What they do not check (status and error-code changes, meaning, defaults, exports) is review-only, listed in
+the doc. After a reviewed addition, `npm run contracts:freeze -w tereo` rewrites the snapshots.
 
 ## Conventions inside a file
 

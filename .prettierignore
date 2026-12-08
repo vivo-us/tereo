@@ -9,9 +9,8 @@ package-lock.json
 .nx/
 # Go templates, not YAML Prettier can parse.
 charts/*/templates/
-# Written by generators (openapi:build, provisioning:schema, contracts:freeze); CI diffs the bundle against its output.
+# Written by generators (openapi:build, provisioning:schema); CI diffs the bundle against its output.
 packages/tereo/openapi/bundled-openapi.yaml
-packages/tereo/openapi/frozen/
 packages/tereo-sdk/src/provisioning.schema.json
 packages/tereo-ui/public/openapi/
 # A built UI, served as-is by the tests.
