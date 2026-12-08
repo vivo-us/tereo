@@ -9,6 +9,19 @@ export interface EmittedEvent {
 }
 
 /**
+ * Drops the log's trigger, which is not part of core's schema: adopt-baseline
+ * refuses a database whose schema differs. `installOutboxLog` puts it back.
+ */
+export const removeOutboxLogTrigger = async (): Promise<void> => {
+  await prisma.$executeRawUnsafe(`
+    DO $$ BEGIN
+      IF to_regclass('"core"."outbox"') IS NOT NULL THEN
+        DROP TRIGGER IF EXISTS outbox_test_log ON "core"."outbox";
+      END IF;
+    END $$`);
+};
+
+/**
  * Copies every row written to `core.outbox` into `test_support.outbox_log`,
  * emptied here at the start of a run.
  *

@@ -30,6 +30,11 @@ export async function setup() {
       env: process.env,
       stdio: ["ignore", "ignore", "inherit"],
     });
+  // As the migrate image does: a test database still on the 0.x chain is
+  // moved onto the 1.0 baseline first (a no-op otherwise).
+  const { removeOutboxLogTrigger } = await import("../support/outboxLog.js");
+  await removeOutboxLogTrigger();
+  run(["tsx", "src/scripts/adoptBaseline.ts"]);
   run(["prisma", "migrate", "deploy"]);
   run(["tsx", "src/scripts/seed.ts"]);
 
