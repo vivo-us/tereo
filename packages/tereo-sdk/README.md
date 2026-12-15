@@ -310,6 +310,62 @@ is sent escaped as one segment.
 The request handler and its transport-level types are published separately as
 `@tereo-io/sdk/handler`, because several of them share names with the SDK-level types.
 
+## Devices and local token verification
+
+`@tereo-io/sdk/device` (Node only) is for a non-human agent, such as a robot or a server-side CLI,
+whose service declares `devices` in its provisioning document. It enrols through a code a person
+approves in the admin UI, then signs in with its own key: OAuth device authorization (RFC 8628) with
+DPoP (RFC 9449), dynamic client registration and management (RFC 7591, 7592) and `private_key_jwt`
+client assertions (RFC 7523).
+
+```ts
+import { FileKeyStore, createDeviceClient } from "@tereo-io/sdk/device";
+
+const device = createDeviceClient({
+  issuer: "https://core.example.com",
+  clientId: "robots-devices",
+  keyStore: new FileKeyStore("/var/lib/robot/device.json"),
+});
+
+if (!(await device.getState())) {
+  await device.enrol({
+    name: "Robot 7",
+    onPrompt: ({ userCode, verificationUri, qrText }) => {
+      console.log(`Open ${verificationUri} and enter ${userCode}`, qrText);
+    },
+  });
+}
+
+const token = await device.getAccessToken(); // cached, renewed before it expires
+await device.rotateKey(); // two keys overlap, then the old one is dropped
+```
+
+`reenrol()` enrols the stored device again with a new key, for one core marked
+`reenrolment_required`; `unenrol()` revokes it. The key store holds private keys: `FileKeyStore`
+writes a `0600` file atomically, and a hardware-backed store implements `KeyStore` (`load`, `save`,
+optional `clear`). `save` must be durable, since the registration access token changes on every use.
+Keys are ES256 by default; `algorithm` on `enrol` selects ES384 or ES512, within the service's
+`allowedKeyAlgorithms`.
+
+An app service verifies a device's (or any user's) access token without calling core, against core's
+JWKS:
+
+```ts
+import { createAccessTokenVerifier } from "@tereo-io/sdk";
+
+const verify = createAccessTokenVerifier({
+  issuer: "https://core.example.com",
+  audience: "robots",
+});
+const claims = await verify(token); // throws AccessTokenError
+console.log(claims.tereo_device?.owner);
+```
+
+Keys are cached and refetched for an unknown `kid` (at most every 30 seconds), so who a token names
+keeps verifying through a core outage. A signature says nothing about what the caller may do or
+whether the device was revoked a moment ago: rights still come from introspection or the permission
+check.
+
 ## Testing
 
 `@tereo-io/sdk/testing` exports `startFakeCore()`: an in-process stand-in for core that answers what
