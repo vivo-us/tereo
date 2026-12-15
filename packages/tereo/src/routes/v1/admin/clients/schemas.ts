@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   UNSAFE_REDIRECT_URI_MESSAGE,
   isSafeRedirectUri,
+  wildcardUriProblems,
 } from "../../../../utils/redirectUris.js";
 
 // Login clients only. A machine identity (client_credentials) is a service,
@@ -39,6 +40,8 @@ export const CreateClientSchema = z
     audience: AudienceSchema.default([]),
     // true: users' tokens from this client may open core's socket for permission and session signals without a core scope.
     liveEvents: z.boolean().default(false),
+    // true: redirect and post-logout URIs may be one-label wildcards (`https://*.preview.example.com/callback`), for development clients.
+    wildcardRedirectUris: z.boolean().default(false),
   })
   .refine(
     (data) => {
@@ -66,7 +69,17 @@ export const CreateClientSchema = z
       message: "Public clients must have at least one redirect URI",
       path: ["redirectUris"],
     }
-  );
+  )
+  .superRefine((data, ctx) => {
+    for (const field of ["redirectUris", "postLogoutRedirectUris"] as const) {
+      for (const message of wildcardUriProblems(
+        data[field],
+        data.wildcardRedirectUris
+      )) {
+        ctx.addIssue({ code: "custom", path: [field], message });
+      }
+    }
+  });
 
 export const ClientIdParamSchema = z.object({
   id: z.guid(),

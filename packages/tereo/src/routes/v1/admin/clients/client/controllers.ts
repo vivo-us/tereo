@@ -3,6 +3,7 @@ import { UserType } from "../../../../../../prisma/generated/client/index.js";
 import { invalidateAfterWrite } from "../../../../../utils/branding/write.js";
 import { disconnectTokenSocketsTx } from "../../../../../utils/realtime.js";
 import { assertIfMatch, lockRow } from "../../../../../middleware/etag.js";
+import { wildcardUriProblems } from "../../../../../utils/redirectUris.js";
 import { UpdateClientSchema, type UpdateClientInput } from "./schemas.js";
 import { withTransaction } from "../../../../../utils/transaction.js";
 import { generateClientSecret } from "../../../../../utils/crypto.js";
@@ -31,6 +32,7 @@ import {
   ForbiddenError,
   ManagedByProvisioningError,
   NotFoundError,
+  ValidationError,
 } from "../../../../../utils/errors.js";
 import {
   logAuditTx,
@@ -71,7 +73,9 @@ const refuseProvisioned = (client: { provisioned: boolean }) => {
  * The admin UI's client type, grant types and redirect URIs follow from
  * UI_BASE_URL and are set at every start (`loginClientConfig`); an edit would
  * only lock the UI out until the next one. Consent is always skipped for it
- * and its audience comes from its scopes, so those two have no effect.
+ * and its audience comes from its scopes, so those two have no effect. Its
+ * redirect URIs stay exact: a wildcard would hand core's own client's codes
+ * to any page it matched.
  * The scopes the UI signs in with are put back at every start too: more may
  * be added, none of those removed. Post-logout URIs stay on the UI's origin.
  */
@@ -82,6 +86,7 @@ const refuseLockedLoginClientFields = (body: UpdateClientInput) => {
       "grantTypes",
       "clientType",
       "consentRequired",
+      "wildcardRedirectUris",
       "audience",
     ] as const
   ).filter((field) => body[field] !== undefined);
@@ -187,6 +192,20 @@ export const updateClient = async (req: Request, res: Response) => {
   const effectiveGrantTypes = body.grantTypes ?? existingClient.grantTypes;
   const effectiveRedirectUris =
     body.redirectUris ?? existingClient.redirectUris;
+
+  // Checked against the client as it will be, so turning
+  // wildcardRedirectUris off with wildcard URIs left is refused too.
+  const wildcardIssues = (
+    ["redirectUris", "postLogoutRedirectUris"] as const
+  ).flatMap((field) =>
+    wildcardUriProblems(
+      body[field] ?? existingClient[field],
+      body.wildcardRedirectUris ?? existingClient.wildcardRedirectUris
+    ).map((message) => ({ path: field, message }))
+  );
+  if (wildcardIssues.length > 0) {
+    throw new ValidationError("Invalid wildcard redirect URIs", wildcardIssues);
+  }
 
   if (effectiveClientType === "public") {
     const invalidGrants = effectiveGrantTypes.filter(

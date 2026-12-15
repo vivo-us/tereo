@@ -1,11 +1,14 @@
 import { generateAuthorizationCode, generateRandomString } from "./crypto.js";
 import { LOGIN_CLIENT, SYSTEM_USER_ID } from "../definitions/index.js";
 import { notifyRevokedTx, revokeBrowserSessions } from "./sessions.js";
+import { httpOrigin, matchesRegisteredUri } from "./redirectUris.js";
 import { maySelectOrganization } from "./supportAccess.js";
 import { recordSessionsRevoked } from "./sessionEvents.js";
 import { withTransaction } from "./transaction.js";
 import type { Request, Response } from "express";
 import { emitTx, logAuditTx } from "./outbox.js";
+import { isWildcard } from "./originPatterns.js";
+import { uiBaseUrl } from "./publicOrigins.js";
 import type { Prisma } from "./db/prisma.js";
 import { OAuth2Error } from "./errors.js";
 import db from "./db/index.js";
@@ -406,7 +409,7 @@ export const authorizeRestartParams = (
 
 /** A UI page URL with the given query parameters. */
 export const uiUrl = (path: string, params: Record<string, string>): string => {
-  const url = new URL(`${env.UI_BASE_URL}${path}`);
+  const url = new URL(`${uiBaseUrl()}${path}`);
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value);
   }
@@ -414,25 +417,28 @@ export const uiUrl = (path: string, params: Record<string, string>): string => {
 };
 
 /**
- * The origin of an http(s) URI, or null for any other (a native app's
- * custom scheme has no origin a browser page could send).
+ * Whether `uri` is one of the client's redirect URIs for this request:
+ * registered, or matched by a registered wildcard when the client allows
+ * them. The admin UI's client also takes the UI's callback at the alternate
+ * public origin the request came in at, where the UI is served too.
  */
-export const httpOrigin = (uri: string): string | null => {
-  try {
-    const url = new URL(uri);
-    return url.protocol === "https:" || url.protocol === "http:"
-      ? url.origin
-      : null;
-  } catch {
-    return null;
-  }
-};
+export const isClientRedirectUri = (
+  client: {
+    clientId: string;
+    redirectUris: string[];
+    wildcardRedirectUris: boolean;
+  },
+  uri: string
+): boolean =>
+  matchesRegisteredUri(client.redirectUris, client.wildcardRedirectUris, uri) ||
+  (client.clientId === LOGIN_CLIENT.clientId &&
+    uri === `${uiBaseUrl()}/callback`);
 
 /**
  * Where a user goes to sign in to a client again when no authorize request is
  * at hand (after logging out of it): the admin UI's root for core's own
- * client, otherwise the origin of the client's first web redirect URI, and
- * the UI's root for a client with none (a native app).
+ * client, otherwise the origin of the client's first web redirect URI that is
+ * not a wildcard, and the UI's root for a client with none (a native app).
  */
 export const clientSignInUrl = (client: {
   clientId: string;
@@ -441,6 +447,9 @@ export const clientSignInUrl = (client: {
   const origin =
     client.clientId === LOGIN_CLIENT.clientId
       ? null
-      : client.redirectUris.map(httpOrigin).find((o) => o !== null);
-  return `${origin ?? env.UI_BASE_URL}/`;
+      : client.redirectUris
+          .filter((uri) => !isWildcard(uri))
+          .map(httpOrigin)
+          .find((o) => o !== null);
+  return `${origin ?? uiBaseUrl()}/`;
 };

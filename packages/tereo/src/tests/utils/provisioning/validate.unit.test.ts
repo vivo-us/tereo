@@ -59,6 +59,7 @@ const clientOf = (
   consentRequired: true,
   trustedCoreScopes: [],
   liveEvents: false,
+  wildcardRedirectUris: false,
   ...c,
 });
 

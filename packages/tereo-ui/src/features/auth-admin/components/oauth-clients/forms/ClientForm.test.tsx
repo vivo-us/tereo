@@ -30,6 +30,7 @@ const stored: OAuthClient = {
   trustedCoreScopes: [],
   consentRequired: true,
   liveEvents: false,
+  wildcardRedirectUris: false,
   provisioned: false,
   unprovisionedAt: null,
   ownerId: "u1",
@@ -187,5 +188,32 @@ describe("ClientForm live updates", () => {
     renderForm({ ...stored, liveEvents: true });
 
     expect(screen.getByLabelText("Live updates")).toBeChecked();
+  });
+});
+
+describe("ClientForm wildcard redirect URIs", () => {
+  it("sends wildcardRedirectUris on create, off by default", async () => {
+    const user = userEvent.setup();
+    const onSubmit = renderForm();
+
+    expect(screen.getByLabelText("Wildcard redirect URIs")).not.toBeChecked();
+    await user.type(screen.getByLabelText(/^Name/), "Preview App");
+    await user.click(screen.getByLabelText("Wildcard redirect URIs"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      wildcardRedirectUris: true,
+    });
+  });
+
+  it("sends only the change when editing", async () => {
+    const user = userEvent.setup();
+    const onSubmit = renderForm({ ...stored, wildcardRedirectUris: true });
+
+    expect(screen.getByLabelText("Wildcard redirect URIs")).toBeChecked();
+    await user.click(screen.getByLabelText("Wildcard redirect URIs"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSubmit.mock.calls[0][0]).toEqual({ wildcardRedirectUris: false });
   });
 });

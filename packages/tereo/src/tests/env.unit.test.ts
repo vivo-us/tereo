@@ -226,6 +226,61 @@ describe("EnvSchema", () => {
     }
   );
 
+  describe("origin patterns", () => {
+    it("accepts one-label patterns in CORS_ALLOWED_ORIGINS", () => {
+      expect(
+        issuesFor({
+          CORS_ALLOWED_ORIGINS:
+            "https://core.example.com,https://*.preview.example.com",
+        })
+      ).toEqual([]);
+      expect(
+        parse({ CORS_ALLOWED_ORIGINS: "http://*.localhost:5173" })
+          .CORS_ALLOWED_ORIGINS
+      ).toEqual(["http://*.localhost:5173"]);
+    });
+
+    it.each([
+      "https://*.com",
+      "https://*.co.uk",
+      "http://*.example.com",
+      "https://a.*.example.com",
+      "https://*.example.com/path",
+    ])("refuses the CORS pattern %s", (pattern) => {
+      expect([
+        ...new Set(issuesFor({ CORS_ALLOWED_ORIGINS: pattern })),
+      ]).toEqual(["CORS_ALLOWED_ORIGINS"]);
+    });
+
+    it("reads ALTERNATE_PUBLIC_ORIGINS as exact origins and patterns", () => {
+      expect(parse({}).ALTERNATE_PUBLIC_ORIGINS).toEqual([]);
+      expect(
+        parse({
+          ALTERNATE_PUBLIC_ORIGINS:
+            "https://*.preview.example.com, http://127.0.0.1:4012",
+        }).ALTERNATE_PUBLIC_ORIGINS
+      ).toEqual(["https://*.preview.example.com", "http://127.0.0.1:4012"]);
+    });
+
+    it.each([
+      "https://core.example.com/",
+      "https://*.com",
+      "not a url",
+      "https://*.example.com/x",
+    ])("refuses the alternate origin %s", (value) => {
+      expect(() => parse({ ALTERNATE_PUBLIC_ORIGINS: value })).toThrow(
+        /ALTERNATE_PUBLIC_ORIGINS/
+      );
+    });
+
+    it("refuses ALTERNATE_PUBLIC_ORIGINS in production", () => {
+      expect(
+        issuesFor({ ALTERNATE_PUBLIC_ORIGINS: "https://*.preview.example.com" })
+      ).toEqual(["ALTERNATE_PUBLIC_ORIGINS"]);
+      expect(issuesFor({ ALTERNATE_PUBLIC_ORIGINS: "" })).toEqual([]);
+    });
+  });
+
   describe("INTERNAL_NETWORK_CIDRS", () => {
     it("is unset by default and parses a list", () => {
       expect(parse({}).INTERNAL_NETWORK_CIDRS).toBeUndefined();
