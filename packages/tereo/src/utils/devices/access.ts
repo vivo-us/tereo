@@ -105,3 +105,31 @@ export const assertNotDeviceMember = async (userId: string): Promise<void> => {
     );
   }
 };
+
+/**
+ * 403 for a caller who may administer no device at all: without
+ * `tereo.devices.read` and the owner or admin of no active organization.
+ * Checked before the device is looked up, so such a caller learns nothing.
+ */
+export const assertMayAdministerDevices = async (
+  caller: Caller
+): Promise<void> => {
+  if (hasPermission(caller.permissions, PERMISSIONS.DEVICES.READ)) return;
+  if (caller.userType !== "guest" && caller.userType !== "device") {
+    const memberships = await db.organizations.getUserOrganizations(
+      caller.userId
+    );
+    for (const org of memberships) {
+      if (
+        org.isActive &&
+        (org.memberRole === "owner" || org.memberRole === "admin") &&
+        (await administersDevicesOf(caller, org.id))
+      ) {
+        return;
+      }
+    }
+  }
+  throw new ForbiddenError(
+    `The following permission is required: ${PERMISSIONS.DEVICES.READ}, or the owner or admin tier of an organization`
+  );
+};

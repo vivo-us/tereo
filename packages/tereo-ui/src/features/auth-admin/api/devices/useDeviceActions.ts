@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { errorDescriptionOf } from "@/utils/apiErrors";
+import { etagOf, ifMatch, versioned } from "@/lib/etag";
 import type { Device } from "@/lib/types/device";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
@@ -27,8 +28,17 @@ const useDeviceActions = (scope: DeviceScope) => {
     toast.error(errorDescriptionOf(error, fallback));
 
   const rename = useMutation({
-    mutationFn: async ({ id, name }: { id: string; name: string }) =>
-      (await axios.patch<Device>(`${base}/${id}`, { name })).data,
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      // The dialog opens from a list row, which carries no ETag.
+      const current = versioned(await axios.get<Device>(`${base}/${id}`));
+      return (
+        await axios.patch<Device>(
+          `${base}/${id}`,
+          { name },
+          ifMatch(etagOf(current))
+        )
+      ).data;
+    },
     onSuccess: async () => {
       await settle();
       toast.success("Device renamed");

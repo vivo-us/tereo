@@ -1,4 +1,5 @@
 import { e2e } from "../config.js";
+import { randomBytes } from "crypto";
 import path from "path";
 
 /**
@@ -34,6 +35,11 @@ export const coreEnv = (): NodeJS.ProcessEnv => ({
   FILE_SERVICE_TEMP_PATH: path.join(e2e.storagePath, "temp"),
 
   SETUP_TOKEN: e2e.setupToken,
+
+  // A service that enrols devices (src/fixtures/provisioning/), for the
+  // device enrolment spec. Its secret is never used, so any strong one does.
+  PROVISIONING_PATH: path.join(e2e.packageRoot, "src/fixtures/provisioning"),
+  E2E_AGENT_SERVICE_SECRET: `tereo_sk_${randomBytes(32).toString("base64url")}`,
 
   // The mail catcher is plaintext SMTP on localhost.
   NOTIFICATIONS_ALLOW_PRIVATE_HOSTS: "true",

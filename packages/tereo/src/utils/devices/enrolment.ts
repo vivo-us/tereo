@@ -111,7 +111,9 @@ export const pollDeviceCode = async (
     );
   }
 
-  return await withTransaction(async (tx) => {
+  // A pending poll records itself and answers an error: decided inside the
+  // transaction, thrown once it commits.
+  const outcome = await withTransaction(async (tx) => {
     await db.deviceAuthorizations.lockById(row.id, tx);
     const current = (await db.deviceAuthorizations.findByDeviceCodeHash(
       row.deviceCodeHash,
@@ -142,13 +144,12 @@ export const pollDeviceCode = async (
         },
         tx
       );
-      if (tooSoon) {
-        throw deviceCodeError("slow_down", "Poll less often");
-      }
-      throw deviceCodeError(
-        "authorization_pending",
-        "The request is waiting for approval"
-      );
+      return tooSoon
+        ? deviceCodeError("slow_down", "Poll less often")
+        : deviceCodeError(
+            "authorization_pending",
+            "The request is waiting for approval"
+          );
     }
     const initialToken = newSecretToken();
     await db.deviceAuthorizations.updateById(
@@ -170,6 +171,8 @@ export const pollDeviceCode = async (
       scope: REGISTRATION_SCOPE,
     };
   });
+  if (outcome instanceof OAuth2Error) throw outcome;
+  return outcome;
 };
 
 export interface RegistrationMetadata {

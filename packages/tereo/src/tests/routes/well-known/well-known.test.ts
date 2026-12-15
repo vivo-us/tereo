@@ -157,11 +157,13 @@ describe("/.well-known", () => {
         expect(
           Array.isArray(config.token_endpoint_auth_methods_supported)
         ).toBe(true);
-        // Basic auth for confidential clients, none (PKCE) for public ones; a
-        // client_secret in the body is not accepted.
+        // Basic auth for confidential clients, none (PKCE) for public ones,
+        // and signed client assertions for devices; a client_secret in the
+        // body is not accepted.
         expect(config.token_endpoint_auth_methods_supported).toEqual([
           "client_secret_basic",
           "none",
+          "private_key_jwt",
         ]);
       });
 
