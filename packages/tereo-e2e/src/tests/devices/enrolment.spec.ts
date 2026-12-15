@@ -1,6 +1,6 @@
 import { adminAccessToken, expect, test } from "../../fixtures/index.js";
-import { createDeviceClient } from "@tereo-io/sdk/device";
 import type { DeviceState, KeyStore } from "@tereo-io/sdk/device";
+import { createDeviceClient } from "@tereo-io/sdk/device";
 import { e2e } from "../../config.js";
 
 /** Keeps the device's credentials in memory, as a test needs nothing more. */
@@ -54,11 +54,8 @@ test("a device enrols itself, a person approves it at /device, and it gets token
   await page.goto(await prompt);
   await expect(page.getByText("e2e runner")).toBeVisible();
   const organization = page.getByRole("combobox", { name: "Organization" });
-  if (await organization.isVisible()) {
-    await organization.click();
-    await page.getByRole("option", { name: org.name }).click();
-  }
-  await page.getByRole("radio", { name: "Me" }).check();
+  await organization.selectOption({ label: org.name });
+  await page.getByRole("radio", { name: "Me", exact: true }).check();
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText(/^Approved\./)).toBeVisible();
 
@@ -66,7 +63,10 @@ test("a device enrols itself, a person approves it at /device, and it gets token
   const token = await device.getAccessToken();
   expect(decodeClaims(token)).toMatchObject({
     org_id: org.id,
-    tereo_device: { service: "e2e-agent", owner: { type: "user", id: adminId } },
+    tereo_device: {
+      service: "e2e-agent",
+      owner: { type: "user", id: adminId },
+    },
   });
 
   await device.unenrol();

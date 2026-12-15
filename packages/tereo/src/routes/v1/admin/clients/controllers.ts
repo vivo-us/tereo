@@ -1,9 +1,4 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
-import {
-  CreateClientSchema,
-  IncludeDevicesSchema,
-  ListClientsQuerySchema,
-} from "./schemas.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { formatClient } from "../../../../utils/transformers.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
@@ -23,6 +18,11 @@ import {
   generateClientId,
   generateClientSecret,
 } from "../../../../utils/crypto.js";
+import {
+  CreateClientSchema,
+  IncludeDevicesSchema,
+  ListClientsQuerySchema,
+} from "./schemas.js";
 import {
   assertMayChangeAudience,
   canManageAllClients,

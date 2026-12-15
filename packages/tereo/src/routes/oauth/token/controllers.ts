@@ -1,10 +1,7 @@
 import { TokenRequestSchema, TokenRequestSchemaLoose } from "./schemas.js";
 import { maySetClientCookies } from "../../../middleware/originCheck.js";
 import { DEVICE_CODE_GRANT } from "../../../utils/devices/codes.js";
-import {
-  deviceCodeGrant,
-  privateKeyJwtGrant,
-} from "./devices.js";
+import { deviceCodeGrant, privateKeyJwtGrant } from "./devices.js";
 import { acquireLock, releaseLock } from "../../../utils/redis.js";
 import type { ClientRecord } from "../../../utils/db/clients.js";
 import { validateBody } from "../../../utils/validateReq.js";

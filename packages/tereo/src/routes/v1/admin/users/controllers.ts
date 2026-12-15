@@ -1,10 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { formatAdminUser, formatUser } from "../../../../utils/transformers.js";
-import {
-  CreateUserSchema,
-  IncludeDevicesSchema,
-  ListUsersQuerySchema,
-} from "./schemas.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { ConflictError } from "../../../../utils/errors.js";
@@ -20,6 +15,11 @@ import {
   pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
+import {
+  CreateUserSchema,
+  IncludeDevicesSchema,
+  ListUsersQuerySchema,
+} from "./schemas.js";
 
 export const createUser = async (req: Request, res: Response) => {
   refuseQuery(req);

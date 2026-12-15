@@ -1,5 +1,5 @@
 import type { DeviceAuthorizationRow } from "../../../../../utils/db/deviceAuthorizations.js";
-import { parseDevicePolicy, type DevicePolicy } from "../../../../../utils/devices/policy.js";
+import { ApproveDeviceSchema, DeviceApprovalParamsSchema } from "./schemas.js";
 import { enrolmentRights } from "../../../../../utils/devices/access.js";
 import { withTransaction } from "../../../../../utils/transaction.js";
 import { validateUser } from "../../../../../middleware/auth.js";
@@ -7,6 +7,14 @@ import { logAuditTx } from "../../../../../utils/outbox.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import env from "../../../../../env.js";
+import {
+  formatDevice,
+  ownerOf,
+} from "../../../../../utils/devices/lifecycle.js";
+import {
+  parseDevicePolicy,
+  type DevicePolicy,
+} from "../../../../../utils/devices/policy.js";
 import {
   deviceUserCodeIp,
   deviceUserCodeUser,
@@ -17,25 +25,17 @@ import {
   normalizeUserCode,
 } from "../../../../../utils/devices/codes.js";
 import {
-  BadRequestError,
-  ConflictError,
-  ForbiddenError,
-  NotFoundError,
-} from "../../../../../utils/errors.js";
-import {
-  formatDevice,
-  ownerOf,
-} from "../../../../../utils/devices/lifecycle.js";
-import {
-  ApproveDeviceSchema,
-  DeviceApprovalParamsSchema,
-} from "./schemas.js";
-import {
   refuseBody,
   refuseQuery,
   validateBody,
   validateParams,
 } from "../../../../../utils/validateReq.js";
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from "../../../../../utils/errors.js";
 
 const notFound = () =>
   new NotFoundError("No pending device request has this code");
@@ -59,7 +59,9 @@ const pendingRequest = async (
   const request = code
     ? await db.deviceAuthorizations.findByUserCodeHash(hashCode(code))
     : null;
-  const policy = request ? parseDevicePolicy(request.service.devicePolicy) : null;
+  const policy = request
+    ? parseDevicePolicy(request.service.devicePolicy)
+    : null;
   if (
     !request ||
     !policy ||
@@ -112,7 +114,11 @@ export const getDeviceApproval = async (req: Request, res: Response) => {
   }
 
   res.json({
-    userCode: formatUserCode(normalizeUserCode(validateParams(DeviceApprovalParamsSchema, req).userCode)!),
+    userCode: formatUserCode(
+      normalizeUserCode(
+        validateParams(DeviceApprovalParamsSchema, req).userCode
+      )!
+    ),
     status: request.status,
     service: {
       id: request.service.id,
@@ -144,7 +150,8 @@ export const approveDeviceApproval = async (req: Request, res: Response) => {
   const device = await reenrolledDevice(request);
 
   let organizationId: string;
-  let owner: { type: "user"; id: string } | { type: "organization"; id: string };
+  let owner:
+    { type: "user"; id: string } | { type: "organization"; id: string };
   if (device) {
     organizationId = device.organizationId;
     owner = ownerOf(device);
@@ -170,7 +177,11 @@ export const approveDeviceApproval = async (req: Request, res: Response) => {
   }
   const rights = await enrolmentRights(auth, organizationId, policy);
   const self = owner.type === "user" && owner.id === auth.userId;
-  if (!(self ? rights.maySelfEnrol || rights.mayEnrolOthers : rights.mayEnrolOthers)) {
+  if (
+    !(self
+      ? rights.maySelfEnrol || rights.mayEnrolOthers
+      : rights.mayEnrolOthers)
+  ) {
     throw new ForbiddenError(
       self
         ? "You may not enrol a device for yourself in this organization"
@@ -198,7 +209,11 @@ export const approveDeviceApproval = async (req: Request, res: Response) => {
       request.userCodeHash,
       tx
     );
-    if (!current || current.status !== "pending" || current.expiresAt <= new Date()) {
+    if (
+      !current ||
+      current.status !== "pending" ||
+      current.expiresAt <= new Date()
+    ) {
       throw notFound();
     }
     if (!device) {

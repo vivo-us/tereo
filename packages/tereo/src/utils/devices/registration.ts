@@ -1,12 +1,12 @@
 import { DeviceRegistrationSchema } from "../../routes/oauth/register/schemas.js";
 import { InvalidDeviceKeyError, parseDeviceKey, publicJwk } from "./keys.js";
-import { dpopToken, verifyDpopProof } from "./dpop.js";
 import type { RegistrationMetadata } from "./enrolment.js";
-import type { DeviceRow } from "../db/devices.js";
+import { dpopToken, verifyDpopProof } from "./dpop.js";
+import { hashCode, newSecretToken } from "./codes.js";
 import { AppError, OAuth2Error } from "../errors.js";
 import { DEVICE_KEY_ALGORITHMS } from "./policy.js";
+import type { DeviceRow } from "../db/devices.js";
 import type { DevicePolicy } from "./policy.js";
-import { hashCode, newSecretToken } from "./codes.js";
 import { trimTrailing } from "../strings.js";
 import { storedKeys } from "./keys.js";
 import type { Request } from "express";
@@ -126,7 +126,10 @@ export const authenticateRegistration = async (
   if (device.status !== "active") {
     throw invalidDpopToken("The device is not active");
   }
-  const { jkt } = await verifyDpopProof(req, { accessToken: token, status: 401 });
+  const { jkt } = await verifyDpopProof(req, {
+    accessToken: token,
+    status: 401,
+  });
   const registered = await Promise.all(
     storedKeys(device.keys).map((k) => parseDeviceKey(k, DEVICE_KEY_ALGORITHMS))
   );

@@ -922,6 +922,10 @@ tags:
     description: Admin endpoints for system settings
   - name: Admin - Services
     description: Admin endpoints for app services — credentials, activation and access approval
+  - name: Devices
+    description: Non-human agents enrolled for an app service - a person approves each, and it signs in with its own keys. Account, approval and admin operations.
+  - name: OAuth2/OIDC - Device Enrolment
+    description: Device authorization (RFC 8628), dynamic client registration (RFC 7591/7592) and DPoP (RFC 9449) for enrolling a device
   - name: Admin - Integrations
     description: Admin endpoints for integrations — machine clients for external parties, org-bound or platform, with their roles and audiences
   - name: Admin - Branding
@@ -1285,6 +1289,1140 @@ paths:
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
           $ref: '#/components/responses/ProtocolServerErrorResponse'
+  /oauth/device-authorization:
+    post:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Start a device enrolment
+      description: |
+        The device authorization request (RFC 8628 section 3.1) with which a
+        non-human agent asks to be enrolled for an app service. Nothing here is
+        available until a provisioning document declares `service.devices` for the
+        service; the `client_id` is that block's `clientId`, a public client for this
+        endpoint and the device code grant only.
+
+        Send a DPoP proof (RFC 9449, header `DPoP`, `typ: dpop+jwt`, `alg` `ES256`,
+        `ES384` or `ES512`, the public key in `jwk`; claims `jti`, `htm`, `htu`
+        (`<PUBLIC_URL>/oauth/device-authorization`) and `iat` within 60 seconds).
+        The key it names is the one every later step must come from: the poll, and
+        the registration. The body is form-encoded.
+
+        A person then enters `user_code` at `verification_uri` (the admin UI's
+        `/device` page) and approves it (`/v1/account/device-approvals/{userCode}`).
+
+        Errors:
+
+        - 400 `invalid_request` — validation, or a `device_id` that names no device
+          of this service awaiting re-enrolment
+        - 400 `invalid_dpop_proof` — a missing, malformed, replayed or mismatched proof
+        - 401 `invalid_client` — an unknown enrolment client, or one whose service no
+          longer enrols devices
+        - 429 `too_many_requests` — too many requests from this address for this client
+        - 503 `temporarily_unavailable` — the proof replay cache needs Redis, which
+          is unreachable; retry after `Retry-After`
+
+        Every `/oauth/*` response carries `Cache-Control: no-store`.
+
+        **Required permissions:**
+
+        - None: this endpoint takes no bearer token (the DPoP proof binds the request to a key)
+      operationId: postDeviceAuthorization
+      security: []
+      parameters:
+        - name: DPoP
+          in: header
+          required: true
+          description: A DPoP proof JWT (RFC 9449) signed by the key the device will use for the rest of the enrolment
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeviceAuthorizationRequest'
+      responses:
+        '200':
+          description: The device and user codes
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceAuthorizationResponse'
+        '400':
+          $ref: '#/components/responses/DeviceProtocolErrorResponse'
+        '401':
+          $ref: '#/components/responses/DeviceProtocolErrorResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+  /oauth/register:
+    post:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Register an approved device
+      description: |
+        Dynamic client registration (RFC 7591) for a device whose enrolment a person
+        approved. The caller presents the single-use initial access token that
+        `POST /oauth/token` (device code grant) issued, as
+        `Authorization: DPoP <token>`, with a DPoP proof (header `DPoP`) signed by
+        the key the enrolment started with and carrying `ath`, the base64url SHA-256
+        of the token. The token is spent by the call.
+
+        The registered `jwks` must include that key. A new enrolment makes the
+        device, its client, its `device` user and its membership of the approved
+        organization; a re-enrolment registers new keys into the existing device
+        (same `client_id`) and returns it to `active`. Emits
+        `tereo.auth.device.enrolled` or `tereo.auth.device.reenrolled`.
+
+        The response's `registration_access_token` manages the registration at
+        `registration_client_uri` (RFC 7592).
+
+        Errors:
+
+        - 400 `invalid_client_metadata` — a field outside the allowed set, other than
+          one key or two, an unsupported algorithm or curve, a private key,
+          duplicate `kid`s, or `jwks` without the bound key
+        - 400 `invalid_dpop_proof` / 401 `invalid_token` (with `WWW-Authenticate: DPoP`) —
+          an unknown, used or expired initial access token, a bad proof, or a
+          service that no longer enrols devices
+        - 503 `temporarily_unavailable` — Redis is unreachable; retry
+
+        **Required permissions:**
+
+        - None: authorized by the initial access token and its DPoP proof
+      operationId: postDeviceRegistration
+      security:
+        - DPoPToken: []
+      parameters:
+        - name: DPoP
+          in: header
+          required: true
+          description: A DPoP proof JWT with `ath` for the initial access token
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRegistrationRequest'
+      responses:
+        '201':
+          description: The device is registered
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceRegistrationResponse'
+        '400':
+          $ref: '#/components/responses/DeviceProtocolErrorResponse'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+  /oauth/register/{clientId}:
+    parameters:
+      - name: clientId
+        in: path
+        required: true
+        description: The device's `client_id`
+        schema:
+          type: string
+          maxLength: 64
+      - name: DPoP
+        in: header
+        required: true
+        description: A DPoP proof JWT with `ath` for the registration access token, signed by one of the device's currently registered keys
+        schema:
+          type: string
+    get:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Read a device registration
+      description: |
+        RFC 7592 section 2.1: the device's registration metadata. Authenticated with
+        `Authorization: DPoP <registration_access_token>` and a DPoP proof (with
+        `ath`) from a registered key. Every success returns a new
+        `registration_access_token`; the one used stays valid until the new one is
+        first used.
+
+        An unknown or replaced token, an inactive device, or a proof from another
+        key is 401 `invalid_token` with `WWW-Authenticate: DPoP`.
+
+        **Required permissions:**
+
+        - None: authorized by the registration access token and its DPoP proof
+      operationId: getDeviceRegistration
+      security:
+        - DPoPToken: []
+      responses:
+        '200':
+          description: The registration, with a new registration access token
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceRegistrationResponse'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+    put:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Update a device registration
+      description: |
+        RFC 7592 section 2.2: replaces the device's metadata with the full body (as
+        at registration, plus an optional matching `client_id`). A new `jwks`
+        rotates its keys: one or two, so a new key can overlap the old; the keys
+        must still be of the service's allowed algorithms. Returns a new
+        `registration_access_token`.
+
+        A new `client_name` renames the device. Emits `tereo.auth.device.keys-rotated`
+        when the keys changed and `tereo.auth.device.updated` when the name did.
+
+        Errors: 400 `invalid_client_metadata`; 401 `invalid_token` (also for a
+        `client_id` that is not the URL's), with `WWW-Authenticate: DPoP`.
+
+        **Required permissions:**
+
+        - None: authorized by the registration access token and its DPoP proof
+      operationId: putDeviceRegistration
+      security:
+        - DPoPToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceUpdateRegistrationRequest'
+      responses:
+        '200':
+          description: The updated registration, with a new registration access token
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceRegistrationResponse'
+        '400':
+          $ref: '#/components/responses/DeviceProtocolErrorResponse'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+    delete:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Unregister a device
+      description: |
+        RFC 7592 section 2.3: the device unenrols itself. It is revoked for good
+        (status reason `self`): its access tokens end and its client stops
+        authenticating. Emits `tereo.auth.device.revoked`.
+
+        **Required permissions:**
+
+        - None: authorized by the registration access token and its DPoP proof
+      operationId: deleteDeviceRegistration
+      security:
+        - DPoPToken: []
+      responses:
+        '204':
+          description: The device is revoked
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+  /v1/account/devices:
+    get:
+      tags:
+        - Devices
+      summary: List my devices
+      description: |
+        The devices the caller owns as a person (`owner.type` `user`, `owner.id`
+        the caller), newest first by default. Devices owned by an organization, or
+        by anyone else, are not listed here; see `GET /v1/admin/devices`.
+
+        **Filter fields and operators:**
+        - `status`: `equals`, `in` (`active`, `reenrolment_required`, `revoked`)
+
+        **Sort fields:** `createdAt` (default), `name`
+
+        **Required permissions:**
+
+        - None: any signed-in user, for their own devices
+      operationId: listOwnDevices
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/SortDirParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+        - name: filter[status]
+          in: query
+          required: false
+          description: 'Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - active
+              - reenrolment_required
+              - revoked
+          x-generated: filters
+        - name: filter[status_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[status]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+      responses:
+        '200':
+          description: A page of the caller's devices
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListDevicesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/devices/{id}:
+    parameters:
+      - $ref: '#/components/parameters/DeviceIdParam'
+    get:
+      tags:
+        - Devices
+      summary: Get my device
+      description: |
+        One of the caller's own devices. Another owner's device, or one that does
+        not exist, is a 404.
+
+        **Required permissions:**
+
+        - None: any signed-in user, for their own devices
+      operationId: getOwnDevice
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: The device
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device of the caller's has this id
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+    patch:
+      tags:
+        - Devices
+      summary: Rename my device
+      description: |
+        Renames one of the caller's own devices. The name is also its `device`
+        user's name. A revoked device cannot be renamed. Needs `If-Match` with the
+        device's current `ETag`.
+
+        An audit log entry is created for this action.
+        A `tereo.auth.device.updated` webhook event is emitted when the name changed.
+
+        **Required permissions:**
+
+        - None: any signed-in user, for their own devices
+      operationId: renameOwnDevice
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatchHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameDeviceRequest'
+      responses:
+        '200':
+          description: The renamed device
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device of the caller's has this id
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The device is revoked (`device_revoked`)
+        '412':
+          $ref: '#/components/responses/PreconditionFailedResponse'
+        '413':
+          $ref: '#/components/responses/PayloadTooLargeResponse'
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '428':
+          $ref: '#/components/responses/PreconditionRequiredResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/devices/{id}/revoke:
+    post:
+      tags:
+        - Devices
+      summary: Revoke my device
+      description: |
+        Revokes one of the caller's own devices for good (status reason `owner`):
+        its access tokens and registration access tokens end, its client stops
+        authenticating, its sockets close and its `device` user is deactivated. The
+        row stays for the audit trail. There is no request body.
+
+        An audit log entry is created for this action.
+        A `tereo.auth.device.revoked` webhook event is emitted.
+
+        **Required permissions:**
+
+        - None: any signed-in user, for their own devices
+      operationId: revokeOwnDevice
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: The revoked device
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device of the caller's has this id
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The device is already revoked (`device_revoked`)
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/device-approvals/{userCode}:
+    parameters:
+      - $ref: '#/components/parameters/UserCodeParam'
+    get:
+      tags:
+        - Devices
+      summary: Look up a pending device request
+      description: |
+        What the admin UI's `/device` page shows for a user code: the request as the
+        device reported it, which owner types the service allows, the device being
+        re-enrolled (when it is one), and the caller's organizations where they may
+        enrol a device and with which rights.
+
+        The code is taken with or without the hyphen, in any case. An unknown,
+        expired, used or denied code is 404 `not_found`. A wrong code counts against
+        the caller and their address (RFC 8628 section 5.1); past the limit, every
+        lookup is 429. A device re-enrolling that no longer awaits it is 409
+        `device_not_awaiting_reenrolment`.
+
+        **Required permissions:**
+
+        - None: any signed-in user other than a device (403 `forbidden`). What the
+          caller may then enrol is in `organizations`.
+      operationId: getDeviceApproval
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: The pending request
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceApproval'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: The caller is a device
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No pending request has this code
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The device being re-enrolled no longer awaits it (`device_not_awaiting_reenrolment`)
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+          description: Too many wrong codes from this user or address
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/device-approvals/{userCode}/approve:
+    post:
+      tags:
+        - Devices
+      summary: Approve a device request
+      description: |
+        Approves the pending request for an organization and owner the caller may
+        enrol for. The device's next poll at `POST /oauth/token` then gets its
+        initial access token. A re-enrolment keeps the device's organization and
+        owner; the body fields are ignored.
+
+        The caller may enrol a device they own themselves when they are an active
+        member of the organization, the service allows `selfEnrol` and person
+        owners, and they hold its `enrolPermission` there (when it sets one). For
+        another member, or for the organization, they must be the organization's
+        owner or admin, or hold `tereo.devices.write`.
+
+        Errors beyond the usual: 400 `device_owner_type` (the service does not allow
+        that owner type), 400 `device_owner_not_member` (the owner is not an active
+        person in the organization), 403 `forbidden` (the caller may not enrol for
+        that owner), 404 (no pending request has this code), 409
+        `device_limit_reached` (the owner holds the most devices of this service in
+        the organization: the lower of the service's `maxPerOwner` and
+        `DEVICE_MAX_PER_OWNER`), 409 `device_not_awaiting_reenrolment`.
+
+        An audit log entry is created for this action.
+
+        **Required permissions:**
+
+        - None: any signed-in user other than a device; the rights above decide what they may approve
+      operationId: approveDeviceApproval
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserCodeParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveDeviceRequest'
+      responses:
+        '200':
+          description: Approved
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceApprovalDecision'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+          description: Validation error, `organizationId` or `owner` missing for a new enrolment (`invalid_request`), `device_owner_type`, or `device_owner_not_member`
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: The caller may not enrol a device for that owner in that organization, or is a device
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No pending request has this code
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: '`device_limit_reached`, or `device_not_awaiting_reenrolment`'
+        '413':
+          $ref: '#/components/responses/PayloadTooLargeResponse'
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+          description: Too many wrong codes from this user or address, or rate limited
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/account/device-approvals/{userCode}/deny:
+    post:
+      tags:
+        - Devices
+      summary: Deny a device request
+      description: |
+        Denies the pending request: the device's next poll gets `access_denied`.
+        There is no request body.
+
+        An audit log entry is created for this action.
+
+        **Required permissions:**
+
+        - None: any signed-in user other than a device
+      operationId: denyDeviceApproval
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserCodeParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: Denied
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceApprovalDecision'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: The caller is a device
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No pending request has this code
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The `Idempotency-Key` was reused with a different request, or its first request is still running
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+          description: Too many wrong codes from this user or address, or rate limited
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/devices:
+    get:
+      tags:
+        - Devices
+      summary: List devices
+      description: |
+        Devices of every organization with `tereo.devices.read`. Without it, name
+        an organization the caller owns or administers with
+        `filter[organizationId]` to list that organization's devices (403 otherwise).
+
+        **Filter fields and operators:**
+        - `organizationId`: `equals`
+        - `ownerUserId`: `equals`
+        - `serviceId`: `equals`
+        - `status`: `equals`, `in` (`active`, `reenrolment_required`, `revoked`)
+
+        **Sort fields:** `createdAt` (default), `name`, `lastSeenAt`
+
+        **Required permissions:**
+
+        - `tereo.devices.read`, or the organization role `owner` or `admin` in the
+          organization `filter[organizationId]` names
+      operationId: listAdminDevices
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/SortParam'
+        - $ref: '#/components/parameters/SortDirParam'
+        - $ref: '#/components/parameters/IncludeTotalParam'
+        - name: filter[organizationId]
+          in: query
+          required: false
+          description: 'Filter by `organizationId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[ownerUserId]
+          in: query
+          required: false
+          description: 'Filter by `ownerUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[serviceId]
+          in: query
+          required: false
+          description: 'Filter by `serviceId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            format: uuid
+          x-generated: filters
+        - name: filter[status]
+          in: query
+          required: false
+          description: 'Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold.'
+          schema:
+            type: string
+            enum:
+              - active
+              - reenrolment_required
+              - revoked
+          x-generated: filters
+        - name: filter[status_op]
+          in: query
+          required: false
+          description: 'The operator of `filter[status]`: `equals`, `in`. Default `equals`.'
+          schema:
+            type: string
+            enum:
+              - equals
+              - in
+            default: equals
+          x-generated: filters
+      responses:
+        '200':
+          description: A page of devices
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListDevicesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - without `tereo.devices.read`, `filter[organizationId]` does not name an organization the caller administers
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/devices/{id}:
+    parameters:
+      - $ref: '#/components/parameters/DeviceIdParam'
+    get:
+      tags:
+        - Devices
+      summary: Get a device
+      description: |
+        A device the caller may see: with `tereo.devices.read`, or as the owner or
+        admin of its organization. Any other is a 404.
+
+        **Required permissions:**
+
+        - `tereo.devices.read`, or the organization role `owner` or `admin` in the device's organization
+      operationId: getAdminDevice
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: The device
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - the caller has no `tereo.devices.read` and administers no organization
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device with this id, or one the caller may not see
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+    patch:
+      tags:
+        - Devices
+      summary: Rename a device
+      description: |
+        Renames the device (also its `device` user's name). A revoked device cannot
+        be renamed. Needs `If-Match` with the device's current `ETag`.
+
+        An audit log entry is created for this action.
+        A `tereo.auth.device.updated` webhook event is emitted when the name changed.
+
+        **Required permissions:**
+
+        - `tereo.devices.write`, or the organization role `owner` or `admin` in the
+          device's organization. A caller with only `tereo.devices.read` gets 403;
+          one who may not see the device gets 404.
+      operationId: patchAdminDevice
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatchHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameDeviceRequest'
+      responses:
+        '200':
+          description: The renamed device
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device with this id, or one the caller may not see
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The device is revoked (`device_revoked`)
+        '412':
+          $ref: '#/components/responses/PreconditionFailedResponse'
+        '413':
+          $ref: '#/components/responses/PayloadTooLargeResponse'
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '428':
+          $ref: '#/components/responses/PreconditionRequiredResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/devices/{id}/revoke:
+    post:
+      tags:
+        - Devices
+      summary: Revoke a device
+      description: |
+        Revokes the device for good (status reason `admin`): its tokens end, its
+        client stops authenticating and its `device` user is deactivated. There is
+        no request body.
+
+        An audit log entry is created for this action.
+        A `tereo.auth.device.revoked` webhook event is emitted.
+
+        **Required permissions:**
+
+        - `tereo.devices.write`, or the organization role `owner` or `admin` in the device's organization
+      operationId: revokeAdminDevice
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: The revoked device
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device with this id, or one the caller may not see
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The device is already revoked (`device_revoked`)
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/devices/{id}/require-reenrolment:
+    post:
+      tags:
+        - Devices
+      summary: Require a device to re-enrol
+      description: |
+        Ends the device's tokens and sets it to `reenrolment_required` (status
+        reason `admin`). It keeps its identity, roles and history; a person must
+        approve a new enrolment for it (`device_id` at `POST /oauth/device-authorization`),
+        which registers new keys and returns it to `active`. There is no request body.
+
+        An audit log entry is created for this action.
+        A `tereo.auth.device.updated` webhook event is emitted (with `reason` `admin`).
+
+        **Required permissions:**
+
+        - `tereo.devices.write`, or the organization role `owner` or `admin` in the device's organization
+      operationId: requireAdminDeviceReenrolment
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: The device, now awaiting re-enrolment
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device with this id, or one the caller may not see
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The device is revoked (`device_revoked`)
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
+  /v1/admin/devices/{id}/move:
+    post:
+      tags:
+        - Devices
+      summary: Move a device to another owner
+      description: |
+        Gives the device another owner in its organization: an active person who is
+        a member of it, or the organization itself when the service allows
+        organization-owned devices. A move leaves the device `reenrolment_required`
+        (status reason `moved`) so the new owner approves it, unless `keepKey` keeps
+        its keys on a move from a person to the organization. `history` tells the
+        app whether to keep or purge the device's history.
+
+        Errors beyond the usual: 400 `device_same_owner` (it already has this
+        owner), 400 `device_owner_type` (the service does not allow that owner
+        type), 400 `device_owner_not_member` (the person is not active in the
+        organization), 400 `invalid_request` (`keepKey` on any other move), 409
+        `device_revoked`.
+
+        An audit log entry is created for this action.
+        A `tereo.auth.device.moved` webhook event is emitted.
+
+        **Required permissions:**
+
+        - `tereo.devices.write`, or the organization role `owner` or `admin` in the device's organization
+      operationId: moveAdminDevice
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveDeviceRequest'
+      responses:
+        '200':
+          description: The moved device
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+          description: Validation error, `device_same_owner`, `device_owner_type`, `device_owner_not_member`, or `invalid_request` for a misplaced `keepKey`
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+          description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+          description: No device with this id, or one the caller may not see
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The device is revoked (`device_revoked`)
+        '413':
+          $ref: '#/components/responses/PayloadTooLargeResponse'
+        '414':
+          $ref: '#/components/responses/UriTooLongResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ServerErrorResponse'
   /oauth/branding:
     get:
       tags:
@@ -2415,10 +3553,26 @@ paths:
       summary: Token endpoint
       description: |
         Exchange authorization code, client credentials, or refresh token for access token.
-        Supports three grant types:
+        Supports four grant types:
         - authorization_code (requires code_verifier for PKCE)
         - client_credentials
         - refresh_token (can be in body or the `trt_{client_id}` cookie)
+        - `urn:ietf:params:oauth:grant-type:device_code` (RFC 8628 section 3.4): a
+          device polls with its `device_code`, `client_id` and a `DPoP` proof header
+          from the key that started the enrolment. Until a person decides: 400
+          `authorization_pending`, or `slow_down` when polling faster than
+          `interval` (add 5 seconds to it); then 400 `access_denied`,
+          `expired_token`, or `invalid_grant` (an unknown or used code, or a proof
+          from another key); `invalid_dpop_proof` for a bad proof. 503
+          `temporarily_unavailable` when Redis is down: retry. On approval the
+          response is a single-use initial access token (`token_type` `DPoP`,
+          `scope` `tereo:device-registration`, 300 seconds) good only for
+          `POST /oauth/register`.
+
+        A registered device gets ordinary access tokens with `client_credentials`
+        and a `private_key_jwt` assertion (`client_assertion_type`,
+        `client_assertion`) in place of a secret. Those carry the claim
+        `tereo_device: { id, service, owner: { type, id } }`.
 
         Confidential clients authenticate with HTTP Basic (`client_secret_basic`
         only; client id and secret form-urlencoded before base64, per RFC 6749
@@ -2518,6 +3672,7 @@ paths:
                 - $ref: '#/components/schemas/AuthorizationCodeTokenRequest'
                 - $ref: '#/components/schemas/ClientCredentialsTokenRequest'
                 - $ref: '#/components/schemas/RefreshTokenRequest'
+                - $ref: '#/components/schemas/DeviceCodeTokenRequest'
               discriminator:
                 propertyName: grant_type
       responses:
@@ -2550,6 +3705,8 @@ paths:
           $ref: '#/components/responses/ProtocolRateLimitResponse'
         '500':
           $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
   /oauth/introspect:
     post:
       tags:
@@ -5459,7 +6616,8 @@ paths:
         - Admin - Users
       summary: List users
       description: |
-        Returns a paginated list of users with filtering and sorting.
+        Returns a paginated list of users with filtering and sorting. `device` users
+        (see `/v1/admin/devices`) are left out unless `includeDevices=true`.
 
         **Filter fields and operators:**
         - `id`: `equals`, `in` (comma-separated, at most 100 ids) — resolves
@@ -5468,7 +6626,7 @@ paths:
         - `email`: `contains`, `equals`
         - `name`: `contains`, `equals`
         - `isActive`: `equals` (true/false)
-        - `userType`: `equals` (`human`, `service_account`, `guest`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
+        - `userType`: `equals` (`human`, `service_account`, `guest`, `device`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
         - `createdAt`: range only — `filter[createdAt_gte]`, `filter[createdAt_lte]` (ISO date)
 
         **Sort fields:** `id` (default), `email`, `name`, `createdAt`
@@ -5492,6 +6650,7 @@ paths:
         - BearerAuth:
             - tereo.users.read
       parameters:
+        - $ref: '#/components/parameters/IncludeDevicesParam'
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
@@ -5571,6 +6730,7 @@ paths:
               - human
               - guest
               - service_account
+              - device
           x-generated: filters
         - name: filter[createdAt_gte]
           in: query
@@ -6271,7 +7431,7 @@ paths:
                 $ref: '#/components/schemas/UserRolesResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
-          description: Invalid request body or user id, a role id that names no role or an archived or retired one (`unknown_role`), or the target is the system user (`system_user`)
+          description: 'Invalid request body or user id, a role id that names no role or an archived or retired one (`unknown_role`), or the target is the system user (`system_user`), or a device (`device_role_scope`): a device holds roles only in its organization, assigned under `PUT /v1/admin/organizations/{id}/members/{userId}/roles`'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -8036,7 +9196,7 @@ paths:
         - Admin - Clients
       summary: List OAuth clients
       description: |
-        Returns a paginated list of OAuth clients with filtering and sorting —
+        Returns a paginated list of OAuth clients with filtering and sorting (devices' clients are left out unless `includeDevices=true`) —
         login clients and services' clients alike (a service's client has
         `service` set). Without `tereo.clients.admin`, only the clients the caller
         owns are listed, as only those can be read one by one.
@@ -8058,6 +9218,7 @@ paths:
         - BearerAuth:
             - tereo.clients.read
       parameters:
+        - $ref: '#/components/parameters/IncludeDevicesParam'
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
@@ -10938,7 +12099,8 @@ paths:
       description: |
         Returns a page of the organization's members, by the member's `email`
         (default) or by when they joined (`createdAt`). Archived organizations'
-        members stay viewable.
+        members stay viewable. Members that are devices are left out unless
+        `includeDevices=true`.
 
         **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
 
@@ -10949,6 +12111,7 @@ paths:
       security:
         - BearerAuth: []
       parameters:
+        - $ref: '#/components/parameters/IncludeDevicesParam'
         - $ref: '#/components/parameters/OrganizationIdParam'
         - name: sort
           in: query
@@ -11156,6 +12319,7 @@ paths:
                 $ref: '#/components/schemas/OrganizationMember'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+          description: 'Validation error, or the member is a device (`device_member`): its membership follows the device, so revoke the device instead'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -11249,7 +12413,7 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
-          description: Invalid organization or user id
+          description: 'Invalid organization or user id, or the member is a device (`device_member`): revoke the device instead'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -23180,6 +24344,283 @@ paths:
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
 webhooks:
+  tereo.auth.device.enrolled:
+    post:
+      tags:
+        - Devices
+      summary: Device enrolled
+      description: |
+        Fired when a person-approved device registers. Sent to the device's service
+        and to its organization's endpoints.
+      operationId: webhookDeviceEnrolled
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.enrolled
+                    entityType:
+                      const: Device
+                    data:
+                      $ref: '#/components/schemas/DeviceEventData'
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.reenrolled:
+    post:
+      tags:
+        - Devices
+      summary: Device re-enrolled
+      description: Fired when a device in `reenrolment_required` is approved again and registers new keys; it keeps its identity and returns to `active`.
+      operationId: webhookDeviceReenrolled
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.reenrolled
+                    entityType:
+                      const: Device
+                    data:
+                      $ref: '#/components/schemas/DeviceEventData'
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.keys-rotated:
+    post:
+      tags:
+        - Devices
+      summary: Device keys rotated
+      description: Fired when a device replaces its registered keys through `PUT /oauth/register/{clientId}`.
+      operationId: webhookDeviceKeysRotated
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.keys-rotated
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          required:
+                            - keyIds
+                          properties:
+                            keyIds:
+                              type: array
+                              items:
+                                type: string
+                              description: The `kid`s of the keys now registered
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.updated:
+    post:
+      tags:
+        - Devices
+      summary: Device updated
+      description: |
+        Fired when a device is renamed (`name`) or an administrator requires it to
+        re-enrol (`reason` `admin`, `status` `reenrolment_required`).
+      operationId: webhookDeviceUpdated
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.updated
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          properties:
+                            name:
+                              type: string
+                              description: The new name, on a rename
+                            reason:
+                              type: string
+                              description: Why, when the device must re-enrol (`admin`)
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.moved:
+    post:
+      tags:
+        - Devices
+      summary: Device moved
+      description: Fired when a device gets another owner. The app decides from `history` whether to keep what it holds for the device, and from `reenrolmentRequired` whether the device must be approved again before it works.
+      operationId: webhookDeviceMoved
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.moved
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          required:
+                            - from
+                            - to
+                            - history
+                            - reenrolmentRequired
+                          properties:
+                            from:
+                              $ref: '#/components/schemas/DeviceOwnerRef'
+                            to:
+                              $ref: '#/components/schemas/DeviceOwnerRef'
+                            history:
+                              type: string
+                              enum:
+                                - keep
+                                - purge
+                            reenrolmentRequired:
+                              type: boolean
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.expired:
+    post:
+      tags:
+        - Devices
+      summary: Device expired
+      description: Fired when a device goes unused past its service's idle period; it is `reenrolment_required`.
+      operationId: webhookDeviceExpired
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.expired
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          properties:
+                            reason:
+                              type: string
+                              examples:
+                                - idle
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.revoked:
+    post:
+      tags:
+        - Devices
+      summary: Device revoked
+      description: Fired when a device is revoked for good, by its owner, an administrator or itself.
+      operationId: webhookDeviceRevoked
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.revoked
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          required:
+                            - reason
+                          properties:
+                            reason:
+                              type: string
+                              enum:
+                                - owner
+                                - admin
+                                - self
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
   tereo.auth.organization.created:
     post:
       tags:
@@ -28883,6 +30324,16 @@ components:
       type: http
       scheme: basic
       description: Client ID and secret for OAuth client authentication (Basic Auth)
+    DPoPToken:
+      type: http
+      scheme: DPoP
+      description: |
+        A DPoP-bound token (RFC 9449), sent as `Authorization: DPoP <token>` with a
+        `DPoP` proof header signed by the key it is bound to and carrying `ath`, the
+        base64url SHA-256 of the token. Used for device enrolment only: the single-use
+        initial access token at `POST /oauth/register`, and a device's registration
+        access token at `/oauth/register/{clientId}`. Core's `/v1` API takes the
+        device's ordinary Bearer access token.
     ScimBearer:
       type: http
       scheme: bearer
@@ -29459,13 +30910,24 @@ components:
       schema:
         type: string
         format: uuid
-    OrganizationInviteIdParam:
-      name: inviteId
+    DeviceIdParam:
+      name: id
       in: path
       required: true
       schema:
         type: string
         format: uuid
+    IfMatchHeader:
+      name: If-Match
+      in: header
+      required: true
+      description: |
+        The resource's current `ETag`, from its `GET` or the last update's
+        response. Missing, or `*`, is `428 precondition_required`; an ETag that is
+        no longer current (someone else changed the resource) is
+        `412 precondition_failed`.
+      schema:
+        type: string
     IdempotencyKeyHeader:
       name: Idempotency-Key
       in: header
@@ -29490,17 +30952,37 @@ components:
         type: string
         minLength: 1
         maxLength: 255
-    IfMatchHeader:
-      name: If-Match
-      in: header
+    UserCodeParam:
+      name: userCode
+      in: path
       required: true
-      description: |
-        The resource's current `ETag`, from its `GET` or the last update's
-        response. Missing, or `*`, is `428 precondition_required`; an ETag that is
-        no longer current (someone else changed the resource) is
-        `412 precondition_failed`.
+      description: The code the device showed, with or without the hyphen, in any case
       schema:
         type: string
+        maxLength: 32
+        examples:
+          - WDJB-MJHT
+    OrganizationInviteIdParam:
+      name: inviteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IncludeDevicesParam:
+      name: includeDevices
+      in: query
+      required: false
+      description: |
+        When `true`, `device` users (and their clients) are included. Defaults to
+        `false`: devices are left out. Must be `true` or `false`; any other value is
+        a `400 invalid_request`.
+      schema:
+        type: string
+        enum:
+          - 'true'
+          - 'false'
+        default: 'false'
     RevokeSharesParam:
       name: revokeShares
       in: query
@@ -30011,6 +31493,10 @@ components:
                   - setup_expired
                   - totp_already_enabled
                   - interaction_required
+                  - authorization_pending
+                  - slow_down
+                  - expired_token
+                  - invalid_dpop_proof
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -30970,8 +32456,11 @@ components:
             required:
               - error
               - error_description
-    ProtocolNotFoundResponse:
-      description: Not found
+    DeviceProtocolErrorResponse:
+      description: |
+        OAuth2 error response (RFC 6749 section 5.2, RFC 8628 section 3.5, RFC 7591
+        section 3.2.2, RFC 9449). The operation's description says which codes it
+        returns with which status.
       headers:
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
@@ -30983,18 +32472,25 @@ components:
         application/json:
           schema:
             type: object
-            properties:
-              error:
-                description: Not found error code
-                type: string
-                enum:
-                  - not_found
-              error_description:
-                description: A human-readable explanation of the error
-                type: string
             required:
               - error
-              - error_description
+            properties:
+              error:
+                type: string
+                enum:
+                  - invalid_request
+                  - invalid_client
+                  - invalid_client_metadata
+                  - invalid_dpop_proof
+                  - invalid_grant
+                  - unauthorized_client
+                  - unsupported_grant_type
+                  - authorization_pending
+                  - slow_down
+                  - expired_token
+                  - access_denied
+              error_description:
+                type: string
     ProtocolPayloadTooLargeResponse:
       description: |
         Payload too large (`payload_too_large`): the request body exceeds the
@@ -31017,6 +32513,101 @@ components:
                 type: string
                 enum:
                   - payload_too_large
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+            required:
+              - error
+              - error_description
+    DpopUnauthorizedResponse:
+      description: |
+        `invalid_token`: the registration or initial access token is missing, unknown,
+        used, expired or replaced, the device is not active, or (RFC 9449 section 7.1)
+        the proof is missing or invalid (`invalid_dpop_proof`, also 401 here), or not
+        signed by one of the device's registered keys.
+      headers:
+        WWW-Authenticate:
+          description: A `DPoP` challenge, e.g. `DPoP error="invalid_token", algs="ES256 ES384 ES512"`
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - error
+            properties:
+              error:
+                type: string
+                enum:
+                  - invalid_token
+                  - invalid_dpop_proof
+              error_description:
+                type: string
+    PreconditionFailedResponse:
+      description: |
+        `precondition_failed`: the `If-Match` ETag is no longer current — the
+        resource changed since it was read, or another update to it is running.
+        Fetch it again and retry.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                enum:
+                  - precondition_failed
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+              request_id:
+                description: The request's ID, as in its `X-Request-Id` response header
+                type: string
+            required:
+              - error
+              - error_description
+              - request_id
+    PreconditionRequiredResponse:
+      description: '`precondition_required`: the update was sent without `If-Match`.'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                enum:
+                  - precondition_required
+              error_description:
+                description: A human-readable explanation of the error
+                type: string
+              request_id:
+                description: The request's ID, as in its `X-Request-Id` response header
+                type: string
+            required:
+              - error
+              - error_description
+              - request_id
+    ProtocolNotFoundResponse:
+      description: Not found
+      headers:
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/X-RateLimit-Limit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/X-RateLimit-Remaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/X-RateLimit-Reset'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                description: Not found error code
+                type: string
+                enum:
+                  - not_found
               error_description:
                 description: A human-readable explanation of the error
                 type: string
@@ -31403,51 +32994,6 @@ components:
             error: managed_by_scim
             error_description: This user is managed by an identity provider over SCIM
             request_id: 9b2e4f1c-7d3a-4c5e-8f6b-1a2b3c4d5e6f
-    PreconditionFailedResponse:
-      description: |
-        `precondition_failed`: the `If-Match` ETag is no longer current — the
-        resource changed since it was read, or another update to it is running.
-        Fetch it again and retry.
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-                enum:
-                  - precondition_failed
-              error_description:
-                description: A human-readable explanation of the error
-                type: string
-              request_id:
-                description: The request's ID, as in its `X-Request-Id` response header
-                type: string
-            required:
-              - error
-              - error_description
-              - request_id
-    PreconditionRequiredResponse:
-      description: '`precondition_required`: the update was sent without `If-Match`.'
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-                enum:
-                  - precondition_required
-              error_description:
-                description: A human-readable explanation of the error
-                type: string
-              request_id:
-                description: The request's ID, as in its `X-Request-Id` response header
-                type: string
-            required:
-              - error
-              - error_description
-              - request_id
     ScimConflictResponse:
       description: |
         Conflict. `scim_users_exist`: the connection still manages users. `scim_token_limit`: the
@@ -31867,10 +33413,11 @@ components:
           type: array
           items:
             type: string
-          description: '`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted.'
+          description: '`client_secret_basic` for confidential clients, `none` for public ones, `private_key_jwt` for devices; `client_secret_post` is not accepted.'
           examples:
             - - client_secret_basic
               - none
+              - private_key_jwt
         introspection_endpoint_auth_methods_supported:
           type: array
           items:
@@ -31886,6 +33433,32 @@ components:
           examples:
             - - client_secret_basic
               - none
+        device_authorization_endpoint:
+          type: string
+          format: uri
+          description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+        registration_endpoint:
+          type: string
+          format: uri
+          description: RFC 7591 registration endpoint (`POST /oauth/register`), for approved devices only
+        token_endpoint_auth_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+          description: The algorithms of a device's `private_key_jwt` assertion
+          examples:
+            - - ES256
+              - ES384
+              - ES512
+        dpop_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+          description: The algorithms of a DPoP proof (RFC 9449)
+          examples:
+            - - ES256
+              - ES384
+              - ES512
         code_challenge_methods_supported:
           type: array
           items:
@@ -32044,6 +33617,32 @@ components:
             - - none
               - login
               - consent
+        device_authorization_endpoint:
+          type: string
+          format: uri
+          description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+        registration_endpoint:
+          type: string
+          format: uri
+          description: RFC 7591 registration endpoint (`POST /oauth/register`), for approved devices only
+        token_endpoint_auth_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+          description: The algorithms of a device's `private_key_jwt` assertion
+          examples:
+            - - ES256
+              - ES384
+              - ES512
+        dpop_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+          description: The algorithms of a DPoP proof (RFC 9449)
+          examples:
+            - - ES256
+              - ES384
+              - ES512
         code_challenge_methods_supported:
           type: array
           items:
@@ -32280,6 +33879,28 @@ components:
           type: string
           enum:
             - client_credentials
+        client_assertion_type:
+          type: string
+          maxLength: 200
+          enum:
+            - urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+          description: |
+            A device authenticates with `private_key_jwt` (RFC 7523 section 2.2)
+            instead of a secret: send this with `client_assertion` and no Basic
+            credentials.
+        client_assertion:
+          type: string
+          maxLength: 2048
+          description: |
+            A JWT signed with one of the device's registered keys: header `alg`
+            (`ES256`, `ES384` or `ES512`) and `kid` (the key's RFC 7638 thumbprint
+            when it registered none); claims `iss` and `sub` the `client_id`, `aud`
+            core's issuer or the token endpoint URL, `exp` at most 300 seconds ahead,
+            a unique `jti`, and `iat`. A device may use only the `client_credentials`
+            grant; it gets a `Bearer` token with an empty `scope`. A failed assertion
+            is 401 `invalid_client`; a device that is not `active` or whose owner or
+            organization is inactive is 400 `unauthorized_client`; 503
+            `temporarily_unavailable` when Redis (the `jti` replay cache) is down.
         scope:
           type: string
           maxLength: 1000
@@ -32343,6 +33964,8 @@ components:
           type: string
           enum:
             - Bearer
+            - DPoP
+          description: '`DPoP` for the device code grant''s initial access token, `Bearer` otherwise'
         expires_in:
           type: integer
           description: Lifetime in seconds
@@ -33114,6 +34737,7 @@ components:
             - human
             - service_account
             - guest
+            - device
         expiresAt:
           type:
             - string
@@ -33338,6 +34962,703 @@ components:
         sessionId:
           type: string
           format: uuid
+    DeviceOwnerRef:
+      type: object
+      description: |
+        Who owns a device, as events and the owner-change request name it: a person
+        (`type: user`, `id` the user's id) or the device's organization
+        (`type: organization`, `id` the organization's id).
+      required:
+        - type
+        - id
+      properties:
+        type:
+          type: string
+          enum:
+            - user
+            - organization
+        id:
+          type: string
+          format: uuid
+    DeviceEventData:
+      type: object
+      description: The `data` every device event carries; some events add fields.
+      required:
+        - deviceId
+        - clientId
+        - serviceId
+        - organizationId
+        - owner
+        - status
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+        serviceId:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        owner:
+          $ref: '#/components/schemas/DeviceOwnerRef'
+        status:
+          type: string
+          enum:
+            - active
+            - reenrolment_required
+            - revoked
+    DeviceKey:
+      type: object
+      description: A public key registered for the device.
+      required:
+        - kid
+        - alg
+      properties:
+        kid:
+          type: string
+          description: The key id (the key's RFC 7638 thumbprint when the key brought none)
+        alg:
+          type: string
+          enum:
+            - ES256
+            - ES384
+            - ES512
+    DevicePerson:
+      type: object
+      required:
+        - id
+        - email
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type:
+            - string
+            - 'null'
+    Device:
+      type: object
+      description: |
+        A non-human agent enrolled for an app service: a person approved it, and it
+        holds its own client with registered public keys (no secret). It signs in as
+        its own `device` user, a member of its organization, and holds the roles that
+        membership gives it.
+      required:
+        - id
+        - clientId
+        - userId
+        - service
+        - organization
+        - owner
+        - enrolledBy
+        - name
+        - description
+        - softwareId
+        - softwareVersion
+        - status
+        - statusReason
+        - keys
+        - lastSeenAt
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          description: The `client_id` the device authenticates with (`private_key_jwt`) and the `sub` of its access tokens
+        userId:
+          type: string
+          format: uuid
+          description: The device's `device` user. Assign its roles with `PUT /v1/admin/organizations/{id}/members/{userId}/roles`.
+        service:
+          type: object
+          required:
+            - id
+            - slug
+            - name
+          properties:
+            id:
+              type: string
+              format: uuid
+            slug:
+              type: string
+            name:
+              type: string
+        organization:
+          type: object
+          required:
+            - id
+            - name
+            - slug
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            slug:
+              type: string
+        owner:
+          description: A person in the organization, or the organization itself
+          oneOf:
+            - type: object
+              required:
+                - type
+                - id
+                - email
+                - name
+              properties:
+                type:
+                  const: user
+                id:
+                  type: string
+                  format: uuid
+                email:
+                  type: string
+                  format: email
+                name:
+                  type:
+                    - string
+                    - 'null'
+            - type: object
+              required:
+                - type
+                - id
+                - name
+              properties:
+                type:
+                  const: organization
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+        enrolledBy:
+          description: The person who approved the enrolment (null once they are gone or for a device without one)
+          oneOf:
+            - $ref: '#/components/schemas/DevicePerson'
+            - type: 'null'
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type:
+            - string
+            - 'null'
+          description: What the device reported about itself when it asked to be enrolled
+        softwareId:
+          type:
+            - string
+            - 'null'
+        softwareVersion:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum:
+            - active
+            - reenrolment_required
+            - revoked
+          description: |
+            `active` devices can get tokens. `reenrolment_required` devices cannot
+            until a person approves a new enrolment for the same device
+            (`device_id` at `POST /oauth/device-authorization`). `revoked` is final.
+        statusReason:
+          type:
+            - string
+            - 'null'
+          enum:
+            - moved
+            - idle
+            - admin
+            - owner
+            - self
+            - null
+          description: |
+            Why the device left `active`: `moved` (to another owner, with a new
+            enrolment required), `idle` (unused past the service's idle period),
+            `admin` (an administrator), `owner` (its owner), `self` (the device
+            unregistered itself). Null while `active`.
+        keys:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceKey'
+        lastSeenAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When the device last got an access token. Not part of the ETag.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ListDevicesResponse:
+      type: object
+      required:
+        - data
+        - hasMore
+        - limit
+        - nextCursor
+        - prevCursor
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        nextCursor:
+          type:
+            - string
+            - 'null'
+        prevCursor:
+          type:
+            - string
+            - 'null'
+        total:
+          type: integer
+          description: Present with `includeTotal=true`
+    RenameDeviceRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    MoveDeviceRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - owner
+        - history
+      properties:
+        owner:
+          description: The new owner, in the device's organization
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required:
+                - type
+                - userId
+              properties:
+                type:
+                  const: user
+                userId:
+                  type: string
+                  format: uuid
+                  description: An active person who is a member of the device's organization
+            - type: object
+              additionalProperties: false
+              required:
+                - type
+              properties:
+                type:
+                  const: organization
+        history:
+          type: string
+          enum:
+            - keep
+            - purge
+          description: |
+            Whether the app keeps the device's history under its new owner (`keep`)
+            or purges it (`purge`). Tereo only reports the choice, in the
+            `tereo.auth.device.moved` event.
+        keepKey:
+          type: boolean
+          default: false
+          description: |
+            Only for a move from a person to the organization: keep the device's
+            keys, so it stays `active`. Otherwise a move leaves it
+            `reenrolment_required` and the new owner must approve a new enrolment.
+    DeviceApprovalOrganization:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+        - maySelfEnrol
+        - mayEnrolOthers
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        maySelfEnrol:
+          type: boolean
+          description: The caller may enrol a device they own themselves here
+        mayEnrolOthers:
+          type: boolean
+          description: The caller may enrol a device for another member, or for the organization
+    DeviceApproval:
+      type: object
+      description: A pending enrolment request, as the device reported it.
+      required:
+        - userCode
+        - status
+        - service
+        - deviceName
+        - deviceDescription
+        - ipAddress
+        - location
+        - requestedAt
+        - expiresAt
+        - ownerTypes
+        - reenrolment
+        - organizations
+      properties:
+        userCode:
+          type: string
+          description: The code in its `XXXX-XXXX` form
+          examples:
+            - WDJB-MJHT
+        status:
+          type: string
+          enum:
+            - pending
+        service:
+          type: object
+          required:
+            - id
+            - slug
+            - name
+          properties:
+            id:
+              type: string
+              format: uuid
+            slug:
+              type: string
+            name:
+              type: string
+              description: The app's name for its devices when it gave one, otherwise the service's name
+        deviceName:
+          type:
+            - string
+            - 'null'
+          description: As reported by the device
+        deviceDescription:
+          type:
+            - string
+            - 'null'
+          description: As reported by the device
+        ipAddress:
+          type:
+            - string
+            - 'null'
+          description: The address the request came from
+        location:
+          type:
+            - string
+            - 'null'
+          description: Where that address is, when known (currently always null)
+        requestedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        ownerTypes:
+          type: array
+          items:
+            type: string
+            enum:
+              - user
+              - organization
+          description: Whom the service lets own its devices
+        reenrolment:
+          description: The device being re-enrolled, whose owner and organization are fixed; null for a new enrolment
+          oneOf:
+            - $ref: '#/components/schemas/Device'
+            - type: 'null'
+        organizations:
+          type: array
+          description: The caller's active organizations where they may enrol a device (the re-enrolled device's organization alone for a re-enrolment)
+          items:
+            $ref: '#/components/schemas/DeviceApprovalOrganization'
+    ApproveDeviceRequest:
+      type: object
+      additionalProperties: false
+      description: Both fields are required for a new enrolment and ignored for a re-enrolment, which keeps the device's.
+      properties:
+        organizationId:
+          type: string
+          format: uuid
+        owner:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required:
+                - type
+                - userId
+              properties:
+                type:
+                  const: user
+                userId:
+                  type: string
+                  format: uuid
+            - type: object
+              additionalProperties: false
+              required:
+                - type
+              properties:
+                type:
+                  const: organization
+    DeviceApprovalDecision:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - approved
+            - denied
+    DeviceAuthorizationRequest:
+      type: object
+      required:
+        - client_id
+      properties:
+        client_id:
+          type: string
+          maxLength: 64
+          description: The service's device enrolment client (`service.devices.clientId` in its provisioning document)
+        device_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Shown to the approver, as reported by the device
+        device_description:
+          type: string
+          maxLength: 500
+          description: Shown to the approver, as reported by the device
+        scope:
+          type: string
+          maxLength: 1000
+          description: Accepted and ignored; a device's rights are its roles
+        device_id:
+          type: string
+          format: uuid
+          description: Re-enrolls this device, which must be `reenrolment_required` and belong to the client's service
+    DeviceAuthorizationResponse:
+      type: object
+      description: RFC 8628 section 3.2
+      required:
+        - device_code
+        - user_code
+        - verification_uri
+        - verification_uri_complete
+        - expires_in
+        - interval
+      properties:
+        device_code:
+          type: string
+          description: Secret the device polls `POST /oauth/token` with
+        user_code:
+          type: string
+          description: What the person types at `verification_uri`, as `XXXX-XXXX`
+          examples:
+            - WDJB-MJHT
+        verification_uri:
+          type: string
+          format: uri
+          description: The admin UI's `/device` page
+        verification_uri_complete:
+          type: string
+          format: uri
+          description: The same with `?user_code=` filled in
+        expires_in:
+          type: integer
+          description: Seconds the codes stay valid
+          examples:
+            - 600
+        interval:
+          type: integer
+          description: Minimum seconds between polls
+          examples:
+            - 5
+    DeviceCodeTokenRequest:
+      type: object
+      description: |
+        RFC 8628 section 3.4. Send a `DPoP` proof (RFC 9449) from the key that
+        started the request in the `DPoP` header; its `htu` is the token endpoint.
+      required:
+        - grant_type
+        - device_code
+        - client_id
+      properties:
+        grant_type:
+          type: string
+          enum:
+            - urn:ietf:params:oauth:grant-type:device_code
+        device_code:
+          type: string
+          maxLength: 2048
+        client_id:
+          type: string
+          maxLength: 64
+    DeviceJwk:
+      type: object
+      description: A public EC key (RFC 7517) on P-256, P-384 or P-521 (`ES256`, `ES384`, `ES512`), without private parameters
+      additionalProperties: true
+      required:
+        - kty
+        - crv
+        - x
+        - 'y'
+      properties:
+        kty:
+          const: EC
+        crv:
+          type: string
+          enum:
+            - P-256
+            - P-384
+            - P-521
+        x:
+          type: string
+        'y':
+          type: string
+        kid:
+          type: string
+          description: Defaults to the key's RFC 7638 thumbprint
+        alg:
+          type: string
+          enum:
+            - ES256
+            - ES384
+            - ES512
+    DeviceRegistrationRequest:
+      type: object
+      additionalProperties: false
+      description: RFC 7591 section 2, limited to what a device may say. Any other field is refused.
+      required:
+        - client_name
+        - jwks
+        - token_endpoint_auth_method
+        - grant_types
+      properties:
+        client_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        jwks:
+          type: object
+          additionalProperties: false
+          required:
+            - keys
+          properties:
+            keys:
+              type: array
+              minItems: 1
+              maxItems: 2
+              description: One or two public keys of the service's allowed algorithms. At enrolment, one must be the key the enrolment was approved for. Two keys let a new key overlap the old when rotating.
+              items:
+                $ref: '#/components/schemas/DeviceJwk'
+        token_endpoint_auth_method:
+          type: string
+          enum:
+            - private_key_jwt
+        grant_types:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: string
+            enum:
+              - client_credentials
+        software_id:
+          type: string
+          minLength: 1
+          maxLength: 255
+        software_version:
+          type: string
+          minLength: 1
+          maxLength: 64
+    DeviceUpdateRegistrationRequest:
+      allOf:
+        - $ref: '#/components/schemas/DeviceRegistrationRequest'
+        - type: object
+          properties:
+            client_id:
+              type: string
+              description: Optional; when sent it must be the client in the URL
+    DeviceRegistrationResponse:
+      type: object
+      description: RFC 7591 section 3.2.1 and RFC 7592 section 3
+      required:
+        - client_id
+        - client_id_issued_at
+        - client_name
+        - jwks
+        - token_endpoint_auth_method
+        - grant_types
+        - registration_access_token
+        - registration_client_uri
+        - tereo_device_id
+      properties:
+        client_id:
+          type: string
+        client_id_issued_at:
+          type: integer
+          description: Unix time the device was first registered
+        client_name:
+          type: string
+        jwks:
+          type: object
+          required:
+            - keys
+          properties:
+            keys:
+              type: array
+              items:
+                $ref: '#/components/schemas/DeviceJwk'
+        token_endpoint_auth_method:
+          type: string
+          enum:
+            - private_key_jwt
+        grant_types:
+          type: array
+          items:
+            type: string
+            enum:
+              - client_credentials
+        software_id:
+          type: string
+        software_version:
+          type: string
+        registration_access_token:
+          type: string
+          description: |
+            Sent as `Authorization: DPoP <token>` to `registration_client_uri`. Every
+            successful call there returns a new one; the previous stays valid until
+            the new one is first used, so a lost response never strands the device.
+        registration_client_uri:
+          type: string
+          format: uri
+        tereo_device_id:
+          type: string
+          format: uuid
+          description: The device's id in `/v1/account/devices` and `/v1/admin/devices`
     Client:
       type: object
       required:
@@ -40650,6 +42971,7 @@ components:
             - human
             - service_account
             - guest
+            - device
         reportsToId:
           type: string
           format: uuid
@@ -43484,6 +45806,8 @@ x-tagGroups:
       - Admin - Settings
       - Admin - Services
       - Admin - Integrations
+      - Devices
+      - OAuth2/OIDC - Device Enrolment
       - Admin - Branding
       - OAuth2/OIDC - Branding
   - name: Files

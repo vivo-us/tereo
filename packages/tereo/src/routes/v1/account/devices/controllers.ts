@@ -2,8 +2,8 @@ import { formatDevice } from "../../../../utils/devices/lifecycle.js";
 import { validateQuery } from "../../../../utils/validateReq.js";
 import { validateUser } from "../../../../middleware/auth.js";
 import { ListOwnDevicesQuerySchema } from "./schemas.js";
-import db from "../../../../utils/db/index.js";
 import type { Request, Response } from "express";
+import db from "../../../../utils/db/index.js";
 import {
   buildCursorPageResponse,
   pageWindow,

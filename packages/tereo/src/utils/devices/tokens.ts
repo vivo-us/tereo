@@ -101,7 +101,13 @@ export const issueDeviceAccessToken = async (
       },
       tx
     );
-    logTokenIssued(current.client.clientId, undefined, "client_credentials", [], jti);
+    logTokenIssued(
+      current.client.clientId,
+      undefined,
+      "client_credentials",
+      [],
+      jti
+    );
     return { token, expiresIn };
   });
 

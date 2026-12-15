@@ -1,6 +1,6 @@
 import { deviceAuthorizationIp } from "../../../middleware/rateLimit.js";
-import { DeviceAuthorizationRequestSchema } from "./schemas.js";
 import { verifyDpopProof } from "../../../utils/devices/dpop.js";
+import { DeviceAuthorizationRequestSchema } from "./schemas.js";
 import { validateBody } from "../../../utils/validateReq.js";
 import { OAuth2Error } from "../../../utils/errors.js";
 import type { Request, Response } from "express";

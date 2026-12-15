@@ -2,8 +2,8 @@ import { disconnectTokenSocketsTx } from "../realtime.js";
 import { emitTx, logAuditTx } from "../outbox.js";
 import type { DeviceRow } from "../db/devices.js";
 import { parseDevicePolicy } from "./policy.js";
-import { ConflictError } from "../errors.js";
 import type { Prisma } from "../db/prisma.js";
+import { ConflictError } from "../errors.js";
 import { storedKeys } from "./keys.js";
 import db from "../db/index.js";
 
@@ -19,8 +19,7 @@ export interface Actor {
 export type DeviceStatusReason = "moved" | "idle" | "admin" | "owner" | "self";
 
 export type DeviceOwner =
-  | { type: "user"; id: string }
-  | { type: "organization"; id: string };
+  { type: "user"; id: string } | { type: "organization"; id: string };
 
 export const ownerOf = (device: {
   ownerType: "user" | "organization";
@@ -56,7 +55,11 @@ export const formatDevice = (d: DeviceRow) => ({
           name: d.organization.name,
         },
   enrolledBy: d.enrolledBy
-    ? { id: d.enrolledBy.id, email: d.enrolledBy.email, name: d.enrolledBy.name }
+    ? {
+        id: d.enrolledBy.id,
+        email: d.enrolledBy.email,
+        name: d.enrolledBy.name,
+      }
     : null,
   name: d.name,
   description: d.description,
@@ -216,7 +219,9 @@ export const requireReenrolmentTx = async (
   await emitDeviceEventTx(
     tx,
     updated,
-    reason === "idle" ? "tereo.auth.device.expired" : "tereo.auth.device.updated",
+    reason === "idle"
+      ? "tereo.auth.device.expired"
+      : "tereo.auth.device.updated",
     { reason }
   );
   return updated;

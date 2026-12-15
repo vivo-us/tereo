@@ -8,11 +8,6 @@ import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
 import { guestOrganizationId } from "../../../../../../utils/guests.js";
 import { emitTx, logAuditTx } from "../../../../../../utils/outbox.js";
-import {
-  AddMemberSchema,
-  IncludeDevicesSchema,
-  ListMembersQuerySchema,
-} from "./schemas.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
@@ -28,6 +23,11 @@ import {
   buildCursorPageResponse,
   pageWindow,
 } from "../../../../../../utils/cursor.js";
+import {
+  AddMemberSchema,
+  IncludeDevicesSchema,
+  ListMembersQuerySchema,
+} from "./schemas.js";
 
 export const listMembers = async (req: Request, res: Response) => {
   const params = validateParams(OrgIdParamSchema, req);

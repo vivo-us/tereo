@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { errorDescriptionOf } from "@/utils/apiErrors";
 import { etagOf, ifMatch, versioned } from "@/lib/etag";
+import { errorDescriptionOf } from "@/utils/apiErrors";
 import type { Device } from "@/lib/types/device";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";

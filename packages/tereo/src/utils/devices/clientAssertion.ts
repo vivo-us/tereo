@@ -2,8 +2,8 @@ import { decodeJwt, decodeProtectedHeader, importJWK, jwtVerify } from "jose";
 import { publicJwk, storedKeys } from "./keys.js";
 import type { DeviceRow } from "../db/devices.js";
 import { parseDevicePolicy } from "./policy.js";
-import { OAuth2Error } from "../errors.js";
 import { trimTrailing } from "../strings.js";
+import { OAuth2Error } from "../errors.js";
 import { spendJti } from "./replay.js";
 import env from "../../env.js";
 
@@ -47,11 +47,12 @@ export const verifyClientAssertion = async (
   }
   const keys = storedKeys(device.keys).filter(
     (k) =>
-      k.alg === header.alg &&
-      (header.kid === undefined || k.kid === header.kid)
+      k.alg === header.alg && (header.kid === undefined || k.kid === header.kid)
   );
   if (keys.length === 0) {
-    throw invalidClient("The client assertion is not signed by a registered key");
+    throw invalidClient(
+      "The client assertion is not signed by a registered key"
+    );
   }
 
   const tokenEndpoint = `${trimTrailing(env.PUBLIC_URL, "/")}/oauth/token`;
@@ -90,7 +91,14 @@ export const verifyClientAssertion = async (
   if (typeof jti !== "string" || jti.length === 0 || jti.length > 256) {
     throw invalidClient("The client assertion needs a jti");
   }
-  if (!(await spendJti("assertion", clientId, jti, exp - now + CLOCK_SKEW_SECONDS))) {
+  if (
+    !(await spendJti(
+      "assertion",
+      clientId,
+      jti,
+      exp - now + CLOCK_SKEW_SECONDS
+    ))
+  ) {
     throw invalidClient("The client assertion was used before");
   }
 };

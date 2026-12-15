@@ -1,7 +1,4 @@
-import {
-  assertAdministersDevice,
-  assertMayAdministerDevices,
-} from "../../../../../utils/devices/access.js";
+import { BadRequestError, NotFoundError } from "../../../../../utils/errors.js";
 import { parseDevicePolicy } from "../../../../../utils/devices/policy.js";
 import { withTransaction } from "../../../../../utils/transaction.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
@@ -9,15 +6,6 @@ import { validateUser } from "../../../../../middleware/auth.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
-import {
-  AdminRenameDeviceSchema,
-  DeviceParamsSchema,
-  MoveDeviceSchema,
-} from "./schemas.js";
-import {
-  BadRequestError,
-  NotFoundError,
-} from "../../../../../utils/errors.js";
 import {
   assertNotRevoked,
   formatDevice,
@@ -27,11 +15,20 @@ import {
   revokeDeviceTx,
 } from "../../../../../utils/devices/lifecycle.js";
 import {
+  assertAdministersDevice,
+  assertMayAdministerDevices,
+} from "../../../../../utils/devices/access.js";
+import {
   refuseBody,
   refuseQuery,
   validateBody,
   validateParams,
 } from "../../../../../utils/validateReq.js";
+import {
+  AdminRenameDeviceSchema,
+  DeviceParamsSchema,
+  MoveDeviceSchema,
+} from "./schemas.js";
 
 /**
  * The device the URL names, if the caller may see it (`write` false) or
@@ -123,7 +120,10 @@ export const moveDevice = async (req: Request, res: Response) => {
         `This app's devices cannot be owned by ${body.owner.type === "user" ? "a person" : "an organization"}`
       );
     }
-    if (body.keepKey && !(current.ownerType === "user" && body.owner.type === "organization")) {
+    if (
+      body.keepKey &&
+      !(current.ownerType === "user" && body.owner.type === "organization")
+    ) {
       throw new BadRequestError(
         "invalid_request",
         "keepKey is only for a move from a person to the organization"

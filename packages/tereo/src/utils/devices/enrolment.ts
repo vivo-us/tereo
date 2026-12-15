@@ -1,16 +1,21 @@
 import type { DeviceAuthorizationRow } from "../db/deviceAuthorizations.js";
 import { UserType } from "../../../prisma/generated/client/index.js";
-import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { parseDevicePolicy, type DevicePolicy } from "./policy.js";
+import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { withTransaction } from "../transaction.js";
 import type { DeviceRow } from "../db/devices.js";
+import type { Prisma } from "../db/prisma.js";
 import type { DeviceKey } from "./keys.js";
 import { OAuth2Error } from "../errors.js";
-import type { Prisma } from "../db/prisma.js";
 import { logAuditTx } from "../outbox.js";
 import { randomUUID } from "crypto";
 import db from "../db/index.js";
 import env from "../../env.js";
+import {
+  emitDeviceEventTx,
+  revokeDeviceTokensTx,
+  type Actor,
+} from "./lifecycle.js";
 import {
   DEVICE_CODE_TTL_SECONDS,
   DEVICE_POLL_INTERVAL_SECONDS,
@@ -22,11 +27,6 @@ import {
   newSecretToken,
   newUserCode,
 } from "./codes.js";
-import {
-  emitDeviceEventTx,
-  revokeDeviceTokensTx,
-  type Actor,
-} from "./lifecycle.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -231,7 +231,10 @@ export const registerDeviceTx = async (
       entityId: device.id,
       entityName: device.name,
       changes: { status: { old: existing.status, new: "active" } },
-      metadata: { action: "reenrolled", keyIds: metadata.keys.map((k) => k.kid) },
+      metadata: {
+        action: "reenrolled",
+        keyIds: metadata.keys.map((k) => k.kid),
+      },
     });
     await emitDeviceEventTx(tx, device, "tereo.auth.device.reenrolled");
     return { device, reenrolled: true };

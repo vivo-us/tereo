@@ -1,7 +1,7 @@
 import { startLifecycleSweep, stopLifecycleSweep } from "./lifecycleSweep.js";
-import { startDeviceExpiry, stopDeviceExpiry } from "./deviceExpiry.js";
 import { startMultipartSweep, stopMultipartSweep } from "./multipartSweep.js";
 import { startBucketCleanup, stopBucketCleanup } from "./bucketCleanup.js";
+import { startDeviceExpiry, stopDeviceExpiry } from "./deviceExpiry.js";
 import { startArchiveSweep, stopArchiveSweep } from "./archiveSweep.js";
 import { startAuthCleanup, stopAuthCleanup } from "./authCleanup.js";
 import { markShuttingDown, resetShuttingDown } from "./jobUtils.js";

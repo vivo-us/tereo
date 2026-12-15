@@ -1,11 +1,11 @@
 import type { OrgMemberRole } from "../../../../../../../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
-import { assertNotIntegrationAccount } from "../../../../../../../utils/integrations.js";
-import { assertNotDeviceMember } from "../../../../../../../utils/devices/access.js";
 import { revokeOwnedDeviceTokensTx } from "../../../../../../../utils/devices/lifecycle.js";
+import { assertNotIntegrationAccount } from "../../../../../../../utils/integrations.js";
 import { revokeOrganizationGrantsTx } from "../../../../../../../utils/bucketGrants.js";
 import { formatOrganizationMember } from "../../../../../../../utils/transformers.js";
 import { revokeCreatorSharesTx } from "../../../../../../../utils/shareRevocation.js";
+import { assertNotDeviceMember } from "../../../../../../../utils/devices/access.js";
 import { recordSessionsRevoked } from "../../../../../../../utils/sessionEvents.js";
 import { endOrganizationSessions } from "../../../../../../../utils/sessions.js";
 import { removeFromOrgGroupsTx } from "../../../../../../../utils/groups.js";

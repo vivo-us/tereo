@@ -1,13 +1,17 @@
 // @module-tag int
 // @module-tag auth
-import { ensureTestMembership, ensureTestOrganization, getTestPrincipalToken } from "../../support/principals.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emittedEvents } from "../../support/outboxLog.js";
 import { BASE_URL } from "../../support/auth/constants.js";
 import { prisma } from "../../../utils/db/prisma.js";
 import { fetchJson } from "../../support/http.js";
-import { decodeJwt } from "jose";
 import { randomUUID } from "crypto";
+import { decodeJwt } from "jose";
+import {
+  ensureTestMembership,
+  ensureTestOrganization,
+  getTestPrincipalToken,
+} from "../../support/principals.js";
 import {
   DEVICE_CODE_GRANT,
   JWT_BEARER,
@@ -103,7 +107,10 @@ beforeAll(async () => {
   service = await provisionDeviceService();
   orgId = await ensureTestOrganization(orgLabel);
   await ensureTestMembership(ownerId, orgLabel);
-  ownerToken = await getTestPrincipalToken({ userId: ownerId, permissions: [] });
+  ownerToken = await getTestPrincipalToken({
+    userId: ownerId,
+    permissions: [],
+  });
 });
 
 afterAll(async () => {
@@ -116,7 +123,9 @@ describe("device enrolment", () => {
     const started = await authorize(key);
     expect(started.status).toBe(200);
     expect(started.body).toMatchObject({
-      user_code: expect.stringMatching(/^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/),
+      user_code: expect.stringMatching(
+        /^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/
+      ),
       verification_uri: expect.stringMatching(/\/device$/),
       expires_in: 600,
       interval: 5,
@@ -138,13 +147,16 @@ describe("device enrolment", () => {
       deviceName: "build-box",
       deviceDescription: "Ubuntu 24.04",
       reenrolment: null,
-      organizations: [
-        { id: orgId, maySelfEnrol: true, mayEnrolOthers: false },
-      ],
+      organizations: [{ id: orgId, maySelfEnrol: true, mayEnrolOthers: false }],
     });
 
     expect(
-      (await approve(userCode, { organizationId: orgId, owner: { type: "organization" } })).status
+      (
+        await approve(userCode, {
+          organizationId: orgId,
+          owner: { type: "organization" },
+        })
+      ).status
     ).toBe(403);
     expect(
       (
@@ -208,17 +220,33 @@ describe("device enrolment", () => {
     // A replayed assertion is refused.
     expect((await deviceToken(key, clientId, jti)).status).toBe(401);
 
-    const me = await fetchJson("GET", `${BASE_URL}/v1/account/me`, token.body.access_token);
+    const me = await fetchJson(
+      "GET",
+      `${BASE_URL}/v1/account/me`,
+      token.body.access_token
+    );
     expect(me.status).toBe(200);
 
-    const enrolled = await emittedEvents(deviceId, "tereo.auth.device.enrolled");
+    const enrolled = await emittedEvents(
+      deviceId,
+      "tereo.auth.device.enrolled"
+    );
     expect(enrolled).toHaveLength(1);
     expect(enrolled[0]).toMatchObject({
       organizationId: orgId,
-      data: { deviceId, clientId, serviceId: service.id, owner: { type: "user", id: ownerId }, status: "active" },
+      data: {
+        deviceId,
+        clientId,
+        serviceId: service.id,
+        owner: { type: "user", id: ownerId },
+        status: "active",
+      },
     });
 
-    const device = await prisma.device.findUniqueOrThrow({ where: { id: deviceId }, include: { user: true } });
+    const device = await prisma.device.findUniqueOrThrow({
+      where: { id: deviceId },
+      include: { user: true },
+    });
     expect(device.user.userType).toBe("device");
     expect(device.lastSeenAt).not.toBeNull();
   });
@@ -226,11 +254,17 @@ describe("device enrolment", () => {
   it("holds the device to its own organization's roles", async () => {
     const key = await newDeviceKey();
     const { tereo_device_id: deviceId } = await enrol(key);
-    const device = await prisma.device.findUniqueOrThrow({ where: { id: deviceId } });
-    const roles = await prisma.userRole.findMany({ where: { userId: device.userId } });
+    const device = await prisma.device.findUniqueOrThrow({
+      where: { id: deviceId },
+    });
+    const roles = await prisma.userRole.findMany({
+      where: { userId: device.userId },
+    });
     expect(roles.map((r) => r.organizationId)).toEqual([orgId]);
 
-    const admin = await getTestPrincipalToken({ permissions: ["tereo.users.write", "tereo.users.read"] });
+    const admin = await getTestPrincipalToken({
+      permissions: ["tereo.users.write", "tereo.users.read"],
+    });
     const global = await fetchJson(
       "PUT",
       `${BASE_URL}/v1/admin/users/${device.userId}/roles`,
@@ -241,7 +275,11 @@ describe("device enrolment", () => {
     expect(global.status).toBe(400);
     expect(global.body.error).toBe("device_role_scope");
 
-    const listed = await fetchJson("GET", `${BASE_URL}/v1/admin/users?filter[id]=${device.userId}`, admin);
+    const listed = await fetchJson(
+      "GET",
+      `${BASE_URL}/v1/admin/users?filter[id]=${device.userId}`,
+      admin
+    );
     expect(listed.body.data).toEqual([]);
     const withDevices = await fetchJson(
       "GET",
@@ -279,23 +317,40 @@ describe("device enrolment", () => {
     // The token used before the one just used is now dead.
     expect((await dpopCall("GET", path, key, first)).status).toBe(401);
 
-    const dropped = await dpopCall("PUT", path, next, rotated.body.registration_access_token, {
-      client_name: "build-box",
-      jwks: { keys: [registeredJwk(next)] },
-      token_endpoint_auth_method: "private_key_jwt",
-      grant_types: ["client_credentials"],
-    });
+    const dropped = await dpopCall(
+      "PUT",
+      path,
+      next,
+      rotated.body.registration_access_token,
+      {
+        client_name: "build-box",
+        jwks: { keys: [registeredJwk(next)] },
+        token_endpoint_auth_method: "private_key_jwt",
+        grant_types: ["client_credentials"],
+      }
+    );
     expect(dropped.status).toBe(200);
     expect((await deviceToken(key, registered.client_id)).status).toBe(401);
     expect((await deviceToken(next, registered.client_id)).status).toBe(200);
     expect(
-      await emittedEvents(registered.tereo_device_id, "tereo.auth.device.keys-rotated")
+      await emittedEvents(
+        registered.tereo_device_id,
+        "tereo.auth.device.keys-rotated"
+      )
     ).toHaveLength(2);
 
-    const removed = await dpopCall("DELETE", path, next, dropped.body.registration_access_token);
+    const removed = await dpopCall(
+      "DELETE",
+      path,
+      next,
+      dropped.body.registration_access_token
+    );
     expect(removed.status).toBe(204);
     expect((await deviceToken(next, registered.client_id)).status).toBe(400);
-    const [revoked] = await emittedEvents(registered.tereo_device_id, "tereo.auth.device.revoked");
+    const [revoked] = await emittedEvents(
+      registered.tereo_device_id,
+      "tereo.auth.device.revoked"
+    );
     expect(revoked.data).toMatchObject({ status: "revoked", reason: "self" });
   });
 
@@ -306,10 +361,15 @@ describe("device enrolment", () => {
     const orgAdminId = randomUUID();
     await ensureTestMembership(orgAdminId, orgLabel);
     await prisma.organizationMember.update({
-      where: { organizationId_userId: { organizationId: orgId, userId: orgAdminId } },
+      where: {
+        organizationId_userId: { organizationId: orgId, userId: orgAdminId },
+      },
       data: { memberRole: "admin" },
     });
-    const orgAdmin = await getTestPrincipalToken({ userId: orgAdminId, permissions: [] });
+    const orgAdmin = await getTestPrincipalToken({
+      userId: orgAdminId,
+      permissions: [],
+    });
 
     const moved = await fetchJson(
       "POST",
@@ -345,7 +405,9 @@ describe("device enrolment", () => {
       orgAdmin
     );
     expect(view.body.reenrolment).toMatchObject({ id: deviceId });
-    expect((await approve(started.body.user_code, {}, orgAdmin)).status).toBe(200);
+    expect((await approve(started.body.user_code, {}, orgAdmin)).status).toBe(
+      200
+    );
     const issued = await poll(newKey, started.body.device_code);
     const again = await register(newKey, issued.body.access_token);
     expect(again.status).toBe(201);
@@ -356,13 +418,18 @@ describe("device enrolment", () => {
     expect(decodeJwt(token.body.access_token).tereo_device).toMatchObject({
       owner: { type: "organization", id: orgId },
     });
-    expect(await emittedEvents(deviceId, "tereo.auth.device.reenrolled")).toHaveLength(1);
+    expect(
+      await emittedEvents(deviceId, "tereo.auth.device.reenrolled")
+    ).toHaveLength(1);
   });
 
   it("stops issuing tokens once the owner leaves the organization", async () => {
     const memberId = randomUUID();
     await ensureTestMembership(memberId, orgLabel);
-    const memberToken = await getTestPrincipalToken({ userId: memberId, permissions: [] });
+    const memberToken = await getTestPrincipalToken({
+      userId: memberId,
+      permissions: [],
+    });
     const key = await newDeviceKey();
     const started = await authorize(key);
     await approve(
@@ -376,7 +443,9 @@ describe("device enrolment", () => {
     expect(token.status).toBe(200);
 
     await prisma.organizationMember.delete({
-      where: { organizationId_userId: { organizationId: orgId, userId: memberId } },
+      where: {
+        organizationId_userId: { organizationId: orgId, userId: memberId },
+      },
     });
     const refused = await deviceToken(key, registered.client_id);
     expect(refused.status).toBe(400);
@@ -386,7 +455,11 @@ describe("device enrolment", () => {
   it("lists, renames and revokes the owner's own devices", async () => {
     const key = await newDeviceKey();
     const { tereo_device_id: deviceId, client_id: clientId } = await enrol(key);
-    const list = await fetchJson("GET", `${BASE_URL}/v1/account/devices?includeTotal=true`, ownerToken);
+    const list = await fetchJson(
+      "GET",
+      `${BASE_URL}/v1/account/devices?includeTotal=true`,
+      ownerToken
+    );
     expect(list.status).toBe(200);
     expect(list.body.data.map((d: { id: string }) => d.id)).toContain(deviceId);
 
@@ -412,12 +485,21 @@ describe("device enrolment", () => {
       { "Idempotency-Key": randomUUID() }
     );
     expect(revoked.status).toBe(200);
-    expect(revoked.body).toMatchObject({ status: "revoked", statusReason: "owner" });
+    expect(revoked.body).toMatchObject({
+      status: "revoked",
+      statusReason: "owner",
+    });
     expect((await deviceToken(key, clientId)).status).toBe(400);
 
     const stranger = await getTestPrincipalToken({ permissions: [] });
     expect(
-      (await fetchJson("GET", `${BASE_URL}/v1/account/devices/${deviceId}`, stranger)).status
+      (
+        await fetchJson(
+          "GET",
+          `${BASE_URL}/v1/account/devices/${deviceId}`,
+          stranger
+        )
+      ).status
     ).toBe(404);
   });
 
@@ -437,13 +519,19 @@ describe("device enrolment", () => {
   });
 
   it("advertises device enrolment in discovery", async () => {
-    const meta = await fetchJson("GET", `${BASE_URL}/.well-known/oauth-authorization-server`, null);
+    const meta = await fetchJson(
+      "GET",
+      `${BASE_URL}/.well-known/oauth-authorization-server`,
+      null
+    );
     expect(meta.body).toMatchObject({
       device_authorization_endpoint: `${BASE_URL}/oauth/device-authorization`,
       registration_endpoint: `${BASE_URL}/oauth/register`,
       dpop_signing_alg_values_supported: ["ES256", "ES384", "ES512"],
     });
     expect(meta.body.grant_types_supported).toContain(DEVICE_CODE_GRANT);
-    expect(meta.body.token_endpoint_auth_methods_supported).toContain("private_key_jwt");
+    expect(meta.body.token_endpoint_auth_methods_supported).toContain(
+      "private_key_jwt"
+    );
   });
 });

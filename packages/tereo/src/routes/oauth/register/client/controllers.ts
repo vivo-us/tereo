@@ -1,4 +1,3 @@
-import { revokeDeviceTx, emitDeviceEventTx } from "../../../../utils/devices/lifecycle.js";
 import { parseDevicePolicy } from "../../../../utils/devices/policy.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { validateParams } from "../../../../utils/validateReq.js";
@@ -16,6 +15,10 @@ import {
   parseRegistration,
   registrationResponse,
 } from "../../../../utils/devices/registration.js";
+import {
+  revokeDeviceTx,
+  emitDeviceEventTx,
+} from "../../../../utils/devices/lifecycle.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -84,7 +87,9 @@ export const updateRegistration = async (req: Request, res: Response) => {
 
   const result = await withTransaction(async (tx) => {
     const rotated = await rotateTokenTx(tx, device, usedHash);
-    const before = storedKeys(rotated.device.keys).map((k) => k.kid).sort();
+    const before = storedKeys(rotated.device.keys)
+      .map((k) => k.kid)
+      .sort();
     const after = metadata.keys.map((k) => k.kid).sort();
     const keysChanged = before.join(",") !== after.join(",");
     const renamed = metadata.clientName !== rotated.device.name;

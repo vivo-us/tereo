@@ -60,3 +60,14 @@ ScimBearer:
     It is not a core access token and opens only `/scim/v2`; a core access
     token is refused there. A revoked token, an inactive connection or an
     inactive provider is `401` with `WWW-Authenticate: Bearer`.
+
+DPoPToken:
+  type: http
+  scheme: DPoP
+  description: |
+    A DPoP-bound token (RFC 9449), sent as `Authorization: DPoP <token>` with a
+    `DPoP` proof header signed by the key it is bound to and carrying `ath`, the
+    base64url SHA-256 of the token. Used for device enrolment only: the single-use
+    initial access token at `POST /oauth/register`, and a device's registration
+    access token at `/oauth/register/{clientId}`. Core's `/v1` API takes the
+    device's ordinary Bearer access token.

@@ -1,0 +1,434 @@
+/account/devices:
+  get:
+    tags:
+      - Devices
+    summary: List my devices
+    description: |
+      The devices the caller owns as a person (`owner.type` `user`, `owner.id`
+      the caller), newest first by default. Devices owned by an organization, or
+      by anyone else, are not listed here; see `GET /v1/admin/devices`.
+
+      **Filter fields and operators:**
+      - `status`: `equals`, `in` (`active`, `reenrolment_required`, `revoked`)
+
+      **Sort fields:** `createdAt` (default), `name`
+
+      **Required permissions:**
+
+      - None: any signed-in user, for their own devices
+    operationId: listOwnDevices
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../components/parameters.yaml#/SortParam"
+      - $ref: "../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../components/parameters.yaml#/IncludeTotalParam"
+      - name: filter[status]
+        in: query
+        required: false
+        description: "Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - active
+            - reenrolment_required
+            - revoked
+        x-generated: filters
+      - name: filter[status_op]
+        in: query
+        required: false
+        description: "The operator of `filter[status]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+    responses:
+      "200":
+        description: A page of the caller's devices
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/ListDevicesResponse"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/account/devices/{id}:
+  parameters:
+    - $ref: "../../components/auth/device-parameters.yaml#/DeviceIdParam"
+  get:
+    tags:
+      - Devices
+    summary: Get my device
+    description: |
+      One of the caller's own devices. Another owner's device, or one that does
+      not exist, is a 404.
+
+      **Required permissions:**
+
+      - None: any signed-in user, for their own devices
+    operationId: getOwnDevice
+    security:
+      - BearerAuth: []
+    responses:
+      "200":
+        description: The device
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: "../../components/headers.yaml#/ETag"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: No device of the caller's has this id
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+  patch:
+    tags:
+      - Devices
+    summary: Rename my device
+    description: |
+      Renames one of the caller's own devices. The name is also its `device`
+      user's name. A revoked device cannot be renamed. Needs `If-Match` with the
+      device's current `ETag`.
+
+      An audit log entry is created for this action.
+      A `tereo.auth.device.updated` webhook event is emitted when the name changed.
+
+      **Required permissions:**
+
+      - None: any signed-in user, for their own devices
+    operationId: renameOwnDevice
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../components/parameters.yaml#/IfMatchHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/auth/device-schemas.yaml#/RenameDeviceRequest"
+    responses:
+      "200":
+        description: The renamed device
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: "../../components/headers.yaml#/ETag"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: No device of the caller's has this id
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The device is revoked (`device_revoked`)
+      "412":
+        $ref: "../../components/responses.yaml#/PreconditionFailedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
+      "428":
+        $ref: "../../components/responses.yaml#/PreconditionRequiredResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/account/devices/{id}/revoke:
+  post:
+    tags:
+      - Devices
+    summary: Revoke my device
+    description: |
+      Revokes one of the caller's own devices for good (status reason `owner`):
+      its access tokens and registration access tokens end, its client stops
+      authenticating, its sockets close and its `device` user is deactivated. The
+      row stays for the audit trail. There is no request body.
+
+      An audit log entry is created for this action.
+      A `tereo.auth.device.revoked` webhook event is emitted.
+
+      **Required permissions:**
+
+      - None: any signed-in user, for their own devices
+    operationId: revokeOwnDevice
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../components/auth/device-parameters.yaml#/DeviceIdParam"
+      - $ref: "../../components/parameters.yaml#/IdempotencyKeyHeader"
+    responses:
+      "200":
+        description: The revoked device
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: No device of the caller's has this id
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The device is already revoked (`device_revoked`)
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/account/device-approvals/{userCode}:
+  parameters:
+    - $ref: "../../components/auth/device-parameters.yaml#/UserCodeParam"
+  get:
+    tags:
+      - Devices
+    summary: Look up a pending device request
+    description: |
+      What the admin UI's `/device` page shows for a user code: the request as the
+      device reported it, which owner types the service allows, the device being
+      re-enrolled (when it is one), and the caller's organizations where they may
+      enrol a device and with which rights.
+
+      The code is taken with or without the hyphen, in any case. An unknown,
+      expired, used or denied code is 404 `not_found`. A wrong code counts against
+      the caller and their address (RFC 8628 section 5.1); past the limit, every
+      lookup is 429. A device re-enrolling that no longer awaits it is 409
+      `device_not_awaiting_reenrolment`.
+
+      **Required permissions:**
+
+      - None: any signed-in user other than a device (403 `forbidden`). What the
+        caller may then enrol is in `organizations`.
+    operationId: getDeviceApproval
+    security:
+      - BearerAuth: []
+    responses:
+      "200":
+        description: The pending request
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/DeviceApproval"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: The caller is a device
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: No pending request has this code
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The device being re-enrolled no longer awaits it (`device_not_awaiting_reenrolment`)
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        description: Too many wrong codes from this user or address
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/account/device-approvals/{userCode}/approve:
+  post:
+    tags:
+      - Devices
+    summary: Approve a device request
+    description: |
+      Approves the pending request for an organization and owner the caller may
+      enrol for. The device's next poll at `POST /oauth/token` then gets its
+      initial access token. A re-enrolment keeps the device's organization and
+      owner; the body fields are ignored.
+
+      The caller may enrol a device they own themselves when they are an active
+      member of the organization, the service allows `selfEnrol` and person
+      owners, and they hold its `enrolPermission` there (when it sets one). For
+      another member, or for the organization, they must be the organization's
+      owner or admin, or hold `tereo.devices.write`.
+
+      Errors beyond the usual: 400 `device_owner_type` (the service does not allow
+      that owner type), 400 `device_owner_not_member` (the owner is not an active
+      person in the organization), 403 `forbidden` (the caller may not enrol for
+      that owner), 404 (no pending request has this code), 409
+      `device_limit_reached` (the owner holds the most devices of this service in
+      the organization: the lower of the service's `maxPerOwner` and
+      `DEVICE_MAX_PER_OWNER`), 409 `device_not_awaiting_reenrolment`.
+
+      An audit log entry is created for this action.
+
+      **Required permissions:**
+
+      - None: any signed-in user other than a device; the rights above decide what they may approve
+    operationId: approveDeviceApproval
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../components/auth/device-parameters.yaml#/UserCodeParam"
+      - $ref: "../../components/parameters.yaml#/IdempotencyKeyHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/auth/device-schemas.yaml#/ApproveDeviceRequest"
+    responses:
+      "200":
+        description: Approved
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/DeviceApprovalDecision"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+        description: Validation error, `organizationId` or `owner` missing for a new enrolment (`invalid_request`), `device_owner_type`, or `device_owner_not_member`
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: The caller may not enrol a device for that owner in that organization, or is a device
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: No pending request has this code
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: "`device_limit_reached`, or `device_not_awaiting_reenrolment`"
+      "413":
+        $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        description: Too many wrong codes from this user or address, or rate limited
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
+
+/account/device-approvals/{userCode}/deny:
+  post:
+    tags:
+      - Devices
+    summary: Deny a device request
+    description: |
+      Denies the pending request: the device's next poll gets `access_denied`.
+      There is no request body.
+
+      An audit log entry is created for this action.
+
+      **Required permissions:**
+
+      - None: any signed-in user other than a device
+    operationId: denyDeviceApproval
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../components/auth/device-parameters.yaml#/UserCodeParam"
+      - $ref: "../../components/parameters.yaml#/IdempotencyKeyHeader"
+    responses:
+      "200":
+        description: Denied
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/DeviceApprovalDecision"
+      "400":
+        $ref: "../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../components/responses.yaml#/ForbiddenResponse"
+        description: The caller is a device
+      "404":
+        $ref: "../../components/responses.yaml#/NotFoundResponse"
+        description: No pending request has this code
+      "409":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The `Idempotency-Key` was reused with a different request, or its first request is still running
+      "414":
+        $ref: "../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/RateLimitResponse"
+        description: Too many wrong codes from this user or address, or rate limited
+      "500":
+        $ref: "../../components/responses.yaml#/ServerErrorResponse"
