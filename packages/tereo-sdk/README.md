@@ -321,23 +321,26 @@ client assertions (RFC 7523).
 ```ts
 import { FileKeyStore, createDeviceClient } from "@tereo-io/sdk/device";
 
-const device = createDeviceClient({
-  issuer: "https://core.example.com",
-  clientId: "robots-devices",
-  keyStore: new FileKeyStore("/var/lib/robot/device.json"),
-});
-
-if (!(await device.getState())) {
-  await device.enrol({
-    name: "Robot 7",
-    onPrompt: ({ userCode, verificationUri, qrText }) => {
-      console.log(`Open ${verificationUri} and enter ${userCode}`, qrText);
-    },
+// Needs a running core, so this example only defines it.
+export async function startAgent() {
+  const device = createDeviceClient({
+    issuer: "https://core.example.com",
+    clientId: "robots-devices",
+    keyStore: new FileKeyStore("/var/lib/robot/device.json"),
   });
-}
 
-const token = await device.getAccessToken(); // cached, renewed before it expires
-await device.rotateKey(); // two keys overlap, then the old one is dropped
+  if (!(await device.getState())) {
+    await device.enrol({
+      name: "Robot 7",
+      onPrompt: ({ userCode, verificationUri, qrText }) => {
+        console.log(`Open ${verificationUri} and enter ${userCode}`, qrText);
+      },
+    });
+  }
+
+  await device.rotateKey(); // two keys overlap, then the old one is dropped
+  return device.getAccessToken(); // cached, renewed before it expires
+}
 ```
 
 `reenrol()` enrols the stored device again with a new key, for one core marked
@@ -357,8 +360,12 @@ const verify = createAccessTokenVerifier({
   issuer: "https://core.example.com",
   audience: "robots",
 });
-const claims = await verify(token); // throws AccessTokenError
-console.log(claims.tereo_device?.owner);
+
+// Fetches core's JWKS on first use, so this example only defines it.
+export async function deviceOwner(token: string) {
+  const claims = await verify(token); // throws AccessTokenError
+  return claims.tereo_device?.owner;
+}
 ```
 
 Keys are cached and refetched for an unknown `kid` (at most every 30 seconds), so who a token names
