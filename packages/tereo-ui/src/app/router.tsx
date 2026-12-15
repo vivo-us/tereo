@@ -4,6 +4,7 @@ import { LoadingOverlay } from "@kosmeo-ui/react";
 import { RootLayout } from "./layouts/RootLayout";
 import { RouterProvider } from "react-router/dom";
 import { accountRoute } from "./routes/account";
+import { deviceRoute } from "./routes/device";
 import { NotFoundPage } from "./NotFoundPage";
 import { SetupGate } from "@/features/setup";
 import { setupRoute } from "./routes/setup";
@@ -39,6 +40,7 @@ const router = createBrowserRouter(
             { index: true, element: <DefaultSection /> },
             ...SECTIONS.map((s) => s.route),
             accountRoute,
+            deviceRoute,
             docsRoute,
             {
               path: "*",

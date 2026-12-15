@@ -1,8 +1,8 @@
 import { useConsoleBranding } from "@/components/branding/useConsoleBranding";
 import { useScrollFadeFallback } from "@/hooks/useScrollFadeFallback";
+import { Outlet, useLocation, useMatches } from "react-router";
 import { setDocumentAppName } from "@/hooks/useDocumentTitle";
 import LoginButton from "@/components/login/LoginButton";
-import { Outlet, useMatches } from "react-router";
 import { NotFoundPage } from "@/app/NotFoundPage";
 import { Centered, Col } from "@kosmeo-ui/react";
 import { RouteTitle } from "./RouteTitle";
@@ -12,6 +12,7 @@ import "./RootLayout.css";
 
 export const RootLayout = () => {
   const { user, isLoading } = useAuth();
+  const { pathname, search } = useLocation();
   const isNotFound = useMatches().some(
     (m) => (m.handle as { notFound?: boolean } | undefined)?.notFound
   );
@@ -30,7 +31,9 @@ export const RootLayout = () => {
           <Col size="lg">
             <h1>Tereo</h1>
             <p>Sign in to get started.</p>
-            <LoginButton />
+            <LoginButton
+              returnTo={pathname === "/" ? undefined : pathname + search}
+            />
           </Col>
         </div>
       </Centered>
