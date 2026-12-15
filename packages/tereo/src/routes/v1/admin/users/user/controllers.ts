@@ -320,6 +320,12 @@ export const setUserRoles = async (req: Request, res: Response) => {
   assertNotSystemUser(id);
 
   const targetUser = await db.users.get(id);
+  if (roleIds.length > 0 && targetUser.userType === "device") {
+    throw new BadRequestError(
+      "device_role_scope",
+      "A device holds roles only in its organization; assign them there"
+    );
+  }
   // A service's roles are what an admin approved for it (/admin/services).
   await assertNotServiceAccount(targetUser);
   if (roleIds.length > 0) {

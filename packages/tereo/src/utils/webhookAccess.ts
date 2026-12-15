@@ -32,6 +32,9 @@ const BUCKET_EVENT_PREFIX = "tereo.files.";
  */
 const GROUP_EVENT_PREFIX = "tereo.auth.group.";
 
+/** Device events, which their own service reads without a permission. */
+const DEVICE_EVENT_PREFIX = "tereo.auth.device.";
+
 const isGroupEvent = (eventType: string) =>
   eventType.startsWith(GROUP_EVENT_PREFIX);
 const isTestEvent = (eventType: string) => eventType === TEST_EVENT_TYPE;
@@ -204,8 +207,19 @@ export const createRecipientCheck = (
     });
   };
 
+  // A device's events go to its own service's endpoints without
+  // `tereo.devices.read`: the service enrolled it.
+  const deviceServiceId =
+    event.eventType.startsWith(DEVICE_EVENT_PREFIX) &&
+    typeof event.data.serviceId === "string"
+      ? event.data.serviceId
+      : null;
+
   return ({ createdBy, ownerServiceId }) => {
     const owned = ownerServiceId !== null;
+    if (deviceServiceId !== null && ownerServiceId === deviceServiceId) {
+      return db.users.isActive(createdBy);
+    }
     const key = `${createdBy}:${owned}`;
     let answer = answers.get(key);
     if (!answer) {

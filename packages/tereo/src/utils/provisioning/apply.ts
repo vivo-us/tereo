@@ -5,7 +5,9 @@ import { computeChanges, emitTx, logAuditTx } from "../outbox.js";
 import { broadcastBucketInvalidate } from "../cacheBroadcast.js";
 import { formatClient, formatRole } from "../transformers.js";
 import { syncProvisionedAccessTx } from "../serviceAccess.js";
-import { SYSTEM_USER_ID } from "../../definitions/index.js";
+import { CORE_SERVICE_ID, SYSTEM_USER_ID } from "../../definitions/index.js";
+import { parseDevicePolicy, type DevicePolicy } from "../devices/policy.js";
+import { Prisma as PrismaValues } from "../../../prisma/generated/client/index.js";
 import { invalidateBranding } from "../branding/resolve.js";
 import { invalidateAfterWrite } from "../branding/write.js";
 import { setRateLimitTx } from "../rateLimitOverride.js";
@@ -1543,6 +1545,78 @@ const applyServicesContent = async (
   return { problems, bucketNames };
 };
 
+/**
+ * Stores each service's device enrolment policy, with its default roles
+ * resolved to ids (the declarations are applied by now), or clears it when
+ * the document has no `devices` block. Devices already enrolled stay; while
+ * their service has no policy they get no tokens.
+ */
+const applyDevicePolicies = async (
+  tx: Tx,
+  p: Entries,
+  result: ProvisioningResult
+): Promise<string[]> => {
+  const problems: string[] = [];
+  for (const entry of p.services) {
+    const spec = entry.service;
+    const row = await db.services.findBySlug(spec.slug, tx);
+    if (!row) continue;
+    let policy: DevicePolicy | null = null;
+    if (spec.devices) {
+      const d = spec.devices;
+      const defaultRoleIds: string[] = [];
+      for (const name of [...new Set(d.defaultRoles)]) {
+        const role = spec.systemRoles.some((r) => r.name === name)
+          ? await db.roles.findLiveServiceRoleId(spec.slug, name, tx)
+          : await db.roles.findLiveIdInService(CORE_SERVICE_ID, name, tx);
+        if (!role) {
+          problems.push(
+            `${serviceLabel(entry)}: devices: defaultRoles "${name}" is not a live role`
+          );
+          continue;
+        }
+        defaultRoleIds.push(role.id);
+      }
+      policy = {
+        clientId: d.clientId,
+        name: d.name,
+        ownerTypes: sortedUnique(d.ownerTypes) as DevicePolicy["ownerTypes"],
+        selfEnrol: d.selfEnrol,
+        enrolPermission: d.enrolPermission ?? null,
+        defaultRoleIds: defaultRoleIds.sort(),
+        defaultRoles: sortedUnique(d.defaultRoles),
+        maxPerOwner: d.maxPerOwner,
+        idleExpiryDays: d.idleExpiryDays,
+        accessTokenTtlSeconds: d.accessTokenTtlSeconds,
+        allowedKeyAlgorithms: sortedUnique(
+          d.allowedKeyAlgorithms
+        ) as DevicePolicy["allowedKeyAlgorithms"],
+      };
+    }
+    const before = parseDevicePolicy(row.devicePolicy);
+    if (JSON.stringify(before) === JSON.stringify(policy)) continue;
+    await db.services.updateById(
+      row.id,
+      {
+        devicePolicy: policy ?? PrismaValues.DbNull,
+        deviceClientId: policy?.clientId ?? null,
+      },
+      tx
+    );
+    await logAuditTx(tx, {
+      auth: SYSTEM_ACTOR,
+      action: "UPDATE",
+      entityType: "Service",
+      entityId: row.id,
+      entityName: row.slug,
+      changes: { devices: { old: before, new: policy } },
+      metadata: { action: "provisioned", ...documentMeta(entry) },
+    });
+    result.updated.push(`service:${row.slug} devices`);
+  }
+  return problems;
+};
+
 class DryRunRollback extends Error {
   constructor(public result: ProvisioningResult) {
     super("dry run");
@@ -1615,6 +1689,9 @@ export const applyProvisioning = async (
         const content = await applyServicesContent(tx, p, now, result);
         if (content.problems.length > 0)
           throw new ProvisioningError(content.problems);
+        const deviceProblems = await applyDevicePolicies(tx, p, result);
+        if (deviceProblems.length > 0)
+          throw new ProvisioningError(deviceProblems);
         const roleChanges = await applyRoles(tx, p.roles, result);
         await applyGuests(tx, set);
         for (const entry of p.integrations)

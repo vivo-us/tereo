@@ -59,6 +59,9 @@ model Organization {
 
   notifications Notification[]
 
+  devices              Device[]
+  deviceAuthorizations DeviceAuthorization[]
+
   @@index([isActive])
   @@index([archivedAt])
   @@map("organizations")
@@ -135,6 +138,13 @@ model User {
   userLinkTokensCreated       UserLinkToken[]       @relation("UserLinkTokenCreator")
   organizationInvitesSent     OrganizationInvite[]  @relation("OrganizationInviteInviter")
   organizationInvitesAccepted OrganizationInvite[]  @relation("OrganizationInviteAcceptor")
+
+  // Devices: a device's own user, and the people who own, enrolled or
+  // decided on them.
+  device               Device?               @relation("DeviceUser")
+  devicesOwned         Device[]              @relation("DeviceOwner")
+  devicesEnrolled      Device[]              @relation("DeviceEnroller")
+  deviceAuthorizations DeviceAuthorization[] @relation("DeviceAuthorizationDecider")
 
   // Actor columns in files and audit. Users are deactivated, never deleted.
   bucketsCreated            Bucket[]            @relation("BucketCreator")
@@ -251,6 +261,7 @@ model OAuthClient {
   service              Service?
   brandingProfile      BrandingProfile?
   brandingGrants       BrandingGrant[]
+  device               Device?
 
   @@index([ownerId])
   @@index([organizationId])
@@ -561,8 +572,124 @@ enum UserType {
   human
   service_account
   guest
+  device
 
   @@map("user_type")
+  @@schema("auth")
+}
+
+enum DeviceStatus {
+  active
+  reenrolment_required
+  revoked
+
+  @@map("device_status")
+  @@schema("auth")
+}
+
+enum DeviceOwnerType {
+  user
+  organization
+
+  @@map("device_owner_type")
+  @@schema("auth")
+}
+
+// A machine enrolled for an app service (docs/devices.md): its own user
+// (user_type device) and its own OAuth client (private_key_jwt), in one
+// organization, fixed. A revoked device keeps its rows for the audit trail.
+model Device {
+  id                    String          @id @default(uuid(7)) @db.Uuid
+  serviceId             String          @map("service_id") @db.Uuid
+  organizationId        String          @map("organization_id") @db.Uuid
+  userId                String          @unique @map("user_id") @db.Uuid
+  clientId              String          @unique @map("client_id") @db.Uuid
+  // CHECK in migration SQL: owner_user_id is set exactly when owner_type is user.
+  ownerType             DeviceOwnerType @map("owner_type")
+  ownerUserId           String?         @map("owner_user_id") @db.Uuid
+  enrolledByUserId      String          @map("enrolled_by_user_id") @db.Uuid
+  name                  String          @db.VarChar(100)
+  // As the device reported it.
+  description           String?         @db.VarChar(500)
+  softwareId            String?         @map("software_id") @db.VarChar(255)
+  softwareVersion       String?         @map("software_version") @db.VarChar(64)
+  status                DeviceStatus    @default(active)
+  statusReason          String?         @map("status_reason") @db.VarChar(16)
+  // The registered public keys (JWKs, each with its `kid`). Empty while a
+  // move requires re-enrolment.
+  keys                  Json            @default("[]")
+  // HMACs of the RFC 7592 registration access token and of the one it
+  // replaced, which stays valid until the new one is first used.
+  registrationTokenHash String?         @unique @map("registration_token_hash") @db.VarChar(128)
+  previousTokenHash     String?         @unique @map("previous_token_hash") @db.VarChar(128)
+  lastSeenAt            DateTime?       @map("last_seen_at")
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+
+  service      Service               @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User                  @relation("DeviceUser", fields: [userId], references: [id], onDelete: Restrict)
+  client       OAuthClient           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  ownerUser    User?                 @relation("DeviceOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  enrolledBy   User                  @relation("DeviceEnroller", fields: [enrolledByUserId], references: [id], onDelete: Restrict)
+  requests     DeviceAuthorization[]
+
+  @@index([organizationId, createdAt, id])
+  @@index([ownerUserId, createdAt, id])
+  @@index([serviceId, status, lastSeenAt])
+  @@map("devices")
+  @@schema("auth")
+}
+
+enum DeviceAuthorizationStatus {
+  pending
+  approved
+  denied
+  issued
+
+  @@map("device_authorization_status")
+  @@schema("auth")
+}
+
+// One RFC 8628 device authorization request, from the device's first call
+// to the single-use initial access token it ends in. Deleted a day after it
+// expires (jobs/deviceExpiry.ts).
+model DeviceAuthorization {
+  id                    String                    @id @default(uuid(7)) @db.Uuid
+  deviceCodeHash        String                    @unique @map("device_code_hash") @db.VarChar(128)
+  userCodeHash          String                    @unique @map("user_code_hash") @db.VarChar(128)
+  serviceId             String                    @map("service_id") @db.Uuid
+  // RFC 7638 thumbprint of the key the device proved with DPoP.
+  jkt                   String                    @db.VarChar(64)
+  deviceName            String?                   @map("device_name") @db.VarChar(100)
+  deviceDescription     String?                   @map("device_description") @db.VarChar(500)
+  // Re-enrolment of this device; null for a new one.
+  deviceId              String?                   @map("device_id") @db.Uuid
+  ipAddress             String?                   @map("ip_address") @db.VarChar(64)
+  status                DeviceAuthorizationStatus @default(pending)
+  // The approver's choices.
+  organizationId        String?                   @map("organization_id") @db.Uuid
+  ownerType             DeviceOwnerType?          @map("owner_type")
+  ownerUserId           String?                   @map("owner_user_id") @db.Uuid
+  decidedBy             String?                   @map("decided_by") @db.Uuid
+  decidedAt             DateTime?                 @map("decided_at")
+  pollIntervalSecs      Int                       @default(5) @map("poll_interval_secs")
+  lastPolledAt          DateTime?                 @map("last_polled_at")
+  // The initial access token, once issued: single use, bound to `jkt`.
+  initialTokenHash      String?                   @unique @map("initial_token_hash") @db.VarChar(128)
+  initialTokenExpiresAt DateTime?                 @map("initial_token_expires_at")
+  initialTokenUsedAt    DateTime?                 @map("initial_token_used_at")
+  expiresAt             DateTime                  @map("expires_at")
+  createdAt             DateTime                  @default(now()) @map("created_at")
+
+  service      Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  device       Device?       @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  decider      User?         @relation("DeviceAuthorizationDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  @@index([expiresAt])
+  @@index([deviceId])
+  @@map("device_authorizations")
   @@schema("auth")
 }
 
@@ -1891,6 +2018,11 @@ model Service {
   // The semver of the declaration last applied; an older one is ignored.
   declarationVersion String?     @map("declaration_version") @db.VarChar(64)
   declaredAt         DateTime?   @map("declared_at")
+  // Set by provisioning from a document's `service.devices` block: the device
+  // enrolment policy (utils/devices/policy.ts). Null: the service has none.
+  devicePolicy       Json?       @map("device_policy")
+  // The policy's public enrolment client, by its client_id.
+  deviceClientId     String?     @unique @map("device_client_id") @db.VarChar(64)
   // Created from the provisioning file.
   provisioned        Boolean     @default(false)
   // When a provisioned service was first missing from the file.
@@ -1899,15 +2031,17 @@ model Service {
   createdAt          DateTime    @default(now()) @map("created_at")
   updatedAt          DateTime    @updatedAt @map("updated_at")
 
-  client           OAuthClient?      @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  organization     Organization?     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  creator          User              @relation("ServiceCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  client           OAuthClient?          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  organization     Organization?         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  creator          User                  @relation("ServiceCreator", fields: [createdBy], references: [id], onDelete: Restrict)
   permissions      Permission[]
   roles            Role[]
   buckets          Bucket[]
   eventTypes       EventType[]
   access           ServiceAccess[]
   webhookEndpoints WebhookEndpoint[]
+  devices          Device[]
+  deviceRequests   DeviceAuthorization[]
 
   @@index([organizationId])
   @@map("services")

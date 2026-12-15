@@ -1,5 +1,9 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
-import { CreateClientSchema, ListClientsQuerySchema } from "./schemas.js";
+import {
+  CreateClientSchema,
+  IncludeDevicesSchema,
+  ListClientsQuerySchema,
+} from "./schemas.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { formatClient } from "../../../../utils/transformers.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
@@ -90,12 +94,17 @@ export const createClient = async (req: Request, res: Response) => {
 /** All clients for a tereo.clients.admin; anyone else sees the ones they own. */
 export const listClients = async (req: Request, res: Response) => {
   const auth = validateUser(req);
-  const query = validateQuery(ListClientsQuerySchema, req);
+  const query = validateQuery(ListClientsQuerySchema, req, {
+    siblings: [IncludeDevicesSchema],
+  });
+  const { includeDevices } = validateQuery(IncludeDevicesSchema, req, {
+    siblings: [ListClientsQuerySchema],
+  });
 
-  const { where, orderBy, direction, countWhere } = pageWindow(
-    query,
-    canManageAllClients(auth) ? {} : { ownerId: auth.userId }
-  );
+  const { where, orderBy, direction, countWhere } = pageWindow(query, {
+    ...(canManageAllClients(auth) ? {} : { ownerId: auth.userId }),
+    ...(includeDevices ? {} : { device: { is: null } }),
+  });
 
   const result = await db.clients.getPaginated({
     take: query.limit,

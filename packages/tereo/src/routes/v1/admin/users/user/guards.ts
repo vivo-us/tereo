@@ -72,7 +72,13 @@ export const scimExclusionOf = async (
  */
 export const assertNotServiceAccount = async (user: {
   oauthClientId: string | null;
+  userType?: UserType;
 }) => {
+  if (user.userType === UserType.device) {
+    throw new ForbiddenError(
+      "This user is a device; manage it under /admin/devices"
+    );
+  }
   const owner = user.oauthClientId
     ? await db.services.getByClientId(user.oauthClientId)
     : null;

@@ -58,6 +58,30 @@ const WebhookEntry = z.strictObject({
   description: Description.optional(),
 });
 
+// Device enrolment for the service (docs/devices.md). Absent: no devices.
+const DevicesEntry = z.strictObject({
+  // A public client with only the device code grant, made for the block.
+  clientId: ClientId,
+  name: Name,
+  ownerTypes: z
+    .array(z.enum(["user", "organization"]))
+    .min(1)
+    .default(["user"]),
+  selfEnrol: z.boolean().default(true),
+  // One of the service's own permissions, held in the organization.
+  enrolPermission: Text.max(200).optional(),
+  // The service's system roles or requestable core roles, org-assignable.
+  defaultRoles: z.array(Text).max(50).default([]),
+  // Checked against DEVICE_MAX_PER_OWNER by load.
+  maxPerOwner: z.number().int().min(1).default(10),
+  idleExpiryDays: z.number().int().min(1).max(365).default(30),
+  accessTokenTtlSeconds: z.number().int().min(60).max(3600).default(900),
+  allowedKeyAlgorithms: z
+    .array(z.enum(["ES256", "ES384", "ES512"]))
+    .min(1)
+    .default(["ES256", "ES384", "ES512"]),
+});
+
 const ServiceEntry = z.strictObject({
   slug: Slug,
   name: Name,
@@ -87,6 +111,7 @@ const ServiceEntry = z.strictObject({
     .max(1000)
     .default([]),
   webhooks: z.array(WebhookEntry).default([]),
+  devices: DevicesEntry.optional(),
 });
 
 const IntegrationEntry = z.strictObject({
@@ -186,3 +211,4 @@ export const ProvisioningDocumentSchema = z
 export type ProvisioningDocument = z.input<typeof ProvisioningDocumentSchema>;
 export type CustomRoleEntry = z.output<typeof CustomRoleEntry>;
 export type GroupEntryOutput = z.output<typeof GroupEntry>;
+export type DevicesEntryOutput = z.output<typeof DevicesEntry>;

@@ -18,6 +18,7 @@ import {
 import {
   ProvisioningDocumentSchema,
   type CustomRoleEntry,
+  type DevicesEntryOutput,
   type GroupEntryOutput,
 } from "./schema.js";
 
@@ -144,6 +145,8 @@ export interface ResolvedService {
   buckets: ServiceOutput["buckets"];
   eventTypes: ServiceOutput["eventTypes"];
   webhooks: ResolvedWebhook[];
+  /** Device enrolment; absent or null for none. */
+  devices?: DevicesEntryOutput | null;
 }
 
 export interface ResolvedClient {
@@ -156,7 +159,11 @@ export interface ResolvedClient {
   redirectUris: string[];
   postLogoutRedirectUris: string[];
   scopes: string[];
-  grantTypes: ("authorization_code" | "refresh_token")[];
+  grantTypes: (
+    | "authorization_code"
+    | "refresh_token"
+    | "urn:ietf:params:oauth:grant-type:device_code"
+  )[];
   audience: string[];
   consentRequired: boolean;
   trustedCoreScopes: string[];
@@ -409,6 +416,27 @@ const parseFiles = (
   return { parsedDocs, internalHosts, values, problems };
 };
 
+/**
+ * The public client a `service.devices` block makes: devices start their
+ * enrolment with it, and it can do nothing else.
+ */
+const deviceEnrolmentClient = (devices: DevicesEntryOutput): ResolvedClient => ({
+  clientId: devices.clientId,
+  name: devices.name,
+  description: "Device enrolment",
+  clientType: "public",
+  secretEnv: null,
+  secretHash: null,
+  redirectUris: [],
+  postLogoutRedirectUris: [],
+  scopes: [],
+  grantTypes: ["urn:ietf:params:oauth:grant-type:device_code"],
+  audience: [],
+  consentRequired: true,
+  trustedCoreScopes: [],
+  liveEvents: false,
+});
+
 const buildSet = ({
   parsedDocs,
   internalHosts,
@@ -436,6 +464,7 @@ const buildSet = ({
             systemRoles: data.service.systemRoles,
             buckets: data.service.buckets,
             eventTypes: data.service.eventTypes,
+            devices: data.service.devices ?? null,
             webhooks: data.service.webhooks.map((w) => ({
               key: w.key,
               url: w.url,
@@ -447,7 +476,11 @@ const buildSet = ({
             })),
           }
         : null,
-      clients: (data.clients ?? []).map((c) => ({
+      clients: [
+        ...(data.service?.devices
+          ? [deviceEnrolmentClient(data.service.devices)]
+          : []),
+        ...(data.clients ?? []).map((c) => ({
         clientId: c.clientId,
         name: c.name,
         description: c.description ?? null,
@@ -466,6 +499,7 @@ const buildSet = ({
         trustedCoreScopes: c.trustedCoreScopes,
         liveEvents: c.liveEvents,
       })),
+      ],
       roles: data.roles ?? [],
       ...(data.guests && { guests: data.guests }),
       ...(data.groups && { groups: data.groups }),

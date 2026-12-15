@@ -1,6 +1,8 @@
 import type { OrgMemberRole } from "../../../../../../../../prisma/generated/client/index.js";
 import { getDefaultOrganizationId } from "../../../../../../../utils/defaultOrganization.js";
 import { assertNotIntegrationAccount } from "../../../../../../../utils/integrations.js";
+import { assertNotDeviceMember } from "../../../../../../../utils/devices/access.js";
+import { revokeOwnedDeviceTokensTx } from "../../../../../../../utils/devices/lifecycle.js";
 import { revokeOrganizationGrantsTx } from "../../../../../../../utils/bucketGrants.js";
 import { formatOrganizationMember } from "../../../../../../../utils/transformers.js";
 import { revokeCreatorSharesTx } from "../../../../../../../utils/shareRevocation.js";
@@ -69,6 +71,7 @@ export const removeMember = async (req: Request, res: Response) => {
 
   await db.organizations.get(orgId);
   await assertNotIntegrationAccount(userId);
+  await assertNotDeviceMember(userId);
   // 30 s: the user's authority lock may be held by a group change, which
   // takes every member's (utils/groups.ts).
   await withTransaction(
@@ -87,6 +90,8 @@ export const removeMember = async (req: Request, res: Response) => {
       // Org-scoped roles grant nothing without the membership; leaving them
       // would hand them back if the user were ever re-added.
       await db.roles.removeOrgAssignments(userId, orgId, tx);
+      // Their devices there get no tokens while they are not a member.
+      await revokeOwnedDeviceTokensTx(tx, userId, orgId);
       // The same holds for the organization's groups.
       await removeFromOrgGroupsTx(tx, auth, orgId, userId);
       await logAuditTx(tx, {
@@ -154,6 +159,7 @@ export const updateMemberRole = async (req: Request, res: Response) => {
   const callerRole = await requireOrgRole("admin", req, orgId);
   const body = validateBody(UpdateMemberRoleSchema, req);
   await assertNotIntegrationAccount(userId);
+  await assertNotDeviceMember(userId);
 
   // Admins cannot change an owner's role or make anyone (themselves
   // included) an owner — only owners or platform admins can.

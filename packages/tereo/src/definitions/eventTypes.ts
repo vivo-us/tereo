@@ -441,6 +441,40 @@ const serviceEvents: EventTypeDefinition[] = [
   },
 ];
 
+// Sent to the device's own service without tereo.devices.read
+// (utils/webhookAccess.ts); anyone else needs it.
+const deviceEvents: EventTypeDefinition[] = [
+  {
+    eventType: "tereo.auth.device.enrolled",
+    description: "Device enrolled: approved by a person and registered",
+  },
+  {
+    eventType: "tereo.auth.device.reenrolled",
+    description: "Device re-enrolled with new keys, keeping its identity",
+  },
+  {
+    eventType: "tereo.auth.device.keys-rotated",
+    description: "Device replaced its registered keys",
+  },
+  {
+    eventType: "tereo.auth.device.updated",
+    description: "Device renamed",
+  },
+  {
+    eventType: "tereo.auth.device.moved",
+    description:
+      "Device moved to another owner; says whether the app keeps its history and whether it must re-enrol",
+  },
+  {
+    eventType: "tereo.auth.device.expired",
+    description: "Device unused past its idle period; it must re-enrol",
+  },
+  {
+    eventType: "tereo.auth.device.revoked",
+    description: "Device revoked for good; its tokens no longer work",
+  },
+];
+
 const integrationEvents: EventTypeDefinition[] = [
   { eventType: "tereo.integration.created", description: "Integration added" },
   {
@@ -502,6 +536,7 @@ const notificationEvents: EventTypeDefinition[] = [
 // are also read by its admins and owners (`utils/webhookAccess.ts`).
 const READ_PERMISSIONS: [prefix: string, permission: string][] = [
   ["tereo.auth.organization.", "tereo.organizations.read"],
+  ["tereo.auth.device.", "tereo.devices.read"],
   ["tereo.auth.guest.", "tereo.users.guests.read"],
   ["tereo.auth.group.", "tereo.groups.read"],
   ["tereo.auth.user.", "tereo.users.read"],
@@ -540,6 +575,7 @@ export const EVENT_TYPES: EventTypeDefinition[] = [
   ...webhookEvents,
   ...serviceEvents,
   ...integrationEvents,
+  ...deviceEvents,
   ...keyEvents,
   ...notificationEvents,
 ].map(withReadPermission);
