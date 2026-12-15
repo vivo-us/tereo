@@ -499,9 +499,12 @@ const checkDevices = (entry: ServiceInSet, problems: string[]) => {
       );
       continue;
     }
-    const notOrgAssignable = (system?.permissions ?? core?.permissions ?? []).filter(
-      (p) =>
-        system ? !own.get(p)?.orgAssignable : !CORE_ORG_ASSIGNABLE.has(p)
+    const notOrgAssignable = (
+      system?.permissions ??
+      core?.permissions ??
+      []
+    ).filter((p) =>
+      system ? !own.get(p)?.orgAssignable : !CORE_ORG_ASSIGNABLE.has(p)
     );
     if (notOrgAssignable.length > 0) {
       problems.push(

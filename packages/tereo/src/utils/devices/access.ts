@@ -1,15 +1,14 @@
-import type { AuthContext } from "../../middleware/auth.js";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../errors.js";
 import { PERMISSIONS } from "../../definitions/permissions.js";
-import {
-  BadRequestError,
-  ForbiddenError,
-  NotFoundError,
-} from "../errors.js";
-import type { DevicePolicy } from "./policy.js";
+import type { AuthContext } from "../../middleware/auth.js";
 import { hasPermission } from "../permissions.js";
+import type { DevicePolicy } from "./policy.js";
 import db from "../db/index.js";
 
-type Caller = Pick<AuthContext, "userId" | "permissions" | "ceiling" | "userType">;
+type Caller = Pick<
+  AuthContext,
+  "userId" | "permissions" | "ceiling" | "userType"
+>;
 
 /**
  * Whether the caller manages `organizationId`'s devices as its owner or admin:

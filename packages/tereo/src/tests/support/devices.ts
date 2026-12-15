@@ -1,11 +1,12 @@
 import { ensureDefaultOrganization } from "../../utils/defaultOrganization.js";
 import type { DevicesEntryOutput } from "../../utils/provisioning/schema.js";
+import { permissionItem, systemRoleItem } from "../../utils/registry.js";
 import type { ResolvedService } from "../../utils/provisioning/load.js";
 import { applyProvisioning } from "../../utils/provisioning/index.js";
-import { generateClientSecret } from "../../utils/crypto.js";
 import { newClientSpec, removeServices } from "./provisioning.js";
-import { prisma } from "../../utils/db/prisma.js";
+import { generateClientSecret } from "../../utils/crypto.js";
 import { createHash, randomBytes, randomUUID } from "crypto";
+import { prisma } from "../../utils/db/prisma.js";
 import { BASE_URL } from "./auth/constants.js";
 import {
   SignJWT,
@@ -15,13 +16,10 @@ import {
   type CryptoKey,
   type JWK,
 } from "jose";
-import {
-  permissionItem,
-  systemRoleItem,
-} from "../../utils/registry.js";
 
 export const DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
-export const JWT_BEARER = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+export const JWT_BEARER =
+  "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
 
 export interface DeviceKey {
   alg: "ES256" | "ES384" | "ES512";
@@ -69,7 +67,10 @@ export const dpopProof = (
 export const clientAssertion = (
   key: DeviceKey,
   clientId: string,
-  { expiresIn = 120, jti = randomUUID() }: { expiresIn?: number; jti?: string } = {}
+  {
+    expiresIn = 120,
+    jti = randomUUID(),
+  }: { expiresIn?: number; jti?: string } = {}
 ) =>
   new SignJWT({ jti })
     .setProtectedHeader({ alg: key.alg, kid: key.kid })
@@ -95,11 +96,18 @@ export const postForm = async (
 ): Promise<FormResponse> => {
   const res = await fetch(`${BASE_URL}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", ...headers },
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      ...headers,
+    },
     body: new URLSearchParams(form),
   });
   const text = await res.text();
-  return { status: res.status, body: text ? JSON.parse(text) : null, headers: res.headers };
+  return {
+    status: res.status,
+    body: text ? JSON.parse(text) : null,
+    headers: res.headers,
+  };
 };
 
 /** A JSON call presenting a DPoP-bound token. */
@@ -120,7 +128,11 @@ export const dpopCall = async (
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
-  return { status: res.status, body: text ? JSON.parse(text) : null, headers: res.headers };
+  return {
+    status: res.status,
+    body: text ? JSON.parse(text) : null,
+    headers: res.headers,
+  };
 };
 
 export interface DeviceService {
@@ -207,7 +219,14 @@ export const provisionDeviceService = async (
     ],
   });
   const row = await prisma.service.findUniqueOrThrow({ where: { slug } });
-  return { id: row.id, slug, namespace: ns, enrolmentClientId, roleName, permission };
+  return {
+    id: row.id,
+    slug,
+    namespace: ns,
+    enrolmentClientId,
+    roleName,
+    permission,
+  };
 };
 
 /**

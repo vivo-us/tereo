@@ -1,9 +1,9 @@
 import { withTransaction } from "../../../../../utils/transaction.js";
+import { DeviceParamsSchema, RenameDeviceSchema } from "./schemas.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
 import { validateUser } from "../../../../../middleware/auth.js";
-import { NotFoundError } from "../../../../../utils/errors.js";
-import { DeviceParamsSchema, RenameDeviceSchema } from "./schemas.js";
 import type { Prisma } from "../../../../../utils/db/prisma.js";
+import { NotFoundError } from "../../../../../utils/errors.js";
 import db from "../../../../../utils/db/index.js";
 import type { Request, Response } from "express";
 import {

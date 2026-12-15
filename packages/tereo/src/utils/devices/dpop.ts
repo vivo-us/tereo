@@ -1,11 +1,11 @@
 import { decodeProtectedHeader, importJWK, jwtVerify } from "jose";
-import { DEVICE_KEY_ALGORITHMS } from "./policy.js";
 import { algorithmOf, thumbprintOf } from "./keys.js";
+import { DEVICE_KEY_ALGORITHMS } from "./policy.js";
+import { trimTrailing } from "../strings.js";
 import { OAuth2Error } from "../errors.js";
 import type { Request } from "express";
-import { trimTrailing } from "../strings.js";
-import { createHash } from "crypto";
 import { spendJti } from "./replay.js";
+import { createHash } from "crypto";
 import env from "../../env.js";
 
 /** How far a proof's `iat` may be from now, either way (RFC 9449 section 11.1). */
@@ -85,7 +85,9 @@ export const verifyDpopProof = async (
     typeof alg !== "string" ||
     !(DEVICE_KEY_ALGORITHMS as readonly string[]).includes(alg)
   ) {
-    throw fail(`The DPoP proof's alg must be one of ${DEVICE_KEY_ALGORITHMS.join(", ")}`);
+    throw fail(
+      `The DPoP proof's alg must be one of ${DEVICE_KEY_ALGORITHMS.join(", ")}`
+    );
   }
   if (!jwk || "d" in jwk || algorithmOf(jwk) !== alg) {
     throw fail("The DPoP proof needs the public EC key for its alg in jwk");
@@ -123,7 +125,9 @@ export const verifyDpopProof = async (
     throw fail("The DPoP proof's ath does not match the token");
   }
 
-  const jkt = await thumbprintOf(jwk as { kty: string; crv: string; x: string; y: string });
+  const jkt = await thumbprintOf(
+    jwk as { kty: string; crv: string; x: string; y: string }
+  );
   if (!(await spendJti("dpop", jkt, jti, DPOP_IAT_WINDOW_SECONDS * 2))) {
     throw fail("The DPoP proof was used before");
   }

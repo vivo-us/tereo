@@ -21,7 +21,8 @@ export const JWT_BEARER_ASSERTION =
   "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
 
 /** A random secret token: device codes, initial and registration access tokens. */
-export const newSecretToken = (): string => randomBytes(32).toString("base64url");
+export const newSecretToken = (): string =>
+  randomBytes(32).toString("base64url");
 
 export const newUserCode = (): string =>
   Array.from(

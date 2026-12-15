@@ -438,7 +438,9 @@ const parseFiles = (
  * The public client a `service.devices` block makes: devices start their
  * enrolment with it, and it can do nothing else.
  */
-const deviceEnrolmentClient = (devices: DevicesEntryOutput): ResolvedClient => ({
+const deviceEnrolmentClient = (
+  devices: DevicesEntryOutput
+): ResolvedClient => ({
   clientId: devices.clientId,
   name: devices.name,
   description: "Device enrolment",
@@ -453,6 +455,7 @@ const deviceEnrolmentClient = (devices: DevicesEntryOutput): ResolvedClient => (
   consentRequired: true,
   trustedCoreScopes: [],
   liveEvents: false,
+  wildcardRedirectUris: false,
 });
 
 const buildSet = ({
@@ -499,25 +502,25 @@ const buildSet = ({
           ? [deviceEnrolmentClient(data.service.devices)]
           : []),
         ...(data.clients ?? []).map((c) => ({
-        clientId: c.clientId,
-        name: c.name,
-        description: c.description ?? null,
-        clientType: c.clientType,
-        secretEnv: c.secretFrom ?? null,
-        secretHash:
-          c.clientType === "confidential" && c.secretFrom
-            ? hashOf(c.secretFrom)
-            : null,
-        redirectUris: c.redirectUris,
-        postLogoutRedirectUris: c.postLogoutRedirectUris,
-        scopes: c.scopes,
-        grantTypes: c.grantTypes,
-        audience: c.audience,
-        consentRequired: c.consentRequired,
-        trustedCoreScopes: c.trustedCoreScopes,
-        liveEvents: c.liveEvents,
-        wildcardRedirectUris: c.wildcardRedirectUris,
-      })),
+          clientId: c.clientId,
+          name: c.name,
+          description: c.description ?? null,
+          clientType: c.clientType,
+          secretEnv: c.secretFrom ?? null,
+          secretHash:
+            c.clientType === "confidential" && c.secretFrom
+              ? hashOf(c.secretFrom)
+              : null,
+          redirectUris: c.redirectUris,
+          postLogoutRedirectUris: c.postLogoutRedirectUris,
+          scopes: c.scopes,
+          grantTypes: c.grantTypes,
+          audience: c.audience,
+          consentRequired: c.consentRequired,
+          trustedCoreScopes: c.trustedCoreScopes,
+          liveEvents: c.liveEvents,
+          wildcardRedirectUris: c.wildcardRedirectUris,
+        })),
       ],
       roles: data.roles ?? [],
       ...(data.guests && { guests: data.guests }),

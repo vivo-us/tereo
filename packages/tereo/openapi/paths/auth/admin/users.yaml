@@ -4,7 +4,8 @@
       - Admin - Users
     summary: List users
     description: |
-      Returns a paginated list of users with filtering and sorting.
+      Returns a paginated list of users with filtering and sorting. `device` users
+      (see `/v1/admin/devices`) are left out unless `includeDevices=true`.
 
       **Filter fields and operators:**
       - `id`: `equals`, `in` (comma-separated, at most 100 ids) — resolves
@@ -13,7 +14,7 @@
       - `email`: `contains`, `equals`
       - `name`: `contains`, `equals`
       - `isActive`: `equals` (true/false)
-      - `userType`: `equals` (`human`, `service_account`, `guest`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
+      - `userType`: `equals` (`human`, `service_account`, `guest`, `device`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
       - `createdAt`: range only — `filter[createdAt_gte]`, `filter[createdAt_lte]` (ISO date)
 
       **Sort fields:** `id` (default), `email`, `name`, `createdAt`
@@ -37,6 +38,7 @@
       - BearerAuth:
           - tereo.users.read
     parameters:
+      - $ref: "../../../components/auth/device-parameters.yaml#/IncludeDevicesParam"
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
       - $ref: "../../../components/parameters.yaml#/SortParam"
@@ -116,6 +118,7 @@
             - human
             - guest
             - service_account
+            - device
         x-generated: filters
       - name: filter[createdAt_gte]
         in: query
@@ -809,7 +812,7 @@
               $ref: "../../../components/auth/schemas.yaml#/UserRolesResponse"
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
-        description: Invalid request body or user id, a role id that names no role or an archived or retired one (`unknown_role`), or the target is the system user (`system_user`)
+        description: "Invalid request body or user id, a role id that names no role or an archived or retired one (`unknown_role`), or the target is the system user (`system_user`), or a device (`device_role_scope`): a device holds roles only in its organization, assigned under `PUT /v1/admin/organizations/{id}/members/{userId}/roles`"
       "401":
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":

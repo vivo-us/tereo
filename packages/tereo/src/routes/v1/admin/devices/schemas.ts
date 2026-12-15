@@ -1,7 +1,11 @@
 import { createCursorQuerySchema } from "../../../../utils/parseQueryString.js";
 import { z } from "zod";
 
-const DeviceStatusSchema = z.enum(["active", "reenrolment_required", "revoked"]);
+const DeviceStatusSchema = z.enum([
+  "active",
+  "reenrolment_required",
+  "revoked",
+]);
 
 export const ListDevicesQuerySchema = createCursorQuerySchema({
   filters: {

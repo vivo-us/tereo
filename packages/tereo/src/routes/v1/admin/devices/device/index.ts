@@ -1,5 +1,5 @@
-import { ifMatch, withEtagOf } from "../../../../../middleware/etag.js";
 import { deviceVersion } from "../../../../../utils/devices/lifecycle.js";
+import { ifMatch, withEtagOf } from "../../../../../middleware/etag.js";
 import { idempotent } from "../../../../../middleware/idempotency.js";
 import { Router } from "express";
 import {

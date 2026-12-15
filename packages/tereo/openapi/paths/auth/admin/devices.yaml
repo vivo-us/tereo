@@ -1,0 +1,682 @@
+/admin/devices:
+  get:
+    tags:
+      - Devices
+    summary: List devices
+    description: |
+      Devices of every organization with `tereo.devices.read`. Without it, name
+      an organization the caller owns or administers with
+      `filter[organizationId]` to list that organization's devices (403 otherwise).
+
+      **Filter fields and operators:**
+      - `organizationId`: `equals`
+      - `ownerUserId`: `equals`
+      - `serviceId`: `equals`
+      - `status`: `equals`, `in` (`active`, `reenrolment_required`, `revoked`)
+
+      **Sort fields:** `createdAt` (default), `name`, `lastSeenAt`
+
+      **Required permissions:**
+
+      - `tereo.devices.read`, or the organization role `owner` or `admin` in the
+        organization `filter[organizationId]` names
+    operationId: listAdminDevices
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/LimitParam"
+      - $ref: "../../../components/parameters.yaml#/CursorParam"
+      - $ref: "../../../components/parameters.yaml#/SortParam"
+      - $ref: "../../../components/parameters.yaml#/SortDirParam"
+      - $ref: "../../../components/parameters.yaml#/IncludeTotalParam"
+      - name: filter[organizationId]
+        in: query
+        required: false
+        description: "Filter by `organizationId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[ownerUserId]
+        in: query
+        required: false
+        description: "Filter by `ownerUserId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[serviceId]
+        in: query
+        required: false
+        description: "Filter by `serviceId`. Operators: `equals`. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          format: uuid
+        x-generated: filters
+      - name: filter[status]
+        in: query
+        required: false
+        description: "Filter by `status`. Operators: `equals`, `in`; with `in`, a comma-separated list. Repeat the key to add a clause; every clause must hold."
+        schema:
+          type: string
+          enum:
+            - active
+            - reenrolment_required
+            - revoked
+        x-generated: filters
+      - name: filter[status_op]
+        in: query
+        required: false
+        description: "The operator of `filter[status]`: `equals`, `in`. Default `equals`."
+        schema:
+          type: string
+          enum:
+            - equals
+            - in
+          default: equals
+        x-generated: filters
+    responses:
+      "200":
+        description: A page of devices
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/device-schemas.yaml#/ListDevicesResponse"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: Forbidden - without `tereo.devices.read`, `filter[organizationId]` does not name an organization the caller administers
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+
+/admin/devices/{id}:
+  parameters:
+    - $ref: "../../../components/auth/device-parameters.yaml#/DeviceIdParam"
+  get:
+    tags:
+      - Devices
+    summary: Get a device
+    description: |
+      A device the caller may see: with `tereo.devices.read`, or as the owner or
+      admin of its organization. Any other is a 404.
+
+      **Required permissions:**
+
+      - `tereo.devices.read`, or the organization role `owner` or `admin` in the device's organization
+    operationId: getAdminDevice
+    security:
+      - BearerAuth: []
+    responses:
+      "200":
+        description: The device
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: "../../../components/headers.yaml#/ETag"
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: Forbidden - the caller has no `tereo.devices.read` and administers no organization
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: No device with this id, or one the caller may not see
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+  patch:
+    tags:
+      - Devices
+    summary: Rename a device
+    description: |
+      Renames the device (also its `device` user's name). A revoked device cannot
+      be renamed. Needs `If-Match` with the device's current `ETag`.
+
+      An audit log entry is created for this action.
+      A `tereo.auth.device.updated` webhook event is emitted when the name changed.
+
+      **Required permissions:**
+
+      - `tereo.devices.write`, or the organization role `owner` or `admin` in the
+        device's organization. A caller with only `tereo.devices.read` gets 403;
+        one who may not see the device gets 404.
+    operationId: patchAdminDevice
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/IfMatchHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/auth/device-schemas.yaml#/RenameDeviceRequest"
+    responses:
+      "200":
+        description: The renamed device
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+          ETag:
+            $ref: "../../../components/headers.yaml#/ETag"
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: No device with this id, or one the caller may not see
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: The device is revoked (`device_revoked`)
+      "412":
+        $ref: "../../../components/responses.yaml#/PreconditionFailedResponse"
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
+      "428":
+        $ref: "../../../components/responses.yaml#/PreconditionRequiredResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+
+/admin/devices/{id}/revoke:
+  post:
+    tags:
+      - Devices
+    summary: Revoke a device
+    description: |
+      Revokes the device for good (status reason `admin`): its tokens end, its
+      client stops authenticating and its `device` user is deactivated. There is
+      no request body.
+
+      An audit log entry is created for this action.
+      A `tereo.auth.device.revoked` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.devices.write`, or the organization role `owner` or `admin` in the device's organization
+    operationId: revokeAdminDevice
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../../components/auth/device-parameters.yaml#/DeviceIdParam"
+      - $ref: "../../../components/parameters.yaml#/IdempotencyKeyHeader"
+    responses:
+      "200":
+        description: The revoked device
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: No device with this id, or one the caller may not see
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: The device is already revoked (`device_revoked`)
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+
+/admin/devices/{id}/require-reenrolment:
+  post:
+    tags:
+      - Devices
+    summary: Require a device to re-enrol
+    description: |
+      Ends the device's tokens and sets it to `reenrolment_required` (status
+      reason `admin`). It keeps its identity, roles and history; a person must
+      approve a new enrolment for it (`device_id` at `POST /oauth/device-authorization`),
+      which registers new keys and returns it to `active`. There is no request body.
+
+      An audit log entry is created for this action.
+      A `tereo.auth.device.updated` webhook event is emitted (with `reason` `admin`).
+
+      **Required permissions:**
+
+      - `tereo.devices.write`, or the organization role `owner` or `admin` in the device's organization
+    operationId: requireAdminDeviceReenrolment
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../../components/auth/device-parameters.yaml#/DeviceIdParam"
+      - $ref: "../../../components/parameters.yaml#/IdempotencyKeyHeader"
+    responses:
+      "200":
+        description: The device, now awaiting re-enrolment
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: No device with this id, or one the caller may not see
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: The device is revoked (`device_revoked`)
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+
+/admin/devices/{id}/move:
+  post:
+    tags:
+      - Devices
+    summary: Move a device to another owner
+    description: |
+      Gives the device another owner in its organization: an active person who is
+      a member of it, or the organization itself when the service allows
+      organization-owned devices. A move leaves the device `reenrolment_required`
+      (status reason `moved`) so the new owner approves it, unless `keepKey` keeps
+      its keys on a move from a person to the organization. `history` tells the
+      app whether to keep or purge the device's history.
+
+      Errors beyond the usual: 400 `device_same_owner` (it already has this
+      owner), 400 `device_owner_type` (the service does not allow that owner
+      type), 400 `device_owner_not_member` (the person is not active in the
+      organization), 400 `invalid_request` (`keepKey` on any other move), 409
+      `device_revoked`.
+
+      An audit log entry is created for this action.
+      A `tereo.auth.device.moved` webhook event is emitted.
+
+      **Required permissions:**
+
+      - `tereo.devices.write`, or the organization role `owner` or `admin` in the device's organization
+    operationId: moveAdminDevice
+    security:
+      - BearerAuth: []
+    parameters:
+      - $ref: "../../../components/auth/device-parameters.yaml#/DeviceIdParam"
+      - $ref: "../../../components/parameters.yaml#/IdempotencyKeyHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/auth/device-schemas.yaml#/MoveDeviceRequest"
+    responses:
+      "200":
+        description: The moved device
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../../components/auth/device-schemas.yaml#/Device"
+      "400":
+        $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: Validation error, `device_same_owner`, `device_owner_type`, `device_owner_not_member`, or `invalid_request` for a misplaced `keepKey`
+      "401":
+        $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
+      "403":
+        $ref: "../../../components/responses.yaml#/ForbiddenResponse"
+        description: Forbidden - the caller may see the device (`tereo.devices.read`) but not change it
+      "404":
+        $ref: "../../../components/responses.yaml#/NotFoundResponse"
+        description: No device with this id, or one the caller may not see
+      "409":
+        $ref: "../../../components/responses.yaml#/ConflictResponse"
+        description: The device is revoked (`device_revoked`)
+      "413":
+        $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
+      "414":
+        $ref: "../../../components/responses.yaml#/UriTooLongResponse"
+      "429":
+        $ref: "../../../components/responses.yaml#/RateLimitResponse"
+      "500":
+        $ref: "../../../components/responses.yaml#/ServerErrorResponse"
+
+tereo.auth.device.enrolled:
+  post:
+    tags:
+      - Devices
+    summary: Device enrolled
+    description: |
+      Fired when a person-approved device registers. Sent to the device's service
+      and to its organization's endpoints.
+    operationId: webhookDeviceEnrolled
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.enrolled
+                  entityType:
+                    const: Device
+                  data:
+                    $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.reenrolled:
+  post:
+    tags:
+      - Devices
+    summary: Device re-enrolled
+    description: Fired when a device in `reenrolment_required` is approved again and registers new keys; it keeps its identity and returns to `active`.
+    operationId: webhookDeviceReenrolled
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.reenrolled
+                  entityType:
+                    const: Device
+                  data:
+                    $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.keys-rotated:
+  post:
+    tags:
+      - Devices
+    summary: Device keys rotated
+    description: Fired when a device replaces its registered keys through `PUT /oauth/register/{clientId}`.
+    operationId: webhookDeviceKeysRotated
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.keys-rotated
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        required: [keyIds]
+                        properties:
+                          keyIds:
+                            type: array
+                            items:
+                              type: string
+                            description: The `kid`s of the keys now registered
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.updated:
+  post:
+    tags:
+      - Devices
+    summary: Device updated
+    description: |
+      Fired when a device is renamed (`name`) or an administrator requires it to
+      re-enrol (`reason` `admin`, `status` `reenrolment_required`).
+    operationId: webhookDeviceUpdated
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.updated
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        properties:
+                          name:
+                            type: string
+                            description: The new name, on a rename
+                          reason:
+                            type: string
+                            description: Why, when the device must re-enrol (`admin`)
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.moved:
+  post:
+    tags:
+      - Devices
+    summary: Device moved
+    description: Fired when a device gets another owner. The app decides from `history` whether to keep what it holds for the device, and from `reenrolmentRequired` whether the device must be approved again before it works.
+    operationId: webhookDeviceMoved
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.moved
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        required: [from, to, history, reenrolmentRequired]
+                        properties:
+                          from:
+                            $ref: "../../../components/auth/device-schemas.yaml#/DeviceOwnerRef"
+                          to:
+                            $ref: "../../../components/auth/device-schemas.yaml#/DeviceOwnerRef"
+                          history:
+                            type: string
+                            enum: [keep, purge]
+                          reenrolmentRequired:
+                            type: boolean
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.expired:
+  post:
+    tags:
+      - Devices
+    summary: Device expired
+    description: Fired when a device goes unused past its service's idle period; it is `reenrolment_required`.
+    operationId: webhookDeviceExpired
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.expired
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        properties:
+                          reason:
+                            type: string
+                            examples:
+                              - idle
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.revoked:
+  post:
+    tags:
+      - Devices
+    summary: Device revoked
+    description: Fired when a device is revoked for good, by its owner, an administrator or itself.
+    operationId: webhookDeviceRevoked
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.revoked
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        required: [reason]
+                        properties:
+                          reason:
+                            type: string
+                            enum: [owner, admin, self]
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.

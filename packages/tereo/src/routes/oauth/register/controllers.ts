@@ -1,5 +1,5 @@
-import { parseDevicePolicy } from "../../../utils/devices/policy.js";
 import { registerDeviceTx } from "../../../utils/devices/enrolment.js";
+import { parseDevicePolicy } from "../../../utils/devices/policy.js";
 import { verifyDpopProof } from "../../../utils/devices/dpop.js";
 import { withTransaction } from "../../../utils/transaction.js";
 import { hashCode } from "../../../utils/devices/codes.js";
@@ -50,7 +50,9 @@ export const registerHandler = async (req: Request, res: Response) => {
 
   const registration = newRegistrationToken();
   const { device } = await withTransaction(async (tx) => {
-    if (!(await db.deviceAuthorizations.spendInitialToken(request.id, now, tx))) {
+    if (
+      !(await db.deviceAuthorizations.spendInitialToken(request.id, now, tx))
+    ) {
       throw invalidDpopToken("Unknown, used or expired initial access token");
     }
     return registerDeviceTx(tx, request, policy, metadata, registration.hash);

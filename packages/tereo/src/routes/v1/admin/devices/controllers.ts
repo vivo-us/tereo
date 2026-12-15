@@ -3,11 +3,11 @@ import { formatDevice } from "../../../../utils/devices/lifecycle.js";
 import { PERMISSIONS } from "../../../../definitions/permissions.js";
 import { hasPermission } from "../../../../utils/permissions.js";
 import { validateQuery } from "../../../../utils/validateReq.js";
-import { ForbiddenError } from "../../../../utils/errors.js";
 import { validateUser } from "../../../../middleware/auth.js";
+import { ForbiddenError } from "../../../../utils/errors.js";
 import { ListDevicesQuerySchema } from "./schemas.js";
-import db from "../../../../utils/db/index.js";
 import type { Request, Response } from "express";
+import db from "../../../../utils/db/index.js";
 import {
   buildCursorPageResponse,
   pageWindow,

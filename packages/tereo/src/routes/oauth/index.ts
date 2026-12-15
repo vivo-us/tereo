@@ -1,6 +1,6 @@
 import { requireAllowedOriginForCookies } from "../../middleware/originCheck.js";
-import { rateLimitGeneral } from "../../middleware/rateLimit.js";
 import deviceAuthorizationRouter from "./device-authorization/index.js";
+import { rateLimitGeneral } from "../../middleware/rateLimit.js";
 import checkPermissionRouter from "./check-permission/index.js";
 import passwordChangeRouter from "./password-change/index.js";
 import endSessionRouter from "./end-session/index.js";
@@ -10,8 +10,8 @@ import authorizeRouter from "./authorize/index.js";
 import brandingRouter from "./branding/index.js";
 import userinfoRouter from "./userinfo/index.js";
 import upstreamRouter from "./upstream/index.js";
-import consentRouter from "./consent/index.js";
 import registerRouter from "./register/index.js";
+import consentRouter from "./consent/index.js";
 import revokeRouter from "./revoke/index.js";
 import tokenRouter from "./token/index.js";
 import { noStore } from "./middleware.js";

@@ -1,0 +1,591 @@
+DeviceOwnerRef:
+  type: object
+  description: |
+    Who owns a device, as events and the owner-change request name it: a person
+    (`type: user`, `id` the user's id) or the device's organization
+    (`type: organization`, `id` the organization's id).
+  required: [type, id]
+  properties:
+    type:
+      type: string
+      enum: [user, organization]
+    id:
+      type: string
+      format: uuid
+
+DeviceEventData:
+  type: object
+  description: The `data` every device event carries; some events add fields.
+  required: [deviceId, clientId, serviceId, organizationId, owner, status]
+  properties:
+    deviceId:
+      type: string
+      format: uuid
+    clientId:
+      type: string
+    serviceId:
+      type: string
+      format: uuid
+    organizationId:
+      type: string
+      format: uuid
+    owner:
+      $ref: "#/DeviceOwnerRef"
+    status:
+      type: string
+      enum: [active, reenrolment_required, revoked]
+
+DeviceKey:
+  type: object
+  description: A public key registered for the device.
+  required: [kid, alg]
+  properties:
+    kid:
+      type: string
+      description: The key id (the key's RFC 7638 thumbprint when the key brought none)
+    alg:
+      type: string
+      enum: [ES256, ES384, ES512]
+
+DevicePerson:
+  type: object
+  required: [id, email, name]
+  properties:
+    id:
+      type: string
+      format: uuid
+    email:
+      type: string
+      format: email
+    name:
+      type: [string, "null"]
+
+Device:
+  type: object
+  description: |
+    A non-human agent enrolled for an app service: a person approved it, and it
+    holds its own client with registered public keys (no secret). It signs in as
+    its own `device` user, a member of its organization, and holds the roles that
+    membership gives it.
+  required:
+    - id
+    - clientId
+    - userId
+    - service
+    - organization
+    - owner
+    - enrolledBy
+    - name
+    - description
+    - softwareId
+    - softwareVersion
+    - status
+    - statusReason
+    - keys
+    - lastSeenAt
+    - createdAt
+    - updatedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    clientId:
+      type: string
+      description: The `client_id` the device authenticates with (`private_key_jwt`) and the `sub` of its access tokens
+    userId:
+      type: string
+      format: uuid
+      description: The device's `device` user. Assign its roles with `PUT /v1/admin/organizations/{id}/members/{userId}/roles`.
+    service:
+      type: object
+      required: [id, slug, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+    organization:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+    owner:
+      description: A person in the organization, or the organization itself
+      oneOf:
+        - type: object
+          required: [type, id, email, name]
+          properties:
+            type:
+              const: user
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+              format: email
+            name:
+              type: [string, "null"]
+        - type: object
+          required: [type, id, name]
+          properties:
+            type:
+              const: organization
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+    enrolledBy:
+      description: The person who approved the enrolment (null once they are gone or for a device without one)
+      oneOf:
+        - $ref: "#/DevicePerson"
+        - type: "null"
+    name:
+      type: string
+      maxLength: 100
+    description:
+      type: [string, "null"]
+      description: What the device reported about itself when it asked to be enrolled
+    softwareId:
+      type: [string, "null"]
+    softwareVersion:
+      type: [string, "null"]
+    status:
+      type: string
+      enum: [active, reenrolment_required, revoked]
+      description: |
+        `active` devices can get tokens. `reenrolment_required` devices cannot
+        until a person approves a new enrolment for the same device
+        (`device_id` at `POST /oauth/device-authorization`). `revoked` is final.
+    statusReason:
+      type: [string, "null"]
+      enum: [moved, idle, admin, owner, self, null]
+      description: |
+        Why the device left `active`: `moved` (to another owner, with a new
+        enrolment required), `idle` (unused past the service's idle period),
+        `admin` (an administrator), `owner` (its owner), `self` (the device
+        unregistered itself). Null while `active`.
+    keys:
+      type: array
+      items:
+        $ref: "#/DeviceKey"
+    lastSeenAt:
+      type: [string, "null"]
+      format: date-time
+      description: When the device last got an access token. Not part of the ETag.
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+
+ListDevicesResponse:
+  type: object
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/Device"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      type: integer
+      description: Present with `includeTotal=true`
+
+RenameDeviceRequest:
+  type: object
+  additionalProperties: false
+  required: [name]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+
+MoveDeviceRequest:
+  type: object
+  additionalProperties: false
+  required: [owner, history]
+  properties:
+    owner:
+      description: The new owner, in the device's organization
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [type, userId]
+          properties:
+            type:
+              const: user
+            userId:
+              type: string
+              format: uuid
+              description: An active person who is a member of the device's organization
+        - type: object
+          additionalProperties: false
+          required: [type]
+          properties:
+            type:
+              const: organization
+    history:
+      type: string
+      enum: [keep, purge]
+      description: |
+        Whether the app keeps the device's history under its new owner (`keep`)
+        or purges it (`purge`). Tereo only reports the choice, in the
+        `tereo.auth.device.moved` event.
+    keepKey:
+      type: boolean
+      default: false
+      description: |
+        Only for a move from a person to the organization: keep the device's
+        keys, so it stays `active`. Otherwise a move leaves it
+        `reenrolment_required` and the new owner must approve a new enrolment.
+
+DeviceApprovalOrganization:
+  type: object
+  required: [id, name, slug, maySelfEnrol, mayEnrolOthers]
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    slug:
+      type: string
+    maySelfEnrol:
+      type: boolean
+      description: The caller may enrol a device they own themselves here
+    mayEnrolOthers:
+      type: boolean
+      description: The caller may enrol a device for another member, or for the organization
+
+DeviceApproval:
+  type: object
+  description: A pending enrolment request, as the device reported it.
+  required:
+    - userCode
+    - status
+    - service
+    - deviceName
+    - deviceDescription
+    - ipAddress
+    - location
+    - requestedAt
+    - expiresAt
+    - ownerTypes
+    - reenrolment
+    - organizations
+  properties:
+    userCode:
+      type: string
+      description: The code in its `XXXX-XXXX` form
+      examples:
+        - WDJB-MJHT
+    status:
+      type: string
+      enum: [pending]
+    service:
+      type: object
+      required: [id, slug, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+          description: The app's name for its devices when it gave one, otherwise the service's name
+    deviceName:
+      type: [string, "null"]
+      description: As reported by the device
+    deviceDescription:
+      type: [string, "null"]
+      description: As reported by the device
+    ipAddress:
+      type: [string, "null"]
+      description: The address the request came from
+    location:
+      type: [string, "null"]
+      description: Where that address is, when known (currently always null)
+    requestedAt:
+      type: string
+      format: date-time
+    expiresAt:
+      type: string
+      format: date-time
+    ownerTypes:
+      type: array
+      items:
+        type: string
+        enum: [user, organization]
+      description: Whom the service lets own its devices
+    reenrolment:
+      description: The device being re-enrolled, whose owner and organization are fixed; null for a new enrolment
+      oneOf:
+        - $ref: "#/Device"
+        - type: "null"
+    organizations:
+      type: array
+      description: The caller's active organizations where they may enrol a device (the re-enrolled device's organization alone for a re-enrolment)
+      items:
+        $ref: "#/DeviceApprovalOrganization"
+
+ApproveDeviceRequest:
+  type: object
+  additionalProperties: false
+  description: Both fields are required for a new enrolment and ignored for a re-enrolment, which keeps the device's.
+  properties:
+    organizationId:
+      type: string
+      format: uuid
+    owner:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [type, userId]
+          properties:
+            type:
+              const: user
+            userId:
+              type: string
+              format: uuid
+        - type: object
+          additionalProperties: false
+          required: [type]
+          properties:
+            type:
+              const: organization
+
+DeviceApprovalDecision:
+  type: object
+  required: [status]
+  properties:
+    status:
+      type: string
+      enum: [approved, denied]
+
+DeviceAuthorizationRequest:
+  type: object
+  required: [client_id]
+  properties:
+    client_id:
+      type: string
+      maxLength: 64
+      description: The service's device enrolment client (`service.devices.clientId` in its provisioning document)
+    device_name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: Shown to the approver, as reported by the device
+    device_description:
+      type: string
+      maxLength: 500
+      description: Shown to the approver, as reported by the device
+    scope:
+      type: string
+      maxLength: 1000
+      description: Accepted and ignored; a device's rights are its roles
+    device_id:
+      type: string
+      format: uuid
+      description: Re-enrolls this device, which must be `reenrolment_required` and belong to the client's service
+
+DeviceAuthorizationResponse:
+  type: object
+  description: RFC 8628 section 3.2
+  required:
+    - device_code
+    - user_code
+    - verification_uri
+    - verification_uri_complete
+    - expires_in
+    - interval
+  properties:
+    device_code:
+      type: string
+      description: Secret the device polls `POST /oauth/token` with
+    user_code:
+      type: string
+      description: What the person types at `verification_uri`, as `XXXX-XXXX`
+      examples:
+        - WDJB-MJHT
+    verification_uri:
+      type: string
+      format: uri
+      description: The admin UI's `/device` page
+    verification_uri_complete:
+      type: string
+      format: uri
+      description: The same with `?user_code=` filled in
+    expires_in:
+      type: integer
+      description: Seconds the codes stay valid
+      examples:
+        - 600
+    interval:
+      type: integer
+      description: Minimum seconds between polls
+      examples:
+        - 5
+
+DeviceCodeTokenRequest:
+  type: object
+  description: |
+    RFC 8628 section 3.4. Send a `DPoP` proof (RFC 9449) from the key that
+    started the request in the `DPoP` header; its `htu` is the token endpoint.
+  required: [grant_type, device_code, client_id]
+  properties:
+    grant_type:
+      type: string
+      enum: ["urn:ietf:params:oauth:grant-type:device_code"]
+    device_code:
+      type: string
+      maxLength: 2048
+    client_id:
+      type: string
+      maxLength: 64
+
+DeviceJwk:
+  type: object
+  description: A public EC key (RFC 7517) on P-256, P-384 or P-521 (`ES256`, `ES384`, `ES512`), without private parameters
+  additionalProperties: true
+  required: [kty, crv, x, y]
+  properties:
+    kty:
+      const: EC
+    crv:
+      type: string
+      enum: [P-256, P-384, P-521]
+    x:
+      type: string
+    y:
+      type: string
+    kid:
+      type: string
+      description: Defaults to the key's RFC 7638 thumbprint
+    alg:
+      type: string
+      enum: [ES256, ES384, ES512]
+
+DeviceRegistrationRequest:
+  type: object
+  additionalProperties: false
+  description: RFC 7591 section 2, limited to what a device may say. Any other field is refused.
+  required: [client_name, jwks, token_endpoint_auth_method, grant_types]
+  properties:
+    client_name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    jwks:
+      type: object
+      additionalProperties: false
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          maxItems: 2
+          description: One or two public keys of the service's allowed algorithms. At enrolment, one must be the key the enrolment was approved for. Two keys let a new key overlap the old when rotating.
+          items:
+            $ref: "#/DeviceJwk"
+    token_endpoint_auth_method:
+      type: string
+      enum: [private_key_jwt]
+    grant_types:
+      type: array
+      minItems: 1
+      maxItems: 1
+      items:
+        type: string
+        enum: [client_credentials]
+    software_id:
+      type: string
+      minLength: 1
+      maxLength: 255
+    software_version:
+      type: string
+      minLength: 1
+      maxLength: 64
+
+DeviceUpdateRegistrationRequest:
+  allOf:
+    - $ref: "#/DeviceRegistrationRequest"
+    - type: object
+      properties:
+        client_id:
+          type: string
+          description: Optional; when sent it must be the client in the URL
+
+DeviceRegistrationResponse:
+  type: object
+  description: RFC 7591 section 3.2.1 and RFC 7592 section 3
+  required:
+    - client_id
+    - client_id_issued_at
+    - client_name
+    - jwks
+    - token_endpoint_auth_method
+    - grant_types
+    - registration_access_token
+    - registration_client_uri
+    - tereo_device_id
+  properties:
+    client_id:
+      type: string
+    client_id_issued_at:
+      type: integer
+      description: Unix time the device was first registered
+    client_name:
+      type: string
+    jwks:
+      type: object
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: "#/DeviceJwk"
+    token_endpoint_auth_method:
+      type: string
+      enum: [private_key_jwt]
+    grant_types:
+      type: array
+      items:
+        type: string
+        enum: [client_credentials]
+    software_id:
+      type: string
+    software_version:
+      type: string
+    registration_access_token:
+      type: string
+      description: |
+        Sent as `Authorization: DPoP <token>` to `registration_client_uri`. Every
+        successful call there returns a new one; the previous stays valid until
+        the new one is first used, so a lost response never strands the device.
+    registration_client_uri:
+      type: string
+      format: uri
+    tereo_device_id:
+      type: string
+      format: uuid
+      description: The device's id in `/v1/account/devices` and `/v1/admin/devices`

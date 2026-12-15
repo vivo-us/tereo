@@ -56,7 +56,7 @@ export const parseDeviceKey = async (
   }
   const key = jwk as Record<string, unknown>;
   if ("d" in key) {
-    throw new InvalidDeviceKeyError("a key must be public: remove \"d\"");
+    throw new InvalidDeviceKeyError('a key must be public: remove "d"');
   }
   const alg = algorithmOf(key);
   if (!alg) {
@@ -85,7 +85,9 @@ export const parseDeviceKey = async (
   }
   if (
     key.kid !== undefined &&
-    (typeof key.kid !== "string" || key.kid.length === 0 || key.kid.length > 128)
+    (typeof key.kid !== "string" ||
+      key.kid.length === 0 ||
+      key.kid.length > 128)
   ) {
     throw new InvalidDeviceKeyError("a key's kid must be 1-128 characters");
   }

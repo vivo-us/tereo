@@ -1,7 +1,7 @@
-import { requireReenrolmentTx } from "../utils/devices/lifecycle.js";
 import { getDeviceExpiryQueue, DEVICE_EXPIRY_QUEUE } from "./queues.js";
-import { parseDevicePolicy } from "../utils/devices/policy.js";
+import { requireReenrolmentTx } from "../utils/devices/lifecycle.js";
 import { createTimeBoxedLoop, isShuttingDown } from "./jobUtils.js";
+import { parseDevicePolicy } from "../utils/devices/policy.js";
 import { withTransaction } from "../utils/transaction.js";
 import { SYSTEM_USER_ID } from "../definitions/index.js";
 import { blockingConnection } from "../utils/redis.js";

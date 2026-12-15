@@ -1,6 +1,6 @@
-import { publishedSigningKeys } from "../../utils/keys.js";
 import { DEVICE_KEY_ALGORITHMS } from "../../utils/devices/policy.js";
 import { DEVICE_CODE_GRANT } from "../../utils/devices/codes.js";
+import { publishedSigningKeys } from "../../utils/keys.js";
 import { CORE_SCOPES } from "../../definitions/index.js";
 import { OAuth2Error } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";

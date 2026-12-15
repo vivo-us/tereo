@@ -1,6 +1,6 @@
 import type { OrgMemberRole } from "../../prisma/generated/client/index.js";
-import { revokeOwnedDeviceTokensTx } from "./devices/lifecycle.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
+import { revokeOwnedDeviceTokensTx } from "./devices/lifecycle.js";
 import { recordSessionsRevoked } from "./sessionEvents.js";
 import { assertAdminRemains } from "./adminGuard.js";
 import { withTransaction } from "./transaction.js";
