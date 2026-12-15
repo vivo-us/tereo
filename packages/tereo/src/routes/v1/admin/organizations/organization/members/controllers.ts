@@ -8,7 +8,11 @@ import { requireOrgRole } from "../../../../../../utils/orgRoleAuth.js";
 import { SYSTEM_USER_ID } from "../../../../../../definitions/index.js";
 import { guestOrganizationId } from "../../../../../../utils/guests.js";
 import { emitTx, logAuditTx } from "../../../../../../utils/outbox.js";
-import { AddMemberSchema, ListMembersQuerySchema } from "./schemas.js";
+import {
+  AddMemberSchema,
+  IncludeDevicesSchema,
+  ListMembersQuerySchema,
+} from "./schemas.js";
 import { BadRequestError } from "../../../../../../utils/errors.js";
 import { validateUser } from "../../../../../../utils/auth.js";
 import db from "../../../../../../utils/db/index.js";
@@ -32,8 +36,16 @@ export const listMembers = async (req: Request, res: Response) => {
   // must stay visible for archived organizations.
   await db.organizations.getAny(params.id);
 
-  const query = validateQuery(ListMembersQuerySchema, req);
-  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const query = validateQuery(ListMembersQuerySchema, req, {
+    siblings: [IncludeDevicesSchema],
+  });
+  const { includeDevices } = validateQuery(IncludeDevicesSchema, req, {
+    siblings: [ListMembersQuerySchema],
+  });
+  const { where, orderBy, direction, countWhere } = pageWindow(
+    query,
+    includeDevices ? {} : { user: { userType: { not: "device" } } }
+  );
   const page = buildCursorPageResponse(
     await db.organizations.listMembersPage(params.id, {
       take: query.limit,
@@ -61,6 +73,7 @@ export const addMember = async (req: Request, res: Response) => {
   if (
     user.id === SYSTEM_USER_ID ||
     user.userType === UserType.service_account ||
+    user.userType === UserType.device ||
     !user.isActive
   ) {
     throw new BadRequestError(

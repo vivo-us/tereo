@@ -1,4 +1,5 @@
 import type { OrgMemberRole } from "../../prisma/generated/client/index.js";
+import { revokeOwnedDeviceTokensTx } from "./devices/lifecycle.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { recordSessionsRevoked } from "./sessionEvents.js";
 import { assertAdminRemains } from "./adminGuard.js";
@@ -178,6 +179,9 @@ export const deactivateUser = async (
         isActive: false,
         auditMetadata: opts.auditMetadata,
       });
+      // Their devices keep their identity but get no tokens while the owner
+      // is inactive; the ones they hold end now.
+      await revokeOwnedDeviceTokensTx(tx, id, null);
       await opts.alsoInTx?.(tx);
       return row;
     },

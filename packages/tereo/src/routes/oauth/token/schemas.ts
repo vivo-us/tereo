@@ -29,6 +29,11 @@ export const TokenRequestSchemaLoose = z.object({
   refresh_token: z.string().max(MAX_TOKEN_LENGTH).optional(),
   scope: z.string().max(MAX_SCOPE_LENGTH).optional(),
   refresh_token_response_mode: RefreshTokenResponseModeEnum.optional(),
+  // RFC 8628 section 3.4.
+  device_code: z.string().max(MAX_TOKEN_LENGTH).optional(),
+  // RFC 7521 section 4.2 (private_key_jwt, RFC 7523 section 2.2).
+  client_assertion_type: z.string().max(200).optional(),
+  client_assertion: z.string().max(MAX_TOKEN_LENGTH).optional(),
 });
 
 export type TokenRequestLoose = z.infer<typeof TokenRequestSchemaLoose>;

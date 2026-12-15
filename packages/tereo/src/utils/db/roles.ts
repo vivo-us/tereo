@@ -532,7 +532,8 @@ const groupAssignmentsWhere = (
   userId: string,
   scope: AssignmentScope,
   guest: boolean,
-  { includeInactiveRoles = false }: AssignmentOptions = {}
+  { includeInactiveRoles = false }: AssignmentOptions = {},
+  deviceOrganizationId: string | null = null
 ): Prisma.GroupRoleWhereInput => ({
   role: {
     ...(includeInactiveRoles ? {} : { isActive: true }),
@@ -546,14 +547,28 @@ const groupAssignmentsWhere = (
     archivedAt: null,
     members: { some: { userId } },
     ...(guest ? { organizationId: { not: null } } : {}),
+    // The device floor, as for direct rows. Devices are never members; this
+    // is a backstop.
+    ...(deviceOrganizationId ? { organizationId: deviceOrganizationId } : {}),
     AND: [groupInScope(userId, scope)],
   },
 });
 
-/** Whether the floor applies to the user, and whether they are in any group. */
+/**
+ * The only assignments that count for a device: org-scoped, in its own
+ * organization. Every core administrative permission is global-only, so a
+ * device never holds one. Combine with `liveAssignmentsWhere` under `AND`.
+ */
+const deviceAssignmentsWhere = (
+  organizationId: string
+): Prisma.UserRoleWhereInput => ({ organizationId });
+
+/** Whether a floor applies to the user, and whether they are in any group. */
 interface Principal {
   guest: boolean;
   inGroup: boolean;
+  /** A device's organization: the only one its roles count in. */
+  deviceOrganizationId: string | null;
 }
 
 /**
@@ -570,11 +585,16 @@ const principal = async (
     select: {
       userType: true,
       groupMemberships: { select: { id: true }, take: 1 },
+      device: { select: { organizationId: true } },
     },
   });
   return {
     guest: !ignoreGuestFloor && user?.userType === "guest",
     inGroup: (user?.groupMemberships.length ?? 0) > 0,
+    deviceOrganizationId:
+      user?.userType === "device"
+        ? (user.device?.organizationId ?? NO_ORGANIZATION)
+        : null,
   };
 };
 
@@ -592,17 +612,23 @@ const both = async <A, B>(
 const assignmentsFor = async (
   userId: string,
   scope: AssignmentScope,
-  { guest, inGroup }: Principal,
+  { guest, inGroup, deviceOrganizationId }: Principal,
   tx: Prisma.TransactionClient | undefined,
   options: AssignmentOptions = {}
 ): Promise<EffectiveAssignment[]> => {
   const db = tx ?? prisma;
   const live = liveAssignmentsWhere(userId, scope, options);
+  const floors = [
+    ...(guest ? [guestAssignmentsWhere] : []),
+    ...(deviceOrganizationId
+      ? [deviceAssignmentsWhere(deviceOrganizationId)]
+      : []),
+  ];
   const [direct, viaGroups] = await both(
     tx,
     () =>
       db.userRole.findMany({
-        where: guest ? { AND: [live, guestAssignmentsWhere] } : live,
+        where: floors.length > 0 ? { AND: [live, ...floors] } : live,
         include: {
           role: { include: assignmentRoleInclude },
           serviceAccess: { select: { approvedPermissionIds: true } },
@@ -611,7 +637,13 @@ const assignmentsFor = async (
     async () =>
       inGroup
         ? await db.groupRole.findMany({
-            where: groupAssignmentsWhere(userId, scope, guest, options),
+            where: groupAssignmentsWhere(
+              userId,
+              scope,
+              guest,
+              options,
+              deviceOrganizationId
+            ),
             include: {
               role: { include: assignmentRoleInclude },
               group: { select: { organizationId: true } },
@@ -801,14 +833,14 @@ export const getUsersPermissionsAnywhere = async (
   if (userIds.length === 0) return [];
   const rows = await (tx ?? prisma).$queryRaw<{ name: string }[]>`
     WITH assignments AS (
-      SELECT ur.role_id, ur.organization_id,
+      SELECT ur.user_id, ur.role_id, ur.organization_id,
              sa.approved_permission_ids AS approved
       FROM "auth"."user_roles" ur
       LEFT JOIN "core"."service_access" sa ON sa.id = ur.service_access_id
       WHERE ur.user_id = ANY(${userIds}::uuid[])
         AND (ur.expires_at IS NULL OR ur.expires_at > ${new Date()})
       UNION ALL
-      SELECT gr.role_id, g.organization_id, NULL
+      SELECT gm.user_id, gr.role_id, g.organization_id, NULL
       FROM "auth"."group_members" gm
       JOIN "auth"."groups" g ON g.id = gm.group_id
       JOIN "auth"."group_roles" gr ON gr.group_id = g.id
@@ -825,6 +857,8 @@ export const getUsersPermissionsAnywhere = async (
     )
     SELECT DISTINCT p.name
     FROM assignments a
+    JOIN "auth"."users" u ON u.id = a.user_id
+    LEFT JOIN "auth"."devices" d ON d.user_id = a.user_id
     JOIN "auth"."roles" r ON r.id = a.role_id
     JOIN "auth"."role_permissions" rp ON rp.role_id = r.id
     JOIN "auth"."permissions" p ON p.id = rp.permission_id
@@ -833,9 +867,15 @@ export const getUsersPermissionsAnywhere = async (
       AND p.retired_at IS NULL
       AND (a.organization_id IS NULL OR p.org_assignable)
       AND (a.approved IS NULL OR rp.permission_id = ANY(a.approved))
+      -- The device floor: only its own organization's roles.
+      AND (u.user_type <> 'device'
+           OR a.organization_id IS NOT DISTINCT FROM d.organization_id)
   `;
   return rows.map((r) => r.name).sort();
 };
+
+/** A device with no row (impossible) matches no organization's roles. */
+const NO_ORGANIZATION = "00000000-0000-0000-0000-000000000000";
 
 const permissionsInScope = async (
   userId: string,
@@ -844,13 +884,20 @@ const permissionsInScope = async (
   options?: AssignmentOptions
 ): Promise<string[]> => {
   const who = await principal(userId, tx ?? prisma, options);
-  const { guest } = who;
+  const { guest, deviceOrganizationId } = who;
   const assignments = await assignmentsFor(userId, scope, who, tx, options);
 
   const permissionSet = new Set<string>();
 
   for (const assignment of assignments) {
     const orgScoped = assignment.organizationId !== null;
+    // The device floor's backstop: only its own organization's roles.
+    if (
+      deviceOrganizationId &&
+      assignment.organizationId !== deviceOrganizationId
+    ) {
+      continue;
+    }
     // A service's access to another service's role grants only what an admin
     // approved; what the role gained since waits for approval.
     const approved = assignment.serviceAccess

@@ -5,6 +5,7 @@ import { checkGroups, groupScopeKey } from "./groups.js";
 import { hasPermission } from "../permissions.js";
 import { checkBrandingSet } from "./branding.js";
 import { roleTargetProblems } from "./roles.js";
+import env from "../../env.js";
 import {
   CORE_DECLARATION,
   CORE_RESERVED_NAMESPACES,
@@ -292,6 +293,9 @@ const checkWebhooks = (
         );
         continue;
       }
+      // A service reads its own devices' events without tereo.devices.read
+      // (utils/webhookAccess.ts).
+      if (service.devices && event.startsWith("tereo.auth.device.")) continue;
       if (type.readPermission && !hasPermission(held, type.readPermission)) {
         const own = service.eventTypes.some((e) => e.eventType === event);
         problems.push(
@@ -456,6 +460,57 @@ const checkIntegration = (
  * concerned. Needs no database: references resolve within the set or against
  * core's declaration. Empty when the set may be applied.
  */
+const CORE_ORG_ASSIGNABLE = new Set(
+  PERMISSION_CATALOG.filter((p) => p.orgAssignable).map((p) => p.name)
+);
+
+/**
+ * A `devices` block: its enrolment permission is one of the service's own,
+ * its default roles are the service's system roles or requestable core
+ * roles granting only org-assignable permissions (a device holds roles only
+ * in its organization), and `maxPerOwner` stays within DEVICE_MAX_PER_OWNER.
+ */
+const checkDevices = (entry: ServiceInSet, problems: string[]) => {
+  const { service } = entry;
+  const devices = service.devices;
+  if (!devices) return;
+  const label = `${serviceLabel(entry.file, service)}: devices`;
+  const own = new Map(service.permissions.map((p) => [p.name, p]));
+  if (devices.enrolPermission && !own.has(devices.enrolPermission)) {
+    problems.push(
+      `${label}: enrolPermission "${devices.enrolPermission}" is not one of ${service.slug}'s permissions`
+    );
+  }
+  if (devices.maxPerOwner > env.DEVICE_MAX_PER_OWNER) {
+    problems.push(
+      `${label}: maxPerOwner ${devices.maxPerOwner} is over DEVICE_MAX_PER_OWNER (${env.DEVICE_MAX_PER_OWNER})`
+    );
+  }
+  for (const name of new Set(devices.defaultRoles)) {
+    const where = `${label}: defaultRoles "${name}"`;
+    const system = service.systemRoles.find((r) => r.name === name);
+    const core =
+      !system && isRequestableCoreRole(name)
+        ? ROLES.find((r) => r.name === name)
+        : undefined;
+    if (!system && !core) {
+      problems.push(
+        `${where} is neither a system role of ${service.slug} nor a requestable core role`
+      );
+      continue;
+    }
+    const notOrgAssignable = (system?.permissions ?? core?.permissions ?? []).filter(
+      (p) =>
+        system ? !own.get(p)?.orgAssignable : !CORE_ORG_ASSIGNABLE.has(p)
+    );
+    if (notOrgAssignable.length > 0) {
+      problems.push(
+        `${where} grants permissions that are not org-assignable (${notOrgAssignable.join(", ")}); a device holds roles only in its organization`
+      );
+    }
+  }
+};
+
 export const validateSet = (set: ProvisioningSet): string[] => {
   const problems: string[] = [];
   const services = servicesOf(set);
@@ -472,6 +527,7 @@ export const validateSet = (set: ProvisioningSet): string[] => {
       checkAccess(entry, services, problems);
       checkWebhooks(set, entry, services, problems);
       checkDeclaration(entry, problems);
+      checkDevices(entry, problems);
     }
     checkClients(doc, services, problems);
     checkCustomRoles(doc, services, problems);

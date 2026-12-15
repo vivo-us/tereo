@@ -305,3 +305,30 @@ const perIp = (action: string, points: number) =>
 export const organizationInviteInspectIp = perIp("inspect", 60);
 export const organizationInviteAcceptIp = perIp("accept", 20);
 export const organizationInviteDeclineIp = perIp("decline", 60);
+
+// Device enrolment (utils/devices/). Requests to start one, per IP and
+// enrolment client: each is a row and a user code.
+export const deviceAuthorizationIp = createFailureLimiter({
+  keyPrefix: "rl:device-authorization",
+  points: 30,
+  duration: 3600,
+  errorDescription: "Too many device enrolment requests. Try again later.",
+  getKey: (req, clientId) => `${clientId ?? ""}:ip:${getIpIdentifier(req)}`,
+});
+
+// Wrong user codes on the approval page, per user and per IP: a code is
+// short, so guessing one is bounded here (RFC 8628 section 5.1).
+export const deviceUserCodeUser = createFailureLimiter({
+  keyPrefix: "rl:device-user-code:user",
+  points: 10,
+  duration: 900,
+  errorDescription: "Too many wrong device codes. Try again later.",
+  getKey: (_req, userId) => `user:${userId ?? ""}`,
+});
+export const deviceUserCodeIp = createFailureLimiter({
+  keyPrefix: "rl:device-user-code:ip",
+  points: 30,
+  duration: 900,
+  errorDescription: "Too many wrong device codes. Try again later.",
+  getKey: (req) => `ip:${getIpIdentifier(req)}`,
+});

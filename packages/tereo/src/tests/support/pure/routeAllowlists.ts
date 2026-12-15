@@ -397,6 +397,29 @@ export const SIGNED_IN_ONLY: Allowlist = [
   ["post", "/v1/account/photo", "Uploads the caller's own profile photo"],
   ["delete", "/v1/account/photo", "Removes the caller's own profile photo"],
   ["get", "/v1/account/sessions", "The caller's own sessions"],
+  ["get", "/v1/account/devices", "The devices the caller owns"],
+  ["get", "/v1/account/devices/:deviceId", "A device the caller owns"],
+  ["patch", "/v1/account/devices/:deviceId", "Renames a device the caller owns"],
+  [
+    "post",
+    "/v1/account/devices/:deviceId/revoke",
+    "Revokes a device the caller owns",
+  ],
+  [
+    "get",
+    "/v1/account/device-approvals/:userCode",
+    "A device's enrolment request, by the code it shows; what the caller may enrol is decided per organization",
+  ],
+  [
+    "post",
+    "/v1/account/device-approvals/:userCode/approve",
+    "Approves a device's enrolment: membership, the service's enrolPermission, or the organization's owner or admin tier decide",
+  ],
+  [
+    "post",
+    "/v1/account/device-approvals/:userCode/deny",
+    "Denies a device's enrolment request, by the code it shows",
+  ],
   ["delete", "/v1/account/sessions", "Revokes the caller's own sessions"],
   [
     "delete",
@@ -433,6 +456,16 @@ export const SIGNED_IN_ONLY: Allowlist = [
  * operation names the permission or grant in its Required permissions block.
  */
 export const RESOURCE_SCOPED: Allowlist = [
+  [
+    "get",
+    "/v1/admin/devices",
+    "tereo.devices.read, or filter[organizationId] naming an organization whose owner or admin the caller is",
+  ],
+  ["get", "/v1/admin/devices/:deviceId", "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404"],
+  ["patch", "/v1/admin/devices/:deviceId", "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404"],
+  ["post", "/v1/admin/devices/:deviceId/revoke", "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404"],
+  ["post", "/v1/admin/devices/:deviceId/move", "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404"],
+  ["post", "/v1/admin/devices/:deviceId/require-reenrolment", "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404"],
   [
     "get",
     "/v1/files/buckets/:name/my-permissions",
@@ -645,6 +678,11 @@ export const PROTOCOL: Allowlist = [
   ["post", "/oauth/token", "RFC 6749 §3.2"],
   ["post", "/oauth/introspect", "RFC 7662 §2"],
   ["post", "/oauth/revoke", "RFC 7009 §2"],
+  ["post", "/oauth/device-authorization", "RFC 8628 §3.1"],
+  ["post", "/oauth/register", "RFC 7591 §3"],
+  ["get", "/oauth/register/:clientId", "RFC 7592 §2.1"],
+  ["put", "/oauth/register/:clientId", "RFC 7592 §2.2"],
+  ["delete", "/oauth/register/:clientId", "RFC 7592 §2.3"],
   ["get", "/oauth/userinfo", "OpenID Connect Core §5.3"],
   ["post", "/oauth/userinfo", "OpenID Connect Core §5.3"],
   ["get", "/oauth/end-session", "OpenID Connect RP-Initiated Logout §2"],

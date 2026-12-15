@@ -221,6 +221,19 @@ export const listNamespaces = (tx?: Prisma.TransactionClient) =>
 export const findBySlug = (slug: string, tx?: Prisma.TransactionClient) =>
   (tx ?? prisma).service.findUnique({ where: { slug } });
 
+/** The service whose device enrolment client is `clientId` (its client_id). */
+export const findByDeviceClientId = (
+  clientId: string,
+  tx?: Prisma.TransactionClient
+) => (tx ?? prisma).service.findUnique({ where: { deviceClientId: clientId } });
+
+/** Services with a device policy: what the idle sweep walks. */
+export const listWithDevicePolicy = () =>
+  prisma.service.findMany({
+    where: { deviceClientId: { not: null } },
+    select: { id: true, slug: true, devicePolicy: true },
+  });
+
 /** The service's row, without relations. */
 export const getRow = (id: string, tx?: Prisma.TransactionClient) =>
   (tx ?? prisma).service.findUniqueOrThrow({ where: { id } });
