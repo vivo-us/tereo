@@ -1,6 +1,7 @@
 import { startLifecycleSweep, stopLifecycleSweep } from "./lifecycleSweep.js";
 import { startMultipartSweep, stopMultipartSweep } from "./multipartSweep.js";
 import { startBucketCleanup, stopBucketCleanup } from "./bucketCleanup.js";
+import { startDeviceExpiry, stopDeviceExpiry } from "./deviceExpiry.js";
 import { startArchiveSweep, stopArchiveSweep } from "./archiveSweep.js";
 import { startAuthCleanup, stopAuthCleanup } from "./authCleanup.js";
 import { markShuttingDown, resetShuttingDown } from "./jobUtils.js";
@@ -68,6 +69,7 @@ export async function startBackgroundJobs(): Promise<void> {
     await startIdempotencySweep();
     await startShareSweep();
     await startOrganizationInviteExpiry();
+    await startDeviceExpiry();
     await startArchiveSweep();
     await startRegistryRetirement();
     await startBrandingReconcile();
@@ -104,6 +106,7 @@ export async function stopBackgroundJobs(): Promise<void> {
     stopIdempotencySweep(),
     stopShareSweep(),
     stopOrganizationInviteExpiry(),
+    stopDeviceExpiry(),
     stopArchiveSweep(),
     stopRegistryRetirement(),
     stopBrandingReconcile(),

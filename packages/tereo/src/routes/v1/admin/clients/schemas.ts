@@ -74,6 +74,13 @@ export const ClientIdParamSchema = z.object({
 
 export type CreateClientInput = z.infer<typeof CreateClientSchema>;
 
+/** Devices are left out of the list unless asked for (docs/devices.md). */
+export const IncludeDevicesSchema = z.object({
+  includeDevices: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .default(false),
+});
 export const ListClientsQuerySchema = createCursorQuerySchema({
   filters: {
     name: {

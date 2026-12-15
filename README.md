@@ -288,6 +288,7 @@ them (`recipients`). A service can reach its own webhooks at a private address w
 `internalHost`. Permitted staff can sign in into any active organization
 ([support access](packages/tereo/docs/auth.md#support-access)), and an app can offer an
 organization picker with the `core:organizations` scope.
+A service can let non-human agents [enrol as devices](packages/tereo/docs/devices.md): a person approves a code, the device registers its own key and signs in with it, and an owner (user or organization) can move or revoke it.
 [Guest users](packages/tereo/docs/auth.md#guest-users) are temporary, single-organization logins that expire on their own
 and reach only roles flagged guest-assignable; an app invites, extends and promotes them with
 `core.guests`, and a guest sets a first password from a one-time link.

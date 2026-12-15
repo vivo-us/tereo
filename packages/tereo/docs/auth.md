@@ -1573,6 +1573,16 @@ committed before the check sees it, or waits until the reset or removal has comm
 role's permissions or restoring a role does not take it, so a role the user already holds can still
 gain permissions while the check runs.
 
+## Devices
+
+A service that declares `devices` in its provisioning document lets non-human agents enrol: OAuth
+device authorization (RFC 8628) with DPoP (RFC 9449), registration and management (RFC 7591, 7592),
+then `client_credentials` with a `private_key_jwt` assertion (RFC 7523). A device is a user of type
+`device`, its own OAuth client and a row tying them to one organization and one owner; its access
+tokens carry a `tereo_device` claim and are plain bearer tokens. Its roles count only in its
+organization (the [permission floor](devices.md#the-permission-floor)). Everything, including who may
+enrol, the lifecycle, events and limits, is in [devices.md](devices.md).
+
 ## Session lifetimes
 
 Every lifetime is absolute — using a session never extends it. The SSO session also has an idle
@@ -1807,6 +1817,11 @@ Where core knowingly departs from OAuth 2.0 / OpenID Connect:
   or another client's is still `200`. The refresh cookie is cleared only when its token is the one
   revoked: a request naming another token in the body leaves the cookie, whose token is still live.
 
+- **Device flows add endpoints, a grant and an auth method.** `/oauth/device-authorization` and
+  `/oauth/register` exist for services that declare `devices`; the token endpoint accepts the device code grant and `private_key_jwt`
+  (with `client_credentials`) for them; DPoP proofs are accepted at those endpoints only, and their
+  replay caches fail closed without Redis ([devices.md](devices.md#dpop-and-replay-protection)).
+
 ## Rate limits
 
 All in Redis; limiters in `utils/rateLimit.ts`, instances in `middleware/rateLimit.ts` except `clientSecretFailure`, which lives with client authentication in `utils/auth.ts`. The client-facing numbers are in the spec's _Rate Limiting_ section.
@@ -1822,6 +1837,7 @@ All in Redis; limiters in `utils/rateLimit.ts`, instances in `middleware/rateLim
 - **Login 2FA** — `/oauth/totp/verify` and `/oauth/totp/recovery` share `totpBackoff`, per user, which nothing resets: a sliding 24-hour window (`createWindowedBackoffLimiter`) in which five attempts pass, then each next one waits a delay after the last that doubles from 1 s to an hour. Each attempt is spent before the code is checked; a right code takes back only its own, so the owner signing in hands an attacker who holds the password no fresh guesses, and the attacker gets some forty guesses a day at most. From the fifth attempt in the window every failure writes an audit entry (`User`, action `UPDATE`, `metadata.action` `totp_failures`, with `method` and `recentFailures`). The trade-off is the owner's access while an attacker keeps the delay at its cap: a browser holding the user's known-device cookie (set by a completed login) is let through the delay, its attempts still counting toward it, capped at 5 per hour per cookie (`knownDeviceTotp`); a browser without one competes with the attacker for the next attempt, at most an hour away, so an attacker who spends each one as it opens can keep the owner out until they sign in from a known device or an admin resets the password. A per-2FA-session limit would add nothing, since the password buys a new session. The setup verify (`/oauth/totp/setup/verify`), whose caller holds the secret, keeps a fixed 5 per 300 s per user (`totpSetupFailure`).
 - **Wrong passwords** — every failed password check at `POST /oauth/authorize` and `POST /v1/account/password` is logged (`authLog` `password_failure`: user, client, IP, `check` and `reason` — `unknown_user`, `login_not_allowed`, `no_password` or `invalid_password` — never what was typed). For an existing user, `utils/passwordAttempts.ts` counts the failures in a row in Redis (both routes share the count; a correct password clears it, and it lapses after 24 hours without a failure), and from the fifth each one writes an audit entry (`User`, action `UPDATE`, `metadata.action` `password_failures`, with `check`, `reason` and `consecutiveFailures`). An email no account has is only logged.
 - **Known device** — so that someone holding an account in backoff does not lock its owner out, a completed login (after 2FA when required) sets `tereo_known_device` (`utils/knownDevice.ts`; httpOnly, `SameSite=Lax`, path `/oauth` or a `__Host-` cookie as in [Browser cookies](#browser-cookies), 90 days): `<userId>.<issuedAt>.<HMAC>`, keyed with `KNOWN_DEVICE_KEY` and covering the user's password hash, so a password change or admin reset (a freshly salted hash) voids every earlier cookie with no extra column. At the login submit, while the account is delayed (`loginAccountBackoff.isDelayed`), a cookie valid for that same user skips the delay: `authFailure` and the password check still apply, the attempt still counts toward the account (`spendUnblocked`, which lengthens the delay without being refused by it), and `knownDeviceFailure` caps it at 5 wrong passwords per 15 min per cookie, so a stolen cookie is not an unlimited guess. Outside a delay a known device is treated like any browser. The cookie is checked only against the user the email names, so it reveals nothing about other emails; sign-out leaves it, since it is not a session.
+- **Device enrolment** — `POST /oauth/device-authorization` allows 30 requests per hour per IP and enrolment client; wrong user codes on the approval API are limited to 10 per 15 minutes per user and 30 per IP ([devices.md](devices.md#rate-limits)).
 - **Redis down** — credential limiters fail closed with `503 temporarily_unavailable`, except `clientSecretFailure`, which fails open: the secret is still verified, and client authentication (`/oauth/token`, `/oauth/revoke`, `/oauth/introspect`) must not go down with Redis; the general and pre-auth limiters fail open, so an outage does not take the API down. None waits in ioredis's offline queue: each refuses (or passes) at once while the client is not ready. The same holds for the other Redis commands a request sends, through `redisCommand` (`utils/redis.ts`): refused at once while the client is not ready and given up on after 2 seconds, with `503 temporarily_unavailable` and `Retry-After`. So a limiter's `reset` or `refund` after a correct credential fails the way its limiter does; the code and refresh-token grants at `/oauth/token`, which take a Redis lock per code or token, answer `503` (`client_credentials` takes no lock and keeps working); and the count of wrong passwords answers `503`. Releasing that lock never fails a request: a lock that cannot be released lapses with its 30-second TTL.
 - **Tests** run every limiter at its production limits. `tests/setup/setup.ts` clears limiter keys before each test; a test needing several client addresses sends `X-Forwarded-For`, trusted from loopback by the default `TRUST_PROXY`.
 

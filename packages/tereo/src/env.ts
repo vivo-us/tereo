@@ -560,6 +560,9 @@ const EnvFields = z
     FILE_SERVICE_ACCESS_LOG_RETENTION_DAYS: int(1, 3650, 90),
     // How long an organization invite stays acceptable after it is created.
     ORGANIZATION_INVITE_TTL_SECONDS: int(DAY, 30 * DAY, 7 * DAY),
+    // The most a provisioning document's `devices.maxPerOwner` may be: devices
+    // one owner holds for one service in one organization.
+    DEVICE_MAX_PER_OWNER: int(1, 10_000, 100),
     FILE_SERVICE_SWEEP_TIME_BOX_SECONDS: int(1, HOUR, 60),
     FILE_SERVICE_SWEEP_HEARTBEAT_SECONDS: int(1, HOUR, 5),
     FILE_SERVICE_DISK_RECONCILIATION_MAX_FILES_PER_SHARD: int(

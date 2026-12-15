@@ -56,9 +56,9 @@ OAuthAuthorizationServerMetadata:
       type: array
       items:
         type: string
-      description: "`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted."
+      description: "`client_secret_basic` for confidential clients, `none` for public ones, `private_key_jwt` for devices; `client_secret_post` is not accepted."
       examples:
-        - ["client_secret_basic", "none"]
+        - ["client_secret_basic", "none", "private_key_jwt"]
     introspection_endpoint_auth_methods_supported:
       type: array
       items:
@@ -73,6 +73,28 @@ OAuthAuthorizationServerMetadata:
       description: "`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted."
       examples:
         - ["client_secret_basic", "none"]
+    device_authorization_endpoint:
+      type: string
+      format: uri
+      description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+    registration_endpoint:
+      type: string
+      format: uri
+      description: RFC 7591 registration endpoint (`POST /oauth/register`), for approved devices only
+    token_endpoint_auth_signing_alg_values_supported:
+      type: array
+      items:
+        type: string
+      description: The algorithms of a device's `private_key_jwt` assertion
+      examples:
+        - ["ES256", "ES384", "ES512"]
+    dpop_signing_alg_values_supported:
+      type: array
+      items:
+        type: string
+      description: The algorithms of a DPoP proof (RFC 9449)
+      examples:
+        - ["ES256", "ES384", "ES512"]
     code_challenge_methods_supported:
       type: array
       items:
@@ -229,6 +251,28 @@ OpenIDConfiguration:
       description: "`select_account` is accepted but ignored, so not listed."
       examples:
         - ["none", "login", "consent"]
+    device_authorization_endpoint:
+      type: string
+      format: uri
+      description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+    registration_endpoint:
+      type: string
+      format: uri
+      description: RFC 7591 registration endpoint (`POST /oauth/register`), for approved devices only
+    token_endpoint_auth_signing_alg_values_supported:
+      type: array
+      items:
+        type: string
+      description: The algorithms of a device's `private_key_jwt` assertion
+      examples:
+        - ["ES256", "ES384", "ES512"]
+    dpop_signing_alg_values_supported:
+      type: array
+      items:
+        type: string
+      description: The algorithms of a DPoP proof (RFC 9449)
+      examples:
+        - ["ES256", "ES384", "ES512"]
     code_challenge_methods_supported:
       type: array
       items:
@@ -505,6 +549,27 @@ ClientCredentialsTokenRequest:
     grant_type:
       type: string
       enum: [client_credentials]
+    client_assertion_type:
+      type: string
+      maxLength: 200
+      enum: ["urn:ietf:params:oauth:client-assertion-type:jwt-bearer"]
+      description: |
+        A device authenticates with `private_key_jwt` (RFC 7523 section 2.2)
+        instead of a secret: send this with `client_assertion` and no Basic
+        credentials.
+    client_assertion:
+      type: string
+      maxLength: 2048
+      description: |
+        A JWT signed with one of the device's registered keys: header `alg`
+        (`ES256`, `ES384` or `ES512`) and `kid` (the key's RFC 7638 thumbprint
+        when it registered none); claims `iss` and `sub` the `client_id`, `aud`
+        core's issuer or the token endpoint URL, `exp` at most 300 seconds ahead,
+        a unique `jti`, and `iat`. A device may use only the `client_credentials`
+        grant; it gets a `Bearer` token with an empty `scope`. A failed assertion
+        is 401 `invalid_client`; a device that is not `active` or whose owner or
+        organization is inactive is 400 `unauthorized_client`; 503
+        `temporarily_unavailable` when Redis (the `jti` replay cache) is down.
     scope:
       type: string
       maxLength: 1000
@@ -565,7 +630,8 @@ TokenResponse:
         session.)
     token_type:
       type: string
-      enum: [Bearer]
+      enum: [Bearer, DPoP]
+      description: "`DPoP` for the device code grant's initial access token, `Bearer` otherwise"
     expires_in:
       type: integer
       description: Lifetime in seconds
@@ -1363,7 +1429,7 @@ User:
       type: boolean
     userType:
       type: string
-      enum: [human, service_account, guest]
+      enum: [human, service_account, guest, device]
     expiresAt:
       type: [string, "null"]
       format: date-time
@@ -1520,7 +1586,7 @@ UserReport:
       type: boolean
     userType:
       type: string
-      enum: [human, service_account, guest]
+      enum: [human, service_account, guest, device]
     reportsToId:
       type: string
       format: uuid

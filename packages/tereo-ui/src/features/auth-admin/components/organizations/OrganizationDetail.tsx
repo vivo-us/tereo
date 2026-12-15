@@ -3,6 +3,7 @@ import ArchiveRestoreOrganizationButton from "./buttons/ArchiveRestoreOrganizati
 import { inviteRoles } from "@/features/auth-admin/api/organization-invites/inviteRoles";
 import type { OrganizationMember } from "@/features/auth-admin/api/organizations/types";
 import useOrganization from "@/features/auth-admin/api/organizations/useOrganization";
+import { DevicesPanel } from "@/features/auth-admin/components/devices/DevicesPanel";
 import ManageMemberOrgRolesButton from "./buttons/ManageMemberOrgRolesButton";
 import { GroupList } from "@/features/auth-admin/components/groups/GroupList";
 import EditOrganizationButton from "./buttons/EditOrganizationButton";
@@ -32,6 +33,7 @@ import {
   Row,
   SectionHeader,
   Spinner,
+  Switch,
   Table,
   Tabs,
 } from "@kosmeo-ui/react";
@@ -41,7 +43,8 @@ export const OrganizationDetail = () => {
   const id = organizationId ?? "";
 
   const { data: organization, isLoading: orgLoading } = useOrganization(id);
-  const membersQuery = useOrganizationMembers(id);
+  const [showDevices, setShowDevices] = useState(false);
+  const membersQuery = useOrganizationMembers(id, true, showDevices);
   const [showAddMember, setShowAddMember] = useState(false);
   const [showInviteGuest, setShowInviteGuest] = useState(false);
   const [showInviteMember, setShowInviteMember] = useState(false);
@@ -67,6 +70,8 @@ export const OrganizationDetail = () => {
   const canManageMembers = canWrite || myRole === "owner" || myRole === "admin";
   // Core lists an organization's groups to tereo.groups.read, or to its admins.
   const canInvite = invitableRoles.length > 0;
+  // Core lists an organization's devices to tereo.devices.read, or to its admins.
+  const canSeeDevices = hasPermission("tereo.devices.read") || canManageMembers;
   const canSeeGroups = hasPermission("tereo.groups.read") || canManageMembers;
 
   const memberColumns: TableColumn<OrganizationMember>[] = useMemo(
@@ -133,9 +138,13 @@ export const OrganizationDetail = () => {
               width: "10rem",
               cellElement: (member: OrganizationMember) => (
                 <Row size="sm">
-                  <UpdateMemberRoleButton orgId={id} member={member} />
+                  {member.user.userType !== "device" && (
+                    <UpdateMemberRoleButton orgId={id} member={member} />
+                  )}
                   <ManageMemberOrgRolesButton orgId={id} member={member} />
-                  <RemoveMemberButton orgId={id} member={member} />
+                  {member.user.userType !== "device" && (
+                    <RemoveMemberButton orgId={id} member={member} />
+                  )}
                 </Row>
               ),
             },
@@ -278,6 +287,13 @@ export const OrganizationDetail = () => {
                           )
                         }
                       />
+                      {canSeeDevices && (
+                        <Switch
+                          checked={showDevices}
+                          onChange={(e) => setShowDevices(e.target.checked)}
+                          label="Show devices (to set their roles)"
+                        />
+                      )}
                       <TableScroll>
                         <Table<OrganizationMember>
                           rows={membersQuery.rows}
@@ -303,6 +319,27 @@ export const OrganizationDetail = () => {
                   </Card>
                 ),
               },
+              ...(canSeeDevices
+                ? [
+                    {
+                      key: "devices",
+                      label: "Devices",
+                      content: (
+                        <Card>
+                          <DevicesPanel
+                            scope="admin"
+                            filter={{ "filter[organizationId]": id }}
+                            showOrganization={false}
+                            canWrite={
+                              hasPermission("tereo.devices.write") ||
+                              canManageMembers
+                            }
+                          />
+                        </Card>
+                      ),
+                    },
+                  ]
+                : []),
               ...(canSeeGroups
                 ? [
                     {

@@ -1,6 +1,5 @@
 import { getDefaultOrganizationId } from "../../../../utils/defaultOrganization.js";
 import { formatAdminUser, formatUser } from "../../../../utils/transformers.js";
-import { CreateUserSchema, ListUsersQuerySchema } from "./schemas.js";
 import { withTransaction } from "../../../../utils/transaction.js";
 import { emitTx, logAuditTx } from "../../../../utils/outbox.js";
 import { ConflictError } from "../../../../utils/errors.js";
@@ -16,6 +15,11 @@ import {
   pageWindow,
   buildCursorPageResponse,
 } from "../../../../utils/cursor.js";
+import {
+  CreateUserSchema,
+  IncludeDevicesSchema,
+  ListUsersQuerySchema,
+} from "./schemas.js";
 
 export const createUser = async (req: Request, res: Response) => {
   refuseQuery(req);
@@ -53,9 +57,19 @@ export const createUser = async (req: Request, res: Response) => {
 };
 
 export const listUsers = async (req: Request, res: Response) => {
-  const query = validateQuery(ListUsersQuerySchema, req);
+  const query = validateQuery(ListUsersQuerySchema, req, {
+    siblings: [IncludeDevicesSchema],
+  });
+  const { includeDevices } = validateQuery(IncludeDevicesSchema, req, {
+    siblings: [ListUsersQuerySchema],
+  });
+  const devicesAsked =
+    includeDevices || query.filterClauses.userType?.[0]?.equals === "device";
 
-  const { where, orderBy, direction, countWhere } = pageWindow(query);
+  const { where, orderBy, direction, countWhere } = pageWindow(
+    query,
+    devicesAsked ? {} : { userType: { not: "device" } }
+  );
 
   const result = await db.users.getPaginated({
     take: query.limit,

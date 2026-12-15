@@ -342,10 +342,26 @@ const NOTIFICATION_PERMISSIONS: PermissionDefinition[] = [
   ),
 ];
 
+// Devices of every organization (docs/devices.md). An organization's owners
+// and admins manage its own devices without them.
+const DEVICE_PERMISSIONS: PermissionDefinition[] = [
+  adminPermission(
+    "tereo.devices.read",
+    "Read Devices",
+    "View every organization's enrolled devices"
+  ),
+  adminPermission(
+    "tereo.devices.write",
+    "Write Devices",
+    "Enrol, rename, move, revoke and require re-enrolment of any organization's devices"
+  ),
+];
+
 /** Every permission core declares. */
 export const PERMISSION_CATALOG: PermissionDefinition[] = [
   ADMIN_PERMISSION,
   ...AUTH_SERVICE_PERMISSIONS,
+  ...DEVICE_PERMISSIONS,
   ...SERVICE_PERMISSIONS,
   ...INTEGRATION_PERMISSIONS,
   ...BRANDING_PERMISSIONS,
@@ -427,6 +443,11 @@ export const PERMISSIONS = {
 
   ORGANIZATIONS: {
     SUPPORT_ACCESS: "tereo.organizations.support.write",
+  },
+
+  DEVICES: {
+    READ: "tereo.devices.read",
+    WRITE: "tereo.devices.write",
   },
 
   INTEGRATIONS: {

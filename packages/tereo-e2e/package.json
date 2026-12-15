@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
+    "@tereo-io/sdk": "^1.0.0",
     "@types/mailparser": "3.9.0",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
@@ -37,7 +38,14 @@
     ],
     "targets": {
       "check": {
-        "dependsOn": []
+        "dependsOn": [
+          {
+            "projects": [
+              "@tereo-io/sdk"
+            ],
+            "target": "build"
+          }
+        ]
       },
       "e2e": {
         "cache": false

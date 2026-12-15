@@ -18,6 +18,7 @@ export const THUMBNAIL_GENERATION_QUEUE = "file-service-thumbnail-generation";
 export const IDEMPOTENCY_SWEEP_QUEUE = "file-service-idempotency-sweep";
 export const SHARE_SWEEP_QUEUE = "file-service-share-sweep";
 export const ORG_INVITE_EXPIRY_QUEUE = "core-organization-invite-expiry";
+export const DEVICE_EXPIRY_QUEUE = "core-device-expiry";
 export const ARCHIVE_SWEEP_QUEUE = "file-service-archive-sweep";
 
 // --- Fan-out queues ---------------------------------------------------------
@@ -45,6 +46,7 @@ let thumbnailGenerationQueue: Queue | null = null;
 let idempotencySweepQueue: Queue | null = null;
 let shareSweepQueue: Queue | null = null;
 let orgInviteExpiryQueue: Queue | null = null;
+let deviceExpiryQueue: Queue | null = null;
 let archiveSweepQueue: Queue | null = null;
 
 let lifecycleOrchestratorQueue: Queue | null = null;
@@ -141,6 +143,15 @@ export function getOrgInviteExpiryQueue(): Queue {
   return orgInviteExpiryQueue;
 }
 
+export function getDeviceExpiryQueue(): Queue {
+  if (!deviceExpiryQueue) {
+    deviceExpiryQueue = createQueue(DEVICE_EXPIRY_QUEUE, {
+      defaultJobOptions: SWEEP_JOB_OPTIONS,
+    });
+  }
+  return deviceExpiryQueue;
+}
+
 export function getArchiveSweepQueue(): Queue {
   if (!archiveSweepQueue) {
     archiveSweepQueue = createQueue(ARCHIVE_SWEEP_QUEUE, {
@@ -222,6 +233,7 @@ export async function closeQueues(): Promise<void> {
     idempotencySweepQueue,
     shareSweepQueue,
     orgInviteExpiryQueue,
+    deviceExpiryQueue,
     archiveSweepQueue,
     lifecycleOrchestratorQueue,
     lifecyclePolicyQueue,
@@ -237,6 +249,7 @@ export async function closeQueues(): Promise<void> {
   idempotencySweepQueue = null;
   shareSweepQueue = null;
   orgInviteExpiryQueue = null;
+  deviceExpiryQueue = null;
   archiveSweepQueue = null;
   lifecycleOrchestratorQueue = null;
   lifecyclePolicyQueue = null;

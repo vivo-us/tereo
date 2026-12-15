@@ -19,7 +19,8 @@
 // ---------------------------------------------------------------------------
 
 /** Prisma `UserType` enum — see schema.prisma. */
-export type AuthServiceUserType = "human" | "service_account" | "guest";
+export type AuthServiceUserType =
+  "human" | "service_account" | "guest" | "device";
 
 /** Prisma `OrgMemberRole` enum — see schema.prisma. */
 export type AuthServiceOrgMemberRole = "owner" | "admin" | "member";

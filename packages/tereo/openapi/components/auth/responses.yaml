@@ -177,6 +177,10 @@ OAuth2ErrorResponse:
               - setup_expired
               - totp_already_enabled
               - interaction_required
+              - authorization_pending
+              - slow_down
+              - expired_token
+              - invalid_dpop_proof
           error_description:
             description: A human-readable explanation of the error
             type: string

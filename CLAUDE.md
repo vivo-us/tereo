@@ -18,6 +18,7 @@ The Helm chart is `charts/tereo` (external Postgres and Redis; migrations as a h
 the image at the same version.
 `@tereo-io/mcp` (`packages/tereo-mcp`) lets an app service serve MCP tools to clients that sign in through core, each tool gated by a Tereo permission, with instructions that may depend on the caller, resources, and `ui` links from tools to `ui://` resources (MCP Apps).
 `tereo-e2e` (`packages/tereo-e2e`) holds the Playwright browser tests of the admin UI against a real core.
+Services can enrol non-human agents as devices (a provisioning `devices` block; [docs/devices.md](packages/tereo/docs/devices.md)): approved by a person, each with its own key, owner and roles.
 `@tereo-io/react` (`packages/tereo-react`) signs an app's React UI in through core (OAuth with PKCE, token renewal, permission checks, live updates from core's socket).
 Calls to third-party APIs go through the request handler [`@dianemo/core`](https://github.com/vivo-us/dianemo)
 (in `@tereo-io/sdk`). Core's own outbound HTTP — webhook delivery, OIDC discovery and token calls,

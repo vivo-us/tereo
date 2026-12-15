@@ -17,6 +17,12 @@ export interface AccessTokenPayload {
   org_id?: string;
   // RFC 9068: when the user signed in, for routes that need a recent login.
   auth_time?: number;
+  // A device's token: which device, for which service, owned by whom.
+  tereo_device?: {
+    id: string;
+    service: string;
+    owner: { type: "user" | "organization"; id: string };
+  };
 }
 
 export interface TokenGenerationOptions {
@@ -28,6 +34,7 @@ export interface TokenGenerationOptions {
   sessionId?: string;
   organizationId?: string;
   authTime?: Date;
+  device?: AccessTokenPayload["tereo_device"];
 }
 
 export interface IdTokenPayload {
@@ -105,6 +112,8 @@ export const generateAccessToken = (
   if (options.authTime) {
     payload.auth_time = Math.floor(options.authTime.getTime() / 1000);
   }
+
+  if (options.device) payload.tereo_device = options.device;
 
   const { kid, privateKey } = currentSigningKey();
   const token = jwt.sign(payload, privateKey, {

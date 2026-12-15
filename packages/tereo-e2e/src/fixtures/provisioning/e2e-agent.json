@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "service": {
+    "slug": "e2e-agent",
+    "name": "E2E agent",
+    "secretFrom": "E2E_AGENT_SERVICE_SECRET",
+    "permissions": [
+      {
+        "name": "e2e-agent.work.write",
+        "displayName": "Do work",
+        "orgAssignable": true
+      }
+    ],
+    "systemRoles": [
+      {
+        "name": "e2e-agent_worker",
+        "displayName": "Worker",
+        "permissions": ["e2e-agent.work.write"]
+      }
+    ],
+    "devices": {
+      "clientId": "e2e-agent-devices",
+      "name": "E2E agent",
+      "ownerTypes": ["user", "organization"],
+      "defaultRoles": ["e2e-agent_worker"]
+    }
+  }
+}

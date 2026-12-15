@@ -501,10 +501,26 @@
     summary: Token endpoint
     description: |
       Exchange authorization code, client credentials, or refresh token for access token.
-      Supports three grant types:
+      Supports four grant types:
       - authorization_code (requires code_verifier for PKCE)
       - client_credentials
       - refresh_token (can be in body or the `trt_{client_id}` cookie)
+      - `urn:ietf:params:oauth:grant-type:device_code` (RFC 8628 section 3.4): a
+        device polls with its `device_code`, `client_id` and a `DPoP` proof header
+        from the key that started the enrolment. Until a person decides: 400
+        `authorization_pending`, or `slow_down` when polling faster than
+        `interval` (add 5 seconds to it); then 400 `access_denied`,
+        `expired_token`, or `invalid_grant` (an unknown or used code, or a proof
+        from another key); `invalid_dpop_proof` for a bad proof. 503
+        `temporarily_unavailable` when Redis is down: retry. On approval the
+        response is a single-use initial access token (`token_type` `DPoP`,
+        `scope` `tereo:device-registration`, 300 seconds) good only for
+        `POST /oauth/register`.
+
+      A registered device gets ordinary access tokens with `client_credentials`
+      and a `private_key_jwt` assertion (`client_assertion_type`,
+      `client_assertion`) in place of a secret. Those carry the claim
+      `tereo_device: { id, service, owner: { type, id } }`.
 
       Confidential clients authenticate with HTTP Basic (`client_secret_basic`
       only; client id and secret form-urlencoded before base64, per RFC 6749
@@ -604,6 +620,7 @@
               - $ref: "../../components/auth/schemas.yaml#/AuthorizationCodeTokenRequest"
               - $ref: "../../components/auth/schemas.yaml#/ClientCredentialsTokenRequest"
               - $ref: "../../components/auth/schemas.yaml#/RefreshTokenRequest"
+              - $ref: "../../components/auth/device-schemas.yaml#/DeviceCodeTokenRequest"
             discriminator:
               propertyName: grant_type
     responses:
@@ -636,6 +653,8 @@
         $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
       "500":
         $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
 /oauth/introspect:
   post:
     tags:

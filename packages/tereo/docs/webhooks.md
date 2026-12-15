@@ -92,7 +92,8 @@ named in its `data.bucketName` (`src/utils/webhookAccess.ts`). Core's event type
 prefix (`READ_PERMISSIONS` in `definitions/eventTypes.ts`): `auth.user.*` needs `tereo.users.read`,
 `tereo.service.*` `tereo.services.read`, `file-service.object.*` `tereo.files.objects.read`, and so on; a
 service's event types take the one their declaration gives, if any ([registry.md](registry.md)).
-One exception: an `auth.group.*` event of an organization's own group (its `data.organizationId` is
+One exception: `auth.device.*` events (`tereo.auth.device.enrolled`, `revoked`, …) go to the endpoints of the device's own service, whatever their creator's roles, because the service enrolled the device; anyone else needs `tereo.devices.read` ([devices.md](devices.md#events)).
+Another: an `auth.group.*` event of an organization's own group (its `data.organizationId` is
 the organization it is emitted in) is also readable by that organization's admins and owners, as
 they manage its groups ([groups.md](groups.md#authorization)), and by `tereo.organizations.write` holders;
 a delegated token acts as an org admin only if its scopes allow `tereo.organizations.write`. A global

@@ -1,5 +1,7 @@
 import { TokenRequestSchema, TokenRequestSchemaLoose } from "./schemas.js";
 import { maySetClientCookies } from "../../../middleware/originCheck.js";
+import { DEVICE_CODE_GRANT } from "../../../utils/devices/codes.js";
+import { deviceCodeGrant, privateKeyJwtGrant } from "./devices.js";
 import { acquireLock, releaseLock } from "../../../utils/redis.js";
 import type { ClientRecord } from "../../../utils/db/clients.js";
 import { validateBody } from "../../../utils/validateReq.js";
@@ -64,6 +66,7 @@ const SUPPORTED_GRANT_TYPES = [
   "client_credentials",
   "authorization_code",
   "refresh_token",
+  DEVICE_CODE_GRANT,
 ];
 
 export const tokenHandler = async (req: Request, res: Response) => {
@@ -77,6 +80,30 @@ export const tokenHandler = async (req: Request, res: Response) => {
       "unsupported_grant_type",
       `Grant type '${looseBody.grant_type}' is not supported`
     );
+  }
+
+  // Device enrolment (docs/devices.md): its own client authentication and
+  // grant, apart from the client-secret ones below.
+  if (looseBody.grant_type === DEVICE_CODE_GRANT) {
+    if (basicAuth) {
+      throw new OAuth2Error(
+        "invalid_client",
+        "A device enrolment client is public",
+        401
+      );
+    }
+    res.json(await deviceCodeGrant(req, looseBody));
+    return;
+  }
+  if (looseBody.client_assertion_type || looseBody.client_assertion) {
+    if (basicAuth) {
+      throw new OAuth2Error(
+        "invalid_request",
+        "Use one client authentication method, not two"
+      );
+    }
+    res.json(await privateKeyJwtGrant(looseBody));
+    return;
   }
 
   // RFC 6749 Section 5.2: Missing required parameters = invalid_request
