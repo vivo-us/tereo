@@ -1729,6 +1729,51 @@ revocation: a revoked token is kept for the rest of its family's life so that re
 revokes the family. A code is deleted only once no token of its family remains, since deleting it
 cascades to them.
 
+## Wildcard redirect URIs and preview addresses
+
+For apps opened through a development preview proxy (Code HQ previews), where each app gets an
+address such as `https://k3f9.preview.hq.example.com` that no client lists, and where core itself
+may be reached the same way.
+
+**Wildcard redirect URIs** are opt-in per client: `wildcardRedirectUris: true` in a provisioning
+document or on `POST/PATCH /v1/admin/clients`. Such a client's `redirectUris` and
+`postLogoutRedirectUris` may hold patterns (`utils/originPatterns.ts`):
+
+- The `*` stands for exactly one DNS label, and only the host's first:
+  `https://*.preview.example.com/callback` matches `https://abc.preview.example.com/callback`, not
+  `https://a.b.preview.example.com/callback` or `https://preview.example.com/callback`, and never
+  itself.
+- The scheme is https, except under `localhost` (`http://*.localhost:5173/callback`). Port, path and
+  query match exactly, compared as strings; the label is lowercase letters, digits and inner hyphens.
+- At least two labels follow the `*`, and they are not a public suffix (the Public Suffix List,
+  private domains included): `*.com`, `*.co.uk` and `*.github.io` are refused.
+- A pattern on a client without the setting is refused (provisioning problem, `400` from the admin
+  API), and so is turning the setting off while patterns remain. Core's own client `tereo-ui`
+  refuses the setting (`409`). A `*` in a path or query is an ordinary character.
+
+PKCE is required as for every client (`code_challenge` with `S256` on every authorize request), so
+a code is useless to anyone without the verifier of the page that asked for it, confidential client
+or not. The code is bound to the exact URI it was issued for. The risk the setting accepts: every
+page the pattern matches can start a sign-in to the client and receive its tokens for a user who is
+signed in and approves; with a preview domain that is any app anyone previews there. Use it for
+development clients only, under a domain whose subdomains you trust as much as the client.
+
+**CORS and cookies.** `CORS_ALLOWED_ORIGINS` takes the same one-label patterns, as origins
+(`https://*.preview.example.com`), so the app's page can call `/oauth/token`. For the cookie origin
+binding below, a page an allowed wildcard redirect URI matches counts as that client's origin.
+
+**A second public address.** `ALTERNATE_PUBLIC_ORIGINS` (development only; refused in production)
+lists exact origins or patterns at which core and the UI it serves are also reached. When a
+request's host matches one (`utils/publicOrigins.ts`; the host as Express reads it, so
+`X-Forwarded-Host` only from a proxy `TRUST_PROXY` trusts, and the listed scheme when the proxy
+passed the request on over http), the links core builds for that browser use that origin: the
+login, consent, org-select, 2FA and logout pages, the sign-in URL after logout and the share unlock
+page, when they are on `PUBLIC_URL`'s origin (a UI on its own dev server has no known alternate
+and stays). Core's own client then also accepts the UI's callback at that origin. The alternate
+origin counts as first-party for the origin checks and gets CORS headers. The issuer, discovery,
+JWKS and every token keep `PUBLIC_URL`, so tokens verify the same whichever address signed the user
+in. Emails keep `UI_BASE_URL`.
+
 ## Browser cookies
 
 Core's cookies are per client (`{name}_{client_id}`): the refresh token (`trt_`, with

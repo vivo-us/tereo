@@ -1,5 +1,6 @@
+import { alternateOriginOf, corsAllowsOrigin } from "../utils/publicOrigins.js";
 import type { NextFunction, Request, Response } from "express";
-import { httpOrigin } from "../utils/authorization.js";
+import { isRedirectOrigin } from "../utils/redirectUris.js";
 import { ForbiddenError } from "../utils/errors.js";
 import db from "../utils/db/index.js";
 import env from "../env.js";
@@ -16,8 +17,20 @@ const MAX_COOKIE_CLIENTS = 50;
 
 const FIRST_PARTY = Symbol("first-party");
 
-const firstPartyOrigins = () =>
-  new Set([new URL(env.PUBLIC_URL).origin, new URL(env.UI_BASE_URL).origin]);
+// Core's and the UI's origins, and the alternate public origin the request
+// was addressed to: a page there is core's own, as at PUBLIC_URL.
+const firstPartyOrigins = (req: Request) => {
+  const origins = new Set([
+    new URL(env.PUBLIC_URL).origin,
+    new URL(env.UI_BASE_URL).origin,
+  ]);
+  const alternate = alternateOriginOf({
+    protocol: req.protocol,
+    host: req.host,
+  });
+  if (alternate) origins.add(alternate);
+  return origins;
+};
 
 /**
  * Who sent a state-changing request: `FIRST_PARTY` for core, the UI (which
@@ -32,7 +45,7 @@ const requestOrigin = (req: Request): typeof FIRST_PARTY | string | null => {
   if (site === undefined && origin === undefined) return FIRST_PARTY;
   if (site !== undefined && site !== "same-site") return null;
   if (!origin || origin === "null") return null;
-  return firstPartyOrigins().has(origin) ? FIRST_PARTY : origin;
+  return firstPartyOrigins(req).has(origin) ? FIRST_PARTY : origin;
 };
 
 /**
@@ -64,7 +77,7 @@ export const requireAllowedOriginForCookies = async (
   const clientIds = credentialCookieClientIds(req).slice(0, MAX_COOKIE_CLIENTS);
   if (origin !== null && clientIds.length > 0) {
     for (const client of await db.clients.getRedirectUris(clientIds)) {
-      if (client.redirectUris.some((uri) => httpOrigin(uri) === origin)) {
+      if (isRedirectOrigin(client, origin)) {
         allowed.add(client.clientId);
       }
     }
@@ -80,25 +93,22 @@ export const requireAllowedOriginForCookies = async (
  */
 export const maySetClientCookies = (
   req: Request,
-  client: { redirectUris: string[] }
+  client: { redirectUris: string[]; wildcardRedirectUris: boolean }
 ): boolean => {
   const origin = requestOrigin(req);
   if (origin === FIRST_PARTY) return true;
   if (origin === null) return false;
-  return client.redirectUris.some((uri) => httpOrigin(uri) === origin);
+  return isRedirectOrigin(client, origin);
 };
-
-const corsAllows = (origin: string) =>
-  env.CORS_ALLOWED_ORIGINS === "*" || env.CORS_ALLOWED_ORIGINS.includes(origin);
 
 /**
  * Refuses an unsafe request from a page that is not core's own, the UI's or
- * at a `CORS_ALLOWED_ORIGINS` origin. For the public routes that take no
- * cookie and count misses per IP: mounted ahead of their limiters, so a page
- * elsewhere cannot spend a visitor's allowance from their browser. Unlike the
- * cookie rule above, a cross-site page at an allowed origin passes, since no
- * cookie is at stake; so does a request with no `Origin` (a server, curl, the
- * SDK), which the limiters still count.
+ * at an origin CORS allows (`corsAllowsOrigin`). For the public routes that
+ * take no cookie and count misses per IP: mounted ahead of their limiters, so
+ * a page elsewhere cannot spend a visitor's allowance from their browser.
+ * Unlike the cookie rule above, a cross-site page at an allowed origin
+ * passes, since no cookie is at stake; so does a request with no `Origin` (a
+ * server, curl, the SDK), which the limiters still count.
  */
 export const refuseForeignOrigins = (
   req: Request,
@@ -110,8 +120,8 @@ export const refuseForeignOrigins = (
     SAFE_METHODS.has(req.method) ||
     origin === undefined ||
     req.get("sec-fetch-site") === "same-origin" ||
-    firstPartyOrigins().has(origin) ||
-    corsAllows(origin)
+    firstPartyOrigins(req).has(origin) ||
+    corsAllowsOrigin(origin)
   ) {
     next();
     return;

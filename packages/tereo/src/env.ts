@@ -6,6 +6,11 @@ import { keyEnvFields, refineKeyEnv } from "./utils/keyEnv.js";
 import { BlockList, isIP } from "node:net";
 import path from "path";
 import { z } from "zod";
+import {
+  exactOriginProblem,
+  isWildcard,
+  wildcardProblem,
+} from "./utils/originPatterns.js";
 
 // The one env schema for the whole service.
 //
@@ -19,14 +24,39 @@ function readSecret(envVar: string, decode = false): string | undefined {
   return value;
 }
 
-const corsOrigins = z.string().transform((val) =>
-  val === "*"
-    ? ("*" as const)
-    : val
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-);
+const commaList = (val: string) =>
+  val
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+// An entry with a `*` is a one-label pattern (utils/originPatterns.ts); one
+// that is not usable refuses the start rather than matching nothing.
+const corsOrigins = z
+  .string()
+  .transform((val) => (val === "*" ? ("*" as const) : commaList(val)))
+  .superRefine((val, ctx) => {
+    if (val === "*") return;
+    for (const entry of val.filter(isWildcard)) {
+      const problem = wildcardProblem(entry, "origin");
+      if (problem) ctx.addIssue({ code: "custom", message: problem });
+    }
+  });
+
+// Exact origins or one-label patterns at which core and its UI may also be
+// reached, such as a development preview proxy's.
+const alternateOrigins = z
+  .string()
+  .optional()
+  .transform((val) => commaList(val ?? ""))
+  .superRefine((val, ctx) => {
+    for (const entry of val) {
+      const problem = isWildcard(entry)
+        ? wildcardProblem(entry, "origin")
+        : exactOriginProblem(entry);
+      if (problem) ctx.addIssue({ code: "custom", message: problem });
+    }
+  });
 
 // A comma-separated list of CIDRs; any entry that is not one refuses the start,
 // since a silently skipped entry would change who gets the internal rate tier.
@@ -371,8 +401,14 @@ const EnvFields = z
     // Required in production, where "true" is refused (see checkTrustProxy);
     // "loopback" otherwise.
     TRUST_PROXY: z.string().optional(),
-    // Defaults to UI_BASE_URL's origin outside production.
+    // Defaults to UI_BASE_URL's origin outside production. An entry may be a
+    // one-label pattern, `https://*.preview.example.com`.
     CORS_ALLOWED_ORIGINS: corsOrigins.optional(),
+    // Development only: other origins (exact, or one-label patterns) at which
+    // browsers may reach core and the UI it serves, such as a preview
+    // proxy's. Links core builds for a request that came in at one point
+    // back there; ISSUER and tokens do not change. Refused in production.
+    ALTERNATE_PUBLIC_ORIGINS: alternateOrigins,
     // HMAC key(s) for the opaque cursors every list endpoint returns
     // (CURSOR_SIGNING_KEY_V{n}).
     ...cursorSigningEnvFields("CURSOR"),
@@ -680,6 +716,16 @@ const EnvFields = z
         path: ["USER_SESSION_IDLE_TTL_SECONDS"],
         message:
           "USER_SESSION_IDLE_TTL_SECONDS must not exceed USER_SESSION_TTL_SECONDS",
+      });
+    }
+    if (
+      val.NODE_ENV === "production" &&
+      val.ALTERNATE_PUBLIC_ORIGINS.length > 0
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ALTERNATE_PUBLIC_ORIGINS"],
+        message: "ALTERNATE_PUBLIC_ORIGINS is refused in production",
       });
     }
     if (val.NODE_ENV === "production" && !val.CORS_ALLOWED_ORIGINS) {

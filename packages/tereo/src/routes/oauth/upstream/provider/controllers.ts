@@ -41,6 +41,7 @@ import {
 } from "../../../../utils/identityProviders/index.js";
 import {
   authorizeRestartParams,
+  isClientRedirectUri,
   requiresMfa,
   uiUrl,
 } from "../../../../utils/authorization.js";
@@ -137,7 +138,7 @@ export const upstreamStart = async (req: Request, res: Response) => {
       "Client not authorized for authorization code grant"
     );
   }
-  if (!client.redirectUris.includes(query.redirect_uri)) {
+  if (!isClientRedirectUri(client, query.redirect_uri)) {
     throw new OAuth2Error("invalid_request", "Invalid redirect URI");
   }
 

@@ -1,0 +1,5 @@
+---
+core: minor
+---
+
+Sign-ins from apps opened through a development preview proxy (Code HQ previews). A login client with the new `wildcardRedirectUris` setting (provisioning documents, `POST/PATCH /v1/admin/clients`, the admin UI's client form; default `false`) may list one-label wildcard redirect and post-logout URIs such as `https://*.preview.example.com/callback`: the `*` is the host's first label only, over https (http only under `localhost`), under at least two labels that are not a public suffix; port, path and query match exactly. A wildcard URI on a client without the setting is refused. `CORS_ALLOWED_ORIGINS` accepts the same patterns, and the cookie origin check counts a page a client's wildcard matches as that client's. New `ALTERNATE_PUBLIC_ORIGINS` (development only, refused in production) lists other origins, exact or patterns, at which core and the UI it serves are reached: links core builds for a request addressed to one use that origin, while the issuer, discovery, JWKS and tokens keep `PUBLIC_URL`. The `oauth_clients` table gains `wildcard_redirect_uris`.

@@ -218,6 +218,9 @@ model OAuthClient {
   // true: users' tokens from this client may open core's socket for
   // permission and session signals without a core scope.
   liveEvents              Boolean    @default(false) @map("live_events")
+  // true: redirect and post-logout URIs may be one-label wildcards
+  // (`https://*.preview.example.com/callback`), for development clients.
+  wildcardRedirectUris    Boolean    @default(false) @map("wildcard_redirect_uris")
   // After a regenerate, the replaced secret keeps working until it expires,
   // so running copies of a service survive the rollout.
   previousSecretHash      String?    @map("previous_secret_hash") @db.VarChar(255)

@@ -33353,6 +33353,7 @@ components:
         - consentRequired
         - trustedCoreScopes
         - liveEvents
+        - wildcardRedirectUris
         - provisioned
         - unprovisionedAt
         - ownerId
@@ -33429,6 +33430,12 @@ components:
             Whether users' tokens from this client may open core's socket
             (`/ws`) for permission and session signals without a core scope.
             Locked (`409`) on provisioned clients.
+        wildcardRedirectUris:
+          type: boolean
+          description: |
+            Whether `redirectUris` and `postLogoutRedirectUris` may hold
+            one-label wildcards (`https://*.preview.example.com/callback`), for
+            development clients such as apps opened through a preview proxy.
         provisioned:
           type: boolean
           description: |
@@ -33610,6 +33617,17 @@ components:
             Whether users' tokens from this client may open core's socket
             (`/ws`) for permission and session signals without a core scope.
             Locked (`409`) on provisioned clients.
+        wildcardRedirectUris:
+          type: boolean
+          default: false
+          description: |
+            Lets `redirectUris` and `postLogoutRedirectUris` hold one-label
+            wildcards for development clients: `https://*.preview.example.com/callback`
+            matches `https://abc.preview.example.com/callback` and nothing with
+            more labels, another scheme, port or path. The `*` is the host's
+            first label only, over https (http only under `localhost`), under at
+            least two labels that are not a public suffix. A wildcard URI on a
+            client without this is `400`.
     UpdateClientRequest:
       type: object
       properties:
@@ -33681,6 +33699,13 @@ components:
             Whether users' tokens from this client may open core's socket
             (`/ws`) for permission and session signals without a core scope.
             Locked (`409`) on provisioned clients.
+        wildcardRedirectUris:
+          type: boolean
+          description: |
+            Lets the redirect and post-logout URIs hold one-label wildcards (see
+            the create request). Checked against the client as it will be: turning
+            it off while wildcard URIs remain is `400`. Core's own login client
+            refuses a change (`409`).
         ownerId:
           type: string
           format: uuid

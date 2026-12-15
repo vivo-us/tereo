@@ -4,6 +4,7 @@ import { contentDisposition } from "../../buckets/bucket/objects/utils.js";
 import { downloadContentType } from "../../../../../utils/contentType.js";
 import { servesWithoutToken } from "../../../../../utils/bucketAccess.js";
 import { sign as presignSign } from "../../../../../utils/presigning.js";
+import { shareUiBaseUrl } from "../../../../../utils/publicOrigins.js";
 import { withTransaction } from "../../../../../utils/transaction.js";
 import { setAccessLog } from "../../../../../middleware/accessLog.js";
 import { SYSTEM_USER_ID } from "../../../../../definitions/index.js";
@@ -281,7 +282,7 @@ export const getShareViaToken = async (req: Request, res: Response) => {
     // route which renders a proper password form; programmatic clients (curl,
     // scripts, the UI's own Accept: application/json fetch) get the JSON 401
     // and can call /unlock directly.
-    const uiBase = env.FILE_SERVICE_SHARE_UI_BASE_URL;
+    const uiBase = shareUiBaseUrl();
     if (req.accepts(["json", "html"]) === "html") {
       const tokenSafe = encodeURIComponent(token);
       // Forward the cosmetic filename suffix so /shared/<token>/report.pdf

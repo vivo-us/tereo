@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
+import { corsOriginOption } from "../utils/publicOrigins.js";
 import { trimTrailing } from "../utils/strings.js";
-import env from "../env.js";
 import cors from "cors";
 
 const corsMiddleware = cors({
-  origin: env.CORS_ALLOWED_ORIGINS,
+  origin: corsOriginOption(),
   methods: ["GET", "HEAD", "POST", "PUT", "OPTIONS", "PATCH", "DELETE"],
   allowedHeaders: [
     "Content-Type",

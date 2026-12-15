@@ -4,6 +4,7 @@ import type { StepWriter } from "./db/loginFlows.js";
 import { issueKnownDevice } from "./knownDevice.js";
 import { withTransaction } from "./transaction.js";
 import type { Request, Response } from "express";
+import { uiBaseUrl } from "./publicOrigins.js";
 import { OAuth2Error } from "./errors.js";
 import db from "./db/index.js";
 import env from "../env.js";
@@ -237,7 +238,7 @@ export const continueAfterFirstFactor = async (
         // The OAuth params let the UI restart /oauth/authorize once setup is
         // done; /oauth/totp/setup reads them from the grant, not from here.
         return {
-          redirect_url: buildRedirectUrl(`${env.UI_BASE_URL}/login/2fa/setup`, {
+          redirect_url: buildRedirectUrl(`${uiBaseUrl()}/login/2fa/setup`, {
             setup_grant: grant,
             client_id: request.clientId,
             redirect_uri: request.redirectUri,

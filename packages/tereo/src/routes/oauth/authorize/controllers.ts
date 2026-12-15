@@ -7,6 +7,7 @@ import type { AuthorizeRequest, AuthorizeSubmit } from "./schemas.js";
 import type { StepWriter } from "../../../utils/db/loginFlows.js";
 import { knownDeviceFor } from "../../../utils/knownDevice.js";
 import { skipsConsent } from "../../../definitions/index.js";
+import { uiBaseUrl } from "../../../utils/publicOrigins.js";
 import { isUsableAccount } from "../../../utils/users.js";
 import { emailDomain } from "../../../utils/email.js";
 import type { Request, Response } from "express";
@@ -20,6 +21,7 @@ import {
 import {
   authorizationResponseUrl,
   authorizeRestartParams,
+  isClientRedirectUri,
   issueAuthorizationCode,
   requiresMfa,
   stepUpRequired,
@@ -72,7 +74,7 @@ export const authorizeGetHandler = async (req: Request, res: Response) => {
     unknownKeys: "ignore",
   });
   const client = await getClientForAuthorize(target.client_id);
-  if (!client.redirectUris.includes(target.redirect_uri)) {
+  if (!isClientRedirectUri(client, target.redirect_uri)) {
     throw new OAuth2Error("invalid_request", "Invalid redirect URI");
   }
 
@@ -311,7 +313,7 @@ export const authorizeGetHandler = async (req: Request, res: Response) => {
   const sessionId = generateRandomString(32);
   setAuthSessionCookie(res, sessionId, client.clientId);
 
-  const loginUrl = buildRedirectUrl(`${env.UI_BASE_URL}/login`, {
+  const loginUrl = buildRedirectUrl(`${uiBaseUrl()}/login`, {
     client_id: query.client_id,
     redirect_uri: query.redirect_uri,
     response_type: "code",
@@ -347,7 +349,7 @@ export const authorizePostHandler = async (req: Request, res: Response) => {
       "Session expired or invalid. Please start the authorization flow again."
     );
   }
-  if (!client.redirectUris.includes(body.redirect_uri)) {
+  if (!isClientRedirectUri(client, body.redirect_uri)) {
     throw new OAuth2Error("invalid_request", "Invalid redirect URI");
   }
   // Only now is an attempt spent: the key spans everyone behind the address,

@@ -729,6 +729,7 @@ const clientFields = (spec: ResolvedClient) => ({
   consentRequired: spec.consentRequired,
   trustedCoreScopes: sortedUnique(spec.trustedCoreScopes),
   liveEvents: spec.liveEvents,
+  wildcardRedirectUris: spec.wildcardRedirectUris,
 });
 
 const applyClient = async (

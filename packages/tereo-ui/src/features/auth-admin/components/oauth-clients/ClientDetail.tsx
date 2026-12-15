@@ -154,6 +154,10 @@ export const ClientDetail = () => {
                 value: client.liveEvents ? "On" : "Off",
               },
               {
+                label: "Wildcard redirect URIs",
+                value: client.wildcardRedirectUris ? "Allowed" : "Not allowed",
+              },
+              {
                 label: "Created",
                 value: formatDateTime(client.createdAt),
               },

@@ -24,6 +24,8 @@ export interface OAuthClient {
   consentRequired: boolean;
   /** Whether users signed in through this client can receive live updates over core's socket. */
   liveEvents: boolean;
+  /** Whether redirect and post-logout URIs may be one-label wildcards (`https://*.preview.example.com/callback`); for development clients. */
+  wildcardRedirectUris: boolean;
   provisioned: boolean;
   /** When it went missing from the provisioning documents; null while they list it. */
   unprovisionedAt: string | null;
@@ -53,6 +55,7 @@ export interface CreateClientInput {
   audience?: string[];
   consentRequired?: boolean;
   liveEvents?: boolean;
+  wildcardRedirectUris?: boolean;
 }
 
 export interface UpdateClientInput {
@@ -65,6 +68,7 @@ export interface UpdateClientInput {
   audience?: string[];
   consentRequired?: boolean;
   liveEvents?: boolean;
+  wildcardRedirectUris?: boolean;
   ownerId?: string;
 }
 

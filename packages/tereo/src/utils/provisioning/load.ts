@@ -1,7 +1,7 @@
 import { CLIENT_SECRET_PREFIX, secretStrengthProblem } from "../secretRules.js";
+import { isSafeRedirectUri, wildcardUriProblems } from "../redirectUris.js";
 import { readFile, readdir, realpath, stat } from "fs/promises";
 import { CORE_SCOPES } from "../../definitions/index.js";
-import { isSafeRedirectUri } from "../redirectUris.js";
 import { basename, dirname, join } from "path";
 import { hashFlowToken } from "../crypto.js";
 import { AppError } from "../errors.js";
@@ -67,6 +67,7 @@ interface ClientRules {
   postLogoutRedirectUris: string[];
   scopes: string[];
   trustedCoreScopes: string[];
+  wildcardRedirectUris: boolean;
 }
 
 const CORE_SCOPE_NAMES = new Set(CORE_SCOPES.map((s) => s.name));
@@ -100,6 +101,11 @@ const checkClient = (c: ClientRules, problems: string[]) => {
         `${c.label}: postLogoutRedirectUris[${i}] is not a safe URL`
       );
   });
+  for (const problem of wildcardUriProblems(
+    [...c.redirectUris, ...c.postLogoutRedirectUris],
+    c.wildcardRedirectUris
+  ))
+    problems.push(`${c.label}: ${problem}`);
 
   for (const scope of c.trustedCoreScopes) {
     const where = `${c.label}: trustedCoreScopes`;
@@ -161,6 +167,7 @@ export interface ResolvedClient {
   consentRequired: boolean;
   trustedCoreScopes: string[];
   liveEvents: boolean;
+  wildcardRedirectUris: boolean;
 }
 
 export interface ResolvedIntegration {
@@ -465,6 +472,7 @@ const buildSet = ({
         consentRequired: c.consentRequired,
         trustedCoreScopes: c.trustedCoreScopes,
         liveEvents: c.liveEvents,
+        wildcardRedirectUris: c.wildcardRedirectUris,
       })),
       roles: data.roles ?? [],
       ...(data.guests && { guests: data.guests }),
