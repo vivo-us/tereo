@@ -2,6 +2,7 @@ import { createClientAssertion, createDpopProof } from "./proofs.js";
 import { generateDeviceKey, registrationJwk } from "./jwk.js";
 import type { DeviceKey, DeviceKeyAlgorithm } from "./jwk.js";
 import type { DeviceState, KeyStore } from "./keyStore.js";
+import { trimTrailingSlashes } from "../url.js";
 
 const DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const JWT_BEARER_ASSERTION =
@@ -112,7 +113,7 @@ export function createDeviceClient(options: DeviceClientOptions): DeviceClient {
   const doFetch = options.fetch ?? globalThis.fetch;
   const sleep = options.sleep ?? defaultSleep;
   const now = options.now ?? Date.now;
-  const issuer = options.issuer.replace(/\/+$/, "");
+  const issuer = trimTrailingSlashes(options.issuer);
 
   let discovery: Promise<Discovery> | undefined;
   let dpopNonce: string | undefined;

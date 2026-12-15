@@ -1,5 +1,6 @@
 import type { JsonWebKey, KeyObject } from "node:crypto";
 import { createPublicKey, verify } from "node:crypto";
+import { trimTrailingSlashes } from "./url.js";
 
 /** The `tereo_device` claim on a token issued to an enrolled device. */
 export interface TereoDeviceClaim {
@@ -74,7 +75,7 @@ const decode = (part: string): Record<string, unknown> => {
 export function createAccessTokenVerifier(
   options: AccessTokenVerifierOptions
 ): (token: string) => Promise<AccessTokenClaims> {
-  const issuer = options.issuer.replace(/\/+$/, "");
+  const issuer = trimTrailingSlashes(options.issuer);
   const doFetch = options.fetch ?? globalThis.fetch;
   const now = options.now ?? Date.now;
   const leeway = options.leewaySeconds ?? 30;

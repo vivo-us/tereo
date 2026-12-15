@@ -38,7 +38,14 @@
     ],
     "targets": {
       "check": {
-        "dependsOn": []
+        "dependsOn": [
+          {
+            "projects": [
+              "@tereo-io/sdk"
+            ],
+            "target": "build"
+          }
+        ]
       },
       "e2e": {
         "cache": false
