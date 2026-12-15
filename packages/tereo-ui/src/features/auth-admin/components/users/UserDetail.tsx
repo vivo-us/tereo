@@ -1,4 +1,5 @@
 import { useGroupAccess } from "@/features/auth-admin/components/groups/useGroupAuthority";
+import { DevicesPanel } from "@/features/auth-admin/components/devices/DevicesPanel";
 import useUserPermissions from "@/features/auth-admin/api/users/useUserPermissions";
 import useUserTotpStatus from "@/features/auth-admin/api/users/useUserTotpStatus";
 import SendVerificationEmailButton from "./buttons/SendVerificationEmailButton";
@@ -133,6 +134,7 @@ export const UserDetail = () => {
   const canWrite = hasPermission("tereo.users.write");
   const canDelete = hasPermission("tereo.users.delete");
   const canWriteGuests = hasPermission("tereo.users.guests.write");
+  const canReadDevices = hasPermission("tereo.devices.read");
   const { canRead: canReadGroup } = useGroupAccess();
 
   const canReadSettings = hasPermission("tereo.settings.read");
@@ -194,6 +196,7 @@ export const UserDetail = () => {
             : []),
           ...(editable &&
           user.userType !== "service_account" &&
+          user.userType !== "device" &&
           !user.emailVerified
             ? [<SendVerificationEmailButton key="verify" userId={id} />]
             : []),
@@ -233,7 +236,8 @@ export const UserDetail = () => {
                 label: "Status",
                 value: <UserStatusBadge user={user} />,
               },
-              ...(user.userType !== "service_account"
+              ...(user.userType !== "service_account" &&
+              user.userType !== "device"
                 ? [
                     {
                       label: "Email status",
@@ -308,6 +312,16 @@ export const UserDetail = () => {
               }}
             />
           </Card>
+          {canReadDevices && user.userType === "human" && (
+            <Card>
+              <DevicesPanel
+                scope="admin"
+                filter={{ "filter[ownerUserId]": id }}
+                showOwner={false}
+                canWrite={hasPermission("tereo.devices.write")}
+              />
+            </Card>
+          )}
           <Card>
             <SectionHeader
               title="Active Sessions"

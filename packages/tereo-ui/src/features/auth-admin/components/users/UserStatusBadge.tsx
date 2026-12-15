@@ -2,7 +2,13 @@ import type { User } from "@/features/auth-admin/api/users/types";
 import { Badge } from "@kosmeo-ui/react";
 
 export const userTypeLabel = (type: User["userType"]) =>
-  type === "human" ? "Human" : type === "guest" ? "Guest" : "Service Account";
+  type === "human"
+    ? "Human"
+    : type === "guest"
+      ? "Guest"
+      : type === "device"
+        ? "Device"
+        : "Service Account";
 
 /** A guest past its expiry reads "Expired", apart from an admin's deactivation. */
 export const UserStatusBadge = ({ user }: { user: User }) => {

@@ -94,6 +94,7 @@ export const UserList = () => {
             { id: "human", name: "Human", selected: false },
             { id: "service_account", name: "Service Account", selected: false },
             { id: "guest", name: "Guest", selected: false },
+            { id: "device", name: "Device", selected: false },
           ],
         },
         {

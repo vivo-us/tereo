@@ -3,6 +3,7 @@ import type { PermissionRequirement } from "@/lib/auth";
 import {
   faBuilding,
   faCog,
+  faMicrochip,
   faHome,
   faIdBadge,
   faKey,
@@ -50,6 +51,12 @@ export const AUTH_ADMIN_PAGES: AuthAdminPage[] = [
     label: "Users",
     icon: faUsers,
     permission: "tereo.users.read",
+  },
+  {
+    path: "devices",
+    label: "Devices",
+    icon: faMicrochip,
+    permission: "tereo.devices.read",
   },
   {
     path: "groups",
