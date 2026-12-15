@@ -9,6 +9,24 @@ export type Allowlist = ReadonlyArray<readonly [RouteMethod, string, string]>;
  */
 export const PUBLIC: Allowlist = [
   [
+    "post",
+    "/oauth/device-authorization",
+    "RFC 8628 device authorization: a public enrolment client and a DPoP proof, not a bearer token",
+  ],
+  [
+    "post",
+    "/oauth/register",
+    "RFC 7591 registration with a DPoP-bound initial access token, not a bearer token",
+  ],
+  ...(["get", "put", "delete"] as const).map(
+    (method) =>
+      [
+        method,
+        "/oauth/register/:clientId",
+        "RFC 7592 client management with a DPoP-bound registration access token, not a bearer token",
+      ] as const
+  ),
+  [
     "get",
     "/scim/v2/ServiceProviderConfig",
     "SCIM connection token, not a bearer access token",
@@ -798,6 +816,11 @@ export const IDEMPOTENCY_EXEMPT: Allowlist = [
  * convention, and why.
  */
 export const ETAG_EXEMPT: Allowlist = [
+  [
+    "get",
+    "/v1/account/device-approvals/:userCode",
+    "A pending enrolment request, read by the code a device shows; it is approved or denied, never updated",
+  ],
   [
     "get",
     "/v1/audit/entries/entity/:entityType/:entityId",

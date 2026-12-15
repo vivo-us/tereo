@@ -1,4 +1,7 @@
-import { assertAdministersDevice } from "../../../../../utils/devices/access.js";
+import {
+  assertAdministersDevice,
+  assertMayAdministerDevices,
+} from "../../../../../utils/devices/access.js";
 import { parseDevicePolicy } from "../../../../../utils/devices/policy.js";
 import { withTransaction } from "../../../../../utils/transaction.js";
 import { assertIfMatch } from "../../../../../middleware/etag.js";
@@ -41,6 +44,7 @@ const adminDevice = async (
   tx?: Prisma.TransactionClient
 ) => {
   const auth = validateUser(req);
+  await assertMayAdministerDevices(auth);
   const { deviceId } = validateParams(DeviceParamsSchema, req);
   if (tx) await db.devices.lockById(deviceId, tx);
   const device = await db.devices.findById(deviceId, tx);
@@ -57,6 +61,7 @@ export const getDevice = async (req: Request, res: Response) => {
 export const renameDevice = async (req: Request, res: Response) => {
   refuseQuery(req);
   const auth = validateUser(req);
+  await assertMayAdministerDevices(auth);
   const { name } = validateBody(AdminRenameDeviceSchema, req);
   const device = await withTransaction(async (tx) =>
     renameDeviceTx(
@@ -96,6 +101,7 @@ export const requireDeviceReenrolment = async (req: Request, res: Response) => {
 export const moveDevice = async (req: Request, res: Response) => {
   refuseQuery(req);
   const auth = validateUser(req);
+  await assertMayAdministerDevices(auth);
   const body = validateBody(MoveDeviceSchema, req);
   const device = await withTransaction(async (tx) => {
     const current = await adminDevice(req, true, tx);

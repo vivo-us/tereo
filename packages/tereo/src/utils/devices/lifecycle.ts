@@ -212,10 +212,11 @@ export const requireReenrolmentTx = async (
       revokedAccessTokens: revokedTokens,
     },
   });
+  // An admin's demand is a change to the device, not its end.
   await emitDeviceEventTx(
     tx,
     updated,
-    reason === "idle" ? "tereo.auth.device.expired" : "tereo.auth.device.revoked",
+    reason === "idle" ? "tereo.auth.device.expired" : "tereo.auth.device.updated",
     { reason }
   );
   return updated;
