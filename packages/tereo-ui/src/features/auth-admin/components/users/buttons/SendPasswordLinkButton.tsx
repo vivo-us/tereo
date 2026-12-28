@@ -2,6 +2,7 @@ import useIssuePasswordSetupLink from "@/features/auth-admin/api/guests/useIssue
 import type { PasswordSetupLink } from "@/features/auth-admin/api/guests/types";
 import { Button, Checkbox, Col, Modal, SecretDisplay } from "@kosmeo-ui/react";
 import type { User } from "@/features/auth-admin/api/users/types";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { formatDateTime } from "@/utils/formatDate";
 import { useState } from "react";
 
@@ -9,8 +10,11 @@ interface SendPasswordLinkButtonProps {
   user: User;
 }
 
-const SendPasswordLinkButton = ({ user }: SendPasswordLinkButtonProps) => {
+const SendPasswordLinkButton = ({
+  user: current,
+}: SendPasswordLinkButtonProps) => {
   const [show, setShow] = useState(false);
+  const user = useHeldWhileOpen(current, show);
   const [notify, setNotify] = useState(true);
   const [link, setLink] = useState<PasswordSetupLink | null>(null);
   const issue = useIssuePasswordSetupLink();

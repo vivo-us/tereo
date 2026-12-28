@@ -3,6 +3,7 @@ import useExtendGuest from "@/features/auth-admin/api/guests/useExtendGuest";
 import type { User } from "@/features/auth-admin/api/users/types";
 import useGuest from "@/features/auth-admin/api/guests/useGuest";
 import { Button, Col, Modal, Select } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { useEditVersion } from "@/hooks/useEditVersion";
 import { formatDateTime } from "@/utils/formatDate";
 import { useState } from "react";
@@ -16,8 +17,9 @@ interface ExtendGuestButtonProps {
   user: User;
 }
 
-const ExtendGuestButton = ({ user }: ExtendGuestButtonProps) => {
+const ExtendGuestButton = ({ user: current }: ExtendGuestButtonProps) => {
   const [show, setShow] = useState(false);
+  const user = useHeldWhileOpen(current, show);
   const [duration, setDuration] = useState<string | null>(null);
   const { data: options } = useGuestOptions({ enabled: show });
   const extend = useExtendGuest();

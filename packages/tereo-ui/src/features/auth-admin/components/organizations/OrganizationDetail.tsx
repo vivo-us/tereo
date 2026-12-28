@@ -281,6 +281,7 @@ export const OrganizationDetail = () => {
                       <TableScroll>
                         <Table<OrganizationMember>
                           rows={membersQuery.rows}
+                          rowKey={(m) => m.user.id}
                           columns={memberColumns}
                           emptyMessage="No members in this organization"
                           maxHeight="30rem"

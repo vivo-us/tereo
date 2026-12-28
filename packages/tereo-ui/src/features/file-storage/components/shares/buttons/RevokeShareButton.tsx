@@ -1,6 +1,7 @@
 import useRevokeShare from "@/features/file-storage/api/shares/useRevokeShare";
 import type { Share } from "@/features/file-storage/api/shares/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { faBan } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 
@@ -9,8 +10,9 @@ interface Props {
   share: Share;
 }
 
-const RevokeShareButton = ({ bucketName, share }: Props) => {
+const RevokeShareButton = ({ bucketName, share: current }: Props) => {
   const [show, setShow] = useState(false);
+  const share = useHeldWhileOpen(current, show);
   const { mutate: revokeShare, isPending } = useRevokeShare(bucketName);
 
   return (

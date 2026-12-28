@@ -1,6 +1,7 @@
 import useDeleteObject from "@/features/file-storage/api/objects/useDeleteObject";
 import { Alert, IconButton, Modal, Button } from "@kosmeo-ui/react";
 import "@/features/file-storage/components/objects/styles.css";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 
@@ -15,10 +16,11 @@ interface DeleteObjectButtonProps {
 
 const DeleteObjectButton = ({
   bucketName,
-  object,
+  object: current,
   onDelete,
 }: DeleteObjectButtonProps) => {
   const [showConfirm, setShowConfirm] = useState(false);
+  const object = useHeldWhileOpen(current, showConfirm);
   const { mutate: deleteObject, isPending } = useDeleteObject(bucketName);
 
   const handleDelete = () => {
