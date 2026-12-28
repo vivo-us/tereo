@@ -1,7 +1,7 @@
 import useRegenerateClientSecret from "@/features/auth-admin/api/oauth-clients/useRegenerateClientSecret";
 import { ClientSecretDisplay } from "@/features/auth-admin/components/oauth-clients/ClientSecretDisplay";
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
-import { Button, Modal } from "@kosmeo-ui/react";
+import { Button, ConfirmationModal, Modal } from "@kosmeo-ui/react";
 import { toast } from "react-toastify";
 import { useState } from "react";
 
@@ -10,6 +10,7 @@ interface RegenerateSecretButtonProps {
 }
 
 const RegenerateSecretButton = ({ client }: RegenerateSecretButtonProps) => {
+  const [confirming, setConfirming] = useState(false);
   const [showSecretModal, setShowSecretModal] = useState(false);
   const [newSecret, setNewSecret] = useState<string | null>(null);
 
@@ -18,6 +19,7 @@ const RegenerateSecretButton = ({ client }: RegenerateSecretButtonProps) => {
   const handleRegenerateSecret = () => {
     regenerateMutation.mutate(client.id, {
       onSuccess: (data) => {
+        setConfirming(false);
         if (data.clientSecret) {
           setNewSecret(data.clientSecret);
           setShowSecretModal(true);
@@ -36,14 +38,18 @@ const RegenerateSecretButton = ({ client }: RegenerateSecretButtonProps) => {
 
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={handleRegenerateSecret}
-        isLoading={regenerateMutation.isPending}
-      >
+      <Button variant="secondary" size="sm" onClick={() => setConfirming(true)}>
         Regenerate Secret
       </Button>
+      <ConfirmationModal
+        show={confirming}
+        handleHide={() => setConfirming(false)}
+        handleConfirm={handleRegenerateSecret}
+        title="Regenerate Client Secret"
+        body={`Generate a new secret for "${client.name}"? The current secret stops working immediately, and anything using it cannot get tokens until it has the new one.`}
+        confirmButtonText="Regenerate"
+        isLoading={regenerateMutation.isPending}
+      />
       <Modal
         show={showSecretModal}
         onClose={handleCloseSecretModal}

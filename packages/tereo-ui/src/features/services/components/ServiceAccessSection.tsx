@@ -1,15 +1,23 @@
 import useDecideServiceAccess from "@/features/services/api/useDecideServiceAccess";
-import { Card, Button, Col, RowActions, Table } from "@kosmeo-ui/react";
 import { TableScroll } from "@/components/TableScroll";
 import type { TableColumn } from "@kosmeo-ui/react";
 import { AccessStatusBadge } from "./StatusBadges";
 import { AccessDecision } from "./AccessDecision";
 import { AccessTarget } from "./AccessTarget";
 import { useAuth } from "@/lib/auth";
+import { useState } from "react";
 import type {
   ServiceAccess,
   ServiceDetail,
 } from "@/features/services/api/types";
+import {
+  Button,
+  Card,
+  Col,
+  ConfirmationModal,
+  RowActions,
+  Table,
+} from "@kosmeo-ui/react";
 
 interface ServiceAccessSectionProps {
   service: ServiceDetail;
@@ -27,10 +35,8 @@ export const ServiceAccessSection = ({
   const canDecide = !readOnly && hasPermission("tereo.services.access.write");
   const approve = useDecideServiceAccess("approve");
   const revoke = useDecideServiceAccess("revoke");
+  const [revoking, setRevoking] = useState<ServiceAccess | null>(null);
   const busy = approve.isPending || revoke.isPending;
-
-  const decide = (mutation: typeof approve, ids: string[]) =>
-    mutation.mutate({ serviceId: service.id, ids });
 
   const columns: TableColumn<ServiceAccess>[] = [
     {
@@ -67,7 +73,9 @@ export const ServiceAccessSection = ({
               size="sm"
               variant="success"
               disabled={busy}
-              onClick={() => decide(approve, [a.id])}
+              onClick={() =>
+                approve.mutate({ serviceId: service.id, ids: [a.id] })
+              }
             >
               Re-approve
             </Button>
@@ -76,7 +84,7 @@ export const ServiceAccessSection = ({
               size="sm"
               variant="danger"
               disabled={busy}
-              onClick={() => decide(revoke, [a.id])}
+              onClick={() => setRevoking(a)}
             >
               Revoke
             </Button>
@@ -105,6 +113,25 @@ export const ServiceAccessSection = ({
             emptyMessage="This service has been granted no access."
           />
         </TableScroll>
+        <ConfirmationModal
+          show={!!revoking}
+          handleHide={() => setRevoking(null)}
+          handleConfirm={() =>
+            revoking &&
+            revoke.mutate(
+              { serviceId: service.id, ids: [revoking.id] },
+              { onSettled: () => setRevoking(null) }
+            )
+          }
+          title="Revoke Access"
+          body={
+            revoking
+              ? `Revoke the ${revoking.kind} "${revoking.target}" from ${service.name}? Its current tokens stop working now, and new ones come without it. You can re-approve it here.`
+              : ""
+          }
+          confirmButtonText="Revoke"
+          isLoading={revoke.isPending}
+        />
       </Col>
     </Card>
   );
