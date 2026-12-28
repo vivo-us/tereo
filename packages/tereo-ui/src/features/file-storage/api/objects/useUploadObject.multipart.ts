@@ -41,6 +41,13 @@ export async function uploadObjectMultipart(
 ): Promise<FileServiceObject> {
   const { bucketName, objectKey, file, metadata, tags } = input;
 
+  // On initiate too, so a refused upload fails before its parts are sent;
+  // core checks again, and decides, on complete.
+  const preconditions: Record<string, string> = {
+    ...(input.ifMatch && { "If-Match": input.ifMatch }),
+    ...(input.ifNoneMatch && { "If-None-Match": input.ifNoneMatch }),
+  };
+
   // Step 1: initiate. The server allocates an uploadId and persists the
   // content-type / metadata / tags — we don't re-send them per part. Object
   // key lives in the request body now; every multipart route is keyed only
@@ -60,7 +67,8 @@ export async function uploadObjectMultipart(
   const initiateRes = await retryWithBackoff(() =>
     axios.post<InitiateResponse>(
       `/buckets/${bucketName}/multipart`,
-      initiateBody
+      initiateBody,
+      { headers: preconditions }
     )
   );
   const { uploadId } = initiateRes.data;
@@ -99,7 +107,12 @@ export async function uploadObjectMultipart(
       axios.post<FileServiceObject>(
         `/buckets/${bucketName}/multipart/${uploadId}/complete`,
         { parts: completedParts },
-        { headers: { "Idempotency-Key": `multipart:${uploadId}` } }
+        {
+          headers: {
+            ...preconditions,
+            "Idempotency-Key": `multipart:${uploadId}`,
+          },
+        }
       )
     );
     return completeRes.data;

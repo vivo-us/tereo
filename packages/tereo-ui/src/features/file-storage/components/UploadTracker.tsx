@@ -1,7 +1,7 @@
 import type { TrackedUpload } from "@/features/file-storage/hooks/useUploadTracker";
 import { useUploadTracker } from "@/features/file-storage/hooks/useUploadTracker";
+import { Button, IconButton, RowActions, Spinner } from "@kosmeo-ui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Button, IconButton, Spinner } from "@kosmeo-ui/react";
 import formatBytes from "@/utils/formatBytes";
 import { useState } from "react";
 import "./styles.css";
@@ -21,6 +21,14 @@ const StatusIndicator = ({
   status: TrackedUpload["status"];
   onDismiss: () => void;
 }) => {
+  if (status === "exists") {
+    return (
+      <FontAwesomeIcon
+        icon={faTriangleExclamation}
+        className="t-upload-tracker-exists-icon"
+      />
+    );
+  }
   if (status === "pending" || status === "uploading") {
     return <Spinner size="sm" />;
   }
@@ -39,7 +47,8 @@ const StatusIndicator = ({
 };
 
 export const UploadTracker = () => {
-  const { uploads, dismiss, clearFinished, clearAll } = useUploadTracker();
+  const { uploads, replaceExisting, dismiss, clearFinished, clearAll } =
+    useUploadTracker();
   const [collapsed, setCollapsed] = useState(false);
 
   if (uploads.length === 0) return null;
@@ -48,20 +57,34 @@ export const UploadTracker = () => {
     (u) => u.status === "pending" || u.status === "uploading"
   ).length;
   const failedCount = uploads.filter((u) => u.status === "failed").length;
+  const existing = uploads.filter((u) => u.status === "exists");
   const allDone = inFlightCount === 0;
 
-  const headerLabel = allDone
-    ? failedCount > 0
-      ? `${failedCount} failed · ${uploads.length - failedCount} done`
-      : `Uploaded ${uploads.length} file${uploads.length === 1 ? "" : "s"}`
-    : `Uploading ${inFlightCount} of ${uploads.length}`;
+  const headerLabel = !allDone
+    ? `Uploading ${inFlightCount} of ${uploads.length}`
+    : existing.length > 0
+      ? `${existing.length + failedCount} not uploaded`
+      : failedCount > 0
+        ? `${failedCount} failed · ${uploads.length - failedCount} done`
+        : `Uploaded ${uploads.length} file${uploads.length === 1 ? "" : "s"}`;
 
   return (
     <aside className="t-upload-tracker" role="status" aria-live="polite">
       <header className="t-upload-tracker-header">
         <span className="t-upload-tracker-title">{headerLabel}</span>
         <div className="t-upload-tracker-header-actions">
-          {allDone && (
+          {existing.length > 1 && (
+            <Button
+              variant="link"
+              size="sm"
+              shadow={false}
+              fullWidth={false}
+              onClick={() => replaceExisting(existing.map((u) => u.id))}
+            >
+              Replace all
+            </Button>
+          )}
+          {allDone && existing.length === 0 && (
             <Button
               variant="link"
               size="sm"
@@ -110,6 +133,29 @@ export const UploadTracker = () => {
                     title={u.errorMessage}
                   >
                     {u.errorMessage}
+                  </div>
+                )}
+                {u.status === "exists" && (
+                  <div className="t-upload-tracker-exists">
+                    <span>A file with this name already exists.</span>
+                    <RowActions align="start">
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => replaceExisting([u.id])}
+                        aria-label={`Replace ${u.displayName}`}
+                      >
+                        Replace
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => dismiss(u.id)}
+                        aria-label={`Skip ${u.displayName}`}
+                      >
+                        Skip
+                      </Button>
+                    </RowActions>
                   </div>
                 )}
               </div>

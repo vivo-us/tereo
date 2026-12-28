@@ -1,3 +1,4 @@
+import { MULTIPART_THRESHOLD_BYTES } from "./useUploadObject.multipart";
 import { retryWithBackoff } from "./retryWithBackoff";
 import { describe, expect, it, vi } from "vitest";
 import { uploadObjectFn } from "./uploadObjectFn";
@@ -40,6 +41,29 @@ describe("uploadObjectFn headers", () => {
       /at most 128/
     );
     expect(put).not.toHaveBeenCalled();
+  });
+});
+
+describe("uploadObjectFn preconditions", () => {
+  it("sends If-None-Match on both ends of a multipart upload", async () => {
+    const post = vi.fn().mockResolvedValue({ data: { uploadId: "u" } });
+    const put = vi.fn().mockResolvedValue({ data: { etag: "e" } });
+    const file = new File(["x"], "k");
+    Object.defineProperty(file, "size", {
+      value: MULTIPART_THRESHOLD_BYTES + 1,
+    });
+    await upload({ post, put } as unknown as AxiosInstance, {
+      file,
+      ifNoneMatch: "*",
+    });
+
+    expect(post.mock.calls.map(([url]) => url)).toEqual([
+      "/buckets/b/multipart",
+      "/buckets/b/multipart/u/complete",
+    ]);
+    for (const [, , config] of post.mock.calls) {
+      expect(config.headers).toMatchObject({ "If-None-Match": "*" });
+    }
   });
 });
 
