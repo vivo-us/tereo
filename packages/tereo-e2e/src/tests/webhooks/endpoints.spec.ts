@@ -1,8 +1,23 @@
 import { expect, test } from "../../fixtures/index.js";
+import type { Page } from "@playwright/test";
 
 // `.invalid` never resolves (RFC 2606), so core accepts the endpoint without
 // any DNS lookup and its deliveries fail without leaving the machine.
 const hookUrl = (id: string) => `https://hooks.e2e.invalid/${id}`;
+
+/**
+ * Filters the list by URL and waits for the result. Until then the list may
+ * still be reloading, and a row's element can become another endpoint's
+ * between Playwright finding it and clicking it.
+ */
+async function filterByUrl(page: Page, url: string) {
+  const filtered = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).searchParams.get("filter[url]") === url
+  );
+  await page.getByRole("textbox", { name: "URL" }).fill(url);
+  await filtered;
+}
 
 test("an admin creates a webhook endpoint for an event type", async ({
   page,
@@ -35,7 +50,7 @@ test("an admin creates a webhook endpoint for an event type", async ({
     .getByRole("button", { name: "I have saved the signing secret" })
     .click();
 
-  await page.getByRole("textbox", { name: "URL" }).fill(url);
+  await filterByUrl(page, url);
   const row = page.getByRole("row", { name: new RegExp(url) });
   await expect(row).toContainText("User sign-ups");
   await row.click();
@@ -85,7 +100,7 @@ test("an admin picks event types with the keyboard and keeps the form", async ({
     .getByRole("button", { name: "I have saved the signing secret" })
     .click();
 
-  await page.getByRole("textbox", { name: "URL" }).fill(url);
+  await filterByUrl(page, url);
   const row = page.getByRole("row", { name: new RegExp(url) });
   await expect(row).toContainText(description);
   await row.click();
