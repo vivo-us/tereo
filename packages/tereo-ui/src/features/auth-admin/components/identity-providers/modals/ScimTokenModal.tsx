@@ -10,6 +10,7 @@ const ScimTokenModal = ({ token, onClose }: ScimTokenModalProps) => (
   <Modal
     show={token !== null}
     onClose={onClose}
+    dismissible={false}
     title="SCIM Token"
     size="lg"
     footerButtons={[

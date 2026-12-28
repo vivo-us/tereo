@@ -85,6 +85,8 @@ const RegenerateRecoveryCodesButton = () => {
       <Modal
         show={showRegenCodesModal}
         onClose={handleCloseRegenCodesModal}
+        // The old codes stop working once the request is sent.
+        dismissible={!generatedCodes && !regenerateCodesMutation.isPending}
         title="Regenerate Recovery Codes"
         footerButtons={
           generatedCodes
@@ -109,6 +111,7 @@ const RegenerateRecoveryCodesButton = () => {
                   key="cancel"
                   variant="secondary"
                   onClick={handleCloseRegenCodesModal}
+                  disabled={regenerateCodesMutation.isPending}
                 >
                   Cancel
                 </Button>,

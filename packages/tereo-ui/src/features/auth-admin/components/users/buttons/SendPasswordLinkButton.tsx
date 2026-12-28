@@ -28,6 +28,7 @@ const SendPasswordLinkButton = ({ user }: SendPasswordLinkButtonProps) => {
       <Modal
         show={show}
         onClose={close}
+        dismissible={!link}
         title="Password Setup Link"
         footerButtons={
           link

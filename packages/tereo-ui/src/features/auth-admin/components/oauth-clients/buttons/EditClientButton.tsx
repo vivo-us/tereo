@@ -89,6 +89,7 @@ const EditClientButton = ({ client }: EditClientButtonProps) => {
       <Modal
         show={!!newSecret}
         onClose={() => setNewSecret(null)}
+        dismissible={false}
         title="Client Secret"
         footerButtons={[
           <Button key="close" onClick={() => setNewSecret(null)}>

@@ -138,6 +138,7 @@ const CreateIntegrationModal = ({
       <Modal
         show={!!created}
         onClose={handleCredentialsSaved}
+        dismissible={false}
         title="Integration Added"
         footerButtons={[
           <Button key="close" onClick={handleCredentialsSaved}>

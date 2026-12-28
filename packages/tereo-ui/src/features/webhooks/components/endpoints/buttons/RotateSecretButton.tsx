@@ -57,6 +57,7 @@ const RotateSecretButton = ({ endpoint }: RotateSecretButtonProps) => {
       <Modal
         show={!!newSecret}
         onClose={handleCloseSecretModal}
+        dismissible={false}
         title="New Signing Secret"
         footerButtons={[
           <Button key="close" onClick={handleCloseSecretModal}>

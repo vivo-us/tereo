@@ -67,6 +67,7 @@ const CreateClientModal = (props: CreateClientModalProps) => {
       <Modal
         show={!!newClientWithSecret}
         onClose={handleSecretModalClose}
+        dismissible={false}
         title="Client Created"
         footerButtons={[
           <Button key="close" onClick={handleSecretModalClose}>

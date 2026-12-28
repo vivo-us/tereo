@@ -68,6 +68,7 @@ const CreateWebhookEndpointModal = (props: CreateWebhookEndpointModalProps) => {
       <Modal
         show={!!created}
         onClose={handleSecretModalClose}
+        dismissible={false}
         title="Webhook Endpoint Created"
         footerButtons={[
           <Button key="close" onClick={handleSecretModalClose}>
