@@ -1923,10 +1923,18 @@ Client:
       type: array
       description: |
         A login client has `authorization_code` and/or `refresh_token`; a
-        service's client has `client_credentials`.
+        service's client and a device's have `client_credentials`; a
+        service's device enrolment client has the device code grant
+        (`urn:ietf:params:oauth:grant-type:device_code`).
       items:
         type: string
-        enum: [authorization_code, client_credentials, refresh_token]
+        enum:
+          [
+            authorization_code,
+            client_credentials,
+            refresh_token,
+            "urn:ietf:params:oauth:grant-type:device_code",
+          ]
     audience:
       type: array
       items:
@@ -2026,7 +2034,7 @@ ClientUser:
       type: [string, "null"]
     userType:
       type: string
-      enum: [human, service_account]
+      enum: [human, service_account, device]
 
 ClientService:
   $ref: "../schemas.yaml#/ServiceRef"

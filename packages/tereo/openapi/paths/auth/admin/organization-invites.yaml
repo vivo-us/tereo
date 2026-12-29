@@ -132,7 +132,9 @@
       The response is the same whether or not the address has an account.
       The only refusals that depend on the address are for a person the caller
       can already see: `409 already_member`, and `409 guest_not_allowed` for a
-      guest of this organization. An existing pending invite for the address
+      guest of this organization. A device's address is refused with
+      `409 device_not_allowed`: a device stays in the organization it was
+      enrolled in. An existing pending invite for the address
       is set `replaced` (a `tereo.auth.organization.invite-revoked` event with
       `reason: "replaced"`) and a new one created.
 
@@ -185,7 +187,7 @@
         $ref: "../../../components/responses.yaml#/NotFoundResponse"
       "409":
         $ref: "../../../components/responses.yaml#/ConflictResponse"
-        description: The address belongs to a member (`already_member`) or a guest of the organization (`guest_not_allowed`), the organization is inactive (`organization_not_active`) or archived (`resource_archived`), or a retry of a request that succeeded (`idempotency_response_not_stored`)
+        description: The address belongs to a member (`already_member`) or a guest of the organization (`guest_not_allowed`), the address is a device's (`device_not_allowed`), the organization is inactive (`organization_not_active`) or archived (`resource_archived`), or a retry of a request that succeeded (`idempotency_response_not_stored`)
       "413":
         $ref: "../../../components/responses.yaml#/PayloadTooLargeResponse"
       "414":

@@ -146,7 +146,7 @@
         description: Unknown token (`invite_not_found`)
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
-        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, the invitation was not emailed (`invite_requires_account`, whether or not an account exists), an account exists for the address, whatever its state (`user_exists`, emailed invitations only), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive`, `service_account_not_allowed` and `guest_not_allowed` refuse the caller's own account
+        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, the invitation was not emailed (`invite_requires_account`, whether or not an account exists), an account exists for the address, whatever its state (`user_exists`, emailed invitations only), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive`, `service_account_not_allowed`, `device_not_allowed` and `guest_not_allowed` refuse the caller's own account
       "413":
         $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
       "414":

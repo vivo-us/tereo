@@ -351,7 +351,9 @@
       owner), 400 `device_owner_type` (the service does not allow that owner
       type), 400 `device_owner_not_member` (the person is not active in the
       organization), 400 `invalid_request` (`keepKey` on any other move), 409
-      `device_revoked`.
+      `device_revoked`, 409 `device_limit_reached` (the new owner holds the most
+      devices of this service in the organization). A device already awaiting
+      re-enrolment still awaits it after a `keepKey` move.
 
       An audit log entry is created for this action.
       A `tereo.auth.device.moved` webhook event is emitted.

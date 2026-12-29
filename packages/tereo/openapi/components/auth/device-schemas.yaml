@@ -290,8 +290,13 @@ DeviceApproval:
     - requestedAt
     - expiresAt
     - ownerTypes
+    - softwareId
+    - softwareVersion
+    - roles
     - reenrolment
+    - otherPendingRequests
     - organizations
+    - organizationsHasMore
   properties:
     userCode:
       type: string
@@ -319,6 +324,38 @@ DeviceApproval:
     deviceDescription:
       type: [string, "null"]
       description: As reported by the device
+    softwareId:
+      type: [string, "null"]
+      description: As reported by the device when it asked; for a re-enrolment that did not say, the device's
+    softwareVersion:
+      type: [string, "null"]
+      description: As softwareId
+    roles:
+      type: array
+      description: What the device will be able to do in its organization once registered — the service's default device roles for a new device, the device's own roles for a re-enrolment — with the permissions each grants there
+      items:
+        type: object
+        required: [name, displayName, description, permissions]
+        properties:
+          name:
+            type: string
+          displayName:
+            type: string
+          description:
+            type: [string, "null"]
+          permissions:
+            type: array
+            description: The org-assignable permissions the role grants, the only ones a device holds
+            items:
+              type: object
+              required: [name, displayName, description]
+              properties:
+                name:
+                  type: string
+                displayName:
+                  type: string
+                description:
+                  type: [string, "null"]
     ipAddress:
       type: [string, "null"]
       description: The address the request came from
@@ -342,11 +379,18 @@ DeviceApproval:
       oneOf:
         - $ref: "#/Device"
         - type: "null"
+    otherPendingRequests:
+      type: integer
+      minimum: 0
+      description: For a re-enrolment, how many other pending requests name the same device (0 for a new enrolment). Approving this one denies them; more than none may mean someone else is trying to take the device over.
     organizations:
       type: array
-      description: The caller's active organizations where they may enrol a device (the re-enrolled device's organization alone for a re-enrolment)
+      description: Where the caller may enrol a device. The caller's active organizations; for a global `tereo.devices.write` admin, every active organization, the first 100 by name, narrowed by `search`; the re-enrolled device's organization alone for a re-enrolment.
       items:
         $ref: "#/DeviceApprovalOrganization"
+    organizationsHasMore:
+      type: boolean
+      description: Whether more organizations matched than are listed (a global admin's list only); narrow it with `search`
 
 ApproveDeviceRequest:
   type: object
@@ -398,6 +442,16 @@ DeviceAuthorizationRequest:
     device_description:
       type: string
       maxLength: 500
+      description: Shown to the approver, as reported by the device
+    software_id:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: Shown to the approver, as reported by the device (RFC 7591's member, sent early)
+    software_version:
+      type: string
+      minLength: 1
+      maxLength: 64
       description: Shown to the approver, as reported by the device
     scope:
       type: string

@@ -177,9 +177,11 @@
     description: |
       RFC 7592 section 2.1: the device's registration metadata. Authenticated with
       `Authorization: DPoP <registration_access_token>` and a DPoP proof (with
-      `ath`) from a registered key. Every success returns a new
-      `registration_access_token`; the one used stays valid until the new one is
-      first used.
+      `ath`) from a registered key of an algorithm the service still allows.
+      Every success returns a new `registration_access_token`. The one last used
+      stays valid until a newer one is first used: a retry with it gets another
+      new token and leaves the newer, unused one valid too; the first use of any
+      newer token ends every older one.
 
       An unknown or replaced token, an inactive device, or a proof from another
       key is 401 `invalid_token` with `WWW-Authenticate: DPoP`.
@@ -218,7 +220,11 @@
     summary: Update a device registration
     description: |
       RFC 7592 section 2.2: replaces the device's metadata with the full body (as
-      at registration, plus an optional matching `client_id`). A new `jwks`
+      at registration, plus an optional matching `client_id`). The read-only
+      members a `GET` answers (`client_id_issued_at`,
+      `registration_access_token`, `registration_client_uri`,
+      `tereo_device_id`) are ignored, so a client may send back what it read with
+      its changes. A new `jwks`
       rotates its keys: one or two, so a new key can overlap the old; the keys
       must still be of the service's allowed algorithms. Returns a new
       `registration_access_token`.

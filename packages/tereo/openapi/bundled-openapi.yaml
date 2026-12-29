@@ -1466,9 +1466,11 @@ paths:
       description: |
         RFC 7592 section 2.1: the device's registration metadata. Authenticated with
         `Authorization: DPoP <registration_access_token>` and a DPoP proof (with
-        `ath`) from a registered key. Every success returns a new
-        `registration_access_token`; the one used stays valid until the new one is
-        first used.
+        `ath`) from a registered key of an algorithm the service still allows.
+        Every success returns a new `registration_access_token`. The one last used
+        stays valid until a newer one is first used: a retry with it gets another
+        new token and leaves the newer, unused one valid too; the first use of any
+        newer token ends every older one.
 
         An unknown or replaced token, an inactive device, or a proof from another
         key is 401 `invalid_token` with `WWW-Authenticate: DPoP`.
@@ -1507,7 +1509,11 @@ paths:
       summary: Update a device registration
       description: |
         RFC 7592 section 2.2: replaces the device's metadata with the full body (as
-        at registration, plus an optional matching `client_id`). A new `jwks`
+        at registration, plus an optional matching `client_id`). The read-only
+        members a `GET` answers (`client_id_issued_at`,
+        `registration_access_token`, `registration_client_uri`,
+        `tereo_device_id`) are ignored, so a client may send back what it read with
+        its changes. A new `jwks`
         rotates its keys: one or two, so a new key can overlap the old; the keys
         must still be of the service's allowed algorithms. Returns a new
         `registration_access_token`.
@@ -1838,10 +1844,13 @@ paths:
         re-enrolled (when it is one), and the caller's organizations where they may
         enrol a device and with which rights.
 
-        The code is taken with or without the hyphen, in any case. An unknown,
-        expired, used or denied code is 404 `not_found`. A wrong code counts against
-        the caller and their address (RFC 8628 section 5.1); past the limit, every
-        lookup is 429. A device re-enrolling that no longer awaits it is 409
+        The code is taken with or without the hyphen, in any case. An unknown code is
+        404 `not_found`; a code naming a request already approved or denied is 409
+        `already_decided`, one past its ten minutes 410 `expired_token`. Every
+        lookup spends an attempt against the caller and their address before the
+        code is read (RFC 8628 section 5.1), and only a code naming a pending
+        request gives it back; past the limit, every lookup is 429. A device
+        re-enrolling that no longer awaits it is 409
         `device_not_awaiting_reenrolment`.
 
         **Required permissions:**
@@ -1851,6 +1860,15 @@ paths:
       operationId: getDeviceApproval
       security:
         - BearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Narrows a global `tereo.devices.write` admin's `organizations` to those whose name or slug contains it (case-insensitive); others' own organizations are filtered the same way
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
       responses:
         '200':
           description: The pending request
@@ -1874,10 +1892,13 @@ paths:
           description: The caller is a device
         '404':
           $ref: '#/components/responses/NotFoundResponse'
-          description: No pending request has this code
+          description: No request has this code
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The device being re-enrolled no longer awaits it (`device_not_awaiting_reenrolment`)
+          description: The request was already approved or denied (`already_decided`), or the device being re-enrolled no longer awaits it (`device_not_awaiting_reenrolment`)
+        '410':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The request the code names expired (`expired_token`)
         '414':
           $ref: '#/components/responses/UriTooLongResponse'
         '429':
@@ -1905,10 +1926,14 @@ paths:
         Errors beyond the usual: 400 `device_owner_type` (the service does not allow
         that owner type), 400 `device_owner_not_member` (the owner is not an active
         person in the organization), 403 `forbidden` (the caller may not enrol for
-        that owner), 404 (no pending request has this code), 409
-        `device_limit_reached` (the owner holds the most devices of this service in
-        the organization: the lower of the service's `maxPerOwner` and
-        `DEVICE_MAX_PER_OWNER`), 409 `device_not_awaiting_reenrolment`.
+        that owner), 404 (no request has this code), 409 `already_decided`, 410
+        `expired_token`, 409 `device_limit_reached` (the owner holds the most
+        devices of this service in the organization, counting approvals not yet
+        registered: the lower of the service's `maxPerOwner` and
+        `DEVICE_MAX_PER_OWNER`), 409 `device_not_awaiting_reenrolment`. A person
+        owner, the approver included, must be an active member of the
+        organization. Approving a re-enrolment denies the device's other pending
+        or approved requests and ends initial access tokens they hold unspent.
 
         An audit log entry is created for this action.
 
@@ -1951,10 +1976,13 @@ paths:
           description: The caller may not enrol a device for that owner in that organization, or is a device
         '404':
           $ref: '#/components/responses/NotFoundResponse'
-          description: No pending request has this code
+          description: No request has this code
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: '`device_limit_reached`, or `device_not_awaiting_reenrolment`'
+          description: '`already_decided`, `device_limit_reached`, or `device_not_awaiting_reenrolment`'
+        '410':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The request the code names expired (`expired_token`)
         '413':
           $ref: '#/components/responses/PayloadTooLargeResponse'
         '414':
@@ -1971,7 +1999,8 @@ paths:
       summary: Deny a device request
       description: |
         Denies the pending request: the device's next poll gets `access_denied`.
-        There is no request body.
+        There is no request body. 404 for an unknown code, 409 `already_decided`,
+        410 `expired_token`.
 
         An audit log entry is created for this action.
 
@@ -2007,10 +2036,13 @@ paths:
           description: The caller is a device
         '404':
           $ref: '#/components/responses/NotFoundResponse'
-          description: No pending request has this code
+          description: No request has this code
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The `Idempotency-Key` was reused with a different request, or its first request is still running
+          description: The request was already approved or denied (`already_decided`), or the `Idempotency-Key` was reused with a different request, or its first request is still running
+        '410':
+          $ref: '#/components/responses/ConflictResponse'
+          description: The request the code names expired (`expired_token`)
         '414':
           $ref: '#/components/responses/UriTooLongResponse'
         '429':
@@ -2367,7 +2399,9 @@ paths:
         owner), 400 `device_owner_type` (the service does not allow that owner
         type), 400 `device_owner_not_member` (the person is not active in the
         organization), 400 `invalid_request` (`keepKey` on any other move), 409
-        `device_revoked`.
+        `device_revoked`, 409 `device_limit_reached` (the new owner holds the most
+        devices of this service in the organization). A device already awaiting
+        re-enrolment still awaits it after a `keepKey` move.
 
         An audit log entry is created for this action.
         A `tereo.auth.device.moved` webhook event is emitted.
@@ -3571,8 +3605,12 @@ paths:
 
         A registered device gets ordinary access tokens with `client_credentials`
         and a `private_key_jwt` assertion (`client_assertion_type`,
-        `client_assertion`) in place of a secret. Those carry the claim
-        `tereo_device: { id, service, owner: { type, id } }`.
+        `client_assertion`) in place of a secret; any request carrying either is
+        taken as a device's. Those carry the claim
+        `tereo_device: { id, service, owner: { type, id } }`. A device refused for
+        its own status gets 400 `unauthorized_client` with `tereo_device_status`
+        (`revoked`, or `reenrolment_required`, which is answered before the
+        assertion is checked since such a device has no keys left).
 
         Confidential clients authenticate with HTTP Basic (`client_secret_basic`
         only; client id and secret form-urlencoded before base64, per RFC 6749
@@ -4966,7 +5004,8 @@ paths:
         revoked by this request because the inviter no longer holds the authority
         to grant the role: they were removed, deactivated or demoted below it),
         `409 organization_not_active`, `409 guest_not_allowed` (guests belong
-        to one organization only) and `409 service_account_not_allowed`.
+        to one organization only), `409 device_not_allowed` and
+        `409 service_account_not_allowed`.
 
         **Required permissions:**
 
@@ -4995,7 +5034,7 @@ paths:
           description: Another's invitation or an unknown id (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a device (`device_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
         '414':
           $ref: '#/components/responses/UriTooLongResponse'
         '429':
@@ -5194,7 +5233,7 @@ paths:
           description: Unknown token (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, the invitation was not emailed (`invite_requires_account`, whether or not an account exists), an account exists for the address, whatever its state (`user_exists`, emailed invitations only), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive`, `service_account_not_allowed` and `guest_not_allowed` refuse the caller's own account
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, the invitation was not emailed (`invite_requires_account`, whether or not an account exists), an account exists for the address, whatever its state (`user_exists`, emailed invitations only), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive`, `service_account_not_allowed`, `device_not_allowed` and `guest_not_allowed` refuse the caller's own account
         '413':
           $ref: '#/components/responses/PayloadTooLargeResponse'
         '414':
@@ -6617,7 +6656,8 @@ paths:
       summary: List users
       description: |
         Returns a paginated list of users with filtering and sorting. `device` users
-        (see `/v1/admin/devices`) are left out unless `includeDevices=true`.
+        (see `/v1/admin/devices`) are left out unless `includeDevices=true`,
+        `filter[userType]` is `device`, or `filter[id]` names users.
 
         **Filter fields and operators:**
         - `id`: `equals`, `in` (comma-separated, at most 100 ids) — resolves
@@ -12749,7 +12789,9 @@ paths:
         The response is the same whether or not the address has an account.
         The only refusals that depend on the address are for a person the caller
         can already see: `409 already_member`, and `409 guest_not_allowed` for a
-        guest of this organization. An existing pending invite for the address
+        guest of this organization. A device's address is refused with
+        `409 device_not_allowed`: a device stays in the organization it was
+        enrolled in. An existing pending invite for the address
         is set `replaced` (a `tereo.auth.organization.invite-revoked` event with
         `reason: "replaced"`) and a new one created.
 
@@ -12802,7 +12844,7 @@ paths:
           $ref: '#/components/responses/NotFoundResponse'
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The address belongs to a member (`already_member`) or a guest of the organization (`guest_not_allowed`), the organization is inactive (`organization_not_active`) or archived (`resource_archived`), or a retry of a request that succeeded (`idempotency_response_not_stored`)
+          description: The address belongs to a member (`already_member`) or a guest of the organization (`guest_not_allowed`), the address is a device's (`device_not_allowed`), the organization is inactive (`organization_not_active`) or archived (`resource_archived`), or a retry of a request that succeeded (`idempotency_response_not_stored`)
         '413':
           $ref: '#/components/responses/PayloadTooLargeResponse'
         '414':
@@ -31500,6 +31542,12 @@ components:
               error_description:
                 description: A human-readable explanation of the error
                 type: string
+              tereo_device_status:
+                description: On `POST /oauth/token`, when a device is refused for its own status (`unauthorized_client`), that status, so its client knows to stop or to re-enrol
+                type: string
+                enum:
+                  - revoked
+                  - reenrolment_required
     ConflictResponse:
       description: Conflict - resource already exists
       headers:
@@ -35324,8 +35372,13 @@ components:
         - requestedAt
         - expiresAt
         - ownerTypes
+        - softwareId
+        - softwareVersion
+        - roles
         - reenrolment
+        - otherPendingRequests
         - organizations
+        - organizationsHasMore
       properties:
         userCode:
           type: string
@@ -35361,6 +35414,53 @@ components:
             - string
             - 'null'
           description: As reported by the device
+        softwareId:
+          type:
+            - string
+            - 'null'
+          description: As reported by the device when it asked; for a re-enrolment that did not say, the device's
+        softwareVersion:
+          type:
+            - string
+            - 'null'
+          description: As softwareId
+        roles:
+          type: array
+          description: What the device will be able to do in its organization once registered — the service's default device roles for a new device, the device's own roles for a re-enrolment — with the permissions each grants there
+          items:
+            type: object
+            required:
+              - name
+              - displayName
+              - description
+              - permissions
+            properties:
+              name:
+                type: string
+              displayName:
+                type: string
+              description:
+                type:
+                  - string
+                  - 'null'
+              permissions:
+                type: array
+                description: The org-assignable permissions the role grants, the only ones a device holds
+                items:
+                  type: object
+                  required:
+                    - name
+                    - displayName
+                    - description
+                  properties:
+                    name:
+                      type: string
+                    displayName:
+                      type: string
+                    description:
+                      type:
+                        - string
+                        - 'null'
         ipAddress:
           type:
             - string
@@ -35390,11 +35490,18 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Device'
             - type: 'null'
+        otherPendingRequests:
+          type: integer
+          minimum: 0
+          description: For a re-enrolment, how many other pending requests name the same device (0 for a new enrolment). Approving this one denies them; more than none may mean someone else is trying to take the device over.
         organizations:
           type: array
-          description: The caller's active organizations where they may enrol a device (the re-enrolled device's organization alone for a re-enrolment)
+          description: Where the caller may enrol a device. The caller's active organizations; for a global `tereo.devices.write` admin, every active organization, the first 100 by name, narrowed by `search`; the re-enrolled device's organization alone for a re-enrolment.
           items:
             $ref: '#/components/schemas/DeviceApprovalOrganization'
+        organizationsHasMore:
+          type: boolean
+          description: Whether more organizations matched than are listed (a global admin's list only); narrow it with `search`
     ApproveDeviceRequest:
       type: object
       additionalProperties: false
@@ -35450,6 +35557,16 @@ components:
         device_description:
           type: string
           maxLength: 500
+          description: Shown to the approver, as reported by the device
+        software_id:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Shown to the approver, as reported by the device (RFC 7591's member, sent early)
+        software_version:
+          type: string
+          minLength: 1
+          maxLength: 64
           description: Shown to the approver, as reported by the device
         scope:
           type: string
@@ -35719,13 +35836,16 @@ components:
           type: array
           description: |
             A login client has `authorization_code` and/or `refresh_token`; a
-            service's client has `client_credentials`.
+            service's client and a device's have `client_credentials`; a
+            service's device enrolment client has the device code grant
+            (`urn:ietf:params:oauth:grant-type:device_code`).
           items:
             type: string
             enum:
               - authorization_code
               - client_credentials
               - refresh_token
+              - urn:ietf:params:oauth:grant-type:device_code
         audience:
           type: array
           items:
@@ -35837,6 +35957,7 @@ components:
           enum:
             - human
             - service_account
+            - device
     ClientService:
       $ref: '#/components/schemas/ServiceRef'
     ClientWithSecret:

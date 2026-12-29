@@ -250,10 +250,13 @@
       re-enrolled (when it is one), and the caller's organizations where they may
       enrol a device and with which rights.
 
-      The code is taken with or without the hyphen, in any case. An unknown,
-      expired, used or denied code is 404 `not_found`. A wrong code counts against
-      the caller and their address (RFC 8628 section 5.1); past the limit, every
-      lookup is 429. A device re-enrolling that no longer awaits it is 409
+      The code is taken with or without the hyphen, in any case. An unknown code is
+      404 `not_found`; a code naming a request already approved or denied is 409
+      `already_decided`, one past its ten minutes 410 `expired_token`. Every
+      lookup spends an attempt against the caller and their address before the
+      code is read (RFC 8628 section 5.1), and only a code naming a pending
+      request gives it back; past the limit, every lookup is 429. A device
+      re-enrolling that no longer awaits it is 409
       `device_not_awaiting_reenrolment`.
 
       **Required permissions:**
@@ -263,6 +266,15 @@
     operationId: getDeviceApproval
     security:
       - BearerAuth: []
+    parameters:
+      - name: search
+        in: query
+        required: false
+        description: Narrows a global `tereo.devices.write` admin's `organizations` to those whose name or slug contains it (case-insensitive); others' own organizations are filtered the same way
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
     responses:
       "200":
         description: The pending request
@@ -286,10 +298,13 @@
         description: The caller is a device
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: No pending request has this code
+        description: No request has this code
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
-        description: The device being re-enrolled no longer awaits it (`device_not_awaiting_reenrolment`)
+        description: The request was already approved or denied (`already_decided`), or the device being re-enrolled no longer awaits it (`device_not_awaiting_reenrolment`)
+      "410":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The request the code names expired (`expired_token`)
       "414":
         $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":
@@ -318,10 +333,14 @@
       Errors beyond the usual: 400 `device_owner_type` (the service does not allow
       that owner type), 400 `device_owner_not_member` (the owner is not an active
       person in the organization), 403 `forbidden` (the caller may not enrol for
-      that owner), 404 (no pending request has this code), 409
-      `device_limit_reached` (the owner holds the most devices of this service in
-      the organization: the lower of the service's `maxPerOwner` and
-      `DEVICE_MAX_PER_OWNER`), 409 `device_not_awaiting_reenrolment`.
+      that owner), 404 (no request has this code), 409 `already_decided`, 410
+      `expired_token`, 409 `device_limit_reached` (the owner holds the most
+      devices of this service in the organization, counting approvals not yet
+      registered: the lower of the service's `maxPerOwner` and
+      `DEVICE_MAX_PER_OWNER`), 409 `device_not_awaiting_reenrolment`. A person
+      owner, the approver included, must be an active member of the
+      organization. Approving a re-enrolment denies the device's other pending
+      or approved requests and ends initial access tokens they hold unspent.
 
       An audit log entry is created for this action.
 
@@ -364,10 +383,13 @@
         description: The caller may not enrol a device for that owner in that organization, or is a device
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: No pending request has this code
+        description: No request has this code
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
-        description: "`device_limit_reached`, or `device_not_awaiting_reenrolment`"
+        description: "`already_decided`, `device_limit_reached`, or `device_not_awaiting_reenrolment`"
+      "410":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The request the code names expired (`expired_token`)
       "413":
         $ref: "../../components/responses.yaml#/PayloadTooLargeResponse"
       "414":
@@ -385,7 +407,8 @@
     summary: Deny a device request
     description: |
       Denies the pending request: the device's next poll gets `access_denied`.
-      There is no request body.
+      There is no request body. 404 for an unknown code, 409 `already_decided`,
+      410 `expired_token`.
 
       An audit log entry is created for this action.
 
@@ -421,10 +444,13 @@
         description: The caller is a device
       "404":
         $ref: "../../components/responses.yaml#/NotFoundResponse"
-        description: No pending request has this code
+        description: No request has this code
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
-        description: The `Idempotency-Key` was reused with a different request, or its first request is still running
+        description: The request was already approved or denied (`already_decided`), or the `Idempotency-Key` was reused with a different request, or its first request is still running
+      "410":
+        $ref: "../../components/responses.yaml#/ConflictResponse"
+        description: The request the code names expired (`expired_token`)
       "414":
         $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":

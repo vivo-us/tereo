@@ -5,7 +5,8 @@
     summary: List users
     description: |
       Returns a paginated list of users with filtering and sorting. `device` users
-      (see `/v1/admin/devices`) are left out unless `includeDevices=true`.
+      (see `/v1/admin/devices`) are left out unless `includeDevices=true`,
+      `filter[userType]` is `device`, or `filter[id]` names users.
 
       **Filter fields and operators:**
       - `id`: `equals`, `in` (comma-separated, at most 100 ids) — resolves
