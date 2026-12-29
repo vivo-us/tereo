@@ -67,6 +67,10 @@ export const createCoreAuthConfig = (
     storagePrefix: "tereo",
     tokenExpirationBuffer: 60_000,
     onEvent: (event) => {
+      if (event.type === "devices") {
+        void queryClient.invalidateQueries({ queryKey: ["devices"] });
+        return;
+      }
       if (event.type !== "session-revoked") return;
       void queryClient.invalidateQueries({ queryKey: ["sessions"] });
       void queryClient.invalidateQueries({ queryKey: ["account", "sessions"] });

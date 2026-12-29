@@ -118,13 +118,21 @@ describe("startTereoEvents", () => {
     const permissions = { reason: "roles_changed", timestamp: 1 };
     const organization = { reason: "m", organizationId: "o", timestamp: 2 };
     const revoked = { sessionId: "sid-other", timestamp: 3 };
+    const devices = {
+      deviceId: "d",
+      organizationId: "o",
+      reason: "revoked",
+      timestamp: 4,
+    };
     t.socket().emit("auth:permissions:changed", permissions);
     t.socket().emit("auth:organization:changed", organization);
     t.socket().emit("auth:session:revoked", revoked);
+    t.socket().emit("auth:devices:changed", devices);
     const events: TereoEvent[] = [
       { type: "permissions", payload: permissions },
       { type: "organization", payload: organization },
       { type: "session-revoked", payload: revoked },
+      { type: "devices", payload: devices },
     ];
     expect(t.deps.onEvent.mock.calls.map((c) => c[0])).toEqual(events);
   });

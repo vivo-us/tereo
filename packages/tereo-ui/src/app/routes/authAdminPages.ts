@@ -6,6 +6,7 @@ import {
   faHome,
   faIdBadge,
   faKey,
+  faMicrochip,
   faPalette,
   faServer,
   faUserClock,
@@ -50,6 +51,12 @@ export const AUTH_ADMIN_PAGES: AuthAdminPage[] = [
     label: "Users",
     icon: faUsers,
     permission: "tereo.users.read",
+  },
+  {
+    path: "devices",
+    label: "Devices",
+    icon: faMicrochip,
+    permission: "tereo.devices.read",
   },
   {
     path: "groups",
