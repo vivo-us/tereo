@@ -14,7 +14,12 @@ const CALLBACK = `${UI}/callback`;
 const client = (
   consentRequired: boolean,
   trustedCoreScopes: string[] = []
-) => ({ clientId: "app", consentRequired, trustedCoreScopes });
+) => ({
+  clientId: "app",
+  consentRequired,
+  trustedCoreScopes,
+  wildcardRedirectUris: false,
+});
 
 describe("loginClientRedirectUris", () => {
   it("is exactly the UI's callback in production", () => {
@@ -75,6 +80,7 @@ describe("skipsConsent", () => {
           clientId: LOGIN_CLIENT.clientId,
           consentRequired: true,
           trustedCoreScopes: [],
+          wildcardRedirectUris: false,
         },
         ["openid", "core:admin"]
       )
@@ -92,6 +98,15 @@ describe("skipsConsent", () => {
         "core:files.read",
       ])
     ).toBe(true);
+  });
+
+  it("asks for a client with wildcardRedirectUris, whatever it trusts", () => {
+    const wildcard = {
+      ...client(false, ["core:files.read"]),
+      wildcardRedirectUris: true,
+    };
+    expect(skipsConsent(wildcard, ["openid"])).toBe(false);
+    expect(skipsConsent(wildcard, ["openid", "core:files.read"])).toBe(false);
   });
 
   it("asks when a requested core scope is not trusted", () => {
@@ -125,6 +140,7 @@ describe("skipsConsent", () => {
           clientId: LOGIN_CLIENT.clientId,
           consentRequired: true,
           trustedCoreScopes: [],
+          wildcardRedirectUris: false,
         },
         ["openid"],
         "consent"

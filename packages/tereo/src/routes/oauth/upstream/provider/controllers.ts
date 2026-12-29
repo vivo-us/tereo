@@ -456,6 +456,7 @@ const continueProviderLogin = async (
       scopes: string[];
       consentRequired: boolean;
       trustedCoreScopes: string[];
+      wildcardRedirectUris: boolean;
     };
     request: AuthorizeRequestParams;
     authTime: Date;

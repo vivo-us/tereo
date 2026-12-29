@@ -26,6 +26,7 @@ export const handlePostAuthOrgSelection = async (
     clientId: string;
     consentRequired: boolean;
     trustedCoreScopes: string[];
+    wildcardRedirectUris: boolean;
   },
   redirectUri: string,
   scopes: string[],

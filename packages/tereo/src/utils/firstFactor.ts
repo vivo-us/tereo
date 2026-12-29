@@ -52,6 +52,7 @@ export interface FirstFactorContinuation {
     scopes: string[];
     consentRequired: boolean;
     trustedCoreScopes: string[];
+    wildcardRedirectUris: boolean;
   };
   request: AuthorizeRequestParams;
   /** The `amr` so far: `["pwd"]`, `["fed"]` or `["fed", "mfa"]`. */
