@@ -1,5 +1,6 @@
 import { TokenRequestSchema, TokenRequestSchemaLoose } from "./schemas.js";
 import { maySetClientCookies } from "../../../middleware/originCheck.js";
+import { DEVICE_CODE_GRANT } from "../../../utils/devices/codes.js";
 import { acquireLock, releaseLock } from "../../../utils/redis.js";
 import type { ClientRecord } from "../../../utils/db/clients.js";
 import { validateBody } from "../../../utils/validateReq.js";
@@ -7,6 +8,7 @@ import { hashFlowToken } from "../../../utils/crypto.js";
 import type { BasicAuth } from "../../../utils/auth.js";
 import type { Request, Response } from "express";
 import type { TokenRequest } from "./schemas.js";
+import { deviceCodeGrant } from "./devices.js";
 import db from "../../../utils/db/index.js";
 import env from "../../../env.js";
 import {
@@ -64,6 +66,7 @@ const SUPPORTED_GRANT_TYPES = [
   "client_credentials",
   "authorization_code",
   "refresh_token",
+  DEVICE_CODE_GRANT,
 ];
 
 export const tokenHandler = async (req: Request, res: Response) => {
@@ -77,6 +80,20 @@ export const tokenHandler = async (req: Request, res: Response) => {
       "unsupported_grant_type",
       `Grant type '${looseBody.grant_type}' is not supported`
     );
+  }
+
+  // Device enrolment (docs/devices.md): its own client authentication and
+  // grant, apart from the client-secret ones below.
+  if (looseBody.grant_type === DEVICE_CODE_GRANT) {
+    if (basicAuth) {
+      throw new OAuth2Error(
+        "invalid_client",
+        "A device enrolment client is public",
+        401
+      );
+    }
+    res.json(await deviceCodeGrant(req, looseBody));
+    return;
   }
 
   // RFC 6749 Section 5.2: Missing required parameters = invalid_request

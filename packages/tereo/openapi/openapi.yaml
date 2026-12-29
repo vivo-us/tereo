@@ -929,6 +929,8 @@ tags:
     description: Admin endpoints for app services — credentials, activation and access approval
   - name: Devices
     description: Non-human agents enrolled for an app service - a person approves each, and it signs in with its own keys. Account, approval and admin operations.
+  - name: OAuth2/OIDC - Device Enrolment
+    description: Device authorization (RFC 8628), dynamic client registration (RFC 7591/7592) and DPoP (RFC 9449) for enrolling a device
   - name: Admin - Integrations
     description: Admin endpoints for integrations — machine clients for external parties, org-bound or platform, with their roles and audiences
   - name: Admin - Branding
@@ -1052,6 +1054,7 @@ x-tagGroups:
       - Admin - Services
       - Admin - Integrations
       - Devices
+      - OAuth2/OIDC - Device Enrolment
       - Admin - Branding
       - OAuth2/OIDC - Branding
 
@@ -1100,6 +1103,14 @@ paths:
     $ref: "./paths/auth/well-known.yaml#/~1.well-known~1openid-configuration"
   /.well-known/jwks.json:
     $ref: "./paths/auth/well-known.yaml#/~1.well-known~1jwks.json"
+  /oauth/device-authorization:
+    $ref: "./paths/auth/oauth-devices.yaml#/~1oauth~1device-authorization"
+  /v1/account/device-approvals/{userCode}:
+    $ref: "./paths/auth/account-devices.yaml#/~1account~1device-approvals~1{userCode}"
+  /v1/account/device-approvals/{userCode}/approve:
+    $ref: "./paths/auth/account-devices.yaml#/~1account~1device-approvals~1{userCode}~1approve"
+  /v1/account/device-approvals/{userCode}/deny:
+    $ref: "./paths/auth/account-devices.yaml#/~1account~1device-approvals~1{userCode}~1deny"
   /oauth/branding:
     $ref: "./paths/auth/oauth-branding.yaml#/~1oauth~1branding"
   /oauth/branding/assets/{file}:
@@ -1834,6 +1845,26 @@ components:
       $ref: "./components/auth/device-schemas.yaml#/DeviceOwnerRef"
     DeviceEventData:
       $ref: "./components/auth/device-schemas.yaml#/DeviceEventData"
+    DeviceKey:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceKey"
+    DevicePerson:
+      $ref: "./components/auth/device-schemas.yaml#/DevicePerson"
+    Device:
+      $ref: "./components/auth/device-schemas.yaml#/Device"
+    DeviceApprovalOrganization:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceApprovalOrganization"
+    DeviceApproval:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceApproval"
+    ApproveDeviceRequest:
+      $ref: "./components/auth/device-schemas.yaml#/ApproveDeviceRequest"
+    DeviceApprovalDecision:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceApprovalDecision"
+    DeviceAuthorizationRequest:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceAuthorizationRequest"
+    DeviceAuthorizationResponse:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceAuthorizationResponse"
+    DeviceCodeTokenRequest:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceCodeTokenRequest"
     Client:
       $ref: "./components/auth/schemas.yaml#/Client"
     ClientUser:

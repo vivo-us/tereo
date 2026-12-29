@@ -1,0 +1,34 @@
+DeviceProtocolErrorResponse:
+  description: |
+    OAuth2 error response (RFC 6749 section 5.2, RFC 8628 section 3.5, RFC 7591
+    section 3.2.2, RFC 9449). The operation's description says which codes it
+    returns with which status.
+  headers:
+    X-RateLimit-Limit:
+      $ref: "../headers.yaml#/X-RateLimit-Limit"
+    X-RateLimit-Remaining:
+      $ref: "../headers.yaml#/X-RateLimit-Remaining"
+    X-RateLimit-Reset:
+      $ref: "../headers.yaml#/X-RateLimit-Reset"
+  content:
+    application/json:
+      schema:
+        type: object
+        required: [error]
+        properties:
+          error:
+            type: string
+            enum:
+              - invalid_request
+              - invalid_client
+              - invalid_client_metadata
+              - invalid_dpop_proof
+              - invalid_grant
+              - unauthorized_client
+              - unsupported_grant_type
+              - authorization_pending
+              - slow_down
+              - expired_token
+              - access_denied
+          error_description:
+            type: string

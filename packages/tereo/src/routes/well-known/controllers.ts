@@ -1,3 +1,5 @@
+import { DEVICE_KEY_ALGORITHMS } from "../../utils/devices/policy.js";
+import { DEVICE_CODE_GRANT } from "../../utils/devices/codes.js";
 import { publishedSigningKeys } from "../../utils/keys.js";
 import { CORE_SCOPES } from "../../definitions/index.js";
 import { OAuth2Error } from "../../utils/errors.js";
@@ -6,6 +8,12 @@ import { createPublicKey } from "crypto";
 import type { Response } from "express";
 import { type Request } from "express";
 import env from "../../env.js";
+
+// Device enrolment (docs/devices.md), in both metadata documents.
+const deviceMetadata = (baseUrl: string) => ({
+  device_authorization_endpoint: `${baseUrl}/oauth/device-authorization`,
+  dpop_signing_alg_values_supported: [...DEVICE_KEY_ALGORITHMS],
+});
 
 // The issuer is an identifier; the endpoints are where core is reached.
 export const handleWellKnownOAuth = async (_req: Request, res: Response) => {
@@ -23,6 +31,7 @@ export const handleWellKnownOAuth = async (_req: Request, res: Response) => {
       "authorization_code",
       "client_credentials",
       "refresh_token",
+      DEVICE_CODE_GRANT,
     ],
     token_endpoint_auth_methods_supported: ["client_secret_basic", "none"],
     introspection_endpoint_auth_methods_supported: ["client_secret_basic"],
@@ -30,6 +39,7 @@ export const handleWellKnownOAuth = async (_req: Request, res: Response) => {
     code_challenge_methods_supported: ["S256"],
     // RFC 9207: every authorization response carries `iss`.
     authorization_response_iss_parameter_supported: true,
+    ...deviceMetadata(baseUrl),
   });
 };
 
@@ -53,6 +63,7 @@ export const handleOpenIdConfiguration = async (
       "authorization_code",
       "refresh_token",
       "client_credentials",
+      DEVICE_CODE_GRANT,
     ],
     subject_types_supported: ["public"],
     id_token_signing_alg_values_supported: ["RS256"],
@@ -96,6 +107,7 @@ export const handleOpenIdConfiguration = async (
     code_challenge_methods_supported: ["S256"],
     // RFC 9207: every authorization response carries `iss`.
     authorization_response_iss_parameter_supported: true,
+    ...deviceMetadata(baseUrl),
   });
 };
 

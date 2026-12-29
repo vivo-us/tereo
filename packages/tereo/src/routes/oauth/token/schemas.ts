@@ -29,6 +29,8 @@ export const TokenRequestSchemaLoose = z.object({
   refresh_token: z.string().max(MAX_TOKEN_LENGTH).optional(),
   scope: z.string().max(MAX_SCOPE_LENGTH).optional(),
   refresh_token_response_mode: RefreshTokenResponseModeEnum.optional(),
+  // RFC 8628 section 3.4.
+  device_code: z.string().max(MAX_TOKEN_LENGTH).optional(),
 });
 
 export type TokenRequestLoose = z.infer<typeof TokenRequestSchemaLoose>;

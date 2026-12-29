@@ -5,6 +5,12 @@ import type { OversizeEntry } from "../support/pure/testLayout.js";
 
 export const OVERSIZE: ReadonlyArray<OversizeEntry> = [
   {
+    path: "support/pure/routeAllowlists.ts",
+    ceiling: 900,
+    reason:
+      "Every route outside the permission, idempotency and ETag conventions with its reason, one list per convention; the convention tests read them together, so splitting by list would only scatter one record",
+  },
+  {
     path: "routes/v1/audit/entries/entries.get.test.ts",
     ceiling: 1390,
     reason:

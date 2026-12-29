@@ -2,6 +2,7 @@ import organizationInvitesRouter from "./organization-invites/index.js";
 import emailVerificationRouter from "./email-verification/index.js";
 import { idempotent } from "../../../middleware/idempotency.js";
 import { createRequireAuth } from "../../../middleware/auth.js";
+import deviceApprovalsRouter from "./device-approvals/index.js";
 import { getProfile, changePassword } from "./controllers.js";
 import organizationsRouter from "./organizations/index.js";
 import identitiesRouter from "./identities/index.js";
@@ -32,6 +33,7 @@ accountRouter.use("/identities", identitiesRouter);
 accountRouter.use("/email-verification", emailVerificationRouter);
 accountRouter.use("/service", serviceRouter);
 accountRouter.use("/organization-invites", organizationInvitesRouter);
+accountRouter.use("/device-approvals", deviceApprovalsRouter);
 
 accountRouter.get("/me", getProfile);
 accountRouter.post("/password", idempotent, changePassword);

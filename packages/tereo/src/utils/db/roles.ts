@@ -136,6 +136,31 @@ export const getByIds = async (
   });
 };
 
+/**
+ * The roles among `ids` that are live, with the permissions they grant in an
+ * organization (org-assignable, not retired), for showing what a holder may
+ * do there.
+ */
+export const describeOrgRoles = (ids: string[]) =>
+  prisma.role.findMany({
+    where: { id: { in: ids }, archivedAt: null, retiredAt: null },
+    orderBy: { name: "asc" },
+    select: {
+      name: true,
+      displayName: true,
+      description: true,
+      rolePermissions: {
+        where: { permission: { retiredAt: null, orgAssignable: true } },
+        orderBy: { permission: { name: "asc" } },
+        select: {
+          permission: {
+            select: { name: true, displayName: true, description: true },
+          },
+        },
+      },
+    },
+  });
+
 /** The names of the permissions these roles grant: retired ones grant nothing. */
 export const grantedPermissionNames = (
   roles: {
