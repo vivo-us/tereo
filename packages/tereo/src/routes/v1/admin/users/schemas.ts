@@ -25,6 +25,13 @@ export type CreateUserInput = z.infer<typeof CreateUserSchema>;
 
 const MAX_USER_IDS_PER_LOOKUP = 100;
 
+/** Devices are left out of the list unless asked for (docs/devices.md). */
+export const IncludeDevicesSchema = z.object({
+  includeDevices: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .default(false),
+});
 export const ListUsersQuerySchema = createCursorQuerySchema({
   filters: {
     // A page of users by id, for resolving the actors a response names.
@@ -48,7 +55,7 @@ export const ListUsersQuerySchema = createCursorQuerySchema({
     },
     userType: {
       operators: ["equals"],
-      schema: z.enum(["human", "guest", "service_account"]),
+      schema: z.enum(["human", "guest", "service_account", "device"]),
     },
     createdAt: {
       operators: ["gte", "lte"],

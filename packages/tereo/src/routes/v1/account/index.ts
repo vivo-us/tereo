@@ -6,6 +6,7 @@ import { getProfile, changePassword } from "./controllers.js";
 import organizationsRouter from "./organizations/index.js";
 import identitiesRouter from "./identities/index.js";
 import sessionsRouter from "./sessions/index.js";
+import { refuseDevices } from "./middleware.js";
 import serviceRouter from "./service/index.js";
 import photoRouter from "./photo/index.js";
 import totpRouter from "./totp/index.js";
@@ -22,6 +23,7 @@ accountRouter.use(rateLimitPreAuth);
 accountRouter.use("/organizations", organizationsRouter);
 accountRouter.use(createRequireAuth({ area: "account" }));
 accountRouter.use(rateLimitGeneral);
+accountRouter.use(refuseDevices);
 
 accountRouter.use("/totp", totpRouter);
 accountRouter.use("/photo", photoRouter);

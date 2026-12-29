@@ -1,0 +1,12 @@
+IncludeDevicesParam:
+  name: includeDevices
+  in: query
+  required: false
+  description: |
+    When `true`, `device` users (and their clients) are included. Defaults to
+    `false`: devices are left out. Must be `true` or `false`; any other value is
+    a `400 invalid_request`.
+  schema:
+    type: string
+    enum: ["true", "false"]
+    default: "false"

@@ -922,6 +922,8 @@ tags:
     description: Admin endpoints for system settings
   - name: Admin - Services
     description: Admin endpoints for app services — credentials, activation and access approval
+  - name: Devices
+    description: Non-human agents enrolled for an app service - a person approves each, and it signs in with its own keys. Account, approval and admin operations.
   - name: Admin - Integrations
     description: Admin endpoints for integrations — machine clients for external parties, org-bound or platform, with their roles and audiences
   - name: Admin - Branding
@@ -3809,7 +3811,8 @@ paths:
         revoked by this request because the inviter no longer holds the authority
         to grant the role: they were removed, deactivated or demoted below it),
         `409 organization_not_active`, `409 guest_not_allowed` (guests belong
-        to one organization only) and `409 service_account_not_allowed`.
+        to one organization only), `409 device_not_allowed` and
+        `409 service_account_not_allowed`.
 
         **Required permissions:**
 
@@ -3838,7 +3841,7 @@ paths:
           description: Another's invitation or an unknown id (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a device (`device_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
         '414':
           $ref: '#/components/responses/UriTooLongResponse'
         '429':
@@ -4037,7 +4040,7 @@ paths:
           description: Unknown token (`invite_not_found`)
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, the invitation was not emailed (`invite_requires_account`, whether or not an account exists), an account exists for the address, whatever its state (`user_exists`, emailed invitations only), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive`, `service_account_not_allowed` and `guest_not_allowed` refuse the caller's own account
+          description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or, with no sign-in, the invitation was not emailed (`invite_requires_account`, whether or not an account exists), an account exists for the address, whatever its state (`user_exists`, emailed invitations only), or the domain is SSO-only (`sso_only_domain`). When signed in, `user_inactive`, `service_account_not_allowed`, `device_not_allowed` and `guest_not_allowed` refuse the caller's own account
         '413':
           $ref: '#/components/responses/PayloadTooLargeResponse'
         '414':
@@ -5459,7 +5462,9 @@ paths:
         - Admin - Users
       summary: List users
       description: |
-        Returns a paginated list of users with filtering and sorting.
+        Returns a paginated list of users with filtering and sorting. `device` users
+        (see `/v1/admin/devices`) are left out unless `includeDevices=true`,
+        `filter[userType]` is `device`, or `filter[id]` names users.
 
         **Filter fields and operators:**
         - `id`: `equals`, `in` (comma-separated, at most 100 ids) — resolves
@@ -5468,7 +5473,7 @@ paths:
         - `email`: `contains`, `equals`
         - `name`: `contains`, `equals`
         - `isActive`: `equals` (true/false)
-        - `userType`: `equals` (`human`, `service_account`, `guest`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
+        - `userType`: `equals` (`human`, `service_account`, `guest`, `device`); each user also carries `expiresAt`, `status` and `passwordChangeRequired`
         - `createdAt`: range only — `filter[createdAt_gte]`, `filter[createdAt_lte]` (ISO date)
 
         **Sort fields:** `id` (default), `email`, `name`, `createdAt`
@@ -5492,6 +5497,7 @@ paths:
         - BearerAuth:
             - tereo.users.read
       parameters:
+        - $ref: '#/components/parameters/IncludeDevicesParam'
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
@@ -5571,6 +5577,7 @@ paths:
               - human
               - guest
               - service_account
+              - device
           x-generated: filters
         - name: filter[createdAt_gte]
           in: query
@@ -6271,7 +6278,7 @@ paths:
                 $ref: '#/components/schemas/UserRolesResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
-          description: Invalid request body or user id, a role id that names no role or an archived or retired one (`unknown_role`), or the target is the system user (`system_user`)
+          description: 'Invalid request body or user id, a role id that names no role or an archived or retired one (`unknown_role`), or the target is the system user (`system_user`), or a device (`device_role_scope`): a device holds roles only in its organization, assigned under `PUT /v1/admin/organizations/{id}/members/{userId}/roles`'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -8036,7 +8043,7 @@ paths:
         - Admin - Clients
       summary: List OAuth clients
       description: |
-        Returns a paginated list of OAuth clients with filtering and sorting —
+        Returns a paginated list of OAuth clients with filtering and sorting (devices' clients are left out unless `includeDevices=true`) —
         login clients and services' clients alike (a service's client has
         `service` set). Without `tereo.clients.admin`, only the clients the caller
         owns are listed, as only those can be read one by one.
@@ -8058,6 +8065,7 @@ paths:
         - BearerAuth:
             - tereo.clients.read
       parameters:
+        - $ref: '#/components/parameters/IncludeDevicesParam'
         - $ref: '#/components/parameters/LimitParam'
         - $ref: '#/components/parameters/CursorParam'
         - $ref: '#/components/parameters/SortParam'
@@ -10938,7 +10946,8 @@ paths:
       description: |
         Returns a page of the organization's members, by the member's `email`
         (default) or by when they joined (`createdAt`). Archived organizations'
-        members stay viewable.
+        members stay viewable. Members that are devices are left out unless
+        `includeDevices=true`.
 
         **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
 
@@ -10949,6 +10958,7 @@ paths:
       security:
         - BearerAuth: []
       parameters:
+        - $ref: '#/components/parameters/IncludeDevicesParam'
         - $ref: '#/components/parameters/OrganizationIdParam'
         - name: sort
           in: query
@@ -11156,6 +11166,7 @@ paths:
                 $ref: '#/components/schemas/OrganizationMember'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+          description: 'Validation error, or the member is a device (`device_member`): its membership follows the device, so revoke the device instead'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -11249,7 +11260,7 @@ paths:
               $ref: '#/components/headers/X-RateLimit-Reset'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
-          description: Invalid organization or user id
+          description: 'Invalid organization or user id, or the member is a device (`device_member`): revoke the device instead'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
         '403':
@@ -11585,7 +11596,9 @@ paths:
         The response is the same whether or not the address has an account.
         The only refusals that depend on the address are for a person the caller
         can already see: `409 already_member`, and `409 guest_not_allowed` for a
-        guest of this organization. An existing pending invite for the address
+        guest of this organization. A device's address is refused with
+        `409 device_not_allowed`: a device stays in the organization it was
+        enrolled in. An existing pending invite for the address
         is set `replaced` (a `tereo.auth.organization.invite-revoked` event with
         `reason: "replaced"`) and a new one created.
 
@@ -11638,7 +11651,7 @@ paths:
           $ref: '#/components/responses/NotFoundResponse'
         '409':
           $ref: '#/components/responses/ConflictResponse'
-          description: The address belongs to a member (`already_member`) or a guest of the organization (`guest_not_allowed`), the organization is inactive (`organization_not_active`) or archived (`resource_archived`), or a retry of a request that succeeded (`idempotency_response_not_stored`)
+          description: The address belongs to a member (`already_member`) or a guest of the organization (`guest_not_allowed`), the address is a device's (`device_not_allowed`), the organization is inactive (`organization_not_active`) or archived (`resource_archived`), or a retry of a request that succeeded (`idempotency_response_not_stored`)
         '413':
           $ref: '#/components/responses/PayloadTooLargeResponse'
         '414':
@@ -23180,6 +23193,283 @@ paths:
         '500':
           $ref: '#/components/responses/ServerErrorResponse'
 webhooks:
+  tereo.auth.device.enrolled:
+    post:
+      tags:
+        - Devices
+      summary: Device enrolled
+      description: |
+        Fired when a person-approved device registers. Sent to the device's service
+        and to its organization's endpoints.
+      operationId: webhookDeviceEnrolled
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.enrolled
+                    entityType:
+                      const: Device
+                    data:
+                      $ref: '#/components/schemas/DeviceEventData'
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.reenrolled:
+    post:
+      tags:
+        - Devices
+      summary: Device re-enrolled
+      description: Fired when a device in `reenrolment_required` is approved again and registers new keys; it keeps its identity and returns to `active`.
+      operationId: webhookDeviceReenrolled
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.reenrolled
+                    entityType:
+                      const: Device
+                    data:
+                      $ref: '#/components/schemas/DeviceEventData'
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.keys-rotated:
+    post:
+      tags:
+        - Devices
+      summary: Device keys rotated
+      description: Fired when a device replaces its registered keys through `PUT /oauth/register/{clientId}`.
+      operationId: webhookDeviceKeysRotated
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.keys-rotated
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          required:
+                            - keyIds
+                          properties:
+                            keyIds:
+                              type: array
+                              items:
+                                type: string
+                              description: The `kid`s of the keys now registered
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.updated:
+    post:
+      tags:
+        - Devices
+      summary: Device updated
+      description: |
+        Fired when a device is renamed (`name`) or an administrator requires it to
+        re-enrol (`reason` `admin`, `status` `reenrolment_required`).
+      operationId: webhookDeviceUpdated
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.updated
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          properties:
+                            name:
+                              type: string
+                              description: The new name, on a rename
+                            reason:
+                              type: string
+                              description: Why, when the device must re-enrol (`admin`)
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.moved:
+    post:
+      tags:
+        - Devices
+      summary: Device moved
+      description: Fired when a device gets another owner. The app decides from `history` whether to keep what it holds for the device, and from `reenrolmentRequired` whether the device must be approved again before it works.
+      operationId: webhookDeviceMoved
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.moved
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          required:
+                            - from
+                            - to
+                            - history
+                            - reenrolmentRequired
+                          properties:
+                            from:
+                              $ref: '#/components/schemas/DeviceOwnerRef'
+                            to:
+                              $ref: '#/components/schemas/DeviceOwnerRef'
+                            history:
+                              type: string
+                              enum:
+                                - keep
+                                - purge
+                            reenrolmentRequired:
+                              type: boolean
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.expired:
+    post:
+      tags:
+        - Devices
+      summary: Device expired
+      description: Fired when a device goes unused past its service's idle period; it is `reenrolment_required`.
+      operationId: webhookDeviceExpired
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.expired
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          properties:
+                            reason:
+                              type: string
+                              examples:
+                                - idle
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
+  tereo.auth.device.revoked:
+    post:
+      tags:
+        - Devices
+      summary: Device revoked
+      description: Fired when a device is revoked for good, by its owner, an administrator or itself.
+      operationId: webhookDeviceRevoked
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdHeader'
+        - $ref: '#/components/parameters/WebhookEventHeader'
+        - $ref: '#/components/parameters/WebhookTimestampHeader'
+        - $ref: '#/components/parameters/WebhookSignatureHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OrganizationWebhookEvent'
+                - type: object
+                  properties:
+                    eventType:
+                      const: tereo.auth.device.revoked
+                    entityType:
+                      const: Device
+                    data:
+                      allOf:
+                        - $ref: '#/components/schemas/DeviceEventData'
+                        - type: object
+                          required:
+                            - reason
+                          properties:
+                            reason:
+                              type: string
+                              enum:
+                                - owner
+                                - admin
+                                - self
+      responses:
+        2XX:
+          description: Any 2xx response acknowledges the delivery; anything else is retried.
   tereo.auth.organization.created:
     post:
       tags:
@@ -29490,6 +29780,20 @@ components:
         type: string
         minLength: 1
         maxLength: 255
+    IncludeDevicesParam:
+      name: includeDevices
+      in: query
+      required: false
+      description: |
+        When `true`, `device` users (and their clients) are included. Defaults to
+        `false`: devices are left out. Must be `true` or `false`; any other value is
+        a `400 invalid_request`.
+      schema:
+        type: string
+        enum:
+          - 'true'
+          - 'false'
+        default: 'false'
     IfMatchHeader:
       name: If-Match
       in: header
@@ -33114,6 +33418,7 @@ components:
             - human
             - service_account
             - guest
+            - device
         expiresAt:
           type:
             - string
@@ -33338,6 +33643,54 @@ components:
         sessionId:
           type: string
           format: uuid
+    DeviceOwnerRef:
+      type: object
+      description: |
+        Who owns a device, as events and the owner-change request name it: a person
+        (`type: user`, `id` the user's id) or the device's organization
+        (`type: organization`, `id` the organization's id).
+      required:
+        - type
+        - id
+      properties:
+        type:
+          type: string
+          enum:
+            - user
+            - organization
+        id:
+          type: string
+          format: uuid
+    DeviceEventData:
+      type: object
+      description: The `data` every device event carries; some events add fields.
+      required:
+        - deviceId
+        - clientId
+        - serviceId
+        - organizationId
+        - owner
+        - status
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+        serviceId:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        owner:
+          $ref: '#/components/schemas/DeviceOwnerRef'
+        status:
+          type: string
+          enum:
+            - active
+            - reenrolment_required
+            - revoked
     Client:
       type: object
       required:
@@ -33516,6 +33869,7 @@ components:
           enum:
             - human
             - service_account
+            - device
     ClientService:
       $ref: '#/components/schemas/ServiceRef'
     ClientWithSecret:
@@ -40682,6 +41036,7 @@ components:
             - human
             - service_account
             - guest
+            - device
         reportsToId:
           type: string
           format: uuid
@@ -43516,6 +43871,7 @@ x-tagGroups:
       - Admin - Settings
       - Admin - Services
       - Admin - Integrations
+      - Devices
       - Admin - Branding
       - OAuth2/OIDC - Branding
   - name: Files

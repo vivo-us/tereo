@@ -2,6 +2,7 @@ import type { InviteGuestInput } from "../routes/v1/admin/guests/schemas.js";
 import { actingOrganizationIds, canActInOrganization } from "./users.js";
 import { AppError, BadRequestError, ConflictError } from "./errors.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
+import { revokeOwnedDeviceTokensTx } from "./devices/lifecycle.js";
 import { PASSWORD_LINK_PURPOSES } from "./db/userLinkTokens.js";
 import { revokeOrganizationGrantsTx } from "./bucketGrants.js";
 import { assertActsInOrganization } from "./orgRoleAuth.js";
@@ -165,6 +166,7 @@ export const releaseRehomedGuestsTx = async (
       member.userId
     );
     await db.organizations.deleteMemberById(member.id, tx);
+    await revokeOwnedDeviceTokensTx(tx, member.userId, organizationId);
     await logAuditTx(tx, {
       auth,
       organizationId,

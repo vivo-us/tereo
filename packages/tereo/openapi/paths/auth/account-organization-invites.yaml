@@ -72,7 +72,8 @@
       revoked by this request because the inviter no longer holds the authority
       to grant the role: they were removed, deactivated or demoted below it),
       `409 organization_not_active`, `409 guest_not_allowed` (guests belong
-      to one organization only) and `409 service_account_not_allowed`.
+      to one organization only), `409 device_not_allowed` and
+      `409 service_account_not_allowed`.
 
       **Required permissions:**
 
@@ -101,7 +102,7 @@
         description: Another's invitation or an unknown id (`invite_not_found`)
       "409":
         $ref: "../../components/responses.yaml#/ConflictResponse"
-        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
+        description: The invitation is no longer pending (`invite_not_pending`), the organization is inactive (`organization_not_active`), or the account is a guest (`guest_not_allowed`), a device (`device_not_allowed`), a service account (`service_account_not_allowed`) or inactive (`user_inactive`)
       "414":
         $ref: "../../components/responses.yaml#/UriTooLongResponse"
       "429":

@@ -1,3 +1,4 @@
+import { revokeServiceDeviceTokensTx } from "./devices/lifecycle.js";
 import { getDefaultOrganizationId } from "./defaultOrganization.js";
 import { UserType } from "../../prisma/generated/client/index.js";
 import { CORE_RESERVED_SLUGS } from "../definitions/index.js";
@@ -129,7 +130,8 @@ export interface ServiceToUpdate {
   accountUserId: string;
 }
 
-// The caller revokes the tokens of a service it deactivated.
+// The caller revokes the tokens of a service it deactivated; its devices'
+// are revoked here.
 export const updateServiceTx = async (
   tx: Prisma.TransactionClient,
   existing: ServiceToUpdate,
@@ -144,6 +146,9 @@ export const updateServiceTx = async (
   );
   if (body.isActive !== undefined) {
     await db.users.setActive(existing.accountUserId, body.isActive, tx);
+  }
+  if (body.isActive === false) {
+    await revokeServiceDeviceTokensTx(tx, existing.id);
   }
   if (body.name !== undefined) {
     await db.clients.updateById(existing.client.id, { name: body.name }, tx);

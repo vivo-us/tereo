@@ -1,0 +1,36 @@
+DeviceOwnerRef:
+  type: object
+  description: |
+    Who owns a device, as events and the owner-change request name it: a person
+    (`type: user`, `id` the user's id) or the device's organization
+    (`type: organization`, `id` the organization's id).
+  required: [type, id]
+  properties:
+    type:
+      type: string
+      enum: [user, organization]
+    id:
+      type: string
+      format: uuid
+
+DeviceEventData:
+  type: object
+  description: The `data` every device event carries; some events add fields.
+  required: [deviceId, clientId, serviceId, organizationId, owner, status]
+  properties:
+    deviceId:
+      type: string
+      format: uuid
+    clientId:
+      type: string
+    serviceId:
+      type: string
+      format: uuid
+    organizationId:
+      type: string
+      format: uuid
+    owner:
+      $ref: "#/DeviceOwnerRef"
+    status:
+      type: string
+      enum: [active, reenrolment_required, revoked]
