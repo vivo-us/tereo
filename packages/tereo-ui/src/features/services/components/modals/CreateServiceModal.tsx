@@ -40,7 +40,10 @@ const CreateServiceModal = ({ show, onClose }: CreateServiceModalProps) => {
     createMutation.reset();
   };
 
+  // Closing mid-request would reset the mutation and drop its result: the
+  // secret, shown only once.
   const handleClose = () => {
+    if (createMutation.isPending) return;
     reset();
     onClose();
   };
@@ -74,7 +77,12 @@ const CreateServiceModal = ({ show, onClose }: CreateServiceModalProps) => {
         onClose={handleClose}
         title="Add Service"
         footerButtons={[
-          <Button key="cancel" variant="secondary" onClick={handleClose}>
+          <Button
+            key="cancel"
+            variant="secondary"
+            onClick={handleClose}
+            disabled={createMutation.isPending}
+          >
             Cancel
           </Button>,
           <Button
@@ -118,6 +126,7 @@ const CreateServiceModal = ({ show, onClose }: CreateServiceModalProps) => {
       <Modal
         show={!!created}
         onClose={handleCredentialsSaved}
+        dismissible={false}
         title="Service Added"
         footerButtons={[
           <Button key="close" onClick={handleCredentialsSaved}>

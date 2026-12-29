@@ -68,6 +68,7 @@ const InviteMemberModal = ({
       <Modal
         show={show}
         onClose={close}
+        dismissible={!result.link}
         title={result.link ? "Invite created" : "Invite sent"}
         footerButtons={[
           <Button key="done" onClick={close}>
@@ -100,6 +101,8 @@ const InviteMemberModal = ({
     <Modal
       show={show}
       onClose={close}
+      // Closing mid-request would drop its result, and with it the link.
+      dismissible={!create.isPending}
       title="Invite"
       footerButtons={[
         <Button

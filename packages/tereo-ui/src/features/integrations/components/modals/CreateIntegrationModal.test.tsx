@@ -45,6 +45,7 @@ describe("CreateIntegrationModal", () => {
     expect(authMock.axios.post).toHaveBeenCalledWith("/v1/admin/integrations", {
       name: "Acme",
     });
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByRole("button", { name: "Reveal" }));
     expect(document.body.textContent).toContain("s3cret-value");
     await userEvent.click(

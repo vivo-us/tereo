@@ -47,6 +47,7 @@ const RegenerateSecretButton = ({ client }: RegenerateSecretButtonProps) => {
       <Modal
         show={showSecretModal}
         onClose={handleCloseSecretModal}
+        dismissible={false}
         title="New Client Secret"
         footerButtons={[
           <Button key="close" onClick={handleCloseSecretModal}>

@@ -24,14 +24,17 @@ const invite = {
   acceptedUserId: null,
 };
 
-const renderModal = (roles: ("owner" | "admin" | "member")[]) =>
+const renderModal = (
+  roles: ("owner" | "admin" | "member")[],
+  onClose = vi.fn()
+) =>
   render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <InviteMemberModal orgId="o1" roles={roles} show onClose={vi.fn()} />
+      <InviteMemberModal orgId="o1" roles={roles} show onClose={onClose} />
     </QueryClientProvider>
   );
 
@@ -91,6 +94,35 @@ describe("InviteMemberModal", () => {
     expect(await screen.findByText(/token=abc/)).toBeVisible();
     expect(screen.getByText("Invite created")).toBeVisible();
     expect(screen.queryByText("Invite sent")).toBeNull();
+  });
+
+  it("keeps a link shown once through Escape, during the request and after", async () => {
+    const user = userEvent.setup();
+    let answer: (res: unknown) => void = () => {};
+    authMock.axios.post.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+    );
+    const onClose = vi.fn();
+    renderModal(["member"], onClose);
+
+    await user.type(screen.getByLabelText(/^Email/), "new@person.test");
+    await user.click(screen.getByRole("button", { name: "Send invite" }));
+    await user.keyboard("{Escape}");
+    answer({
+      data: {
+        ...invite,
+        emailed: false,
+        link: "https://core.test/invite?token=abc",
+      },
+    });
+    expect(await screen.findByText(/token=abc/)).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("says when the person is already a member", async () => {

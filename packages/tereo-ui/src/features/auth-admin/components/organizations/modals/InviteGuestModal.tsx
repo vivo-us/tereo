@@ -103,6 +103,7 @@ const InviteGuestModal = ({
       <Modal
         show={show}
         onClose={close}
+        dismissible={!result.passwordSetupUrl}
         title={result.created ? "Guest Invited" : "Guest Extended"}
         footerButtons={[
           <Button key="done" onClick={close}>
@@ -134,6 +135,8 @@ const InviteGuestModal = ({
     <Modal
       show={show}
       onClose={close}
+      // Closing mid-request would drop its result, and with it the link.
+      dismissible={!invite.isPending}
       title="Invite Guest"
       footerButtons={[
         <Button

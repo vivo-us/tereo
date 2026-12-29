@@ -81,6 +81,7 @@ const RegenerateIntegrationSecretButton = ({
       <Modal
         show={!!result}
         onClose={handleSaved}
+        dismissible={false}
         title="New Secret"
         footerButtons={[
           <Button key="close" onClick={handleSaved}>
