@@ -1,8 +1,8 @@
+import { BadRequestError, ForbiddenError, NotFoundError } from "../errors.js";
 import { PERMISSIONS } from "../../definitions/permissions.js";
 import type { AuthContext } from "../../middleware/auth.js";
 import { hasPermission } from "../permissions.js";
 import type { DevicePolicy } from "./policy.js";
-import { BadRequestError } from "../errors.js";
 import db from "../db/index.js";
 
 type Caller = Pick<
@@ -30,6 +30,29 @@ export const administersDevicesOf = async (
     "admin",
     "owner",
   ]);
+};
+
+/**
+ * 404 unless the caller may see (`write` false) or change (`write` true) a
+ * device of `organizationId` through the admin API: with `tereo.devices.read`
+ * or `tereo.devices.write`, or as its organization's owner or admin. A device
+ * they may not see is reported as missing.
+ */
+export const assertAdministersDevice = async (
+  caller: Caller,
+  organizationId: string,
+  write: boolean
+): Promise<void> => {
+  const global = write ? PERMISSIONS.DEVICES.WRITE : PERMISSIONS.DEVICES.READ;
+  if (hasPermission(caller.permissions, global)) return;
+  if (await administersDevicesOf(caller, organizationId)) return;
+  if (!write) throw new NotFoundError("Device not found");
+  if (hasPermission(caller.permissions, PERMISSIONS.DEVICES.READ)) {
+    throw new ForbiddenError(
+      `The following permission is required: ${PERMISSIONS.DEVICES.WRITE}`
+    );
+  }
+  throw new NotFoundError("Device not found");
 };
 
 export interface EnrolmentRights {
@@ -80,4 +103,32 @@ export const assertNotDeviceMember = async (userId: string): Promise<void> => {
       "A device's membership follows the device; revoke the device instead"
     );
   }
+};
+
+/**
+ * 403 for a caller who may administer no device at all: without
+ * `tereo.devices.read` and the owner or admin of no active organization.
+ * Checked before the device is looked up, so such a caller learns nothing.
+ */
+export const assertMayAdministerDevices = async (
+  caller: Caller
+): Promise<void> => {
+  if (hasPermission(caller.permissions, PERMISSIONS.DEVICES.READ)) return;
+  if (caller.userType !== "guest" && caller.userType !== "device") {
+    const memberships = await db.organizations.getUserOrganizations(
+      caller.userId
+    );
+    for (const org of memberships) {
+      if (
+        org.isActive &&
+        (org.memberRole === "owner" || org.memberRole === "admin") &&
+        (await administersDevicesOf(caller, org.id))
+      ) {
+        return;
+      }
+    }
+  }
+  throw new ForbiddenError(
+    `The following permission is required: ${PERMISSIONS.DEVICES.READ}, or the owner or admin tier of an organization`
+  );
 };

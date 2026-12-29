@@ -1109,12 +1109,28 @@ paths:
     $ref: "./paths/auth/oauth-devices.yaml#/~1oauth~1register"
   /oauth/register/{clientId}:
     $ref: "./paths/auth/oauth-devices.yaml#/~1oauth~1register~1{clientId}"
+  /v1/account/devices:
+    $ref: "./paths/auth/account-devices.yaml#/~1account~1devices"
+  /v1/account/devices/{id}:
+    $ref: "./paths/auth/account-devices.yaml#/~1account~1devices~1{id}"
+  /v1/account/devices/{id}/revoke:
+    $ref: "./paths/auth/account-devices.yaml#/~1account~1devices~1{id}~1revoke"
   /v1/account/device-approvals/{userCode}:
     $ref: "./paths/auth/account-devices.yaml#/~1account~1device-approvals~1{userCode}"
   /v1/account/device-approvals/{userCode}/approve:
     $ref: "./paths/auth/account-devices.yaml#/~1account~1device-approvals~1{userCode}~1approve"
   /v1/account/device-approvals/{userCode}/deny:
     $ref: "./paths/auth/account-devices.yaml#/~1account~1device-approvals~1{userCode}~1deny"
+  /v1/admin/devices:
+    $ref: "./paths/auth/admin/devices.yaml#/~1admin~1devices"
+  /v1/admin/devices/{id}:
+    $ref: "./paths/auth/admin/devices.yaml#/~1admin~1devices~1{id}"
+  /v1/admin/devices/{id}/revoke:
+    $ref: "./paths/auth/admin/devices.yaml#/~1admin~1devices~1{id}~1revoke"
+  /v1/admin/devices/{id}/require-reenrolment:
+    $ref: "./paths/auth/admin/devices.yaml#/~1admin~1devices~1{id}~1require-reenrolment"
+  /v1/admin/devices/{id}/move:
+    $ref: "./paths/auth/admin/devices.yaml#/~1admin~1devices~1{id}~1move"
   /oauth/branding:
     $ref: "./paths/auth/oauth-branding.yaml#/~1oauth~1branding"
   /oauth/branding/assets/{file}:
@@ -1857,6 +1873,12 @@ components:
       $ref: "./components/auth/device-schemas.yaml#/DevicePerson"
     Device:
       $ref: "./components/auth/device-schemas.yaml#/Device"
+    ListDevicesResponse:
+      $ref: "./components/auth/device-schemas.yaml#/ListDevicesResponse"
+    RenameDeviceRequest:
+      $ref: "./components/auth/device-schemas.yaml#/RenameDeviceRequest"
+    MoveDeviceRequest:
+      $ref: "./components/auth/device-schemas.yaml#/MoveDeviceRequest"
     DeviceApprovalOrganization:
       $ref: "./components/auth/device-schemas.yaml#/DeviceApprovalOrganization"
     DeviceApproval:

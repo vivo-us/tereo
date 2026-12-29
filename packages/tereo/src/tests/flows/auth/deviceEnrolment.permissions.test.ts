@@ -101,6 +101,7 @@ describe("a device's token on the account routes", () => {
   it.each([
     ["GET", "/v1/account/sessions"],
     ["GET", "/v1/account/organizations"],
+    ["GET", "/v1/account/devices"],
     ["GET", "/v1/account/identities"],
     ["GET", "/v1/account/service"],
     ["POST", "/v1/account/password"],
@@ -139,14 +140,16 @@ describe("a device reading its organization", () => {
 });
 
 describe("a device escalating to administration", () => {
-  it.each([["/v1/admin/users"], ["/v1/admin/roles"], ["/v1/admin/clients"]])(
-    "is refused GET %s",
-    async (path) => {
-      const { accessToken } = await enrolledDevice();
-      const res = await call("GET", path, accessToken);
-      expect(res.status).toBe(403);
-    }
-  );
+  it.each([
+    ["/v1/admin/users"],
+    ["/v1/admin/devices"],
+    ["/v1/admin/roles"],
+    ["/v1/admin/clients"],
+  ])("is refused GET %s", async (path) => {
+    const { accessToken } = await enrolledDevice();
+    const res = await call("GET", path, accessToken);
+    expect(res.status).toBe(403);
+  });
 
   it("gets no administrative permission from an org role that grants one", async () => {
     const { device, key, registered } = await enrolledDevice();
@@ -224,6 +227,37 @@ describe("a device escalating to administration", () => {
     );
     expect(added.status).toBe(409);
     expect(added.body.error).toBe("service_account_not_allowed");
+  });
+});
+
+describe("devices of another owner or organization", () => {
+  it("answers 404 for another person's device on the account routes", async () => {
+    const { registered } = await enrolledDevice();
+    const stranger = await newMember(orgLabel);
+    const path = `/v1/account/devices/${registered.tereo_device_id}`;
+    expect((await call("GET", path, stranger.token)).status).toBe(404);
+    expect(
+      (await call("PATCH", path, stranger.token, { name: "mine" })).status
+    ).toBe(404);
+    expect((await call("POST", `${path}/revoke`, stranger.token)).status).toBe(
+      404
+    );
+  });
+
+  it("answers 404 for another organization's device to an org admin", async () => {
+    const { registered } = await enrolledDevice();
+    const otherAdmin = await newMember(otherOrgLabel, "admin");
+    const path = `/v1/admin/devices/${registered.tereo_device_id}`;
+    const read = await call("GET", path, otherAdmin.token);
+    expect(read.status).toBe(404);
+    const revoked = await call("POST", `${path}/revoke`, otherAdmin.token);
+    expect(revoked.status).toBe(404);
+    const listed = await call(
+      "GET",
+      `/v1/admin/devices?filter[organizationId]=${orgId}`,
+      otherAdmin.token
+    );
+    expect(listed.status).toBe(403);
   });
 });
 

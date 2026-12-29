@@ -19,3 +19,5 @@ export {
   notifyOrgRolesChanged,
   notifyOrgDeactivated,
 } from "./organizationEmitters.js";
+
+export { notifyDeviceChanged } from "./deviceEmitters.js";

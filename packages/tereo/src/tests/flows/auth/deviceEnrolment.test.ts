@@ -428,6 +428,49 @@ describe("the device's user and client", () => {
 });
 
 describe("the owner's own devices", () => {
+  it("lists, renames and revokes them", async () => {
+    const owner = await newMember(orgLabel);
+    const { key, registered } = await flow.enrolWithToken(owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const deviceId = registered.tereo_device_id;
+    const list = await call(
+      "GET",
+      "/v1/account/devices?includeTotal=true",
+      owner.token
+    );
+    expect(list.status).toBe(200);
+    expect(list.body.data.map((d: { id: string }) => d.id)).toEqual([deviceId]);
+
+    const res = await fetch(`${BASE_URL}/v1/account/devices/${deviceId}`, {
+      headers: { Authorization: `Bearer ${owner.token}` },
+    });
+    const renamed = await fetchJson(
+      "PATCH",
+      `${BASE_URL}/v1/account/devices/${deviceId}`,
+      owner.token,
+      { name: "renamed" },
+      { "If-Match": res.headers.get("etag")! }
+    );
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.name).toBe("renamed");
+
+    const revoked = await call(
+      "POST",
+      `/v1/account/devices/${deviceId}/revoke`,
+      owner.token
+    );
+    expect(revoked.status).toBe(200);
+    expect(revoked.body).toMatchObject({
+      status: "revoked",
+      statusReason: "owner",
+    });
+    const refused = await flow.deviceToken(key, registered.client_id);
+    expect(refused.status).toBe(400);
+    expect(refused.body.error).toBe("unauthorized_client");
+  });
+
   it("stops issuing tokens once the owner is removed from the organization", async () => {
     const owner = await newMember(orgLabel);
     const orgAdmin = await newMember(orgLabel, "admin");

@@ -154,6 +154,7 @@ export const notifyOrgMembershipChangedTx = publisher(
 );
 export const notifyOrgRolesChangedTx = publisher("notifyOrgRolesChanged");
 export const notifyOrgDeactivatedTx = publisher("notifyOrgDeactivated");
+export const notifyDeviceChangedTx = publisher("notifyDeviceChanged");
 
 /**
  * During a rolling upgrade, workers of the release before this one claim
