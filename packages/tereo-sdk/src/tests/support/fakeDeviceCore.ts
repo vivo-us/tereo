@@ -75,6 +75,8 @@ export function startFakeDeviceCore() {
     deviceId?: string;
     reenrol?: boolean;
     clientName?: string;
+    softwareId?: string;
+    softwareVersion?: string;
   } = {};
 
   const checkProof = (
@@ -180,6 +182,8 @@ export function startFakeDeviceCore() {
         const form = new URLSearchParams(raw);
         lastDevice.deviceId = form.get("device_id") ?? undefined;
         lastDevice.reenrol = form.has("device_id");
+        lastDevice.softwareId = form.get("software_id") ?? undefined;
+        lastDevice.softwareVersion = form.get("software_version") ?? undefined;
         bound.set("dc-1", { thumb: jwkThumbprint(p.jwk!), polls: 0 });
         return send(200, {
           device_code: "dc-1",
@@ -217,10 +221,8 @@ export function startFakeDeviceCore() {
           if (registered.status !== "active") {
             return send(400, {
               error: "unauthorized_client",
-              error_description:
-                registered.status === "revoked"
-                  ? "The device is revoked"
-                  : "The device must re-enrol",
+              error_description: "The device is not active",
+              tereo_device_status: registered.status,
             });
           }
           return send(200, {
@@ -361,9 +363,10 @@ export function startFakeDeviceCore() {
     keepOnlyKey(kid: string) {
       registered!.jwks = registered!.jwks.filter((k) => k.kid === kid);
     },
-    requireReenrolment() {
+    /** `dropKeys` answers `invalid_client`, as a core that no longer holds the keys would. */
+    requireReenrolment(dropKeys = false) {
       registered!.status = "reenrolment_required";
-      registered!.jwks = [];
+      if (dropKeys) registered!.jwks = [];
     },
     close: () =>
       new Promise<void>((resolve) => {

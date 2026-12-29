@@ -7,6 +7,7 @@ import { formatDateTime } from "@/utils/formatDate";
 import type { CoreError } from "@/utils/apiErrors";
 import { useSearchParams } from "react-router";
 import { useAuth } from "@/lib/auth";
+import "./styles.css";
 import {
   normalizeUserCode,
   useDecideDeviceApproval,
@@ -26,6 +27,7 @@ import {
   Row,
   Select,
   Spinner,
+  useDebouncedValue,
 } from "@kosmeo-ui/react";
 import {
   approvalErrorMessage,
@@ -129,10 +131,14 @@ const ApprovalForm = ({
   approval,
   onDecided,
   onTryAnother,
+  search,
+  onSearch,
 }: {
   approval: DeviceApproval;
   onDecided: (decision: Decision) => void;
   onTryAnother: () => void;
+  search: string;
+  onSearch: (search: string) => void;
 }) => {
   const { user } = useAuth();
   const selfId = user?.sub;
@@ -141,7 +147,7 @@ const ApprovalForm = ({
   const { reenrolment, service } = approval;
   const secondsLeft = useSecondsLeft(approval.expiresAt);
   const expired = secondsLeft === 0;
-  const others = approval.otherPendingRequests ?? 0;
+  const others = approval.otherPendingRequests;
 
   const [organizationId, setOrganizationId] = useState<string | undefined>(
     organizations.length === 1 ? organizations[0].id : undefined
@@ -171,10 +177,13 @@ const ApprovalForm = ({
   return (
     <Col>
       {others > 0 && (
-        <Alert variant="danger" heading="Other devices are asking too">
+        <Alert
+          variant="danger"
+          heading="Other requests are waiting for this device"
+        >
           {others === 1
-            ? `Another request to connect to ${service.name} is waiting right now.`
-            : `${others} other requests to connect to ${service.name} are waiting right now.`}{" "}
+            ? "Another request to enroll this device again is waiting right now."
+            : `${others} other requests to enroll this device again are waiting right now.`}{" "}
           If you did not start them, someone may be trying to get you to approve
           their device. Approve only if your device shows the code{" "}
           <strong>{approval.userCode}</strong>.
@@ -197,11 +206,11 @@ const ApprovalForm = ({
             label: "Description (reported by the device)",
             value: approval.deviceDescription || "-",
           },
-          ...(reenrolment?.softwareId || reenrolment?.softwareVersion
+          ...(approval.softwareId || approval.softwareVersion
             ? [
                 {
                   label: "Software (reported by the device)",
-                  value: [reenrolment.softwareId, reenrolment.softwareVersion]
+                  value: [approval.softwareId, approval.softwareVersion]
                     .filter(Boolean)
                     .join(" "),
                 },
@@ -222,8 +231,22 @@ const ApprovalForm = ({
               : `${formatDateTime(approval.expiresAt)} (in ${clock(secondsLeft)})`,
           },
           {
-            label: "What it will be able to do",
-            value: `Act with the roles ${service.name} gives its devices, in ${where}`,
+            label: `What it will be able to do in ${where}`,
+            value: approval.roles.length ? (
+              <ul className="t-device-roles">
+                {approval.roles.map((role) => (
+                  <li key={role.name}>
+                    <strong>{role.displayName}</strong>
+                    {role.permissions.length > 0 &&
+                      `: ${role.permissions
+                        .map((p) => p.displayName || p.name)
+                        .join(", ")}`}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              "Nothing yet: it holds no roles there"
+            ),
           },
           ...(reenrolment
             ? [
@@ -246,6 +269,14 @@ const ApprovalForm = ({
               </Alert>
             ) : (
               <>
+                {approval.organizationsHasMore || search ? (
+                  <Input
+                    label="Find an organization"
+                    value={search}
+                    onChange={(e) => onSearch(e.target.value)}
+                    placeholder="Search by name"
+                  />
+                ) : null}
                 <Select
                   label="Organization"
                   placeholder="Choose an organization"
@@ -361,7 +392,8 @@ const DecisionCard = ({
 export const DevicePage = () => {
   const [params, setParams] = useSearchParams();
   const userCode = params.get("user_code");
-  const approval = useDeviceApproval(userCode);
+  const [search, setSearch] = useState("");
+  const approval = useDeviceApproval(userCode, useDebouncedValue(search, 300));
   const [decision, setDecision] = useState<Decision | null>(null);
 
   // The code the way the device shows it, without adding a history entry.
@@ -400,6 +432,8 @@ export const DevicePage = () => {
         <ApprovalForm
           key={approval.data.userCode}
           approval={approval.data}
+          search={search}
+          onSearch={setSearch}
           onTryAnother={clearCode}
           onDecided={(result) => {
             setDecision(result);

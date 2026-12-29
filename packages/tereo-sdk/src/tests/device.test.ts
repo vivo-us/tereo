@@ -80,6 +80,10 @@ describe("device client against a fake core", () => {
     expect(device).toEqual({ clientId: "dev-1", deviceId: "device-1" });
     expect(await c.getDevice()).toEqual(device);
     expect(core.lastDevice.clientName).toBe("Robot");
+    expect(core.lastDevice).toMatchObject({
+      softwareId: "robot",
+      softwareVersion: "1.2.3",
+    });
     await expect(c.enrol(enrolOptions())).rejects.toMatchObject({
       code: "already_enrolled",
     });
@@ -271,20 +275,26 @@ describe("device client against a fake core", () => {
     });
   });
 
-  it("flags a device sent back to enrolment, and ensureEnrolled re-enrols it under its name", async () => {
-    const c = client();
-    const first = await c.enrol(enrolOptions());
-    core.requireReenrolment();
-    await expect(c.getAccessToken()).rejects.toMatchObject({
-      needsReenrolment: true,
-      revoked: false,
-    });
-    const { name: _name, ...withoutName } = enrolOptions();
-    const again = await c.ensureEnrolled({ ...withoutName, name: "Ignored" });
-    expect(core.lastDevice.deviceId).toBe(first.deviceId);
-    expect(again.deviceId).toBe(first.deviceId);
-    expect(await c.getAccessToken()).toMatch(/^at-/);
-  });
+  it.each([
+    ["tereo_device_status", false],
+    ["invalid_client", true],
+  ])(
+    "flags a device sent back to enrolment (by %s), and ensureEnrolled re-enrols it",
+    async (_, dropKeys) => {
+      const c = client();
+      const first = await c.enrol(enrolOptions());
+      core.requireReenrolment(dropKeys);
+      await expect(c.getAccessToken()).rejects.toMatchObject({
+        needsReenrolment: true,
+        revoked: false,
+      });
+      const { name: _name, ...withoutName } = enrolOptions();
+      const again = await c.ensureEnrolled({ ...withoutName, name: "Ignored" });
+      expect(core.lastDevice.deviceId).toBe(first.deviceId);
+      expect(again.deviceId).toBe(first.deviceId);
+      expect(await c.getAccessToken()).toMatch(/^at-/);
+    }
+  );
 
   it("re-enrols with the stored name and a new key", async () => {
     const c = client();

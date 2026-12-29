@@ -32,7 +32,9 @@ export interface EnrolOptions {
   name: string;
   /** Shown to the approver. At most 500 characters. */
   description?: string;
+  /** Shown to the approver, and registered with the device. At most 255 characters. */
   softwareId?: string;
+  /** Shown to the approver, and registered with the device. At most 64 characters. */
   softwareVersion?: string;
   /** Show the code to a person; polling starts after it returns. */
   onPrompt: (prompt: DevicePrompt) => void | Promise<void>;
@@ -350,6 +352,10 @@ export function createDeviceClient(options: DeviceClientOptions): DeviceClient {
         client_id: options.clientId,
         ...(opts.name ? { device_name: opts.name } : {}),
         ...(opts.description ? { device_description: opts.description } : {}),
+        ...(opts.softwareId ? { software_id: opts.softwareId } : {}),
+        ...(opts.softwareVersion
+          ? { software_version: opts.softwareVersion }
+          : {}),
         ...(deviceId ? { device_id: deviceId } : {}),
       }),
     }).catch((err: unknown) => {

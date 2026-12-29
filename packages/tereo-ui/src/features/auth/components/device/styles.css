@@ -1,0 +1,6 @@
+/* Sits in a right-aligned list-card value: one role per line, no bullets. */
+.t-device-roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

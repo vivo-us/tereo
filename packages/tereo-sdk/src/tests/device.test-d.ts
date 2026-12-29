@@ -1,8 +1,3 @@
-import type {
-  AccessTokenClaims,
-  AccessTokenErrorReason,
-  AccessTokenError,
-} from "../index.js";
 import { createAccessTokenVerifier } from "../index.js";
 import type { DeviceClientError } from "../device.js";
 import { describe, expectTypeOf, it } from "vitest";
@@ -13,6 +8,11 @@ import type {
   DeviceInfo,
   KeyStore,
 } from "../device.js";
+import type {
+  AccessTokenClaims,
+  AccessTokenErrorReason,
+  AccessTokenError,
+} from "../index.js";
 
 describe("device types", () => {
   it("keeps keys and proofs out of the public entry", () => {

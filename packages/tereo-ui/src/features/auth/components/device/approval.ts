@@ -16,8 +16,26 @@ export interface DeviceApproval {
   /** Set when an existing device enrolls again: its owner and organization are fixed. */
   reenrolment: Device | null;
   organizations: ApprovalOrganization[];
-  /** Other requests for the same app waiting right now; absent from a core that does not count them. */
-  otherPendingRequests?: number;
+  /** Other requests waiting right now to enroll the same device again. */
+  otherPendingRequests: number;
+  /** More organizations match than `organizations` lists: narrow them with `?search=`. */
+  organizationsHasMore: boolean;
+  /** Reported by the device, not verified. */
+  softwareId: string | null;
+  softwareVersion: string | null;
+  /** What the device will be able to do in its organization. */
+  roles: ApprovalRole[];
+}
+
+export interface ApprovalRole {
+  name: string;
+  displayName: string;
+  description: string | null;
+  permissions: {
+    name: string;
+    displayName: string | null;
+    description: string | null;
+  }[];
 }
 
 export interface ApprovalOrganization {
@@ -136,7 +154,13 @@ export const approvalErrorMessage = ({
   retryAfterSeconds?: number;
 }): string => {
   if (status === 404) {
-    return "No request is waiting with this code. It may be mistyped, expired (codes last 10 minutes) or already used. Check the code on the device, or start again there for a new one.";
+    return "No request has this code. Check the code on the device and try again.";
+  }
+  if (code === "already_decided") {
+    return "This request was already approved or denied. Start again on the device for a new code.";
+  }
+  if (status === 410 || code === "expired_token") {
+    return "This code has expired (codes last 10 minutes). Start again on the device for a new one.";
   }
   if (status === 429) {
     return retryAfterSeconds

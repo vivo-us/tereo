@@ -33,12 +33,29 @@ export interface BucketAccessChangePayload {
   timestamp: number;
 }
 
+/** A device the user owns or may see changed: lists and details of devices refetch. */
+export interface DeviceChangePayload {
+  deviceId: string;
+  organizationId: string;
+  /** The `tereo.auth.device.*` event it accompanies, without the prefix. */
+  reason:
+    | "enrolled"
+    | "reenrolled"
+    | "keys-rotated"
+    | "updated"
+    | "moved"
+    | "expired"
+    | "revoked";
+  timestamp: number;
+}
+
 export interface ServerToClientEvents {
   "auth:permissions:changed": (payload: PermissionChangePayload) => void;
   "auth:session:revoked": (payload: SessionRevokedPayload) => void;
   "auth:organization:changed": (payload: OrganizationChangePayload) => void;
   "auth:pong": (payload: { timestamp: number }) => void;
   "files:bucket-access:changed": (payload: BucketAccessChangePayload) => void;
+  "auth:devices:changed": (payload: DeviceChangePayload) => void;
 }
 
 export interface ClientToServerEvents {

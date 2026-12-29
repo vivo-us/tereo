@@ -25,6 +25,24 @@ const approval = {
   expiresAt: new Date(Date.now() + 540_000).toISOString(),
   ownerTypes: ["user"],
   reenrolment: null,
+  organizationsHasMore: false,
+  otherPendingRequests: 0,
+  softwareId: null,
+  softwareVersion: null,
+  roles: [
+    {
+      name: "code-hq_worker",
+      displayName: "Worker",
+      description: null,
+      permissions: [
+        {
+          name: "code-hq.work.write",
+          displayName: "Do work",
+          description: null,
+        },
+      ],
+    },
+  ],
   organizations: [
     {
       id: "o1",
@@ -96,8 +114,10 @@ describe("DevicePage", () => {
     expect(screen.getByText("Linux runner")).toBeInTheDocument();
     expect(screen.getByText(/203\.0\.113\.9/)).toBeInTheDocument();
     expect(
-      screen.getByText(/roles Code HQ gives its devices, in Acme/)
+      screen.getByText("What it will be able to do in Acme")
     ).toBeInTheDocument();
+    expect(screen.getByText("Worker")).toBeInTheDocument();
+    expect(screen.getByText(/: Do work/)).toBeInTheDocument();
     expect(screen.getByText(/\(in \d+:\d\d\)/)).toBeInTheDocument();
     expect(
       screen.getByText("Only approve a request you started")
@@ -133,14 +153,42 @@ describe("DevicePage", () => {
     expect(screen.getByLabelText(/Code/)).toHaveValue("");
   });
 
-  it("warns when other requests for the app are waiting", async () => {
+  it("warns when other requests for the device are waiting", async () => {
     authMock.axios.get.mockResolvedValue({
       data: { ...approval, otherPendingRequests: 2 },
     });
     renderAt("/device?user_code=ABCD-EFGH");
     expect(
-      await screen.findByText(/2 other requests to connect to Code HQ/)
+      await screen.findByText(/2 other requests to enroll this device again/)
     ).toBeInTheDocument();
+  });
+
+  it("searches organizations when there are more than one page of them", async () => {
+    authMock.axios.get.mockResolvedValue({
+      data: { ...approval, organizationsHasMore: true },
+    });
+    renderAt("/device?user_code=ABCD-EFGH");
+    fireEvent.change(await screen.findByLabelText("Find an organization"), {
+      target: { value: "acm" },
+    });
+    await waitFor(() =>
+      expect(authMock.axios.get).toHaveBeenCalledWith(
+        "/v1/account/device-approvals/ABCDEFGH",
+        { params: { search: "acm" } }
+      )
+    );
+    expect(screen.getByText("Build box")).toBeInTheDocument();
+  });
+
+  it.each([
+    [409, "already_decided", /already approved or denied/],
+    [410, "expired_token", /has expired/],
+  ])("explains a %i %s lookup", async (status, error, message) => {
+    authMock.axios.get.mockRejectedValue({
+      response: { status, data: { error } },
+    });
+    renderAt("/device?user_code=ZZZZ-ZZZZ");
+    expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
   it("stops an expired code from being approved", async () => {
@@ -162,7 +210,9 @@ describe("DevicePage", () => {
       response: { status: 404, data: { error: "not_found" } },
     });
     renderAt("/device?user_code=ZZZZ-ZZZZ");
-    expect(await screen.findByText(/already used/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/No request has this code/)
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try another code" }));
     expect(search()).toBe("");
     expect(screen.getByLabelText(/Code/)).toHaveValue("");
@@ -248,10 +298,10 @@ describe("DevicePage", () => {
     authMock.axios.get.mockResolvedValue({
       data: {
         ...approval,
+        softwareId: "robot",
+        softwareVersion: "1.4.0",
         reenrolment: {
           name: "Old box",
-          softwareId: "robot",
-          softwareVersion: "1.4.0",
           owner: { type: "organization", id: "o1", name: "Acme" },
           organization: { id: "o1", name: "Acme", slug: "acme" },
         },

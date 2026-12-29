@@ -33,6 +33,11 @@ const approval = (over: Partial<DeviceApproval> = {}): DeviceApproval => ({
     org("b", false, true),
     org("c", false, false),
   ],
+  organizationsHasMore: false,
+  otherPendingRequests: 0,
+  softwareId: null,
+  softwareVersion: null,
+  roles: [],
   ...over,
 });
 
@@ -117,10 +122,9 @@ describe("approveBody", () => {
 
 describe("approvalErrorMessage", () => {
   it.each([
-    [
-      { status: 404, code: "not_found" },
-      /mistyped, expired .* or already used/,
-    ],
+    [{ status: 404, code: "not_found" }, /No request has this code/],
+    [{ status: 409, code: "already_decided" }, /already approved or denied/],
+    [{ status: 410, code: "expired_token" }, /has expired/],
     [{ status: 429, retryAfterSeconds: 30 }, /Try again in 30 seconds/],
     [{ status: 429, retryAfterSeconds: 300 }, /Try again in 5 minutes/],
     [{ status: 429 }, /Wait a few minutes/],
