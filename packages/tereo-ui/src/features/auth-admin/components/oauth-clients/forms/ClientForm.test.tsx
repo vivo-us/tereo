@@ -216,4 +216,26 @@ describe("ClientForm wildcard redirect URIs", () => {
 
     expect(onSubmit.mock.calls[0][0]).toEqual({ wildcardRedirectUris: false });
   });
+
+  it("hides the control for core's own login client", () => {
+    renderForm({ ...stored, clientId: "tereo-ui" });
+
+    expect(
+      screen.queryByLabelText("Wildcard redirect URIs")
+    ).not.toBeInTheDocument();
+  });
+
+  it("reads a missing value as off and sends nothing for it", async () => {
+    const user = userEvent.setup();
+    const onSubmit = renderForm({
+      ...stored,
+      wildcardRedirectUris: undefined,
+    } as unknown as OAuthClient);
+
+    expect(screen.getByLabelText("Wildcard redirect URIs")).not.toBeChecked();
+    await user.click(screen.getByLabelText("Ask users to approve this app"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSubmit.mock.calls[0][0]).toEqual({ consentRequired: false });
+  });
 });

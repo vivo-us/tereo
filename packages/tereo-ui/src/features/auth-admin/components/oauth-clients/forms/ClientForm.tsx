@@ -130,7 +130,7 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
       if (!isCoreLoginClient) {
         if (consentRequired !== client.consentRequired)
           updates.consentRequired = consentRequired;
-        if (wildcardRedirectUris !== client.wildcardRedirectUris)
+        if (wildcardRedirectUris !== (client.wildcardRedirectUris ?? false))
           updates.wildcardRedirectUris = wildcardRedirectUris;
         if (
           canSetAudience &&
@@ -234,9 +234,10 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
               onChange={(e) => setWildcardRedirectUris(e.target.checked)}
             />
             <p className="k-muted-text">
-              For development clients: a URI such as
-              https://*.preview.example.com/callback accepts sign-ins from any
-              one subdomain there.
+              For development clients: a redirect or post-logout URI such as
+              https://*.preview.example.com/callback accepts any one subdomain
+              there. https only, except under localhost. Users are always asked
+              to approve such a client.
             </p>
           </>
         )}
