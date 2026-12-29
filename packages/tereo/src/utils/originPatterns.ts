@@ -18,7 +18,8 @@ const isLocalhost = (host: string) =>
   host === "localhost" || host.endsWith(".localhost");
 
 // A `*` before the path: in the host (or user info or port, which
-// wildcardProblem refuses). One in a path or query is an ordinary character.
+// wildcardProblem refuses). In an exact URI a `*` in the path or query is an
+// ordinary character; in a pattern wildcardProblem refuses a second one.
 const AUTHORITY_STAR = /^[a-z][a-z0-9+.-]*:\/\/[^/?#]*\*/i;
 
 /** Whether a configured value is a pattern rather than an exact URI. */
@@ -65,6 +66,11 @@ export const wildcardProblem = (
     return `${pattern}: write the host in lowercase, without user info or a default port`;
   }
   const host = url.hostname.slice(PLACEHOLDER.length + 1);
+  // The URL keeps a trailing dot that tldts drops, so `*.com.` would pass
+  // the public suffix check below while matching `evil.com.`.
+  if (host.split(".").includes("")) {
+    return `${pattern}: the host must not end in a dot or have an empty label`;
+  }
   if (isLocalhost(host)) return undefined;
   if (scheme !== "https") {
     return `${pattern}: a wildcard must use https (http only under localhost)`;

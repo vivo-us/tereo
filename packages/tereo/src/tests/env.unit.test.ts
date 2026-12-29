@@ -246,6 +246,9 @@ describe("EnvSchema", () => {
       "http://*.example.com",
       "https://a.*.example.com",
       "https://*.example.com/path",
+      "https://*.com.",
+      "https://*.co.uk.",
+      "https://*.github.io.",
     ])("refuses the CORS pattern %s", (pattern) => {
       expect([
         ...new Set(issuesFor({ CORS_ALLOWED_ORIGINS: pattern })),
@@ -267,6 +270,7 @@ describe("EnvSchema", () => {
       "https://*.com",
       "not a url",
       "https://*.example.com/x",
+      "https://*.com.",
     ])("refuses the alternate origin %s", (value) => {
       expect(() => parse({ ALTERNATE_PUBLIC_ORIGINS: value })).toThrow(
         /ALTERNATE_PUBLIC_ORIGINS/
@@ -276,6 +280,9 @@ describe("EnvSchema", () => {
     it("refuses ALTERNATE_PUBLIC_ORIGINS in production", () => {
       expect(
         issuesFor({ ALTERNATE_PUBLIC_ORIGINS: "https://*.preview.example.com" })
+      ).toEqual(["ALTERNATE_PUBLIC_ORIGINS"]);
+      expect(
+        issuesFor({ ALTERNATE_PUBLIC_ORIGINS: "https://core-2.example.com" })
       ).toEqual(["ALTERNATE_PUBLIC_ORIGINS"]);
       expect(issuesFor({ ALTERNATE_PUBLIC_ORIGINS: "" })).toEqual([]);
     });

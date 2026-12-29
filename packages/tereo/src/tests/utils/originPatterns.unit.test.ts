@@ -37,8 +37,19 @@ describe("wildcardProblem", () => {
     ["https://*.Example.com", "lowercase"],
     ["https://*.example.com:443", "default port"],
     ["https://*.1.2.3", "not a valid URL"],
+    ["https://*.com.", "end in a dot"],
+    ["https://*.co.uk.", "end in a dot"],
+    ["https://*.github.io.", "end in a dot"],
+    ["https://*.example.com./callback", "end in a dot"],
+    ["http://*.localhost.", "end in a dot"],
   ])("refuses %s (%s)", (pattern, reason) => {
     expect(wildcardProblem(pattern, "uri")).toContain(reason);
+  });
+
+  it("refuses an empty label", () => {
+    expect(wildcardProblem("https://*.preview..example.com", "origin")).toMatch(
+      /empty label|not a valid URL/
+    );
   });
 
   it("refuses a path in an origin pattern", () => {
@@ -74,6 +85,9 @@ describe("matchesWildcard", () => {
     ["another domain", "https://abc.preview.example.com.evil.com/callback"],
     ["user info", "https://evil.com@abc.preview.example.com/callback"],
     ["uppercase", "https://ABC.preview.example.com/callback"],
+    ["an uppercase domain label", "https://abc.Preview.example.com/callback"],
+    ["an empty inner label", "https://abc..preview.example.com/callback"],
+    ["a trailing dot", "https://abc.preview.example.com./callback"],
     ["a leading hyphen", "https://-abc.preview.example.com/callback"],
     [
       "a 64-character label",
