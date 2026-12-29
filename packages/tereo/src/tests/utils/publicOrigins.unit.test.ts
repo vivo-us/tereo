@@ -175,7 +175,7 @@ describe("corsAllowsOrigin", () => {
     env.ALTERNATE_PUBLIC_ORIGINS = alternates;
   });
 
-  it("allows listed origins, one-label pattern matches and alternates", () => {
+  it("allows listed origins and one-label pattern matches, never alternates", () => {
     env.CORS_ALLOWED_ORIGINS = [
       "https://app.example.com",
       "https://*.preview.example.com",
@@ -184,7 +184,6 @@ describe("corsAllowsOrigin", () => {
     for (const origin of [
       "https://app.example.com",
       "https://abc.preview.example.com",
-      "http://core.localhost:4012",
     ]) {
       expect(corsAllowsOrigin(origin)).toBe(true);
     }
@@ -193,6 +192,7 @@ describe("corsAllowsOrigin", () => {
       "https://a.b.preview.example.com",
       "https://preview.example.com",
       "http://abc.preview.example.com",
+      "http://core.localhost:4012",
       "http://core.localhost:4013",
     ]) {
       expect(corsAllowsOrigin(origin)).toBe(false);

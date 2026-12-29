@@ -407,7 +407,8 @@ const EnvFields = z
     // Development only: other origins (exact, or one-label patterns) at which
     // browsers may reach core and the UI it serves, such as a preview
     // proxy's. Links core builds for a request that came in at one point
-    // back there; ISSUER and tokens do not change. Refused in production.
+    // back there; ISSUER and tokens do not change. No CORS: the UI there is
+    // same-origin with core. Refused in production.
     ALTERNATE_PUBLIC_ORIGINS: alternateOrigins,
     // HMAC key(s) for the opaque cursors every list endpoint returns
     // (CURSOR_SIGNING_KEY_V{n}).

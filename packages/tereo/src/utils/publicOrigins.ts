@@ -58,13 +58,14 @@ export const shareUiBaseUrl = (): string =>
 
 /**
  * Whether a page at `origin` is sent credentialed CORS headers: listed in
- * `CORS_ALLOWED_ORIGINS` (exactly or by a pattern), or one of core's own
- * alternate origins.
+ * `CORS_ALLOWED_ORIGINS` (exactly or by a pattern). Not an
+ * `ALTERNATE_PUBLIC_ORIGINS` match: the UI there is same-origin with core
+ * and needs no CORS, and a pattern would let every other origin it matches
+ * read responses with the visitor's cookies.
  */
 export const corsAllowsOrigin = (origin: string): boolean =>
   env.CORS_ALLOWED_ORIGINS === "*" ||
-  env.CORS_ALLOWED_ORIGINS.some((entry) => matchesEntry(entry, origin)) ||
-  env.ALTERNATE_PUBLIC_ORIGINS.some((entry) => matchesEntry(entry, origin));
+  env.CORS_ALLOWED_ORIGINS.some((entry) => matchesEntry(entry, origin));
 
 /**
  * The `origin` option for `cors` and socket.io: `*` when so configured,
