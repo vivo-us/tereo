@@ -118,6 +118,8 @@ test("versions: overwrite, then restore the earlier version", async ({
 
   await page.getByRole("button", { name: "Objects", exact: true }).click();
   await uploadFiles(page, [{ name: "notes.txt", content: "version two" }]);
+  await expect(objectRow(page, "notes.txt")).toContainText("2 B");
+  await page.getByRole("button", { name: "Replace notes.txt" }).click();
   await expect(objectRow(page, "notes.txt")).toContainText("11 B");
 
   await objectRow(page, "notes.txt")

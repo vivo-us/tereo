@@ -14,7 +14,9 @@ import {
 
 const MAX_CONCURRENT_UPLOADS = 5;
 
-export type UploadStatus = "pending" | "uploading" | "completed" | "failed";
+/** `exists`: refused because the bucket already holds a file with that key. */
+export type UploadStatus =
+  "pending" | "uploading" | "completed" | "failed" | "exists";
 
 export interface TrackedUpload {
   id: string;
@@ -39,6 +41,8 @@ export interface EnqueueItem {
 interface UploadTrackerContextValue {
   uploads: TrackedUpload[];
   enqueueUploads: (items: EnqueueItem[]) => void;
+  /** Upload these `exists` entries again, over the files already there. */
+  replaceExisting: (ids: string[]) => void;
   /** Remove a single entry from the tracker regardless of status. */
   dismiss: (id: string) => void;
   /** Remove all completed/failed entries, keep in-flight. */
@@ -56,6 +60,8 @@ interface QueuedJob {
   file: File;
   bucketName: string;
   objectKey: string;
+  /** The user chose to overwrite the file already at this key. */
+  replace: boolean;
 }
 
 const makeId = () =>
@@ -87,6 +93,8 @@ export const UploadTrackerProvider = ({
   // handle alongside destination info.
   const queueRef = useRef<QueuedJob[]>([]);
   const inFlightRef = useRef(0);
+  // The files of `exists` entries, kept for a replace.
+  const refusedRef = useRef(new Map<string, QueuedJob>());
 
   const updateUpload = useCallback(
     (id: string, patch: Partial<TrackedUpload>) => {
@@ -122,6 +130,7 @@ export const UploadTrackerProvider = ({
           bucketName: job.bucketName,
           objectKey: job.objectKey,
           file: job.file,
+          ...(!job.replace && { ifNoneMatch: "*" }),
         })
           .then(() => {
             updateUpload(job.id, { status: "completed" });
@@ -129,6 +138,11 @@ export const UploadTrackerProvider = ({
           })
           .catch((err: unknown) => {
             const axiosErr = err as AxiosError<{ error_description?: string }>;
+            if (!job.replace && axiosErr.response?.status === 412) {
+              refusedRef.current.set(job.id, job);
+              updateUpload(job.id, { status: "exists" });
+              return;
+            }
             const message =
               axiosErr.response?.data?.error_description ||
               (err instanceof Error ? err.message : "Upload failed");
@@ -161,6 +175,7 @@ export const UploadTrackerProvider = ({
           file: items[i].file,
           bucketName: items[i].bucketName,
           objectKey: items[i].objectKey,
+          replace: false,
         });
       }
       pump();
@@ -168,7 +183,22 @@ export const UploadTrackerProvider = ({
     [pump]
   );
 
+  const replaceExisting = useCallback(
+    (ids: string[]) => {
+      for (const id of ids) {
+        const job = refusedRef.current.get(id);
+        if (!job) continue;
+        refusedRef.current.delete(id);
+        queueRef.current.push({ ...job, replace: true });
+        updateUpload(id, { status: "pending" });
+      }
+      pump();
+    },
+    [pump, updateUpload]
+  );
+
   const dismiss = useCallback((id: string) => {
+    refusedRef.current.delete(id);
     setUploads((prev) => prev.filter((u) => u.id !== id));
   }, []);
 
@@ -179,6 +209,7 @@ export const UploadTrackerProvider = ({
   }, []);
 
   const clearAll = useCallback(() => {
+    refusedRef.current.clear();
     setUploads([]);
   }, []);
 
@@ -187,6 +218,7 @@ export const UploadTrackerProvider = ({
       value={{
         uploads,
         enqueueUploads,
+        replaceExisting,
         dismiss,
         clearFinished,
         clearAll,

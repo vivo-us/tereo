@@ -104,6 +104,18 @@
   overflow: hidden;
 }
 
+.t-upload-tracker-exists {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.t-upload-tracker-exists-icon {
+  color: var(--k-warning-color);
+}
+
 .t-upload-tracker-status {
   display: flex;
   align-items: center;
