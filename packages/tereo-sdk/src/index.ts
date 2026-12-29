@@ -47,6 +47,16 @@ export { requestIdMiddleware } from "./utils/requestId.js";
 export { authContextFromIntrospection } from "./utils/authContext.js";
 export { hasPermission } from "./utils/permissions.js";
 export {
+  AccessTokenError,
+  createAccessTokenVerifier,
+} from "./utils/verifyAccessToken.js";
+export type {
+  AccessTokenClaims,
+  AccessTokenErrorReason,
+  AccessTokenVerifierOptions,
+  TereoDeviceClaim,
+} from "./utils/verifyAccessToken.js";
+export {
   HttpError,
   UnauthorizedError,
   ForbiddenError,
@@ -133,6 +143,13 @@ export type {
 export { WebhookServiceClient } from "./clients/webhooks.js";
 export { createWebhookVerifier } from "./utils/webhookVerify.js";
 export type {
+  DeviceEvent,
+  DeviceEventData,
+  DeviceEventOwner,
+  DeviceEventType,
+  DeviceMovedEventData,
+  DeviceRemovedEventData,
+  DeviceUpdatedEventData,
   WebhookServiceClientConfig,
   EmitEventParams,
   EmitEventResult,
