@@ -1,6 +1,7 @@
 // @module-tag unit
 // @module-tag provisioning
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { logger } from "../../../utils/logger.js";
 import {
   ProvisioningError,
   parseDocuments,
@@ -72,15 +73,23 @@ describe("parseDocuments: a client's wildcard redirect URIs", () => {
     expect(parsed.redirectUris).toEqual([WILDCARD]);
   });
 
-  it("refuses a wildcard URI on a client without it", () => {
-    expect(problemsOf({ redirectUris: [WILDCARD] }).join("\n")).toContain(
-      "needs wildcardRedirectUris"
-    );
-    expect(
-      problemsOf({
+  it("keeps a wildcard URI on a client without it as a literal, with a warning", () => {
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+    try {
+      const parsed = parseClient({
+        redirectUris: [WILDCARD],
         postLogoutRedirectUris: ["https://*.preview.example.com"],
-      }).join("\n")
-    ).toContain("needs wildcardRedirectUris");
+      });
+      expect(parsed.redirectUris).toEqual([WILDCARD]);
+      expect(warn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          uris: [WILDCARD, "https://*.preview.example.com"],
+        }),
+        expect.stringContaining("matches only exactly")
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it.each([
@@ -88,6 +97,9 @@ describe("parseDocuments: a client's wildcard redirect URIs", () => {
     ["https://*.co.uk/callback", "public suffix"],
     ["http://*.preview.example.com/callback", "https"],
     ["https://a.*.example.com/callback", "first label"],
+    ["https://*.com./callback", "end in a dot"],
+    ["https://*.co.uk./callback", "end in a dot"],
+    ["https://*.github.io./callback", "end in a dot"],
   ])("refuses the pattern %s", (pattern, reason) => {
     expect(
       problemsOf({ wildcardRedirectUris: true, redirectUris: [pattern] }).join(

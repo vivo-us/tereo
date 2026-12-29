@@ -27,6 +27,24 @@ describe("clientSignInUrl", () => {
     ).toBe("https://app.example.com/");
   });
 
+  it("skips wildcard redirect URIs, which are no page to send anyone to", () => {
+    expect(
+      clientSignInUrl({
+        clientId: "app",
+        redirectUris: [
+          "https://*.preview.example.com/callback",
+          "https://app.example.com/callback",
+        ],
+      })
+    ).toBe("https://app.example.com/");
+    expect(
+      clientSignInUrl({
+        clientId: "app",
+        redirectUris: ["https://*.preview.example.com/callback"],
+      })
+    ).toBe(`${env.UI_BASE_URL}/`);
+  });
+
   it("falls back to the UI for a native app", () => {
     expect(
       clientSignInUrl({

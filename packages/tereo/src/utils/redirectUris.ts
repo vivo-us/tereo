@@ -49,7 +49,9 @@ export const wildcardUriProblems = (
 /**
  * Whether `uri` is one of `registered`: an exact URI listed, or, when the
  * client allows wildcards, one a listed pattern matches. A pattern never
- * matches itself, whose `*` host no browser should be sent to.
+ * matches itself, whose `*` host no browser should be sent to. On a client
+ * without wildcards, a `*` URI stored before they existed is a literal and
+ * matches only itself, as it always did.
  */
 export const matchesRegisteredUri = (
   registered: readonly string[],
@@ -57,8 +59,8 @@ export const matchesRegisteredUri = (
   uri: string
 ): boolean =>
   registered.some((entry) =>
-    isWildcard(entry)
-      ? wildcardRedirectUris && matchesWildcard(entry, uri)
+    wildcardRedirectUris && isWildcard(entry)
+      ? matchesWildcard(entry, uri)
       : entry === uri
   );
 
@@ -72,11 +74,14 @@ export const isRedirectOrigin = (
   origin: string
 ): boolean =>
   client.redirectUris.some((uri) => {
+    if (!isWildcard(uri)) return httpOrigin(uri) === origin;
+    // A literal `*` host on a client without wildcards is no page's origin.
     const pattern = wildcardOriginOf(uri);
-    if (pattern) {
-      return client.wildcardRedirectUris && matchesWildcard(pattern, origin);
-    }
-    return httpOrigin(uri) === origin;
+    return (
+      client.wildcardRedirectUris &&
+      pattern !== null &&
+      matchesWildcard(pattern, origin)
+    );
   });
 
 /**

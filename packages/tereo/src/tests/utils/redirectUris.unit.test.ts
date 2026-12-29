@@ -21,7 +21,6 @@ describe("matchesRegisteredUri", () => {
   it("still matches exact URIs, and never the pattern itself", () => {
     expect(matchesRegisteredUri([EXACT, WILDCARD], false, EXACT)).toBe(true);
     expect(matchesRegisteredUri([WILDCARD], true, WILDCARD)).toBe(false);
-    expect(matchesRegisteredUri([WILDCARD], false, WILDCARD)).toBe(false);
     const starInQuery = "https://app.example.com/cb?scope=*";
     expect(matchesRegisteredUri([starInQuery], false, starInQuery)).toBe(true);
     expect(matchesRegisteredUri([EXACT], true, `${EXACT}/x`)).toBe(false);
@@ -30,6 +29,17 @@ describe("matchesRegisteredUri", () => {
         [WILDCARD],
         true,
         "https://a.b.preview.example.com/callback"
+      )
+    ).toBe(false);
+  });
+
+  it("keeps a * URI on a client without wildcards a literal, matching only itself", () => {
+    expect(matchesRegisteredUri([WILDCARD], false, WILDCARD)).toBe(true);
+    expect(
+      matchesRegisteredUri(
+        [WILDCARD],
+        false,
+        "https://abc.preview.example.com/callback"
       )
     ).toBe(false);
   });

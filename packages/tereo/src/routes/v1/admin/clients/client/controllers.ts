@@ -193,16 +193,25 @@ export const updateClient = async (req: Request, res: Response) => {
   const effectiveRedirectUris =
     body.redirectUris ?? existingClient.redirectUris;
 
-  // Checked against the client as it will be, so turning
-  // wildcardRedirectUris off with wildcard URIs left is refused too.
+  // URIs this request adds are checked, and every URI when it turns
+  // wildcardRedirectUris on or off. A `*` URI a client without the setting
+  // stored before it existed stays a literal, and editing other fields
+  // leaves it alone.
+  const wildcardRedirectUris =
+    body.wildcardRedirectUris ?? existingClient.wildcardRedirectUris;
+  const settingChanged =
+    wildcardRedirectUris !== existingClient.wildcardRedirectUris;
   const wildcardIssues = (
     ["redirectUris", "postLogoutRedirectUris"] as const
-  ).flatMap((field) =>
-    wildcardUriProblems(
-      body[field] ?? existingClient[field],
-      body.wildcardRedirectUris ?? existingClient.wildcardRedirectUris
-    ).map((message) => ({ path: field, message }))
-  );
+  ).flatMap((field) => {
+    const uris = body[field] ?? existingClient[field];
+    const checked = settingChanged
+      ? uris
+      : uris.filter((uri) => !existingClient[field].includes(uri));
+    return wildcardUriProblems(checked, wildcardRedirectUris).map(
+      (message) => ({ path: field, message })
+    );
+  });
   if (wildcardIssues.length > 0) {
     throw new ValidationError("Invalid wildcard redirect URIs", wildcardIssues);
   }

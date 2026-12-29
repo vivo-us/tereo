@@ -2,9 +2,11 @@ import { CLIENT_SECRET_PREFIX, secretStrengthProblem } from "../secretRules.js";
 import { isSafeRedirectUri, wildcardUriProblems } from "../redirectUris.js";
 import { readFile, readdir, realpath, stat } from "fs/promises";
 import { CORE_SCOPES } from "../../definitions/index.js";
+import { isWildcard } from "../originPatterns.js";
 import { basename, dirname, join } from "path";
 import { hashFlowToken } from "../crypto.js";
 import { AppError } from "../errors.js";
+import { logger } from "../logger.js";
 import type { z } from "zod";
 import {
   assertSafeWebhookUrlForRegistration,
@@ -101,11 +103,20 @@ const checkClient = (c: ClientRules, problems: string[]) => {
         `${c.label}: postLogoutRedirectUris[${i}] is not a safe URL`
       );
   });
-  for (const problem of wildcardUriProblems(
-    [...c.redirectUris, ...c.postLogoutRedirectUris],
-    c.wildcardRedirectUris
-  ))
-    problems.push(`${c.label}: ${problem}`);
+  const uris = [...c.redirectUris, ...c.postLogoutRedirectUris];
+  if (c.wildcardRedirectUris) {
+    for (const problem of wildcardUriProblems(uris, true))
+      problems.push(`${c.label}: ${problem}`);
+  } else {
+    // Refusing it would stop a deploy whose document held one before
+    // wildcards existed; it stays a literal that matches only itself.
+    const literals = uris.filter(isWildcard);
+    if (literals.length > 0)
+      logger.warn(
+        { client: c.label, uris: literals },
+        "Provisioning: a * in a redirect URI's host matches only exactly without wildcardRedirectUris on the client"
+      );
+  }
 
   for (const scope of c.trustedCoreScopes) {
     const where = `${c.label}: trustedCoreScopes`;
