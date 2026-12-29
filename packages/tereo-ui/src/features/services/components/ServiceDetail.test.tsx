@@ -1,10 +1,16 @@
 import type { ServiceDetail as ServiceDetailData } from "@/features/services/api/types";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { authMock, sentIfMatch } from "@/testing/authMock";
 import { ServiceDetail } from "./ServiceDetail";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 vi.mock("@/lib/auth", async () => ({
   ...(await import("@/testing/authMock")).mockAuthModule(),
@@ -84,6 +90,7 @@ const renderDetail = (data: ServiceDetailData) => {
 beforeEach(() => {
   authMock.axios.get.mockReset();
   authMock.axios.patch.mockReset();
+  authMock.axios.post.mockReset();
 });
 
 describe("ServiceDetail", () => {
@@ -117,6 +124,26 @@ describe("ServiceDetail", () => {
       screen.queryByRole("button", { name: "Deactivate" })
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Re-approve" })).toBeEnabled();
+  });
+
+  it("revokes access only once confirmed", async () => {
+    authMock.axios.post.mockResolvedValue({ data: {} });
+    renderDetail(service);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Revoke" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent(
+      'Revoke the role "file_user" from Billing'
+    );
+    expect(authMock.axios.post).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Revoke" }));
+    await waitFor(() =>
+      expect(authMock.axios.post).toHaveBeenCalledWith(
+        "/v1/admin/services/s1/access/revoke",
+        { ids: ["a1"] }
+      )
+    );
   });
 
   it("has no pending inbox and offers Re-approve only on a revoked row", async () => {

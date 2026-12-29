@@ -95,8 +95,15 @@ test("regenerating a client's secret replaces the old one", async ({
 
   await page.goto(`/auth-admin/oauth-clients/${client.id}`);
   await page.getByRole("button", { name: "Regenerate Secret" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("New Client Secret");
+  await page
+    .getByRole("dialog")
+    .filter({ hasText: "stops working immediately" })
+    .getByRole("button", { name: "Regenerate" })
+    .click();
+  // The confirmation is still closing as the new secret opens.
+  const dialog = page
+    .getByRole("dialog")
+    .filter({ hasText: "New Client Secret" });
   const fresh = await readCredentials(dialog);
   expect(fresh.clientId).toBe(client.clientId);
   expect(fresh.clientSecret).not.toBe(client.clientSecret);
