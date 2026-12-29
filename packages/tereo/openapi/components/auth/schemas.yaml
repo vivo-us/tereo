@@ -1363,7 +1363,7 @@ User:
       type: boolean
     userType:
       type: string
-      enum: [human, service_account, guest]
+      enum: [human, service_account, guest, device]
     expiresAt:
       type: [string, "null"]
       format: date-time
@@ -1520,7 +1520,7 @@ UserReport:
       type: boolean
     userType:
       type: string
-      enum: [human, service_account, guest]
+      enum: [human, service_account, guest, device]
     reportsToId:
       type: string
       format: uuid
@@ -1960,7 +1960,7 @@ ClientUser:
       type: [string, "null"]
     userType:
       type: string
-      enum: [human, service_account]
+      enum: [human, service_account, device]
 
 ClientService:
   $ref: "../schemas.yaml#/ServiceRef"

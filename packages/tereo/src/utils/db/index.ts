@@ -1,6 +1,7 @@
 import * as notificationConnections from "./notificationConnections.js";
 import * as orgSelectionSessions from "./orgSelectionSessions.js";
 import * as passwordChangeGrants from "./passwordChangeGrants.js";
+import * as deviceAuthorizations from "./deviceAuthorizations.js";
 import * as organizationInvites from "./organizationInvites.js";
 import * as idempotencyRecords from "./idempotencyRecords.js";
 import * as authorizationCode from "./authorizationCode.js";
@@ -34,6 +35,7 @@ import * as settings from "./settings.js";
 import * as archives from "./archives.js";
 import * as services from "./services.js";
 import * as clients from "./clients.js";
+import * as devices from "./devices.js";
 import * as consent from "./consent.js";
 import * as buckets from "./buckets.js";
 import * as objects from "./objects.js";
@@ -64,6 +66,8 @@ export default {
   brandingProfiles,
   clients,
   consent,
+  deviceAuthorizations,
+  devices,
   groups,
   identityProviders,
   loginFlows,

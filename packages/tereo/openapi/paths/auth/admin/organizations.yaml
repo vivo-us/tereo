@@ -539,7 +539,8 @@
     description: |
       Returns a page of the organization's members, by the member's `email`
       (default) or by when they joined (`createdAt`). Archived organizations'
-      members stay viewable.
+      members stay viewable. Members that are devices are left out unless
+      `includeDevices=true`.
 
       **Authorization:** Either the platform-level permission `tereo.organizations.read` OR the org role `member` on the target organization grants access. Org role is checked via `requireOrgRole()` inside the handler.
 
@@ -550,6 +551,7 @@
     security:
       - BearerAuth: []
     parameters:
+      - $ref: "../../../components/auth/device-parameters.yaml#/IncludeDevicesParam"
       - $ref: "../../../components/auth/parameters.yaml#/OrganizationIdParam"
       - name: sort
         in: query
@@ -756,6 +758,7 @@
               $ref: "../../../components/auth/schemas.yaml#/OrganizationMember"
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
+        description: "Validation error, or the member is a device (`device_member`): its membership follows the device, so revoke the device instead"
       "401":
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":
@@ -847,7 +850,7 @@
             $ref: "../../../components/headers.yaml#/X-RateLimit-Reset"
       "400":
         $ref: "../../../components/responses.yaml#/BadRequestResponse"
-        description: Invalid organization or user id
+        description: "Invalid organization or user id, or the member is a device (`device_member`): revoke the device instead"
       "401":
         $ref: "../../../components/responses.yaml#/UnauthorizedResponse"
       "403":

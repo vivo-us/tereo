@@ -119,6 +119,25 @@ const refuseLockedLoginClientFields = (body: UpdateClientInput) => {
   }
 };
 
+/**
+ * A device's client signs in with its key alone (docs/devices.md): it has no
+ * redirect URIs, so none, and no wildcard for them, can be set on it.
+ */
+const refuseDeviceRedirectFields = async (
+  id: string,
+  body: UpdateClientInput
+) => {
+  const fields = (
+    ["redirectUris", "postLogoutRedirectUris", "wildcardRedirectUris"] as const
+  ).filter((field) => body[field] !== undefined);
+  if (fields.length === 0) return;
+  if (await db.devices.findByClientRowId(id)) {
+    throw new ConflictError(
+      `A device's client has no redirect URIs; ${fields.join(", ")} cannot be edited`
+    );
+  }
+};
+
 const assertOwnerOrAdmin = (
   ownerId: string,
   user: ReturnType<typeof validateUser>,
@@ -154,6 +173,7 @@ export const updateClient = async (req: Request, res: Response) => {
   if (existingClient.clientId === LOGIN_CLIENT.clientId) {
     refuseLockedLoginClientFields(body);
   }
+  await refuseDeviceRedirectFields(params.id, body);
   if (body.scopes) await verifyScopes(body.scopes);
   const audience = body.audience && (await verifyAudience(body.audience));
   if (

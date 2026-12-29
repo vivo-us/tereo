@@ -4,7 +4,7 @@
       - Admin - Clients
     summary: List OAuth clients
     description: |
-      Returns a paginated list of OAuth clients with filtering and sorting —
+      Returns a paginated list of OAuth clients with filtering and sorting (devices' clients are left out unless `includeDevices=true`) —
       login clients and services' clients alike (a service's client has
       `service` set). Without `tereo.clients.admin`, only the clients the caller
       owns are listed, as only those can be read one by one.
@@ -26,6 +26,7 @@
       - BearerAuth:
           - tereo.clients.read
     parameters:
+      - $ref: "../../../components/auth/device-parameters.yaml#/IncludeDevicesParam"
       - $ref: "../../../components/parameters.yaml#/LimitParam"
       - $ref: "../../../components/parameters.yaml#/CursorParam"
       - $ref: "../../../components/parameters.yaml#/SortParam"

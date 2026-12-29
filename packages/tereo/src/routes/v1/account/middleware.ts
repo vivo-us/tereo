@@ -48,3 +48,27 @@ export const requireCoreUi = (
   }
   next();
 };
+
+/**
+ * Refuses a device's token on every account route but `GET /me`. The rest
+ * serve a person: sign-in methods, sessions, invitations, approving devices.
+ * A device's identity, organization and roles come with its enrolment and
+ * change only through its owner or an admin.
+ */
+export const refuseDevices = (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) => {
+  const { userType } = validateUser(req);
+  const readsProfile =
+    (req.method === "GET" || req.method === "HEAD") && req.path === "/me";
+  if (userType === "device" && !readsProfile) {
+    throw new AppError(
+      403,
+      "device_not_allowed",
+      "A device may only read its own profile (GET /v1/account/me) among the account routes"
+    );
+  }
+  next();
+};

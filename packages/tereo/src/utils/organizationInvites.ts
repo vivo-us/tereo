@@ -262,7 +262,8 @@ const sendInviteEmailTx = async (
  * when a default email connection exists (decided here, once, and stored as
  * `emailed`) or else returned to the inviter. Refuses only what the inviter
  * can already see: an address that is a member (409 `already_member`, or
- * `guest_not_allowed` for a guest), and an inactive organization.
+ * `guest_not_allowed` for a guest), a device's address (409
+ * `device_not_allowed`), and an inactive organization.
  */
 export const createInvite = async ({
   auth,
@@ -287,6 +288,12 @@ export const createInvite = async ({
     await db.organizationInvites.lockAddress(organizationId, address, tx);
 
     const existing = await db.users.getByEmail(address, tx);
+    if (existing?.userType === UserType.device) {
+      throw new ConflictError(
+        "A device belongs to the organization it was enrolled in",
+        "device_not_allowed"
+      );
+    }
     if (existing) {
       const membership = await db.organizations.getMembership(
         organizationId,
@@ -675,8 +682,14 @@ export const lockOpenInviteTx = async (
   return { invite: current, org };
 };
 
-/** Refuses an account that cannot become a member: a guest, a deactivated or expired account, a service account. */
+/** Refuses an account that cannot become a member: a guest, a device, a deactivated or expired account, a service account. */
 const assertMayJoin = (user: UserRow) => {
+  if (user.userType === UserType.device) {
+    throw new ConflictError(
+      "A device belongs to the organization it was enrolled in",
+      "device_not_allowed"
+    );
+  }
   if (user.userType === UserType.guest) {
     throw new ConflictError(
       "A guest belongs to one organization only",

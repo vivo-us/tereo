@@ -1,0 +1,272 @@
+tereo.auth.device.enrolled:
+  post:
+    tags:
+      - Devices
+    summary: Device enrolled
+    description: |
+      Fired when a person-approved device registers. Sent to the device's service
+      and to its organization's endpoints.
+    operationId: webhookDeviceEnrolled
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.enrolled
+                  entityType:
+                    const: Device
+                  data:
+                    $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.reenrolled:
+  post:
+    tags:
+      - Devices
+    summary: Device re-enrolled
+    description: Fired when a device in `reenrolment_required` is approved again and registers new keys; it keeps its identity and returns to `active`.
+    operationId: webhookDeviceReenrolled
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.reenrolled
+                  entityType:
+                    const: Device
+                  data:
+                    $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.keys-rotated:
+  post:
+    tags:
+      - Devices
+    summary: Device keys rotated
+    description: Fired when a device replaces its registered keys through `PUT /oauth/register/{clientId}`.
+    operationId: webhookDeviceKeysRotated
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.keys-rotated
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        required: [keyIds]
+                        properties:
+                          keyIds:
+                            type: array
+                            items:
+                              type: string
+                            description: The `kid`s of the keys now registered
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.updated:
+  post:
+    tags:
+      - Devices
+    summary: Device updated
+    description: |
+      Fired when a device is renamed (`name`) or an administrator requires it to
+      re-enrol (`reason` `admin`, `status` `reenrolment_required`).
+    operationId: webhookDeviceUpdated
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.updated
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        properties:
+                          name:
+                            type: string
+                            description: The new name, on a rename
+                          reason:
+                            type: string
+                            description: Why, when the device must re-enrol (`admin`)
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.moved:
+  post:
+    tags:
+      - Devices
+    summary: Device moved
+    description: Fired when a device gets another owner. The app decides from `history` whether to keep what it holds for the device, and from `reenrolmentRequired` whether the device must be approved again before it works.
+    operationId: webhookDeviceMoved
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.moved
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        required: [from, to, history, reenrolmentRequired]
+                        properties:
+                          from:
+                            $ref: "../../../components/auth/device-schemas.yaml#/DeviceOwnerRef"
+                          to:
+                            $ref: "../../../components/auth/device-schemas.yaml#/DeviceOwnerRef"
+                          history:
+                            type: string
+                            enum: [keep, purge]
+                          reenrolmentRequired:
+                            type: boolean
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.expired:
+  post:
+    tags:
+      - Devices
+    summary: Device expired
+    description: Fired when a device goes unused past its service's idle period; it is `reenrolment_required`.
+    operationId: webhookDeviceExpired
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.expired
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        properties:
+                          reason:
+                            type: string
+                            examples:
+                              - idle
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.
+
+tereo.auth.device.revoked:
+  post:
+    tags:
+      - Devices
+    summary: Device revoked
+    description: Fired when a device is revoked for good, by its owner, an administrator or itself.
+    operationId: webhookDeviceRevoked
+    security: []
+    parameters:
+      - $ref: "../../../components/parameters.yaml#/WebhookIdHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookEventHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookTimestampHeader"
+      - $ref: "../../../components/parameters.yaml#/WebhookSignatureHeader"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "../../../components/webhook-schemas.yaml#/OrganizationWebhookEvent"
+              - type: object
+                properties:
+                  eventType:
+                    const: tereo.auth.device.revoked
+                  entityType:
+                    const: Device
+                  data:
+                    allOf:
+                      - $ref: "../../../components/auth/device-schemas.yaml#/DeviceEventData"
+                      - type: object
+                        required: [reason]
+                        properties:
+                          reason:
+                            type: string
+                            enum: [owner, admin, self]
+    responses:
+      "2XX":
+        description: Any 2xx response acknowledges the delivery; anything else is retried.

@@ -927,6 +927,8 @@ tags:
     description: Admin endpoints for system settings
   - name: Admin - Services
     description: Admin endpoints for app services — credentials, activation and access approval
+  - name: Devices
+    description: Non-human agents enrolled for an app service - a person approves each, and it signs in with its own keys. Account, approval and admin operations.
   - name: Admin - Integrations
     description: Admin endpoints for integrations — machine clients for external parties, org-bound or platform, with their roles and audiences
   - name: Admin - Branding
@@ -1049,6 +1051,7 @@ x-tagGroups:
       - Admin - Settings
       - Admin - Services
       - Admin - Integrations
+      - Devices
       - Admin - Branding
       - OAuth2/OIDC - Branding
 
@@ -1827,6 +1830,10 @@ components:
       $ref: "./components/auth/schemas.yaml#/SetUserRolesRequest"
     RevokeSessionRequest:
       $ref: "./components/auth/schemas.yaml#/RevokeSessionRequest"
+    DeviceOwnerRef:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceOwnerRef"
+    DeviceEventData:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceEventData"
     Client:
       $ref: "./components/auth/schemas.yaml#/Client"
     ClientUser:
@@ -2187,6 +2194,20 @@ components:
       $ref: "./components/headers.yaml#/X-RateLimit-Reset"
 
 webhooks:
+  tereo.auth.device.enrolled:
+    $ref: "./paths/auth/admin/devices.yaml#/tereo.auth.device.enrolled"
+  tereo.auth.device.reenrolled:
+    $ref: "./paths/auth/admin/devices.yaml#/tereo.auth.device.reenrolled"
+  tereo.auth.device.keys-rotated:
+    $ref: "./paths/auth/admin/devices.yaml#/tereo.auth.device.keys-rotated"
+  tereo.auth.device.updated:
+    $ref: "./paths/auth/admin/devices.yaml#/tereo.auth.device.updated"
+  tereo.auth.device.moved:
+    $ref: "./paths/auth/admin/devices.yaml#/tereo.auth.device.moved"
+  tereo.auth.device.expired:
+    $ref: "./paths/auth/admin/devices.yaml#/tereo.auth.device.expired"
+  tereo.auth.device.revoked:
+    $ref: "./paths/auth/admin/devices.yaml#/tereo.auth.device.revoked"
   tereo.auth.organization.created:
     $ref: "./paths/auth/admin/organizations.yaml#/tereo.auth.organization.created"
   tereo.auth.organization.updated:
