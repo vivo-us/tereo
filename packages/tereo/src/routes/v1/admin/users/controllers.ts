@@ -63,8 +63,11 @@ export const listUsers = async (req: Request, res: Response) => {
   const { includeDevices } = validateQuery(IncludeDevicesSchema, req, {
     siblings: [ListUsersQuerySchema],
   });
+  // Asking for users by id finds them whatever they are, devices included.
   const devicesAsked =
-    includeDevices || query.filterClauses.userType?.[0]?.equals === "device";
+    includeDevices ||
+    query.filterClauses.userType?.[0]?.equals === "device" ||
+    query.filterClauses.id !== undefined;
 
   const { where, orderBy, direction, countWhere } = pageWindow(
     query,

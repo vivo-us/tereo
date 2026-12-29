@@ -136,6 +136,31 @@ export const getByIds = async (
   });
 };
 
+/**
+ * The roles among `ids` that are live, with the permissions they grant in an
+ * organization (org-assignable, not retired), for showing what a holder may
+ * do there.
+ */
+export const describeOrgRoles = (ids: string[]) =>
+  prisma.role.findMany({
+    where: { id: { in: ids }, archivedAt: null, retiredAt: null },
+    orderBy: { name: "asc" },
+    select: {
+      name: true,
+      displayName: true,
+      description: true,
+      rolePermissions: {
+        where: { permission: { retiredAt: null, orgAssignable: true } },
+        orderBy: { permission: { name: "asc" } },
+        select: {
+          permission: {
+            select: { name: true, displayName: true, description: true },
+          },
+        },
+      },
+    },
+  });
+
 /** The names of the permissions these roles grant: retired ones grant nothing. */
 export const grantedPermissionNames = (
   roles: {
@@ -867,9 +892,11 @@ export const getUsersPermissionsAnywhere = async (
       AND p.retired_at IS NULL
       AND (a.organization_id IS NULL OR p.org_assignable)
       AND (a.approved IS NULL OR rp.permission_id = ANY(a.approved))
-      -- The device floor: only its own organization's roles.
+      -- The device floor: only its own organization's roles. A device user
+      -- without its row matches none.
       AND (u.user_type <> 'device'
-           OR a.organization_id IS NOT DISTINCT FROM d.organization_id)
+           OR (d.organization_id IS NOT NULL
+               AND a.organization_id = d.organization_id))
   `;
   return rows.map((r) => r.name).sort();
 };

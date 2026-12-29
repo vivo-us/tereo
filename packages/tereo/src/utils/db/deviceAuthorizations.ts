@@ -86,3 +86,86 @@ export const deleteExpiredBefore = async (
     )`;
   return result;
 };
+
+export interface OwnerSlot {
+  serviceId: string;
+  organizationId: string;
+  ownerType: "user" | "organization";
+  ownerUserId: string | null;
+}
+
+/**
+ * Approved requests for a new device of `slot` that may still register: an
+ * approval not yet collected before its code expires, or an initial access
+ * token not yet spent before it expires. `exceptId` leaves one out.
+ */
+export const countUnregisteredForOwner = (
+  slot: OwnerSlot,
+  now: Date,
+  exceptId: string | null,
+  tx: Tx
+) =>
+  tx.deviceAuthorization.count({
+    where: {
+      ...slot,
+      deviceId: null,
+      ...(exceptId && { id: { not: exceptId } }),
+      OR: [
+        { status: "approved", expiresAt: { gt: now } },
+        {
+          status: "issued",
+          initialTokenUsedAt: null,
+          initialTokenExpiresAt: { gt: now },
+        },
+      ],
+    },
+  });
+
+/**
+ * Denies the device's other re-enrolment requests that are pending or
+ * approved, and ends any initial access token they were issued but have not
+ * spent: one re-enrolment wins. Returns how many it ended.
+ */
+export const endOtherReenrolments = async (
+  deviceId: string,
+  exceptId: string,
+  decidedBy: string,
+  now: Date,
+  tx: Tx
+): Promise<number> => {
+  const denied = await tx.deviceAuthorization.updateMany({
+    where: {
+      deviceId,
+      id: { not: exceptId },
+      status: { in: ["pending", "approved"] },
+    },
+    data: { status: "denied", decidedBy, decidedAt: now },
+  });
+  const spent = await tx.deviceAuthorization.updateMany({
+    where: {
+      deviceId,
+      id: { not: exceptId },
+      status: "issued",
+      initialTokenUsedAt: null,
+      initialTokenExpiresAt: { gt: now },
+    },
+    data: { initialTokenExpiresAt: now },
+  });
+  return denied.count + spent.count;
+};
+
+/** The device's other re-enrolment requests still awaiting a decision. */
+export const countOtherPendingForDevice = (
+  deviceId: string,
+  exceptId: string,
+  now: Date,
+  tx: Tx = prisma
+) =>
+  tx.deviceAuthorization.count({
+    where: {
+      deviceId,
+      id: { not: exceptId },
+      status: "pending",
+      expiresAt: { gt: now },
+    },
+  });

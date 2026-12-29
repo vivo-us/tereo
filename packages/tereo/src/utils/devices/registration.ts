@@ -1,10 +1,10 @@
 import { DeviceRegistrationSchema } from "../../routes/oauth/register/schemas.js";
 import { InvalidDeviceKeyError, parseDeviceKey, publicJwk } from "./keys.js";
+import { DEVICE_KEY_ALGORITHMS, parseDevicePolicy } from "./policy.js";
 import type { RegistrationMetadata } from "./enrolment.js";
 import { dpopToken, verifyDpopProof } from "./dpop.js";
 import { hashCode, newSecretToken } from "./codes.js";
 import { AppError, OAuth2Error } from "../errors.js";
-import { DEVICE_KEY_ALGORITHMS } from "./policy.js";
 import type { DeviceRow } from "../db/devices.js";
 import type { DevicePolicy } from "./policy.js";
 import { trimTrailing } from "../strings.js";
@@ -126,12 +126,19 @@ export const authenticateRegistration = async (
   if (device.status !== "active") {
     throw invalidDpopToken("The device is not active");
   }
+  // Without a policy the device may still unenrol, with any key it holds.
+  const allowed =
+    parseDevicePolicy(device.service.devicePolicy)?.allowedKeyAlgorithms ??
+    DEVICE_KEY_ALGORITHMS;
   const { jkt } = await verifyDpopProof(req, {
     accessToken: token,
     status: 401,
   });
+  // Only keys of an algorithm the service still allows prove the device.
   const registered = await Promise.all(
-    storedKeys(device.keys).map((k) => parseDeviceKey(k, DEVICE_KEY_ALGORITHMS))
+    storedKeys(device.keys)
+      .filter((k) => allowed.includes(k.alg))
+      .map((k) => parseDeviceKey(k, allowed))
   );
   if (!registered.some((k) => k.thumbprint === jkt)) {
     throw invalidDpopToken(

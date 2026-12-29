@@ -45,9 +45,13 @@ export const verifyClientAssertion = async (
   } catch {
     throw invalidClient("The client assertion is not a JWT");
   }
+  // A key whose algorithm the service no longer allows stops signing, as
+  // registration and rotation already refuse it.
   const keys = storedKeys(device.keys).filter(
     (k) =>
-      k.alg === header.alg && (header.kid === undefined || k.kid === header.kid)
+      policy.allowedKeyAlgorithms.includes(k.alg) &&
+      k.alg === header.alg &&
+      (header.kid === undefined || k.kid === header.kid)
   );
   if (keys.length === 0) {
     throw invalidClient(

@@ -455,11 +455,6 @@ const checkIntegration = (
       );
 };
 
-/**
- * Every problem with the set as a whole, each prefixed with the file(s)
- * concerned. Needs no database: references resolve within the set or against
- * core's declaration. Empty when the set may be applied.
- */
 const CORE_ORG_ASSIGNABLE = new Set(
   PERMISSION_CATALOG.filter((p) => p.orgAssignable).map((p) => p.name)
 );
@@ -514,6 +509,11 @@ const checkDevices = (entry: ServiceInSet, problems: string[]) => {
   }
 };
 
+/**
+ * Every problem with the set as a whole, each prefixed with the file(s)
+ * concerned. Needs no database: references resolve within the set or against
+ * core's declaration. Empty when the set may be applied.
+ */
 export const validateSet = (set: ProvisioningSet): string[] => {
   const problems: string[] = [];
   const services = servicesOf(set);

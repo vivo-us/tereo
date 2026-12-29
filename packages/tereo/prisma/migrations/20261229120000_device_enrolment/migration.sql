@@ -33,6 +33,7 @@ CREATE TABLE "auth"."devices" (
     "keys" JSONB NOT NULL DEFAULT '[]',
     "registration_token_hash" VARCHAR(128),
     "previous_token_hash" VARCHAR(128),
+    "superseded_token_hash" VARCHAR(128),
     "last_seen_at" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -49,6 +50,8 @@ CREATE TABLE "auth"."device_authorizations" (
     "jkt" VARCHAR(64) NOT NULL,
     "device_name" VARCHAR(100),
     "device_description" VARCHAR(500),
+    "software_id" VARCHAR(255),
+    "software_version" VARCHAR(64),
     "device_id" UUID,
     "ip_address" VARCHAR(64),
     "status" "auth"."device_authorization_status" NOT NULL DEFAULT 'pending',
@@ -79,6 +82,9 @@ CREATE UNIQUE INDEX "devices_registration_token_hash_key" ON "auth"."devices"("r
 
 -- CreateIndex
 CREATE UNIQUE INDEX "devices_previous_token_hash_key" ON "auth"."devices"("previous_token_hash");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "devices_superseded_token_hash_key" ON "auth"."devices"("superseded_token_hash");
 
 -- CreateIndex
 CREATE INDEX "devices_organization_id_created_at_id_idx" ON "auth"."devices"("organization_id", "created_at", "id");
@@ -136,6 +142,9 @@ ALTER TABLE "auth"."device_authorizations" ADD CONSTRAINT "device_authorizations
 
 -- AddForeignKey
 ALTER TABLE "auth"."device_authorizations" ADD CONSTRAINT "device_authorizations_decided_by_fkey" FOREIGN KEY ("decided_by") REFERENCES "auth"."users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "auth"."device_authorizations" ADD CONSTRAINT "device_authorizations_owner_user_id_fkey" FOREIGN KEY ("owner_user_id") REFERENCES "auth"."users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- A device is owned by a user exactly when owner_user_id is set.
 ALTER TABLE "auth"."devices" ADD CONSTRAINT "devices_owner_user_matches_type" CHECK (("owner_type" = 'user') = ("owner_user_id" IS NOT NULL));

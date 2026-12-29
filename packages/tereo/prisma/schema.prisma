@@ -145,6 +145,7 @@ model User {
   devicesOwned         Device[]              @relation("DeviceOwner")
   devicesEnrolled      Device[]              @relation("DeviceEnroller")
   deviceAuthorizations DeviceAuthorization[] @relation("DeviceAuthorizationDecider")
+  deviceRequestsOwned  DeviceAuthorization[] @relation("DeviceAuthorizationOwner")
 
   // Actor columns in files and audit. Users are deactivated, never deleted.
   bucketsCreated            Bucket[]            @relation("BucketCreator")
@@ -621,10 +622,12 @@ model Device {
   // The registered public keys (JWKs, each with its `kid`). Empty while a
   // move requires re-enrolment.
   keys                  Json            @default("[]")
-  // HMACs of the RFC 7592 registration access token and of the one it
-  // replaced, which stays valid until the new one is first used.
+  // HMACs of the RFC 7592 registration access tokens: the newest, the one
+  // last used (valid until a newer one is first used), and the newest before
+  // a retry with the last used one replaced it, still unused.
   registrationTokenHash String?         @unique @map("registration_token_hash") @db.VarChar(128)
   previousTokenHash     String?         @unique @map("previous_token_hash") @db.VarChar(128)
+  supersededTokenHash   String?         @unique @map("superseded_token_hash") @db.VarChar(128)
   lastSeenAt            DateTime?       @map("last_seen_at")
   createdAt             DateTime        @default(now()) @map("created_at")
   updatedAt             DateTime        @updatedAt @map("updated_at")
@@ -666,6 +669,9 @@ model DeviceAuthorization {
   jkt                   String                    @db.VarChar(64)
   deviceName            String?                   @map("device_name") @db.VarChar(100)
   deviceDescription     String?                   @map("device_description") @db.VarChar(500)
+  // As the device reported them, shown to the approver.
+  softwareId            String?                   @map("software_id") @db.VarChar(255)
+  softwareVersion       String?                   @map("software_version") @db.VarChar(64)
   // Re-enrolment of this device; null for a new one.
   deviceId              String?                   @map("device_id") @db.Uuid
   ipAddress             String?                   @map("ip_address") @db.VarChar(64)
@@ -689,6 +695,7 @@ model DeviceAuthorization {
   device       Device?       @relation(fields: [deviceId], references: [id], onDelete: Restrict)
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   decider      User?         @relation("DeviceAuthorizationDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+  ownerUser    User?         @relation("DeviceAuthorizationOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
 
   @@index([expiresAt])
   @@index([deviceId])

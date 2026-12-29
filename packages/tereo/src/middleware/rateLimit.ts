@@ -316,8 +316,10 @@ export const deviceAuthorizationIp = createFailureLimiter({
   getKey: (req, clientId) => `${clientId ?? ""}:ip:${getIpIdentifier(req)}`,
 });
 
-// Wrong user codes on the approval page, per user and per IP: a code is
-// short, so guessing one is bounded here (RFC 8628 section 5.1).
+// User-code lookups on the approval page, per user and per IP: each spends an
+// attempt up front and a code naming a pending request refunds it, so only
+// wrong codes count. A code is short, so guessing one is bounded here (RFC
+// 8628 section 5.1).
 export const deviceUserCodeUser = createFailureLimiter({
   keyPrefix: "rl:device-user-code:user",
   points: 10,

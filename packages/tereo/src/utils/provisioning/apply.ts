@@ -3,6 +3,7 @@ import { CORE_SERVICE_ID, SYSTEM_USER_ID } from "../../definitions/index.js";
 import { parseDevicePolicy, type DevicePolicy } from "../devices/policy.js";
 import { setStatementTimeout, withTransaction } from "../transaction.js";
 import { SUPERUSER_PERMISSION } from "../../definitions/permissions.js";
+import { revokeServiceDeviceTokensTx } from "../devices/lifecycle.js";
 import { getDefaultOrganizationId } from "../defaultOrganization.js";
 import { computeChanges, emitTx, logAuditTx } from "../outbox.js";
 import { broadcastBucketInvalidate } from "../cacheBroadcast.js";
@@ -1613,6 +1614,8 @@ const applyDevicePolicies = async (
       changes: { devices: { old: before, new: policy } },
       metadata: { action: "provisioned", ...documentMeta(entry) },
     });
+    // A service that stops enrolling devices stops their tokens too.
+    if (before && !policy) await revokeServiceDeviceTokensTx(tx, row.id);
     result.updated.push(`service:${row.slug} devices`);
   }
   return problems;

@@ -1,6 +1,7 @@
 import type { DeviceAuthorizationRow } from "../db/deviceAuthorizations.js";
 import { UserType } from "../../../prisma/generated/client/index.js";
 import { parseDevicePolicy, type DevicePolicy } from "./policy.js";
+import { lockAndCountOwnerSlotTx, ownerLimit } from "./limits.js";
 import { SYSTEM_USER_ID } from "../../definitions/index.js";
 import { withTransaction } from "../transaction.js";
 import type { DeviceRow } from "../db/devices.js";
@@ -43,6 +44,8 @@ export interface StartRequest {
   jkt: string;
   deviceName: string | null;
   deviceDescription: string | null;
+  softwareId: string | null;
+  softwareVersion: string | null;
   deviceId: string | null;
   ipAddress: string | null;
 }
@@ -65,6 +68,8 @@ export const startDeviceAuthorization = async (input: StartRequest) => {
         jkt: input.jkt,
         deviceName: input.deviceName,
         deviceDescription: input.deviceDescription,
+        softwareId: input.softwareId,
+        softwareVersion: input.softwareVersion,
         deviceId: input.deviceId,
         ipAddress: input.ipAddress,
         pollIntervalSecs: DEVICE_POLL_INTERVAL_SECONDS,
@@ -201,12 +206,28 @@ export const registerDeviceTx = async (
     email: (await db.users.get(approver, tx)).email,
   };
 
+  const now = new Date();
   if (request.deviceId) {
     await db.devices.lockById(request.deviceId, tx);
     const existing = await db.devices.getById(request.deviceId, tx);
-    if (existing.status === "revoked") {
-      throw new OAuth2Error("invalid_token", "The device was revoked", 401);
+    // Only a device sent back to enrolment takes new keys: an active one
+    // re-enrolled since the approval keeps its own.
+    if (existing.status !== "reenrolment_required") {
+      throw new OAuth2Error(
+        "invalid_token",
+        existing.status === "revoked"
+          ? "The device was revoked"
+          : "The device no longer awaits re-enrolment",
+        401
+      );
     }
+    await db.deviceAuthorizations.endOtherReenrolments(
+      existing.id,
+      request.id,
+      SYSTEM_USER_ID,
+      now,
+      tx
+    );
     await revokeDeviceTokensTx(tx, existing.clientId);
     const device = await db.devices.updateById(
       existing.id,
@@ -218,7 +239,9 @@ export const registerDeviceTx = async (
         softwareVersion: metadata.softwareVersion,
         registrationTokenHash,
         previousTokenHash: null,
-        lastSeenAt: null,
+        supersededTokenHash: null,
+        // Idle expiry counts from here, not from the device's first enrolment.
+        lastSeenAt: now,
       },
       tx
     );
@@ -242,6 +265,24 @@ export const registerDeviceTx = async (
 
   const organizationId = request.organizationId!;
   const ownerType = request.ownerType!;
+  // The approval counted this request against the owner's limit; the limit
+  // or the devices held may have changed since.
+  const held = await lockAndCountOwnerSlotTx(
+    tx,
+    {
+      serviceId: request.serviceId,
+      organizationId,
+      ownerType,
+      ownerUserId: ownerType === "user" ? request.ownerUserId : null,
+    },
+    request.id
+  );
+  if (held >= ownerLimit(policy)) {
+    throw new OAuth2Error(
+      "access_denied",
+      "The device's owner already holds the most devices this app allows"
+    );
+  }
   const name = (request.deviceName ?? metadata.clientName).slice(0, 100);
   const userId = randomUUID();
   const clientId = `device-${userId}`;
@@ -295,6 +336,7 @@ export const registerDeviceTx = async (
       softwareVersion: metadata.softwareVersion,
       keys: metadata.keys as unknown as Prisma.InputJsonValue,
       registrationTokenHash,
+      lastSeenAt: now,
     },
     tx
   );

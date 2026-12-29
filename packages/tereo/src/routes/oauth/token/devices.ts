@@ -1,4 +1,3 @@
-import { issueDeviceAccessToken } from "../../../utils/devices/tokens.js";
 import { JWT_BEARER_ASSERTION } from "../../../utils/devices/codes.js";
 import { pollDeviceCode } from "../../../utils/devices/enrolment.js";
 import { verifyDpopProof } from "../../../utils/devices/dpop.js";
@@ -11,6 +10,10 @@ import {
   assertionClientId,
   verifyClientAssertion,
 } from "../../../utils/devices/clientAssertion.js";
+import {
+  issueDeviceAccessToken,
+  refusedForStatus,
+} from "../../../utils/devices/tokens.js";
 
 /**
  * RFC 8628 section 3.4: a device polls with its device code, proving with
@@ -87,6 +90,12 @@ export const privateKeyJwtGrant = async (body: TokenRequestLoose) => {
       "Client authentication failed",
       401
     );
+  }
+  // A device sent back to enrolment has no keys left to verify against:
+  // it is told so, so its client re-enrols instead of retrying. Its status
+  // is all the answer gives away.
+  if (device.status === "reenrolment_required") {
+    throw refusedForStatus(device.status);
   }
   await verifyClientAssertion(body.client_assertion, device);
   const { token, expiresIn } = await issueDeviceAccessToken(device);

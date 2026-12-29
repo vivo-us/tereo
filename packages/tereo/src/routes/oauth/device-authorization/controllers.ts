@@ -51,6 +51,8 @@ export const deviceAuthorizationHandler = async (
       jkt,
       deviceName: body.device_name ?? null,
       deviceDescription: body.device_description ?? null,
+      softwareId: body.software_id ?? null,
+      softwareVersion: body.software_version ?? null,
       deviceId: body.device_id ?? null,
       ipAddress: req.ip ?? null,
     })

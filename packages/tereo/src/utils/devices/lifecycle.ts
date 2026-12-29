@@ -1,3 +1,4 @@
+import { lockAndCountOwnerSlotTx, ownerLimit } from "./limits.js";
 import { disconnectTokenSocketsTx } from "../realtime.js";
 import { emitTx, logAuditTx } from "../outbox.js";
 import type { DeviceRow } from "../db/devices.js";
@@ -159,6 +160,7 @@ export const revokeDeviceTx = async (
       statusReason: reason,
       registrationTokenHash: null,
       previousTokenHash: null,
+      supersededTokenHash: null,
     },
     tx
   );
@@ -198,6 +200,7 @@ export const requireReenrolmentTx = async (
       keys: [],
       registrationTokenHash: null,
       previousTokenHash: null,
+      supersededTokenHash: null,
     },
     tx
   );
@@ -260,8 +263,10 @@ export interface MoveInput {
 /**
  * Gives the device a new owner within its organization. Its tokens end, it
  * keeps only its service's default device roles, and, unless it moves from a
- * person to the organization with `keepKey`, it must re-enrol. The caller
- * locked the row and checked the new owner.
+ * person to the organization with `keepKey`, it must re-enrol (one already
+ * awaiting re-enrolment still does). The new owner's limit for the service
+ * applies: 409 `device_limit_reached`. The caller locked the row and checked
+ * the new owner.
  */
 export const moveDeviceTx = async (
   tx: Tx,
@@ -277,10 +282,30 @@ export const moveDeviceTx = async (
       : { type: "organization", id: device.organizationId };
   const keepsKey =
     input.keepKey && from.type === "user" && to.type === "organization";
-  const reenrolmentRequired = !keepsKey;
+  const reenrolmentRequired =
+    !keepsKey || device.status === "reenrolment_required";
+
+  const policy = parseDevicePolicy(device.service.devicePolicy);
+  if (policy) {
+    const held = await lockAndCountOwnerSlotTx(
+      tx,
+      {
+        serviceId: device.serviceId,
+        organizationId: device.organizationId,
+        ownerType: to.type,
+        ownerUserId: to.type === "user" ? to.id : null,
+      },
+      null
+    );
+    if (held >= ownerLimit(policy)) {
+      throw new ConflictError(
+        `The new owner already has ${held} of this app's devices in this organization, the most allowed`,
+        "device_limit_reached"
+      );
+    }
+  }
 
   const revokedTokens = await revokeDeviceTokensTx(tx, device.clientId);
-  const policy = parseDevicePolicy(device.service.devicePolicy);
   await db.roles.replaceAssignments(
     tx,
     device.userId,
@@ -292,13 +317,14 @@ export const moveDeviceTx = async (
     {
       ownerType: to.type,
       ownerUserId: to.type === "user" ? to.id : null,
-      ...(reenrolmentRequired
+      ...(!keepsKey
         ? {
             status: "reenrolment_required",
             statusReason: "moved",
             keys: [],
             registrationTokenHash: null,
             previousTokenHash: null,
+            supersededTokenHash: null,
           }
         : {}),
     },
@@ -332,6 +358,19 @@ export const moveDeviceTx = async (
     reenrolmentRequired,
   });
   return updated;
+};
+
+/**
+ * Revokes the access tokens of the service's devices, in `tx`: for a service
+ * deactivated or no longer declaring devices, whose devices get no new ones.
+ * The devices themselves stay.
+ */
+export const revokeServiceDeviceTokensTx = async (
+  tx: Tx,
+  serviceId: string
+): Promise<void> => {
+  const clientIds = await db.devices.listClientIdsOfService(serviceId, tx);
+  for (const clientId of clientIds) await revokeDeviceTokensTx(tx, clientId);
 };
 
 /**

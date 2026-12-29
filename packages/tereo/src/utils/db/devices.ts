@@ -74,11 +74,15 @@ export const findByOAuthClientId = (clientId: string, tx: Tx = prisma) =>
     include: deviceInclude,
   });
 
-/** The device whose current or previous registration access token hashes to `hash`. */
+/** The device holding a registration access token that hashes to `hash`. */
 export const findByRegistrationTokenHash = (hash: string, tx: Tx = prisma) =>
   tx.device.findFirst({
     where: {
-      OR: [{ registrationTokenHash: hash }, { previousTokenHash: hash }],
+      OR: [
+        { registrationTokenHash: hash },
+        { previousTokenHash: hash },
+        { supersededTokenHash: hash },
+      ],
     },
     include: deviceInclude,
   });
@@ -167,6 +171,18 @@ export const listClientIdsOwnedBy = async (
   return rows.map((r) => r.clientId);
 };
 
+/** The OAuth client row ids of the service's devices that are not revoked. */
+export const listClientIdsOfService = async (
+  serviceId: string,
+  tx: Tx
+): Promise<string[]> => {
+  const rows = await tx.device.findMany({
+    where: { serviceId, status: { not: "revoked" } },
+    select: { clientId: true },
+  });
+  return rows.map((r) => r.clientId);
+};
+
 /** Whether the user is a device's own user. */
 export const isDeviceUser = async (userId: string, tx: Tx = prisma) =>
   (await tx.device.count({ where: { userId } })) > 0;
@@ -182,3 +198,20 @@ export const organizationOfDeviceUser = async (
       select: { organizationId: true },
     })
   )?.organizationId ?? null;
+
+/**
+ * Serializes every change that adds a device to an owner's count for a
+ * service in an organization (approval, registration, a move), until the
+ * transaction ends: two of them cannot each count the slot the other takes.
+ */
+export const lockOwnerSlot = async (
+  slot: {
+    serviceId: string;
+    organizationId: string;
+    ownerUserId: string | null;
+  },
+  tx: Tx
+): Promise<void> => {
+  const key = `core:device-owner:${slot.serviceId}:${slot.organizationId}:${slot.ownerUserId ?? "organization"}`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+};

@@ -10,6 +10,9 @@ export const DeviceAuthorizationRequestSchema = z.object({
   scope: z.string().max(MAX_SCOPE_LENGTH).optional(),
   device_name: z.string().trim().min(1).max(100).optional(),
   device_description: z.string().trim().max(500).optional(),
+  // As at registration (RFC 7591 section 2), early, for the approver.
+  software_id: z.string().trim().min(1).max(255).optional(),
+  software_version: z.string().trim().min(1).max(64).optional(),
   device_id: z.guid().optional(),
 });
 

@@ -29,10 +29,11 @@ const deviceActor = (device: DeviceRow) => ({
 });
 
 /**
- * Locks the device and spends the token it was called with: the new token
- * becomes current and the one used stays valid until the new one is first
- * used, so a lost response never strands the device (RFC 7592 section 3
- * leaves rotation to the server). A token replaced meanwhile is refused.
+ * Locks the device and spends the token it was called with, returning a new
+ * one (RFC 7592 section 3 leaves rotation to the server). The token last
+ * used stays valid until a newer one is first used, so a lost response never
+ * strands the device: a retry with it gets a new token and leaves the newer
+ * unused one valid too. The first use of a newer token ends every older one.
  */
 const rotateTokenTx = async (
   tx: Tx,
@@ -41,17 +42,26 @@ const rotateTokenTx = async (
 ): Promise<{ device: DeviceRow; token: string }> => {
   await db.devices.lockById(device.id, tx);
   const current = await db.devices.getById(device.id, tx);
-  if (
-    current.status !== "active" ||
-    (current.registrationTokenHash !== usedHash &&
-      current.previousTokenHash !== usedHash)
-  ) {
+  const newer =
+    usedHash === current.registrationTokenHash ||
+    usedHash === current.supersededTokenHash;
+  const retry = !newer && usedHash === current.previousTokenHash;
+  if (current.status !== "active" || !(newer || retry)) {
     throw invalidDpopToken("Unknown or replaced registration access token");
   }
   const next = newRegistrationToken();
   const updated = await db.devices.updateById(
     device.id,
-    { registrationTokenHash: next.hash, previousTokenHash: usedHash },
+    newer
+      ? {
+          registrationTokenHash: next.hash,
+          previousTokenHash: usedHash,
+          supersededTokenHash: null,
+        }
+      : {
+          registrationTokenHash: next.hash,
+          supersededTokenHash: current.registrationTokenHash,
+        },
     tx
   );
   return { device: updated, token: next.token };
@@ -76,10 +86,17 @@ export const updateRegistration = async (req: Request, res: Response) => {
   const { device, usedHash } = await authenticateRegistration(req, clientId);
   const policy = parseDevicePolicy(device.service.devicePolicy);
   if (!policy) throw invalidDpopToken("The service no longer enrols devices");
-  const { client_id: bodyClientId, ...rest } = (req.body ?? {}) as Record<
-    string,
-    unknown
-  >;
+  // What GET answers besides the metadata is read-only and ignored, so a
+  // client may send back what it read with its changes (RFC 7592 section
+  // 2.2); `client_id`, if sent, must still be this one.
+  const {
+    client_id: bodyClientId,
+    client_id_issued_at: _issuedAt,
+    tereo_device_id: _deviceId,
+    registration_access_token: _token,
+    registration_client_uri: _uri,
+    ...rest
+  } = (req.body ?? {}) as Record<string, unknown>;
   if (bodyClientId !== undefined && bodyClientId !== clientId) {
     throw invalidDpopToken("client_id does not match the URL");
   }

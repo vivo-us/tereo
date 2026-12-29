@@ -12,6 +12,21 @@ const refused = (description: string) =>
   new OAuth2Error("unauthorized_client", description);
 
 /**
+ * 400 `unauthorized_client` for a device refused for its own status, which
+ * the body names in `tereo_device_status` (RFC 6749 section 5.2 allows
+ * extra members) so a client knows to stop or to re-enrol.
+ */
+export const refusedForStatus = (
+  status: "revoked" | "reenrolment_required"
+) => {
+  const err = refused(
+    status === "revoked" ? "The device is revoked" : "The device must re-enrol"
+  );
+  err.details = { tereo_device_status: status };
+  return err;
+};
+
+/**
  * Issues a device's access token (client_credentials, after its assertion
  * verified): an `at+jwt` naming its client, for its organization, with the
  * `tereo_device` claim and its service's lifetime. Refused unless the device
@@ -27,13 +42,7 @@ export const issueDeviceAccessToken = async (
   if (!policy || !device.service.isActive) {
     throw refused("The device's service no longer enrols devices");
   }
-  if (device.status !== "active") {
-    throw refused(
-      device.status === "revoked"
-        ? "The device is revoked"
-        : "The device must re-enrol"
-    );
-  }
+  if (device.status !== "active") throw refusedForStatus(device.status);
 
   const permissions = await db.roles.getUserPermissions(
     device.userId,
@@ -51,9 +60,8 @@ export const issueDeviceAccessToken = async (
       await db.users.lockForTokenIssue(device.ownerUserId, tx);
     }
     const current = await db.devices.getById(device.id, tx);
-    if (current.status !== "active" || !current.user.isActive) {
-      throw refused("The device is not active");
-    }
+    if (current.status !== "active") throw refusedForStatus(current.status);
+    if (!current.user.isActive) throw refused("The device is not active");
     if (!current.organization.isActive || current.organization.archivedAt) {
       throw refused("The device's organization is inactive");
     }
