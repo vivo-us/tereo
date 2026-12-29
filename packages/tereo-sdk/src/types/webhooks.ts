@@ -31,3 +31,58 @@ export interface EmitEventResult {
 export interface EmitBatchResult {
   results: (EmitEventResult & { eventType: string; entityId: string })[];
 }
+
+export type DeviceEventType =
+  | "tereo.auth.device.enrolled"
+  | "tereo.auth.device.reenrolled"
+  | "tereo.auth.device.keys-rotated"
+  | "tereo.auth.device.updated"
+  | "tereo.auth.device.moved"
+  | "tereo.auth.device.expired"
+  | "tereo.auth.device.revoked";
+
+export interface DeviceEventOwner {
+  type: "user" | "organization";
+  id: string;
+}
+
+/** What every device event's `data` carries. */
+export interface DeviceEventData {
+  deviceId: string;
+  clientId: string;
+  serviceId: string;
+  organizationId: string;
+  owner: DeviceEventOwner;
+  status: "active" | "reenrolment_required" | "revoked";
+}
+
+export interface DeviceUpdatedEventData extends DeviceEventData {
+  name: string;
+}
+
+export interface DeviceMovedEventData extends DeviceEventData {
+  from: DeviceEventOwner;
+  to: DeviceEventOwner;
+  history: "keep" | "purge";
+  reenrolmentRequired: boolean;
+}
+
+export interface DeviceRemovedEventData extends DeviceEventData {
+  reason: "moved" | "idle" | "admin" | "owner" | "self";
+}
+
+/** The webhook body for a device event, discriminated by `eventType`. */
+export type DeviceEvent =
+  | { eventType: "tereo.auth.device.updated"; data: DeviceUpdatedEventData }
+  | { eventType: "tereo.auth.device.moved"; data: DeviceMovedEventData }
+  | {
+      eventType: "tereo.auth.device.expired" | "tereo.auth.device.revoked";
+      data: DeviceRemovedEventData;
+    }
+  | {
+      eventType:
+        | "tereo.auth.device.enrolled"
+        | "tereo.auth.device.reenrolled"
+        | "tereo.auth.device.keys-rotated";
+      data: DeviceEventData;
+    };

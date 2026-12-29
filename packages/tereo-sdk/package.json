@@ -40,6 +40,10 @@
       "types": "./dist/realtime.d.ts",
       "default": "./dist/realtime.js"
     },
+    "./device": {
+      "types": "./dist/device.d.ts",
+      "default": "./dist/device.js"
+    },
     "./provisioning.schema.json": "./provisioning.schema.json"
   },
   "files": [
