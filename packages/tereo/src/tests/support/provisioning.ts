@@ -307,6 +307,7 @@ export const newClientSpec = (
   consentRequired: true,
   trustedCoreScopes: [],
   liveEvents: false,
+  wildcardRedirectUris: false,
   ...extra,
 });
 

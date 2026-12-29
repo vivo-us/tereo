@@ -23,6 +23,14 @@ interface RequestContext {
   // Express 5 parses `req.query` on first read, so the context holds a getter
   // rather than the parsed value.
   query: () => Record<string, unknown>;
+  // The scheme and host (with any port) the request was addressed to, as
+  // Express reads them under its `trust proxy` setting.
+  address: () => RequestAddress;
+}
+
+export interface RequestAddress {
+  protocol: string;
+  host: string;
 }
 
 const requestContextStore = new AsyncLocalStorage<RequestContext>();
@@ -54,6 +62,11 @@ export function getRequestPath(): string | undefined {
 /** The current request's parsed query string. Undefined outside a request. */
 export function getRequestQuery(): Record<string, unknown> | undefined {
   return requestContextStore.getStore()?.query();
+}
+
+/** Where the current request was addressed. Undefined outside a request. */
+export function getRequestAddress(): RequestAddress | undefined {
+  return requestContextStore.getStore()?.address();
 }
 
 /** `/a/b/?x=1` → `/a/b`. */
@@ -130,6 +143,7 @@ export function createRequestIdMiddleware(
         ipAddress,
         path: requestPath(req.originalUrl ?? req.url),
         query: () => req.query as Record<string, unknown>,
+        address: () => ({ protocol: req.protocol, host: req.host ?? "" }),
       },
       next
     );

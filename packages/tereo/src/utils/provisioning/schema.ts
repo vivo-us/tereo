@@ -44,6 +44,7 @@ const ClientEntry = z.strictObject({
   // Checked by load: core scopes in `scopes`, never the admin ones.
   trustedCoreScopes: z.array(Text).default([]),
   liveEvents: z.boolean().default(false),
+  wildcardRedirectUris: z.boolean().default(false),
   description: Description.optional(),
 });
 

@@ -28,6 +28,7 @@ export const formatClient = (
     consentRequired: boolean;
     trustedCoreScopes: string[];
     liveEvents: boolean;
+    wildcardRedirectUris: boolean;
     provisioned: boolean;
     unprovisionedAt: Date | null;
     ownerId: string;
@@ -65,6 +66,7 @@ export const formatClient = (
     consentRequired: client.consentRequired,
     trustedCoreScopes: client.trustedCoreScopes,
     liveEvents: client.liveEvents,
+    wildcardRedirectUris: client.wildcardRedirectUris,
     provisioned: client.provisioned,
     unprovisionedAt: client.unprovisionedAt?.toISOString() ?? null,
     ownerId: client.ownerId,

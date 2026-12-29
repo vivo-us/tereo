@@ -1,4 +1,5 @@
 import { closeRedisClient, createRedis, redisKey } from "../utils/redis.js";
+import { corsOriginOption } from "../utils/publicOrigins.js";
 import { redisRetryStrategy } from "../utils/redisRetry.js";
 import { trackPublish } from "./emitters/publishTracker.js";
 import { authenticateSocket } from "./middleware/auth.js";
@@ -214,7 +215,7 @@ export const initializeWebSocket = async (server: HttpServer) => {
     isShuttingDown = false;
     io = new Server(server, {
       // The token comes in `auth`, not a cookie: no credentialed CORS.
-      cors: { origin: env.CORS_ALLOWED_ORIGINS },
+      cors: { origin: corsOriginOption() },
       transports: ["websocket"],
       path: SOCKET_PATH,
       // Clients send only `auth:ping`.

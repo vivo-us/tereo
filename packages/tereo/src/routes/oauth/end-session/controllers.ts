@@ -2,6 +2,7 @@ import { getDefaultOrganizationId } from "../../../utils/defaultOrganization.js"
 import { validateBody, validateQuery } from "../../../utils/validateReq.js";
 import { clientSignInUrl, uiUrl } from "../../../utils/authorization.js";
 import { NotFoundError, OAuth2Error } from "../../../utils/errors.js";
+import { matchesRegisteredUri } from "../../../utils/redirectUris.js";
 import type { ClientRecord } from "../../../utils/db/clients.js";
 import { generateRandomString } from "../../../utils/crypto.js";
 import { endBrowserSessions } from "../../../utils/sessions.js";
@@ -38,7 +39,14 @@ const checkPostLogoutRedirectUri = (
   client: ClientRecord,
   uri: string | undefined
 ) => {
-  if (uri && !client.postLogoutRedirectUris.includes(uri)) {
+  if (
+    uri &&
+    !matchesRegisteredUri(
+      client.postLogoutRedirectUris,
+      client.wildcardRedirectUris,
+      uri
+    )
+  ) {
     throw new OAuth2Error(
       "invalid_request",
       "post_logout_redirect_uri is not registered for this client"

@@ -79,8 +79,11 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
   );
 
   const [liveEvents, setLiveEvents] = useState(client?.liveEvents ?? false);
+  const [wildcardRedirectUris, setWildcardRedirectUris] = useState(
+    client?.wildcardRedirectUris ?? false
+  );
 
-  // Core refuses both settings on its own login client.
+  // Core refuses these settings on its own login client.
   const isCoreLoginClient = client?.clientId === CORE_LOGIN_CLIENT_ID;
   // The picker lists services, which needs tereo.services.read; approve alone does
   // not imply it.
@@ -127,6 +130,8 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
       if (!isCoreLoginClient) {
         if (consentRequired !== client.consentRequired)
           updates.consentRequired = consentRequired;
+        if (wildcardRedirectUris !== (client.wildcardRedirectUris ?? false))
+          updates.wildcardRedirectUris = wildcardRedirectUris;
         if (
           canSetAudience &&
           JSON.stringify([...audience].sort()) !==
@@ -147,6 +152,7 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
         grantTypes,
         consentRequired,
         liveEvents,
+        wildcardRedirectUris,
         ...(canSetAudience ? { audience } : {}),
       });
     }
@@ -222,6 +228,17 @@ export const ClientForm = ({ client, onSubmit, formId }: ClientFormProps) => {
               checked={consentRequired}
               onChange={(e) => setConsentRequired(e.target.checked)}
             />
+            <Checkbox
+              label="Wildcard redirect URIs"
+              checked={wildcardRedirectUris}
+              onChange={(e) => setWildcardRedirectUris(e.target.checked)}
+            />
+            <p className="k-muted-text">
+              For development clients: a redirect or post-logout URI such as
+              https://*.preview.example.com/callback accepts any one subdomain
+              there. https only, except under localhost. Users are always asked
+              to approve such a client.
+            </p>
           </>
         )}
         <Checkbox

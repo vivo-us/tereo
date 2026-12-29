@@ -19,6 +19,8 @@ export const UpdateClientSchema = z.strictObject({
   audience: AudienceSchema.optional(),
   // true: users' tokens from this client may open core's socket for permission and session signals without a core scope.
   liveEvents: z.boolean().optional(),
+  // true: redirect and post-logout URIs may be one-label wildcards (`https://*.preview.example.com/callback`), for development clients.
+  wildcardRedirectUris: z.boolean().optional(),
 });
 
 export type UpdateClientInput = z.infer<typeof UpdateClientSchema>;

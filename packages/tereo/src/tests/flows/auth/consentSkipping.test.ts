@@ -300,6 +300,7 @@ describe("trusted core scopes", () => {
               consentRequired: false,
               trustedCoreScopes: ["core:files.read"],
               liveEvents: false,
+              wildcardRedirectUris: false,
             },
           ],
         },

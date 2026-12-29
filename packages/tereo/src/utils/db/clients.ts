@@ -43,6 +43,7 @@ export interface ClientRecord {
   consentRequired: boolean;
   trustedCoreScopes: string[];
   liveEvents: boolean;
+  wildcardRedirectUris: boolean;
   provisioned: boolean;
   unprovisionedAt: Date | null;
   ownerId: string;
@@ -128,10 +129,12 @@ export const getByClientId = async (
 /** The redirect URIs of the clients among `clientIds` that exist. */
 export const getRedirectUris = async (
   clientIds: string[]
-): Promise<{ clientId: string; redirectUris: string[] }[]> =>
+): Promise<
+  { clientId: string; redirectUris: string[]; wildcardRedirectUris: boolean }[]
+> =>
   prisma.oAuthClient.findMany({
     where: { clientId: { in: clientIds } },
-    select: { clientId: true, redirectUris: true },
+    select: { clientId: true, redirectUris: true, wildcardRedirectUris: true },
   });
 
 export const getAll = async (): Promise<ClientRecord[]> => {
@@ -209,6 +212,7 @@ export const create = async (
       provisioned: data.provisioned,
       trustedCoreScopes: data.trustedCoreScopes,
       liveEvents: data.liveEvents,
+      wildcardRedirectUris: data.wildcardRedirectUris,
     },
     include: { serviceAccountUser: true },
   });
@@ -233,6 +237,7 @@ export const update = async (
       consentRequired: data.consentRequired,
       audience: data.audience,
       liveEvents: data.liveEvents,
+      wildcardRedirectUris: data.wildcardRedirectUris,
       ...(data.ownerId && { ownerId: data.ownerId }),
     },
     include: { serviceAccountUser: true },

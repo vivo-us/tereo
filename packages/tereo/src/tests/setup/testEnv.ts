@@ -42,6 +42,8 @@ export function loadTestEnv(): Record<string, string> {
   // The partition tests wait out this timeout a dozen times. Kept above
   // Postgres's 1s deadlock_timeout, so their deadlock still is one.
   const PARTITION_DDL_LOCK_TIMEOUT_MS = "2000";
+  // A preview proxy's addresses, for the tests of core reached through one.
+  const ALTERNATE_PUBLIC_ORIGINS = "http://*.preview.localhost";
   if (process.env.DOCKER_TEST === "true") {
     return {
       ...(Object.fromEntries(
@@ -52,6 +54,7 @@ export function loadTestEnv(): Record<string, string> {
       // The fake SMTP server speaks plaintext.
       ALLOW_PLAINTEXT_SMTP: "true",
       PARTITION_DDL_LOCK_TIMEOUT_MS,
+      ALTERNATE_PUBLIC_ORIGINS,
     };
   }
   const envPath = path.resolve(here, "../../../.env");
@@ -86,6 +89,7 @@ export function loadTestEnv(): Record<string, string> {
     // The fake SMTP server speaks plaintext.
     ALLOW_PLAINTEXT_SMTP: "true",
     PARTITION_DDL_LOCK_TIMEOUT_MS,
+    ALTERNATE_PUBLIC_ORIGINS,
   };
 }
 

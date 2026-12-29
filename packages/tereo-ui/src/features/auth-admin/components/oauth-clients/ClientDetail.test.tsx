@@ -24,6 +24,7 @@ const client: OAuthClient = {
   trustedCoreScopes: [],
   consentRequired: false,
   liveEvents: false,
+  wildcardRedirectUris: false,
   provisioned: false,
   unprovisionedAt: null,
   ownerId: "u1",
@@ -113,6 +114,31 @@ describe("ClientDetail", () => {
 
     expect(await screen.findByText("Live updates")).toBeVisible();
     expect(screen.getByText("Off")).toBeVisible();
+  });
+
+  it("shows whether wildcard redirect URIs are allowed", async () => {
+    renderDetail({ ...client, wildcardRedirectUris: true });
+
+    expect(await screen.findByText("Wildcard redirect URIs")).toBeVisible();
+    expect(screen.getByText("Allowed")).toBeVisible();
+  });
+
+  it("shows wildcard redirect URIs read-only on a provisioned client", async () => {
+    renderDetail({ ...client, provisioned: true, wildcardRedirectUris: true });
+
+    expect(await screen.findByText("Wildcard redirect URIs")).toBeVisible();
+    expect(screen.getByText("Allowed")).toBeVisible();
+    expect(screen.queryByTitle("Edit")).not.toBeInTheDocument();
+  });
+
+  it("shows wildcard redirect URIs as not allowed when the value is missing", async () => {
+    renderDetail({
+      ...client,
+      wildcardRedirectUris: undefined,
+    } as unknown as OAuthClient);
+
+    expect(await screen.findByText("Wildcard redirect URIs")).toBeVisible();
+    expect(screen.getByText("Not allowed")).toBeVisible();
   });
 
   it("shows live updates read-only on a provisioned client", async () => {

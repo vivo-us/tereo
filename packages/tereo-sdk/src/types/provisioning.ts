@@ -111,6 +111,13 @@ export interface LoginClientProvisioning {
   trustedCoreScopes?: string[];
   /** Default false. Users' tokens from this client may open core's socket for live permission and session signals. */
   liveEvents?: boolean;
+  /**
+   * Default false. Redirect and post-logout URIs may be one-label wildcards
+   * (`https://*.preview.example.com/callback`), for development clients.
+   * Users are always asked to approve such a client. Without it, a `*` in a
+   * URI's host is a literal that matches only itself.
+   */
+  wildcardRedirectUris?: boolean;
   description?: string;
 }
 
