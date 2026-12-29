@@ -1,3 +1,13 @@
+## 1.1.0 (2026-12-29)
+
+### 🚀 Features
+
+- Provisioning documents' `ClientEntry` gains `wildcardRedirectUris` (default `false`): the client's redirect and post-logout URIs may be one-label wildcards such as `https://*.preview.example.com/callback`, for development clients. ([#122](https://github.com/vivo-us/tereo/pull/122), [#119](https://github.com/vivo-us/tereo/issues/119))
+
+### ❤️ Thank You
+
+- Aaron Leman
+
 # 1.0.0 (2026-12-15)
 
 ### 🩹 Fixes
