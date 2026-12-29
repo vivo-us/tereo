@@ -289,6 +289,30 @@ describe("device enrolment", () => {
     expect(withDevices.body.data).toHaveLength(1);
   });
 
+  it("keeps redirect URIs and wildcards off a device's client", async () => {
+    const key = await newDeviceKey();
+    const { tereo_device_id: deviceId } = await enrol(key);
+    const device = await prisma.device.findUniqueOrThrow({
+      where: { id: deviceId },
+    });
+    const admin = await getTestPrincipalToken({
+      permissions: ["tereo.clients.admin"],
+    });
+    const patched = await fetchJson(
+      "PATCH",
+      `${BASE_URL}/v1/admin/clients/${device.clientId}`,
+      admin,
+      { wildcardRedirectUris: true },
+      { "If-Match": "*" }
+    );
+    expect(patched.status).toBe(409);
+    const client = await prisma.oAuthClient.findUniqueOrThrow({
+      where: { id: device.clientId },
+    });
+    expect(client.wildcardRedirectUris).toBe(false);
+    expect(client.redirectUris).toEqual([]);
+  });
+
   it("rotates keys and keeps the previous registration token until the new one is used", async () => {
     const key = await newDeviceKey();
     const registered = await enrol(key);
