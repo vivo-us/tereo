@@ -1,0 +1,78 @@
+/oauth/device-authorization:
+  post:
+    tags:
+      - OAuth2/OIDC - Device Enrolment
+    summary: Start a device enrolment
+    description: |
+      The device authorization request (RFC 8628 section 3.1) with which a
+      non-human agent asks to be enrolled for an app service. Nothing here is
+      available until a provisioning document declares `service.devices` for the
+      service; the `client_id` is that block's `clientId`, a public client for this
+      endpoint and the device code grant only.
+
+      Send a DPoP proof (RFC 9449, header `DPoP`, `typ: dpop+jwt`, `alg` `ES256`,
+      `ES384` or `ES512`, the public key in `jwk`; claims `jti`, `htm`, `htu`
+      (`<PUBLIC_URL>/oauth/device-authorization`) and `iat` within 60 seconds).
+      The key it names is the one every later step must come from: the poll, and
+      the registration. The body is form-encoded.
+
+      A person then enters `user_code` at `verification_uri` (the admin UI's
+      `/device` page) and approves it (`/v1/account/device-approvals/{userCode}`).
+
+      Errors:
+
+      - 400 `invalid_request` — validation, or a `device_id` that names no device
+        of this service awaiting re-enrolment
+      - 400 `invalid_dpop_proof` — a missing, malformed, replayed or mismatched proof
+      - 401 `invalid_client` — an unknown enrolment client, or one whose service no
+        longer enrols devices
+      - 429 `too_many_requests` — too many requests from this address for this client
+      - 503 `temporarily_unavailable` — the proof replay cache needs Redis, which
+        is unreachable; retry after `Retry-After`
+
+      Every `/oauth/*` response carries `Cache-Control: no-store`.
+
+      **Required permissions:**
+
+      - None: this endpoint takes no bearer token (the DPoP proof binds the request to a key)
+    operationId: postDeviceAuthorization
+    security: []
+    parameters:
+      - name: DPoP
+        in: header
+        required: true
+        description: A DPoP proof JWT (RFC 9449) signed by the key the device will use for the rest of the enrolment
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            $ref: "../../components/auth/device-schemas.yaml#/DeviceAuthorizationRequest"
+    responses:
+      "200":
+        description: The device and user codes
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/DeviceAuthorizationResponse"
+      "400":
+        $ref: "../../components/auth/device-responses.yaml#/DeviceProtocolErrorResponse"
+      "401":
+        $ref: "../../components/auth/device-responses.yaml#/DeviceProtocolErrorResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"

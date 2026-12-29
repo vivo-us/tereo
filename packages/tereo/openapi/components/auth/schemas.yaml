@@ -73,6 +73,17 @@ OAuthAuthorizationServerMetadata:
       description: "`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted."
       examples:
         - ["client_secret_basic", "none"]
+    device_authorization_endpoint:
+      type: string
+      format: uri
+      description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+    dpop_signing_alg_values_supported:
+      type: array
+      items:
+        type: string
+      description: The algorithms of a DPoP proof (RFC 9449)
+      examples:
+        - ["ES256", "ES384", "ES512"]
     code_challenge_methods_supported:
       type: array
       items:
@@ -229,6 +240,17 @@ OpenIDConfiguration:
       description: "`select_account` is accepted but ignored, so not listed."
       examples:
         - ["none", "login", "consent"]
+    device_authorization_endpoint:
+      type: string
+      format: uri
+      description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+    dpop_signing_alg_values_supported:
+      type: array
+      items:
+        type: string
+      description: The algorithms of a DPoP proof (RFC 9449)
+      examples:
+        - ["ES256", "ES384", "ES512"]
     code_challenge_methods_supported:
       type: array
       items:
@@ -565,7 +587,8 @@ TokenResponse:
         session.)
     token_type:
       type: string
-      enum: [Bearer]
+      enum: [Bearer, DPoP]
+      description: "`DPoP` for the device code grant's initial access token, `Bearer` otherwise"
     expires_in:
       type: integer
       description: Lifetime in seconds
@@ -1857,10 +1880,18 @@ Client:
       type: array
       description: |
         A login client has `authorization_code` and/or `refresh_token`; a
-        service's client has `client_credentials`.
+        service's client and a device's have `client_credentials`; a
+        service's device enrolment client has the device code grant
+        (`urn:ietf:params:oauth:grant-type:device_code`).
       items:
         type: string
-        enum: [authorization_code, client_credentials, refresh_token]
+        enum:
+          [
+            authorization_code,
+            client_credentials,
+            refresh_token,
+            "urn:ietf:params:oauth:grant-type:device_code",
+          ]
     audience:
       type: array
       items:

@@ -264,6 +264,77 @@
             "required": ["key", "url", "events", "secretFrom"],
             "additionalProperties": false
           }
+        },
+        "devices": {
+          "type": "object",
+          "properties": {
+            "clientId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "ownerTypes": {
+              "default": ["user"],
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["user", "organization"]
+              }
+            },
+            "selfEnrol": {
+              "default": true,
+              "type": "boolean"
+            },
+            "enrolPermission": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "defaultRoles": {
+              "default": [],
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "maxPerOwner": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "idleExpiryDays": {
+              "default": 30,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "accessTokenTtlSeconds": {
+              "default": 900,
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600
+            },
+            "allowedKeyAlgorithms": {
+              "default": ["ES256", "ES384", "ES512"],
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["ES256", "ES384", "ES512"]
+              }
+            }
+          },
+          "required": ["clientId", "name"],
+          "additionalProperties": false
         }
       },
       "required": ["slug", "name", "secretFrom"],

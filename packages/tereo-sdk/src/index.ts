@@ -28,6 +28,7 @@ export type {
   BrandingProvisioning,
   BucketProvisioning,
   CustomRole,
+  DevicesProvisioning,
   EventTypeProvisioning,
   GroupProvisioning,
   IntegrationProvisioning,

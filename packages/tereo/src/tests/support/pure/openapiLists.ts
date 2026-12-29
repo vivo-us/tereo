@@ -25,6 +25,8 @@ export const PROTOCOL: [RegExp, string][] = [
 /** Single resources that embed arrays of their own parts. */
 export const SINGLE_RESOURCES: Record<string, string> = {
   "/v1/admin/clients/{id}": "a client with its redirect URIs, scopes, grants",
+  "/v1/account/device-approvals/{userCode}":
+    "one enrolment request with the organizations the caller may enrol in",
   "/v1/admin/roles/{id}": "a role with its permissions",
   "/v1/admin/integrations/{id}": "an integration with its roles and scopes",
   "/v1/admin/services/{id}": "a service with what it declares",

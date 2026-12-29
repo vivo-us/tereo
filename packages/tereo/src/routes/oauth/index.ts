@@ -1,4 +1,5 @@
 import { requireAllowedOriginForCookies } from "../../middleware/originCheck.js";
+import deviceAuthorizationRouter from "./device-authorization/index.js";
 import { rateLimitGeneral } from "../../middleware/rateLimit.js";
 import checkPermissionRouter from "./check-permission/index.js";
 import passwordChangeRouter from "./password-change/index.js";
@@ -31,6 +32,7 @@ router.use("/authorize", authorizeRouter);
 router.use("/branding", brandingRouter);
 router.use("/check-permission", checkPermissionRouter);
 router.use("/consent", consentRouter);
+router.use("/device-authorization", deviceAuthorizationRouter);
 router.use("/end-session", endSessionRouter);
 router.use("/introspect", introspectRouter);
 router.use("/org-select", orgSelectRouter);
