@@ -27,6 +27,8 @@ export const SINGLE_RESOURCES: Record<string, string> = {
   "/v1/admin/clients/{id}": "a client with its redirect URIs, scopes, grants",
   "/v1/account/device-approvals/{userCode}":
     "one enrolment request with the organizations the caller may enrol in",
+  "/oauth/register/{clientId}":
+    "RFC 7592 client information: one device's metadata with its JWK Set (at most two keys)",
   "/v1/admin/roles/{id}": "a role with its permissions",
   "/v1/admin/integrations/{id}": "an integration with its roles and scopes",
   "/v1/admin/services/{id}": "a service with what it declares",

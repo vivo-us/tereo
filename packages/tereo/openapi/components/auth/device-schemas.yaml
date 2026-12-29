@@ -447,3 +447,130 @@ DeviceCodeTokenRequest:
     client_id:
       type: string
       maxLength: 64
+
+DeviceJwk:
+  type: object
+  description: A public EC key (RFC 7517) on P-256, P-384 or P-521 (`ES256`, `ES384`, `ES512`), without private parameters
+  additionalProperties: true
+  required: [kty, crv, x, y]
+  properties:
+    kty:
+      const: EC
+    crv:
+      type: string
+      enum: [P-256, P-384, P-521]
+    x:
+      type: string
+    y:
+      type: string
+    kid:
+      type: string
+      description: Defaults to the key's RFC 7638 thumbprint
+    alg:
+      type: string
+      enum: [ES256, ES384, ES512]
+
+DeviceRegistrationRequest:
+  type: object
+  additionalProperties: false
+  description: RFC 7591 section 2, limited to what a device may say. Any other field is refused.
+  required: [client_name, jwks, token_endpoint_auth_method, grant_types]
+  properties:
+    client_name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    jwks:
+      type: object
+      additionalProperties: false
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          maxItems: 2
+          description: One or two public keys of the service's allowed algorithms. At enrolment, one must be the key the enrolment was approved for. Two keys let a new key overlap the old when rotating.
+          items:
+            $ref: "#/DeviceJwk"
+    token_endpoint_auth_method:
+      type: string
+      enum: [private_key_jwt]
+    grant_types:
+      type: array
+      minItems: 1
+      maxItems: 1
+      items:
+        type: string
+        enum: [client_credentials]
+    software_id:
+      type: string
+      minLength: 1
+      maxLength: 255
+    software_version:
+      type: string
+      minLength: 1
+      maxLength: 64
+
+DeviceUpdateRegistrationRequest:
+  allOf:
+    - $ref: "#/DeviceRegistrationRequest"
+    - type: object
+      properties:
+        client_id:
+          type: string
+          description: Optional; when sent it must be the client in the URL
+
+DeviceRegistrationResponse:
+  type: object
+  description: RFC 7591 section 3.2.1 and RFC 7592 section 3
+  required:
+    - client_id
+    - client_id_issued_at
+    - client_name
+    - jwks
+    - token_endpoint_auth_method
+    - grant_types
+    - registration_access_token
+    - registration_client_uri
+    - tereo_device_id
+  properties:
+    client_id:
+      type: string
+    client_id_issued_at:
+      type: integer
+      description: Unix time the device was first registered
+    client_name:
+      type: string
+    jwks:
+      type: object
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: "#/DeviceJwk"
+    token_endpoint_auth_method:
+      type: string
+      enum: [private_key_jwt]
+    grant_types:
+      type: array
+      items:
+        type: string
+        enum: [client_credentials]
+    software_id:
+      type: string
+    software_version:
+      type: string
+    registration_access_token:
+      type: string
+      description: |
+        Sent as `Authorization: DPoP <token>` to `registration_client_uri`. Every
+        successful call there returns a new one; the previous stays valid until
+        the new one is first used, so a lost response never strands the device.
+    registration_client_uri:
+      type: string
+      format: uri
+    tereo_device_id:
+      type: string
+      format: uuid
+      description: The device's id in `/v1/account/devices` and `/v1/admin/devices`

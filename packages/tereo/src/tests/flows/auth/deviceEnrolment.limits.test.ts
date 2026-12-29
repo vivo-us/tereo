@@ -52,6 +52,14 @@ describe("maxPerOwner", () => {
     const third = await startAndApprove(owner.token, self);
     expect(third.res.status).toBe(409);
     expect(third.res.body.error).toBe("device_limit_reached");
+
+    // Both approved devices register: each counted the other, not itself.
+    for (const { key, started } of [first, second]) {
+      const issued = await flow.poll(key, started.device_code);
+      expect((await flow.register(key, issued.body.access_token)).status).toBe(
+        201
+      );
+    }
   });
 });
 
