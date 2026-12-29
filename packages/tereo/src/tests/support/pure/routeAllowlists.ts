@@ -486,27 +486,27 @@ export const RESOURCE_SCOPED: Allowlist = [
   [
     "get",
     "/v1/admin/devices/:deviceId",
-    "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404",
+    "tereo.devices.read, or the owner or admin tier of the device's organization; a device the caller may not see is a 404",
   ],
   [
     "patch",
     "/v1/admin/devices/:deviceId",
-    "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404",
+    "tereo.devices.write, or the owner or admin tier of the device's organization; a device the caller may not see is a 404, one they may only see a 403",
   ],
   [
     "post",
     "/v1/admin/devices/:deviceId/revoke",
-    "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404",
+    "tereo.devices.write, or the owner or admin tier of the device's organization; a device the caller may not see is a 404, one they may only see a 403",
   ],
   [
     "post",
     "/v1/admin/devices/:deviceId/move",
-    "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404",
+    "tereo.devices.write, or the owner or admin tier of the device's organization; a device the caller may not see is a 404, one they may only see a 403",
   ],
   [
     "post",
     "/v1/admin/devices/:deviceId/require-reenrolment",
-    "tereo.devices.read (tereo.devices.write to change), or the owner or admin tier of the device's organization; a device the caller may not see is a 404",
+    "tereo.devices.write, or the owner or admin tier of the device's organization; a device the caller may not see is a 404, one they may only see a 403",
   ],
   [
     "get",
