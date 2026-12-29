@@ -1,3 +1,7 @@
+## 1.0.1 (2026-12-29)
+
+This was a version bump only for @tereo-io/mcp to align it with other projects, there were no code changes.
+
 # 1.0.0 (2026-12-15)
 
 ### 🩹 Fixes
