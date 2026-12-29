@@ -1746,10 +1746,22 @@ document or on `POST/PATCH /v1/admin/clients`. Such a client's `redirectUris` an
 - The scheme is https, except under `localhost` (`http://*.localhost:5173/callback`). Port, path and
   query match exactly, compared as strings; the label is lowercase letters, digits and inner hyphens.
 - At least two labels follow the `*`, and they are not a public suffix (the Public Suffix List,
-  private domains included): `*.com`, `*.co.uk` and `*.github.io` are refused.
-- A pattern on a client without the setting is refused (provisioning problem, `400` from the admin
-  API), and so is turning the setting off while patterns remain. Core's own client `tereo-ui`
-  refuses the setting (`409`). A `*` in a path or query is an ordinary character.
+  private domains included): `*.com`, `*.co.uk` and `*.github.io` are refused. A host ending in a
+  dot or with an empty label (`*.com.`, `*.preview..example.com`) is refused too.
+- A pattern has one `*`: a second one anywhere, in the host, path or query, is refused. In an exact
+  URI (no `*` in the host) a `*` in the path or query is an ordinary character.
+- The admin API refuses a `*` in the host of a URI it is adding to a client without the setting
+  (`400`), and turning the setting off while patterns remain; turning it on checks every listed URI.
+  Core's own client `tereo-ui` and provisioned clients refuse the setting (`409`).
+- A URI with a `*` host stored before the setting existed, on a client without it, stays what it
+  was: a literal that matches only itself. Editing the client's other fields leaves it alone, and a
+  provisioning document holding one on a client without the setting is applied with a warning in
+  core's log rather than refused, so an existing deploy keeps starting.
+
+**Consent is always asked.** A client with the setting always shows the consent screen, whatever
+its `consentRequired` and trusted scopes, and `prompt=none` gets `consent_required`. Core keeps no
+remembered consent to skip it with: otherwise any page a pattern matches could get a code for a
+signed-in user without their seeing which client and page asked.
 
 PKCE is required as for every client (`code_challenge` with `S256` on every authorize request), so
 a code is useless to anyone without the verifier of the page that asked for it, confidential client
@@ -1769,8 +1781,10 @@ request's host matches one (`utils/publicOrigins.ts`; the host as Express reads 
 passed the request on over http), the links core builds for that browser use that origin: the
 login, consent, org-select, 2FA and logout pages, the sign-in URL after logout and the share unlock
 page, when they are on `PUBLIC_URL`'s origin (a UI on its own dev server has no known alternate
-and stays). Core's own client then also accepts the UI's callback at that origin. The alternate
-origin counts as first-party for the origin checks and gets CORS headers. The issuer, discovery,
+and stays). Core's own client then also accepts the UI's callback at that origin. The origin the
+request was addressed to counts as first-party for that request's origin checks; no other origin a
+pattern matches does, and none gets CORS headers from this setting (the UI there is same-origin with
+core). An app at another preview address needs `CORS_ALLOWED_ORIGINS`. The issuer, discovery,
 JWKS and every token keep `PUBLIC_URL`, so tokens verify the same whichever address signed the user
 in. Emails keep `UI_BASE_URL`.
 

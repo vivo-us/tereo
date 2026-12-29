@@ -114,6 +114,8 @@ export interface LoginClientProvisioning {
   /**
    * Default false. Redirect and post-logout URIs may be one-label wildcards
    * (`https://*.preview.example.com/callback`), for development clients.
+   * Users are always asked to approve such a client. Without it, a `*` in a
+   * URI's host is a literal that matches only itself.
    */
   wildcardRedirectUris?: boolean;
   description?: string;
