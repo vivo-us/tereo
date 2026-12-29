@@ -1,15 +1,16 @@
-import useOrganizationMembers from "@/features/auth-admin/api/organizations/useOrganizationMembers";
+import type { MoveDeviceInput } from "@/features/auth-admin/api/devices/useDeviceActions";
 import useDeviceActions from "@/features/auth-admin/api/devices/useDeviceActions";
+import { OrganizationMemberPicker } from "@/components/OrganizationMemberPicker";
 import type { Device } from "@/lib/types/device";
 import { useState } from "react";
 import {
   Alert,
   Button,
   Col,
+  ConfirmationModal,
   Form,
   Modal,
   RadioGroup,
-  Select,
   Switch,
 } from "@kosmeo-ui/react";
 
@@ -24,19 +25,15 @@ type Target = "user" | "organization";
  */
 export const MoveDeviceButton = ({ device }: { device: Device }) => {
   const [show, setShow] = useState(false);
+  const [confirmPurge, setConfirmPurge] = useState(false);
   const [target, setTarget] = useState<Target>("user");
   const [userId, setUserId] = useState<string | undefined>();
   const [history, setHistory] = useState<"keep" | "purge">("keep");
   const [keepKey, setKeepKey] = useState(false);
   const { move } = useDeviceActions("admin");
-  const members = useOrganizationMembers(device.organization.id, show);
 
   const fromUser = device.owner.type === "user";
   const toOrganization = target === "organization";
-  // Moving to the owner it already has is no move.
-  const candidates = members.rows.filter(
-    (m) => !(device.owner.type === "user" && m.user.id === device.owner.id)
-  );
   const ready = toOrganization
     ? device.owner.type !== "organization"
     : !!userId;
@@ -49,20 +46,28 @@ export const MoveDeviceButton = ({ device }: { device: Device }) => {
     setShow(true);
   };
 
+  const input = (): MoveDeviceInput & { id: string } => ({
+    id: device.id,
+    owner: toOrganization
+      ? { type: "organization" }
+      : { type: "user", userId: userId! },
+    history,
+    ...(fromUser && toOrganization && keepKey ? { keepKey: true } : {}),
+  });
+
+  const send = () =>
+    move.mutate(input(), {
+      onSuccess: () => {
+        setConfirmPurge(false);
+        setShow(false);
+      },
+    });
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ready) return;
-    move.mutate(
-      {
-        id: device.id,
-        owner: toOrganization
-          ? { type: "organization" }
-          : { type: "user", userId: userId! },
-        history,
-        ...(fromUser && toOrganization && keepKey ? { keepKey: true } : {}),
-      },
-      { onSuccess: () => setShow(false) }
-    );
+    if (history === "purge") setConfirmPurge(true);
+    else send();
   };
 
   return (
@@ -71,7 +76,7 @@ export const MoveDeviceButton = ({ device }: { device: Device }) => {
         Move
       </Button>
       <Modal
-        show={show}
+        show={show && !confirmPurge}
         onClose={() => setShow(false)}
         title="Move Device"
         size="md"
@@ -109,19 +114,12 @@ export const MoveDeviceButton = ({ device }: { device: Device }) => {
                 },
               ]}
             />
-            {!toOrganization && (
-              <Select
-                label="Member"
-                placeholder="Choose a member"
+            {!toOrganization && show && (
+              <OrganizationMemberPicker
+                organizationId={device.organization.id}
                 value={userId}
                 onChange={setUserId}
-                options={candidates.map((m) => ({
-                  value: m.user.id,
-                  label: m.user.name
-                    ? `${m.user.name} (${m.user.email})`
-                    : m.user.email,
-                }))}
-                required
+                exclude={device.owner.type === "user" ? [device.owner.id] : []}
               />
             )}
             <RadioGroup<"keep" | "purge">
@@ -134,21 +132,36 @@ export const MoveDeviceButton = ({ device }: { device: Device }) => {
                 { value: "purge", label: "Purge it" },
               ]}
             />
+            {history === "purge" && (
+              <Alert variant="danger">
+                Purging cannot be undone: the app is told to delete what the
+                device did for its previous owner.
+              </Alert>
+            )}
             {fromUser && toOrganization && (
               <Switch
                 checked={keepKey}
                 onChange={(e) => setKeepKey(e.target.checked)}
-                label="Keep the device's key (it does not have to enrol again)"
+                label="Keep the device's key (it does not have to enroll again)"
               />
             )}
             {!(fromUser && toOrganization && keepKey) && (
               <Alert variant="secondary">
-                The device must enrol again with its new owner before it works.
+                The device must enroll again with its new owner before it works.
               </Alert>
             )}
           </Col>
         </Form>
       </Modal>
+      <ConfirmationModal
+        show={confirmPurge}
+        handleHide={() => setConfirmPurge(false)}
+        handleConfirm={send}
+        title="Purge Device History"
+        body={`Move "${device.name}" and purge its previous owner's history? This cannot be undone.`}
+        confirmButtonText="Move and purge"
+        isLoading={move.isPending}
+      />
     </>
   );
 };

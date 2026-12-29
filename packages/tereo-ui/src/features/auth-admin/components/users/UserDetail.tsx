@@ -318,7 +318,6 @@ export const UserDetail = () => {
                 scope="admin"
                 filter={{ "filter[ownerUserId]": id }}
                 showOwner={false}
-                canWrite={hasPermission("tereo.devices.write")}
               />
             </Card>
           )}

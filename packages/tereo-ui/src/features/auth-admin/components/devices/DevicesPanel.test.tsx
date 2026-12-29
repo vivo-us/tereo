@@ -41,6 +41,8 @@ const page = (rows: Device[]) => ({
 });
 
 beforeEach(() => {
+  authMock.permissions = [];
+  authMock.organizations = [];
   authMock.axios.get.mockReset();
   authMock.axios.post.mockReset();
   authMock.axios.patch.mockReset();
@@ -54,7 +56,6 @@ describe("DevicesPanel", () => {
         scope="admin"
         filter={{ "filter[ownerUserId]": "u1" }}
         showOwner={false}
-        canWrite
       />
     );
 
@@ -71,7 +72,7 @@ describe("DevicesPanel", () => {
 
   it("lists an account's own devices from the account endpoint", async () => {
     authMock.axios.get.mockResolvedValue(page([]));
-    renderWithProviders(<DevicesPanel scope="account" canWrite />);
+    renderWithProviders(<DevicesPanel scope="account" />);
     expect(await screen.findByText("No devices")).toBeInTheDocument();
     expect(authMock.axios.get).toHaveBeenCalledWith(
       "/v1/account/devices",
@@ -84,9 +85,9 @@ describe("DevicesPanel", () => {
     authMock.axios.post.mockResolvedValue({
       data: device({ status: "revoked" }),
     });
-    renderWithProviders(<DevicesPanel scope="account" canWrite />);
+    renderWithProviders(<DevicesPanel scope="account" />);
 
-    fireEvent.click(await screen.findByText("Build box"));
+    fireEvent.click(await screen.findByRole("button", { name: "Build box" }));
     fireEvent.click(await screen.findByRole("button", { name: "Revoke" }));
     expect(authMock.axios.post).not.toHaveBeenCalled();
     const confirm = (
@@ -104,9 +105,92 @@ describe("DevicesPanel", () => {
     authMock.axios.get.mockResolvedValue(
       page([device({ status: "revoked", statusReason: "owner" })])
     );
-    renderWithProviders(<DevicesPanel scope="admin" canWrite />);
+    renderWithProviders(<DevicesPanel scope="admin" />);
     fireEvent.click(await screen.findByText("Build box"));
     expect(await screen.findByText(/By its owner/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Rename" })).toBeNull();
+  });
+
+  const openAsAdmin = async (over: Partial<Device> = {}) => {
+    authMock.axios.get.mockImplementation(async (url: string) =>
+      url.includes("/members")
+        ? { data: { data: [], hasMore: false, nextCursor: null } }
+        : page([device(over)])
+    );
+    renderWithProviders(<DevicesPanel scope="admin" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Build box" }));
+  };
+
+  it("lets an owner of the device's organization act without the global permission", async () => {
+    authMock.organizations = [
+      { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
+    ];
+    await openAsAdmin();
+    expect(
+      await screen.findByRole("button", { name: "Require re-enrollment" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Move" })).toBeInTheDocument();
+  });
+
+  it("says why a reader cannot change the device", async () => {
+    authMock.permissions = ["tereo.devices.read"];
+    authMock.organizations = [
+      { id: "o1", name: "Acme", slug: "acme", memberRole: "member" },
+    ];
+    await openAsAdmin();
+    expect(
+      await screen.findByText(/or an owner or admin of Acme, can change/)
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Move" })).toBeNull();
+  });
+
+  it("shows each key's thumbprint as text", async () => {
+    authMock.permissions = ["tereo.devices.read"];
+    await openAsAdmin({
+      keys: [{ kid: "k1", alg: "ES256", thumbprint: "thumb-1" }],
+    });
+    expect(await screen.findByText("thumb-1")).toBeInTheDocument();
+    expect(screen.getByText("k1")).toBeInTheDocument();
+  });
+
+  it("requires re-enrollment only after confirming", async () => {
+    authMock.permissions = ["tereo.devices.write"];
+    authMock.axios.post.mockResolvedValue({
+      data: device({ status: "reenrolment_required" }),
+    });
+    await openAsAdmin();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Require re-enrollment" })
+    );
+    expect(authMock.axios.post).not.toHaveBeenCalled();
+    const confirm = (
+      await screen.findAllByRole("button", { name: "Require re-enrollment" })
+    ).at(-1)!;
+    fireEvent.click(confirm);
+    await waitFor(() =>
+      expect(authMock.axios.post).toHaveBeenCalledWith(
+        "/v1/admin/devices/d1/require-reenrolment"
+      )
+    );
+  });
+
+  it("confirms a move that purges the history, and says it cannot be undone", async () => {
+    authMock.permissions = ["tereo.devices.write"];
+    authMock.axios.post.mockResolvedValue({ data: device() });
+    await openAsAdmin();
+    fireEvent.click(await screen.findByRole("button", { name: "Move" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "Purge it" }));
+    expect(screen.getByText(/Purging cannot be undone/)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Move" }).at(-1)!);
+    expect(authMock.axios.post).not.toHaveBeenCalled();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Move and purge" })
+    );
+    await waitFor(() =>
+      expect(authMock.axios.post).toHaveBeenCalledWith(
+        "/v1/admin/devices/d1/move",
+        { owner: { type: "organization" }, history: "purge" }
+      )
+    );
   });
 });

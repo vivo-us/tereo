@@ -16,19 +16,22 @@ export const DevicesPanel = ({
   filter,
   showOrganization,
   showOwner,
-  canWrite,
 }: {
   scope: DeviceScope;
   /** List filters, e.g. `{ "filter[ownerUserId]": id }`. */
   filter?: Record<string, string>;
   showOrganization?: boolean;
   showOwner?: boolean;
-  canWrite: boolean;
 }) => {
   const list = useDeviceList({ scope, filter });
   const [openId, setOpenId] = useState<string | null>(null);
   const columns = useMemo(
-    () => deviceColumns({ showOrganization, showOwner }),
+    () =>
+      deviceColumns({
+        onOpen: (device) => setOpenId(device.id),
+        showOrganization,
+        showOwner,
+      }),
     [showOrganization, showOwner]
   );
 
@@ -57,7 +60,6 @@ export const DevicesPanel = ({
       <DeviceDetailModal
         device={list.rows.find((d) => d.id === openId) ?? null}
         scope={scope}
-        canWrite={canWrite}
         onClose={() => setOpenId(null)}
       />
     </>

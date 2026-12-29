@@ -71,9 +71,9 @@ const useDeviceActions = (scope: DeviceScope) => {
       (await axios.post<Device>(`${base}/${id}/require-reenrolment`)).data,
     onSuccess: async () => {
       await settle();
-      toast.success("The device must enrol again");
+      toast.success("The device must enroll again");
     },
-    onError: failed("Failed to require re-enrolment"),
+    onError: failed("Failed to require re-enrollment"),
   });
 
   return { rename, revoke, move, requireReenrolment };

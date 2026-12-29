@@ -26,7 +26,7 @@ export const RevokeDeviceButton = ({
           revoke.mutate(device.id, { onSuccess: () => setShow(false) })
         }
         title="Revoke Device"
-        body={`Revoke "${device.name}"? It stops working at once and can only come back by enrolling again.`}
+        body={`Revoke "${device.name}"? It stops working at once and cannot be used again; the machine can only enroll as a new device.`}
         confirmButtonText={revoke.isPending ? "Revoking..." : "Revoke"}
       />
     </>

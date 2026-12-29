@@ -1,6 +1,7 @@
+import useDeviceWriteAccess from "@/features/auth-admin/api/devices/useDeviceWriteAccess";
 import type { DeviceScope } from "@/features/auth-admin/api/devices/useDeviceActions";
-import useDeviceActions from "@/features/auth-admin/api/devices/useDeviceActions";
 import { DEVICE_REASON_LABELS, deviceOwnerLabel } from "@/lib/types/device";
+import { RequireReenrolmentButton } from "./RequireReenrolmentButton";
 import { Button, ListCard, Modal, Row } from "@kosmeo-ui/react";
 import { RevokeDeviceButton } from "./RevokeDeviceButton";
 import { RenameDeviceButton } from "./RenameDeviceButton";
@@ -11,25 +12,26 @@ import type { Device } from "@/lib/types/device";
 import { Link } from "react-router";
 
 /**
- * One device: what it is, who owns it and its keys. Administrators also
- * move it or make it enrol again; its owner may only rename and revoke it.
+ * One device: what it is, who owns it and its keys. Administrators (and its
+ * organization's owners and admins) also move it or make it enroll again;
+ * its owner may only rename and revoke it.
  */
 export const DeviceDetailModal = ({
   device,
   scope,
-  canWrite,
   onClose,
 }: {
   device: Device | null;
   scope: DeviceScope;
-  canWrite: boolean;
   onClose: () => void;
 }) => {
-  const { requireReenrolment } = useDeviceActions("admin");
+  const mayWrite = useDeviceWriteAccess();
   if (!device) return null;
 
   const live = device.status !== "revoked";
   const admin = scope === "admin";
+  // The account endpoints are the owner's own: every listed device is theirs.
+  const canWrite = !admin || mayWrite(device);
 
   return (
     <Modal
@@ -118,33 +120,50 @@ export const DeviceDetailModal = ({
         items={
           device.keys.length
             ? device.keys.map((key) => ({
-                label: key.alg,
-                value: <code title={key.thumbprint}>{key.kid}</code>,
+                label: `${key.alg} thumbprint`,
+                value: (
+                  <>
+                    <code>{key.thumbprint}</code>
+                    {key.kid !== key.thumbprint && (
+                      <>
+                        {" "}
+                        (key ID <code>{key.kid}</code>)
+                      </>
+                    )}
+                  </>
+                ),
               }))
             : [{ label: "Keys", value: "None" }]
         }
       />
-      {canWrite && live && (
+      {live && canWrite && (
         <Row size="sm">
           <RenameDeviceButton device={device} scope={scope} />
           {admin && <MoveDeviceButton device={device} />}
           {admin && device.status === "active" && (
-            <Button
-              variant="secondary"
-              size="sm"
-              isLoading={requireReenrolment.isPending}
-              onClick={() => requireReenrolment.mutate(device.id)}
-            >
-              Require re-enrolment
-            </Button>
+            <RequireReenrolmentButton device={device} />
           )}
           <RevokeDeviceButton device={device} scope={scope} />
         </Row>
       )}
-      {admin && (
+      {live && !canWrite && (
         <p className="k-muted-text">
-          Roles are set on the organization&apos;s members tab (turn on Show
-          devices).
+          Only an administrator with the devices write permission, or an owner
+          or admin of {device.organization.name}, can change this device.
+        </p>
+      )}
+      {admin && live && (
+        <p className="k-muted-text">
+          A device acts with the roles it holds in its organization. To change
+          them, open{" "}
+          <Link
+            to={`/auth-admin/organizations/${device.organization.id}`}
+            className="k-link"
+          >
+            {device.organization.name}
+          </Link>
+          , turn on Show devices on its Members tab, and manage this
+          device&apos;s roles there.
         </p>
       )}
     </Modal>

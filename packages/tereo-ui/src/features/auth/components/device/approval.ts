@@ -13,9 +13,11 @@ export interface DeviceApproval {
   requestedAt: string;
   expiresAt: string;
   ownerTypes: DeviceOwnerType[];
-  /** Set when an existing device enrols again: its owner and organization are fixed. */
+  /** Set when an existing device enrolls again: its owner and organization are fixed. */
   reenrolment: Device | null;
   organizations: ApprovalOrganization[];
+  /** Other requests for the same app waiting right now; absent from a core that does not count them. */
+  otherPendingRequests?: number;
 }
 
 export interface ApprovalOrganization {
@@ -37,7 +39,7 @@ export interface ApproveBody {
 /** Who the viewer may make the owner, in the order the page offers them. */
 export type OwnerChoice = "self" | "member" | "organization";
 
-/** The organizations the viewer may enrol a device into at all. */
+/** The organizations the viewer may enroll a device into at all. */
 export const enrollableOrganizations = (
   approval: DeviceApproval
 ): ApprovalOrganization[] =>
@@ -95,23 +97,68 @@ export const approveBody = ({
   return userId ? { organizationId, owner: { type: "user", userId } } : null;
 };
 
+/** Letters a user code may hold (RFC 8628 section 6.1: consonants, no look-alikes). */
+const USER_CODE_LETTERS = /[^BCDFGHJKLMNPQRSTVWXZ]/g;
+const USER_CODE_LENGTH = 8;
+
+/**
+ * A code as typed or pasted, shown the way the device shows it: upper case,
+ * only the letters a code can hold, `XXXX-XXXX`.
+ */
+export const formatUserCodeInput = (input: string): string => {
+  const letters = input
+    .toUpperCase()
+    .replace(USER_CODE_LETTERS, "")
+    .slice(0, USER_CODE_LENGTH);
+  return letters.length > 4
+    ? `${letters.slice(0, 4)}-${letters.slice(4)}`
+    : letters;
+};
+
+export const isCompleteUserCode = (code: string): boolean =>
+  code.replace("-", "").length === USER_CODE_LENGTH;
+
+const waitText = (seconds: number) =>
+  seconds < 90
+    ? `${seconds} second${seconds === 1 ? "" : "s"}`
+    : `${Math.ceil(seconds / 60)} minutes`;
+
 /** What the page says when core refuses a lookup or an answer. */
-export const approvalErrorMessage = (
-  status: number | undefined,
-  code: string | undefined,
-  description: string | undefined
-): string => {
+export const approvalErrorMessage = ({
+  status,
+  code,
+  description,
+  retryAfterSeconds,
+}: {
+  status: number | undefined;
+  code: string | undefined;
+  description: string | undefined;
+  retryAfterSeconds?: number;
+}): string => {
   if (status === 404) {
-    return "This code is not valid, or it has expired or been used. Check the code on the device and try again.";
+    return "No request is waiting with this code. It may be mistyped, expired (codes last 10 minutes) or already used. Check the code on the device, or start again there for a new one.";
   }
   if (status === 429) {
-    return "Too many wrong codes. Wait a few minutes and try again.";
+    return retryAfterSeconds
+      ? `Too many wrong codes. Try again in ${waitText(retryAfterSeconds)}.`
+      : "Too many wrong codes. Wait a few minutes and try again.";
   }
-  if (status === 409 && code === "device_limit_reached") {
-    return "This owner already has the most devices an owner may have. Revoke one first.";
+  if (code === "device_limit_reached") {
+    return "This owner already has the most devices of this app allowed. Revoke one first, or pick another owner.";
+  }
+  if (code === "device_not_awaiting_reenrolment") {
+    return "This device no longer needs to enroll again. Nothing was changed.";
+  }
+  if (code === "device_owner_not_member") {
+    return "The owner must be an active person in the organization.";
+  }
+  if (code === "device_owner_type") {
+    return "This app does not allow that kind of owner for its devices.";
   }
   if (status === 403) {
-    return "You may not enrol a device for that owner.";
+    return description
+      ? `You may not approve this request: ${description}`
+      : "You may not approve this request for that owner.";
   }
   return description || "Something went wrong. Try again.";
 };

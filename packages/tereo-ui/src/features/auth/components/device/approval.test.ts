@@ -4,6 +4,7 @@ import {
   approvalErrorMessage,
   approveBody,
   enrollableOrganizations,
+  formatUserCodeInput,
   ownerChoices,
 } from "./approval";
 
@@ -115,15 +116,46 @@ describe("approveBody", () => {
 });
 
 describe("approvalErrorMessage", () => {
-  it("names each refusal", () => {
-    expect(approvalErrorMessage(404, "not_found", undefined)).toMatch(
-      /expired/
-    );
-    expect(approvalErrorMessage(429, undefined, undefined)).toMatch(/Too many/);
-    expect(approvalErrorMessage(409, "device_limit_reached", "x")).toMatch(
-      /most devices/
-    );
-    expect(approvalErrorMessage(403, "forbidden", "x")).toMatch(/may not/);
-    expect(approvalErrorMessage(500, undefined, "Boom")).toBe("Boom");
+  it.each([
+    [
+      { status: 404, code: "not_found" },
+      /mistyped, expired .* or already used/,
+    ],
+    [{ status: 429, retryAfterSeconds: 30 }, /Try again in 30 seconds/],
+    [{ status: 429, retryAfterSeconds: 300 }, /Try again in 5 minutes/],
+    [{ status: 429 }, /Wait a few minutes/],
+    [{ status: 409, code: "device_limit_reached" }, /most devices/],
+    [{ status: 409, code: "device_not_awaiting_reenrolment" }, /no longer/],
+    [{ status: 400, code: "device_owner_not_member" }, /active person/],
+    [
+      {
+        status: 403,
+        code: "forbidden",
+        description: "A device cannot approve devices",
+      },
+      /may not approve this request: A device cannot/,
+    ],
+    [{ status: 500, description: "Boom" }, /^Boom$/],
+  ])("names the refusal %o", (refusal, expected) => {
+    expect(
+      approvalErrorMessage({
+        code: undefined,
+        description: undefined,
+        ...refusal,
+      })
+    ).toMatch(expected);
+  });
+});
+
+describe("formatUserCodeInput", () => {
+  it.each([
+    ["bcdf", "BCDF"],
+    ["bcdfg", "BCDF-G"],
+    ["bcdf-ghjk", "BCDF-GHJK"],
+    [" bcdf ghjk ", "BCDF-GHJK"],
+    ["BCDFGHJKLM", "BCDF-GHJK"],
+    ["a1e-bcd", "BCD"],
+  ])("turns %j into %j", (input, expected) => {
+    expect(formatUserCodeInput(input)).toBe(expected);
   });
 });

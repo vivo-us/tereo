@@ -33,7 +33,7 @@ export interface Device {
 
 export const DEVICE_STATUS_LABELS: Record<DeviceStatus, string> = {
   active: "Active",
-  reenrolment_required: "Re-enrolment required",
+  reenrolment_required: "Re-enrollment required",
   revoked: "Revoked",
 };
 

@@ -3,10 +3,10 @@ import type { PermissionRequirement } from "@/lib/auth";
 import {
   faBuilding,
   faCog,
-  faMicrochip,
   faHome,
   faIdBadge,
   faKey,
+  faMicrochip,
   faPalette,
   faServer,
   faUserClock,

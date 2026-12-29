@@ -330,10 +330,6 @@ export const OrganizationDetail = () => {
                             scope="admin"
                             filter={{ "filter[organizationId]": id }}
                             showOrganization={false}
-                            canWrite={
-                              hasPermission("tereo.devices.write") ||
-                              canManageMembers
-                            }
                           />
                         </Card>
                       ),

@@ -23,7 +23,6 @@ export const DeviceList = () => {
     useInfiniteDevices();
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const canWrite = hasPermission("tereo.devices.write");
   const canReadOrganizations = hasPermission("tereo.organizations.read");
   const { data: allOrganizations } = useAllOrganizations({
     enabled: canReadOrganizations,
@@ -33,7 +32,10 @@ export const DeviceList = () => {
     ? (allOrganizations ?? [])
     : organizations.map(({ id, name }) => ({ id, name }));
 
-  const columns: TableColumn<Device>[] = useMemo(() => deviceColumns(), []);
+  const columns: TableColumn<Device>[] = useMemo(
+    () => deviceColumns({ onOpen: (device) => setOpenId(device.id) }),
+    []
+  );
 
   const menu: InfiniteScrollMenu = useMemo(
     () => ({
@@ -104,8 +106,8 @@ export const DeviceList = () => {
         onReload={reload}
         emptyMessage={
           <ListEmpty>
-            No devices yet. An app that declares devices enrols them through the
-            device sign-in page.
+            No devices yet. An app that declares devices enrolls them through
+            the device sign-in page.
           </ListEmpty>
         }
         onRowClick={(device) => setOpenId(device.id)}
@@ -114,7 +116,6 @@ export const DeviceList = () => {
       <DeviceDetailModal
         device={data.find((d) => d.id === openId) ?? null}
         scope="admin"
-        canWrite={canWrite}
         onClose={() => setOpenId(null)}
       />
     </Page>
