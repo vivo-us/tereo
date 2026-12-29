@@ -1,3 +1,11 @@
+DeviceIdParam:
+  name: id
+  in: path
+  required: true
+  schema:
+    type: string
+    format: uuid
+
 UserCodeParam:
   name: userCode
   in: path

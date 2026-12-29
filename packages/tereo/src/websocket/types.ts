@@ -8,6 +8,7 @@ import type {
 export type {
   BucketAccessChangePayload,
   ClientToServerEvents,
+  DeviceChangePayload,
   OrganizationChangePayload,
   PermissionChangePayload,
   ServerToClientEvents,

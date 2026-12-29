@@ -189,6 +189,75 @@ Device:
       type: string
       format: date-time
 
+ListDevicesResponse:
+  type: object
+  required: [data, hasMore, limit, nextCursor, prevCursor]
+  properties:
+    data:
+      type: array
+      items:
+        $ref: "#/Device"
+    hasMore:
+      type: boolean
+    limit:
+      type: integer
+    nextCursor:
+      type: [string, "null"]
+    prevCursor:
+      type: [string, "null"]
+    total:
+      type: integer
+      description: Present with `includeTotal=true`
+
+RenameDeviceRequest:
+  type: object
+  additionalProperties: false
+  required: [name]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+
+MoveDeviceRequest:
+  type: object
+  additionalProperties: false
+  required: [owner, history]
+  properties:
+    owner:
+      description: The new owner, in the device's organization
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [type, userId]
+          properties:
+            type:
+              const: user
+            userId:
+              type: string
+              format: uuid
+              description: An active person who is a member of the device's organization
+        - type: object
+          additionalProperties: false
+          required: [type]
+          properties:
+            type:
+              const: organization
+    history:
+      type: string
+      enum: [keep, purge]
+      description: |
+        Whether the app keeps the device's history under its new owner (`keep`)
+        or purges it (`purge`). Tereo only reports the choice, in the
+        `tereo.auth.device.moved` event.
+    keepKey:
+      type: boolean
+      default: false
+      description: |
+        Only for a move from a person to the organization: keep the device's
+        keys, so it stays `active`. Otherwise a move leaves it
+        `reenrolment_required` and the new owner must approve a new enrolment.
+
 DeviceApprovalOrganization:
   type: object
   required: [id, name, slug, maySelfEnrol, mayEnrolOthers]

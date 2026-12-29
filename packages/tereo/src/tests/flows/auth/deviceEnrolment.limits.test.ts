@@ -4,6 +4,7 @@ import { ensureTestOrganization } from "../../support/principals.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "crypto";
 import {
+  coreCall,
   deviceFlow,
   newDeviceKey,
   newMember,
@@ -60,6 +61,45 @@ describe("maxPerOwner", () => {
         201
       );
     }
+  });
+
+  it("frees a slot when a device is revoked", async () => {
+    const owner = await newMember(orgLabel);
+    const self = { type: "user" as const, userId: owner.userId };
+    const a = await flow.enrol(await newDeviceKey(), owner.token, orgId, self);
+    await flow.enrol(await newDeviceKey(), owner.token, orgId, self);
+    expect((await startAndApprove(owner.token, self)).res.status).toBe(409);
+
+    await coreCall(
+      "POST",
+      `/v1/account/devices/${a.tereo_device_id}/revoke`,
+      owner.token
+    );
+    expect((await startAndApprove(owner.token, self)).res.status).toBe(200);
+  });
+
+  it("refuses a move to an owner at the limit", async () => {
+    const full = await newMember(orgLabel);
+    const other = await newMember(orgLabel);
+    const orgAdmin = await newMember(orgLabel, "admin");
+    for (let i = 0; i < 2; i++) {
+      await flow.enrol(await newDeviceKey(), full.token, orgId, {
+        type: "user",
+        userId: full.userId,
+      });
+    }
+    const moving = await flow.enrol(await newDeviceKey(), other.token, orgId, {
+      type: "user",
+      userId: other.userId,
+    });
+    const moved = await coreCall(
+      "POST",
+      `/v1/admin/devices/${moving.tereo_device_id}/move`,
+      orgAdmin.token,
+      { owner: { type: "user", userId: full.userId }, history: "keep" }
+    );
+    expect(moved.status).toBe(409);
+    expect(moved.body.error).toBe("device_limit_reached");
   });
 });
 

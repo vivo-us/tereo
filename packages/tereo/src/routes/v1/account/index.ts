@@ -8,6 +8,7 @@ import organizationsRouter from "./organizations/index.js";
 import identitiesRouter from "./identities/index.js";
 import sessionsRouter from "./sessions/index.js";
 import { refuseDevices } from "./middleware.js";
+import devicesRouter from "./devices/index.js";
 import serviceRouter from "./service/index.js";
 import photoRouter from "./photo/index.js";
 import totpRouter from "./totp/index.js";
@@ -33,6 +34,7 @@ accountRouter.use("/identities", identitiesRouter);
 accountRouter.use("/email-verification", emailVerificationRouter);
 accountRouter.use("/service", serviceRouter);
 accountRouter.use("/organization-invites", organizationInvitesRouter);
+accountRouter.use("/devices", devicesRouter);
 accountRouter.use("/device-approvals", deviceApprovalsRouter);
 
 accountRouter.get("/me", getProfile);
