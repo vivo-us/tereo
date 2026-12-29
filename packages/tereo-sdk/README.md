@@ -312,66 +312,100 @@ The request handler and its transport-level types are published separately as
 
 ## Devices and local token verification
 
-`@tereo-io/sdk/device` (Node only) is for a non-human agent, such as a robot or a server-side CLI,
-whose service declares `devices` in its provisioning document. It enrols through a code a person
-approves in the admin UI, then signs in with its own key: OAuth device authorization (RFC 8628) with
-DPoP (RFC 9449), dynamic client registration and management (RFC 7591, 7592) and `private_key_jwt`
-client assertions (RFC 7523).
+`@tereo-io/sdk/device` is for a non-human agent, such as a robot or a server-side CLI, whose service
+declares `devices` in its provisioning document. It enrols through a code a person approves in the
+admin UI, then signs in with its own key: OAuth device authorization (RFC 8628) with DPoP (RFC 9449),
+dynamic client registration and management (RFC 7591, 7592) and `private_key_jwt` client assertions
+(RFC 7523). Like the rest of the SDK it runs on Node: keys are made and used with `node:crypto`, and
+`FileKeyStore` writes with `node:fs`.
 
 ```ts
-import { FileKeyStore, createDeviceClient } from "@tereo-io/sdk/device";
+import {
+  DeviceClientError,
+  FileKeyStore,
+  createDeviceClient,
+} from "@tereo-io/sdk/device";
+
+const keyStore = new FileKeyStore("/var/lib/robot/device.json");
+const device = createDeviceClient({
+  issuer: "https://core.example.com",
+  clientId: "robots-devices",
+  keyStore,
+});
+
+const enrolment = {
+  name: "Robot 7",
+  onPrompt: ({ userCode, verificationUri, verificationUriComplete }) => {
+    // verificationUriComplete carries the code: render it as a QR code.
+    console.log(
+      `Open ${verificationUri} and enter ${userCode}`,
+      verificationUriComplete
+    );
+  },
+} satisfies Parameters<typeof device.ensureEnrolled>[0];
 
 // Needs a running core, so this example only defines it.
 export async function startAgent() {
-  const device = createDeviceClient({
-    issuer: "https://core.example.com",
-    clientId: "robots-devices",
-    keyStore: new FileKeyStore("/var/lib/robot/device.json"),
-  });
-
-  if (!(await device.getState())) {
-    await device.enrol({
-      name: "Robot 7",
-      onPrompt: ({ userCode, verificationUri, qrText }) => {
-        console.log(`Open ${verificationUri} and enter ${userCode}`, qrText);
-      },
-    });
+  try {
+    // Enrols on first start, re-enrols when core sent the device back to enrolment.
+    await device.ensureEnrolled(enrolment);
+  } catch (err) {
+    if (!(err instanceof DeviceClientError && err.revoked)) throw err;
+    // Revocation is final: forget the old credentials and enrol as a new device.
+    await keyStore.clear();
+    await device.ensureEnrolled(enrolment);
   }
-
-  await device.rotateKey(); // two keys overlap, then the old one is dropped
   return device.getAccessToken(); // cached, renewed before it expires
 }
+
+// On a schedule (weekly, say), not on every start.
+export const rotate = () => device.rotateKey();
 ```
 
-`reenrol()` enrols the stored device again with a new key, for one core marked
-`reenrolment_required`; `unenrol()` revokes it. The key store holds private keys: `FileKeyStore`
-writes a `0600` file atomically, and a hardware-backed store implements `KeyStore` (`load`, `save`,
-optional `clear`). `save` must be durable, since the registration access token changes on every use.
-Keys are ES256 by default; `algorithm` on `enrol` selects ES384 or ES512, within the service's
+`ensureEnrolled` is `enrol()` when the key store is empty and `reenrol()` when a token request says
+core sent the device back to enrolment (`DeviceClientError` with `needsReenrolment`: it went idle,
+moved, or an admin asked). A revoked device gets `revoked` instead, and the key store is left as it
+was. A person's denial rejects with `code: "access_denied"`, an expired code with `expired_token`.
+Pass `signal` to stop waiting for approval; the call then rejects with the signal's reason.
+`rotateKey()` registers a new key beside the old one, switches, then drops the old one; a failure
+part-way leaves a registered key signing. `unenrol()` revokes the device and clears the key store.
+
+The key store holds the device's private keys as an opaque string: store it as is, readable by the
+device alone. `FileKeyStore` writes a `0600` file and replaces it atomically and durably (synced before
+the rename, and the directory after); another store implements `KeyStore` (`load`, `save`, `clear`).
+The registration access token inside changes on every management call, so `save` must be durable, and
+only one process at a time may use a store. The token core hands out for registration is saved before
+registering, so an enrolment interrupted then finishes on the next start without a new approval.
+Keys are ES256 by default; `algorithm` selects ES384 or ES512, within the service's
 `allowedKeyAlgorithms`.
 
-An app service verifies a device's (or any user's) access token without calling core, against core's
-JWKS:
+An app service verifies a device's (or any user's) access token without calling core, against the
+JWKS named in core's discovery document:
 
 ```ts
-import { createAccessTokenVerifier } from "@tereo-io/sdk";
+import { AccessTokenError, createAccessTokenVerifier } from "@tereo-io/sdk";
 
 const verify = createAccessTokenVerifier({
   issuer: "https://core.example.com",
-  audience: "robots",
+  audience: "robots", // the service's slug; required
 });
 
-// Fetches core's JWKS on first use, so this example only defines it.
+// Fetches core's keys on first use, so this example only defines it.
 export async function deviceOwner(token: string) {
-  const claims = await verify(token); // throws AccessTokenError
-  return claims.tereo_device?.owner;
+  try {
+    const claims = await verify(token);
+    return claims.tereo_device?.owner;
+  } catch (err) {
+    if (err instanceof AccessTokenError) return undefined; // err.reason says why
+    throw err;
+  }
 }
 ```
 
-Keys are cached and refetched for an unknown `kid` (at most every 30 seconds), so who a token names
-keeps verifying through a core outage. A signature says nothing about what the caller may do or
-whether the device was revoked a moment ago: rights still come from introspection or the permission
-check.
+Keys are cached and refetched for an unknown `kid` (at most every 30 seconds, one fetch for a burst),
+so who a token names keeps verifying through a core outage. A signature says nothing about what the
+caller may do or whether the device was revoked a moment ago: rights still come from introspection or
+the permission check.
 
 ## Testing
 

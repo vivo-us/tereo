@@ -1,6 +1,9 @@
-import { createAccessTokenVerifier } from "../utils/verifyAccessToken.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { generateKeyPairSync, sign } from "node:crypto";
+import {
+  AccessTokenError,
+  createAccessTokenVerifier,
+} from "../utils/verifyAccessToken.js";
 
 const ISSUER = "https://core.test";
 const b64 = (value: unknown) =>
@@ -29,21 +32,35 @@ function mint(
 describe("createAccessTokenVerifier", () => {
   let clock: number;
   let key: ReturnType<typeof makeKey>;
-  let published: ReturnType<typeof makeKey>[];
+  let keys: ReturnType<typeof makeKey>[];
+  let published: Record<string, unknown>[] | undefined;
   let fetches: number;
+  let urls: string[];
   let down: boolean;
+  let jwksDelay: Promise<void> | undefined;
 
-  const fetchStub = (async () => {
-    fetches++;
+  const fetchStub = (async (url: string) => {
+    urls.push(url);
+    const discovery =
+      url === `${ISSUER}/.well-known/oauth-authorization-server`;
+    if (!discovery) fetches++;
     if (down) throw new Error("connection refused");
-    return new Response(JSON.stringify({ keys: published.map((k) => k.jwk) }), {
-      status: 200,
+    if (discovery) {
+      return Response.json({
+        issuer: ISSUER,
+        jwks_uri: `${ISSUER}/keys/jwks.json`,
+      });
+    }
+    await jwksDelay;
+    return Response.json({
+      keys: published ?? keys.map((k) => k.jwk),
     });
   }) as unknown as typeof fetch;
 
   const verifier = (extra = {}) =>
     createAccessTokenVerifier({
       issuer: ISSUER,
+      audience: "svc",
       fetch: fetchStub,
       now: () => clock,
       ...extra,
@@ -64,15 +81,91 @@ describe("createAccessTokenVerifier", () => {
   beforeEach(() => {
     clock = Date.now();
     key = makeKey("k1");
-    published = [key];
+    keys = [key];
+    published = undefined;
     fetches = 0;
+    urls = [];
     down = false;
+    jwksDelay = undefined;
   });
 
-  it("returns the claims, including tereo_device", async () => {
+  it("returns the claims, including tereo_device, with the JWKS from discovery", async () => {
     const result = await verifier()(mint(key, claims()));
     expect(result.tereo_device?.owner).toEqual({ type: "user", id: "u1" });
     expect(result.sub).toBe("dev-1");
+    expect(urls).toEqual([
+      `${ISSUER}/.well-known/oauth-authorization-server`,
+      `${ISSUER}/keys/jwks.json`,
+    ]);
+  });
+
+  it("needs an audience", () => {
+    expect(() =>
+      createAccessTokenVerifier({ issuer: ISSUER, audience: [] })
+    ).toThrow(TypeError);
+  });
+
+  it("accepts a token without tereo_device and refuses a malformed one", async () => {
+    const v = verifier();
+    const { tereo_device: _omitted, ...plain } = claims();
+    expect((await v(mint(key, plain))).tereo_device).toBeUndefined();
+    for (const tereo_device of [
+      "d1",
+      { id: "d1", service: "svc" },
+      { id: "d1", service: "svc", owner: { type: "robot", id: "u1" } },
+      { id: 7, service: "svc", owner: { type: "user", id: "u1" } },
+    ]) {
+      await expect(
+        v(mint(key, claims({ tereo_device })))
+      ).rejects.toMatchObject({ reason: "invalid_claims" });
+    }
+  });
+
+  it("refuses a token without a kid", async () => {
+    await expect(
+      verifier()(mint(key, claims(), { kid: undefined }))
+    ).rejects.toMatchObject({ reason: "malformed" });
+  });
+
+  it("refuses a kid whose key is published for another algorithm", async () => {
+    published = [{ ...key.jwk, alg: "PS256" }];
+    const error = await verifier()(mint(key, claims())).catch((e) => e);
+    expect(error).toBeInstanceOf(AccessTokenError);
+    expect(error.reason).toBe("unknown_key");
+  });
+
+  it("skips an unusable key and keeps the others", async () => {
+    published = [{ kty: "RSA", kid: "broken", n: "!!", e: "AQAB" }, key.jwk];
+    await expect(verifier()(mint(key, claims()))).resolves.toBeDefined();
+  });
+
+  it("drops a key core stopped publishing once the cache refreshes", async () => {
+    const v = verifier({ jwksTtlSeconds: 60 });
+    await v(mint(key, claims()));
+    const next = makeKey("k2");
+    keys = [next];
+    clock += 61_000;
+    await expect(v(mint(key, claims()))).rejects.toMatchObject({
+      reason: "unknown_key",
+    });
+    await expect(v(mint(next, claims()))).resolves.toBeDefined();
+    expect(fetches).toBe(2);
+  });
+
+  it("fetches once for a burst of tokens with unknown kids", async () => {
+    const v = verifier();
+    await v(mint(key, claims()));
+    clock += 31_000;
+    let release!: () => void;
+    jwksDelay = new Promise((resolve) => (release = resolve));
+    const unknown = [makeKey("x1"), makeKey("x2")];
+    const strangers = Array.from({ length: 20 }, (_, i) =>
+      v(mint(unknown[i % 2], claims()))
+    );
+    release();
+    const results = await Promise.allSettled(strangers);
+    expect(results.every((r) => r.status === "rejected")).toBe(true);
+    expect(fetches).toBe(2);
   });
 
   it("refuses a wrong signature, issuer, audience, expiry, alg and typ", async () => {
@@ -119,7 +212,7 @@ describe("createAccessTokenVerifier", () => {
 
     clock += 31_000;
     const rotated = makeKey("k2");
-    published = [key, rotated];
+    keys = [key, rotated];
     await expect(v(mint(rotated, claims()))).resolves.toBeDefined();
     expect(fetches).toBe(2);
 

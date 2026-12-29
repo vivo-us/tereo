@@ -26,10 +26,10 @@ export interface AccessTokenClaims {
 }
 
 export interface AccessTokenVerifierOptions {
-  /** Core's PUBLIC_URL; the token's `iss` must equal it. */
+  /** Core's PUBLIC_URL; the token's `iss` must equal it, and its JWKS comes from its discovery document. */
   issuer: string;
-  /** When given, the token's `aud` must contain one of these. */
-  audience?: string | string[];
+  /** The token's `aud` must contain one of these: the service's slug, as a rule. */
+  audience: string | string[];
   /** Clock skew allowed on `exp` and `nbf`. Default 30. */
   leewaySeconds?: number;
   /** How long fetched keys are used before a refresh is tried. Default 3600. */
@@ -41,10 +41,22 @@ export interface AccessTokenVerifierOptions {
   now?: () => number;
 }
 
+export type AccessTokenErrorReason =
+  | "malformed"
+  | "unsupported"
+  | "unknown_key"
+  | "bad_signature"
+  | "bad_issuer"
+  | "bad_audience"
+  | "expired"
+  | "not_yet_valid"
+  /** A claim has the wrong type, such as a `tereo_device` of the wrong shape. */
+  | "invalid_claims"
+  | "jwks_unavailable";
+
 export class AccessTokenError extends Error {
   constructor(
-    /** `malformed`, `unsupported`, `unknown_key`, `bad_signature`, `bad_issuer`, `bad_audience`, `expired`, `not_yet_valid` or `jwks_unavailable`. */
-    readonly reason: string,
+    readonly reason: AccessTokenErrorReason,
     message: string
   ) {
     super(message);
@@ -52,19 +64,56 @@ export class AccessTokenError extends Error {
   }
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 const decode = (part: string): Record<string, unknown> => {
   try {
     const value: unknown = JSON.parse(
       Buffer.from(part, "base64url").toString()
     );
-    if (value && typeof value === "object" && !Array.isArray(value)) {
-      return value as Record<string, unknown>;
-    }
+    if (isObject(value)) return value;
   } catch {
     // Reported below as malformed.
   }
   throw new AccessTokenError("malformed", "token is not a JWT");
 };
+
+const isDeviceClaim = (value: unknown): value is TereoDeviceClaim =>
+  isObject(value) &&
+  typeof value.id === "string" &&
+  typeof value.service === "string" &&
+  isObject(value.owner) &&
+  (value.owner.type === "user" || value.owner.type === "organization") &&
+  typeof value.owner.id === "string";
+
+function checkClaims(claims: Record<string, unknown>): AccessTokenClaims {
+  const bad = (claim: string) =>
+    new AccessTokenError("invalid_claims", `${claim} is malformed`);
+  if (typeof claims.sub !== "string") throw bad("sub");
+  if (
+    claims.aud !== undefined &&
+    typeof claims.aud !== "string" &&
+    !(
+      Array.isArray(claims.aud) &&
+      claims.aud.every((a) => typeof a === "string")
+    )
+  ) {
+    throw bad("aud");
+  }
+  for (const claim of ["iat", "nbf"] as const) {
+    if (claims[claim] !== undefined && typeof claims[claim] !== "number") {
+      throw bad(claim);
+    }
+  }
+  if (
+    claims.tereo_device !== undefined &&
+    !isDeviceClaim(claims.tereo_device)
+  ) {
+    throw bad("tereo_device");
+  }
+  return claims as AccessTokenClaims;
+}
 
 /**
  * Verifies core's RS256 `at+jwt` access tokens in-process against its JWKS.
@@ -81,25 +130,65 @@ export function createAccessTokenVerifier(
   const leeway = options.leewaySeconds ?? 30;
   const ttl = (options.jwksTtlSeconds ?? 3600) * 1000;
   const minRefetch = (options.minRefetchSeconds ?? 30) * 1000;
-  const audiences = options.audience ? [options.audience].flat() : undefined;
+  const audiences = [options.audience].flat();
+  if (audiences.length === 0 || audiences.some((a) => !a)) {
+    throw new TypeError("createAccessTokenVerifier needs an audience");
+  }
 
+  let jwksUri: string | undefined;
   let keys = new Map<string, KeyObject>();
   let fetchedAt = 0;
   let attemptedAt = -Infinity;
   let refreshing: Promise<void> | undefined;
 
+  const getJson = async (url: string): Promise<Record<string, unknown>> => {
+    const res = await doFetch(url);
+    if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+    const body: unknown = await res.json();
+    if (!isObject(body)) throw new Error(`${url} answered no JSON object`);
+    return body;
+  };
+
+  const discoverJwksUri = async (): Promise<string> => {
+    if (jwksUri) return jwksUri;
+    const doc = await getJson(
+      `${issuer}/.well-known/oauth-authorization-server`
+    );
+    if (
+      typeof doc.issuer !== "string" ||
+      trimTrailingSlashes(doc.issuer) !== issuer
+    ) {
+      throw new Error("discovery names another issuer");
+    }
+    if (typeof doc.jwks_uri !== "string") {
+      throw new Error("discovery names no jwks_uri");
+    }
+    jwksUri = doc.jwks_uri;
+    return jwksUri;
+  };
+
   const refresh = (): Promise<void> => {
     refreshing ??= (async () => {
       attemptedAt = now();
-      const res = await doFetch(`${issuer}/.well-known/jwks.json`);
-      if (!res.ok) throw new Error(`JWKS answered ${res.status}`);
-      const body = (await res.json()) as {
-        keys?: (JsonWebKey & { kid?: string })[];
-      };
+      const body = await getJson(await discoverJwksUri());
       const next = new Map<string, KeyObject>();
-      for (const jwk of body.keys ?? []) {
-        if (jwk.kty === "RSA" && jwk.kid) {
-          next.set(jwk.kid, createPublicKey({ key: jwk, format: "jwk" }));
+      for (const jwk of Array.isArray(body.keys) ? body.keys : []) {
+        if (
+          !isObject(jwk) ||
+          jwk.kty !== "RSA" ||
+          typeof jwk.kid !== "string" ||
+          (jwk.alg !== undefined && jwk.alg !== "RS256") ||
+          (jwk.use !== undefined && jwk.use !== "sig")
+        ) {
+          continue;
+        }
+        try {
+          next.set(
+            jwk.kid,
+            createPublicKey({ key: jwk as JsonWebKey, format: "jwk" })
+          );
+        } catch {
+          // One unusable key leaves the others usable.
         }
       }
       keys = next;
@@ -109,13 +198,14 @@ export function createAccessTokenVerifier(
     });
     return refreshing;
   };
-
   async function keyFor(kid: string): Promise<KeyObject> {
     const known = keys.get(kid);
     const stale = now() - fetchedAt > ttl;
     if (known && !stale) return known;
     const mayFetch = now() - attemptedAt >= minRefetch;
-    if (mayFetch || (!known && !fetchedAt)) {
+    // A refresh under way is awaited by every caller, so a burst of unknown
+    // kids costs one fetch.
+    if (refreshing || mayFetch || (!known && !fetchedAt)) {
       try {
         await refresh();
       } catch (err) {
@@ -149,7 +239,7 @@ export function createAccessTokenVerifier(
     if (typeof header.kid !== "string") {
       throw new AccessTokenError("malformed", "token has no kid");
     }
-    const claims = decode(parts[1]) as AccessTokenClaims;
+    const payload = decode(parts[1]);
 
     const key = await keyFor(header.kid);
     const valid = verify(
@@ -162,9 +252,10 @@ export function createAccessTokenVerifier(
       throw new AccessTokenError("bad_signature", "signature does not verify");
     }
 
+    const claims = checkClaims(payload);
     if (
       typeof claims.iss !== "string" ||
-      claims.iss.replace(/\/+$/, "") !== issuer
+      trimTrailingSlashes(claims.iss) !== issuer
     ) {
       throw new AccessTokenError("bad_issuer", "unexpected issuer");
     }
@@ -175,11 +266,9 @@ export function createAccessTokenVerifier(
     if (typeof claims.nbf === "number" && claims.nbf - leeway > seconds) {
       throw new AccessTokenError("not_yet_valid", "token not valid yet");
     }
-    if (audiences) {
-      const present = [claims.aud ?? []].flat();
-      if (!audiences.some((a) => present.includes(a))) {
-        throw new AccessTokenError("bad_audience", "unexpected audience");
-      }
+    const present = [claims.aud ?? []].flat();
+    if (!audiences.some((a) => present.includes(a))) {
+      throw new AccessTokenError("bad_audience", "unexpected audience");
     }
     return claims;
   };

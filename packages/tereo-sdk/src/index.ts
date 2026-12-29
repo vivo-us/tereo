@@ -52,6 +52,7 @@ export {
 } from "./utils/verifyAccessToken.js";
 export type {
   AccessTokenClaims,
+  AccessTokenErrorReason,
   AccessTokenVerifierOptions,
   TereoDeviceClaim,
 } from "./utils/verifyAccessToken.js";

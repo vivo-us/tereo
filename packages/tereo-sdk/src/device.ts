@@ -1,26 +1,20 @@
 // `@tereo-io/sdk/device`: how a non-human agent (a robot, a kiosk, a CLI on a
-// server) enrols with core and signs in afterwards. Node only.
+// server) enrols with core and signs in afterwards. Node only: keys are made
+// and used with node:crypto, and FileKeyStore writes with node:fs.
 
-export {
-  createDeviceClient,
-  DeviceClientError,
-} from "./utils/device/client.js";
+export { createDeviceClient } from "./utils/device/client.js";
 export type {
   DeviceClient,
   DeviceClientOptions,
+  DeviceInfo,
   DevicePrompt,
   EnrolOptions,
   ReenrolOptions,
 } from "./utils/device/client.js";
-export { FileKeyStore } from "./utils/device/keyStore.js";
-export type { DeviceState, KeyStore } from "./utils/device/keyStore.js";
-export {
-  createClientAssertion,
-  createDpopProof,
-} from "./utils/device/proofs.js";
+export { DeviceClientError } from "./utils/device/errors.js";
 export type {
-  ClientAssertionInput,
-  DpopProofInput,
-} from "./utils/device/proofs.js";
-export { jwkThumbprint } from "./utils/device/jwk.js";
-export type { DeviceKey, DeviceKeyAlgorithm } from "./utils/device/jwk.js";
+  DeviceClientErrorDetails,
+  DeviceErrorCode,
+} from "./utils/device/errors.js";
+export { FileKeyStore } from "./utils/device/keyStore.js";
+export type { KeyStore } from "./utils/device/keyStore.js";
