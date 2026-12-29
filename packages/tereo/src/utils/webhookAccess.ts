@@ -32,9 +32,27 @@ const BUCKET_EVENT_PREFIX = "tereo.files.";
  */
 const GROUP_EVENT_PREFIX = "tereo.auth.group.";
 
+/** Device events, which their own service reads without a permission. */
+const DEVICE_EVENT_PREFIX = "tereo.auth.device.";
+
 const isGroupEvent = (eventType: string) =>
   eventType.startsWith(GROUP_EVENT_PREFIX);
 const isTestEvent = (eventType: string) => eventType === TEST_EVENT_TYPE;
+const isDeviceEvent = (eventType: string) =>
+  eventType.startsWith(DEVICE_EVENT_PREFIX);
+
+/**
+ * Whether the caller is the account of a service that declares devices: it
+ * reads its own devices' events without `tereo.devices.read`, as delivery
+ * sends them (`createRecipientCheck`).
+ */
+const enrolsDevices = async (caller: {
+  oauthClientId?: string | null;
+}): Promise<boolean> => {
+  if (!caller.oauthClientId) return false;
+  const service = await db.services.getByClientId(caller.oauthClientId);
+  return !!service && service.devicePolicy !== null;
+};
 
 export interface EventReadRule {
   eventType: string;
@@ -44,6 +62,8 @@ export interface EventReadRule {
 interface Reader {
   userId: string;
   permissions: string[];
+  /** The caller's own client, when it is a service's account. */
+  oauthClientId?: string | null;
   /** A delegated token's ceiling, which caps the org-admin tier too. */
   ceiling?: string[];
 }
@@ -86,7 +106,8 @@ const isOwnOrgGroupEvent = (
  * 403 unless the caller (`permissions` are theirs in the endpoint's
  * organization, `organizationId`) reads every event type in `rules`. A file
  * event's bucket is checked per event, when it is sent; so is a group event's
- * organization, for a caller who reads them as an org admin.
+ * organization, for a caller who reads them as an org admin, and a device
+ * event's service, for the account of a service that enrols devices.
  */
 export const assertMaySubscribe = async (
   caller: Reader,
@@ -101,8 +122,13 @@ export const assertMaySubscribe = async (
     organizationId !== null &&
     lacking.some((r) => isGroupEvent(r.eventType)) &&
     (await actsAsOrgAdmin(caller, organizationId));
+  const ownDevices =
+    lacking.some((r) => isDeviceEvent(r.eventType)) &&
+    (await enrolsDevices(caller));
   const unreadable = lacking.filter(
-    (r) => !(orgAdmin && isGroupEvent(r.eventType))
+    (r) =>
+      !(orgAdmin && isGroupEvent(r.eventType)) &&
+      !(ownDevices && isDeviceEvent(r.eventType))
   );
   if (unreadable.length > 0) {
     throw new ForbiddenError(
@@ -204,8 +230,28 @@ export const createRecipientCheck = (
     });
   };
 
-  return ({ createdBy, ownerServiceId }) => {
+  // A device's events go to its own service's endpoints without
+  // `tereo.devices.read`: the service enrolled it. Its endpoints are those it
+  // owns and those its account made through the API.
+  const deviceServiceId =
+    isDeviceEvent(event.eventType) && typeof event.data.serviceId === "string"
+      ? event.data.serviceId
+      : null;
+  let serviceAccount: Promise<string | null> | undefined;
+  const serviceAccountId = () =>
+    (serviceAccount ??= db.services
+      .getServiceAccountUser(deviceServiceId!)
+      .then((s) => s.client?.serviceAccountUser?.id ?? null));
+
+  return async ({ createdBy, ownerServiceId }) => {
     const owned = ownerServiceId !== null;
+    if (
+      deviceServiceId !== null &&
+      (ownerServiceId === deviceServiceId ||
+        createdBy === (await serviceAccountId()))
+    ) {
+      return db.users.isActive(createdBy);
+    }
     const key = `${createdBy}:${owned}`;
     let answer = answers.get(key);
     if (!answer) {
