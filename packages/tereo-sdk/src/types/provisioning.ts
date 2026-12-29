@@ -86,6 +86,31 @@ export interface ServiceProvisioning {
   buckets?: BucketProvisioning[];
   eventTypes?: EventTypeProvisioning[];
   webhooks?: WebhookSubscription[];
+  /** Lets people enrol non-human agents (devices) with this service. Absent: no enrolment. */
+  devices?: DevicesProvisioning;
+}
+
+/** Device enrolment for a service. */
+export interface DevicesProvisioning {
+  /** The public enrolment client, for the device code grant only. */
+  clientId: string;
+  name: string;
+  /** Who may own a device. Default `["user"]`. */
+  ownerTypes?: ("user" | "organization")[];
+  /** Whether a person may enrol a device for themselves. Default true. */
+  selfEnrol?: boolean;
+  /** Permission an approver needs to enrol a device. */
+  enrolPermission?: string;
+  /** System roles of the service, or core roles, that are org-assignable; a new device holds them. Default []. */
+  defaultRoles?: string[];
+  /** Default 10; at most core's `DEVICE_MAX_PER_OWNER` (default 100). */
+  maxPerOwner?: number;
+  /** Days without a token before a device expires, 1 to 365. Default 30. */
+  idleExpiryDays?: number;
+  /** Seconds, 60 to 3600. Default 900. */
+  accessTokenTtlSeconds?: number;
+  /** A non-empty subset. Default all three. */
+  allowedKeyAlgorithms?: ("ES256" | "ES384" | "ES512")[];
 }
 
 /** An OAuth client for signing in to an app. */
