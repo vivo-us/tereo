@@ -1573,6 +1573,16 @@ committed before the check sees it, or waits until the reset or removal has comm
 role's permissions or restoring a role does not take it, so a role the user already holds can still
 gain permissions while the check runs.
 
+## Devices
+
+A service that declares `devices` in its provisioning document lets non-human agents enrol: OAuth
+device authorization (RFC 8628) with DPoP (RFC 9449), registration and management (RFC 7591, 7592),
+then `client_credentials` with a `private_key_jwt` assertion (RFC 7523). A device is a user of type
+`device`, its own OAuth client and a row tying them to one organization and one owner; its access
+tokens carry a `tereo_device` claim and are plain bearer tokens. Its roles count only in its
+organization (the [permission floor](devices.md#the-permission-floor)). Everything, including who may
+enrol, the lifecycle, events and limits, is in [devices.md](devices.md).
+
 ## Session lifetimes
 
 Every lifetime is absolute — using a session never extends it. The SSO session also has an idle
@@ -1865,6 +1875,11 @@ Where core knowingly departs from OAuth 2.0 / OpenID Connect:
   `400 invalid_request` (RFC 7009 makes `token` required). A token that is unknown, already revoked
   or another client's is still `200`. The refresh cookie is cleared only when its token is the one
   revoked: a request naming another token in the body leaves the cookie, whose token is still live.
+
+- **Device flows add endpoints, a grant and an auth method.** `/oauth/device-authorization` and
+  `/oauth/register` exist for services that declare `devices`; the token endpoint accepts the device code grant and `private_key_jwt`
+  (with `client_credentials`) for them; DPoP proofs are accepted at those endpoints only, and their
+  replay caches fail closed without Redis ([devices.md](devices.md#dpop-and-replay-protection)).
 
 ## Rate limits
 

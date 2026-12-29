@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "crypto";
 import {
   deviceFlow,
+  dpopCall,
   newDeviceKey,
   newMember,
   provisionDeviceService,
@@ -66,5 +67,30 @@ describe("concurrent approvals for one owner", () => {
     );
     const statuses = results.map((r) => r.status).sort();
     expect(statuses).toEqual([200, 409, 409]);
+  });
+});
+
+describe("concurrent use of one registration access token", () => {
+  it("answers both; the first new token used ends the other", async () => {
+    const owner = await newMember(orgLabel);
+    const key = await newDeviceKey();
+    const registered = await flow.enrol(key, owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const path = `/oauth/register/${registered.client_id}`;
+    const [a, b] = await Promise.all([
+      dpopCall("GET", path, key, registered.registration_access_token),
+      dpopCall("GET", path, key, registered.registration_access_token),
+    ]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    const tokens = [
+      a.body.registration_access_token,
+      b.body.registration_access_token,
+    ];
+    // The first new token used wins; the other is then refused.
+    const first = await dpopCall("GET", path, key, tokens[0]);
+    expect(first.status).toBe(200);
+    expect((await dpopCall("GET", path, key, tokens[1])).status).toBe(401);
   });
 });

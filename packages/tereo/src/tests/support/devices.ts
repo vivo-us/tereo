@@ -24,6 +24,8 @@ import {
 } from "jose";
 
 export const DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
+export const JWT_BEARER =
+  "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
 
 export interface DeviceKey {
   alg: "ES256" | "ES384" | "ES512";
@@ -42,6 +44,9 @@ export const newDeviceKey = async (
   const jwk = await exportJWK(publicKey);
   return { alg, kid: await calculateJwkThumbprint(jwk), privateKey, jwk };
 };
+
+/** The key as registration's `jwks` lists it. */
+export const registeredJwk = (key: DeviceKey) => ({ ...key.jwk, kid: key.kid });
 
 /** An RFC 9449 proof for `method` on `path` (core's own URL), bound to `token`. */
 export const dpopProof = (
@@ -64,6 +69,24 @@ export const dpopProof = (
     .setProtectedHeader({ typ: "dpop+jwt", alg: key.alg, jwk: key.jwk })
     .sign(key.privateKey);
 
+/** An RFC 7523 client assertion for the device's client. */
+export const clientAssertion = (
+  key: DeviceKey,
+  clientId: string,
+  {
+    expiresIn = 120,
+    jti = randomUUID(),
+  }: { expiresIn?: number; jti?: string } = {}
+) =>
+  new SignJWT({ jti })
+    .setProtectedHeader({ alg: key.alg, kid: key.kid })
+    .setIssuer(clientId)
+    .setSubject(clientId)
+    .setAudience(`${BASE_URL}/oauth/token`)
+    .setIssuedAt()
+    .setExpirationTime(Math.floor(Date.now() / 1000) + expiresIn)
+    .sign(key.privateKey);
+
 export interface FormResponse {
   status: number;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -84,6 +107,31 @@ export const postForm = async (
       ...headers,
     },
     body: new URLSearchParams(form),
+  });
+  const text = await res.text();
+  return {
+    status: res.status,
+    body: text ? JSON.parse(text) : null,
+    headers: res.headers,
+  };
+};
+
+/** A JSON call presenting a DPoP-bound token. */
+export const dpopCall = async (
+  method: string,
+  path: string,
+  key: DeviceKey,
+  token: string,
+  body?: unknown
+): Promise<FormResponse> => {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method,
+    headers: {
+      Authorization: `DPoP ${token}`,
+      DPoP: await dpopProof(key, method, path, token),
+      ...(body !== undefined && { "Content-Type": "application/json" }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
   return {
@@ -349,6 +397,31 @@ export const deviceFlow = (service: DeviceService) => {
       ip
     );
 
+  const register = (
+    key: DeviceKey,
+    initialToken: string,
+    keys: DeviceKey[] = [key]
+  ) =>
+    dpopCall("POST", "/oauth/register", key, initialToken, {
+      client_name: "build-box",
+      jwks: { keys: keys.map(registeredJwk) },
+      token_endpoint_auth_method: "private_key_jwt",
+      grant_types: ["client_credentials"],
+      software_id: "code-hq-agent",
+      software_version: "1.2.3",
+    });
+
+  const deviceToken = async (
+    key: DeviceKey,
+    clientId: string,
+    jti: string = randomUUID()
+  ) =>
+    postForm("/oauth/token", {
+      grant_type: "client_credentials",
+      client_assertion_type: JWT_BEARER,
+      client_assertion: await clientAssertion(key, clientId, { jti }),
+    });
+
   /** Starts a request and has `approver` approve it for `owner` in `organizationId`. */
   const approved = async (
     key: DeviceKey,
@@ -372,12 +445,63 @@ export const deviceFlow = (service: DeviceService) => {
     return started.body as { device_code: string; user_code: string };
   };
 
+  /** Enrols a device through the whole flow; returns the registration response. */
+  const enrol = async (
+    key: DeviceKey,
+    approver: string,
+    organizationId: string,
+    owner: { type: "user"; userId: string } | { type: "organization" }
+  ) => {
+    const started = await approved(key, approver, organizationId, owner);
+    const issued = await poll(key, started.device_code);
+    if (issued.status !== 200) {
+      throw new Error(`poll: ${JSON.stringify(issued.body)}`);
+    }
+    const registered = await register(key, issued.body.access_token);
+    if (registered.status !== 201) {
+      throw new Error(`register: ${JSON.stringify(registered.body)}`);
+    }
+    return registered.body as {
+      client_id: string;
+      tereo_device_id: string;
+      registration_access_token: string;
+      registration_client_uri: string;
+    };
+  };
+
+  /** A device enrolled and holding an access token. */
+  const enrolWithToken = async (
+    approver: string,
+    organizationId: string,
+    owner: { type: "user"; userId: string } | { type: "organization" }
+  ) => {
+    const key = await newDeviceKey();
+    const registered = await enrol(key, approver, organizationId, owner);
+    const token = await deviceToken(key, registered.client_id);
+    if (token.status !== 200) {
+      throw new Error(`token: ${JSON.stringify(token.body)}`);
+    }
+    const device = await prisma.device.findUniqueOrThrow({
+      where: { id: registered.tereo_device_id },
+    });
+    return {
+      key,
+      registered,
+      device,
+      accessToken: token.body.access_token as string,
+    };
+  };
+
   return {
     authorize,
     poll,
     view,
     approve,
     deny,
+    register,
+    deviceToken,
     approved,
+    enrol,
+    enrolWithToken,
   };
 };

@@ -1,12 +1,18 @@
 // @module-tag int
 // @module-tag auth
-import { ensureTestOrganization } from "../../support/principals.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { emittedEvents } from "../../support/outboxLog.js";
 import { BASE_URL } from "../../support/auth/constants.js";
 import { prisma } from "../../../utils/db/prisma.js";
 import { fetchJson } from "../../support/http.js";
 import { createHash, randomUUID } from "crypto";
+import { decodeJwt } from "jose";
 import {
+  ensureTestOrganization,
+  getTestPrincipalToken,
+} from "../../support/principals.js";
+import {
+  coreCall,
   deviceFlow,
   dpopProof,
   newDeviceKey,
@@ -22,6 +28,8 @@ let service: DeviceService;
 let flow: ReturnType<typeof deviceFlow>;
 let orgId: string;
 const orgLabel = `devices-${randomUUID()}`;
+
+const call = coreCall;
 
 beforeAll(async () => {
   service = await provisionDeviceService();
@@ -167,7 +175,7 @@ describe("approval", () => {
     expect(other.body.error).toBe("invalid_grant");
   });
 
-  it("issues a single-use initial access token, which core's API refuses", async () => {
+  it("issues a single-use initial access token that only registration takes", async () => {
     const owner = await newMember(orgLabel);
     const key = await newDeviceKey();
     const started = await flow.approved(key, owner.token, orgId, {
@@ -192,5 +200,255 @@ describe("approval", () => {
     );
     expect(asBearer.status).toBe(401);
     expect(asBearer.body.error).toBe("invalid_token");
+
+    expect((await flow.register(key, issued.body.access_token)).status).toBe(
+      201
+    );
+    const reused = await flow.register(key, issued.body.access_token);
+    expect(reused.status).toBe(401);
+    expect(reused.body.error).toBe("invalid_token");
+  });
+});
+
+describe("registration and tokens", () => {
+  it("registers the device, and issues it tokens naming it", async () => {
+    const owner = await newMember(orgLabel);
+    const key = await newDeviceKey();
+    const registered = await flow.enrol(key, owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const { client_id: clientId, tereo_device_id: deviceId } = registered;
+    expect(registered).toMatchObject({
+      token_endpoint_auth_method: "private_key_jwt",
+      grant_types: ["client_credentials"],
+      registration_client_uri: `${BASE_URL}/oauth/register/${clientId}`,
+      software_id: "code-hq-agent",
+    });
+
+    const token = await flow.deviceToken(key, clientId);
+    expect(token.status).toBe(200);
+    expect(token.body.expires_in).toBe(600);
+    expect(decodeJwt(token.body.access_token)).toMatchObject({
+      sub: clientId,
+      client_id: clientId,
+      org_id: orgId,
+      aud: service.slug,
+      tereo_device: {
+        id: deviceId,
+        service: service.slug,
+        owner: { type: "user", id: owner.userId },
+      },
+    });
+
+    const device = await prisma.device.findUniqueOrThrow({
+      where: { id: deviceId },
+      include: { user: true },
+    });
+    expect(device.user.userType).toBe("device");
+    expect(device.lastSeenAt).not.toBeNull();
+  });
+
+  it("emits enrolled with the device and its owner", async () => {
+    const owner = await newMember(orgLabel);
+    const { registered } = await flow.enrolWithToken(owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const enrolled = await emittedEvents(
+      registered.tereo_device_id,
+      "tereo.auth.device.enrolled"
+    );
+    expect(enrolled).toHaveLength(1);
+    expect(enrolled[0]).toMatchObject({
+      organizationId: orgId,
+      data: {
+        deviceId: registered.tereo_device_id,
+        clientId: registered.client_id,
+        serviceId: service.id,
+        owner: { type: "user", id: owner.userId },
+        status: "active",
+      },
+    });
+  });
+
+  it("refuses a replayed client assertion", async () => {
+    const owner = await newMember(orgLabel);
+    const key = await newDeviceKey();
+    const { client_id: clientId } = await flow.enrol(key, owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const jti = randomUUID();
+    expect((await flow.deviceToken(key, clientId, jti)).status).toBe(200);
+    const replayed = await flow.deviceToken(key, clientId, jti);
+    expect(replayed.status).toBe(401);
+    expect(replayed.body.error).toBe("invalid_client");
+  });
+
+  it("refuses a device's DPoP-scheme credentials on core's API", async () => {
+    const owner = await newMember(orgLabel);
+    const { accessToken, key } = await flow.enrolWithToken(owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const res = await fetch(`${BASE_URL}/v1/account/me`, {
+      headers: {
+        Authorization: `DPoP ${accessToken}`,
+        DPoP: await dpopProof(key, "GET", "/v1/account/me", accessToken),
+      },
+    });
+    expect(res.status).toBe(401);
+    expect((await res.json()).error).toBe("invalid_token");
+  });
+
+  it("advertises device enrolment in discovery", async () => {
+    const meta = await fetchJson(
+      "GET",
+      `${BASE_URL}/.well-known/oauth-authorization-server`,
+      null
+    );
+    expect(meta.body).toMatchObject({
+      device_authorization_endpoint: `${BASE_URL}/oauth/device-authorization`,
+      registration_endpoint: `${BASE_URL}/oauth/register`,
+      dpop_signing_alg_values_supported: ["ES256", "ES384", "ES512"],
+    });
+    expect(meta.body.grant_types_supported).toContain(
+      "urn:ietf:params:oauth:grant-type:device_code"
+    );
+    expect(meta.body.token_endpoint_auth_methods_supported).toContain(
+      "private_key_jwt"
+    );
+  });
+});
+
+describe("the device's user and client", () => {
+  it("holds the device to its own organization's roles", async () => {
+    const owner = await newMember(orgLabel);
+    const { device } = await flow.enrolWithToken(owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const roles = await prisma.userRole.findMany({
+      where: { userId: device.userId },
+    });
+    expect(roles.map((r) => r.organizationId)).toEqual([orgId]);
+
+    const admin = await getTestPrincipalToken({
+      permissions: ["tereo.users.write", "tereo.users.read"],
+    });
+    const global = await call(
+      "PUT",
+      `/v1/admin/users/${device.userId}/roles`,
+      admin,
+      { roleIds: [roles[0].roleId] }
+    );
+    expect(global.status).toBe(400);
+    expect(global.body.error).toBe("device_role_scope");
+  });
+
+  it("leaves devices out of the users, members and clients lists unless asked or named by id", async () => {
+    const owner = await newMember(orgLabel);
+    const { device } = await flow.enrolWithToken(owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const admin = await getTestPrincipalToken({
+      permissions: ["tereo.users.read", "tereo.organizations.read"],
+    });
+    const clientAdmin = await getTestPrincipalToken({
+      permissions: ["tereo.clients.admin"],
+    });
+    const ids = (body: { data: { id: string }[] }) =>
+      body.data.map((u) => u.id);
+
+    const users = await call("GET", "/v1/admin/users?limit=100", admin);
+    expect(ids(users.body)).not.toContain(device.userId);
+    // An id filter finds the user whatever it is.
+    const byId = await call(
+      "GET",
+      `/v1/admin/users?filter[id]=${device.userId}`,
+      admin
+    );
+    expect(ids(byId.body)).toEqual([device.userId]);
+
+    const members = await call(
+      "GET",
+      `/v1/admin/organizations/${orgId}/members?limit=100`,
+      admin
+    );
+    const memberIds = members.body.data.map(
+      (m: { user: { id: string } }) => m.user.id
+    );
+    expect(memberIds).toContain(owner.userId);
+    expect(memberIds).not.toContain(device.userId);
+    const withDevices = await call(
+      "GET",
+      `/v1/admin/organizations/${orgId}/members?limit=100&includeDevices=true`,
+      admin
+    );
+    expect(
+      withDevices.body.data.map((m: { user: { id: string } }) => m.user.id)
+    ).toContain(device.userId);
+
+    const clientIds = async (query: string) =>
+      (
+        await call(
+          "GET",
+          `/v1/admin/clients?limit=20&sort=createdAt&sortDir=desc${query}`,
+          clientAdmin
+        )
+      ).body.data.map((c: { id: string }) => c.id);
+    expect(await clientIds("")).not.toContain(device.clientId);
+    expect(await clientIds("&includeDevices=true")).toContain(device.clientId);
+  });
+
+  it("keeps redirect URIs and wildcards off a device's client", async () => {
+    const owner = await newMember(orgLabel);
+    const { device } = await flow.enrolWithToken(owner.token, orgId, {
+      type: "user",
+      userId: owner.userId,
+    });
+    const admin = await getTestPrincipalToken({
+      permissions: ["tereo.clients.admin"],
+    });
+    const patched = await call(
+      "PATCH",
+      `/v1/admin/clients/${device.clientId}`,
+      admin,
+      { wildcardRedirectUris: true }
+    );
+    expect(patched.status).toBe(409);
+    const client = await prisma.oAuthClient.findUniqueOrThrow({
+      where: { id: device.clientId },
+    });
+    expect(client.wildcardRedirectUris).toBe(false);
+    expect(client.redirectUris).toEqual([]);
+  });
+});
+
+describe("the owner's own devices", () => {
+  it("stops issuing tokens once the owner is removed from the organization", async () => {
+    const owner = await newMember(orgLabel);
+    const orgAdmin = await newMember(orgLabel, "admin");
+    const { key, registered, accessToken } = await flow.enrolWithToken(
+      owner.token,
+      orgId,
+      { type: "user", userId: owner.userId }
+    );
+
+    const removed = await call(
+      "DELETE",
+      `/v1/admin/organizations/${orgId}/members/${owner.userId}`,
+      orgAdmin.token
+    );
+    expect(removed.status).toBe(204);
+
+    const refused = await flow.deviceToken(key, registered.client_id);
+    expect(refused.status).toBe(400);
+    expect(refused.body.error).toBe("unauthorized_client");
+    // The token it held ended with the owner's membership.
+    const me = await fetchJson("GET", `${BASE_URL}/v1/account/me`, accessToken);
+    expect(me.status).toBe(401);
   });
 });

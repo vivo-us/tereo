@@ -517,6 +517,15 @@
         `scope` `tereo:device-registration`, 300 seconds) good only for
         `POST /oauth/register`.
 
+      A registered device gets ordinary access tokens with `client_credentials`
+      and a `private_key_jwt` assertion (`client_assertion_type`,
+      `client_assertion`) in place of a secret; any request carrying either is
+      taken as a device's. Those carry the claim
+      `tereo_device: { id, service, owner: { type, id } }`. A device refused for
+      its own status gets 400 `unauthorized_client` with `tereo_device_status`
+      (`revoked`, or `reenrolment_required`, which is answered before the
+      assertion is checked since such a device has no keys left).
+
       Confidential clients authenticate with HTTP Basic (`client_secret_basic`
       only; client id and secret form-urlencoded before base64, per RFC 6749
       §2.3.1); public clients send `client_id` in the body. A body `client_id`

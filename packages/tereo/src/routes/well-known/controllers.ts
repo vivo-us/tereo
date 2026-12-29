@@ -12,6 +12,8 @@ import env from "../../env.js";
 // Device enrolment (docs/devices.md), in both metadata documents.
 const deviceMetadata = (baseUrl: string) => ({
   device_authorization_endpoint: `${baseUrl}/oauth/device-authorization`,
+  registration_endpoint: `${baseUrl}/oauth/register`,
+  token_endpoint_auth_signing_alg_values_supported: [...DEVICE_KEY_ALGORITHMS],
   dpop_signing_alg_values_supported: [...DEVICE_KEY_ALGORITHMS],
 });
 
@@ -33,7 +35,11 @@ export const handleWellKnownOAuth = async (_req: Request, res: Response) => {
       "refresh_token",
       DEVICE_CODE_GRANT,
     ],
-    token_endpoint_auth_methods_supported: ["client_secret_basic", "none"],
+    token_endpoint_auth_methods_supported: [
+      "client_secret_basic",
+      "none",
+      "private_key_jwt",
+    ],
     introspection_endpoint_auth_methods_supported: ["client_secret_basic"],
     revocation_endpoint_auth_methods_supported: ["client_secret_basic", "none"],
     code_challenge_methods_supported: ["S256"],
@@ -67,7 +73,11 @@ export const handleOpenIdConfiguration = async (
     ],
     subject_types_supported: ["public"],
     id_token_signing_alg_values_supported: ["RS256"],
-    token_endpoint_auth_methods_supported: ["client_secret_basic", "none"],
+    token_endpoint_auth_methods_supported: [
+      "client_secret_basic",
+      "none",
+      "private_key_jwt",
+    ],
     introspection_endpoint_auth_methods_supported: ["client_secret_basic"],
     revocation_endpoint_auth_methods_supported: ["client_secret_basic", "none"],
     // Discovery defaults request_uri_parameter_supported to true.

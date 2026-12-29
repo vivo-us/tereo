@@ -76,3 +76,233 @@
         $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
       "503":
         $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+
+/oauth/register:
+  post:
+    tags:
+      - OAuth2/OIDC - Device Enrolment
+    summary: Register an approved device
+    description: |
+      Dynamic client registration (RFC 7591) for a device whose enrolment a person
+      approved. The caller presents the single-use initial access token that
+      `POST /oauth/token` (device code grant) issued, as
+      `Authorization: DPoP <token>`, with a DPoP proof (header `DPoP`) signed by
+      the key the enrolment started with and carrying `ath`, the base64url SHA-256
+      of the token. The token is spent by the call.
+
+      The registered `jwks` must include that key. A new enrolment makes the
+      device, its client, its `device` user and its membership of the approved
+      organization; a re-enrolment registers new keys into the existing device
+      (same `client_id`) and returns it to `active`. Emits
+      `tereo.auth.device.enrolled` or `tereo.auth.device.reenrolled`.
+
+      The response's `registration_access_token` manages the registration at
+      `registration_client_uri` (RFC 7592).
+
+      Errors:
+
+      - 400 `invalid_client_metadata` — a field outside the allowed set, other than
+        one key or two, an unsupported algorithm or curve, a private key,
+        duplicate `kid`s, or `jwks` without the bound key
+      - 400 `invalid_dpop_proof` / 401 `invalid_token` (with `WWW-Authenticate: DPoP`) —
+        an unknown, used or expired initial access token, a bad proof, or a
+        service that no longer enrols devices
+      - 503 `temporarily_unavailable` — Redis is unreachable; retry
+
+      **Required permissions:**
+
+      - None: authorized by the initial access token and its DPoP proof
+    operationId: postDeviceRegistration
+    security:
+      - DPoPToken: []
+    parameters:
+      - name: DPoP
+        in: header
+        required: true
+        description: A DPoP proof JWT with `ath` for the initial access token
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/auth/device-schemas.yaml#/DeviceRegistrationRequest"
+    responses:
+      "201":
+        description: The device is registered
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/DeviceRegistrationResponse"
+      "400":
+        $ref: "../../components/auth/device-responses.yaml#/DeviceProtocolErrorResponse"
+      "401":
+        $ref: "../../components/auth/device-responses.yaml#/DpopUnauthorizedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+
+/oauth/register/{clientId}:
+  parameters:
+    - name: clientId
+      in: path
+      required: true
+      description: The device's `client_id`
+      schema:
+        type: string
+        maxLength: 64
+    - name: DPoP
+      in: header
+      required: true
+      description: A DPoP proof JWT with `ath` for the registration access token, signed by one of the device's currently registered keys
+      schema:
+        type: string
+  get:
+    tags:
+      - OAuth2/OIDC - Device Enrolment
+    summary: Read a device registration
+    description: |
+      RFC 7592 section 2.1: the device's registration metadata. Authenticated with
+      `Authorization: DPoP <registration_access_token>` and a DPoP proof (with
+      `ath`) from a registered key of an algorithm the service still allows.
+      Every success returns a new `registration_access_token`. The one last used
+      stays valid until a newer one is first used: a retry with it gets another
+      new token and leaves the newer, unused one valid too; the first use of any
+      newer token ends every older one.
+
+      An unknown or replaced token, an inactive device, or a proof from another
+      key is 401 `invalid_token` with `WWW-Authenticate: DPoP`.
+
+      **Required permissions:**
+
+      - None: authorized by the registration access token and its DPoP proof
+    operationId: getDeviceRegistration
+    security:
+      - DPoPToken: []
+    responses:
+      "200":
+        description: The registration, with a new registration access token
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/DeviceRegistrationResponse"
+      "401":
+        $ref: "../../components/auth/device-responses.yaml#/DpopUnauthorizedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+  put:
+    tags:
+      - OAuth2/OIDC - Device Enrolment
+    summary: Update a device registration
+    description: |
+      RFC 7592 section 2.2: replaces the device's metadata with the full body (as
+      at registration, plus an optional matching `client_id`). The read-only
+      members a `GET` answers (`client_id_issued_at`,
+      `registration_access_token`, `registration_client_uri`,
+      `tereo_device_id`) are ignored, so a client may send back what it read with
+      its changes. A new `jwks`
+      rotates its keys: one or two, so a new key can overlap the old; the keys
+      must still be of the service's allowed algorithms. Returns a new
+      `registration_access_token`.
+
+      A new `client_name` renames the device. Emits `tereo.auth.device.keys-rotated`
+      when the keys changed and `tereo.auth.device.updated` when the name did.
+
+      Errors: 400 `invalid_client_metadata`; 401 `invalid_token` (also for a
+      `client_id` that is not the URL's), with `WWW-Authenticate: DPoP`.
+
+      **Required permissions:**
+
+      - None: authorized by the registration access token and its DPoP proof
+    operationId: putDeviceRegistration
+    security:
+      - DPoPToken: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/auth/device-schemas.yaml#/DeviceUpdateRegistrationRequest"
+    responses:
+      "200":
+        description: The updated registration, with a new registration access token
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/auth/device-schemas.yaml#/DeviceRegistrationResponse"
+      "400":
+        $ref: "../../components/auth/device-responses.yaml#/DeviceProtocolErrorResponse"
+      "401":
+        $ref: "../../components/auth/device-responses.yaml#/DpopUnauthorizedResponse"
+      "413":
+        $ref: "../../components/responses.yaml#/ProtocolPayloadTooLargeResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"
+  delete:
+    tags:
+      - OAuth2/OIDC - Device Enrolment
+    summary: Unregister a device
+    description: |
+      RFC 7592 section 2.3: the device unenrols itself. It is revoked for good
+      (status reason `self`): its access tokens end and its client stops
+      authenticating. Emits `tereo.auth.device.revoked`.
+
+      **Required permissions:**
+
+      - None: authorized by the registration access token and its DPoP proof
+    operationId: deleteDeviceRegistration
+    security:
+      - DPoPToken: []
+    responses:
+      "204":
+        description: The device is revoked
+        headers:
+          X-RateLimit-Limit:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Limit"
+          X-RateLimit-Remaining:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Remaining"
+          X-RateLimit-Reset:
+            $ref: "../../components/headers.yaml#/X-RateLimit-Reset"
+      "401":
+        $ref: "../../components/auth/device-responses.yaml#/DpopUnauthorizedResponse"
+      "429":
+        $ref: "../../components/responses.yaml#/ProtocolRateLimitResponse"
+      "500":
+        $ref: "../../components/responses.yaml#/ProtocolServerErrorResponse"
+      "503":
+        $ref: "../../components/responses.yaml#/ServiceUnavailableResponse"

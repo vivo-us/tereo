@@ -1,6 +1,7 @@
 import { TokenRequestSchema, TokenRequestSchemaLoose } from "./schemas.js";
 import { maySetClientCookies } from "../../../middleware/originCheck.js";
 import { DEVICE_CODE_GRANT } from "../../../utils/devices/codes.js";
+import { deviceCodeGrant, privateKeyJwtGrant } from "./devices.js";
 import { acquireLock, releaseLock } from "../../../utils/redis.js";
 import type { ClientRecord } from "../../../utils/db/clients.js";
 import { validateBody } from "../../../utils/validateReq.js";
@@ -8,7 +9,6 @@ import { hashFlowToken } from "../../../utils/crypto.js";
 import type { BasicAuth } from "../../../utils/auth.js";
 import type { Request, Response } from "express";
 import type { TokenRequest } from "./schemas.js";
-import { deviceCodeGrant } from "./devices.js";
 import db from "../../../utils/db/index.js";
 import env from "../../../env.js";
 import {
@@ -93,6 +93,16 @@ export const tokenHandler = async (req: Request, res: Response) => {
       );
     }
     res.json(await deviceCodeGrant(req, looseBody));
+    return;
+  }
+  if (looseBody.client_assertion_type || looseBody.client_assertion) {
+    if (basicAuth) {
+      throw new OAuth2Error(
+        "invalid_request",
+        "Use one client authentication method, not two"
+      );
+    }
+    res.json(await privateKeyJwtGrant(looseBody));
     return;
   }
 

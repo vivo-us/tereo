@@ -1367,6 +1367,234 @@ paths:
           $ref: '#/components/responses/ProtocolServerErrorResponse'
         '503':
           $ref: '#/components/responses/ServiceUnavailableResponse'
+  /oauth/register:
+    post:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Register an approved device
+      description: |
+        Dynamic client registration (RFC 7591) for a device whose enrolment a person
+        approved. The caller presents the single-use initial access token that
+        `POST /oauth/token` (device code grant) issued, as
+        `Authorization: DPoP <token>`, with a DPoP proof (header `DPoP`) signed by
+        the key the enrolment started with and carrying `ath`, the base64url SHA-256
+        of the token. The token is spent by the call.
+
+        The registered `jwks` must include that key. A new enrolment makes the
+        device, its client, its `device` user and its membership of the approved
+        organization; a re-enrolment registers new keys into the existing device
+        (same `client_id`) and returns it to `active`. Emits
+        `tereo.auth.device.enrolled` or `tereo.auth.device.reenrolled`.
+
+        The response's `registration_access_token` manages the registration at
+        `registration_client_uri` (RFC 7592).
+
+        Errors:
+
+        - 400 `invalid_client_metadata` — a field outside the allowed set, other than
+          one key or two, an unsupported algorithm or curve, a private key,
+          duplicate `kid`s, or `jwks` without the bound key
+        - 400 `invalid_dpop_proof` / 401 `invalid_token` (with `WWW-Authenticate: DPoP`) —
+          an unknown, used or expired initial access token, a bad proof, or a
+          service that no longer enrols devices
+        - 503 `temporarily_unavailable` — Redis is unreachable; retry
+
+        **Required permissions:**
+
+        - None: authorized by the initial access token and its DPoP proof
+      operationId: postDeviceRegistration
+      security:
+        - DPoPToken: []
+      parameters:
+        - name: DPoP
+          in: header
+          required: true
+          description: A DPoP proof JWT with `ath` for the initial access token
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRegistrationRequest'
+      responses:
+        '201':
+          description: The device is registered
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceRegistrationResponse'
+        '400':
+          $ref: '#/components/responses/DeviceProtocolErrorResponse'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+  /oauth/register/{clientId}:
+    parameters:
+      - name: clientId
+        in: path
+        required: true
+        description: The device's `client_id`
+        schema:
+          type: string
+          maxLength: 64
+      - name: DPoP
+        in: header
+        required: true
+        description: A DPoP proof JWT with `ath` for the registration access token, signed by one of the device's currently registered keys
+        schema:
+          type: string
+    get:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Read a device registration
+      description: |
+        RFC 7592 section 2.1: the device's registration metadata. Authenticated with
+        `Authorization: DPoP <registration_access_token>` and a DPoP proof (with
+        `ath`) from a registered key of an algorithm the service still allows.
+        Every success returns a new `registration_access_token`. The one last used
+        stays valid until a newer one is first used: a retry with it gets another
+        new token and leaves the newer, unused one valid too; the first use of any
+        newer token ends every older one.
+
+        An unknown or replaced token, an inactive device, or a proof from another
+        key is 401 `invalid_token` with `WWW-Authenticate: DPoP`.
+
+        **Required permissions:**
+
+        - None: authorized by the registration access token and its DPoP proof
+      operationId: getDeviceRegistration
+      security:
+        - DPoPToken: []
+      responses:
+        '200':
+          description: The registration, with a new registration access token
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceRegistrationResponse'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+    put:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Update a device registration
+      description: |
+        RFC 7592 section 2.2: replaces the device's metadata with the full body (as
+        at registration, plus an optional matching `client_id`). The read-only
+        members a `GET` answers (`client_id_issued_at`,
+        `registration_access_token`, `registration_client_uri`,
+        `tereo_device_id`) are ignored, so a client may send back what it read with
+        its changes. A new `jwks`
+        rotates its keys: one or two, so a new key can overlap the old; the keys
+        must still be of the service's allowed algorithms. Returns a new
+        `registration_access_token`.
+
+        A new `client_name` renames the device. Emits `tereo.auth.device.keys-rotated`
+        when the keys changed and `tereo.auth.device.updated` when the name did.
+
+        Errors: 400 `invalid_client_metadata`; 401 `invalid_token` (also for a
+        `client_id` that is not the URL's), with `WWW-Authenticate: DPoP`.
+
+        **Required permissions:**
+
+        - None: authorized by the registration access token and its DPoP proof
+      operationId: putDeviceRegistration
+      security:
+        - DPoPToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceUpdateRegistrationRequest'
+      responses:
+        '200':
+          description: The updated registration, with a new registration access token
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceRegistrationResponse'
+        '400':
+          $ref: '#/components/responses/DeviceProtocolErrorResponse'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '413':
+          $ref: '#/components/responses/ProtocolPayloadTooLargeResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
+    delete:
+      tags:
+        - OAuth2/OIDC - Device Enrolment
+      summary: Unregister a device
+      description: |
+        RFC 7592 section 2.3: the device unenrols itself. It is revoked for good
+        (status reason `self`): its access tokens end and its client stops
+        authenticating. Emits `tereo.auth.device.revoked`.
+
+        **Required permissions:**
+
+        - None: authorized by the registration access token and its DPoP proof
+      operationId: deleteDeviceRegistration
+      security:
+        - DPoPToken: []
+      responses:
+        '204':
+          description: The device is revoked
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+        '401':
+          $ref: '#/components/responses/DpopUnauthorizedResponse'
+        '429':
+          $ref: '#/components/responses/ProtocolRateLimitResponse'
+        '500':
+          $ref: '#/components/responses/ProtocolServerErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableResponse'
   /v1/account/device-approvals/{userCode}:
     parameters:
       - $ref: '#/components/parameters/UserCodeParam'
@@ -2731,6 +2959,15 @@ paths:
           response is a single-use initial access token (`token_type` `DPoP`,
           `scope` `tereo:device-registration`, 300 seconds) good only for
           `POST /oauth/register`.
+
+        A registered device gets ordinary access tokens with `client_credentials`
+        and a `private_key_jwt` assertion (`client_assertion_type`,
+        `client_assertion`) in place of a secret; any request carrying either is
+        taken as a device's. Those carry the claim
+        `tereo_device: { id, service, owner: { type, id } }`. A device refused for
+        its own status gets 400 `unauthorized_client` with `tereo_device_status`
+        (`revoked`, or `reenrolment_required`, which is answered before the
+        assertion is checked since such a device has no keys left).
 
         Confidential clients authenticate with HTTP Basic (`client_secret_basic`
         only; client id and secret form-urlencoded before base64, per RFC 6749
@@ -29486,6 +29723,16 @@ components:
       type: http
       scheme: basic
       description: Client ID and secret for OAuth client authentication (Basic Auth)
+    DPoPToken:
+      type: http
+      scheme: DPoP
+      description: |
+        A DPoP-bound token (RFC 9449), sent as `Authorization: DPoP <token>` with a
+        `DPoP` proof header signed by the key it is bound to and carrying `ath`, the
+        base64url SHA-256 of the token. Used for device enrolment only: the single-use
+        initial access token at `POST /oauth/register`, and a device's registration
+        access token at `/oauth/register/{clientId}`. Core's `/v1` API takes the
+        device's ordinary Bearer access token.
     ScimBearer:
       type: http
       scheme: bearer
@@ -30645,6 +30892,12 @@ components:
               error_description:
                 description: A human-readable explanation of the error
                 type: string
+              tereo_device_status:
+                description: On `POST /oauth/token`, when a device is refused for its own status (`unauthorized_client`), that status, so its client knows to stop or to re-enrol
+                type: string
+                enum:
+                  - revoked
+                  - reenrolment_required
     ConflictResponse:
       description: Conflict - resource already exists
       headers:
@@ -31664,6 +31917,31 @@ components:
             required:
               - error
               - error_description
+    DpopUnauthorizedResponse:
+      description: |
+        `invalid_token`: the registration or initial access token is missing, unknown,
+        used, expired or replaced, the device is not active, or (RFC 9449 section 7.1)
+        the proof is missing or invalid (`invalid_dpop_proof`, also 401 here), or not
+        signed by one of the device's registered keys.
+      headers:
+        WWW-Authenticate:
+          description: A `DPoP` challenge, e.g. `DPoP error="invalid_token", algs="ES256 ES384 ES512"`
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - error
+            properties:
+              error:
+                type: string
+                enum:
+                  - invalid_token
+                  - invalid_dpop_proof
+              error_description:
+                type: string
     ProtocolNotFoundResponse:
       description: Not found
       headers:
@@ -32533,10 +32811,11 @@ components:
           type: array
           items:
             type: string
-          description: '`client_secret_basic` for confidential clients, `none` for public ones; `client_secret_post` is not accepted.'
+          description: '`client_secret_basic` for confidential clients, `none` for public ones, `private_key_jwt` for devices; `client_secret_post` is not accepted.'
           examples:
             - - client_secret_basic
               - none
+              - private_key_jwt
         introspection_endpoint_auth_methods_supported:
           type: array
           items:
@@ -32556,6 +32835,19 @@ components:
           type: string
           format: uri
           description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+        registration_endpoint:
+          type: string
+          format: uri
+          description: RFC 7591 registration endpoint (`POST /oauth/register`), for approved devices only
+        token_endpoint_auth_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+          description: The algorithms of a device's `private_key_jwt` assertion
+          examples:
+            - - ES256
+              - ES384
+              - ES512
         dpop_signing_alg_values_supported:
           type: array
           items:
@@ -32727,6 +33019,19 @@ components:
           type: string
           format: uri
           description: RFC 8628 device authorization endpoint (`POST /oauth/device-authorization`)
+        registration_endpoint:
+          type: string
+          format: uri
+          description: RFC 7591 registration endpoint (`POST /oauth/register`), for approved devices only
+        token_endpoint_auth_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+          description: The algorithms of a device's `private_key_jwt` assertion
+          examples:
+            - - ES256
+              - ES384
+              - ES512
         dpop_signing_alg_values_supported:
           type: array
           items:
@@ -32972,6 +33277,28 @@ components:
           type: string
           enum:
             - client_credentials
+        client_assertion_type:
+          type: string
+          maxLength: 200
+          enum:
+            - urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+          description: |
+            A device authenticates with `private_key_jwt` (RFC 7523 section 2.2)
+            instead of a secret: send this with `client_assertion` and no Basic
+            credentials.
+        client_assertion:
+          type: string
+          maxLength: 2048
+          description: |
+            A JWT signed with one of the device's registered keys: header `alg`
+            (`ES256`, `ES384` or `ES512`) and `kid` (the key's RFC 7638 thumbprint
+            when it registered none); claims `iss` and `sub` the `client_id`, `aud`
+            core's issuer or the token endpoint URL, `exp` at most 300 seconds ahead,
+            a unique `jti`, and `iat`. A device may use only the `client_credentials`
+            grant; it gets a `Bearer` token with an empty `scope`. A failed assertion
+            is 401 `invalid_client`; a device that is not `active` or whose owner or
+            organization is inactive is 400 `unauthorized_client`; 503
+            `temporarily_unavailable` when Redis (the `jti` replay cache) is down.
         scope:
           type: string
           maxLength: 1000
@@ -34573,6 +34900,149 @@ components:
         client_id:
           type: string
           maxLength: 64
+    DeviceJwk:
+      type: object
+      description: A public EC key (RFC 7517) on P-256, P-384 or P-521 (`ES256`, `ES384`, `ES512`), without private parameters
+      additionalProperties: true
+      required:
+        - kty
+        - crv
+        - x
+        - 'y'
+      properties:
+        kty:
+          const: EC
+        crv:
+          type: string
+          enum:
+            - P-256
+            - P-384
+            - P-521
+        x:
+          type: string
+        'y':
+          type: string
+        kid:
+          type: string
+          description: Defaults to the key's RFC 7638 thumbprint
+        alg:
+          type: string
+          enum:
+            - ES256
+            - ES384
+            - ES512
+    DeviceRegistrationRequest:
+      type: object
+      additionalProperties: false
+      description: RFC 7591 section 2, limited to what a device may say. Any other field is refused.
+      required:
+        - client_name
+        - jwks
+        - token_endpoint_auth_method
+        - grant_types
+      properties:
+        client_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        jwks:
+          type: object
+          additionalProperties: false
+          required:
+            - keys
+          properties:
+            keys:
+              type: array
+              minItems: 1
+              maxItems: 2
+              description: One or two public keys of the service's allowed algorithms. At enrolment, one must be the key the enrolment was approved for. Two keys let a new key overlap the old when rotating.
+              items:
+                $ref: '#/components/schemas/DeviceJwk'
+        token_endpoint_auth_method:
+          type: string
+          enum:
+            - private_key_jwt
+        grant_types:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: string
+            enum:
+              - client_credentials
+        software_id:
+          type: string
+          minLength: 1
+          maxLength: 255
+        software_version:
+          type: string
+          minLength: 1
+          maxLength: 64
+    DeviceUpdateRegistrationRequest:
+      allOf:
+        - $ref: '#/components/schemas/DeviceRegistrationRequest'
+        - type: object
+          properties:
+            client_id:
+              type: string
+              description: Optional; when sent it must be the client in the URL
+    DeviceRegistrationResponse:
+      type: object
+      description: RFC 7591 section 3.2.1 and RFC 7592 section 3
+      required:
+        - client_id
+        - client_id_issued_at
+        - client_name
+        - jwks
+        - token_endpoint_auth_method
+        - grant_types
+        - registration_access_token
+        - registration_client_uri
+        - tereo_device_id
+      properties:
+        client_id:
+          type: string
+        client_id_issued_at:
+          type: integer
+          description: Unix time the device was first registered
+        client_name:
+          type: string
+        jwks:
+          type: object
+          required:
+            - keys
+          properties:
+            keys:
+              type: array
+              items:
+                $ref: '#/components/schemas/DeviceJwk'
+        token_endpoint_auth_method:
+          type: string
+          enum:
+            - private_key_jwt
+        grant_types:
+          type: array
+          items:
+            type: string
+            enum:
+              - client_credentials
+        software_id:
+          type: string
+        software_version:
+          type: string
+        registration_access_token:
+          type: string
+          description: |
+            Sent as `Authorization: DPoP <token>` to `registration_client_uri`. Every
+            successful call there returns a new one; the previous stays valid until
+            the new one is first used, so a lost response never strands the device.
+        registration_client_uri:
+          type: string
+          format: uri
+        tereo_device_id:
+          type: string
+          format: uuid
+          description: The device's id in `/v1/account/devices` and `/v1/admin/devices`
     Client:
       type: object
       required:

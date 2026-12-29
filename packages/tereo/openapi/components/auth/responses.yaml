@@ -184,6 +184,10 @@ OAuth2ErrorResponse:
           error_description:
             description: A human-readable explanation of the error
             type: string
+          tereo_device_status:
+            description: On `POST /oauth/token`, when a device is refused for its own status (`unauthorized_client`), that status, so its client knows to stop or to re-enrol
+            type: string
+            enum: [revoked, reenrolment_required]
 
 ArchivedResponse:
   description: Conflict - the resource is archived; restore it before modifying it

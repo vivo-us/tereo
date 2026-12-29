@@ -14,6 +14,19 @@ export const PUBLIC: Allowlist = [
     "RFC 8628 device authorization: a public enrolment client and a DPoP proof, not a bearer token",
   ],
   [
+    "post",
+    "/oauth/register",
+    "RFC 7591 registration with a DPoP-bound initial access token, not a bearer token",
+  ],
+  ...(["get", "put", "delete"] as const).map(
+    (method) =>
+      [
+        method,
+        "/oauth/register/:clientId",
+        "RFC 7592 client management with a DPoP-bound registration access token, not a bearer token",
+      ] as const
+  ),
+  [
     "get",
     "/scim/v2/ServiceProviderConfig",
     "SCIM connection token, not a bearer access token",
@@ -666,6 +679,10 @@ export const PROTOCOL: Allowlist = [
   ["post", "/oauth/introspect", "RFC 7662 §2"],
   ["post", "/oauth/revoke", "RFC 7009 §2"],
   ["post", "/oauth/device-authorization", "RFC 8628 §3.1"],
+  ["post", "/oauth/register", "RFC 7591 §3"],
+  ["get", "/oauth/register/:clientId", "RFC 7592 §2.1"],
+  ["put", "/oauth/register/:clientId", "RFC 7592 §2.2"],
+  ["delete", "/oauth/register/:clientId", "RFC 7592 §2.3"],
   ["get", "/oauth/userinfo", "OpenID Connect Core §5.3"],
   ["post", "/oauth/userinfo", "OpenID Connect Core §5.3"],
   ["get", "/oauth/end-session", "OpenID Connect RP-Initiated Logout §2"],

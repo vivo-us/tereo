@@ -1105,6 +1105,10 @@ paths:
     $ref: "./paths/auth/well-known.yaml#/~1.well-known~1jwks.json"
   /oauth/device-authorization:
     $ref: "./paths/auth/oauth-devices.yaml#/~1oauth~1device-authorization"
+  /oauth/register:
+    $ref: "./paths/auth/oauth-devices.yaml#/~1oauth~1register"
+  /oauth/register/{clientId}:
+    $ref: "./paths/auth/oauth-devices.yaml#/~1oauth~1register~1{clientId}"
   /v1/account/device-approvals/{userCode}:
     $ref: "./paths/auth/account-devices.yaml#/~1account~1device-approvals~1{userCode}"
   /v1/account/device-approvals/{userCode}/approve:
@@ -1535,6 +1539,8 @@ components:
       $ref: "./components/security.yaml#/BearerAuth"
     ClientCredentials:
       $ref: "./components/security.yaml#/ClientCredentials"
+    DPoPToken:
+      $ref: "./components/security.yaml#/DPoPToken"
     ScimBearer:
       $ref: "./components/security.yaml#/ScimBearer"
 
@@ -1865,6 +1871,14 @@ components:
       $ref: "./components/auth/device-schemas.yaml#/DeviceAuthorizationResponse"
     DeviceCodeTokenRequest:
       $ref: "./components/auth/device-schemas.yaml#/DeviceCodeTokenRequest"
+    DeviceJwk:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceJwk"
+    DeviceRegistrationRequest:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceRegistrationRequest"
+    DeviceUpdateRegistrationRequest:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceUpdateRegistrationRequest"
+    DeviceRegistrationResponse:
+      $ref: "./components/auth/device-schemas.yaml#/DeviceRegistrationResponse"
     Client:
       $ref: "./components/auth/schemas.yaml#/Client"
     ClientUser:
