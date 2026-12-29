@@ -179,6 +179,15 @@ export const startTereoEvents = (deps: TereoEventsDeps): (() => void) => {
       deps.onEvent({ type: "organization", payload })
   );
   socket.on(
+    "auth:devices:changed",
+    (payload: {
+      deviceId: string;
+      organizationId: string;
+      reason: string;
+      timestamp: number;
+    }) => deps.onEvent({ type: "devices", payload })
+  );
+  socket.on(
     "auth:session:revoked",
     (payload: { sessionId: string; timestamp: number }) => {
       deps.onEvent({ type: "session-revoked", payload });

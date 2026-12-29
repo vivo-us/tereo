@@ -22,6 +22,12 @@ export const ConsentPage = lazy(() =>
   }))
 );
 
+export const DevicePage = lazy(() =>
+  import("./components/device/DevicePage").then((m) => ({
+    default: m.DevicePage,
+  }))
+);
+
 export const ForgotPasswordPage = lazy(() =>
   import("./components/password/ForgotPasswordPage").then((m) => ({
     default: m.ForgotPasswordPage,

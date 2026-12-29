@@ -11,7 +11,11 @@ import {
 describe("public types", () => {
   it("TereoEvent is the closed set of event types", () => {
     expectTypeOf<TereoEvent["type"]>().toEqualTypeOf<
-      "permissions" | "organization" | "session-revoked" | "reconnected"
+      | "permissions"
+      | "organization"
+      | "session-revoked"
+      | "devices"
+      | "reconnected"
     >();
   });
 

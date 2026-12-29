@@ -3,7 +3,7 @@ export interface User {
   email: string;
   name: string | null;
   isActive: boolean;
-  userType: "human" | "service_account" | "guest";
+  userType: "human" | "service_account" | "guest" | "device";
   /** When a guest's access ends; null for everyone else. */
   expiresAt: string | null;
   /** A guest past `expiresAt` is `expired`; an admin's deactivation is `deactivated`. */

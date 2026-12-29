@@ -15,6 +15,16 @@ export type TereoEvent =
       type: "session-revoked";
       payload: { sessionId: string; timestamp: number };
     }
+  // A device the user owns or may see changed.
+  | {
+      type: "devices";
+      payload: {
+        deviceId: string;
+        organizationId: string;
+        reason: string;
+        timestamp: number;
+      };
+    }
   // The socket connected again after a drop: anything may have changed
   // while it was down.
   | { type: "reconnected"; payload: { timestamp: number } };

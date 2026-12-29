@@ -14,6 +14,7 @@ import {
   ClientList,
   Dashboard,
   DefaultBrandingPage,
+  DeviceList,
   GroupDetail,
   GroupList,
   GuestList,
@@ -64,6 +65,10 @@ export const authAdminRoute: RouteObject = {
     {
       path: "users/:userId",
       element: gated("users", suspended(UserDetail)),
+    },
+    {
+      path: "devices",
+      element: gated("devices", suspended(DeviceList)),
     },
     {
       path: "groups",

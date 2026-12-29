@@ -39,6 +39,22 @@ describe("core's auth config", () => {
     });
   });
 
+  it("refreshes the device lists when a device changes", () => {
+    const invalidate = vi
+      .spyOn(queryClient, "invalidateQueries")
+      .mockResolvedValue();
+    config.onEvent?.({
+      type: "devices",
+      payload: {
+        deviceId: "d1",
+        organizationId: "o1",
+        reason: "revoked",
+        timestamp: 1,
+      },
+    });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["devices"] });
+  });
+
   it("ignores other events", () => {
     const invalidate = vi
       .spyOn(queryClient, "invalidateQueries")

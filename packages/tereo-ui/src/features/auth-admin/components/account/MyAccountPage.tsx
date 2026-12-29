@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { formatDateTime } from "@/utils/formatDate";
 import RevokeButton from "./buttons/RevokeButton";
 import ProfilePhoto from "./ProfilePhoto";
+import { MyDevices } from "./MyDevices";
 import { useState } from "react";
 import "./styles.css";
 import {
@@ -174,6 +175,7 @@ export const MyAccountPage = () => {
               </Button>
             )}
           </Card>
+          <MyDevices />
         </Col>
         <Col>
           <ListCard

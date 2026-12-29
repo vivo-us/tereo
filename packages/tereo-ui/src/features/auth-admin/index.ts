@@ -40,6 +40,12 @@ export const DefaultBrandingPage = lazy(() =>
   }))
 );
 
+export const DeviceList = lazy(() =>
+  import("./components/devices/DeviceList").then((m) => ({
+    default: m.DeviceList,
+  }))
+);
+
 export const GroupDetail = lazy(() =>
   import("./components/groups/GroupDetail").then((m) => ({
     default: m.GroupDetail,
