@@ -1,5 +1,5 @@
 import { lockAndCountOwnerSlotTx, ownerLimit } from "./limits.js";
-import { disconnectTokenSocketsTx } from "../realtime.js";
+import type { DeviceChangePayload } from "@tereo-io/sdk/realtime";
 import { emitTx, logAuditTx } from "../outbox.js";
 import type { DeviceRow } from "../db/devices.js";
 import { parseDevicePolicy } from "./policy.js";
@@ -7,6 +7,10 @@ import type { Prisma } from "../db/prisma.js";
 import { ConflictError } from "../errors.js";
 import { storedKeys } from "./keys.js";
 import db from "../db/index.js";
+import {
+  disconnectTokenSocketsTx,
+  notifyDeviceChangedTx,
+} from "../realtime.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -118,6 +122,23 @@ export const emitDeviceEventTx = async (
       ...extra,
     },
   });
+  // A moved device's previous owner refreshes too: it left their list.
+  const from = extra.from as { type?: string; id?: string } | undefined;
+  const owners = [
+    device.ownerUserId,
+    from?.type === "user" ? from.id : undefined,
+  ].filter((id): id is string => !!id);
+  await notifyDeviceChangedTx(
+    tx,
+    {
+      deviceId: device.id,
+      organizationId: device.organizationId,
+      reason: eventType.slice(
+        "tereo.auth.device.".length
+      ) as DeviceChangePayload["reason"],
+    },
+    owners
+  );
 };
 
 /** 409 `device_revoked` for a device that is: revocation is final. */

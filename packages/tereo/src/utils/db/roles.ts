@@ -1682,3 +1682,40 @@ export const listHeldRoleIds = async (
       select: { roleId: true },
     })
   ).map((ur) => ur.roleId);
+
+/**
+ * Active users whose global roles, held directly or through a global group,
+ * carry one of `names`: candidates only, as expiry floors and service access
+ * approvals are left to `getUserPermissions`, which callers check them with.
+ */
+export const findGlobalHolderCandidates = async (
+  names: string[]
+): Promise<string[]> => {
+  if (names.length === 0) return [];
+  const rows = await prisma.$queryRaw<{ user_id: string }[]>`
+    SELECT DISTINCT a.user_id
+    FROM (
+      SELECT ur.user_id, ur.role_id
+      FROM "auth"."user_roles" ur
+      WHERE ur.organization_id IS NULL
+        AND (ur.expires_at IS NULL OR ur.expires_at > ${new Date()})
+      UNION ALL
+      SELECT gm.user_id, gr.role_id
+      FROM "auth"."group_members" gm
+      JOIN "auth"."groups" g ON g.id = gm.group_id
+      JOIN "auth"."group_roles" gr ON gr.group_id = g.id
+      WHERE g.organization_id IS NULL AND g.archived_at IS NULL
+    ) a
+    JOIN "auth"."users" u ON u.id = a.user_id
+    JOIN "auth"."roles" r ON r.id = a.role_id
+    JOIN "auth"."role_permissions" rp ON rp.role_id = r.id
+    JOIN "auth"."permissions" p ON p.id = rp.permission_id
+    WHERE u.is_active
+      AND u.user_type <> 'device'
+      AND r.archived_at IS NULL
+      AND r.retired_at IS NULL
+      AND p.retired_at IS NULL
+      AND p.name = ANY(${names}::text[])
+  `;
+  return rows.map((r) => r.user_id);
+};
