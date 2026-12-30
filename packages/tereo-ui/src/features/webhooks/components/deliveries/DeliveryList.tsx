@@ -40,7 +40,6 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
       {
         title: "Status",
         dataKey: "status",
-        width: "7rem",
         cellElement: (d) => <DeliveryStatusBadge status={d.status} />,
       },
       {
@@ -55,40 +54,37 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
       {
         title: "Attempts",
         dataKey: "attempts",
-        width: "6rem",
         align: "center",
       },
       {
         title: "Response",
         dataKey: "httpStatus",
-        width: "7rem",
         align: "center",
         cellElement: (d) => d.httpStatus ?? dash,
       },
       {
         title: "Created",
         dataKey: "createdAt",
-        width: "12rem",
+        minWidth: "8.5rem",
         cellElement: (d) => formatDateTime(d.createdAt),
       },
       {
         title: "Last Attempt",
         dataKey: "lastAttemptAt",
-        width: "12rem",
+        minWidth: "8.5rem",
         cellElement: (d) =>
           d.lastAttemptAt ? formatDateTime(d.lastAttemptAt) : dash,
       },
       {
         title: "Completed",
         dataKey: "completedAt",
-        width: "12rem",
+        minWidth: "8.5rem",
         cellElement: (d) =>
           d.completedAt ? formatDateTime(d.completedAt) : dash,
       },
       {
         title: "Actions",
         disableRowClick: true,
-        width: "6rem",
         align: "center",
         cellElement: (d) => (
           <RetryDeliveryButton endpoint={endpoint} delivery={d} compact />

@@ -36,7 +36,6 @@ export const ServiceAccessSection = ({
     {
       title: "Kind",
       dataKey: "kind",
-      width: "7rem",
       cellElement: (a) => KIND_LABEL[a.kind],
     },
     {
@@ -47,7 +46,6 @@ export const ServiceAccessSection = ({
     {
       title: "Status",
       dataKey: "status",
-      width: "7rem",
       cellElement: (a) => <AccessStatusBadge status={a.status} />,
     },
     {
@@ -57,7 +55,6 @@ export const ServiceAccessSection = ({
     },
     {
       title: "Actions",
-      width: "12rem",
       align: "right",
       hidden: !canDecide,
       cellElement: (a) => (

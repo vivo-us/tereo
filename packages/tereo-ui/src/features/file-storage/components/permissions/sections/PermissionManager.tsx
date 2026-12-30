@@ -36,7 +36,6 @@ export const PermissionManager = ({
       {
         title: "User",
         dataKey: "userId",
-        width: "20rem",
         cellElement: (permission) => (
           <div>
             <div className="k-text-semibold">
@@ -53,7 +52,6 @@ export const PermissionManager = ({
       {
         title: "Read",
         dataKey: "canRead",
-        width: "8rem",
         align: "center",
         cellElement: (permission) =>
           permission.canRead ? (
@@ -65,7 +63,6 @@ export const PermissionManager = ({
       {
         title: "Write",
         dataKey: "canWrite",
-        width: "8rem",
         align: "center",
         cellElement: (permission) =>
           permission.canWrite ? (
@@ -77,7 +74,6 @@ export const PermissionManager = ({
       {
         title: "Delete",
         dataKey: "canDelete",
-        width: "8rem",
         align: "center",
         cellElement: (permission) =>
           permission.canDelete ? (
@@ -89,13 +85,12 @@ export const PermissionManager = ({
       {
         title: "Granted At",
         dataKey: "grantedAt",
-        width: "12rem",
+        minWidth: "8.5rem",
         cellElement: (permission) => formatDateTime(permission.grantedAt),
       },
       {
         title: "Actions",
         disableRowClick: true,
-        width: "7rem",
         align: "center",
         cellElement: (permission) => {
           if (!canManage) return null;

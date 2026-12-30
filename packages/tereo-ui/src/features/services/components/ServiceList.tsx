@@ -70,7 +70,6 @@ export const ServiceList = () => {
       {
         title: "Status",
         dataKey: "isActive",
-        width: "7rem",
         align: "center",
         cellElement: (s) => <ServiceStatusBadge isActive={s.isActive} />,
       },

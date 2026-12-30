@@ -59,12 +59,11 @@ export const ClientList = () => {
         title: "Grant Types",
         dataKey: "grantTypes",
         cellElement: (client) => client.grantTypes.length,
-        width: "8rem",
       },
       {
         title: "Type",
         dataKey: "clientType",
-        width: "10rem",
+        minWidth: "8.5rem",
         cellElement: (client) => (
           <span className="t-client-type">
             <FontAwesomeIcon
@@ -77,7 +76,6 @@ export const ClientList = () => {
       {
         title: "Service Acct",
         dataKey: "id",
-        width: "8rem",
         align: "center",
         cellElement: (client) =>
           client.serviceAccountUser ? (
@@ -89,7 +87,6 @@ export const ClientList = () => {
       {
         title: "Actions",
         disableRowClick: true,
-        width: "7rem",
         align: "center",
         cellElement: (client) =>
           !client.service &&

@@ -41,14 +41,12 @@ export const PermissionList = () => {
       {
         title: "Org-assignable",
         dataKey: "orgAssignable",
-        width: "9rem",
         align: "center",
         cellElement: (p) => <OrgAssignableBadge permission={p} />,
       },
       {
         title: "Status",
         dataKey: "retiredAt",
-        width: "7rem",
         align: "center",
         cellElement: (p) => <PermissionStatusBadge permission={p} />,
       },

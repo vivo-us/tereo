@@ -16,7 +16,6 @@ import type {
 
 const statusColumn = <T extends Retirable>(): TableColumn<T> => ({
   title: "Status",
-  width: "7rem",
   align: "center",
   cellElement: (item) => <RetirementBadge item={item} />,
 });
@@ -46,7 +45,7 @@ const roleColumns: TableColumn<DeclaredSystemRole>[] = [
 
 const bucketColumns: TableColumn<DeclaredBucket>[] = [
   { title: "Name", cellElement: (b) => mono(b.name) },
-  { title: "Policy", dataKey: "policy", width: "8rem" },
+  { title: "Policy", dataKey: "policy" },
   statusColumn(),
 ];
 

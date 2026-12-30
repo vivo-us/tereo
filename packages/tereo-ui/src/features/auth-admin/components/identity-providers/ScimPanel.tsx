@@ -195,11 +195,13 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
     {
       title: "Created",
       dataKey: "createdAt",
+      minWidth: "8.5rem",
       cellElement: (t) => formatDateTime(t.createdAt),
     },
     {
       title: "Last used",
       dataKey: "lastUsedAt",
+      minWidth: "8.5rem",
       cellElement: (t) =>
         t.lastUsedAt ? formatDateTime(t.lastUsedAt) : "never",
     },
@@ -220,7 +222,6 @@ export const ScimPanel = ({ providerId }: ScimPanelProps) => {
     {
       title: "Actions",
       hidden: !canWrite,
-      width: "7rem",
       align: "center",
       cellElement: (t) =>
         t.revokedAt ? null : (

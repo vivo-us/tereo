@@ -84,13 +84,11 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
       {
         title: "Members",
         dataKey: "memberCount",
-        width: "7rem",
         align: "center",
       },
       {
         title: "Actions",
         disableRowClick: true,
-        width: "7rem",
         align: "center",
         cellElement: (group) => <ArchiveRestoreGroupButton group={group} />,
       },

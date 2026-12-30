@@ -18,7 +18,6 @@ const timestamp = (
 ): TableColumn<AuditLogEntry> => ({
   title: "Timestamp",
   dataKey: "createdAt",
-  width: "11rem",
   cellElement: (entry) =>
     opener(
       entry,
@@ -31,7 +30,6 @@ const timestamp = (
 const action: TableColumn<AuditLogEntry> = {
   title: "Action",
   dataKey: "action",
-  width: "7rem",
   align: "center",
   cellElement: (entry) => (
     <Badge variant={actionVariant(entry.action)}>{entry.action}</Badge>
@@ -41,7 +39,6 @@ const action: TableColumn<AuditLogEntry> = {
 const user: TableColumn<AuditLogEntry> = {
   title: "User",
   dataKey: "userId",
-  width: "16rem",
   cellElement: (entry) => (
     <span
       className="t-truncate"
@@ -55,7 +52,6 @@ const user: TableColumn<AuditLogEntry> = {
 const organization: TableColumn<AuditLogEntry> = {
   title: "Organization",
   dataKey: "organizationId",
-  width: "12rem",
   cellElement: (entry) => (
     <span className="t-truncate" title={entry.organizationId ?? undefined}>
       {formatOrganization(entry)}
@@ -66,13 +62,11 @@ const organization: TableColumn<AuditLogEntry> = {
 const source: TableColumn<AuditLogEntry> = {
   title: "Source",
   dataKey: "source",
-  width: "10rem",
 };
 
 const entityType: TableColumn<AuditLogEntry> = {
   title: "Entity Type",
   dataKey: "entityType",
-  width: "11rem",
   cellElement: (entry) => formatEntityType(entry.entityType),
 };
 

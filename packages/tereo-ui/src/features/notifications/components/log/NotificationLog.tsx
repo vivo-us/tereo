@@ -68,11 +68,10 @@ export const NotificationLog = () => {
 
   const columns: TableColumn<NotificationLogListItem>[] = useMemo(
     () => [
-      { title: "Channel", dataKey: "channel", width: "6rem" },
+      { title: "Channel", dataKey: "channel" },
       {
         title: "Status",
         dataKey: "status",
-        width: "7rem",
         cellElement: (n) => <NotificationStatusBadge status={n.status} />,
       },
       {
@@ -98,13 +97,13 @@ export const NotificationLog = () => {
       {
         title: "Created",
         dataKey: "createdAt",
-        width: "14rem",
+        minWidth: "8.5rem",
         cellElement: (n) => formatDateTime(n.createdAt),
       },
       {
         title: "Sent",
         dataKey: "sentAt",
-        width: "14rem",
+        minWidth: "8.5rem",
         cellElement: (n) => (n.sentAt ? formatDateTime(n.sentAt) : "—"),
       },
     ],

@@ -78,7 +78,7 @@ export const ConnectionList = () => {
           </div>
         ),
       },
-      { title: "Channel", dataKey: "channel", width: "7rem" },
+      { title: "Channel", dataKey: "channel" },
       {
         title: "Server",
         dataKey: "settings",
@@ -102,7 +102,6 @@ export const ConnectionList = () => {
       {
         title: "Status",
         dataKey: "isEnabled",
-        width: "12rem",
         cellElement: (c) => (
           <Row size="sm" align="center" wrap inline>
             {c.isDefault && (
@@ -130,7 +129,6 @@ export const ConnectionList = () => {
       {
         title: "Limit",
         dataKey: "maxPerMinute",
-        width: "8rem",
         cellElement: (c) =>
           c.maxPerMinute ? (
             `${c.maxPerMinute} / min`
@@ -143,7 +141,6 @@ export const ConnectionList = () => {
             {
               title: "",
               dataKey: "id",
-              width: "11rem",
               cellElement: (c: NotificationConnection) => (
                 <RowActions align="end">
                   <IconButton

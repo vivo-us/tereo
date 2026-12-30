@@ -113,6 +113,7 @@ const ObjectVersionsModal = ({
       {
         title: "Created",
         dataKey: "createdAt",
+        minWidth: "8.5rem",
         cellElement: (v) => formatDateTime(v.createdAt),
       },
       {

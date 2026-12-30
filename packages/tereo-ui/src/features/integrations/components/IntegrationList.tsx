@@ -57,7 +57,6 @@ export const IntegrationList = () => {
       {
         title: "Status",
         dataKey: "isActive",
-        width: "7rem",
         align: "center",
         cellElement: (i) => <IntegrationStatusBadge isActive={i.isActive} />,
       },

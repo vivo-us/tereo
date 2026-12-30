@@ -34,7 +34,6 @@ export const EventTypeList = () => {
       {
         title: "Service",
         dataKey: "serviceName",
-        width: "14rem",
         cellElement: (et) => (
           <span title={`Namespace: ${et.source}`}>{et.serviceName}</span>
         ),
@@ -42,7 +41,6 @@ export const EventTypeList = () => {
       {
         title: "State",
         dataKey: "retiredAt",
-        width: "10rem",
         cellElement: (et) =>
           et.retiredAt ? (
             <Badge
@@ -66,7 +64,7 @@ export const EventTypeList = () => {
       {
         title: "Registered",
         dataKey: "createdAt",
-        width: "9rem",
+        minWidth: "9rem",
         cellElement: (et) => formatDate(et.createdAt),
       },
     ],
