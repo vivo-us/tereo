@@ -23,8 +23,15 @@ export const WebhookEndpointList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
   const { search } = useWebhooksOrganization();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteWebhookEndpoints();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteWebhookEndpoints();
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const columns: TableColumn<WebhookEndpoint>[] = useMemo(
@@ -128,7 +135,9 @@ export const WebhookEndpointList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

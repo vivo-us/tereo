@@ -16,8 +16,15 @@ import { useAuth } from "@/lib/auth";
 export const ServiceList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteServices();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteServices();
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const columns: TableColumn<ServiceListItem>[] = useMemo(
@@ -105,7 +112,9 @@ export const ServiceList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

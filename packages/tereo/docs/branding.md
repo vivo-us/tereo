@@ -30,7 +30,7 @@ Text is rendered as text, never HTML. Every slot is nullable and `null` means in
 other than login (2FA, org select, change password, consent, logout, set password) take the app
 name, logos, favicon, colours, layout, background and footer links and keep their stock wording.
 
-**Colours.** The keys are the 51 `--k-*` custom properties of `@kosmeo-ui/react` whose name has
+**Colours.** The keys are the 61 `--k-*` custom properties of `@kosmeo-ui/react` whose name has
 `color` or `shadow` (`src/definitions/brandingTokens.ts`; a conventions test keeps it equal to the
 installed stylesheet). A value is `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, or `rgb()`, `rgba()`,
 `hsl()`, `hsla()`, `oklch()` holding only numbers (optionally signed, so a hue may be negative, each

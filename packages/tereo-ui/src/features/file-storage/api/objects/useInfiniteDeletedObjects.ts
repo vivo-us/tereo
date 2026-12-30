@@ -23,6 +23,9 @@ interface DeletedListResponse {
 
 const PAGE_LIMIT = 50;
 
+// These tables have no sort, filters or page size to change.
+const ignoreQuery = () => {};
+
 /** `GET /buckets/:name/objects?deleted=true` under `prefix`, in key order. */
 const useInfiniteDeletedObjects = (
   bucketName: string | undefined,
@@ -73,13 +76,10 @@ const useInfiniteDeletedObjects = (
     queryRef.current = query;
   });
 
-  // InfiniteScroll asks for the next page with offset > 0; the first page is
-  // driven by `enabled`.
-  const onQueryChange = useCallback((newQueryString: string) => {
-    const offset = new URLSearchParams(newQueryString).get("offset");
-    if (!offset || offset === "0") return;
+  const loadMore = useCallback(() => {
     const q = queryRef.current;
-    if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage();
+    // The default cancels and resends a request already in flight.
+    if (q.hasNextPage) void q.fetchNextPage({ cancelRefetch: false });
   }, []);
 
   const reload = useCallback(() => {
@@ -94,10 +94,11 @@ const useInfiniteDeletedObjects = (
     data: allData,
     hasMore,
     isLoading: query.isLoading,
+    isLoadingMore: query.isFetchingNextPage,
     isReloading: query.isRefetching && allData.length > 0,
     error: query.error,
-    total: 0,
-    onQueryChange,
+    onQueryChange: ignoreQuery,
+    loadMore,
     reload,
   };
 };

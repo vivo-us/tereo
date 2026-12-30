@@ -14,8 +14,15 @@ import { useAuth } from "@/lib/auth";
 export const UserList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteUsers();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteUsers();
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const columns: TableColumn<User>[] = useMemo(
@@ -128,7 +135,9 @@ export const UserList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

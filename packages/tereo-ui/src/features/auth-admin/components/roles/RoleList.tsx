@@ -18,8 +18,15 @@ import "./styles.css";
 export const RoleList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteRoles();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteRoles();
   const [showCreateModal, setShowCreateModal] = useState(false);
   // Only for the Service filter's options: each row names its own service.
   const { data: services } = useServices();
@@ -173,7 +180,9 @@ export const RoleList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

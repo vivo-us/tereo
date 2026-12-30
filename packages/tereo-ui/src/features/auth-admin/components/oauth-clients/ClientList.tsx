@@ -17,8 +17,15 @@ import "./styles.css";
 export const ClientList = () => {
   const navigate = useNavigate();
   const { hasPermission, user } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteClients();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteClients();
   // Core deletes a client for its owner or a tereo.clients.admin holder, with
   // tereo.clients.delete.
   const mayDelete = hasPermission("tereo.clients.delete");
@@ -151,7 +158,9 @@ export const ClientList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

@@ -16,8 +16,15 @@ import PermissionDetailModal, {
 // and applied from their provisioning documents. Admins compose custom roles from them.
 export const PermissionList = () => {
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfinitePermissions();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfinitePermissions();
   const { data: services } = useServices();
   const [permission, setPermission] = useState<Permission | null>(null);
 
@@ -127,7 +134,9 @@ export const PermissionList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onRowClick={setPermission}

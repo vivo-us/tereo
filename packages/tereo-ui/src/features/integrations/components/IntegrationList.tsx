@@ -14,8 +14,15 @@ import { useAuth } from "@/lib/auth";
 export const IntegrationList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteIntegrations();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteIntegrations();
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const columns: TableColumn<Integration>[] = useMemo(
@@ -92,7 +99,9 @@ export const IntegrationList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

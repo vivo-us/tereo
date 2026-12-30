@@ -27,6 +27,9 @@ interface UseInfiniteSearchObjectsOptions {
 
 const PAGE_LIMIT = 50;
 
+// These tables have no sort, filters or page size to change.
+const ignoreQuery = () => {};
+
 const buildQueryString = (prefix: string, term: string): string => {
   const params = new URLSearchParams();
   // Express 5's simple query parser collapses repeated keys into an array, which
@@ -89,15 +92,10 @@ const useInfiniteSearchObjects = (
     queryRef.current = query;
   });
 
-  // InfiniteScroll fires onQueryChange in two cases: (1) initial mount /
-  // filter change with offset=0, and (2) scroll-to-bottom with offset>0.
-  // We only want to advance the cursor on case 2 — the initial fetch is
-  // already driven by useInfiniteQuery's enabled flag.
-  const onQueryChange = useCallback((newQueryString: string) => {
-    const offset = new URLSearchParams(newQueryString).get("offset");
-    if (!offset || offset === "0") return;
+  const loadMore = useCallback(() => {
     const q = queryRef.current;
-    if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage();
+    // The default cancels and resends a request already in flight.
+    if (q.hasNextPage) void q.fetchNextPage({ cancelRefetch: false });
   }, []);
 
   const reload = useCallback(() => {
@@ -112,10 +110,11 @@ const useInfiniteSearchObjects = (
     data: allData,
     hasMore,
     isLoading: query.isLoading,
+    isLoadingMore: query.isFetchingNextPage,
     isReloading: query.isRefetching && allData.length > 0,
     error: query.error,
-    total: 0,
-    onQueryChange,
+    onQueryChange: ignoreQuery,
+    loadMore,
     reload,
   };
 };

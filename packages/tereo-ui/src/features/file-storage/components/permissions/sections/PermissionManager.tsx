@@ -27,8 +27,15 @@ export const PermissionManager = ({
 }: PermissionManagerProps) => {
   const bucketName = bucket.name;
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfinitePermissions(bucketName);
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfinitePermissions(bucketName);
   const [showGrantModal, setShowGrantModal] = useState(false);
 
   const columns: TableColumn<BucketPermission>[] = useMemo(
@@ -177,7 +184,9 @@ export const PermissionManager = ({
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

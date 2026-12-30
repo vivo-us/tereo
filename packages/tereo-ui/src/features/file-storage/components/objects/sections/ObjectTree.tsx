@@ -109,8 +109,15 @@ const ObjectTree = () => {
     event.target.value = "";
   };
 
-  const { data, isLoading, hasMore, onQueryChange, reload } =
-    useInfiniteObjectPrefixes(bucketName, currentPrefix);
+  const {
+    data,
+    isLoading,
+    isLoadingMore,
+    hasMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteObjectPrefixes(bucketName, currentPrefix);
 
   const crumbs = useMemo(
     () => buildCrumbs(bucketName!, currentPrefix, setCurrentPrefix),
@@ -196,8 +203,10 @@ const ObjectTree = () => {
           bucketName={bucketName!}
           data={data}
           isLoading={isLoading}
+          isLoadingMore={isLoadingMore}
           hasMore={hasMore}
           onQueryChange={onQueryChange}
+          onLoadMore={loadMore}
           onReload={reload}
           onNavigateFolder={setCurrentPrefix}
           nameDisplayPrefix={currentPrefix}

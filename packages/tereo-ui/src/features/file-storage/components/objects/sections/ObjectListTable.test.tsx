@@ -42,8 +42,10 @@ const renderTable = () =>
       bucketName="b"
       data={entries}
       isLoading={false}
+      isLoadingMore={false}
       hasMore={false}
       onQueryChange={() => {}}
+      onLoadMore={() => {}}
       onReload={() => {}}
     />
   );

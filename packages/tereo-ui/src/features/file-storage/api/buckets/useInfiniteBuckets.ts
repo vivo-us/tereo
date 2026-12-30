@@ -12,18 +12,11 @@ interface BucketListResponse {
   prevCursor?: string | null;
 }
 
-const normalizeQuery = (queryString: string): string => {
-  const params = new URLSearchParams(queryString);
-  params.delete("offset");
-  return params.toString();
-};
-
 const useInfiniteBuckets = (): UseInfiniteReturn<Bucket> => {
   const { hasPermission, currentOrganization } = useAuth();
   const axios = useAxios("fileService");
 
   const [queryString, setQueryString] = useState("limit=10");
-  const lastQueryRef = useRef(queryString);
 
   const enabled = hasPermission("tereo.files.buckets.read");
 
@@ -38,7 +31,6 @@ const useInfiniteBuckets = (): UseInfiniteReturn<Bucket> => {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams(queryString);
-      params.delete("offset");
       if (pageParam) params.set("cursor", pageParam as string);
       const res = await axios.get<BucketListResponse>(
         `/buckets?${params.toString()}`
@@ -55,14 +47,13 @@ const useInfiniteBuckets = (): UseInfiniteReturn<Bucket> => {
   });
 
   const onQueryChange = useCallback((newQueryString: string) => {
-    const normalized = normalizeQuery(newQueryString);
-    if (normalized === lastQueryRef.current) {
-      const q = queryRef.current;
-      if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage();
-      return;
-    }
-    lastQueryRef.current = normalized;
-    setQueryString(normalized);
+    setQueryString(new URLSearchParams(newQueryString).toString());
+  }, []);
+
+  const loadMore = useCallback(() => {
+    const q = queryRef.current;
+    // The default cancels and resends a request already in flight.
+    if (q.hasNextPage) void q.fetchNextPage({ cancelRefetch: false });
   }, []);
 
   const reload = useCallback(() => {
@@ -77,10 +68,11 @@ const useInfiniteBuckets = (): UseInfiniteReturn<Bucket> => {
     data: allData,
     hasMore,
     isLoading: query.isLoading,
+    isLoadingMore: query.isFetchingNextPage,
     isReloading: query.isRefetching && allData.length > 0,
     error: query.error,
-    total: 0,
     onQueryChange,
+    loadMore,
     reload,
   };
 };

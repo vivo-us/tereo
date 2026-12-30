@@ -19,7 +19,6 @@ const useInfinitePermissions = (
   const axios = useAxios("fileService");
 
   const [queryString, setQueryString] = useState("limit=10");
-  const lastQueryRef = useRef(queryString);
 
   const enabled = hasPermission("tereo.files.permissions.read");
 
@@ -34,7 +33,6 @@ const useInfinitePermissions = (
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams(queryString);
-      params.delete("offset");
       // Core validates each id of the `in` list: drop empty entries ("a,,b").
       const userIds = params.get("filter[userId]");
       if (userIds) {
@@ -63,16 +61,13 @@ const useInfinitePermissions = (
   });
 
   const onQueryChange = useCallback((newQueryString: string) => {
-    const params = new URLSearchParams(newQueryString);
-    params.delete("offset");
-    const normalized = params.toString();
-    if (normalized === lastQueryRef.current) {
-      const q = queryRef.current;
-      if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage();
-      return;
-    }
-    lastQueryRef.current = normalized;
-    setQueryString(normalized);
+    setQueryString(new URLSearchParams(newQueryString).toString());
+  }, []);
+
+  const loadMore = useCallback(() => {
+    const q = queryRef.current;
+    // The default cancels and resends a request already in flight.
+    if (q.hasNextPage) void q.fetchNextPage({ cancelRefetch: false });
   }, []);
 
   const reload = useCallback(() => {
@@ -87,10 +82,11 @@ const useInfinitePermissions = (
     data: allData,
     hasMore,
     isLoading: query.isLoading,
+    isLoadingMore: query.isFetchingNextPage,
     isReloading: query.isRefetching && allData.length > 0,
     error: query.error,
-    total: 0,
     onQueryChange,
+    loadMore,
     reload,
   };
 };
