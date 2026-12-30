@@ -13,3 +13,23 @@
   flex-wrap: wrap;
   gap: 0.25rem;
 }
+
+/* The domains table needs more room than the details, so its column gets the
+   larger share. Where 42rem does not fit beside the details, it moves below
+   them and takes the full width. */
+.t-idp-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.t-idp-layout > .k-col {
+  flex: 1 1 20rem;
+  width: auto;
+  min-width: 0;
+}
+
+.t-idp-layout > .k-col:last-child {
+  flex: 2 1 42rem;
+}

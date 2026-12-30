@@ -14,6 +14,7 @@ import {
   Card,
   ConfirmationModal,
   IconButton,
+  Row,
   SectionHeader,
   Spinner,
   Table,
@@ -78,10 +79,10 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
     {
       title: "Actions",
       hidden: !canWrite,
-      width: "7rem",
+      width: "8.5rem",
       align: "center",
       cellElement: (d) => (
-        <>
+        <Row inline size="sm">
           <IconButton
             icon={faEdit}
             title="Edit"
@@ -98,7 +99,7 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
             size="sm"
             onClick={() => setRemoving(d)}
           />
-        </>
+        </Row>
       ),
     },
   ];
