@@ -34,6 +34,14 @@
   overflow-wrap: anywhere;
 }
 
+/* Notices between a page's header and its content. */
+.t-page-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.25rem 0 1rem;
+}
+
 /* A link in a chip takes the chip's colour, which the chip makes legible. */
 .t-role-chips .k-badge a.k-link {
   color: inherit;
