@@ -67,6 +67,7 @@ export const ClientDetail = () => {
                 <Button
                   key="branding"
                   variant="secondary"
+                  size="sm"
                   onClick={() =>
                     navigate(`/auth-admin/branding/clients/${client.id}`)
                   }
