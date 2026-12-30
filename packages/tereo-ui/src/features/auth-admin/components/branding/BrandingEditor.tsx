@@ -332,6 +332,25 @@ const EditorForm = ({
       )}
       <div className="t-branding-layout">
         <div className="t-branding-form">
+          {appliesToConsole && (
+            <section>
+              <h2>Console</h2>
+              <Checkbox
+                label="Also brand the admin console"
+                labelLocation="right"
+                checked={draft.applyToConsole}
+                disabled={locked}
+                onChange={(e) => patch({ applyToConsole: e.target.checked })}
+              />
+              {consoleHasOwnProfile && (
+                <p className="t-branding-hint">
+                  The admin console ({CORE_LOGIN_CLIENT_ID}) has its own
+                  branding profile, so this setting has no effect: the console
+                  follows that profile&apos;s setting.
+                </p>
+              )}
+            </section>
+          )}
           <section>
             <h2>Identity</h2>
             <Input
@@ -420,24 +439,6 @@ const EditorForm = ({
             </div>
             {mode === "light" ? mk("colorsLight") : mk("colorsDark")}
           </section>
-          {appliesToConsole && (
-            <section>
-              <h2>Console</h2>
-              <Checkbox
-                label="Also brand the admin console"
-                checked={draft.applyToConsole}
-                disabled={locked}
-                onChange={(e) => patch({ applyToConsole: e.target.checked })}
-              />
-              {consoleHasOwnProfile && (
-                <p className="t-branding-hint">
-                  The admin console ({CORE_LOGIN_CLIENT_ID}) has its own
-                  branding profile, so this setting has no effect: the console
-                  follows that profile&apos;s setting.
-                </p>
-              )}
-            </section>
-          )}
         </div>
         <div className="t-branding-side">
           <BrandingPreview draft={draft} inherited={profile.inherited} />
