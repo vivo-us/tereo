@@ -166,7 +166,6 @@ export const OrganizationDetail = () => {
     <Page padded fillHeight>
       <PageHeader
         title={organization.name}
-        subtitle={organization.slug}
         badges={
           organization.archivedAt ? (
             <Badge variant="warning">Archived</Badge>
