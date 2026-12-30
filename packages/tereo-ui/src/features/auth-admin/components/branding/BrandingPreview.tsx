@@ -17,6 +17,8 @@ interface Props {
   draft: BrandingDraft;
   /** What the profile inherits without its own layer; null is stock Tereo. */
   inherited: EffectiveBranding | null;
+  /** The set of colors being edited; the preview switches to it. */
+  editing?: "light" | "dark";
 }
 
 const STOCK: EffectiveBranding = {
@@ -90,9 +92,18 @@ const colorStyle = (colors: Record<string, string>): CSSProperties =>
  * The real sign-in shell fed the unsaved draft. The colours live on the frame
  * only, so the console's own palette is untouched.
  */
-export const BrandingPreview = ({ draft, inherited }: Props) => {
+export const BrandingPreview = ({
+  draft,
+  inherited,
+  editing = "light",
+}: Props) => {
   const [page, setPage] = useState<PreviewPage>("login");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">(editing);
+  const [seenEditing, setSeenEditing] = useState(editing);
+  if (seenEditing !== editing) {
+    setSeenEditing(editing);
+    setTheme(editing);
+  }
   const [layoutChoice, setLayoutChoice] = useState<BrandingLayout | null>(null);
   const merged = mergeDraft(draft, inherited);
 

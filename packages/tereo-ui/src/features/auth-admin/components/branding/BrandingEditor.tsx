@@ -405,16 +405,25 @@ const EditorForm = ({
             />
           </section>
           <section>
-            <h2>Colours</h2>
-            <div className="t-branding-modes">
+            <h2>Colors</h2>
+            <p className="t-branding-hint">
+              Sign-in pages have two sets of colors, one for light mode and one
+              for dark mode. Choose the set to edit; the preview shows it.
+            </p>
+            <div
+              className="t-branding-modes"
+              role="group"
+              aria-label="Colors to edit"
+            >
               {(["light", "dark"] as const).map((m) => (
                 <Button
                   key={m}
+                  size="sm"
                   variant={mode === m ? "primary" : "secondary"}
                   aria-pressed={mode === m}
                   onClick={() => setMode(m)}
                 >
-                  {m === "light" ? "Light" : "Dark"}
+                  {m === "light" ? "Light mode colors" : "Dark mode colors"}
                 </Button>
               ))}
             </div>
@@ -440,7 +449,11 @@ const EditorForm = ({
           )}
         </div>
         <div className="t-branding-side">
-          <BrandingPreview draft={draft} inherited={profile.inherited} />
+          <BrandingPreview
+            draft={draft}
+            inherited={profile.inherited}
+            editing={mode}
+          />
           {profile.client &&
             (profile.canManageGrants || profile.canViewGrants) && (
               <GrantsPanel

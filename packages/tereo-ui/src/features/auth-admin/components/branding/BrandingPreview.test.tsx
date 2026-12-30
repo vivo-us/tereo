@@ -85,6 +85,19 @@ describe("BrandingPreview", () => {
     expect(frame.getAttribute("style")).not.toContain("#00bb55");
   });
 
+  it("follows the set of colors being edited", () => {
+    const { rerender } = render(
+      <BrandingPreview draft={draft} inherited={inherited} editing="light" />
+    );
+    rerender(
+      <BrandingPreview draft={draft} inherited={inherited} editing="dark" />
+    );
+    expect(screen.getByTestId("branding-preview-frame")).toHaveAttribute(
+      "data-theme",
+      "dark"
+    );
+  });
+
   it("renders the consent step inside the branded shell", async () => {
     render(<BrandingPreview draft={draft} inherited={inherited} />);
     await userEvent
