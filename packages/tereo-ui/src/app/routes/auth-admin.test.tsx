@@ -134,3 +134,42 @@ describe("the organization's pages", () => {
     }
   );
 });
+
+describe("the role's pages", () => {
+  const role = {
+    id: "r1",
+    name: "support",
+    displayName: "Support",
+    createdAt: "2026-10-01T00:00:00Z",
+    updatedAt: "2026-10-01T00:00:00Z",
+    permissions: [],
+  };
+
+  beforeEach(() => {
+    authMock.axios.get.mockImplementation(async (url: string) =>
+      url === "/v1/admin/roles/r1"
+        ? { data: role }
+        : { data: { data: [], hasMore: false, nextCursor: null } }
+    );
+  });
+
+  it.each([
+    ["", "Role Details"],
+    ["/users", "No users assigned to this role"],
+    ["/groups", "No group holds this role"],
+  ])("opens %s for tereo.roles.read", async (page, text) => {
+    authMock.permissions = ["tereo.roles.read"];
+    renderAt(`/auth-admin/roles/r1${page}`);
+
+    expect(await screen.findByText(text)).toBeVisible();
+  });
+
+  it.each(["", "/users", "/groups"])(
+    "keeps %s from someone without tereo.roles.read",
+    async (page) => {
+      renderAt(`/auth-admin/roles/r1${page}`);
+
+      expect(await screen.findByText("Account page")).toBeVisible();
+    }
+  );
+});

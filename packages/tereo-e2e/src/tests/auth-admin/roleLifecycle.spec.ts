@@ -154,7 +154,7 @@ test("an admin deletes a role", async ({ page, api, uid }) => {
   ).toHaveCount(0);
 });
 
-test("an admin removes a user from a role on the role's page", async ({
+test("an admin removes a user from a role on the role's Users page", async ({
   page,
   api,
   uid,
@@ -165,6 +165,11 @@ test("an admin removes a user from a role on the role's page", async ({
 
   await page.goto(`/auth-admin/roles/${role.id}`);
   const main = page.getByRole("main");
+  const pages = main.getByRole("navigation", { name: "Role pages" });
+  await pages.getByRole("link", { name: "Groups" }).click();
+  await expect(main.getByText("No group holds this role")).toBeVisible();
+  await pages.getByRole("link", { name: "Users" }).click();
+  await expect(page).toHaveURL(new RegExp(`/roles/${role.id}/users$`));
   await expect(main.getByText("Users with this Role (1)")).toBeVisible();
   const row = main.getByRole("row").filter({ hasText: user.email });
   await row.getByRole("button", { name: "Remove" }).click();

@@ -130,14 +130,30 @@ export const PermissionList = lazy(() =>
   }))
 );
 
-export const RoleDetail = lazy(() =>
-  import("./components/roles/RoleDetail").then((m) => ({
-    default: m.RoleDetail,
+export const RoleDetails = lazy(() =>
+  import("./components/roles/RoleDetails").then((m) => ({
+    default: m.RoleDetails,
+  }))
+);
+
+export const RoleGroups = lazy(() =>
+  import("./components/roles/RoleGroups").then((m) => ({
+    default: m.RoleGroups,
+  }))
+);
+
+export const RoleLayout = lazy(() =>
+  import("./components/roles/RoleLayout").then((m) => ({
+    default: m.RoleLayout,
   }))
 );
 
 export const RoleList = lazy(() =>
   import("./components/roles/RoleList").then((m) => ({ default: m.RoleList }))
+);
+
+export const RoleUsers = lazy(() =>
+  import("./components/roles/RoleUsers").then((m) => ({ default: m.RoleUsers }))
 );
 
 export const SettingsPage = lazy(() =>

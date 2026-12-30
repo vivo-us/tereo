@@ -28,8 +28,11 @@ import {
   OrganizationList,
   OrganizationMembers,
   PermissionList,
-  RoleDetail,
+  RoleDetails,
+  RoleGroups,
+  RoleLayout,
   RoleList,
+  RoleUsers,
   SettingsPage,
   UserDetail,
   UserList,
@@ -97,7 +100,12 @@ export const authAdminRoute: RouteObject = {
     },
     {
       path: "roles/:roleId",
-      element: gated("roles", suspended(RoleDetail)),
+      element: gated("roles", suspended(RoleLayout)),
+      children: [
+        { index: true, element: suspended(RoleDetails) },
+        { path: "users", element: suspended(RoleUsers) },
+        { path: "groups", element: suspended(RoleGroups) },
+      ],
     },
     {
       path: "permissions",
