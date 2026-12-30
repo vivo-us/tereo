@@ -20,6 +20,7 @@
 }
 
 .t-branding-form h2,
+.t-branding-preview h2,
 .t-color-group h3 {
   margin: 0;
 }
@@ -120,9 +121,15 @@
 }
 
 .t-branding-preview-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.t-branding-preview-controls > span {
+  font-size: 0.875rem;
+  color: var(--k-text-color-secondary);
 }
 
 .t-branding-preview-controls [role="group"] {
