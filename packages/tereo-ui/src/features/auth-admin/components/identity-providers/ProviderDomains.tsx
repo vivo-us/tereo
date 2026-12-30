@@ -65,21 +65,19 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
     {
       title: "Auto-accept",
       dataKey: "autoAccept",
-      width: "8rem",
       align: "center",
       cellElement: (d) => (d.autoAccept ? "Yes" : "No"),
     },
     {
       title: "SSO-only",
       dataKey: "ssoOnly",
-      width: "7rem",
       align: "center",
       cellElement: (d) => (d.ssoOnly ? "Yes" : "No"),
     },
     {
       title: "Actions",
       hidden: !canWrite,
-      width: "8.5rem",
+      minWidth: "8.5rem",
       align: "center",
       cellElement: (d) => (
         <Row inline size="sm">
