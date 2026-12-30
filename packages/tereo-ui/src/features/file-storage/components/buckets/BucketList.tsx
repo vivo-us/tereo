@@ -42,7 +42,6 @@ export const BucketList = () => {
       {
         title: "Policy",
         dataKey: "policy",
-        width: "8rem",
         align: "center",
         cellElement: (bucket) => (
           <Badge variant={bucket.policy === "public" ? "warning" : "success"}>
@@ -53,13 +52,11 @@ export const BucketList = () => {
       {
         title: "Usage",
         dataKey: "currentUsageBytes",
-        width: "10rem",
         cellElement: (bucket) => formatBytes(bucket.currentUsageBytes),
       },
       {
         title: "Actions",
         disableRowClick: true,
-        width: "7rem",
         align: "center",
         cellElement: (bucket) => {
           if (!hasPermission("tereo.files.buckets.delete")) return null;

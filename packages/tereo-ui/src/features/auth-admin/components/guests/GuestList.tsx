@@ -91,7 +91,6 @@ export const GuestList = () => {
       {
         title: "Status",
         dataKey: "status",
-        width: "7rem",
         align: "center",
         cellElement: (user) => <UserStatusBadge user={user} />,
       },
@@ -99,7 +98,6 @@ export const GuestList = () => {
         ? [
             {
               title: "Actions",
-              width: "16rem",
               cellElement: (user: GuestRow) => (
                 // Keeps clicks, the modals' included, off the row.
                 <div onClick={(e) => e.stopPropagation()}>

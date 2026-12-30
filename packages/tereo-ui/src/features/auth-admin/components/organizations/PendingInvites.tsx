@@ -78,13 +78,13 @@ export const PendingInvites = ({ orgId, canRevoke }: PendingInvitesProps) => {
       {
         title: "Expires",
         dataKey: "expiresAt",
+        minWidth: "8.5rem",
         cellElement: (invite) => formatDateTime(invite.expiresAt),
       },
       ...(canRevoke
         ? [
             {
               title: "Actions",
-              width: "12rem",
               cellElement: (invite: OrganizationInvite) => (
                 <Row size="sm">
                   {invite.emailed && (

@@ -36,11 +36,11 @@ export const MyOrganizationInvites = () => {
     {
       title: "Expires",
       dataKey: "expiresAt",
+      minWidth: "8.5rem",
       cellElement: (invite) => formatDateTime(invite.expiresAt),
     },
     {
       title: "Actions",
-      width: "12rem",
       cellElement: (invite) => (
         <Row size="sm">
           <Button

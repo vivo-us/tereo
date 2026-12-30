@@ -144,7 +144,6 @@ const changeColumns: TableColumn<ChangeRow>[] = [
   {
     title: "Field",
     dataKey: "field",
-    width: "12rem",
     cellElement: (row) => <span className="t-audit-field">{row.field}</span>,
   },
   {
@@ -167,7 +166,6 @@ const metadataColumns: TableColumn<MetadataRow>[] = [
   {
     title: "Key",
     dataKey: "key",
-    width: "12rem",
     cellElement: (row) => <span className="t-audit-field">{row.key}</span>,
   },
   {

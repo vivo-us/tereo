@@ -263,21 +263,18 @@ const ObjectListTable = ({
       },
       {
         title: "Type",
-        width: "12rem",
         cellElement: (entry) =>
           entry.type === "prefix" ? "Folder" : entry.contentType,
       },
       {
         title: "Items",
         align: "right",
-        width: "7rem",
         cellElement: (entry) =>
           entry.type === "prefix" ? entry.objectCount.toLocaleString() : "—",
       },
       {
         title: "Size",
         align: "right",
-        width: "8rem",
         cellElement: (entry) =>
           formatBytes(
             entry.type === "prefix" ? entry.totalSizeBytes : entry.sizeBytes
@@ -286,14 +283,13 @@ const ObjectListTable = ({
       {
         title: "Modified",
         align: "right",
-        width: "12rem",
+        minWidth: "8.5rem",
         cellElement: (entry) =>
           entry.type === "prefix" ? "—" : formatDateTime(entry.updatedAt),
       },
       {
         title: "Actions",
         align: "center",
-        width: "22rem",
         disableRowClick: true,
         cellElement: (entry) => {
           if (entry.type === "prefix") {

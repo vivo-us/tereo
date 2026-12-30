@@ -37,13 +37,12 @@ const DeletedObjectsTable = ({
       {
         title: "Deleted",
         dataKey: "deletedAt",
-        width: "14rem",
+        minWidth: "8.5rem",
         cellElement: (o) => formatDateTime(o.deletedAt),
       },
       {
         title: "Actions",
         disableRowClick: true,
-        width: "7rem",
         align: "center",
         cellElement: (o) => (
           <RowActions align="center">

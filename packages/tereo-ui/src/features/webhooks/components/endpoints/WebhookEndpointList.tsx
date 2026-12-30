@@ -69,13 +69,11 @@ export const WebhookEndpointList = () => {
       {
         title: "Status",
         dataKey: "status",
-        width: "11rem",
         cellElement: (ep) => <EndpointStatusBadges endpoint={ep} />,
       },
       {
         title: "Created",
         dataKey: "createdAt",
-        width: "9rem",
         cellElement: (ep) => formatDate(ep.createdAt),
       },
     ],

@@ -37,7 +37,6 @@ export const UserList = () => {
       {
         title: "User Type",
         dataKey: "userType",
-        width: "9rem",
         align: "center",
         cellElement: (user) => (
           <Badge
@@ -63,7 +62,6 @@ export const UserList = () => {
       {
         title: "Status",
         dataKey: "isActive",
-        width: "7rem",
         align: "center",
         cellElement: (user) => <UserStatusBadge user={user} />,
       },

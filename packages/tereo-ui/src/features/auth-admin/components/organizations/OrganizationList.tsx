@@ -52,13 +52,11 @@ export const OrganizationList = () => {
       {
         title: "Members",
         dataKey: "memberCount",
-        width: "7rem",
         align: "center",
       },
       {
         title: "Status",
         dataKey: "isActive",
-        width: "7rem",
         align: "center",
         cellElement: (org) => (
           <Badge
@@ -80,7 +78,6 @@ export const OrganizationList = () => {
             {
               title: "Actions",
               disableRowClick: true,
-              width: "7rem",
               align: "center" as const,
               cellElement: (org: Organization) => (
                 <ArchiveRestoreOrganizationListButton organization={org} />

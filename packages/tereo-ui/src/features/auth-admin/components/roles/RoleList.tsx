@@ -70,7 +70,6 @@ export const RoleList = () => {
       {
         title: "Status",
         dataKey: "isActive",
-        width: "7rem",
         align: "center",
         cellElement: (role) => (
           <Badge
@@ -85,7 +84,6 @@ export const RoleList = () => {
       {
         title: "Actions",
         disableRowClick: true,
-        width: "7rem",
         align: "center",
         cellElement: (role) =>
           role.provisioned ? null : (

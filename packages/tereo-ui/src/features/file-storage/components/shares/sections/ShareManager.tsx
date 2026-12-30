@@ -59,7 +59,6 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
     () => [
       {
         title: "Target",
-        width: "22rem",
         cellElement: (share) => {
           const label =
             share.kind === "OBJECT"
@@ -71,7 +70,6 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
       {
         title: "Kind",
         dataKey: "kind",
-        width: "7rem",
         cellElement: (share) => (
           <Badge variant={share.kind === "OBJECT" ? "primary" : "secondary"}>
             {share.kind}
@@ -81,7 +79,6 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
       {
         title: "Status",
         dataKey: "status",
-        width: "7rem",
         cellElement: (share) => {
           const variant =
             share.status === "active"
@@ -95,14 +92,12 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
       {
         title: "Password",
         dataKey: "hasPassword",
-        width: "7rem",
         align: "center",
         cellElement: (share) => (share.hasPassword ? "Yes" : "—"),
       },
       {
         title: "Downloads",
         dataKey: "downloadCount",
-        width: "8rem",
         align: "center",
         cellElement: (share) =>
           share.maxDownloads
@@ -112,7 +107,7 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
       {
         title: "Expires",
         dataKey: "expiresAt",
-        width: "12rem",
+        minWidth: "8.5rem",
         cellElement: (share) =>
           share.expiresAt
             ? formatDateTime(share.expiresAt)
@@ -123,12 +118,11 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
       {
         title: "Created",
         dataKey: "createdAt",
-        width: "12rem",
+        minWidth: "8.5rem",
         cellElement: (share) => formatDateTime(share.createdAt),
       },
       {
         title: "Created By",
-        width: "12rem",
         cellElement: (share) =>
           share.creator ? (
             <span title={share.creator.email}>{userLabel(share.creator)}</span>
@@ -139,7 +133,6 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
       {
         title: "Actions",
         disableRowClick: true,
-        width: "10rem",
         align: "center",
         cellElement: (share) => (
           <RowActions>

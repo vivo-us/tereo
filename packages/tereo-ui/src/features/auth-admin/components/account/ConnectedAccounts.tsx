@@ -91,12 +91,12 @@ export const ConnectedAccounts = () => {
     {
       title: "Last used",
       dataKey: "lastLoginAt",
+      minWidth: "8.5rem",
       cellElement: (i) => (i.lastLoginAt ? formatDateTime(i.lastLoginAt) : "-"),
     },
     {
       title: "Actions",
       align: "center",
-      width: "8rem",
       cellElement: (i) => (
         <Button variant="secondary" size="sm" onClick={() => setToRemove(i)}>
           Disconnect

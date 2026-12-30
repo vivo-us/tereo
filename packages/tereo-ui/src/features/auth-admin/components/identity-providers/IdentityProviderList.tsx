@@ -37,14 +37,12 @@ const columns: TableColumn<IdentityProvider>[] = [
   {
     title: "Counts as MFA",
     dataKey: "countsAsMfa",
-    width: "9rem",
     align: "center",
     cellElement: (p) => (p.countsAsMfa ? "Yes" : "No"),
   },
   {
     title: "Status",
     dataKey: "isActive",
-    width: "7rem",
     align: "center",
     cellElement: (p) => (
       <Badge size="sm" subtle variant={p.isActive ? "success" : "danger"}>
