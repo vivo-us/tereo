@@ -1,9 +1,11 @@
 import { IdentityProviderForm } from "@/features/auth-admin/components/identity-providers/forms/IdentityProviderForm";
 import useUpdateIdentityProvider from "@/features/auth-admin/api/identity-providers/useUpdateIdentityProvider";
 import useIdentityProvider from "@/features/auth-admin/api/identity-providers/useIdentityProvider";
+import { identityErrorMessage } from "@/features/auth-admin/api/identity-providers/errors";
 import { Button, IconButton, Modal, Spinner } from "@kosmeo-ui/react";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { useEditVersion } from "@/hooks/useEditVersion";
+import { isConflict } from "@/lib/etag";
 import { useState } from "react";
 import type {
   IdentityProvider,
@@ -26,6 +28,11 @@ const EditIdentityProviderButton = ({
     showModal
   );
 
+  const handleClose = () => {
+    updateMutation.reset();
+    setShowModal(false);
+  };
+
   return (
     <>
       <IconButton
@@ -38,15 +45,11 @@ const EditIdentityProviderButton = ({
       />
       <Modal
         show={showModal}
-        onClose={() => setShowModal(false)}
+        onClose={handleClose}
         title="Edit Identity Provider"
         size="lg"
         footerButtons={[
-          <Button
-            key="cancel"
-            variant="secondary"
-            onClick={() => setShowModal(false)}
-          >
+          <Button key="cancel" variant="secondary" onClick={handleClose}>
             Cancel
           </Button>,
           <Button
@@ -65,6 +68,15 @@ const EditIdentityProviderButton = ({
             key={version.key}
             formId="edit-identity-provider-form"
             provider={version.data}
+            // A conflict reloads the form and has a message of its own.
+            error={
+              updateMutation.error && !isConflict(updateMutation.error)
+                ? identityErrorMessage(
+                    updateMutation.error,
+                    "Failed to update provider"
+                  )
+                : null
+            }
             onSubmit={(data) =>
               updateMutation.mutate(
                 {

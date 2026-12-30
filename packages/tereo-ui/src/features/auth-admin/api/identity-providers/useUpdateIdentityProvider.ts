@@ -1,9 +1,8 @@
 import type { IdentityProvider, UpdateIdentityProviderInput } from "./types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ifMatch, isConflict } from "@/lib/etag";
-import { identityErrorMessage } from "./errors";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
+import { ifMatch } from "@/lib/etag";
 
 const useUpdateIdentityProvider = () => {
   const queryClient = useQueryClient();
@@ -26,10 +25,6 @@ const useUpdateIdentityProvider = () => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["identity-providers"] });
       toast.success("Identity provider updated");
-    },
-    onError: (error) => {
-      if (isConflict(error)) return;
-      toast.error(identityErrorMessage(error, "Failed to update provider"));
     },
   });
 };
