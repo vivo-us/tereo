@@ -48,7 +48,6 @@ export const RoleGroups = () => {
       {
         title: "Members",
         dataKey: "memberCount",
-        width: "7rem",
         align: "center",
       },
     ],
