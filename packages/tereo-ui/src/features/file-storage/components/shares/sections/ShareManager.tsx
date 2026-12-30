@@ -29,8 +29,15 @@ interface ShareManagerProps {
  */
 const ShareManager = ({ bucketName }: ShareManagerProps) => {
   const { hasPermission, user } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteShares(bucketName);
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteShares(bucketName);
   const { data: grant } = useBucketPermissions(bucketName);
   const [editingShare, setEditingShare] = useState<Share | null>(null);
 
@@ -214,7 +221,9 @@ const ShareManager = ({ bucketName }: ShareManagerProps) => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         hideSelectColumn

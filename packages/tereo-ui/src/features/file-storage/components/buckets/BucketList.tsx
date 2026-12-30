@@ -16,8 +16,15 @@ import { useAuth } from "@/lib/auth";
 export const BucketList = () => {
   const navigate = useNavigate();
   const { hasPermission, user } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteBuckets();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteBuckets();
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const columns: TableColumn<Bucket>[] = useMemo(
@@ -132,7 +139,9 @@ export const BucketList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

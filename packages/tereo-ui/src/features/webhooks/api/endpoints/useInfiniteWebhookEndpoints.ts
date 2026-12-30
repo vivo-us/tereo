@@ -1,7 +1,7 @@
 import useWebhooksOrganization from "@/features/webhooks/hooks/useWebhooksOrganization";
 import useWebhooksAxios from "@/features/webhooks/api/useWebhooksAxios";
 import type { WebhookEndpoint } from "@/features/webhooks/api/types";
-import { useInfiniteArchivableCursor } from "@kosmeo-ui/react";
+import { useInfiniteCursor } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 
 /**
@@ -15,7 +15,7 @@ const useInfiniteWebhookEndpoints = () => {
   const { organizationId } = useWebhooksOrganization();
   const axios = useWebhooksAxios();
 
-  return useInfiniteArchivableCursor<WebhookEndpoint>({
+  return useInfiniteCursor<WebhookEndpoint>({
     axiosInstance: axios,
     endpoint: "/webhooks",
     queryKey: "webhook-endpoints",

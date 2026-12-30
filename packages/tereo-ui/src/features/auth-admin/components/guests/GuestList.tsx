@@ -21,8 +21,15 @@ import { useAuth } from "@/lib/auth";
 export const GuestList = () => {
   const navigate = useNavigate();
   const { hasPermission, organizations } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteGuests();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteGuests();
   const [showInvite, setShowInvite] = useState(false);
 
   const canReadUsers = hasPermission("tereo.users.read");
@@ -153,7 +160,9 @@ export const GuestList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={canInvite ? () => setShowInvite(true) : undefined}

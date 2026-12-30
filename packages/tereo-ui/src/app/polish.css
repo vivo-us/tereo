@@ -10,6 +10,18 @@
   min-width: 0;
 }
 
+/* The rule above lets a button in a tight row shrink to its padding, which
+   pushes its icon off centre. */
+.k-button {
+  flex-shrink: 0;
+}
+
+/* All eight sections fit at 1280px; at kosmeo's 1rem they miss by a pixel, and
+   the bar folds them into a menu. */
+.k-app-top-bar-link {
+  padding-inline: 0.875rem;
+}
+
 .k-list-card dt {
   max-width: 50%;
   overflow-wrap: anywhere;
@@ -19,11 +31,6 @@
   min-width: 0;
   text-align: right;
   overflow-wrap: anywhere;
-}
-
-/* Icon buttons in a table cell shrank to their padding and lost the icon. */
-.k-button {
-  flex-shrink: 0;
 }
 
 /* Chips wrap their text instead of running out of the card. */

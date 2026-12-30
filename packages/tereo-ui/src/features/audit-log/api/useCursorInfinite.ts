@@ -42,7 +42,7 @@ const applyMetadataFilter = (params: URLSearchParams) => {
  * searched from 31 days before its end (the search filter's title says so).
  * Without an end, core's own default (its last 31 days) is used: a start
  * computed from the browser's clock is already too early by the time core
- * checks it, and would change the query string on every call.
+ * checks it, and would restart the list each time the query is sent.
  */
 const clampSearchWindow = (params: URLSearchParams) => {
   const from = params.get("filter[createdAt_gte]");
@@ -63,8 +63,7 @@ const clampSearchWindow = (params: URLSearchParams) => {
 
 /**
  * Turns an `InfiniteScroll` query string into what core's cursor list
- * endpoints accept. `offset` is left for `useInfiniteCursor`, which strips it
- * and uses a repeated query string as "fetch the next page".
+ * endpoints accept.
  */
 const toCoreQuery = (
   queryString: string,

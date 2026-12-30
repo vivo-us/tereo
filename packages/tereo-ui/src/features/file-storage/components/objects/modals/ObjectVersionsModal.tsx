@@ -42,8 +42,15 @@ const ObjectVersionsModal = ({
   onClose,
 }: ObjectVersionsModalProps) => {
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteObjectVersions(bucketName, objectId, { enabled: show });
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteObjectVersions(bucketName, objectId, { enabled: show });
 
   const { mutate: restore, isPending: isRestoring } = useRestoreObjectVersion(
     bucketName,
@@ -192,7 +199,9 @@ const ObjectVersionsModal = ({
           data={visibleVersions}
           hasMore={hasMore}
           isLoading={isLoading}
+          isLoadingMore={isLoadingMore}
           onQueryChange={onQueryChange}
+          onLoadMore={loadMore}
           onReload={reload}
           columns={columns}
           hideFilters

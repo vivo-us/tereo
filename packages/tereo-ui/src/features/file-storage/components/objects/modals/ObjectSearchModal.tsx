@@ -50,8 +50,17 @@ const ObjectSearchModal = ({
     return () => clearTimeout(handle);
   }, [input]);
 
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteSearchObjects(bucketName, prefix, debounced, { enabled: show });
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteSearchObjects(bucketName, prefix, debounced, {
+    enabled: show,
+  });
 
   // Adapt the search hook's payload into the discriminated union the shared
   // table expects. The wire shape is identical aside from the missing tag.
@@ -107,8 +116,10 @@ const ObjectSearchModal = ({
         bucketName={bucketName}
         data={tableData}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         hasMore={hasMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         onReload={reload}
         menuTitle="Results"
         emptyMessage={emptyMessage}

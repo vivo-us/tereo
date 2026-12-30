@@ -43,8 +43,10 @@ interface ObjectListTableProps {
   bucketName: string;
   data: PrefixListEntry[];
   isLoading: boolean;
+  isLoadingMore: boolean;
   hasMore: boolean;
   onQueryChange: (queryString: string) => void;
+  onLoadMore: () => void;
   onReload: () => void;
   /** Title shown in the InfiniteScroll menu header. */
   menuTitle?: string;
@@ -71,8 +73,10 @@ const ObjectListTable = ({
   bucketName,
   data,
   isLoading,
+  isLoadingMore,
   hasMore,
   onQueryChange,
+  onLoadMore,
   onReload,
   menuTitle = "Objects",
   emptyMessage = "No objects found.",
@@ -459,7 +463,9 @@ const ObjectListTable = ({
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={onLoadMore}
         onReload={onReload}
         hideFilters
         onRowSelect={handleRowSelect}

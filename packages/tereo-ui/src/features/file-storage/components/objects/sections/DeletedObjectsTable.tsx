@@ -22,8 +22,15 @@ const DeletedObjectsTable = ({
   bucketName,
   prefix,
 }: DeletedObjectsTableProps) => {
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteDeletedObjects(bucketName, prefix);
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteDeletedObjects(bucketName, prefix);
   const [historyOf, setHistoryOf] = useState<DeletedObject | null>(null);
 
   const columns: TableColumn<DeletedObject>[] = useMemo(
@@ -74,7 +81,9 @@ const DeletedObjectsTable = ({
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         onReload={reload}
         columns={columns}
         hideFilters

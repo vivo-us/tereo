@@ -25,7 +25,15 @@ const EntityHistoryTable = ({
   compact = false,
   organizationFilter,
 }: EntityHistoryTableProps) => {
-  const { data, hasMore, isLoading, onQueryChange, reload } = history;
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = history;
   const [selected, setSelected] = useState<AuditLogEntry | null>(null);
   const columns = useMemo(() => entityHistoryColumns(setSelected), []);
 
@@ -53,7 +61,9 @@ const EntityHistoryTable = ({
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         onReload={reload}
         columns={columns}
         onRowClick={setSelected}

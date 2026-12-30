@@ -1,4 +1,4 @@
-import { useInfiniteArchivableCursor } from "@kosmeo-ui/react";
+import { useInfiniteCursor } from "@kosmeo-ui/react";
 import { useAuth, useAxios } from "@/lib/auth";
 import type { Organization } from "./types";
 
@@ -6,7 +6,7 @@ const useInfiniteOrganizations = () => {
   const { hasPermission } = useAuth();
   const axios = useAxios("auth");
 
-  return useInfiniteArchivableCursor<Organization>({
+  return useInfiniteCursor<Organization>({
     axiosInstance: axios,
     endpoint: `/v1/admin/organizations`,
     queryKey: "organizations",

@@ -28,7 +28,15 @@ export const AuditLogList = () => {
   const isAdmin = hasPermission("tereo.audit.admin");
   const [searchParams, setSearchParams] = useSearchParams();
   const entries = useInfiniteAuditLogEntries();
-  const { data, hasMore, isLoading, onQueryChange, reload } = entries;
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = entries;
   const organizationFilter = isAdmin
     ? searchParams.get("organizationId")
     : null;
@@ -62,16 +70,9 @@ export const AuditLogList = () => {
     [menuSource, menuFacets, organizationOptions]
   );
 
-  // InfiniteScroll reports its query once with empty filters before the
-  // menu's filters land; don't let that wipe the URL.
-  const skipNextWriteRef = useRef(true);
-  useLayoutEffect(() => {
-    skipNextWriteRef.current = true;
-  }, [menu]);
-
   // Kept in refs so `handleQueryChange` stays stable: InfiniteScroll re-sends
-  // its query whenever that callback changes, and the hook reads a repeated
-  // query as "fetch the next page".
+  // its query whenever that callback changes, and after a link changes the URL
+  // that would write the old filters back over it.
   const searchParamsRef = useRef(searchParams);
   const setSearchParamsRef = useRef(setSearchParams);
   useLayoutEffect(() => {
@@ -82,10 +83,6 @@ export const AuditLogList = () => {
   const handleQueryChange = useCallback(
     (queryString: string) => {
       onQueryChange(queryString);
-      if (skipNextWriteRef.current) {
-        skipNextWriteRef.current = false;
-        return;
-      }
       const current = searchParamsRef.current;
       const next = searchParamsFromQuery(queryString, current);
       const nextFilters = filterKey(next);
@@ -134,7 +131,9 @@ export const AuditLogList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={handleQueryChange}
+        onLoadMore={loadMore}
         onReload={reload}
         columns={columns}
         onRowClick={openEntry}

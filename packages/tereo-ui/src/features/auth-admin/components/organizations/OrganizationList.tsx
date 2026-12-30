@@ -22,8 +22,15 @@ export const hasRowActions = (rows: Organization[], canArchive: boolean) =>
 export const OrganizationList = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteOrganizations();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteOrganizations();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const showActions = hasRowActions(
     data,
@@ -150,7 +157,9 @@ export const OrganizationList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={

@@ -20,6 +20,7 @@ const renderList = (onQueryChange = vi.fn(), onCreate = vi.fn()) =>
       hasMore={false}
       isLoading={false}
       onQueryChange={onQueryChange}
+      onLoadMore={() => {}}
       onReload={() => {}}
       columns={[{ title: "ID", dataKey: "id" }]}
       emptyMessage={

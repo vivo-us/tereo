@@ -18,7 +18,6 @@ const useInfiniteEventTypes = (): UseInfiniteReturn<EventTypeRow> => {
   const axios = useAxios("webhooks");
 
   const [queryString, setQueryString] = useState("limit=50");
-  const lastQueryRef = useRef(queryString);
 
   const query = useInfiniteQuery<CursorPage<EventType>, Error>({
     queryKey: ["webhook-event-types", "infinite", queryString],
@@ -42,18 +41,13 @@ const useInfiniteEventTypes = (): UseInfiniteReturn<EventTypeRow> => {
   });
 
   const onQueryChange = useCallback((newQueryString: string) => {
-    const params = new URLSearchParams(newQueryString);
-    params.delete("offset");
-    const normalized = params.toString();
+    setQueryString(new URLSearchParams(newQueryString).toString());
+  }, []);
 
-    // Same filters and sort: InfiniteScroll wants the next page.
-    if (normalized === lastQueryRef.current) {
-      const q = queryRef.current;
-      if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage();
-      return;
-    }
-    lastQueryRef.current = normalized;
-    setQueryString(normalized);
+  const loadMore = useCallback(() => {
+    const q = queryRef.current;
+    // The default cancels and resends a request already in flight.
+    if (q.hasNextPage) void q.fetchNextPage({ cancelRefetch: false });
   }, []);
 
   const reload = useCallback(() => {
@@ -74,10 +68,11 @@ const useInfiniteEventTypes = (): UseInfiniteReturn<EventTypeRow> => {
     data,
     hasMore: lastPage?.hasMore ?? query.hasNextPage ?? false,
     isLoading: query.isLoading,
+    isLoadingMore: query.isFetchingNextPage,
     isReloading: query.isRefetching && data.length > 0,
     error: query.error,
-    total: 0,
     onQueryChange,
+    loadMore,
     reload,
   };
 };

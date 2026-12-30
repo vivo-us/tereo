@@ -23,9 +23,15 @@ interface GroupListProps {
 export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } = useInfiniteGroups(
-    { organizationId }
-  );
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteGroups({ organizationId });
   const [showCreate, setShowCreate] = useState(false);
   // Each row carries only an organization id; names come from the list.
   const { data: organizations } = useAllOrganizations({
@@ -133,7 +139,9 @@ export const GroupList = ({ organizationId, canCreate }: GroupListProps) => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onAddNew={mayCreate ? () => setShowCreate(true) : undefined}

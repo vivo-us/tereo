@@ -15,8 +15,15 @@ import { useMemo } from "react";
  */
 export const EventTypeList = () => {
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteEventTypes();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteEventTypes();
 
   const columns: TableColumn<EventTypeRow>[] = useMemo(
     () => [
@@ -109,7 +116,9 @@ export const EventTypeList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         emptyMessage={<ListEmpty>No event types found</ListEmpty>}

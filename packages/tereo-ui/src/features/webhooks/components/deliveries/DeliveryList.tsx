@@ -25,8 +25,15 @@ const dash = <span className="k-muted-text">—</span>;
 /** The Deliveries tab of an endpoint: history, detail, and retries. */
 export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
   const { hasPermission } = useAuth();
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteDeliveries(endpoint.id);
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteDeliveries(endpoint.id);
   const [openDeliveryId, setOpenDeliveryId] = useState<string | null>(null);
   const [showBulkRetry, setShowBulkRetry] = useState(false);
 
@@ -162,7 +169,9 @@ export const DeliveryList = ({ endpoint }: DeliveryListProps) => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         columns={columns}
         onReload={reload}
         onRowClick={(d) => setOpenDeliveryId(d.id)}

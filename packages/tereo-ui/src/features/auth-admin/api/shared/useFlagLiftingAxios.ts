@@ -20,7 +20,7 @@ const liftFlags = (url: string, flags: readonly string[]): string => {
  * `filter[...]` bag. InfiniteScroll emits every menu option as
  * `filter[<key>]`, but core reads flags such as `includeRetired` as top-level
  * query params and rejects unknown filter fields with a 400.
- * (`useInfiniteArchivableCursor` already does this for `includeArchived`.)
+ * (`useInfiniteCursor` already does this for `includeArchived`.)
  */
 const useFlagLiftingAxios = (...flags: string[]): AxiosInstance => {
   const axios = useAxios("auth");
