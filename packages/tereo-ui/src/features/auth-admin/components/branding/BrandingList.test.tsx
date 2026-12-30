@@ -53,7 +53,7 @@ describe("BrandingList", () => {
   it("offers Brand a client only with tereo.branding.write", async () => {
     renderList({ default: null, clients: [entry] });
     await screen.findByText("Web App");
-    expect(screen.queryByText("Brand a client…")).not.toBeInTheDocument();
+    expect(screen.queryByText("Brand a client")).not.toBeInTheDocument();
   });
 
   it("offers the clients core lists as brandable, without reading the clients list", async () => {
@@ -67,7 +67,7 @@ describe("BrandingList", () => {
         { id: "c3", clientId: "granted-app", name: "Granted App" },
       ],
     });
-    await user.click(await screen.findByText("Brand a client…"));
+    await user.click(await screen.findByText("Brand a client"));
     expect(
       await screen.findByRole("option", { name: "Early App (early-app)" })
     ).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("BrandingList", () => {
     authMock.permissions = ["tereo.branding.read", "tereo.branding.write"];
     const user = userEvent.setup();
     renderList({ default: null, clients: [entry], brandable: [] });
-    await user.click(await screen.findByText("Brand a client…"));
+    await user.click(await screen.findByText("Brand a client"));
     expect(
       await screen.findByText(
         "Every client you may brand already has branding."
@@ -109,7 +109,7 @@ describe("BrandingList", () => {
     );
     expect(await screen.findByText("Could not load branding")).toBeVisible();
     expect(screen.queryByText("No branding yet")).toBeNull();
-    expect(screen.queryByText("Brand a client…")).toBeNull();
+    expect(screen.queryByText("Brand a client")).toBeNull();
 
     authMock.axios.get.mockResolvedValue({
       data: { default: null, clients: [entry] },
