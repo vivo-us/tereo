@@ -14,6 +14,7 @@ import {
   Card,
   ConfirmationModal,
   IconButton,
+  Row,
   SectionHeader,
   Spinner,
   Table,
@@ -64,24 +65,22 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
     {
       title: "Auto-accept",
       dataKey: "autoAccept",
-      width: "8rem",
       align: "center",
       cellElement: (d) => (d.autoAccept ? "Yes" : "No"),
     },
     {
       title: "SSO-only",
       dataKey: "ssoOnly",
-      width: "7rem",
       align: "center",
       cellElement: (d) => (d.ssoOnly ? "Yes" : "No"),
     },
     {
       title: "Actions",
       hidden: !canWrite,
-      width: "7rem",
+      minWidth: "8.5rem",
       align: "center",
       cellElement: (d) => (
-        <>
+        <Row inline size="sm">
           <IconButton
             icon={faEdit}
             title="Edit"
@@ -98,7 +97,7 @@ export const ProviderDomains = ({ providerId }: ProviderDomainsProps) => {
             size="sm"
             onClick={() => setRemoving(d)}
           />
-        </>
+        </Row>
       ),
     },
   ];

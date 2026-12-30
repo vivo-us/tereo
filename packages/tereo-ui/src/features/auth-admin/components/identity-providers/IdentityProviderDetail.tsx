@@ -17,7 +17,6 @@ import {
   EmptyState,
   ListCard,
   Page,
-  Row,
   SecretDisplay,
   Spinner,
 } from "@kosmeo-ui/react";
@@ -61,7 +60,7 @@ export const IdentityProviderDetail = () => {
             : []
         }
       />
-      <Row>
+      <div className="t-idp-layout">
         <Col>
           <ListCard
             listTitle="Provider Details"
@@ -116,7 +115,7 @@ export const IdentityProviderDetail = () => {
           <ProviderDomains providerId={provider.id} />
           <ScimPanel providerId={provider.id} />
         </Col>
-      </Row>
+      </div>
     </Page>
   );
 };
