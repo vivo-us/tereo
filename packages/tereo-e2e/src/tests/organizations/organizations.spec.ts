@@ -23,7 +23,22 @@ test("an admin creates an organization and edits it", async ({ page, uid }) => {
   await expect(page.getByRole("heading", { name })).toBeVisible();
   const main = page.getByRole("main");
   await expect(main.getByText(code, { exact: true })).toBeVisible();
+
+  const pages = page.getByRole("navigation", { name: "Organization pages" });
+  await pages.getByRole("link", { name: "Members" }).click();
+  await expect(page).toHaveURL(/\/organizations\/[^/]+\/members$/);
   await expect(page.getByText("No members in this organization")).toBeVisible();
+  await page.reload();
+  await expect(pages.getByRole("link", { name: "Members" })).toHaveAttribute(
+    "aria-current",
+    "page"
+  );
+  await pages.getByRole("link", { name: "Groups" }).click();
+  await expect(page.getByText("No groups found")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText("No members in this organization")).toBeVisible();
+  await pages.getByRole("link", { name: "Details" }).click();
+  await expect(main.getByText(code, { exact: true })).toBeVisible();
 
   const renamed = `${name}-renamed`;
   await page.getByRole("button", { name: "Edit" }).click();
@@ -46,7 +61,7 @@ test("an admin adds a member, changes their role and removes them", async ({
   const org = await api.createOrganization(uid("org-members"));
   const user = await api.createUser({ email: `${uid("member")}@e2e.test` });
 
-  await page.goto(`/auth-admin/organizations/${org.id}`);
+  await page.goto(`/auth-admin/organizations/${org.id}/members`);
   await page.getByRole("button", { name: "Add Member" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: /^User/ }).fill(user.email);
@@ -118,6 +133,8 @@ test("an organization is deactivated, archived and restored from its page", asyn
   await expect(main.getByText("Archived", { exact: true })).toBeVisible();
   // Archived organizations are read-only.
   await expect(page.getByRole("button", { name: "Edit" })).toHaveCount(0);
+  await page.goto(`/auth-admin/organizations/${org.id}/members`);
+  await expect(page.getByText("Members (0)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Add Member" })).toHaveCount(0);
 
   await page.goto("/auth-admin/organizations");

@@ -1,0 +1,29 @@
+.t-sub-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 0.0625rem solid var(--k-border-color);
+}
+
+.t-sub-nav-link {
+  margin-bottom: -0.0625rem;
+  padding: 0.625rem 0.9375rem;
+  border-bottom: 0.1875rem solid transparent;
+  color: var(--k-text-color);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.t-sub-nav-link:hover {
+  color: var(--k-primary-color-text);
+}
+
+.t-sub-nav-link[aria-current="page"] {
+  color: var(--k-primary-color-text);
+  border-bottom-color: var(--k-primary-color);
+}

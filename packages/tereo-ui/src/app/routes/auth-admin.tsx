@@ -19,8 +19,11 @@ import {
   GuestList,
   IdentityProviderDetail,
   IdentityProviderList,
-  OrganizationDetail,
+  OrganizationDetails,
+  OrganizationGroups,
+  OrganizationLayout,
   OrganizationList,
+  OrganizationMembers,
   PermissionList,
   RoleDetail,
   RoleList,
@@ -98,7 +101,12 @@ export const authAdminRoute: RouteObject = {
     },
     {
       path: "organizations/:organizationId",
-      element: gated("organizations", suspended(OrganizationDetail)),
+      element: gated("organizations", suspended(OrganizationLayout)),
+      children: [
+        { index: true, element: suspended(OrganizationDetails) },
+        { path: "members", element: suspended(OrganizationMembers) },
+        { path: "groups", element: suspended(OrganizationGroups) },
+      ],
     },
     {
       path: "oauth-clients",

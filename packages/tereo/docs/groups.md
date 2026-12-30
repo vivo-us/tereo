@@ -6,7 +6,7 @@ away the same way. Groups are visible to app services (SDK, events, the userinfo
 and can be declared, with roles but without members, in [provisioning documents](provisioning.md#groups).
 
 Admin API under `/v1/admin/groups`; in the admin UI under Groups, on a user's page (Groups, and each
-role marked _direct_ or _via group_) and on an organization's page (Groups tab).
+role marked _direct_ or _via group_) and on an organization's Groups page.
 
 ## Model
 
