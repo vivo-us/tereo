@@ -95,7 +95,6 @@ export const GroupMembers = () => {
         ? [
             {
               title: "Actions",
-              width: "7rem",
               cellElement: (member: GroupMember) => (
                 <RemoveGroupMemberButton
                   groupId={id}

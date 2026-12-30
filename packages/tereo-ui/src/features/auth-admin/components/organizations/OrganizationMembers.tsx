@@ -99,9 +99,9 @@ export const OrganizationMembers = () => {
         : [
             {
               title: "Actions",
-              width: "12rem",
+              minWidth: "12rem",
               cellElement: (member: OrganizationMember) => (
-                <Row size="sm">
+                <Row inline size="sm">
                   <UpdateMemberRoleButton orgId={id} member={member} />
                   <ManageMemberOrgRolesButton orgId={id} member={member} />
                   <RemoveMemberButton orgId={id} member={member} />
