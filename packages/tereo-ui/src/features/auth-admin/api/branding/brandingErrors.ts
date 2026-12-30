@@ -54,9 +54,9 @@ export const validateDraft = (draft: BrandingDraft): Record<string, string> => {
   for (const key of ["colorsLight", "colorsDark"] as const) {
     for (const [token, value] of Object.entries(draft[key])) {
       if (!BRANDING_COLOR_TOKENS.includes(token))
-        errors[`${key}.${token}`] = "Unknown colour variable";
+        errors[`${key}.${token}`] = "Unknown color variable";
       else if (!isSafeColorValue(value))
-        errors[`${key}.${token}`] = "Not an allowed colour value";
+        errors[`${key}.${token}`] = "Not an allowed color value";
     }
   }
   return errors;
