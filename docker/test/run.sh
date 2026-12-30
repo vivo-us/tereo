@@ -4,6 +4,8 @@
 #
 #   docker/test/run.sh                # build, run, tear down
 #   TEST_SHARDS=1 docker/test/run.sh  # the whole suite in one stack
+#   TEST_SHARDS=16 TEST_SHARD_LIST="1 2 3 4" docker/test/run.sh
+#                                     # only these of the 16 shards, so CI can spread them over runners
 #   TEST_STACK_PREFIX=tereo-test-x docker/test/run.sh
 #                                     # name the stacks `<prefix>-<shard>` and the image `<prefix>-runner`
 #                                     # (default `tereo-test`), so worktrees can run at once
@@ -16,6 +18,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHARDS="${TEST_SHARDS:-4}"
+read -ra SHARD_LIST <<<"${TEST_SHARD_LIST:-$(seq -s " " 1 "$SHARDS")}"
 export TEST_STACK_PREFIX="${TEST_STACK_PREFIX:-tereo-test}"
 
 # Compose project names: lowercase letters, digits, `-` and `_`, starting with
@@ -35,7 +38,7 @@ compose() {
 # shard. Fails if any of them did.
 each_shard() {
   local pids=() status=0 shard
-  for shard in $(seq 1 "$SHARDS"); do
+  for shard in "${SHARD_LIST[@]}"; do
     (
       set -o pipefail
       TEST_SHARD="$shard/$SHARDS" compose "$shard" "$@" 2>&1 |

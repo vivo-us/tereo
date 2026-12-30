@@ -19,9 +19,9 @@ permissions:
   actions: read
 
 jobs:
-  ci:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
 
     # The shadow database for the Prisma drift check.
     services:
@@ -135,28 +135,73 @@ jobs:
       - name: Type tests
         run: npm run test:types
 
-      # tereo's suite runs in TEST_SHARDS isolated stacks at once
-      # (docker/test/run.sh), one per core of the runner.
-      - name: Test
-        run: npm run test:int
-        env:
-          TEST_SHARDS: 4
+      - name: UI tests
+        run: npx nx run tereo-ui:test:docker
 
-      # The release image, built and started on this x86 runner: migrate and
-      # seed a fresh database, then wait for core's health check and load the
-      # UI, so a broken Dockerfile or image fails here rather than at release.
-      # The script shows the logs on failure and tears the stack down.
+  # Each runner runs its shards at once, one per core, in isolated stacks.
+  integration:
+    name: integration (${{ matrix.shards }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shards: ["1 2 3 4", "5 6 7 8", "9 10 11 12", "13 14 15 16"]
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Integration tests
+        run: docker/test/run.sh
+        env:
+          TEST_SHARDS: 16
+          TEST_SHARD_LIST: ${{ matrix.shards }}
+
+  # The release image, built and started on this x86 runner: migrate and seed
+  # a fresh database, then wait for core's health check and load the UI, so a
+  # broken Dockerfile or image fails here rather than at release. The script
+  # shows the logs on failure and tears the stack down.
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+
       - name: Smoke-test Docker image
         run: npm run docker:smoke
 
-      - name: Tear down test stack
-        if: always()
-        run: docker/test/run.sh down -v --remove-orphans || true
+  # The branch ruleset requires a check named `ci`.
+  ci:
+    needs: [checks, integration, smoke]
+    # Without this a failed dependency skips the job, and a skipped required
+    # check counts as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Require every job to have passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "checks, integration, smoke: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
 
   # The admin UI's workflows in Chromium against a real core, Postgres and
-  # Redis (packages/tereo-e2e), beside the `ci` job. The `ci` job checks and
-  # builds every package, as the standard requires; this suite is extra, so it
-  # alone is scoped to what a change affects: it runs when tereo, tereo-ui or
+  # Redis (packages/tereo-e2e). The `checks` job checks and builds every
+  # package, as the standard requires; this suite is extra, so it alone is
+  # scoped to what a change affects: it runs when tereo, tereo-ui or
   # tereo-e2e is affected (tereo-e2e lists the other two as implicit
   # dependencies), and always on a manual run.
   e2e:
