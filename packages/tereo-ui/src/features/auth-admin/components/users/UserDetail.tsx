@@ -206,20 +206,24 @@ export const UserDetail = () => {
             : []),
         ]}
       />
-      {user.managedBy && (
-        <ManagedNotice
-          manager={user.managedBy}
-          user={user}
-          canUnlink={canWrite}
-        />
-      )}
-      {user.scimExcluded && (
-        <ScimExcludedNotice
-          user={user}
-          exclusion={user.scimExcluded}
-          // Core also needs a global admin: it hands the account back.
-          canRelease={canWrite && hasPermission("tereo.admin")}
-        />
+      {(user.managedBy || user.scimExcluded) && (
+        <div className="t-page-notices">
+          {user.managedBy && (
+            <ManagedNotice
+              manager={user.managedBy}
+              user={user}
+              canUnlink={canWrite}
+            />
+          )}
+          {user.scimExcluded && (
+            <ScimExcludedNotice
+              user={user}
+              exclusion={user.scimExcluded}
+              // Core also needs a global admin: it hands the account back.
+              canRelease={canWrite && hasPermission("tereo.admin")}
+            />
+          )}
+        </div>
       )}
       <Row>
         <Col>
