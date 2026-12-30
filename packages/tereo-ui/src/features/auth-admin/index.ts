@@ -76,15 +76,33 @@ export const MyAccountPage = lazy(() =>
   }))
 );
 
-export const OrganizationDetail = lazy(() =>
-  import("./components/organizations/OrganizationDetail").then((m) => ({
-    default: m.OrganizationDetail,
+export const OrganizationDetails = lazy(() =>
+  import("./components/organizations/OrganizationDetails").then((m) => ({
+    default: m.OrganizationDetails,
+  }))
+);
+
+export const OrganizationGroups = lazy(() =>
+  import("./components/organizations/OrganizationGroups").then((m) => ({
+    default: m.OrganizationGroups,
+  }))
+);
+
+export const OrganizationLayout = lazy(() =>
+  import("./components/organizations/OrganizationLayout").then((m) => ({
+    default: m.OrganizationLayout,
   }))
 );
 
 export const OrganizationList = lazy(() =>
   import("./components/organizations/OrganizationList").then((m) => ({
     default: m.OrganizationList,
+  }))
+);
+
+export const OrganizationMembers = lazy(() =>
+  import("./components/organizations/OrganizationMembers").then((m) => ({
+    default: m.OrganizationMembers,
   }))
 );
 

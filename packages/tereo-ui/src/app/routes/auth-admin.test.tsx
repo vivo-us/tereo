@@ -1,10 +1,16 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter, Route, Routes } from "react-router";
 import { render, screen } from "@testing-library/react";
 import { authAdminRoute } from "./auth-admin";
 import { authMock } from "@/testing/authMock";
 import type { ReactNode } from "react";
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+} from "react-router";
 
 vi.mock("@/lib/auth", async () =>
   (await import("@/testing/authMock")).mockAuthModule()
@@ -89,4 +95,62 @@ describe("the group page route", () => {
 
     expect(await screen.findByText("Account page")).toBeVisible();
   });
+});
+
+describe("the organization's pages", () => {
+  const renderAt = (path: string) =>
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <RouterProvider
+          router={createMemoryRouter(
+            [
+              authAdminRoute,
+              { path: "/account", element: <p>Account page</p> },
+            ],
+            { initialEntries: [path] }
+          )}
+        />
+      </QueryClientProvider>
+    );
+
+  const organization = {
+    id: "o1",
+    name: "Acme",
+    slug: "acme",
+    archivedAt: null,
+    createdAt: "2026-10-01T00:00:00Z",
+    updatedAt: "2026-10-01T00:00:00Z",
+  };
+
+  beforeEach(() => {
+    authMock.axios.get.mockImplementation(async (url: string) =>
+      url === "/v1/admin/organizations/o1"
+        ? { data: organization }
+        : { data: { data: [], hasMore: false, nextCursor: null } }
+    );
+  });
+
+  it.each([
+    ["", "Organization Details"],
+    ["/members", "No members in this organization"],
+    ["/groups", "No groups found"],
+  ])("opens %s by its own address", async (page, text) => {
+    authMock.permissions = ["tereo.organizations.read", "tereo.groups.read"];
+    renderAt(`/auth-admin/organizations/o1${page}`);
+
+    expect(await screen.findByText(text)).toBeVisible();
+  });
+
+  it.each(["", "/members", "/groups"])(
+    "keeps %s from someone without tereo.organizations.read",
+    async (page) => {
+      renderAt(`/auth-admin/organizations/o1${page}`);
+
+      expect(await screen.findByText("Account page")).toBeVisible();
+    }
+  );
 });

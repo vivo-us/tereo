@@ -21,7 +21,7 @@ test("a role granted within an organization applies only there, and a member of 
   await api.addOrganizationMember(granted.id, user.id);
 
   // The admin grants the role within one organization only.
-  await page.goto(`/auth-admin/organizations/${granted.id}`);
+  await page.goto(`/auth-admin/organizations/${granted.id}/members`);
   const row = page.getByRole("row", { name: new RegExp(user.email) });
   await row.getByRole("button", { name: "Organization roles" }).click();
   const dialog = page.getByRole("dialog");

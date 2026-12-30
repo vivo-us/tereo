@@ -1,8 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OrganizationDetails } from "./OrganizationDetails";
+import { OrganizationMembers } from "./OrganizationMembers";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { OrganizationDetail } from "./OrganizationDetail";
+import { OrganizationGroups } from "./OrganizationGroups";
+import { OrganizationLayout } from "./OrganizationLayout";
 import { authMock } from "@/testing/authMock";
 
 vi.mock("@/lib/auth", async () =>
@@ -22,19 +25,23 @@ const organization = {
   updatedAt: "2026-10-01T00:00:00Z",
 };
 
-const renderDetail = () =>
+const renderPage = (page = "") =>
   render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <MemoryRouter initialEntries={["/auth-admin/organizations/o1"]}>
+      <MemoryRouter initialEntries={[`/auth-admin/organizations/o1${page}`]}>
         <Routes>
           <Route
             path="/auth-admin/organizations/:organizationId"
-            element={<OrganizationDetail />}
-          />
+            element={<OrganizationLayout />}
+          >
+            <Route index element={<OrganizationDetails />} />
+            <Route path="members" element={<OrganizationMembers />} />
+            <Route path="groups" element={<OrganizationGroups />} />
+          </Route>
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
@@ -84,16 +91,55 @@ const membership = (id: string) => ({
   memberRole: "member",
 });
 
-describe("OrganizationDetail guest invites", () => {
+const requested = (prefix: string) =>
+  authMock.axios.get.mock.calls.some(([url]) => String(url).startsWith(prefix));
+
+describe("OrganizationLayout", () => {
+  it("shows only the details at the organization's own address", async () => {
+    authMock.permissions = ["tereo.organizations.read", "tereo.groups.read"];
+    renderPage();
+
+    expect(await screen.findByText("Organization Details")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(document.title).toBe("Acme · Tereo");
+    expect(requested("/v1/admin/organizations/o1/")).toBe(false);
+    expect(requested("/v1/admin/groups")).toBe(false);
+  });
+
+  it("keeps the header while its links move between the pages", async () => {
+    authMock.permissions = ["tereo.organizations.write", "tereo.groups.read"];
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("link", { name: "Members" }));
+    expect(
+      await screen.findByText("No members in this organization")
+    ).toBeVisible();
+    expect(screen.queryByText("Organization Details")).toBeNull();
+    expect(document.title).toBe("Members · Acme · Tereo");
+
+    fireEvent.click(screen.getByRole("link", { name: "Groups" }));
+    expect(await screen.findByText("Support")).toBeVisible();
+    expect(document.title).toBe("Groups · Acme · Tereo");
+    expect(
+      screen.getByRole("heading", { name: "Acme", level: 1 })
+    ).toBeVisible();
+    expect(screen.getByTitle("Edit")).toBeVisible();
+  });
+});
+
+describe("OrganizationMembers guest invites", () => {
   it("hides Invite Guest from a guest inviter outside the organization", async () => {
     authMock.permissions = [
       "tereo.organizations.read",
       "tereo.users.guests.write",
     ];
     authMock.organizations = [membership("o2")];
-    renderDetail();
+    renderPage("/members");
 
-    expect(await screen.findByText("Organization Details")).toBeVisible();
+    expect(await screen.findByText("Members (0)")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Invite Guest" })).toBeNull();
   });
 
@@ -103,7 +149,7 @@ describe("OrganizationDetail guest invites", () => {
       "tereo.users.guests.write",
     ];
     authMock.organizations = [membership("o1")];
-    renderDetail();
+    renderPage("/members");
 
     expect(
       await screen.findByRole("button", { name: "Invite Guest" })
@@ -116,7 +162,7 @@ describe("OrganizationDetail guest invites", () => {
       "tereo.organizations.write",
       "tereo.users.guests.write",
     ];
-    renderDetail();
+    renderPage("/members");
 
     expect(
       await screen.findByRole("button", { name: "Invite Guest" })
@@ -124,12 +170,10 @@ describe("OrganizationDetail guest invites", () => {
   });
 });
 
-describe("OrganizationDetail groups", () => {
-  it("lists the organization's groups on the Groups tab", async () => {
+describe("OrganizationGroups", () => {
+  it("lists the organization's groups", async () => {
     authMock.permissions = ["tereo.organizations.read", "tereo.groups.read"];
-    renderDetail();
-
-    fireEvent.click(await screen.findByRole("tab", { name: "Groups" }));
+    renderPage("/groups");
 
     expect(await screen.findByText("Support")).toBeVisible();
     expect(
@@ -145,16 +189,17 @@ describe("OrganizationDetail groups", () => {
     ).toBe(false);
   });
 
-  it("hides the tab from someone who cannot read the groups", async () => {
+  it("goes back to the details for someone who cannot read the groups", async () => {
     authMock.permissions = ["tereo.organizations.read"];
-    renderDetail();
+    renderPage("/groups");
 
-    await screen.findByText("Organization Details");
-    expect(screen.queryByRole("tab", { name: "Groups" })).toBeNull();
+    expect(await screen.findByText("Organization Details")).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Groups" })).toBeNull();
+    expect(requested("/v1/admin/groups")).toBe(false);
   });
 });
 
-describe("OrganizationDetail member invites", () => {
+describe("OrganizationMembers member invites", () => {
   const openInvite = async (permissions: string[], role?: string) => {
     authMock.permissions = permissions;
     authMock.organizations = role
@@ -167,7 +212,7 @@ describe("OrganizationDetail member invites", () => {
       }
       throw new Error(`unexpected GET ${url}`);
     });
-    renderDetail();
+    renderPage("/members");
     fireEvent.click(await screen.findByRole("button", { name: "Invite" }));
     return [
       ...(screen.getByLabelText("Role") as HTMLSelectElement).options,
@@ -200,7 +245,7 @@ describe("OrganizationDetail member invites", () => {
   it("a plain member has no Invite button", async () => {
     authMock.permissions = ["tereo.organizations.read"];
     authMock.organizations = [{ ...membership("o1"), memberRole: "member" }];
-    renderDetail();
+    renderPage("/members");
     await screen.findByText("Members (0)");
     expect(screen.queryByRole("button", { name: "Invite" })).toBeNull();
   });

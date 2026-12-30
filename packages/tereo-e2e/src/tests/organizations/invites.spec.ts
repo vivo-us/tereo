@@ -14,7 +14,7 @@ test("an admin invites a new address, who creates an account and joins as a memb
   const org = await api.createOrganization(uid("org-invite"));
   const email = `${uid("invitee")}@e2e.test`;
 
-  await page.goto(`/auth-admin/organizations/${org.id}`);
+  await page.goto(`/auth-admin/organizations/${org.id}/members`);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: /^Email/ }).fill(email);
@@ -65,7 +65,7 @@ test("an admin revokes a pending invite", async ({ page, api, uid }) => {
   const org = await api.createOrganization(uid("org-revoke"));
   const email = `${uid("revoked")}@e2e.test`;
 
-  await page.goto(`/auth-admin/organizations/${org.id}`);
+  await page.goto(`/auth-admin/organizations/${org.id}/members`);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: /^Email/ }).fill(email);
