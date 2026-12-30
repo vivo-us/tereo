@@ -108,7 +108,9 @@ export const BrandingPreview = ({ draft, inherited }: Props) => {
 
   return (
     <div className="t-branding-preview" data-testid="branding-preview">
+      <h2>Preview</h2>
       <div className="t-branding-preview-controls">
+        <span aria-hidden="true">Page</span>
         <div role="group" aria-label="Preview page">
           {PREVIEW_PAGES.map((p) => (
             <Button
@@ -122,6 +124,7 @@ export const BrandingPreview = ({ draft, inherited }: Props) => {
             </Button>
           ))}
         </div>
+        <span aria-hidden="true">Theme</span>
         <div role="group" aria-label="Preview theme">
           {(["light", "dark"] as const).map((t) => (
             <Button
@@ -135,6 +138,7 @@ export const BrandingPreview = ({ draft, inherited }: Props) => {
             </Button>
           ))}
         </div>
+        <span aria-hidden="true">Layout</span>
         <div role="group" aria-label="Preview layout">
           {(["centered", "split"] as const).map((l) => (
             <Button
