@@ -1,3 +1,4 @@
+import { canArchiveOrRestore } from "@/features/auth-admin/components/roles/archivable";
 import useRestoreRole from "@/features/auth-admin/api/roles/useRestoreRole";
 import useArchiveRole from "@/features/auth-admin/api/roles/useArchiveRole";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
@@ -25,12 +26,8 @@ const ArchiveRestoreRoleListButton = ({
   const isArchived = role.archivedAt !== null;
   const isPending = archiveMutation.isPending || restoreMutation.isPending;
 
-  // System roles can never be archived or restored.
-  if (role.isSystem) return null;
   if (!hasPermission("tereo.roles.archive")) return null;
-  // Archiving requires the role to be deactivated first — nothing to show while
-  // it is still active and not yet archived.
-  if (!isArchived && role.isActive) return null;
+  if (!canArchiveOrRestore(role)) return null;
 
   const handleConfirm = () => {
     const mutation = isArchived ? restoreMutation : archiveMutation;
