@@ -9,6 +9,7 @@ import { faLock } from "@fortawesome/free-solid-svg-icons";
 import { InfiniteList } from "@/components/InfiniteList";
 import CreateRoleModal from "./modals/CreateRoleModal";
 import { ListEmpty } from "@/components/ListEmpty";
+import { canArchiveOrRestore } from "./archivable";
 import { Link, useNavigate } from "react-router";
 import useServices from "@/hooks/useServices";
 import { useMemo, useState } from "react";
@@ -23,6 +24,9 @@ export const RoleList = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   // Only for the Service filter's options: each row names its own service.
   const { data: services } = useServices();
+
+  const hasActions =
+    hasPermission("tereo.roles.archive") && data.some(canArchiveOrRestore);
 
   const columns: TableColumn<Role>[] = useMemo(
     () => [
@@ -87,13 +91,11 @@ export const RoleList = () => {
         disableRowClick: true,
         width: "7rem",
         align: "center",
-        cellElement: (role) =>
-          role.provisioned ? null : (
-            <ArchiveRestoreRoleListButton role={role} />
-          ),
+        hidden: !hasActions,
+        cellElement: (role) => <ArchiveRestoreRoleListButton role={role} />,
       },
     ],
-    []
+    [hasActions]
   );
 
   const menu: InfiniteScrollMenu = useMemo(
