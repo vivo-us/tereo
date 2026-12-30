@@ -3,6 +3,7 @@ import useArchiveOrganization from "@/features/auth-admin/api/organizations/useA
 import type { Organization } from "@/features/auth-admin/api/organizations/types";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 
@@ -14,10 +15,11 @@ interface ArchiveRestoreOrganizationListButtonProps {
 // mounted, so both actions just close the modal and let cache invalidation
 // refresh the row.
 const ArchiveRestoreOrganizationListButton = ({
-  organization,
+  organization: current,
 }: ArchiveRestoreOrganizationListButtonProps) => {
   const { hasPermission } = useAuth();
   const [showModal, setShowModal] = useState(false);
+  const organization = useHeldWhileOpen(current, showModal);
 
   const archiveMutation = useArchiveOrganization();
   const restoreMutation = useRestoreOrganization();

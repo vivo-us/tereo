@@ -3,6 +3,7 @@ import useArchiveRole from "@/features/auth-admin/api/roles/useArchiveRole";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 import type { Role } from "@/features/auth-admin/api/roles/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 
@@ -14,10 +15,11 @@ interface ArchiveRestoreRoleListButtonProps {
 // so both actions just close the modal and let cache invalidation refresh the
 // row.
 const ArchiveRestoreRoleListButton = ({
-  role,
+  role: current,
 }: ArchiveRestoreRoleListButtonProps) => {
   const { hasPermission } = useAuth();
   const [showModal, setShowModal] = useState(false);
+  const role = useHeldWhileOpen(current, showModal);
 
   const archiveMutation = useArchiveRole();
   const restoreMutation = useRestoreRole();

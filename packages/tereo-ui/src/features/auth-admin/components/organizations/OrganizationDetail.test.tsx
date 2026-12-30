@@ -205,3 +205,31 @@ describe("OrganizationDetail member invites", () => {
     expect(screen.queryByRole("button", { name: "Invite" })).toBeNull();
   });
 });
+
+describe("OrganizationDetail members", () => {
+  it("keeps Remove on its member when the list reloads with a row above", async () => {
+    authMock.permissions = ["tereo.admin"];
+    const member = (email: string) => ({
+      memberRole: "member",
+      user: { id: email, email, name: null, isActive: true },
+    });
+    let members = [member("opened@example.com")];
+    const get = authMock.axios.get.getMockImplementation()!;
+    authMock.axios.get.mockImplementation(async (url: string) =>
+      url === "/v1/admin/organizations/o1/members"
+        ? { data: { data: members, hasMore: false, nextCursor: null } }
+        : get(url)
+    );
+    renderDetail();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+
+    members = [member("new@example.com"), ...members];
+    fireEvent(window, new Event("offline"));
+    fireEvent(window, new Event("online"));
+
+    expect(await screen.findByText("new@example.com")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Remove opened@example.com from this organization?"
+    );
+  });
+});

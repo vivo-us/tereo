@@ -1,5 +1,6 @@
 import useBulkDeleteObjects from "@/features/file-storage/api/objects/useBulkDeleteObjects";
 import { Alert, IconButton, Modal, Button, Input } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 
@@ -23,12 +24,16 @@ interface DeleteFolderButtonProps {
  */
 const DeleteFolderButton = ({
   bucketName,
-  prefix,
-  label,
-  objectCount,
+  prefix: currentPrefix,
+  label: currentLabel,
+  objectCount: currentCount,
   onDelete,
 }: DeleteFolderButtonProps) => {
   const [show, setShow] = useState(false);
+  const { prefix, label, objectCount } = useHeldWhileOpen(
+    { prefix: currentPrefix, label: currentLabel, objectCount: currentCount },
+    show
+  );
   const [typed, setTyped] = useState("");
   const { mutate: bulkDelete, isPending } = useBulkDeleteObjects(bucketName);
 

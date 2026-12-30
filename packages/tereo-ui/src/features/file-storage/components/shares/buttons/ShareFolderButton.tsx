@@ -1,5 +1,6 @@
 import CreateShareModal from "@/features/file-storage/components/shares/modals/CreateShareModal";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { IconButton } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -19,12 +20,16 @@ interface ShareFolderButtonProps {
  */
 const ShareFolderButton = ({
   bucketName,
-  prefix,
-  label,
-  objectCount,
+  prefix: currentPrefix,
+  label: currentLabel,
+  objectCount: currentCount,
 }: ShareFolderButtonProps) => {
   const { hasPermission } = useAuth();
   const [show, setShow] = useState(false);
+  const { prefix, label, objectCount } = useHeldWhileOpen(
+    { prefix: currentPrefix, label: currentLabel, objectCount: currentCount },
+    show
+  );
 
   if (!hasPermission("tereo.files.shares.write")) return null;
 

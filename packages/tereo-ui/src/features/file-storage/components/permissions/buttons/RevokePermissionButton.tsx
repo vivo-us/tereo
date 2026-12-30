@@ -1,6 +1,7 @@
 import useRevokePermission from "@/features/file-storage/api/permissions/useRevokePermission";
 import type { BucketPermission } from "@/features/file-storage/api/permissions/types";
 import { IconButton, Modal, Button } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 
@@ -12,10 +13,11 @@ interface RevokePermissionButtonProps {
 
 const RevokePermissionButton = ({
   bucketName,
-  permission,
+  permission: current,
   onRevoke,
 }: RevokePermissionButtonProps) => {
   const [showConfirm, setShowConfirm] = useState(false);
+  const permission = useHeldWhileOpen(current, showConfirm);
   const { mutate: revokePermission, isPending } =
     useRevokePermission(bucketName);
 

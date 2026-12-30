@@ -2,6 +2,7 @@ import type { UpdateObjectInput } from "@/features/file-storage/api/objects/useU
 import useUpdateObject from "@/features/file-storage/api/objects/useUpdateObject";
 import useObject from "@/features/file-storage/api/objects/useObject";
 import "@/features/file-storage/components/objects/styles.css";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { EditFieldset } from "@/components/EditFieldset";
 import { useEditVersion } from "@/hooks/useEditVersion";
@@ -37,11 +38,12 @@ interface EditObjectButtonProps {
 
 const EditObjectButton = ({
   bucketName,
-  object,
+  object: current,
   versioningEnabled,
   onUpdate,
 }: EditObjectButtonProps) => {
   const [show, setShow] = useState(false);
+  const object = useHeldWhileOpen(current, show);
   // The list's row has no ETag: the form edits the object as read when it
   // opened, until a conflict.
   const version = useEditVersion(useObject(bucketName, object.id, show), show);

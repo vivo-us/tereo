@@ -4,6 +4,7 @@ import useArchiveGroup from "@/features/auth-admin/api/groups/useArchiveGroup";
 import { faBoxArchive, faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 import type { Group } from "@/features/auth-admin/api/groups/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { useState } from "react";
 
 interface ArchiveRestoreGroupButtonProps {
@@ -13,9 +14,10 @@ interface ArchiveRestoreGroupButtonProps {
 // Archive and restore share the `archivedAt` marker, so one control flips
 // between them. A provisioned group is archived only by provisioning.
 const ArchiveRestoreGroupButton = ({
-  group,
+  group: current,
 }: ArchiveRestoreGroupButtonProps) => {
   const [showModal, setShowModal] = useState(false);
+  const group = useHeldWhileOpen(current, showModal);
   const { canArchive } = useGroupAuthority(group);
   const archiveMutation = useArchiveGroup();
   const restoreMutation = useRestoreGroup();

@@ -1,5 +1,6 @@
 import CreateShareModal from "@/features/file-storage/components/shares/modals/CreateShareModal";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { IconButton } from "@kosmeo-ui/react";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -14,9 +15,13 @@ interface ShareObjectButtonProps {
  * given object. The share is a revocable row the user can password-protect,
  * cap and expire, not a raw presigned URL.
  */
-const ShareObjectButton = ({ bucketName, object }: ShareObjectButtonProps) => {
+const ShareObjectButton = ({
+  bucketName,
+  object: current,
+}: ShareObjectButtonProps) => {
   const { hasPermission } = useAuth();
   const [show, setShow] = useState(false);
+  const object = useHeldWhileOpen(current, show);
 
   if (!hasPermission("tereo.files.shares.write")) return null;
 

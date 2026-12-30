@@ -1,6 +1,7 @@
 import useDeleteClient from "@/features/auth-admin/api/oauth-clients/useDeleteClient";
 import type { OAuthClient } from "@/features/auth-admin/api/oauth-clients/types";
 import { ConfirmationModal, IconButton } from "@kosmeo-ui/react";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 
@@ -8,8 +9,11 @@ interface DeleteClientListButtonProps {
   client: OAuthClient;
 }
 
-const DeleteClientListButton = ({ client }: DeleteClientListButtonProps) => {
+const DeleteClientListButton = ({
+  client: current,
+}: DeleteClientListButtonProps) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const client = useHeldWhileOpen(current, showDeleteModal);
 
   const deleteMutation = useDeleteClient();
 

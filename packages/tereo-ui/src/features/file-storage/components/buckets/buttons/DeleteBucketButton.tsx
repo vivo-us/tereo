@@ -2,6 +2,7 @@ import useDeleteBucket from "@/features/file-storage/api/buckets/useDeleteBucket
 import type { Bucket } from "@/features/file-storage/api/buckets/types";
 import { Alert, Modal, Button, IconButton } from "@kosmeo-ui/react";
 import "@/features/file-storage/components/buckets/styles.css";
+import { useHeldWhileOpen } from "@/hooks/useHeldWhileOpen";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 
@@ -10,8 +11,12 @@ interface DeleteBucketButtonProps {
   onDelete: () => void;
 }
 
-const DeleteBucketButton = ({ bucket, onDelete }: DeleteBucketButtonProps) => {
+const DeleteBucketButton = ({
+  bucket: current,
+  onDelete,
+}: DeleteBucketButtonProps) => {
   const [showConfirm, setShowConfirm] = useState(false);
+  const bucket = useHeldWhileOpen(current, showConfirm);
   const { mutate: deleteBucket, isPending } = useDeleteBucket();
 
   const handleDelete = () => {
