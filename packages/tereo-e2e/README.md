@@ -80,6 +80,7 @@ src/tests/
   auth-admin/               users (create, roles, deactivate, reset 2FA); roles (create, edit,
                             duplicate, deactivate/archive/restore, delete, remove a holder);
                             permissions (nav and URLs follow the role, live updates);
+                            groups (their pages, members, roles; an organization admin's access);
                             OAuth clients (secret once, edit, regenerate, delete)
   organizations/            create/edit, members and tiers, org roles, archive/restore; org-select
                             at sign-in and switching organization

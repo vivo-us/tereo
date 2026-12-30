@@ -40,15 +40,33 @@ export const DefaultBrandingPage = lazy(() =>
   }))
 );
 
-export const GroupDetail = lazy(() =>
-  import("./components/groups/GroupDetail").then((m) => ({
-    default: m.GroupDetail,
+export const GroupDetails = lazy(() =>
+  import("./components/groups/GroupDetails").then((m) => ({
+    default: m.GroupDetails,
+  }))
+);
+
+export const GroupLayout = lazy(() =>
+  import("./components/groups/GroupLayout").then((m) => ({
+    default: m.GroupLayout,
   }))
 );
 
 export const GroupList = lazy(() =>
   import("./components/groups/GroupList").then((m) => ({
     default: m.GroupList,
+  }))
+);
+
+export const GroupMembers = lazy(() =>
+  import("./components/groups/GroupMembers").then((m) => ({
+    default: m.GroupMembers,
+  }))
+);
+
+export const GroupRoles = lazy(() =>
+  import("./components/groups/GroupRoles").then((m) => ({
+    default: m.GroupRoles,
   }))
 );
 

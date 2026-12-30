@@ -4,7 +4,10 @@ import type { Group } from "@/features/auth-admin/api/groups/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { authMock, sentIfMatch } from "@/testing/authMock";
-import { GroupDetail } from "./GroupDetail";
+import { GroupDetails } from "./GroupDetails";
+import { GroupMembers } from "./GroupMembers";
+import { GroupLayout } from "./GroupLayout";
+import { GroupRoles } from "./GroupRoles";
 import { toast } from "react-toastify";
 
 vi.mock("react-toastify", () => ({
@@ -70,7 +73,8 @@ const refusal = (status: number, error_description: string) =>
     response: { status, data: { error: "x", error_description } },
   });
 
-const renderDetail = (
+const renderPage = (
+  page: "" | "/members" | "/roles",
   data: Group,
   held: object[] = roles,
   allRoles: object[] = [],
@@ -114,14 +118,21 @@ const renderDetail = (
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <MemoryRouter initialEntries={["/groups/g1"]}>
+      <MemoryRouter initialEntries={[`/groups/g1${page}`]}>
         <Routes>
-          <Route path="/groups/:groupId" element={<GroupDetail />} />
+          <Route path="/groups/:groupId" element={<GroupLayout />}>
+            <Route index element={<GroupDetails />} />
+            <Route path="members" element={<GroupMembers />} />
+            <Route path="roles" element={<GroupRoles />} />
+          </Route>
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
   );
 };
+
+const openPage = (name: "Details" | "Members" | "Roles") =>
+  fireEvent.click(screen.getByRole("link", { name }));
 
 beforeEach(() => {
   authMock.axios.get.mockReset();
@@ -136,18 +147,32 @@ beforeEach(() => {
   authMock.organizations = [];
 });
 
-describe("GroupDetail", () => {
-  it("lists the members, then the roles on the Roles tab", async () => {
-    renderDetail(group);
+describe("GroupLayout", () => {
+  it("shows only the details at the group's own address", async () => {
+    renderPage("", group);
+
+    expect(await screen.findByText("Group Details")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(document.title).toBe("Support · Tereo");
+    expect(authMock.axios.get.mock.calls.map(([url]) => url)).toEqual([
+      "/v1/admin/groups/g1",
+    ]);
+  });
+
+  it("lists the members, then the roles on their page", async () => {
+    renderPage("/members", group);
 
     expect(await screen.findByText("ada@example.com")).toBeVisible();
-    fireEvent.click(screen.getByRole("tab", { name: /^Roles/ }));
+    openPage("Roles");
     expect(await screen.findByText("Agent")).toBeVisible();
     expect(screen.getByRole("button", { name: "Edit roles" })).toBeEnabled();
   });
 
   it("locks a provisioned group's fields, roles and archive but not its members", async () => {
-    renderDetail({ ...group, definitionSource: "provisioned" });
+    renderPage("/members", { ...group, definitionSource: "provisioned" });
 
     expect(await screen.findByText("Managed by provisioning")).toBeVisible();
     expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
@@ -155,15 +180,14 @@ describe("GroupDetail", () => {
     expect(screen.getByRole("button", { name: "Add members" })).toBeEnabled();
     expect(await screen.findByTitle("Remove")).toBeVisible();
 
-    fireEvent.click(screen.getByRole("tab", { name: /^Roles/ }));
-    expect(
-      await screen.findByRole("button", { name: "Edit roles" })
-    ).toBeDisabled();
+    openPage("Roles");
+    await screen.findByText("Agent");
+    expect(screen.getByRole("button", { name: "Edit roles" })).toBeDisabled();
   });
 
   it("offers no write controls without tereo.groups.write", async () => {
     authMock.permissions = ["tereo.groups.read"];
-    renderDetail(group);
+    renderPage("/members", group);
 
     await screen.findByText("ada@example.com");
     expect(screen.queryByRole("button", { name: "Add members" })).toBeNull();
@@ -176,7 +200,7 @@ describe("GroupDetail", () => {
     authMock.organizations = [
       { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
     ];
-    renderDetail({ ...group, organizationId: "o1" });
+    renderPage("/members", { ...group, organizationId: "o1" });
 
     expect(
       await screen.findByRole("button", { name: "Add members" })
@@ -184,17 +208,18 @@ describe("GroupDetail", () => {
   });
 
   it("links members, roles and the organization only where the viewer may go", async () => {
-    renderDetail({ ...group, organizationId: "o1" });
+    renderPage("/members", { ...group, organizationId: "o1" });
 
     expect(await screen.findByText("ada@example.com")).toHaveAttribute(
       "href",
       "/auth-admin/users/u1"
     );
+    openPage("Details");
     expect(screen.getByText("Organization")).toHaveAttribute(
       "href",
       "/auth-admin/organizations/o1"
     );
-    fireEvent.click(screen.getByRole("tab", { name: /^Roles/ }));
+    openPage("Roles");
     expect(await screen.findByText("Agent")).toHaveAttribute(
       "href",
       "/auth-admin/roles/r1"
@@ -206,18 +231,19 @@ describe("GroupDetail", () => {
     authMock.organizations = [
       { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
     ];
-    renderDetail({ ...group, organizationId: "o1" });
+    renderPage("/members", { ...group, organizationId: "o1" });
 
     expect(await screen.findByText("ada@example.com")).not.toHaveAttribute(
       "href"
     );
+    openPage("Details");
     expect(screen.getByText("Organization")).not.toHaveAttribute("href");
-    fireEvent.click(screen.getByRole("tab", { name: /^Roles/ }));
+    openPage("Roles");
     expect(await screen.findByText("Agent")).not.toHaveAttribute("href");
   });
 
   it("freezes an archived group", async () => {
-    renderDetail({ ...group, archivedAt: "2026-10-05T00:00:00Z" });
+    renderPage("/members", { ...group, archivedAt: "2026-10-05T00:00:00Z" });
 
     expect(await screen.findByTitle("Restore")).toBeVisible();
     expect(screen.getByRole("button", { name: "Add members" })).toBeDisabled();
@@ -226,13 +252,13 @@ describe("GroupDetail", () => {
 
   it("keeps a held archived role in the PUT when another role is ticked", async () => {
     authMock.axios.put.mockResolvedValue({ data: {} });
-    renderDetail(
+    renderPage(
+      "/roles",
       group,
       [{ id: "r-old", name: "old", displayName: "Old", serviceId: null }],
       [{ id: "r-new", name: "new", displayName: "New", isActive: true }]
     );
 
-    fireEvent.click(await screen.findByRole("tab", { name: /^Roles/ }));
     const edit = await screen.findByRole("button", { name: "Edit roles" });
     await waitFor(() => expect(edit).toBeEnabled());
     fireEvent.click(edit);
@@ -250,23 +276,22 @@ describe("GroupDetail", () => {
   });
 
   it("disables Edit roles until the roles have loaded", async () => {
-    renderDetail(group, roles, [], true);
+    renderPage("/roles", group, roles, [], true);
 
-    fireEvent.click(await screen.findByRole("tab", { name: /^Roles/ }));
     expect(
       await screen.findByRole("button", { name: "Edit roles" })
     ).toBeDisabled();
   });
 
   it("says not found only for a 404", async () => {
-    renderDetail(group, roles, [], false, {
+    renderPage("/members", group, roles, [], false, {
       group: refusal(404, "Group not found"),
     });
     expect(await screen.findByText("Group not found")).toBeVisible();
   });
 
   it("shows the error of a failed group load", async () => {
-    renderDetail(group, roles, [], false, {
+    renderPage("/members", group, roles, [], false, {
       group: refusal(
         403,
         "The following permission is required: tereo.groups.read"
@@ -281,13 +306,13 @@ describe("GroupDetail", () => {
   });
 
   it("shows failed member and role loads as errors, not empty tables", async () => {
-    renderDetail(group, roles, [], false, {
+    renderPage("/members", group, roles, [], false, {
       members: refusal(500, "Members exploded"),
       roles: refusal(500, "Roles exploded"),
     });
     expect(await screen.findByText("Members exploded")).toBeVisible();
     expect(screen.queryByText("No members in this group")).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: /^Roles/ }));
+    openPage("Roles");
     expect(await screen.findByText("Roles exploded")).toBeVisible();
     expect(screen.queryByText("This group holds no roles")).toBeNull();
   });
@@ -312,14 +337,14 @@ describe("GroupDetail", () => {
     });
 
     const openRoles = async () => {
-      fireEvent.click(await screen.findByRole("tab", { name: /^Roles/ }));
       const edit = await screen.findByRole("button", { name: "Edit roles" });
       await waitFor(() => expect(edit).toBeEnabled());
       fireEvent.click(edit);
     };
 
     it("offers only custom, org-assignable roles, keeping held ones", async () => {
-      renderDetail(
+      renderPage(
+        "/roles",
         orgGroup,
         [{ id: "held", name: "held", displayName: "held", serviceId: null }],
         [
@@ -338,7 +363,7 @@ describe("GroupDetail", () => {
     });
 
     it("shows a failed role load and refuses to save", async () => {
-      renderDetail(orgGroup, roles, [], false, {
+      renderPage("/roles", orgGroup, roles, [], false, {
         allRoles: refusal(
           403,
           "The following permission is required: tereo.roles.read"
@@ -360,7 +385,7 @@ describe("GroupDetail", () => {
       authMock.organizations = [
         { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
       ];
-      renderDetail(orgGroup);
+      renderPage("/roles", orgGroup);
       await openRoles();
 
       expect(await screen.findByText("tereo.roles.read")).toBeVisible();
@@ -374,7 +399,7 @@ describe("GroupDetail", () => {
 
   describe("a group pushed by an identity provider", () => {
     it("says who manages the members and offers no add or remove", async () => {
-      renderDetail(pushed);
+      renderPage("/members", pushed);
 
       expect(
         await screen.findByText("Members are managed by Okta.")
@@ -386,18 +411,17 @@ describe("GroupDetail", () => {
     });
 
     it("keeps editing, roles and archive available", async () => {
-      renderDetail(pushed);
+      renderPage("/members", pushed);
 
       expect(await screen.findByRole("button", { name: "Edit" })).toBeEnabled();
       expect(screen.getByTitle("Archive")).toBeVisible();
-      fireEvent.click(screen.getByRole("tab", { name: /^Roles/ }));
-      expect(
-        await screen.findByRole("button", { name: "Edit roles" })
-      ).toBeEnabled();
+      openPage("Roles");
+      await screen.findByText("Agent");
+      expect(screen.getByRole("button", { name: "Edit roles" })).toBeEnabled();
     });
 
     it("lists the skipped members with the way to fix them", async () => {
-      renderDetail({ ...pushed, skippedMemberCount: 1 });
+      renderPage("/members", { ...pushed, skippedMemberCount: 1 });
 
       expect(await screen.findByText("bob@example.com")).toBeVisible();
       expect(screen.getByText("Skipped members")).toBeVisible();
@@ -416,7 +440,7 @@ describe("GroupDetail", () => {
     });
 
     it("shows no skipped list when none were skipped", async () => {
-      renderDetail(pushed);
+      renderPage("/members", pushed);
 
       await screen.findByText("ada@example.com");
       expect(screen.queryByText("Skipped members")).toBeNull();
@@ -428,7 +452,7 @@ describe("GroupDetail", () => {
 
     it("unlinks after confirmation", async () => {
       authMock.axios.delete.mockResolvedValue({});
-      renderDetail(pushed);
+      renderPage("/members", pushed);
 
       fireEvent.click(await screen.findByRole("button", { name: "Unlink" }));
       expect(
@@ -447,7 +471,7 @@ describe("GroupDetail", () => {
 
     it("re-reads the group after an unlink", async () => {
       authMock.axios.delete.mockResolvedValue({});
-      renderDetail(pushed);
+      renderPage("/members", pushed);
       fireEvent.click(await screen.findByRole("button", { name: "Unlink" }));
       authMock.axios.get.mockClear();
       fireEvent.click(
@@ -460,9 +484,8 @@ describe("GroupDetail", () => {
     });
 
     it("keeps the roles note on the roles modal", async () => {
-      renderDetail(pushed);
+      renderPage("/roles", pushed);
 
-      fireEvent.click(await screen.findByRole("tab", { name: /^Roles/ }));
       const edit = await screen.findByRole("button", { name: "Edit roles" });
       await waitFor(() => expect(edit).toBeEnabled());
       fireEvent.click(edit);
@@ -475,7 +498,7 @@ describe("GroupDetail", () => {
     });
 
     it("makes the name read-only in the edit modal", async () => {
-      renderDetail(pushed);
+      renderPage("/members", pushed);
 
       fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
 
@@ -486,7 +509,7 @@ describe("GroupDetail", () => {
 
     it("offers no unlink without tereo.groups.write", async () => {
       authMock.permissions = ["tereo.groups.read"];
-      renderDetail(pushed);
+      renderPage("/members", pushed);
 
       await screen.findByText("ada@example.com");
       expect(screen.queryByRole("button", { name: "Unlink" })).toBeNull();
@@ -494,7 +517,7 @@ describe("GroupDetail", () => {
   });
 
   it("shows a local group none of the directory controls", async () => {
-    renderDetail({ ...group, skippedMemberCount: 0 });
+    renderPage("/members", { ...group, skippedMemberCount: 0 });
 
     await screen.findByText("ada@example.com");
     expect(screen.queryByText(/Members are managed by/)).toBeNull();
