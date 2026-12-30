@@ -187,62 +187,27 @@ const EditorForm = ({
       ? "Default branding"
       : `${profile.client?.name ?? "Client"} branding`;
 
-  const actions = locked
-    ? profile.provisioned
+  const actions = profile.provisioned
+    ? [
+        <Button
+          key="edit"
+          variant="secondary"
+          onClick={() => setShowProvisioned(true)}
+        >
+          Edit
+        </Button>,
+      ]
+    : !locked && profile.own
       ? [
           <Button
-            key="edit"
-            variant="secondary"
-            onClick={() => setShowProvisioned(true)}
+            key="delete"
+            variant="danger"
+            onClick={() => setShowDelete(true)}
           >
-            Edit
+            Remove branding
           </Button>,
         ]
-      : []
-    : [
-        ...(dirty
-          ? []
-          : [
-              <span key="clean" className="k-help-text">
-                No changes to save
-              </span>,
-            ]),
-        <Button
-          key="discard"
-          variant="secondary"
-          disabled={!dirty}
-          onClick={() => setDraft(initial)}
-        >
-          Discard
-        </Button>,
-        <Button
-          key="save"
-          isLoading={save.isPending}
-          disabled={!dirty || hasErrors || uploads > 0}
-          onClick={() =>
-            save.mutate(
-              { body: toBody(draft), etag: etagOf(profile) },
-              {
-                onSuccess: onSaved,
-                onError: (error) => isConflict(error) && onConflict(draft),
-              }
-            )
-          }
-        >
-          Save
-        </Button>,
-        ...(profile.own
-          ? [
-              <Button
-                key="delete"
-                variant="danger"
-                onClick={() => setShowDelete(true)}
-              >
-                Remove branding
-              </Button>,
-            ]
-          : []),
-      ];
+      : [];
 
   // Where each colour's placeholder value comes from: the layer that supplies it
   // when the profile doesn't, else the default profile if it has one.
@@ -450,6 +415,33 @@ const EditorForm = ({
             )}
         </div>
       </div>
+      {!locked && (
+        <div className="t-branding-save">
+          {!dirty && <span className="k-help-text">No changes to save</span>}
+          <Button
+            variant="secondary"
+            disabled={!dirty}
+            onClick={() => setDraft(initial)}
+          >
+            Discard
+          </Button>
+          <Button
+            isLoading={save.isPending}
+            disabled={!dirty || hasErrors || uploads > 0}
+            onClick={() =>
+              save.mutate(
+                { body: toBody(draft), etag: etagOf(profile) },
+                {
+                  onSuccess: onSaved,
+                  onError: (error) => isConflict(error) && onConflict(draft),
+                }
+              )
+            }
+          >
+            Save
+          </Button>
+        </div>
+      )}
       <ProvisionedDialog
         show={showProvisioned}
         provisionedFrom={profile.provisionedFrom}
