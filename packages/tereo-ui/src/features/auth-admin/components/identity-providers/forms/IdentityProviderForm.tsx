@@ -116,6 +116,7 @@ export const IdentityProviderForm = ({
           value={clientId}
           onChange={(e) => setClientId(e.target.value)}
           required
+          autoComplete="off"
         />
         <Input
           label="Client Secret"
@@ -123,7 +124,8 @@ export const IdentityProviderForm = ({
           value={clientSecret}
           onChange={(e) => setClientSecret(e.target.value)}
           required={secretRequired}
-          autoComplete="off"
+          // Browsers fill a saved sign-in into a password field set to "off".
+          autoComplete="new-password"
           placeholder={
             !provider
               ? undefined
