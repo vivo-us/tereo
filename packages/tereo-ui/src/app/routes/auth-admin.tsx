@@ -14,8 +14,11 @@ import {
   ClientList,
   Dashboard,
   DefaultBrandingPage,
-  GroupDetail,
+  GroupDetails,
+  GroupLayout,
   GroupList,
+  GroupMembers,
+  GroupRoles,
   GuestList,
   IdentityProviderDetail,
   IdentityProviderList,
@@ -76,8 +79,13 @@ export const authAdminRoute: RouteObject = {
       path: "groups/:groupId",
       // Organization admins reach their groups from the organization's page.
       element: (
-        <RequireGroupAccess>{suspended(GroupDetail)}</RequireGroupAccess>
+        <RequireGroupAccess>{suspended(GroupLayout)}</RequireGroupAccess>
       ),
+      children: [
+        { index: true, element: suspended(GroupDetails) },
+        { path: "members", element: suspended(GroupMembers) },
+        { path: "roles", element: suspended(GroupRoles) },
+      ],
     },
     {
       path: "guests",

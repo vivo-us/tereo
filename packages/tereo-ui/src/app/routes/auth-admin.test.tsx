@@ -1,16 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { authAdminRoute } from "./auth-admin";
 import { authMock } from "@/testing/authMock";
-import type { ReactNode } from "react";
-import {
-  createMemoryRouter,
-  MemoryRouter,
-  Route,
-  RouterProvider,
-  Routes,
-} from "react-router";
 
 vi.mock("@/lib/auth", async () =>
   (await import("@/testing/authMock")).mockAuthModule()
@@ -31,23 +24,19 @@ const group = {
   memberCount: 0,
 };
 
-const groupPage = authAdminRoute.children!.find(
-  (r) => r.path === "groups/:groupId"
-)!.element as ReactNode;
-
-const renderGroupPage = () =>
+const renderAt = (path: string) =>
   render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <MemoryRouter initialEntries={["/auth-admin/groups/g1"]}>
-        <Routes>
-          <Route path="/auth-admin/groups/:groupId" element={groupPage} />
-          <Route path="/account" element={<p>Account page</p>} />
-        </Routes>
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter(
+          [authAdminRoute, { path: "/account", element: <p>Account page</p> }],
+          { initialEntries: [path] }
+        )}
+      />
     </QueryClientProvider>
   );
 
@@ -68,55 +57,46 @@ beforeEach(() => {
   });
 });
 
-describe("the group page route", () => {
-  it("opens for an organization admin without tereo.groups.*", async () => {
-    authMock.organizations = [
-      { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
-    ];
-    renderGroupPage();
+describe("the group's pages", () => {
+  const pages = [
+    ["", "Group Details"],
+    ["/members", "No members in this group"],
+    ["/roles", "This group holds no roles"],
+  ];
 
-    expect(
-      await screen.findByRole("button", { name: "Add members" })
-    ).toBeEnabled();
-  });
+  it.each(pages)(
+    "opens %s for an organization admin without tereo.groups.*",
+    async (page, text) => {
+      authMock.organizations = [
+        { id: "o1", name: "Acme", slug: "acme", memberRole: "admin" },
+      ];
+      renderAt(`/auth-admin/groups/g1${page}`);
 
-  it("opens for tereo.groups.read", async () => {
+      expect(await screen.findByText(text)).toBeVisible();
+    }
+  );
+
+  it.each(pages)("opens %s for tereo.groups.read", async (page, text) => {
     authMock.permissions = ["tereo.groups.read"];
-    renderGroupPage();
+    renderAt(`/auth-admin/groups/g1${page}`);
 
-    expect(await screen.findByText("Group Details")).toBeVisible();
+    expect(await screen.findByText(text)).toBeVisible();
   });
 
-  it("sends a plain member without tereo.groups.read to their account", async () => {
-    authMock.organizations = [
-      { id: "o1", name: "Acme", slug: "acme", memberRole: "member" },
-    ];
-    renderGroupPage();
+  it.each(["", "/members", "/roles"])(
+    "sends a plain member without tereo.groups.read from %s to their account",
+    async (page) => {
+      authMock.organizations = [
+        { id: "o1", name: "Acme", slug: "acme", memberRole: "member" },
+      ];
+      renderAt(`/auth-admin/groups/g1${page}`);
 
-    expect(await screen.findByText("Account page")).toBeVisible();
-  });
+      expect(await screen.findByText("Account page")).toBeVisible();
+    }
+  );
 });
 
 describe("the organization's pages", () => {
-  const renderAt = (path: string) =>
-    render(
-      <QueryClientProvider
-        client={
-          new QueryClient({ defaultOptions: { queries: { retry: false } } })
-        }
-      >
-        <RouterProvider
-          router={createMemoryRouter(
-            [
-              authAdminRoute,
-              { path: "/account", element: <p>Account page</p> },
-            ],
-            { initialEntries: [path] }
-          )}
-        />
-      </QueryClientProvider>
-    );
-
   const organization = {
     id: "o1",
     name: "Acme",
