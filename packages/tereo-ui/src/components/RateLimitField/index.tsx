@@ -1,4 +1,4 @@
-import { Alert, Button, Col, Form, Input, Row } from "@kosmeo-ui/react";
+import { Alert, Button, Col, Form, FormActions, Input } from "@kosmeo-ui/react";
 import { useState } from "react";
 
 const LABEL = "Rate limit (requests/second)";
@@ -83,22 +83,17 @@ export const RateLimitField = ({
   return (
     <Form onSubmit={handleSubmit}>
       <Col>
-        <Row>
-          <Input
-            label={LABEL}
-            type="text"
-            value={text}
-            placeholder="Default"
-            error={error}
-            onChange={(e) => {
-              setText(e.target.value);
-              setError(null);
-            }}
-          />
-          <Button type="submit" isLoading={saving} disabled={!dirty}>
-            Save
-          </Button>
-        </Row>
+        <Input
+          label={LABEL}
+          type="text"
+          value={text}
+          placeholder="Default"
+          error={error}
+          onChange={(e) => {
+            setText(e.target.value);
+            setError(null);
+          }}
+        />
         {warn && (
           <Alert variant="warning" size="sm">
             Above the per-IP limit of {preAuthLimit}/s before sign-in, so a
@@ -106,6 +101,11 @@ export const RateLimitField = ({
             single IP is capped there first.
           </Alert>
         )}
+        <FormActions align="left" spacing="none">
+          <Button type="submit" size="sm" isLoading={saving} disabled={!dirty}>
+            Save
+          </Button>
+        </FormActions>
       </Col>
     </Form>
   );
