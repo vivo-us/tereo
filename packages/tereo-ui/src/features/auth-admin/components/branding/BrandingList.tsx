@@ -161,7 +161,7 @@ export const BrandingList = () => {
                   variant="secondary"
                   onClick={() => setPicking(true)}
                 >
-                  Brand a client…
+                  Brand a client
                 </Button>,
               ]
             : []),
