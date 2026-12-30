@@ -1,5 +1,6 @@
 import { IdentityProviderForm } from "@/features/auth-admin/components/identity-providers/forms/IdentityProviderForm";
 import useCreateIdentityProvider from "@/features/auth-admin/api/identity-providers/useCreateIdentityProvider";
+import { identityErrorMessage } from "@/features/auth-admin/api/identity-providers/errors";
 import { Button, Modal } from "@kosmeo-ui/react";
 import type {
   CreateIdentityProviderInput,
@@ -17,14 +18,19 @@ const CreateIdentityProviderModal = (
 ) => {
   const createMutation = useCreateIdentityProvider();
 
+  const handleClose = () => {
+    createMutation.reset();
+    props.onClose();
+  };
+
   return (
     <Modal
       show={props.show}
-      onClose={props.onClose}
+      onClose={handleClose}
       title="Add Identity Provider"
       size="lg"
       footerButtons={[
-        <Button key="cancel" variant="secondary" onClick={props.onClose}>
+        <Button key="cancel" variant="secondary" onClick={handleClose}>
           Cancel
         </Button>,
         <Button
@@ -39,6 +45,13 @@ const CreateIdentityProviderModal = (
     >
       <IdentityProviderForm
         formId="create-identity-provider-form"
+        error={
+          createMutation.error &&
+          identityErrorMessage(
+            createMutation.error,
+            "Failed to create provider"
+          )
+        }
         onSubmit={(data) =>
           createMutation.mutate(data as CreateIdentityProviderInput, {
             onSuccess: props.onCreate,

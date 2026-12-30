@@ -1,6 +1,5 @@
 import type { IdentityProvider, CreateIdentityProviderInput } from "./types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { identityErrorMessage } from "./errors";
 import { toast } from "react-toastify";
 import { useAxios } from "@/lib/auth";
 
@@ -18,9 +17,6 @@ const useCreateIdentityProvider = () => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["identity-providers"] });
       toast.success("Identity provider created");
-    },
-    onError: (error) => {
-      toast.error(identityErrorMessage(error, "Failed to create provider"));
     },
   });
 };

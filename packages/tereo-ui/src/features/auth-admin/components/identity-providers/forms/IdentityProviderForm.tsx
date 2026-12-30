@@ -20,6 +20,8 @@ interface IdentityProviderFormProps {
     data: CreateIdentityProviderInput | UpdateIdentityProviderInput
   ) => void;
   formId?: string;
+  /** Why the last save failed. */
+  error?: string | null;
 }
 
 const DEFAULT_SCOPES = "openid email profile";
@@ -28,6 +30,7 @@ export const IdentityProviderForm = ({
   provider,
   onSubmit,
   formId,
+  error,
 }: IdentityProviderFormProps) => {
   const [slug, setSlug] = useState(provider?.slug || "");
   const [displayName, setDisplayName] = useState(provider?.displayName || "");
@@ -153,6 +156,7 @@ export const IdentityProviderForm = ({
             MFA itself.
           </Alert>
         )}
+        {error && <Alert variant="danger">{error}</Alert>}
       </Col>
     </Form>
   );
