@@ -126,9 +126,9 @@ src/tests/
 
 ## CI
 
-The `e2e` job in `.github/workflows/ci.yml` runs beside the `ci` job, not inside `test:docker`:
+The `e2e` job in `.github/workflows/ci.yml` runs beside the other jobs, not inside `test:docker`:
 this package has no `test`/`test:docker` target, so `npm run test:int` skips it. Its
-`check` target joins the type-check job.
+`check` target runs in the `checks` job.
 
 - It runs when `nx show projects --affected` includes `tereo-e2e`, which declares `tereo` and
   `tereo-ui` as implicit dependencies, and always on a `workflow_dispatch` run. Otherwise its
