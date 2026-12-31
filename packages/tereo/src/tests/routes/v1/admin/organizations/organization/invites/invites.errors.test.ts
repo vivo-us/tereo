@@ -142,6 +142,23 @@ const emailedInvite = async (email = newEmail()) => {
   };
 };
 
+/** Marks the invite's email failed once its send is recorded, which would overwrite it. */
+const failEmail = async (inviteId: string) => {
+  const { emailNotificationId } =
+    await prisma.organizationInvite.findUniqueOrThrow({
+      where: { id: inviteId },
+    });
+  expect(emailNotificationId).toBeTruthy();
+  const where = { id: emailNotificationId! };
+  await waitFor(
+    async () =>
+      (await prisma.notification.findFirst({ where }))?.status === "sent",
+    10_000,
+    50
+  );
+  await prisma.notification.updateMany({ where, data: { status: "failed" } });
+};
+
 describe("emailStatus on /v1/admin/organizations/:id/invites", () => {
   it("is pending at creation, sent once delivered, null when not emailed", async () => {
     const created = await invite(adminToken, {
@@ -188,14 +205,7 @@ describe("emailStatus on /v1/admin/organizations/:id/invites", () => {
 
   it("is failed when the notification's delivery failed", async () => {
     const mail = await emailedInvite();
-    const row = await prisma.organizationInvite.findUniqueOrThrow({
-      where: { id: mail.id },
-    });
-    expect(row.emailNotificationId).toBeTruthy();
-    await prisma.notification.updateMany({
-      where: { id: row.emailNotificationId! },
-      data: { status: "failed" },
-    });
+    await failEmail(mail.id);
 
     const got = await fetchJson(
       "GET",
@@ -367,13 +377,7 @@ describe("POST /v1/admin/organizations/:id/invites/:inviteId/resend", () => {
 
   it("recovers a failed email: the status goes back to pending, then sent", async () => {
     const first = await emailedInvite();
-    const row = await prisma.organizationInvite.findUniqueOrThrow({
-      where: { id: first.id },
-    });
-    await prisma.notification.updateMany({
-      where: { id: row.emailNotificationId! },
-      data: { status: "failed" },
-    });
+    await failEmail(first.id);
 
     const res = await fetchJson("POST", resendUrl(first.id), adminToken);
 
