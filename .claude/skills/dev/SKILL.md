@@ -91,11 +91,12 @@ npm run format:check && npm run sort-imports:check && npm run lint && npm run ch
   && npm run pack:check && npm run readme:check
 ```
 
-<!-- project: tereo's CI order: `npm ci`, `npm run prisma:generate`, format, import order, lint,
+<!-- project: tereo's CI runs these jobs at once, and `ci` passes when `checks`, `integration` and
+`smoke` do. `checks`, in order: `npm ci`, `npm run prisma:generate`, format, import order, lint,
 the migrations-match-schema check, `npm run openapi:check` (the committed bundle must be current),
-`npm run helm:lint`, type check, build, unit tests, `npm run test:int` (the Docker suite,
-`test:docker`), `npm run docker:smoke`, then the e2e job (`npm run test:e2e`, scoped to what a change
-affects). Every other check runs on every package (`nx run-many`). Locally: `npm run test:unit` and the focused
+`npm run helm:lint`, type check, build, unit tests, UI tests. `integration`: `docker/test/run.sh`, its
+shards spread over four runners. `smoke`: `npm run docker:smoke`. `e2e`: `npm run test:e2e`, scoped to
+what a change affects. Every other check runs on every package (`nx run-many`). Locally: `npm run test:unit` and the focused
 `int` tests in `packages/tereo` (or `docker/test/run.sh`), `npx nx run @tereo-io/sdk:test` if the SDK
 changed, and `npm run openapi:lint` if the spec changed. -->
 
